@@ -71,8 +71,8 @@ export class AuthWebApi extends runtime.BaseAPI {
     }
 
     /**
-     * E-mail ou senha errados respondem sempre INVALID_CREDENTIALS, sem dizer qual falhou.
-     * Login da web: devolve o access token e grava o refresh token em cookie HttpOnly
+     * E-mail ou senha errados respondem sempre INVALID_CREDENTIALS, sem dizer qual falhou. Um cookie de sessão anterior neste navegador tem a sessão encerrada.
+     * Login da web: devolve o access token e grava o refresh token no cookie spendly_refresh
      */
     async webLoginRaw(requestParameters: WebLoginRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WebAuthTokens>> {
         const requestOptions = await this.webLoginRequestOpts(requestParameters);
@@ -82,8 +82,8 @@ export class AuthWebApi extends runtime.BaseAPI {
     }
 
     /**
-     * E-mail ou senha errados respondem sempre INVALID_CREDENTIALS, sem dizer qual falhou.
-     * Login da web: devolve o access token e grava o refresh token em cookie HttpOnly
+     * E-mail ou senha errados respondem sempre INVALID_CREDENTIALS, sem dizer qual falhou. Um cookie de sessão anterior neste navegador tem a sessão encerrada.
+     * Login da web: devolve o access token e grava o refresh token no cookie spendly_refresh
      */
     async webLogin(requestParameters: WebLoginRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WebAuthTokens> {
         const response = await this.webLoginRaw(requestParameters, initOverrides);
@@ -110,7 +110,7 @@ export class AuthWebApi extends runtime.BaseAPI {
     }
 
     /**
-     * Encerra a sessão da web e apaga o cookie do refresh token
+     * Encerra a sessão do cookie spendly_refresh e apaga o cookie
      */
     async webLogoutRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
         const requestOptions = await this.webLogoutRequestOpts();
@@ -120,7 +120,7 @@ export class AuthWebApi extends runtime.BaseAPI {
     }
 
     /**
-     * Encerra a sessão da web e apaga o cookie do refresh token
+     * Encerra a sessão do cookie spendly_refresh e apaga o cookie
      */
     async webLogout(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.webLogoutRaw(initOverrides);
@@ -146,8 +146,8 @@ export class AuthWebApi extends runtime.BaseAPI {
     }
 
     /**
-     * Cada refresh token vale uma vez. Reusar um já trocado encerra a sessão do dispositivo.
-     * Troca o refresh token do cookie por um access token novo e um cookie novo
+     * Cada refresh token vale uma vez. Reusar um já trocado encerra a sessão do dispositivo. Sem cookie ou com cookie inválido responde INVALID_REFRESH_TOKEN e apaga o cookie.
+     * Troca o refresh token do cookie spendly_refresh por um access token novo e um cookie novo
      */
     async webRefreshRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WebAuthTokens>> {
         const requestOptions = await this.webRefreshRequestOpts();
@@ -157,8 +157,8 @@ export class AuthWebApi extends runtime.BaseAPI {
     }
 
     /**
-     * Cada refresh token vale uma vez. Reusar um já trocado encerra a sessão do dispositivo.
-     * Troca o refresh token do cookie por um access token novo e um cookie novo
+     * Cada refresh token vale uma vez. Reusar um já trocado encerra a sessão do dispositivo. Sem cookie ou com cookie inválido responde INVALID_REFRESH_TOKEN e apaga o cookie.
+     * Troca o refresh token do cookie spendly_refresh por um access token novo e um cookie novo
      */
     async webRefresh(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WebAuthTokens> {
         const response = await this.webRefreshRaw(initOverrides);

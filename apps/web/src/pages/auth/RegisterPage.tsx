@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router'
 import { ApiError, failureMessages } from '../../api/apiFailure'
 import { useAuthSession } from '../../auth/authContext'
 import type { RegistrationData } from '../../auth/authGateway'
+import { loginPath } from '../../auth/redirect'
 import { Button, Card, TextInput } from '../../components/ui'
 import styles from './authForm.module.css'
 import { useDocumentTitle } from './useDocumentTitle'
@@ -12,6 +13,7 @@ type FieldName = keyof RegistrationData
 type FieldErrors = Partial<Record<FieldName, string>>
 
 const fieldNames: FieldName[] = ['name', 'email', 'password']
+const accountCreatedNotice = 'Conta criada. Entre com seu e-mail e senha.'
 
 export function RegisterPage() {
   useDocumentTitle('Criar conta')
@@ -34,8 +36,6 @@ export function RegisterPage() {
     setFieldErrors({})
     try {
       await session.register(data)
-      await session.signIn(data.email, data.password)
-      navigate('/', { replace: true })
     } catch (error) {
       setSubmitting(false)
       if (!(error instanceof ApiError)) {
@@ -56,6 +56,13 @@ export function RegisterPage() {
       } else {
         setFormError(failure.message)
       }
+      return
+    }
+    try {
+      await session.signIn(data.email, data.password)
+      navigate('/', { replace: true })
+    } catch {
+      navigate(loginPath, { replace: true, state: { notice: accountCreatedNotice } })
     }
   }
 

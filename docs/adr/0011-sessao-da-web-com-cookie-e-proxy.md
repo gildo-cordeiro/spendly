@@ -47,5 +47,10 @@ token no corpo e armazenamento seguro ([ADR 0009](0009-autenticacao-propria-com-
 - `VITE_API_BASE_URL` sai da web; o cliente gerado usa caminhos relativos.
 - Deploys de prévia do Pages (`<hash>.spendly-web-cgr.pages.dev`) só falam com a API se a origem
   estiver em `CORS_ALLOWED_ORIGINS`.
+- Com `wrangler.toml` no repositório, a configuração do projeto no Pages vem do arquivo: variáveis
+  cadastradas no painel deixam de valer.
+- A API passa a ver o IP do Cloudflare, não o do navegador, e o proxy repassa cabeçalhos
+  `X-Forwarded-*` do cliente: um limite de tentativas por IP (#73) não pode confiar neles sem
+  tratar isso.
 - `SameSite=Strict` e o caminho restrito protegem refresh e logout de CSRF; as demais rotas usam
   `Authorization`, que outro site não consegue enviar.

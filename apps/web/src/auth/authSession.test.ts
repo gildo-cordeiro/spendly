@@ -20,6 +20,20 @@ describe('AuthSession', () => {
     expect(session.getState()).toEqual({ status: 'signedOut' })
   })
 
+  it('servidor fora ao abrir a web deixa a sessão indisponível, sem deslogar, e permite tentar de novo', async () => {
+    const refresh = vi
+      .fn()
+      .mockRejectedValueOnce(new FetchError(new TypeError('Failed to fetch')))
+      .mockResolvedValueOnce(tokens())
+    const session = testSession(fakeGateway({ refresh }))
+
+    await session.restore()
+    expect(session.getState()).toEqual({ status: 'unavailable' })
+
+    await session.restore()
+    expect(session.getState()).toEqual({ status: 'signedIn', user: testUser })
+  })
+
   it('login com credenciais erradas lança a mensagem da API e mantém deslogado', async () => {
     const login = vi.fn(async () =>
       Promise.reject(problem(401, { code: 'INVALID_CREDENTIALS', detail: 'E-mail ou senha incorretos.' })),

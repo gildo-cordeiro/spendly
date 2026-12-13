@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { ApiError, failureMessages } from '../../api/apiFailure'
 import { useAuthSession } from '../../auth/authContext'
 import { useRedirectTarget } from '../../auth/redirect'
@@ -12,6 +12,8 @@ export function LoginPage() {
   const session = useAuthSession()
   const navigate = useNavigate()
   const destination = useRedirectTarget()
+  const location = useLocation()
+  const notice = readNotice(location.state)
   const [error, setError] = useState<string>()
   const [submitting, setSubmitting] = useState(false)
 
@@ -33,6 +35,11 @@ export function LoginPage() {
     <Card>
       <form className={styles.form} onSubmit={handleSubmit}>
         <h1 className={styles.title}>Entrar</h1>
+        {notice && !error && (
+          <p className={styles.notice} role="status">
+            {notice}
+          </p>
+        )}
         {error && (
           <p className={styles.alert} role="alert">
             {error}
@@ -59,4 +66,9 @@ export function LoginPage() {
       </form>
     </Card>
   )
+}
+
+function readNotice(state: unknown): string | undefined {
+  if (typeof state !== 'object' || state === null || !('notice' in state)) return undefined
+  return typeof state.notice === 'string' ? state.notice : undefined
 }

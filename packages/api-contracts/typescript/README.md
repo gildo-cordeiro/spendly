@@ -58,9 +58,9 @@ All URIs are relative to *http://localhost*
 *AuthApi* | [**register**](docs/AuthApi.md#registeroperation) | **POST** /v1/auth/register | Cria a conta e envia o e-mail de verificação
 *AuthApi* | [**resendVerificationEmail**](docs/AuthApi.md#resendverificationemail) | **POST** /v1/auth/email-verification/resend | Reenvia o e-mail de verificação
 *AuthApi* | [**revokeSession**](docs/AuthApi.md#revokesession) | **DELETE** /v1/auth/sessions/{sessionId} | Encerra uma sessão do usuário
-*AuthWebApi* | [**webLogin**](docs/AuthWebApi.md#weblogin) | **POST** /v1/auth/web/login | Login da web: devolve o access token e grava o refresh token em cookie HttpOnly
-*AuthWebApi* | [**webLogout**](docs/AuthWebApi.md#weblogout) | **POST** /v1/auth/web/logout | Encerra a sessão da web e apaga o cookie do refresh token
-*AuthWebApi* | [**webRefresh**](docs/AuthWebApi.md#webrefresh) | **POST** /v1/auth/web/refresh | Troca o refresh token do cookie por um access token novo e um cookie novo
+*AuthWebApi* | [**webLogin**](docs/AuthWebApi.md#weblogin) | **POST** /v1/auth/web/login | Login da web: devolve o access token e grava o refresh token no cookie spendly_refresh
+*AuthWebApi* | [**webLogout**](docs/AuthWebApi.md#weblogout) | **POST** /v1/auth/web/logout | Encerra a sessão do cookie spendly_refresh e apaga o cookie
+*AuthWebApi* | [**webRefresh**](docs/AuthWebApi.md#webrefresh) | **POST** /v1/auth/web/refresh | Troca o refresh token do cookie spendly_refresh por um access token novo e um cookie novo
 
 
 ### Models

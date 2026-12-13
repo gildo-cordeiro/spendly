@@ -4,9 +4,9 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**webLogin**](AuthWebApi.md#weblogin) | **POST** /v1/auth/web/login | Login da web: devolve o access token e grava o refresh token em cookie HttpOnly |
-| [**webLogout**](AuthWebApi.md#weblogout) | **POST** /v1/auth/web/logout | Encerra a sessão da web e apaga o cookie do refresh token |
-| [**webRefresh**](AuthWebApi.md#webrefresh) | **POST** /v1/auth/web/refresh | Troca o refresh token do cookie por um access token novo e um cookie novo |
+| [**webLogin**](AuthWebApi.md#weblogin) | **POST** /v1/auth/web/login | Login da web: devolve o access token e grava o refresh token no cookie spendly_refresh |
+| [**webLogout**](AuthWebApi.md#weblogout) | **POST** /v1/auth/web/logout | Encerra a sessão do cookie spendly_refresh e apaga o cookie |
+| [**webRefresh**](AuthWebApi.md#webrefresh) | **POST** /v1/auth/web/refresh | Troca o refresh token do cookie spendly_refresh por um access token novo e um cookie novo |
 
 
 
@@ -14,9 +14,9 @@ All URIs are relative to *http://localhost*
 
 > WebAuthTokens webLogin(loginRequest)
 
-Login da web: devolve o access token e grava o refresh token em cookie HttpOnly
+Login da web: devolve o access token e grava o refresh token no cookie spendly_refresh
 
-E-mail ou senha errados respondem sempre INVALID_CREDENTIALS, sem dizer qual falhou.
+E-mail ou senha errados respondem sempre INVALID_CREDENTIALS, sem dizer qual falhou. Um cookie de sessão anterior neste navegador tem a sessão encerrada.
 
 ### Example
 
@@ -82,7 +82,7 @@ No authorization required
 
 > webLogout()
 
-Encerra a sessão da web e apaga o cookie do refresh token
+Encerra a sessão do cookie spendly_refresh e apaga o cookie
 
 ### Example
 
@@ -140,9 +140,9 @@ No authorization required
 
 > WebAuthTokens webRefresh()
 
-Troca o refresh token do cookie por um access token novo e um cookie novo
+Troca o refresh token do cookie spendly_refresh por um access token novo e um cookie novo
 
-Cada refresh token vale uma vez. Reusar um já trocado encerra a sessão do dispositivo.
+Cada refresh token vale uma vez. Reusar um já trocado encerra a sessão do dispositivo. Sem cookie ou com cookie inválido responde INVALID_REFRESH_TOKEN e apaga o cookie.
 
 ### Example
 

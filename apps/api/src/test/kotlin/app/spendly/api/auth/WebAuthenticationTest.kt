@@ -90,6 +90,49 @@ class WebAuthenticationTest(
     }
 
     @Test
+    fun `failed refresh clears the dead cookie`() {
+        val response = refresh(Cookie(WEB_REFRESH_COOKIE, "nao-existe"))
+            .andExpect { status { isUnauthorized() } }
+            .andReturn().response
+
+        assertThat(response.getHeader(HttpHeaders.SET_COOKIE)).contains("$WEB_REFRESH_COOKIE=", "Max-Age=0")
+    }
+
+    @Test
+    fun `wrong password sets no cookie`() {
+        val response = mvc.post("/v1/auth/web/login") {
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"email": "gildo@example.com", "password": "senha-errada-000"}"""
+        }.andExpect {
+            status { isUnauthorized() }
+            jsonPath("$.code") { value("INVALID_CREDENTIALS") }
+        }.andReturn().response
+
+        assertThat(response.getHeader(HttpHeaders.SET_COOKIE)).isNull()
+    }
+
+    @Test
+    fun `cookie lasts as long as the refresh token`() {
+        val maxAge = requireNotNull(login().andReturn().response.getCookie(WEB_REFRESH_COOKIE)).maxAge
+
+        assertThat(maxAge).isBetween(30 * 24 * 3600 - 60, 30 * 24 * 3600)
+    }
+
+    @Test
+    fun `logging in again ends the session of the previous cookie`() {
+        val previous = refreshCookie(login().andReturn().response)
+
+        mvc.post("/v1/auth/web/login") {
+            cookie(previous)
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"email": "gildo@example.com", "password": "$PASSWORD"}"""
+        }.andExpect { status { isOk() } }
+
+        refresh(previous).andExpect { status { isUnauthorized() } }
+        assertThat(jdbc.queryForObject<Int>("select count(*) from auth_sessions where revoked_at is null")).isEqualTo(1)
+    }
+
+    @Test
     fun `logout revokes the session and clears the cookie`() {
         val cookie = refreshCookie(login().andReturn().response)
 
@@ -101,6 +144,8 @@ class WebAuthenticationTest(
         assertThat(jdbc.queryForObject<Boolean>("select revoked_at is not null from auth_sessions")).isTrue()
         refresh(cookie).andExpect { status { isUnauthorized() } }
         mvc.post("/v1/auth/web/logout").andExpect { status { isNoContent() } }
+        mvc.post("/v1/auth/web/logout") { cookie(Cookie(WEB_REFRESH_COOKIE, "nao-existe")) }
+            .andExpect { status { isNoContent() } }
     }
 
     private fun login() = mvc.post("/v1/auth/web/login") {

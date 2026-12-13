@@ -30,3 +30,10 @@
   color: var(--color-primary);
   font-weight: 600;
 }
+
+.notice {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-secondary-light);
+  color: var(--color-text-primary);
+}

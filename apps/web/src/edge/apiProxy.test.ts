@@ -29,6 +29,18 @@ describe('proxyToApi', () => {
     expect(response.headers.get('Set-Cookie')).toContain('spendly_refresh=novo')
   })
 
+  it('responde 502 quando a API não responde', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('connection refused'))))
+
+    const response = await proxyToApi({
+      request: new Request('https://web.example/v1/account'),
+      env: { API_ORIGIN: 'https://api.example' },
+    })
+
+    expect(response.status).toBe(502)
+    expect(response.headers.get('Content-Type')).toBe('application/problem+json')
+  })
+
   it('responde 503 quando a origem da API não foi configurada', async () => {
     const response = await proxyToApi({ request: new Request('https://web.example/v1/account'), env: {} })
 

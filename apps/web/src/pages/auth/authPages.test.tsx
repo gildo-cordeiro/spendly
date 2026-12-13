@@ -29,6 +29,18 @@ describe('rotas protegidas', () => {
     expect(router.state.location.search).toBe(`?${new URLSearchParams({ voltar: '/planilha?mes=2026-12' })}`)
   })
 
+  it('com o servidor fora, oferece tentar de novo em vez de deslogar', async () => {
+    const refresh = vi
+      .fn()
+      .mockRejectedValueOnce(problem(503, {}))
+      .mockResolvedValueOnce(tokens())
+    renderAt('/', testSession(fakeGateway({ refresh })))
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Tentar de novo' }))
+
+    await screen.findByRole('navigation', { name: 'Principal' })
+  })
+
   it('quem já está logado não vê o login', async () => {
     const router = renderAt('/entrar', signedInSession())
 
@@ -98,6 +110,20 @@ describe('cadastro', () => {
       password: 'senha-forte-123',
     })
     expect(gateway.login).toHaveBeenCalledWith('gildo@example.com', 'senha-forte-123')
+  })
+
+  it('se o login falhar depois do cadastro, manda para o login com aviso', async () => {
+    const gateway = fakeGateway({ login: vi.fn(async () => Promise.reject(new TypeError('offline'))) })
+    const router = renderAt('/cadastro', testSession(gateway))
+    await screen.findByRole('heading', { level: 1, name: 'Criar conta' })
+
+    fill('Nome', 'Gildo')
+    fill('E-mail', 'gildo@example.com')
+    fill('Senha', 'senha-forte-123')
+    fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }))
+
+    expect(await screen.findByText('Conta criada. Entre com seu e-mail e senha.')).toBeTruthy()
+    expect(router.state.location.pathname).toBe('/entrar')
   })
 
   it('mostra e-mail já cadastrado no campo de e-mail', async () => {

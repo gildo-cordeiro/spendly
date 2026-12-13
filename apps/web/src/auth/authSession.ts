@@ -6,6 +6,7 @@ import type { AuthGateway, RegistrationData } from './authGateway'
 export type SessionState =
   | { status: 'loading' }
   | { status: 'signedOut' }
+  | { status: 'unavailable' }
   | { status: 'signedIn'; user: User }
 
 export type ExclusiveRunner = <T>(task: () => Promise<T>) => Promise<T>
@@ -46,12 +47,14 @@ export class AuthSession {
     return () => this.listeners.delete(listener)
   }
 
+  /** Restaura a sessão pelo cookie. Só um 401 desloga; rede ou servidor fora deixam a sessão indisponível. */
   async restore(): Promise<void> {
+    if (this.state.status === 'unavailable') this.setState({ status: 'loading' })
     if (this.state.status !== 'loading') return
     try {
       await this.refresh()
     } catch {
-      this.signOutLocally()
+      if (this.state.status === 'loading') this.setState({ status: 'unavailable' })
     }
   }
 

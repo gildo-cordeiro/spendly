@@ -20,8 +20,8 @@ class AuthWebApi {
 
   const AuthWebApi(this._dio, this._serializers);
 
-  /// Login da web: devolve o access token e grava o refresh token em cookie HttpOnly
-  /// E-mail ou senha errados respondem sempre INVALID_CREDENTIALS, sem dizer qual falhou.
+  /// Login da web: devolve o access token e grava o refresh token no cookie spendly_refresh
+  /// E-mail ou senha errados respondem sempre INVALID_CREDENTIALS, sem dizer qual falhou. Um cookie de sessão anterior neste navegador tem a sessão encerrada.
   ///
   /// Parameters:
   /// * [loginRequest] 
@@ -115,7 +115,7 @@ class AuthWebApi {
     );
   }
 
-  /// Encerra a sessão da web e apaga o cookie do refresh token
+  /// Encerra a sessão do cookie spendly_refresh e apaga o cookie
   /// 
   ///
   /// Parameters:
@@ -160,8 +160,8 @@ class AuthWebApi {
     return _response;
   }
 
-  /// Troca o refresh token do cookie por um access token novo e um cookie novo
-  /// Cada refresh token vale uma vez. Reusar um já trocado encerra a sessão do dispositivo.
+  /// Troca o refresh token do cookie spendly_refresh por um access token novo e um cookie novo
+  /// Cada refresh token vale uma vez. Reusar um já trocado encerra a sessão do dispositivo. Sem cookie ou com cookie inválido responde INVALID_REFRESH_TOKEN e apaga o cookie.
   ///
   /// Parameters:
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation

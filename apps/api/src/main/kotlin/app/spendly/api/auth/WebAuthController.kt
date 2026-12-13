@@ -28,31 +28,47 @@ internal class WebAuthController(
     @PostMapping(path = ["/login"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
         operationId = "webLogin",
-        summary = "Login da web: devolve o access token e grava o refresh token em cookie HttpOnly",
-        description = "E-mail ou senha errados respondem sempre INVALID_CREDENTIALS, sem dizer qual falhou.",
+        summary = "Login da web: devolve o access token e grava o refresh token no cookie spendly_refresh",
+        description = "E-mail ou senha errados respondem sempre INVALID_CREDENTIALS, sem dizer qual falhou. " +
+            "Um cookie de sessão anterior neste navegador tem a sessão encerrada.",
     )
-    fun login(@Valid @RequestBody request: LoginRequest, response: HttpServletResponse): WebAuthResponse =
-        respond(authentication.login(request.email!!, request.password!!, request.deviceName), response)
+    fun login(
+        @Valid @RequestBody request: LoginRequest,
+        @Parameter(hidden = true) @CookieValue(WEB_REFRESH_COOKIE, required = false) previous: String?,
+        response: HttpServletResponse,
+    ): WebAuthResponse {
+        val result = authentication.login(request.email!!, request.password!!, request.deviceName)
+        if (!previous.isNullOrBlank()) {
+            authentication.logout(previous)
+        }
+        return respond(result, response)
+    }
 
     @PostMapping(path = ["/refresh"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
         operationId = "webRefresh",
-        summary = "Troca o refresh token do cookie por um access token novo e um cookie novo",
-        description = "Cada refresh token vale uma vez. Reusar um já trocado encerra a sessão do dispositivo.",
+        summary = "Troca o refresh token do cookie spendly_refresh por um access token novo e um cookie novo",
+        description = "Cada refresh token vale uma vez. Reusar um já trocado encerra a sessão do dispositivo. " +
+            "Sem cookie ou com cookie inválido responde INVALID_REFRESH_TOKEN e apaga o cookie.",
     )
     fun refresh(
         @Parameter(hidden = true) @CookieValue(WEB_REFRESH_COOKIE, required = false) token: String?,
         response: HttpServletResponse,
     ): WebAuthResponse {
-        if (token.isNullOrBlank()) {
-            throw ApiException(ErrorCode.INVALID_REFRESH_TOKEN)
+        try {
+            if (token.isNullOrBlank()) {
+                throw ApiException(ErrorCode.INVALID_REFRESH_TOKEN)
+            }
+            return respond(authentication.refresh(token), response)
+        } catch (ex: ApiException) {
+            response.addHeader(HttpHeaders.SET_COOKIE, cookie.clear().toString())
+            throw ex
         }
-        return respond(authentication.refresh(token), response)
     }
 
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(operationId = "webLogout", summary = "Encerra a sessão da web e apaga o cookie do refresh token")
+    @Operation(operationId = "webLogout", summary = "Encerra a sessão do cookie spendly_refresh e apaga o cookie")
     fun logout(
         @Parameter(hidden = true) @CookieValue(WEB_REFRESH_COOKIE, required = false) token: String?,
         response: HttpServletResponse,

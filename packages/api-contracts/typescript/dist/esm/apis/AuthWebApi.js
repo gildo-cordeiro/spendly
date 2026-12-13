@@ -49,8 +49,8 @@ export class AuthWebApi extends runtime.BaseAPI {
         });
     }
     /**
-     * E-mail ou senha errados respondem sempre INVALID_CREDENTIALS, sem dizer qual falhou.
-     * Login da web: devolve o access token e grava o refresh token em cookie HttpOnly
+     * E-mail ou senha errados respondem sempre INVALID_CREDENTIALS, sem dizer qual falhou. Um cookie de sessão anterior neste navegador tem a sessão encerrada.
+     * Login da web: devolve o access token e grava o refresh token no cookie spendly_refresh
      */
     webLoginRaw(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -60,8 +60,8 @@ export class AuthWebApi extends runtime.BaseAPI {
         });
     }
     /**
-     * E-mail ou senha errados respondem sempre INVALID_CREDENTIALS, sem dizer qual falhou.
-     * Login da web: devolve o access token e grava o refresh token em cookie HttpOnly
+     * E-mail ou senha errados respondem sempre INVALID_CREDENTIALS, sem dizer qual falhou. Um cookie de sessão anterior neste navegador tem a sessão encerrada.
+     * Login da web: devolve o access token e grava o refresh token no cookie spendly_refresh
      */
     webLogin(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -86,7 +86,7 @@ export class AuthWebApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Encerra a sessão da web e apaga o cookie do refresh token
+     * Encerra a sessão do cookie spendly_refresh e apaga o cookie
      */
     webLogoutRaw(initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -96,7 +96,7 @@ export class AuthWebApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Encerra a sessão da web e apaga o cookie do refresh token
+     * Encerra a sessão do cookie spendly_refresh e apaga o cookie
      */
     webLogout(initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -120,8 +120,8 @@ export class AuthWebApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Cada refresh token vale uma vez. Reusar um já trocado encerra a sessão do dispositivo.
-     * Troca o refresh token do cookie por um access token novo e um cookie novo
+     * Cada refresh token vale uma vez. Reusar um já trocado encerra a sessão do dispositivo. Sem cookie ou com cookie inválido responde INVALID_REFRESH_TOKEN e apaga o cookie.
+     * Troca o refresh token do cookie spendly_refresh por um access token novo e um cookie novo
      */
     webRefreshRaw(initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -131,8 +131,8 @@ export class AuthWebApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Cada refresh token vale uma vez. Reusar um já trocado encerra a sessão do dispositivo.
-     * Troca o refresh token do cookie por um access token novo e um cookie novo
+     * Cada refresh token vale uma vez. Reusar um já trocado encerra a sessão do dispositivo. Sem cookie ou com cookie inválido responde INVALID_REFRESH_TOKEN e apaga o cookie.
+     * Troca o refresh token do cookie spendly_refresh por um access token novo e um cookie novo
      */
     webRefresh(initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
