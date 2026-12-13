@@ -26,4 +26,15 @@ void main() {
   test('tem rótulo em pt-BR', () {
     expect(const ReferenceMonth(2026, 3).label, 'Março de 2026');
   });
+
+  test('cria a partir de uma data', () {
+    expect(
+      ReferenceMonth.fromDate(DateTime(2026, 12, 31, 23, 59)),
+      const ReferenceMonth(2026, 12),
+    );
+  });
+
+  test('tem rótulo curto em pt-BR', () {
+    expect(const ReferenceMonth(2026, 3).shortLabel, 'mar. 2026');
+  });
 }

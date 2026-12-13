@@ -40,4 +40,17 @@ void main() {
 
     expect(selected, isNull);
   });
+
+  testWidgets('no modo compacto mostra o mês abreviado', (tester) async {
+    await tester.pumpUi(
+      MonthPicker(
+        value: const ReferenceMonth(2026, 12),
+        compact: true,
+        onChanged: (_) {},
+      ),
+    );
+
+    expect(find.text('dez. 2026'), findsOneWidget);
+    expect(find.bySemanticsLabel('Dezembro de 2026'), findsOneWidget);
+  });
 }

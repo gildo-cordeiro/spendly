@@ -49,6 +49,14 @@ abstract final class SpendlyTheme {
         bodyLarge: TextStyle(color: SpendlyColors.textPrimary),
         bodyMedium: TextStyle(color: SpendlyColors.textPrimary),
       ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: SpendlyColors.background,
+        foregroundColor: SpendlyColors.textPrimary,
+        scrolledUnderElevation: 0,
+      ),
+      navigationBarTheme: const NavigationBarThemeData(
+        backgroundColor: SpendlyColors.surface,
+      ),
       cardTheme: const CardThemeData(
         color: SpendlyColors.surface,
         elevation: 0,
