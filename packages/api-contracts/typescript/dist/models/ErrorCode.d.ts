@@ -25,6 +25,8 @@ export declare const ErrorCode: {
     readonly PayloadTooLarge: "PAYLOAD_TOO_LARGE";
     readonly UnsupportedMediaType: "UNSUPPORTED_MEDIA_TYPE";
     readonly TooManyRequests: "TOO_MANY_REQUESTS";
+    readonly EmailAlreadyRegistered: "EMAIL_ALREADY_REGISTERED";
+    readonly InvalidVerificationToken: "INVALID_VERIFICATION_TOKEN";
     readonly InternalError: "INTERNAL_ERROR";
 };
 export type ErrorCode = typeof ErrorCode[keyof typeof ErrorCode];

@@ -10,8 +10,13 @@ export 'package:spendly_api/src/auth/oauth.dart';
 export 'package:spendly_api/src/serializers.dart';
 export 'package:spendly_api/src/model/date.dart';
 
+export 'package:spendly_api/src/api/auth_api.dart';
 
 export 'package:spendly_api/src/model/api_problem.dart';
+export 'package:spendly_api/src/model/confirm_email_request.dart';
 export 'package:spendly_api/src/model/error_code.dart';
 export 'package:spendly_api/src/model/field_violation.dart';
+export 'package:spendly_api/src/model/register_request.dart';
+export 'package:spendly_api/src/model/resend_verification_request.dart';
+export 'package:spendly_api/src/model/user.dart';
 

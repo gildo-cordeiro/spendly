@@ -8,8 +8,12 @@ part of 'serializers.dart';
 
 Serializers _$serializers = (Serializers().toBuilder()
       ..add(ApiProblem.serializer)
+      ..add(ConfirmEmailRequest.serializer)
       ..add(ErrorCode.serializer)
       ..add(FieldViolation.serializer)
+      ..add(RegisterRequest.serializer)
+      ..add(ResendVerificationRequest.serializer)
+      ..add(User.serializer)
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(FieldViolation)]),
           () => ListBuilder<FieldViolation>()))

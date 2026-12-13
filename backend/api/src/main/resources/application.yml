@@ -50,3 +50,6 @@ springdoc:
     path: /v3/api-docs
   writer-with-order-by-keys: true
 
+spendly:
+  auth:
+    email-verification-url: ${EMAIL_VERIFICATION_URL:https://spendly-web-cgr.pages.dev/verificar-email}

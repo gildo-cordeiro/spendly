@@ -57,6 +57,11 @@ segredo fica em `application*.yml`.
 No perfil `prod` não há valor padrão: se faltar alguma variável (ou `CORS_ALLOWED_ORIGINS`
 vier vazia), a API não sobe e o deploy falha, em vez de rodar com configuração errada.
 
+`EMAIL_VERIFICATION_URL` é opcional: é a página da web que recebe o link de verificação de
+e-mail (`?token=...`). Sem ela, vale `https://spendly-web-cgr.pages.dev/verificar-email` (em
+`local`, `http://localhost:5173/verificar-email`, e o corpo do e-mail vai para o log, já que
+o envio real chega com o Brevo).
+
 ## Serviços
 
 - **Google Cloud**: passo a passo em [infrastructure/google-cloud](../infrastructure/google-cloud/README.md).

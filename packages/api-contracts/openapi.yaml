@@ -5,7 +5,76 @@ info:
 servers:
 - description: Generated server url
   url: http://localhost
-paths: {}
+paths:
+  /v1/auth/email-verification/confirm:
+    post:
+      operationId: confirmEmail
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConfirmEmailRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      summary: Confirma o e-mail com o token recebido
+      tags:
+      - auth
+  /v1/auth/email-verification/resend:
+    post:
+      description: "Responde 202 exista ou não a conta, para não revelar quem está\
+        \ cadastrado."
+      operationId: resendVerificationEmail
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResendVerificationRequest"
+        required: true
+      responses:
+        "202":
+          description: Accepted
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      summary: Reenvia o e-mail de verificação
+      tags:
+      - auth
+  /v1/auth/register:
+    post:
+      operationId: register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+          description: Created
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      summary: Cria a conta e envia o e-mail de verificação
+      tags:
+      - auth
 components:
   schemas:
     ApiProblem:
@@ -35,6 +104,15 @@ components:
       - status
       - title
       - type
+    ConfirmEmailRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          maxLength: 100
+          minLength: 0
+      required:
+      - token
     ErrorCode:
       type: string
       enum:
@@ -49,6 +127,8 @@ components:
       - PAYLOAD_TOO_LARGE
       - UNSUPPORTED_MEDIA_TYPE
       - TOO_MANY_REQUESTS
+      - EMAIL_ALREADY_REGISTERED
+      - INVALID_VERIFICATION_TOKEN
       - INTERNAL_ERROR
     FieldViolation:
       type: object
@@ -60,6 +140,54 @@ components:
           type: string
       required:
       - message
+    RegisterRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          minLength: 0
+        name:
+          type: string
+          maxLength: 100
+          minLength: 0
+        password:
+          type: string
+          format: password
+          maxLength: 72
+          minLength: 8
+      required:
+      - email
+      - name
+      - password
+    ResendVerificationRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          minLength: 0
+      required:
+      - email
+    User:
+      type: object
+      properties:
+        email:
+          type: string
+        emailVerified:
+          type: boolean
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - email
+      - emailVerified
+      - id
+      - name
   securitySchemes:
     bearerAuth:
       bearerFormat: JWT

@@ -25,7 +25,7 @@ part 'api_problem.g.dart';
 abstract class ApiProblem implements Built<ApiProblem, ApiProblemBuilder> {
   @BuiltValueField(wireName: r'code')
   ErrorCode get code;
-  // enum codeEnum {  BAD_REQUEST,  VALIDATION_FAILED,  UNAUTHORIZED,  FORBIDDEN,  NOT_FOUND,  METHOD_NOT_ALLOWED,  NOT_ACCEPTABLE,  CONFLICT,  PAYLOAD_TOO_LARGE,  UNSUPPORTED_MEDIA_TYPE,  TOO_MANY_REQUESTS,  INTERNAL_ERROR,  };
+  // enum codeEnum {  BAD_REQUEST,  VALIDATION_FAILED,  UNAUTHORIZED,  FORBIDDEN,  NOT_FOUND,  METHOD_NOT_ALLOWED,  NOT_ACCEPTABLE,  CONFLICT,  PAYLOAD_TOO_LARGE,  UNSUPPORTED_MEDIA_TYPE,  TOO_MANY_REQUESTS,  EMAIL_ALREADY_REGISTERED,  INVALID_VERIFICATION_TOKEN,  INTERNAL_ERROR,  };
 
   @BuiltValueField(wireName: r'detail')
   String? get detail;
