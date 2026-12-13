@@ -28,8 +28,15 @@ gcloud artifacts repositories set-cleanup-policies spendly --location="$REGION" 
 # Service account de deploy
 gcloud iam service-accounts create deployer --display-name="GitHub Actions deploy"
 SA="deployer@$PROJECT_ID.iam.gserviceaccount.com"
+
+# A service account leva alguns segundos para ficar visível ao IAM
+until gcloud iam service-accounts describe "$SA" >/dev/null 2>&1; do sleep 5; done
+
 for role in roles/run.admin roles/artifactregistry.writer roles/iam.serviceAccountUser; do
-  gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$SA" --role="$role"
+  until gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$SA" \
+    --role="$role" --condition=None >/dev/null; do
+    echo "Aguardando propagação da service account..."; sleep 10
+  done
 done
 
 # Workload Identity Federation restrito a este repositório
@@ -39,7 +46,7 @@ gcloud iam workload-identity-pools providers create-oidc github --location=globa
   --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository" \
   --attribute-condition="assertion.repository=='$REPO'"
 gcloud iam service-accounts add-iam-policy-binding "$SA" \
-  --role=roles/iam.workloadIdentityUser \
+  --role=roles/iam.workloadIdentityUser --condition=None \
   --member="principalSet://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/attribute.repository/$REPO"
 
 echo "GCP_WORKLOAD_IDENTITY_PROVIDER=projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/github"
@@ -50,4 +57,5 @@ Cadastre os valores impressos como GitHub Secrets, e `GCP_PROJECT_ID` / `GCP_REG
 como GitHub Variables (ver [docs/deploy.md](../../docs/deploy.md)).
 
 O serviço do Cloud Run (`spendly-api`) é criado no primeiro deploy, com
-`min-instances=0` e `max-instances=2` para ficar no plano gratuito.
+`min-instances=0` e `max-instances=2` para ficar no plano gratuito. Os bindings são
+idempotentes: se o script parar no meio, rode de novo só os comandos que faltaram.

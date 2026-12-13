@@ -1,7 +1,9 @@
 # Deploy e CI/CD
 
 Cada app tem seu próprio workflow em `.github/workflows/`, disparado só quando a sua pasta
-muda. PRs rodam só a validação; o deploy acontece em `push` na `main`.
+muda. PRs rodam só a validação; o deploy acontece em `push` na `main` ou ao rodar o
+workflow manualmente (**Actions → Run workflow**) na `main`. Depois de cadastrar ou mudar
+`API_BASE_URL`, rode o `web.yml` manualmente para gerar a web com a nova URL.
 
 | Workflow | Dispara com mudanças em | Valida | Entrega |
 |---|---|---|---|
