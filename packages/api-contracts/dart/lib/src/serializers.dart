@@ -25,6 +25,7 @@ import 'package:spendly_api/src/model/register_request.dart';
 import 'package:spendly_api/src/model/resend_verification_request.dart';
 import 'package:spendly_api/src/model/session.dart';
 import 'package:spendly_api/src/model/user.dart';
+import 'package:spendly_api/src/model/web_auth_tokens.dart';
 
 part 'serializers.g.dart';
 
@@ -40,6 +41,7 @@ part 'serializers.g.dart';
   ResendVerificationRequest,
   Session,
   User,
+  WebAuthTokens,
 ])
 Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(

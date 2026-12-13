@@ -9,6 +9,8 @@ spendly:
     tokens:
       jwt-secret: ${JWT_SECRET:bG9jYWwtc29tZW50ZS1jaGF2ZS1qd3Qtc3BlbmRseS0zMi1ieXRlcy1vdS1tYWlz}
     email-verification-url: ${EMAIL_VERIFICATION_URL:http://localhost:5173/verificar-email}
+    web-cookie:
+      secure: false
   email:
     log-body: true
   cors:

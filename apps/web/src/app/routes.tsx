@@ -1,4 +1,9 @@
 import type { RouteObject } from 'react-router'
+import { GuestOnly, RequireAuth } from '../auth/routeGuards'
+import { AuthLayout } from '../pages/auth/AuthLayout'
+import { LoginPage } from '../pages/auth/LoginPage'
+import { RegisterPage } from '../pages/auth/RegisterPage'
+import { VerifyEmailPage } from '../pages/auth/VerifyEmailPage'
 import { PlaceholderPage } from '../pages/PlaceholderPage'
 import { AppLayout } from './AppLayout'
 import { RouteError } from './RouteError'
@@ -6,7 +11,11 @@ import { RouteError } from './RouteError'
 export const routes: RouteObject[] = [
   {
     path: '/',
-    element: <AppLayout />,
+    element: (
+      <RequireAuth>
+        <AppLayout />
+      </RequireAuth>
+    ),
     errorElement: <RouteError />,
     children: [
       {
@@ -37,6 +46,29 @@ export const routes: RouteObject[] = [
         path: '*',
         element: <PlaceholderPage title="Página não encontrada" description="O endereço acessado não existe. Use o menu para voltar." />,
       },
+    ],
+  },
+  {
+    element: <AuthLayout />,
+    errorElement: <RouteError />,
+    children: [
+      {
+        path: 'entrar',
+        element: (
+          <GuestOnly>
+            <LoginPage />
+          </GuestOnly>
+        ),
+      },
+      {
+        path: 'cadastro',
+        element: (
+          <GuestOnly>
+            <RegisterPage />
+          </GuestOnly>
+        ),
+      },
+      { path: 'verificar-email', element: <VerifyEmailPage /> },
     ],
   },
 ]

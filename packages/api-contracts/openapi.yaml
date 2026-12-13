@@ -220,6 +220,73 @@ paths:
       summary: Encerra uma sessão do usuário
       tags:
       - auth
+  /v1/auth/web/login:
+    post:
+      description: "E-mail ou senha errados respondem sempre INVALID_CREDENTIALS,\
+        \ sem dizer qual falhou. Um cookie de sessão anterior neste navegador tem\
+        \ a sessão encerrada."
+      operationId: webLogin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebAuthTokens"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      summary: "Login da web: devolve o access token e grava o refresh token no cookie\
+        \ spendly_refresh"
+      tags:
+      - auth-web
+  /v1/auth/web/logout:
+    post:
+      operationId: webLogout
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      summary: Encerra a sessão do cookie spendly_refresh e apaga o cookie
+      tags:
+      - auth-web
+  /v1/auth/web/refresh:
+    post:
+      description: Cada refresh token vale uma vez. Reusar um já trocado encerra a
+        sessão do dispositivo. Sem cookie ou com cookie inválido responde INVALID_REFRESH_TOKEN
+        e apaga o cookie.
+      operationId: webRefresh
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebAuthTokens"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      summary: Troca o refresh token do cookie spendly_refresh por um access token
+        novo e um cookie novo
+      tags:
+      - auth-web
 components:
   schemas:
     ApiProblem:
@@ -412,6 +479,25 @@ components:
       - emailVerified
       - id
       - name
+    WebAuthTokens:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        accessTokenExpiresAt:
+          type: string
+          format: date-time
+        tokenType:
+          type: string
+          enum:
+          - Bearer
+        user:
+          $ref: "#/components/schemas/User"
+      required:
+      - accessToken
+      - accessTokenExpiresAt
+      - tokenType
+      - user
   securitySchemes:
     bearerAuth:
       bearerFormat: JWT

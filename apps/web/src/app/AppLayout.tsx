@@ -4,6 +4,7 @@ import { MonthPicker } from '../components/ui'
 import { isReferenceMonth } from '../lib/referenceMonth'
 import styles from './AppLayout.module.css'
 import { navItems } from './navigation'
+import { UserMenu } from './UserMenu'
 import { monthParam, useReferenceMonth } from './useReferenceMonth'
 
 export function AppLayout() {
@@ -79,6 +80,7 @@ export function AppLayout() {
             Spendly
           </span>
           <MonthPicker value={month} onChange={setMonth} />
+          <UserMenu />
         </header>
         <main id="conteudo" className={styles.content} tabIndex={-1}>
           <Outlet />

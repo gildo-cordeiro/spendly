@@ -60,10 +60,11 @@ API. O front só exibe, ordena, filtra e valida formato.
 - Use o cliente TypeScript gerado em `packages/api-contracts/typescript` (gerado por
   `generate.sh`; se ainda não existir, gere em vez de escrever tipos à mão). Nunca edite o
   cliente gerado.
-- URL da API só por `import.meta.env.VITE_API_BASE_URL`. Tudo que começa com `VITE_` vai para o
-  bundle e é público: nenhum segredo.
-- Access token só em memória; refresh token em cookie `HttpOnly` definido pela API; nunca
-  `localStorage`/`sessionStorage`.
+- A API é chamada na mesma origem (`/v1/...`): proxy do Vite em dev e Pages Function em
+  produção (ADR 0011). Tudo que começa com `VITE_` vai para o bundle e é público: nenhum segredo.
+- Access token só em memória, na `AuthSession` (`src/auth`); refresh token no cookie `HttpOnly`
+  dos endpoints `/v1/auth/web/*`; nunca `localStorage`/`sessionStorage`. Chamada autenticada
+  passa por `session.authorized(...)`, que renova e repete em 401.
 - Trate 401 (renovar sessão), 403, erro de validação, rede e servidor de forma distinta.
 - Sem atualização otimista em escrita financeira, a não ser com rollback e idempotência.
 - Sem `dangerouslySetInnerHTML` com dados do usuário; nada de dados financeiros em logs.

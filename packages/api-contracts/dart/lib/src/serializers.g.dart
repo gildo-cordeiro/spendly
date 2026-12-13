@@ -19,6 +19,8 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ResendVerificationRequest.serializer)
       ..add(Session.serializer)
       ..add(User.serializer)
+      ..add(WebAuthTokens.serializer)
+      ..add(WebAuthTokensTokenTypeEnum.serializer)
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(FieldViolation)]),
           () => ListBuilder<FieldViolation>()))

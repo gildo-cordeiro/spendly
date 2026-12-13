@@ -9,6 +9,7 @@ npm run lint && npm run typecheck && npm test && npm run build
 ```
 
 - Tokens de design: `src/index.css` (espelham `apps/mobile/lib/app/theme/spendly_colors.dart`).
-- URL da API: `VITE_API_BASE_URL` (definida no build).
+- API na mesma origem: `/v1/*` vai para a API pelo proxy do Vite (dev) ou pela Pages Function
+  em `functions/` (produção). Sessão e tokens: ADR 0011.
 - `public/_redirects` mantém o roteamento no cliente.
 - Regras financeiras ficam na API; aqui só exibição e validação de formato.

@@ -3,11 +3,17 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider, createBrowserRouter } from 'react-router'
 import './index.css'
 import { routes } from './app/routes'
+import { AuthProvider } from './auth/AuthProvider'
+import { apiAuthGateway } from './auth/authGateway'
+import { AuthSession } from './auth/authSession'
 
 const router = createBrowserRouter(routes)
+const session = new AuthSession(apiAuthGateway)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <AuthProvider session={session}>
+      <RouterProvider router={router} />
+    </AuthProvider>
   </StrictMode>,
 )

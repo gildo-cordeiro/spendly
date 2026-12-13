@@ -4,6 +4,7 @@ docs/AccountApi.md
 docs/ApiProblem.md
 docs/AuthApi.md
 docs/AuthTokens.md
+docs/AuthWebApi.md
 docs/ConfirmEmailRequest.md
 docs/ErrorCode.md
 docs/FieldViolation.md
@@ -13,9 +14,11 @@ docs/RegisterRequest.md
 docs/ResendVerificationRequest.md
 docs/Session.md
 docs/User.md
+docs/WebAuthTokens.md
 package.json
 src/apis/AccountApi.ts
 src/apis/AuthApi.ts
+src/apis/AuthWebApi.ts
 src/apis/index.ts
 src/index.ts
 src/models/ApiProblem.ts
@@ -29,6 +32,7 @@ src/models/RegisterRequest.ts
 src/models/ResendVerificationRequest.ts
 src/models/Session.ts
 src/models/User.ts
+src/models/WebAuthTokens.ts
 src/models/index.ts
 src/runtime.ts
 tsconfig.esm.json
