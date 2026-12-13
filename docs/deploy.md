@@ -67,7 +67,7 @@ o envio real chega com o Brevo).
 
 ## Serviços
 
-- **Google Cloud**: passo a passo em [infrastructure/google-cloud](../infrastructure/google-cloud/README.md).
+- **Google Cloud**: passo a passo em [docs/infra/google-cloud.md](infra/google-cloud.md).
 - **Supabase**: crie um projeto gratuito (região `sa-east-1`, perto do Cloud Run), copie a
   connection string (Settings → Database) para `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`. Use a
   conexão direta ou o pooler em modo sessão, porque o Flyway precisa de sessão.

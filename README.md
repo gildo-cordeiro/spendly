@@ -17,9 +17,7 @@ spendly/
 │   └── web/               React + TypeScript (Cloudflare Pages)
 ├── packages/
 │   └── api-contracts/     Contrato OpenAPI e clientes Dart/TS gerados
-├── infrastructure/
-│   └── google-cloud/      Setup do Cloud Run e Workload Identity Federation
-├── docs/                  Arquitetura, desenvolvimento, deploy e ADRs
+├── docs/                  Arquitetura, desenvolvimento, deploy, guias de infra e ADRs
 ├── .claude/agents/        Agentes de revisão (um por app)
 └── .github/workflows/     Um workflow por app + keep-alive do banco
 ```
