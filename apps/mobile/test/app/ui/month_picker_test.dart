@@ -1,0 +1,43 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:spendly/app/ui/ui.dart';
+import 'package:spendly/core/date/reference_month.dart';
+
+import 'pump_ui.dart';
+
+void main() {
+  testWidgets('mostra o mês e navega pelas setas', (tester) async {
+    ReferenceMonth? selected;
+    await tester.pumpUi(
+      MonthPicker(
+        value: const ReferenceMonth(2026, 12),
+        onChanged: (value) => selected = value,
+      ),
+    );
+
+    expect(find.text('Dezembro de 2026'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Próximo mês'));
+    expect(selected, const ReferenceMonth(2027, 1));
+
+    await tester.tap(find.byTooltip('Mês anterior'));
+    expect(selected, const ReferenceMonth(2026, 11));
+  });
+
+  testWidgets('desabilita as setas nos limites', (tester) async {
+    ReferenceMonth? selected;
+    const month = ReferenceMonth(2026, 12);
+    await tester.pumpUi(
+      MonthPicker(
+        value: month,
+        min: month,
+        max: month,
+        onChanged: (value) => selected = value,
+      ),
+    );
+
+    await tester.tap(find.byTooltip('Próximo mês'));
+    await tester.tap(find.byTooltip('Mês anterior'));
+
+    expect(selected, isNull);
+  });
+}

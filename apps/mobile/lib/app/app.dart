@@ -23,7 +23,8 @@ class _WelcomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
     return Scaffold(
       body: Center(
         child: Column(
@@ -33,7 +34,9 @@ class _WelcomePage extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'Sua vida financeira, mais organizada.',
-              style: textTheme.bodyLarge,
+              style: textTheme.bodyLarge?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),
