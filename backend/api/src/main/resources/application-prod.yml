@@ -1,0 +1,12 @@
+# Perfil prod (Cloud Run). Tudo vem de variáveis de ambiente, sem valor padrão:
+# se faltar alguma, a API não sobe. Valores em GitHub Secrets/Variables (docs/deploy.md).
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+spendly:
+  cors:
+    # Ex.: https://spendly-web.pages.dev
+    allowed-origins: ${CORS_ALLOWED_ORIGINS}

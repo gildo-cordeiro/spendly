@@ -22,6 +22,7 @@ docker compose up -d          # Postgres local em localhost:5432 (spendly/spendl
 - Health: http://localhost:8080/health
 - Swagger UI: http://localhost:8080/swagger-ui.html
 - Migrações: `src/main/resources/db/migration/V<n>__descricao.sql`
+- Perfil padrão: `local`. CORS aceita a web em `localhost:5173`; outra origem via `CORS_ALLOWED_ORIGINS`.
 
 `./mvnw verify` também regrava `packages/api-contracts/openapi.yaml`. Faça commit do arquivo se ele mudar.
 

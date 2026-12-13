@@ -66,10 +66,14 @@ jobs:
         id: config
         env:
           WIF: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          CORS_ALLOWED_ORIGINS: ${{ vars.CORS_ALLOWED_ORIGINS }}
         run: |
           if [ -z "$WIF" ] || [ -z "$PROJECT_ID" ] || [ -z "$REGION" ]; then
             echo "::warning::Google Cloud não configurado (ver docs/deploy.md). Deploy pulado."
             echo "ready=false" >> "$GITHUB_OUTPUT"
+          elif [ -z "$CORS_ALLOWED_ORIGINS" ]; then
+            echo "::error::Variable CORS_ALLOWED_ORIGINS não definida (ver docs/deploy.md)."
+            exit 1
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
@@ -108,6 +112,8 @@ jobs:
             --memory=512Mi
             --cpu=1
           env_vars: |
+            SPRING_PROFILES_ACTIVE=prod
+            CORS_ALLOWED_ORIGINS=${{ vars.CORS_ALLOWED_ORIGINS }}
             DB_URL=${{ secrets.DB_URL }}
             DB_USERNAME=${{ secrets.DB_USERNAME }}
             DB_PASSWORD=${{ secrets.DB_PASSWORD }}

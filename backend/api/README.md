@@ -14,5 +14,6 @@ docker compose up -d      # Postgres local
 | `GET /v3/api-docs` | Contrato OpenAPI |
 | `GET /swagger-ui.html` | Swagger UI |
 
-Configuração por variáveis de ambiente: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`,
-`DB_POOL_SIZE`, `PORT`. Migrações em `src/main/resources/db/migration` (Flyway).
+Configuração só por variáveis de ambiente: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`,
+`DB_POOL_SIZE`, `PORT`, `CORS_ALLOWED_ORIGINS`. Perfis `local` (padrão), `test` e `prod`
+(usado pela imagem Docker); detalhes em [docs/deploy.md](../../docs/deploy.md#ambientes-da-api). Migrações em `src/main/resources/db/migration` (Flyway).

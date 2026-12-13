@@ -25,6 +25,7 @@ Em **Settings → Secrets and variables → Actions**.
 | `GCP_REGION` | `southamerica-east1` | Região do Cloud Run e do Artifact Registry |
 | `API_BASE_URL` | `https://spendly-api-xxxx.a.run.app` | Keep-alive e build da web |
 | `CLOUDFLARE_PAGES_PROJECT` | `spendly-web` | Projeto no Cloudflare Pages |
+| `CORS_ALLOWED_ORIGINS` | `https://spendly-web.pages.dev` | Origens da web aceitas pela API, separadas por **espaço** (o deploy do Cloud Run separa variáveis por vírgula), sem `/` no fim e sem curinga |
 
 ### Secrets
 
@@ -39,6 +40,20 @@ Em **Settings → Secrets and variables → Actions**.
 
 Segredos futuros (entram com as features): `JWT_SECRET` e `BREVO_API_KEY` (Fase 2),
 keystore Android em base64 (quando houver distribuição fora do artefato).
+
+## Ambientes da API
+
+A API tem três perfis do Spring. Toda configuração vem de variáveis de ambiente; nenhum
+segredo fica em `application*.yml`.
+
+| Perfil | Quando | Banco | CORS |
+|---|---|---|---|
+| `local` | padrão, sem `SPRING_PROFILES_ACTIVE` | Postgres do `compose.yaml` (sobrescreva com `DB_*`) | `localhost:5173` e `localhost:4173` (sobrescreva com `CORS_ALLOWED_ORIGINS`) |
+| `test` | testes (`@ActiveProfiles("test")`) | Testcontainers | origens fixas de teste |
+| `prod` | imagem Docker / Cloud Run | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` obrigatórias | `CORS_ALLOWED_ORIGINS` obrigatória |
+
+No perfil `prod` não há valor padrão: se faltar alguma variável (ou `CORS_ALLOWED_ORIGINS`
+vier vazia), a API não sobe e o deploy falha, em vez de rodar com configuração errada.
 
 ## Serviços
 
