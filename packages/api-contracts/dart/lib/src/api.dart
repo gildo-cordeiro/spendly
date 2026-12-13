@@ -10,6 +10,7 @@ import 'package:spendly_api/src/auth/basic_auth.dart';
 import 'package:spendly_api/src/auth/bearer_auth.dart';
 import 'package:spendly_api/src/auth/oauth.dart';
 import 'package:spendly_api/src/api/auth_api.dart';
+import 'package:spendly_api/src/api/users_api.dart';
 
 class SpendlyApi {
   static const String basePath = r'http://localhost';
@@ -109,5 +110,11 @@ class SpendlyApi {
   /// by doing that all interceptors will not be executed
   AuthApi getAuthApi() {
     return AuthApi(dio, serializers);
+  }
+
+  /// Get UsersApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  UsersApi getUsersApi() {
+    return UsersApi(dio, serializers);
   }
 }

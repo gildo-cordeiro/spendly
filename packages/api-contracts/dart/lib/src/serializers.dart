@@ -15,28 +15,40 @@ import 'package:spendly_api/src/date_serializer.dart';
 import 'package:spendly_api/src/model/date.dart';
 
 import 'package:spendly_api/src/model/api_problem.dart';
+import 'package:spendly_api/src/model/auth_tokens.dart';
 import 'package:spendly_api/src/model/confirm_email_request.dart';
 import 'package:spendly_api/src/model/error_code.dart';
 import 'package:spendly_api/src/model/field_violation.dart';
+import 'package:spendly_api/src/model/login_request.dart';
+import 'package:spendly_api/src/model/refresh_token_request.dart';
 import 'package:spendly_api/src/model/register_request.dart';
 import 'package:spendly_api/src/model/resend_verification_request.dart';
+import 'package:spendly_api/src/model/session.dart';
 import 'package:spendly_api/src/model/user.dart';
 
 part 'serializers.g.dart';
 
 @SerializersFor([
   ApiProblem,
+  AuthTokens,
   ConfirmEmailRequest,
   ErrorCode,
   FieldViolation,
+  LoginRequest,
+  RefreshTokenRequest,
   RegisterRequest,
   ResendVerificationRequest,
+  Session,
   User,
 ])
 Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(FieldViolation)]),
         () => ListBuilder<FieldViolation>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(Session)]),
+        () => ListBuilder<Session>(),
       )
       ..add(const OneOfSerializer())
       ..add(const AnyOfSerializer())

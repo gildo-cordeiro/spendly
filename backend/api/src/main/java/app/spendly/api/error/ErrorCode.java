@@ -32,6 +32,9 @@ public enum ErrorCode {
       HttpStatus.BAD_REQUEST,
       "Link de verificação inválido",
       "O link de verificação é inválido, expirou ou já foi usado. Peça um novo."),
+  INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "Login inválido", "E-mail ou senha incorretos."),
+  INVALID_REFRESH_TOKEN(
+      HttpStatus.UNAUTHORIZED, "Sessão expirada", "Sua sessão expirou ou foi encerrada. Faça login novamente."),
   INTERNAL_ERROR(
       HttpStatus.INTERNAL_SERVER_ERROR, "Erro interno", "Ocorreu um erro inesperado. Tente novamente mais tarde.");
 

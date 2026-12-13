@@ -22,6 +22,10 @@ const ErrorCode _$EMAIL_ALREADY_REGISTERED =
     const ErrorCode._('EMAIL_ALREADY_REGISTERED');
 const ErrorCode _$INVALID_VERIFICATION_TOKEN =
     const ErrorCode._('INVALID_VERIFICATION_TOKEN');
+const ErrorCode _$INVALID_CREDENTIALS =
+    const ErrorCode._('INVALID_CREDENTIALS');
+const ErrorCode _$INVALID_REFRESH_TOKEN =
+    const ErrorCode._('INVALID_REFRESH_TOKEN');
 const ErrorCode _$INTERNAL_ERROR = const ErrorCode._('INTERNAL_ERROR');
 
 ErrorCode _$valueOf(String name) {
@@ -52,6 +56,10 @@ ErrorCode _$valueOf(String name) {
       return _$EMAIL_ALREADY_REGISTERED;
     case 'INVALID_VERIFICATION_TOKEN':
       return _$INVALID_VERIFICATION_TOKEN;
+    case 'INVALID_CREDENTIALS':
+      return _$INVALID_CREDENTIALS;
+    case 'INVALID_REFRESH_TOKEN':
+      return _$INVALID_REFRESH_TOKEN;
     case 'INTERNAL_ERROR':
       return _$INTERNAL_ERROR;
     default:
@@ -73,6 +81,8 @@ final BuiltSet<ErrorCode> _$values = BuiltSet<ErrorCode>(const <ErrorCode>[
   _$TOO_MANY_REQUESTS,
   _$EMAIL_ALREADY_REGISTERED,
   _$INVALID_VERIFICATION_TOKEN,
+  _$INVALID_CREDENTIALS,
+  _$INVALID_REFRESH_TOKEN,
   _$INTERNAL_ERROR,
 ]);
 
@@ -91,6 +101,8 @@ class _$ErrorCodeMeta {
   ErrorCode get TOO_MANY_REQUESTS => _$TOO_MANY_REQUESTS;
   ErrorCode get EMAIL_ALREADY_REGISTERED => _$EMAIL_ALREADY_REGISTERED;
   ErrorCode get INVALID_VERIFICATION_TOKEN => _$INVALID_VERIFICATION_TOKEN;
+  ErrorCode get INVALID_CREDENTIALS => _$INVALID_CREDENTIALS;
+  ErrorCode get INVALID_REFRESH_TOKEN => _$INVALID_REFRESH_TOKEN;
   ErrorCode get INTERNAL_ERROR => _$INTERNAL_ERROR;
   ErrorCode valueOf(String name) => _$valueOf(name);
   BuiltSet<ErrorCode> get values => _$values;
@@ -118,6 +130,8 @@ class _$ErrorCodeSerializer implements PrimitiveSerializer<ErrorCode> {
     'TOO_MANY_REQUESTS': 'TOO_MANY_REQUESTS',
     'EMAIL_ALREADY_REGISTERED': 'EMAIL_ALREADY_REGISTERED',
     'INVALID_VERIFICATION_TOKEN': 'INVALID_VERIFICATION_TOKEN',
+    'INVALID_CREDENTIALS': 'INVALID_CREDENTIALS',
+    'INVALID_REFRESH_TOKEN': 'INVALID_REFRESH_TOKEN',
     'INTERNAL_ERROR': 'INTERNAL_ERROR',
   };
   static const Map<Object, String> _fromWire = const <Object, String>{
@@ -134,6 +148,8 @@ class _$ErrorCodeSerializer implements PrimitiveSerializer<ErrorCode> {
     'TOO_MANY_REQUESTS': 'TOO_MANY_REQUESTS',
     'EMAIL_ALREADY_REGISTERED': 'EMAIL_ALREADY_REGISTERED',
     'INVALID_VERIFICATION_TOKEN': 'INVALID_VERIFICATION_TOKEN',
+    'INVALID_CREDENTIALS': 'INVALID_CREDENTIALS',
+    'INVALID_REFRESH_TOKEN': 'INVALID_REFRESH_TOKEN',
     'INTERNAL_ERROR': 'INTERNAL_ERROR',
   };
 

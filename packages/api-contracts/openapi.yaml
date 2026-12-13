@@ -50,6 +50,81 @@ paths:
       summary: Reenvia o e-mail de verificação
       tags:
       - auth
+  /v1/auth/login:
+    post:
+      description: "E-mail ou senha errados respondem sempre INVALID_CREDENTIALS,\
+        \ sem dizer qual falhou."
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthTokens"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      summary: Entra com e-mail e senha e abre uma sessão para o dispositivo
+      tags:
+      - auth
+  /v1/auth/logout:
+    post:
+      operationId: logout
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshTokenRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      summary: Encerra a sessão do dispositivo dono do refresh token
+      tags:
+      - auth
+  /v1/auth/refresh:
+    post:
+      description: Cada refresh token vale uma vez. Reusar um já trocado encerra a
+        sessão do dispositivo.
+      operationId: refreshTokens
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshTokenRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthTokens"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      summary: Troca o refresh token por um par novo
+      tags:
+      - auth
   /v1/auth/register:
     post:
       operationId: register
@@ -75,6 +150,76 @@ paths:
       summary: Cria a conta e envia o e-mail de verificação
       tags:
       - auth
+  /v1/auth/sessions:
+    get:
+      operationId: listSessions
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Session"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Lista as sessões ativas do usuário
+      tags:
+      - auth
+  /v1/auth/sessions/{sessionId}:
+    delete:
+      description: O access token da sessão encerrada continua válido até vencer (no
+        máximo 15 minutos).
+      operationId: revokeSession
+      parameters:
+      - in: path
+        name: sessionId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Encerra uma sessão do usuário
+      tags:
+      - auth
+  /v1/me:
+    get:
+      operationId: getMe
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Devolve o usuário logado
+      tags:
+      - users
 components:
   schemas:
     ApiProblem:
@@ -104,6 +249,32 @@ components:
       - status
       - title
       - type
+    AuthTokens:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        accessTokenExpiresAt:
+          type: string
+          format: date-time
+        refreshToken:
+          type: string
+        refreshTokenExpiresAt:
+          type: string
+          format: date-time
+        tokenType:
+          type: string
+          enum:
+          - Bearer
+        user:
+          $ref: "#/components/schemas/User"
+      required:
+      - accessToken
+      - accessTokenExpiresAt
+      - refreshToken
+      - refreshTokenExpiresAt
+      - tokenType
+      - user
     ConfirmEmailRequest:
       type: object
       properties:
@@ -129,6 +300,8 @@ components:
       - TOO_MANY_REQUESTS
       - EMAIL_ALREADY_REGISTERED
       - INVALID_VERIFICATION_TOKEN
+      - INVALID_CREDENTIALS
+      - INVALID_REFRESH_TOKEN
       - INTERNAL_ERROR
     FieldViolation:
       type: object
@@ -140,6 +313,35 @@ components:
           type: string
       required:
       - message
+    LoginRequest:
+      type: object
+      properties:
+        deviceName:
+          type: string
+          description: "Nome do dispositivo, exibido na lista de sessões"
+          maxLength: 100
+          minLength: 0
+        email:
+          type: string
+          maxLength: 254
+          minLength: 0
+        password:
+          type: string
+          format: password
+          maxLength: 200
+          minLength: 0
+      required:
+      - email
+      - password
+    RefreshTokenRequest:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+          maxLength: 100
+          minLength: 0
+      required:
+      - refreshToken
     RegisterRequest:
       type: object
       properties:
@@ -171,6 +373,28 @@ components:
           minLength: 0
       required:
       - email
+    Session:
+      type: object
+      properties:
+        createdAt:
+          type: string
+          format: date-time
+        current:
+          type: boolean
+          description: Sessão do token usado nesta requisição
+        deviceName:
+          type: string
+        id:
+          type: string
+          format: uuid
+        lastUsedAt:
+          type: string
+          format: date-time
+      required:
+      - createdAt
+      - current
+      - id
+      - lastUsedAt
     User:
       type: object
       properties:

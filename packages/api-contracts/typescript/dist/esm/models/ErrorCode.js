@@ -29,6 +29,8 @@ export const ErrorCode = {
     TooManyRequests: 'TOO_MANY_REQUESTS',
     EmailAlreadyRegistered: 'EMAIL_ALREADY_REGISTERED',
     InvalidVerificationToken: 'INVALID_VERIFICATION_TOKEN',
+    InvalidCredentials: 'INVALID_CREDENTIALS',
+    InvalidRefreshToken: 'INVALID_REFRESH_TOKEN',
     InternalError: 'INTERNAL_ERROR',
 };
 export function instanceOfErrorCode(value) {

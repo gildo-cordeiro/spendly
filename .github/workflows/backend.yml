@@ -67,12 +67,16 @@ jobs:
         env:
           WIF: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           CORS_ALLOWED_ORIGINS: ${{ vars.CORS_ALLOWED_ORIGINS }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
         run: |
           if [ -z "$WIF" ] || [ -z "$PROJECT_ID" ] || [ -z "$REGION" ]; then
             echo "::warning::Google Cloud não configurado (ver docs/deploy.md). Deploy pulado."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           elif [ -z "$CORS_ALLOWED_ORIGINS" ]; then
             echo "::error::Variable CORS_ALLOWED_ORIGINS não definida (ver docs/deploy.md)."
+            exit 1
+          elif [ -z "$JWT_SECRET" ]; then
+            echo "::error::Secret JWT_SECRET não definido (ver docs/deploy.md)."
             exit 1
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
@@ -117,3 +121,4 @@ jobs:
             DB_URL=${{ secrets.DB_URL }}
             DB_USERNAME=${{ secrets.DB_USERNAME }}
             DB_PASSWORD=${{ secrets.DB_PASSWORD }}
+            JWT_SECRET=${{ secrets.JWT_SECRET }}

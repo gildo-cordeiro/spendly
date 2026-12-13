@@ -65,18 +65,28 @@ All URIs are relative to *http://localhost*
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 [*AuthApi*](doc/AuthApi.md) | [**confirmEmail**](doc/AuthApi.md#confirmemail) | **POST** /v1/auth/email-verification/confirm | Confirma o e-mail com o token recebido
+[*AuthApi*](doc/AuthApi.md) | [**listSessions**](doc/AuthApi.md#listsessions) | **GET** /v1/auth/sessions | Lista as sessões ativas do usuário
+[*AuthApi*](doc/AuthApi.md) | [**login**](doc/AuthApi.md#login) | **POST** /v1/auth/login | Entra com e-mail e senha e abre uma sessão para o dispositivo
+[*AuthApi*](doc/AuthApi.md) | [**logout**](doc/AuthApi.md#logout) | **POST** /v1/auth/logout | Encerra a sessão do dispositivo dono do refresh token
+[*AuthApi*](doc/AuthApi.md) | [**refreshTokens**](doc/AuthApi.md#refreshtokens) | **POST** /v1/auth/refresh | Troca o refresh token por um par novo
 [*AuthApi*](doc/AuthApi.md) | [**register**](doc/AuthApi.md#register) | **POST** /v1/auth/register | Cria a conta e envia o e-mail de verificação
 [*AuthApi*](doc/AuthApi.md) | [**resendVerificationEmail**](doc/AuthApi.md#resendverificationemail) | **POST** /v1/auth/email-verification/resend | Reenvia o e-mail de verificação
+[*AuthApi*](doc/AuthApi.md) | [**revokeSession**](doc/AuthApi.md#revokesession) | **DELETE** /v1/auth/sessions/{sessionId} | Encerra uma sessão do usuário
+[*UsersApi*](doc/UsersApi.md) | [**getMe**](doc/UsersApi.md#getme) | **GET** /v1/me | Devolve o usuário logado
 
 
 ## Documentation For Models
 
  - [ApiProblem](doc/ApiProblem.md)
+ - [AuthTokens](doc/AuthTokens.md)
  - [ConfirmEmailRequest](doc/ConfirmEmailRequest.md)
  - [ErrorCode](doc/ErrorCode.md)
  - [FieldViolation](doc/FieldViolation.md)
+ - [LoginRequest](doc/LoginRequest.md)
+ - [RefreshTokenRequest](doc/RefreshTokenRequest.md)
  - [RegisterRequest](doc/RegisterRequest.md)
  - [ResendVerificationRequest](doc/ResendVerificationRequest.md)
+ - [Session](doc/Session.md)
  - [User](doc/User.md)
 
 

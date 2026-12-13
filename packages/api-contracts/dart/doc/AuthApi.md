@@ -10,8 +10,13 @@ All URIs are relative to *http://localhost*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**confirmEmail**](AuthApi.md#confirmemail) | **POST** /v1/auth/email-verification/confirm | Confirma o e-mail com o token recebido
+[**listSessions**](AuthApi.md#listsessions) | **GET** /v1/auth/sessions | Lista as sessões ativas do usuário
+[**login**](AuthApi.md#login) | **POST** /v1/auth/login | Entra com e-mail e senha e abre uma sessão para o dispositivo
+[**logout**](AuthApi.md#logout) | **POST** /v1/auth/logout | Encerra a sessão do dispositivo dono do refresh token
+[**refreshTokens**](AuthApi.md#refreshtokens) | **POST** /v1/auth/refresh | Troca o refresh token por um par novo
 [**register**](AuthApi.md#register) | **POST** /v1/auth/register | Cria a conta e envia o e-mail de verificação
 [**resendVerificationEmail**](AuthApi.md#resendverificationemail) | **POST** /v1/auth/email-verification/resend | Reenvia o e-mail de verificação
+[**revokeSession**](AuthApi.md#revokesession) | **DELETE** /v1/auth/sessions/{sessionId} | Encerra uma sessão do usuário
 
 
 # **confirmEmail**
@@ -51,6 +56,169 @@ No authorization required
 
  - **Content-Type**: application/json
  - **Accept**: application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **listSessions**
+> BuiltList<Session> listSessions()
+
+Lista as sessões ativas do usuário
+
+### Example
+```dart
+import 'package:spendly_api/api.dart';
+
+final api = SpendlyApi().getAuthApi();
+
+try {
+    final response = api.listSessions();
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling AuthApi->listSessions: $e\n');
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**BuiltList&lt;Session&gt;**](Session.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json, application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **login**
+> AuthTokens login(loginRequest)
+
+Entra com e-mail e senha e abre uma sessão para o dispositivo
+
+E-mail ou senha errados respondem sempre INVALID_CREDENTIALS, sem dizer qual falhou.
+
+### Example
+```dart
+import 'package:spendly_api/api.dart';
+
+final api = SpendlyApi().getAuthApi();
+final LoginRequest loginRequest = ; // LoginRequest | 
+
+try {
+    final response = api.login(loginRequest);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling AuthApi->login: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **loginRequest** | [**LoginRequest**](LoginRequest.md)|  | 
+
+### Return type
+
+[**AuthTokens**](AuthTokens.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json, application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **logout**
+> logout(refreshTokenRequest)
+
+Encerra a sessão do dispositivo dono do refresh token
+
+### Example
+```dart
+import 'package:spendly_api/api.dart';
+
+final api = SpendlyApi().getAuthApi();
+final RefreshTokenRequest refreshTokenRequest = ; // RefreshTokenRequest | 
+
+try {
+    api.logout(refreshTokenRequest);
+} on DioException catch (e) {
+    print('Exception when calling AuthApi->logout: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **refreshTokenRequest** | [**RefreshTokenRequest**](RefreshTokenRequest.md)|  | 
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **refreshTokens**
+> AuthTokens refreshTokens(refreshTokenRequest)
+
+Troca o refresh token por um par novo
+
+Cada refresh token vale uma vez. Reusar um já trocado encerra a sessão do dispositivo.
+
+### Example
+```dart
+import 'package:spendly_api/api.dart';
+
+final api = SpendlyApi().getAuthApi();
+final RefreshTokenRequest refreshTokenRequest = ; // RefreshTokenRequest | 
+
+try {
+    final response = api.refreshTokens(refreshTokenRequest);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling AuthApi->refreshTokens: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **refreshTokenRequest** | [**RefreshTokenRequest**](RefreshTokenRequest.md)|  | 
+
+### Return type
+
+[**AuthTokens**](AuthTokens.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json, application/problem+json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -133,6 +301,48 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: application/json
+ - **Accept**: application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **revokeSession**
+> revokeSession(sessionId)
+
+Encerra uma sessão do usuário
+
+O access token da sessão encerrada continua válido até vencer (no máximo 15 minutos).
+
+### Example
+```dart
+import 'package:spendly_api/api.dart';
+
+final api = SpendlyApi().getAuthApi();
+final String sessionId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    api.revokeSession(sessionId);
+} on DioException catch (e) {
+    print('Exception when calling AuthApi->revokeSession: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **sessionId** | **String**|  | 
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
  - **Accept**: application/problem+json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

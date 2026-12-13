@@ -21,9 +21,13 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 import * as runtime from '../runtime';
+import { AuthTokensFromJSON, } from '../models/AuthTokens';
 import { ConfirmEmailRequestToJSON, } from '../models/ConfirmEmailRequest';
+import { LoginRequestToJSON, } from '../models/LoginRequest';
+import { RefreshTokenRequestToJSON, } from '../models/RefreshTokenRequest';
 import { RegisterRequestToJSON, } from '../models/RegisterRequest';
 import { ResendVerificationRequestToJSON, } from '../models/ResendVerificationRequest';
+import { SessionFromJSON, } from '../models/Session';
 import { UserFromJSON, } from '../models/User';
 /**
  *
@@ -66,6 +70,171 @@ export class AuthApi extends runtime.BaseAPI {
     confirmEmail(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
             yield this.confirmEmailRaw(requestParameters, initOverrides);
+        });
+    }
+    /**
+     * Creates request options for listSessions without sending the request
+     */
+    listSessionsRequestOpts() {
+        return __awaiter(this, void 0, void 0, function* () {
+            const queryParameters = {};
+            const headerParameters = {};
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/auth/sessions`;
+            return {
+                path: urlPath,
+                method: 'GET',
+                headers: headerParameters,
+                query: queryParameters,
+            };
+        });
+    }
+    /**
+     * Lista as sessões ativas do usuário
+     */
+    listSessionsRaw(initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.listSessionsRequestOpts();
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(SessionFromJSON));
+        });
+    }
+    /**
+     * Lista as sessões ativas do usuário
+     */
+    listSessions(initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.listSessionsRaw(initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
+     * Creates request options for login without sending the request
+     */
+    loginRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['loginRequest'] == null) {
+                throw new runtime.RequiredError('loginRequest', 'Required parameter "loginRequest" was null or undefined when calling login().');
+            }
+            const queryParameters = {};
+            const headerParameters = {};
+            headerParameters['Content-Type'] = 'application/json';
+            let urlPath = `/v1/auth/login`;
+            return {
+                path: urlPath,
+                method: 'POST',
+                headers: headerParameters,
+                query: queryParameters,
+                body: LoginRequestToJSON(requestParameters['loginRequest']),
+            };
+        });
+    }
+    /**
+     * E-mail ou senha errados respondem sempre INVALID_CREDENTIALS, sem dizer qual falhou.
+     * Entra com e-mail e senha e abre uma sessão para o dispositivo
+     */
+    loginRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.loginRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => AuthTokensFromJSON(jsonValue));
+        });
+    }
+    /**
+     * E-mail ou senha errados respondem sempre INVALID_CREDENTIALS, sem dizer qual falhou.
+     * Entra com e-mail e senha e abre uma sessão para o dispositivo
+     */
+    login(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.loginRaw(requestParameters, initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
+     * Creates request options for logout without sending the request
+     */
+    logoutRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['refreshTokenRequest'] == null) {
+                throw new runtime.RequiredError('refreshTokenRequest', 'Required parameter "refreshTokenRequest" was null or undefined when calling logout().');
+            }
+            const queryParameters = {};
+            const headerParameters = {};
+            headerParameters['Content-Type'] = 'application/json';
+            let urlPath = `/v1/auth/logout`;
+            return {
+                path: urlPath,
+                method: 'POST',
+                headers: headerParameters,
+                query: queryParameters,
+                body: RefreshTokenRequestToJSON(requestParameters['refreshTokenRequest']),
+            };
+        });
+    }
+    /**
+     * Encerra a sessão do dispositivo dono do refresh token
+     */
+    logoutRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.logoutRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.VoidApiResponse(response);
+        });
+    }
+    /**
+     * Encerra a sessão do dispositivo dono do refresh token
+     */
+    logout(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            yield this.logoutRaw(requestParameters, initOverrides);
+        });
+    }
+    /**
+     * Creates request options for refreshTokens without sending the request
+     */
+    refreshTokensRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['refreshTokenRequest'] == null) {
+                throw new runtime.RequiredError('refreshTokenRequest', 'Required parameter "refreshTokenRequest" was null or undefined when calling refreshTokens().');
+            }
+            const queryParameters = {};
+            const headerParameters = {};
+            headerParameters['Content-Type'] = 'application/json';
+            let urlPath = `/v1/auth/refresh`;
+            return {
+                path: urlPath,
+                method: 'POST',
+                headers: headerParameters,
+                query: queryParameters,
+                body: RefreshTokenRequestToJSON(requestParameters['refreshTokenRequest']),
+            };
+        });
+    }
+    /**
+     * Cada refresh token vale uma vez. Reusar um já trocado encerra a sessão do dispositivo.
+     * Troca o refresh token por um par novo
+     */
+    refreshTokensRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.refreshTokensRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => AuthTokensFromJSON(jsonValue));
+        });
+    }
+    /**
+     * Cada refresh token vale uma vez. Reusar um já trocado encerra a sessão do dispositivo.
+     * Troca o refresh token por um par novo
+     */
+    refreshTokens(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.refreshTokensRaw(requestParameters, initOverrides);
+            return yield response.value();
         });
     }
     /**
@@ -147,6 +316,53 @@ export class AuthApi extends runtime.BaseAPI {
     resendVerificationEmail(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
             yield this.resendVerificationEmailRaw(requestParameters, initOverrides);
+        });
+    }
+    /**
+     * Creates request options for revokeSession without sending the request
+     */
+    revokeSessionRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['sessionId'] == null) {
+                throw new runtime.RequiredError('sessionId', 'Required parameter "sessionId" was null or undefined when calling revokeSession().');
+            }
+            const queryParameters = {};
+            const headerParameters = {};
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/auth/sessions/{sessionId}`;
+            urlPath = urlPath.replace('{sessionId}', encodeURIComponent(String(requestParameters['sessionId'])));
+            return {
+                path: urlPath,
+                method: 'DELETE',
+                headers: headerParameters,
+                query: queryParameters,
+            };
+        });
+    }
+    /**
+     * O access token da sessão encerrada continua válido até vencer (no máximo 15 minutos).
+     * Encerra uma sessão do usuário
+     */
+    revokeSessionRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.revokeSessionRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.VoidApiResponse(response);
+        });
+    }
+    /**
+     * O access token da sessão encerrada continua válido até vencer (no máximo 15 minutos).
+     * Encerra uma sessão do usuário
+     */
+    revokeSession(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            yield this.revokeSessionRaw(requestParameters, initOverrides);
         });
     }
 }

@@ -51,18 +51,28 @@ All URIs are relative to *http://localhost*
 | Class | Method | HTTP request | Description
 | ----- | ------ | ------------ | -------------
 *AuthApi* | [**confirmEmail**](docs/AuthApi.md#confirmemailoperation) | **POST** /v1/auth/email-verification/confirm | Confirma o e-mail com o token recebido
+*AuthApi* | [**listSessions**](docs/AuthApi.md#listsessions) | **GET** /v1/auth/sessions | Lista as sessões ativas do usuário
+*AuthApi* | [**login**](docs/AuthApi.md#loginoperation) | **POST** /v1/auth/login | Entra com e-mail e senha e abre uma sessão para o dispositivo
+*AuthApi* | [**logout**](docs/AuthApi.md#logout) | **POST** /v1/auth/logout | Encerra a sessão do dispositivo dono do refresh token
+*AuthApi* | [**refreshTokens**](docs/AuthApi.md#refreshtokens) | **POST** /v1/auth/refresh | Troca o refresh token por um par novo
 *AuthApi* | [**register**](docs/AuthApi.md#registeroperation) | **POST** /v1/auth/register | Cria a conta e envia o e-mail de verificação
 *AuthApi* | [**resendVerificationEmail**](docs/AuthApi.md#resendverificationemail) | **POST** /v1/auth/email-verification/resend | Reenvia o e-mail de verificação
+*AuthApi* | [**revokeSession**](docs/AuthApi.md#revokesession) | **DELETE** /v1/auth/sessions/{sessionId} | Encerra uma sessão do usuário
+*UsersApi* | [**getMe**](docs/UsersApi.md#getme) | **GET** /v1/me | Devolve o usuário logado
 
 
 ### Models
 
 - [ApiProblem](docs/ApiProblem.md)
+- [AuthTokens](docs/AuthTokens.md)
 - [ConfirmEmailRequest](docs/ConfirmEmailRequest.md)
 - [ErrorCode](docs/ErrorCode.md)
 - [FieldViolation](docs/FieldViolation.md)
+- [LoginRequest](docs/LoginRequest.md)
+- [RefreshTokenRequest](docs/RefreshTokenRequest.md)
 - [RegisterRequest](docs/RegisterRequest.md)
 - [ResendVerificationRequest](docs/ResendVerificationRequest.md)
+- [Session](docs/Session.md)
 - [User](docs/User.md)
 
 ### Authorization

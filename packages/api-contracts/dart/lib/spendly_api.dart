@@ -11,12 +11,17 @@ export 'package:spendly_api/src/serializers.dart';
 export 'package:spendly_api/src/model/date.dart';
 
 export 'package:spendly_api/src/api/auth_api.dart';
+export 'package:spendly_api/src/api/users_api.dart';
 
 export 'package:spendly_api/src/model/api_problem.dart';
+export 'package:spendly_api/src/model/auth_tokens.dart';
 export 'package:spendly_api/src/model/confirm_email_request.dart';
 export 'package:spendly_api/src/model/error_code.dart';
 export 'package:spendly_api/src/model/field_violation.dart';
+export 'package:spendly_api/src/model/login_request.dart';
+export 'package:spendly_api/src/model/refresh_token_request.dart';
 export 'package:spendly_api/src/model/register_request.dart';
 export 'package:spendly_api/src/model/resend_verification_request.dart';
+export 'package:spendly_api/src/model/session.dart';
 export 'package:spendly_api/src/model/user.dart';
 
