@@ -1,6 +1,5 @@
 name: pr-checks
 
-# Valida convenções de todo PR, independente do app tocado.
 on:
   pull_request:
     types: [opened, reopened, synchronize, edited]
@@ -17,7 +16,6 @@ jobs:
         env:
           BRANCH: ${{ github.head_ref }}
         run: |
-          # Branches criadas por bots de dependência ficam de fora.
           if [[ "$BRANCH" == dependabot/* ]]; then
             echo "Branch do Dependabot, ignorada: $BRANCH"
             exit 0

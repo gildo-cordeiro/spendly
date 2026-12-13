@@ -72,6 +72,11 @@ testes e agente de revisão do app).
 - Cores da marca: use os tokens (`apps/web/src/index.css`,
   `apps/mobile/lib/app/theme/spendly_colors.dart`), nunca hex solto.
 - Flutter: importe `package:material_ui/material_ui.dart`.
+- **Comentários no código só quando necessários.** O código deve se explicar por nomes
+  claros. Comente apenas o "porquê" não óbvio (regra de negócio, workaround, limitação
+  externa). Não escreva comentários que repetem o que o código faz, narram a mudança
+  ("adicionado", "corrigido", "novo") ou marcam seções óbvias. Documentação de API pública
+  (Javadoc, `///`, TSDoc) só onde agrega.
 
 ## Skills
 
