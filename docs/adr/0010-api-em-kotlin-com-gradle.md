@@ -42,3 +42,6 @@ também destoava do resto do monorepo, em que cada app fica em `apps/`.
 - Única diferença de comportamento conhecida: o `trim()` do Kotlin também remove espaços não
   separáveis (NBSP) de nome e e-mail, o que o `strip()` do Java não fazia.
 - Skill `spendly-api` e agente `api-reviewer` passam a cobrar Kotlin idiomático.
+- O handler de erros do [ADR 0003](0003-convencoes-do-contrato-da-api.md) passa a se chamar
+  `GlobalExceptionHandler` e continua sendo o único lugar que responde erros, sempre como
+  `ProblemDetail`.

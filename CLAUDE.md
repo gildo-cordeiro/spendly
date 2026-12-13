@@ -30,9 +30,11 @@ Detalhes em [docs/development.md](docs/development.md) e [docs/deploy.md](docs/d
 6. **Nenhum segredo no repositório** (ele é público). Use variáveis de ambiente e GitHub Secrets.
 7. **Dinheiro nunca em ponto flutuante.** `BigDecimal`/centavos no backend; centavos ou o
    tipo do contrato nos clientes.
-8. **Decisão de arquitetura nova vira ADR** em [docs/adr/](docs/adr/README.md), no mesmo PR.
+8. **Erros num lugar só.** Na API, todo erro passa pelo `GlobalExceptionHandler`
+   (`@RestControllerAdvice`) e sai como `ProblemDetail`; controllers só lançam `ApiException`.
+9. **Decisão de arquitetura nova vira ADR** em [docs/adr/](docs/adr/README.md), no mesmo PR.
    Os ADRs nascem ao longo do projeto, quando a decisão é implementada.
-9. **Deploys independentes.** Cada app tem seu workflow com filtro de paths. Ao criar
+10. **Deploys independentes.** Cada app tem seu workflow com filtro de paths. Ao criar
    pastas novas, ajuste os `paths` do workflow certo.
 
 ## Regras de negócio que não podem quebrar

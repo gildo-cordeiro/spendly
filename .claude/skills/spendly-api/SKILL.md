@@ -64,7 +64,10 @@ Siga a organização que já existir no código antes de criar uma nova.
   `packages/api-contracts/generate.sh` e faça commit de tudo junto. Nunca edite `openapi.yaml`
   nem os clientes gerados à mão.
 - Mudança incompatível no contrato: sinalize no PR e coordene com mobile e web.
-- Erros num formato único (ex.: Problem Details do Spring), sem stack trace nem detalhes internos.
+- Erros só pelo `GlobalExceptionHandler` (`error/`, `@RestControllerAdvice`), respondendo
+  `ProblemDetail` (RFC 9457) com `code` do `ErrorCode`. Regra de negócio lança `ApiException`;
+  controller nunca monta resposta de erro nem tem `@ExceptionHandler` próprio, e não se cria
+  outro advice. Sem stack trace nem detalhes internos na resposta.
 
 ## Autenticação (decidida, não reinvente)
 

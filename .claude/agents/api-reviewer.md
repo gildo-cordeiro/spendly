@@ -38,6 +38,9 @@ para leitura e verificação (`git diff`, `git log`, `./gradlew build`).
 - Endpoints novos protegidos por padrão; só `/health` e a documentação são públicos.
 - Autorização por recurso: o usuário só acessa dados das contas de que participa (checar IDOR).
 - Entrada validada com Bean Validation; erros não vazam stack trace nem dados internos.
+- Erros tratados só no `GlobalExceptionHandler` (`@RestControllerAdvice`) e respondidos como
+  `ProblemDetail` com `code` do `ErrorCode`: nada de `@ExceptionHandler` em controller, outro
+  advice ou `ResponseEntity` de erro montado à mão; falhas de negócio lançam `ApiException`.
 - Nenhum segredo em código ou `application.yml`; tudo por variável de ambiente.
 - Dados financeiros e tokens fora dos logs.
 
