@@ -54,7 +54,7 @@ echo "GCP_SERVICE_ACCOUNT=$SA"
 ```
 
 Cadastre os valores impressos como GitHub Secrets, e `GCP_PROJECT_ID` / `GCP_REGION`
-como GitHub Variables (ver [docs/deploy.md](../../docs/deploy.md)).
+como GitHub Variables (ver [docs/deploy.md](../deploy.md)).
 
 O serviço do Cloud Run (`spendly-api`) é criado no primeiro deploy, com
 `min-instances=0` e `max-instances=2` para ficar no plano gratuito. Os bindings são
