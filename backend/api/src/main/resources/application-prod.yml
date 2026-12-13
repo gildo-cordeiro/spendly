@@ -1,0 +1,10 @@
+# Sem valor padrão de propósito: se faltar variável, a API não sobe.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+spendly:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS}

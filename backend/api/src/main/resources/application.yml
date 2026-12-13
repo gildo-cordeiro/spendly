@@ -4,11 +4,9 @@ spring:
   threads:
     virtual:
       enabled: true
+  profiles:
+    default: local
   datasource:
-    # Em produção vem de variáveis de ambiente (GitHub Secrets -> Cloud Run).
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/spendly}
-    username: ${DB_USERNAME:spendly}
-    password: ${DB_PASSWORD:spendly}
     hikari:
       # Free tier do Supabase tem poucas conexões; mantenha o pool pequeno.
       maximum-pool-size: ${DB_POOL_SIZE:5}
@@ -41,3 +39,4 @@ springdoc:
   api-docs:
     path: /v3/api-docs
   writer-with-order-by-keys: true
+

@@ -1,0 +1,10 @@
+# Padrões do Postgres do compose.yaml: credenciais só de desenvolvimento, não são segredos.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/spendly}
+    username: ${DB_USERNAME:spendly}
+    password: ${DB_PASSWORD:spendly}
+
+spendly:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:4173}
