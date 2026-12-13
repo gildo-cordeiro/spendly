@@ -1,0 +1,9 @@
+# Documentação do Spendly
+
+- [Arquitetura](architecture.md): visão geral, stack e decisões em vigor.
+- [Desenvolvimento local](development.md): como rodar cada app.
+- [Deploy e CI/CD](deploy.md): workflows, segredos e configuração dos serviços.
+- [ADRs](adr/README.md): registro das decisões de arquitetura.
+
+A especificação de produto completa fica no Google Doc
+"SPENDLY — Especificação do Produto e Arquitetura" (pasta do projeto no Drive).

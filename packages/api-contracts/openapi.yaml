@@ -1,0 +1,14 @@
+openapi: 3.1.0
+info:
+  title: Spendly API
+  version: v1
+servers:
+- description: Generated server url
+  url: http://localhost
+paths: {}
+components:
+  securitySchemes:
+    bearerAuth:
+      bearerFormat: JWT
+      scheme: bearer
+      type: http

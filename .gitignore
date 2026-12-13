@@ -1,0 +1,18 @@
+# SO / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# Segredos
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+key.properties
+
+# Clientes gerados ainda não versionados
+packages/api-contracts/node_modules/
+openapitools.json

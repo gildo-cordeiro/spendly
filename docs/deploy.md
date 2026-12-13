@@ -1,0 +1,50 @@
+# Deploy e CI/CD
+
+Cada app tem seu próprio workflow em `.github/workflows/`, disparado só quando a sua pasta
+muda. PRs rodam só a validação; o deploy acontece em `push` na `main`.
+
+| Workflow | Dispara com mudanças em | Valida | Entrega |
+|---|---|---|---|
+| `backend.yml` | `backend/api/**`, `packages/api-contracts/**` | `mvnw verify` + contrato OpenAPI atualizado | Imagem no Artifact Registry e deploy no Cloud Run |
+| `web.yml` | `apps/web/**` | lint, typecheck, testes, build | Deploy no Cloudflare Pages |
+| `mobile.yml` | `apps/mobile/**` | analyze, formatação, testes | APK como artefato do workflow |
+| `supabase-keepalive.yml` | agenda (a cada 3 dias) ou manual | — | `GET /health` da API |
+
+Os jobs de deploy verificam se a configuração existe. Enquanto ela não for cadastrada,
+eles são pulados com um aviso, sem falhar o workflow.
+
+## Configuração no GitHub
+
+Em **Settings → Secrets and variables → Actions**.
+
+### Variables (não sensíveis)
+
+| Nome | Exemplo | Uso |
+|---|---|---|
+| `GCP_PROJECT_ID` | `spendly-123456` | Projeto do Google Cloud |
+| `GCP_REGION` | `southamerica-east1` | Região do Cloud Run e do Artifact Registry |
+| `API_BASE_URL` | `https://spendly-api-xxxx.a.run.app` | Keep-alive e build da web |
+| `CLOUDFLARE_PAGES_PROJECT` | `spendly-web` | Projeto no Cloudflare Pages |
+
+### Secrets
+
+| Nome | Uso |
+|---|---|
+| `GCP_WORKLOAD_IDENTITY_PROVIDER` | Provider do Workload Identity Federation (`projects/<n>/locations/global/workloadIdentityPools/github/providers/github`) |
+| `GCP_SERVICE_ACCOUNT` | Service account de deploy (`deployer@<projeto>.iam.gserviceaccount.com`) |
+| `DB_URL` | JDBC do Supabase (`jdbc:postgresql://<host>:5432/postgres?sslmode=require`) |
+| `DB_USERNAME` / `DB_PASSWORD` | Credenciais do Postgres do Supabase |
+| `CLOUDFLARE_API_TOKEN` | Token com permissão "Cloudflare Pages: Edit" |
+| `CLOUDFLARE_ACCOUNT_ID` | ID da conta Cloudflare |
+
+Segredos futuros (entram com as features): `JWT_SECRET` e `BREVO_API_KEY` (Fase 2),
+keystore Android em base64 (quando houver distribuição fora do artefato).
+
+## Serviços
+
+- **Google Cloud**: passo a passo em [infrastructure/google-cloud](../infrastructure/google-cloud/README.md).
+- **Supabase**: crie um projeto gratuito (região `sa-east-1`, perto do Cloud Run), copie a
+  connection string (Settings → Database) para `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`. Use a
+  conexão direta ou o pooler em modo sessão, porque o Flyway precisa de sessão.
+- **Cloudflare Pages**: crie o projeto com "Direct Upload" (sem conectar o Git) com o nome
+  de `CLOUDFLARE_PAGES_PROJECT` e gere um API token com "Cloudflare Pages: Edit".

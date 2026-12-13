@@ -1,0 +1,30 @@
+# Architecture Decision Records (ADRs)
+
+Decisões de arquitetura relevantes do Spendly ficam registradas aqui. Os ADRs nascem ao
+longo do projeto, no momento em que a decisão é tomada ou implementada, e não todos de uma vez.
+
+## Quando escrever um ADR
+
+Escreva um ADR quando a decisão:
+- escolhe ou troca uma tecnologia, serviço ou provedor;
+- muda a estrutura do repositório, os contratos da API ou o modelo de segurança;
+- seria difícil ou cara de desfazer;
+- vai gerar a pergunta "por que foi feito assim?" daqui a alguns meses.
+
+## Como escrever
+
+1. Copie o [template](0000-template.md) para `NNNN-titulo-curto.md`, com o próximo número livre.
+2. Preencha contexto, decisão, alternativas e consequências. Seja breve.
+3. Inclua o ADR no mesmo PR da mudança que ele explica e adicione-o ao índice abaixo.
+4. ADR aceito não é reescrito: para mudar de ideia, crie um novo que o substitui e marque o
+   antigo como "Substituída por".
+
+As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
+[docs/architecture.md](../architecture.md); viram ADR quando forem implementadas.
+
+## Índice
+
+| # | Decisão | Status |
+|---|---------|--------|
+| [0001](0001-registrar-decisoes-com-adrs.md) | Registrar decisões de arquitetura com ADRs | Aceita |
+| [0002](0002-monorepo-com-deploys-independentes.md) | Monorepo com deploys independentes por app | Aceita |

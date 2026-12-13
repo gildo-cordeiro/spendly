@@ -1,0 +1,16 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+  - package-ecosystem: maven
+    directory: /backend/api
+    schedule: { interval: monthly }
+  - package-ecosystem: npm
+    directory: /apps/web
+    schedule: { interval: monthly }
+    groups:
+      web-deps: { patterns: ["*"] }
+  - package-ecosystem: pub
+    directory: /apps/mobile
+    schedule: { interval: monthly }

@@ -1,0 +1,67 @@
+# CLAUDE.md
+
+Guia para agentes de IA (e pessoas) que trabalham neste repositório.
+
+## Projeto
+
+Spendly: finanças pessoais e de casal. Monorepo com três apps independentes que
+compartilham uma API. Visão geral em [docs/architecture.md](docs/architecture.md).
+
+| Pasta | Stack | Comandos principais |
+|---|---|---|
+| `apps/mobile` | Flutter (Android) | `flutter pub get`, `flutter analyze`, `flutter test`, `flutter build apk` |
+| `apps/web` | React + TS (Vite) | `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` |
+| `backend/api` | Spring Boot, Java 21, Maven | `./mvnw verify` (precisa de Docker), `./mvnw spring-boot:run` |
+| `packages/api-contracts` | OpenAPI + clientes gerados | `./generate.sh` |
+
+Detalhes em [docs/development.md](docs/development.md) e [docs/deploy.md](docs/deploy.md).
+
+## Regras do projeto
+
+1. **Não implemente features sem autorização explícita do Gildo.** Proponha, espere o ok.
+2. **Orçamento zero.** Só serviços com plano gratuito. Não adicione dependência de serviço pago.
+3. **Regras financeiras só na API.** Mobile e web exibem e validam formato; não calculam
+   totais, 50/30/20, parcelas ou saldos.
+4. **Contrato primeiro.** Endpoint novo ou alterado: rode `./mvnw verify` (regrava
+   `packages/api-contracts/openapi.yaml`), regenere os clientes e faça commit junto.
+   Nunca edite `openapi.yaml` ou clientes gerados à mão.
+5. **Schema só por Flyway.** Nova migração `V<n>__descricao.sql`; nunca edite uma já
+   aplicada. Hibernate fica em `ddl-auto: validate`.
+6. **Nenhum segredo no repositório** (ele é público). Use variáveis de ambiente e GitHub Secrets.
+7. **Dinheiro nunca em ponto flutuante.** `BigDecimal`/centavos no backend; centavos ou o
+   tipo do contrato nos clientes.
+8. **Decisão de arquitetura nova vira ADR** em [docs/adr/](docs/adr/README.md), no mesmo PR.
+   Os ADRs nascem ao longo do projeto, quando a decisão é implementada.
+9. **Deploys independentes.** Cada app tem seu workflow com filtro de paths. Ao criar
+   pastas novas, ajuste os `paths` do workflow certo.
+
+## Regras de negócio que não podem quebrar
+
+- Toda despesa tem um responsável pelo registro.
+- Despesa compartilhada conta **uma única vez** no orçamento conjunto.
+- Despesas pessoais e compartilhadas não se confundem.
+- Parcelas distribuídas nos meses corretos, com a soma igual ao total.
+- Categorias têm classificação 50/30/20.
+- Histórico financeiro é preservado; permissões da conta compartilhada são checadas no backend.
+
+## Convenções
+
+- Idioma: código e identificadores em inglês; documentação, mensagens de commit e textos
+  da interface em português (pt-BR).
+- Commits pequenos e descritivos; um PR por assunto, citando os apps afetados.
+- Cores da marca: use os tokens (`apps/web/src/index.css`,
+  `apps/mobile/lib/app/theme/spendly_colors.dart`), nunca hex solto.
+- Flutter: importe `package:material_ui/material_ui.dart`.
+
+## Revisão
+
+Há um agente de revisão por app em `.claude/agents/`. Use o que corresponde ao que mudou
+antes de abrir ou atualizar um PR:
+
+| Agente | Quando usar |
+|---|---|
+| `mobile-reviewer` | Mudanças em `apps/mobile` |
+| `web-reviewer` | Mudanças em `apps/web` |
+| `api-reviewer` | Mudanças em `backend/api` ou `packages/api-contracts` |
+
+Se o PR tocar mais de um app, rode um agente para cada.

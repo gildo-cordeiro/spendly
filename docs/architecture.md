@@ -1,0 +1,61 @@
+# Arquitetura
+
+O Spendly é uma plataforma de finanças pessoais e de casal, com app mobile, app web e uma
+API própria que concentra todas as regras de negócio. Mobile e web nunca calculam regras
+financeiras por conta própria: consomem a API.
+
+```
+ ┌──────────────┐   ┌──────────────┐
+ │ apps/mobile  │   │   apps/web   │
+ │  Flutter     │   │ React + TS   │
+ │  (APK)       │   │ (CF Pages)   │
+ └──────┬───────┘   └──────┬───────┘
+        │   HTTPS + JWT    │
+        └────────┬─────────┘
+          ┌──────▼───────┐        ┌──────────────┐
+          │ backend/api  │───────▶│  Postgres    │
+          │ Spring Boot  │  JDBC  │  (Supabase)  │
+          │ (Cloud Run)  │        └──────────────┘
+          └──────┬───────┘
+                 │ API HTTP
+          ┌──────▼───────┐
+          │    Brevo     │ e-mails transacionais
+          └──────────────┘
+```
+
+## Restrição principal: orçamento zero
+
+Só usamos serviços com plano gratuito suficiente para o uso previsto. Qualquer serviço
+novo precisa mostrar o plano gratuito e o que acontece ao atingir o limite.
+
+## Decisões em vigor
+
+Decisões confirmadas em 2026-12-13. As que ainda não têm ADR ganham um quando forem
+implementadas (ver [processo](adr/README.md)).
+
+| Área | Decisão |
+|---|---|
+| Repositório | Monorepo público no GitHub, deploys separados com filtro de paths ([ADR 0002](adr/0002-monorepo-com-deploys-independentes.md)) |
+| Backend | Spring Boot, Java 21, Maven, no Google Cloud Run (escala a zero). Migrações com Flyway, Hibernate em `validate` |
+| Banco | Postgres no Supabase gratuito, usado só como banco. Workflow a cada 3 dias chama `GET /health` (que consulta o banco) para o projeto não pausar |
+| Autenticação | Própria, no Spring Security: BCrypt, access JWT de 15 min validado sem banco, refresh token opaco com hash no banco, rotação a cada uso, revogável por dispositivo |
+| E-mails | Brevo gratuito (300/dia) para verificação, recuperação de senha e convites |
+| Web | React + TypeScript (Vite) no Cloudflare Pages, deploy pelo GitHub Actions |
+| Mobile | Flutter, APK Android gerado no GitHub Actions |
+| Lembretes | Notificações locais no Flutter (`flutter_local_notifications`). FCM só depois, para avisos entre o casal |
+| Contratos | OpenAPI gerado pela API em `packages/api-contracts`, de onde saem os clientes Dart e TypeScript |
+| Segredos | Só em GitHub Secrets; valores não sensíveis em GitHub Variables. Google Cloud via Workload Identity Federation |
+
+## Fases
+
+1. Fundação (monorepo, apps, pipelines, contratos, design system)
+2. Gestão financeira básica (cadastro/auth, despesas, categorias, parcelas, resumo mensal)
+3. Planejamento (receitas, orçamento, 50/30/20, indicadores, histórico)
+4. Recursos adicionais (lembretes, conta compartilhada, convites, permissões, auditoria)
+5. Finalização (testes integrados, validação de cálculos, deploys)
+
+## Identidade visual
+
+Tokens de cor definidos na spec, espelhados em `apps/web/src/index.css` e
+`apps/mobile/lib/app/theme/spendly_colors.dart`. Azul principal `#5275D8`,
+lilás `#A995E8`, texto `#202A44`, fundo `#F5F7FB`.
