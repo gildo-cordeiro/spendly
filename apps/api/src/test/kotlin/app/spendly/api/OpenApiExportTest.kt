@@ -13,11 +13,6 @@ import org.springframework.test.web.servlet.get
 
 private val CONTRACT = Path.of("../../packages/api-contracts/openapi.yaml")
 
-/**
- * Exporta o contrato OpenAPI gerado pela API para packages/api-contracts.
- * O CI falha se o arquivo commitado estiver diferente do gerado
- * (ver packages/api-contracts/README.md).
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")

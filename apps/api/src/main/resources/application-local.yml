@@ -1,4 +1,3 @@
-# Padrões de desenvolvimento (Postgres do compose.yaml e chave JWT): não são segredos.
 spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/spendly}

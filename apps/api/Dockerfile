@@ -1,4 +1,3 @@
-# Build
 FROM eclipse-temurin:21-jdk-alpine AS build
 WORKDIR /workspace
 COPY gradlew settings.gradle.kts build.gradle.kts gradle.properties ./
@@ -7,7 +6,6 @@ RUN ./gradlew --no-daemon -q dependencies > /dev/null
 COPY src src
 RUN ./gradlew --no-daemon -q bootJar
 
-# Runtime
 FROM eclipse-temurin:21-jre-alpine
 RUN addgroup -S spendly && adduser -S spendly -G spendly
 USER spendly

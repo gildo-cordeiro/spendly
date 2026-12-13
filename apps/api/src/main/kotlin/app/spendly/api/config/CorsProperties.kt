@@ -4,10 +4,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties
 
 private val WHITESPACE = Regex("\\s+")
 
-/**
- * Aceita origens separadas por espaço além de vírgula porque o deploy do Cloud Run usa a
- * vírgula como separador de variáveis.
- */
 @ConfigurationProperties(prefix = "spendly.cors")
 class CorsProperties(allowedOrigins: List<String>?) {
 

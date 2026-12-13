@@ -47,7 +47,6 @@ private val PUBLIC_REQUESTS: RequestMatcher = OrRequestMatcher(
         listOf(pathPattern("/health"), pathPattern("/health/**")),
 )
 
-/** API stateless: tudo exige autenticação, exceto health, documentação e os endpoints públicos de auth. */
 @Configuration
 @EnableConfigurationProperties(CorsProperties::class, AuthProperties::class)
 class SecurityConfig {
@@ -57,7 +56,6 @@ class SecurityConfig {
         http: HttpSecurity,
         @Qualifier("handlerExceptionResolver") exceptionResolver: HandlerExceptionResolver,
     ): SecurityFilterChain {
-        // 401/403 passam pelo ApiExceptionHandler para sair no mesmo formato Problem Details.
         val entryPoint = AuthenticationEntryPoint { request, response, ex ->
             if (exceptionResolver.resolveException(request, response, null, ex) == null) {
                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED)
@@ -91,10 +89,6 @@ class SecurityConfig {
         return http.build()
     }
 
-    /**
-     * Rotas públicas ignoram o header Authorization: um access token vencido enviado junto com o
-     * refresh não pode derrubar o próprio refresh com 401.
-     */
     private fun ignoringPublicRequests(): BearerTokenResolver {
         val delegate = DefaultBearerTokenResolver()
         return BearerTokenResolver { request -> if (PUBLIC_REQUESTS.matches(request)) null else delegate.resolve(request) }
@@ -109,7 +103,6 @@ class SecurityConfig {
             allowedOrigins = properties.allowedOrigins
             allowedMethods = listOf("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
             allowedHeaders = listOf("Authorization", "Content-Type", "Accept")
-            // Autenticação por header Authorization (JWT), sem cookies.
             allowCredentials = false
             setMaxAge(Duration.ofHours(1))
         }

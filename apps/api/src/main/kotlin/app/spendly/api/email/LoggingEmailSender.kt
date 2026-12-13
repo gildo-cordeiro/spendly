@@ -6,10 +6,6 @@ import org.springframework.stereotype.Component
 
 private val log = LoggerFactory.getLogger(LoggingEmailSender::class.java)
 
-/**
- * Substituto do envio real até a integração com o Brevo (issue #15). O corpo só vai para o log
- * quando `spendly.email.log-body` está ligado (perfil local), porque carrega tokens.
- */
 @Component
 class LoggingEmailSender(@Value("\${spendly.email.log-body:false}") private val logBody: Boolean) : EmailSender {
 

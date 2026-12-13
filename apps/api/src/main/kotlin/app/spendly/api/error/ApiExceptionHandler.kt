@@ -19,7 +19,6 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 private val log = LoggerFactory.getLogger(ApiExceptionHandler::class.java)
 
-/** Converte toda falha da API em Problem Details (RFC 9457) com `code` estável e textos em pt-BR. */
 @RestControllerAdvice
 class ApiExceptionHandler : ResponseEntityExceptionHandler() {
 

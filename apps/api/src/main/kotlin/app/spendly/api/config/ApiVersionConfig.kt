@@ -6,7 +6,6 @@ import org.springframework.web.method.HandlerTypePredicate
 import org.springframework.web.servlet.config.annotation.PathMatchConfigurer
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
 
-/** Prefixa com /v1 todos os controllers de negócio da API; health e docs ficam fora. */
 @Configuration
 class ApiVersionConfig : WebMvcConfigurer {
 

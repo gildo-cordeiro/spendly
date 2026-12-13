@@ -30,10 +30,6 @@ data class SessionView(
     val current: Boolean,
 )
 
-/**
- * Login com e-mail ainda não verificado é aceito de propósito enquanto não há envio real de
- * e-mail (ADR 0009); a resposta informa `emailVerified` para os apps.
- */
 @Service
 class AuthenticationService internal constructor(
     private val users: UserRepository,
@@ -58,7 +54,6 @@ class AuthenticationService internal constructor(
         return issueTokens(user, session, now)
     }
 
-    /** O reuso de um refresh já trocado indica roubo: a sessão inteira do dispositivo é revogada. */
     @Transactional(noRollbackFor = [ApiException::class])
     fun refresh(rawToken: String): AuthResult {
         val tokenHash = OpaqueTokens.hash(rawToken)

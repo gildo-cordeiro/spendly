@@ -6,7 +6,6 @@ import jakarta.validation.ConstraintValidatorContext
 import jakarta.validation.Payload
 import kotlin.reflect.KClass
 
-/** O BCrypt ignora o que passa de 72 bytes, então o limite é em bytes UTF-8, não em caracteres. */
 @Target(AnnotationTarget.FIELD)
 @Retention(AnnotationRetention.RUNTIME)
 @Constraint(validatedBy = [PasswordValidator::class])

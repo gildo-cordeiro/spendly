@@ -1,4 +1,3 @@
-# Sem valor padrão de propósito: se faltar variável, a API não sobe.
 spring:
   datasource:
     url: ${DB_URL}

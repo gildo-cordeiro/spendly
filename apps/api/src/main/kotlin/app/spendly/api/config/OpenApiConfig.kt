@@ -23,7 +23,6 @@ private const val PROBLEM_SCHEMA = "ApiProblem"
 private const val FIELD_VIOLATION_SCHEMA = "FieldViolation"
 private const val ERROR_CODE_SCHEMA = "ErrorCode"
 
-/** Metadados e convenções do contrato OpenAPI exportado para packages/api-contracts (ADR 0003). */
 @Configuration
 class OpenApiConfig {
 

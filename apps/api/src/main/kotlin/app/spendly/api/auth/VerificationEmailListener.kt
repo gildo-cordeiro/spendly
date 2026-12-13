@@ -19,7 +19,6 @@ private val VERIFICATION_EMAIL_BODY = """
     |
 """.trimMargin()
 
-/** Envia só depois do commit, e uma falha no envio não desfaz o cadastro: o usuário pode pedir reenvio. */
 @Component
 internal class VerificationEmailListener(
     private val emailSender: EmailSender,

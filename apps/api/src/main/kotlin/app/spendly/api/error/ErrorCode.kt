@@ -3,10 +3,6 @@ package app.spendly.api.error
 import java.net.URI
 import org.springframework.http.HttpStatus
 
-/**
- * Códigos estáveis de erro do contrato. Os clientes decidem o comportamento pelo `code`;
- * título e detalhe são textos em pt-BR para exibição e podem mudar.
- */
 enum class ErrorCode(val status: HttpStatus, val title: String, val defaultDetail: String) {
     BAD_REQUEST(HttpStatus.BAD_REQUEST, "Requisição inválida", "A requisição não pôde ser interpretada."),
     VALIDATION_FAILED(HttpStatus.BAD_REQUEST, "Dados inválidos", "Um ou mais campos estão inválidos."),

@@ -40,7 +40,6 @@ class EmailVerificationService internal constructor(
         checkNotNull(users.findByIdOrNull(consumed.userId)).markEmailVerified(now)
     }
 
-    /** Não revela se o e-mail tem conta: quem chama responde igual em todos os casos. */
     @Transactional
     fun resend(email: String) {
         val now = Instant.now()
