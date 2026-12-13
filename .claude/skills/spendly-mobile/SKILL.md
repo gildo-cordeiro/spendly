@@ -1,0 +1,84 @@
+---
+name: spendly-mobile
+description: Implementa e mantém o app mobile do Spendly em apps/mobile (Flutter, Android). Use para telas, navegação inferior, formulário de despesa, resumo mensal, planilha do mês, categorias, conta compartilhada, integração com a API, lembretes locais, tema e o build do APK no GitHub Actions.
+---
+
+# Spendly — App mobile (apps/mobile)
+
+Leia o `CLAUDE.md` da raiz antes de começar: ele prevalece sobre esta skill. Produto e decisões
+em `docs/architecture.md`; comandos em `docs/development.md`.
+
+## Antes de escrever código
+
+1. Feature nova só com o ok explícito do Gildo. Proponha um plano curto e espere.
+2. Orçamento zero: nenhum pacote ou serviço pago.
+3. Gerência de estado, navegação e injeção de dependência ainda não foram escolhidas. A primeira
+   escolha é proposta ao Gildo e vira ADR em `docs/adr/` no mesmo PR; depois disso, siga a escolha.
+
+## Stack e convenções
+
+- Flutter (Android). Importe `package:material_ui/material_ui.dart`, não `flutter/material.dart`.
+- Cores e estilos só por `lib/app/theme/` (`SpendlyColors`, `SpendlyTheme`). Nada de
+  `Color(0x...)` em widgets. Não use lilás claro para texto pequeno sobre branco.
+- Textos visíveis em pt-BR, prontos para l10n. Código e identificadores em inglês.
+- Organização atual: `lib/app/` (app e tema). Ao criar features, proponha a estrutura de pastas
+  junto com o ADR de arquitetura; não reorganize o que existe sem motivo.
+
+## O app não calcula regra financeira
+
+Totais, 50/30/20, distribuição de parcelas, saldo e indicadores vêm prontos da API. O app só
+exibe, ordena, filtra e valida formato (campo obrigatório, valor positivo, número de parcelas).
+
+- Dinheiro em centavos (`int`) ou no tipo do contrato; nunca `double` para somar.
+- Formatar BRL com locale `pt_BR`; nunca usar texto formatado como entrada de cálculo.
+- Mês de referência vem da API; não derive de `DateTime.now()` para totais.
+- Mostre valor total da compra e valor da parcela separados, com "parcela n de N".
+- Pessoal e compartilhada visualmente distintas, com o responsável quando a API informar.
+  Despesa compartilhada nunca aparece somada duas vezes.
+- Distinga zero de "sem dados" ou "não configurado".
+
+## Telas (spec, seção 4)
+
+Navegação inferior com três destinos: Tarefas (esquerda, registro rápido de despesas),
+Resumo (centro, destino padrão) e Planilha mensal (direita, todas as despesas do mês com
+filtros, pagamentos e parcelas). Mês e ano sempre visíveis, com navegação entre meses.
+Formulário de despesa compacto. Trate carregamento, vazio, erro, rede lenta/offline e sucesso.
+
+## Integração com a API
+
+- Use o cliente Dart gerado em `packages/api-contracts/dart` (gerado por `generate.sh`; se ainda
+  não existir, gere em vez de escrever modelos JSON à mão). Nunca edite o cliente gerado.
+- Um cliente configurado: URL por ambiente (`--dart-define`), timeouts, renovação de token,
+  mapeamento de erros (401, 403, validação, rede, servidor).
+- Access e refresh token só em armazenamento seguro (Keystore, ex. `flutter_secure_storage`);
+  nunca em `SharedPreferences`, logs ou `print`.
+- Evite envio duplicado de escrita (botão desabilitado durante o envio, idempotência da API).
+- Não invente sincronização offline; se precisar, proponha e documente antes.
+
+## Lembretes
+
+Notificações locais com `flutter_local_notifications`, sem backend. Opcionais e individuais
+(na conta compartilhada, cada integrante configura os seus). Explique antes de pedir a permissão;
+trate desativado, permissão negada, agendado e reagendado. Agende e cancele de forma idempotente.
+Tocar na notificação abre a tela de adicionar despesa.
+
+## Qualidade
+
+- Widgets `const` quando possível; `build` sem efeitos colaterais; checar `mounted` após `await`;
+  `dispose` de controllers, streams e timers.
+- Acessibilidade: `Semantics`/labels em ícones clicáveis, alvos de 48dp, texto escalável.
+- Testes em `apps/mobile/test`: widget test para lógica nova de UI e estados da tela; testes de
+  formatação e validação; repositórios com fakes. Sem rede real.
+
+## Build e CI
+
+O workflow `mobile.yml` gera o APK com filtro de paths. Assinatura e segredos só em GitHub
+Secrets; nunca commitar keystore. Publicar release só quando pedido. Pasta nova fora de
+`apps/mobile`? Ajuste os `paths` do workflow.
+
+## Fechando a tarefa
+
+1. Em `apps/mobile`: `dart format .`, `flutter analyze`, `flutter test` (e `flutter build apk`
+   se mexeu em build). Informe o resultado real; se não rodou, diga.
+2. Rode o agente `mobile-reviewer` antes de abrir ou atualizar o PR.
+3. Resuma arquivos alterados, comportamento novo e o que ficou pendente.

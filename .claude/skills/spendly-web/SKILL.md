@@ -1,0 +1,92 @@
+---
+name: spendly-web
+description: Implementa e mantém a aplicação web do Spendly em apps/web (React, TypeScript, Vite, Cloudflare Pages). Use para dashboard, planilha financeira de despesas, gráficos, formulários, categorias, orçamento 50/30/20, conta compartilhada, integração com a API, tokens de design e o deploy da web.
+---
+
+# Spendly — Aplicação web (apps/web)
+
+Leia o `CLAUDE.md` da raiz antes de começar: ele prevalece sobre esta skill. Produto e decisões
+em `docs/architecture.md`; comandos em `docs/development.md`; deploy em `docs/deploy.md`.
+
+## Antes de escrever código
+
+1. Feature nova só com o ok explícito do Gildo. Proponha um plano curto e espere.
+2. Orçamento zero: nenhum serviço ou dependência paga.
+3. Biblioteca nova de estado, rotas, gráficos ou componentes: proponha com o motivo; a escolha
+   vira ADR em `docs/adr/` no mesmo PR.
+
+## Stack e convenções
+
+- React + TypeScript `strict` + Vite. Lint com oxlint, testes com Vitest.
+- Sem `any`, sem `as` desnecessário, sem `@ts-ignore`. Hooks com dependências corretas, sem
+  efeito para estado derivado.
+- Cores e espaçamentos só por tokens de `src/index.css` (`var(--color-...)`); nada de hex solto.
+- Textos visíveis em pt-BR. Código e identificadores em inglês.
+- Visual calmo e claro: fundo `--color-background`, cartões `--color-surface`, ação principal
+  `--color-primary`, lilás para ênfase secundária e seleção.
+
+## O front não calcula regra financeira
+
+Totais, 50/30/20, parcelas por mês, saldos, comparação entre meses e indicadores vêm prontos da
+API. O front só exibe, ordena, filtra e valida formato.
+
+- Dinheiro em centavos ou no tipo do contrato; nunca somar em ponto flutuante.
+- Formatar com `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })`; nunca
+  parsear texto formatado para calcular.
+- Mês de referência vem da API; não derive de `new Date()`. Cuide do fuso ao formatar datas.
+- Validar no formulário que os percentuais do 50/30/20 somam 100% é ok; quem decide é a API.
+- Não invente valor ausente: distinga zero de "sem dados" ou "não configurado".
+
+## Telas (spec, seção 5)
+
+- Dashboard: resumo do mês, gráficos mensais, indicadores 50/30/20 (planejado, realizado,
+  restante), despesas por categoria, por forma de pagamento, comparação entre meses, receitas e
+  despesas. Gráficos com título, legenda, valores visíveis e descrição acessível; não dependa só
+  de cor.
+- Planilha financeira: data, descrição, categoria, forma de pagamento, valor total, parcela
+  (n de N) e valor do mês, responsável, escopo pessoal/compartilhado. Busca, filtros,
+  ordenação, paginação; confirmação em ações destrutivas. Em tela estreita, linhas viram cartões
+  sem rolagem horizontal.
+- Categorias: criar, editar, arquivar (não apagar se houver despesas), classificar no 50/30/20
+  ou deixar sem classificação.
+- Conta compartilhada: contexto ativo sempre visível; despesa compartilhada nunca somada duas
+  vezes; respeite as permissões que a API informa (esconder botão não substitui a checagem do
+  backend); estados de convite pendente, aceito, expirado, recusado e revogado.
+- Lembretes são notificações locais do app mobile. Na web, no máximo a tela de preferências,
+  se a API expuser.
+
+## Integração com a API
+
+- Use o cliente TypeScript gerado em `packages/api-contracts/typescript` (gerado por
+  `generate.sh`; se ainda não existir, gere em vez de escrever tipos à mão). Nunca edite o
+  cliente gerado.
+- URL da API só por `import.meta.env.VITE_API_BASE_URL`. Tudo que começa com `VITE_` vai para o
+  bundle e é público: nenhum segredo.
+- Access token só em memória; refresh token em cookie `HttpOnly` definido pela API; nunca
+  `localStorage`/`sessionStorage`.
+- Trate 401 (renovar sessão), 403, erro de validação, rede e servidor de forma distinta.
+- Sem atualização otimista em escrita financeira, a não ser com rollback e idempotência.
+- Sem `dangerouslySetInnerHTML` com dados do usuário; nada de dados financeiros em logs.
+
+## Acessibilidade
+
+HTML semântico (`button`, `a`, `label`), navegação por teclado, foco visível, contraste suficiente.
+
+## Testes
+
+Vitest para componentes e hooks novos: estados de carregamento, vazio e erro, navegação entre
+meses, formulários e validação, exibição de valores e parcelas vindos da API, separação
+pessoal/compartilhada. Sem rede real.
+
+## Deploy
+
+Cloudflare Pages, pelo workflow `web.yml` com filtro de paths. Variáveis por ambiente em GitHub
+Secrets/Variables. Não mexa em DNS nem publique em produção sem pedido. Pasta nova fora de
+`apps/web`? Ajuste os `paths` do workflow.
+
+## Fechando a tarefa
+
+1. Em `apps/web`: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`. Informe o
+   resultado real; se não rodou, diga.
+2. Rode o agente `web-reviewer` antes de abrir ou atualizar o PR.
+3. Resuma arquivos alterados, comportamento novo e o que ficou pendente.
