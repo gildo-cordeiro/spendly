@@ -1,16 +1,16 @@
-# UsersApi
+# AccountApi
 
 All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**getMe**](UsersApi.md#getme) | **GET** /v1/me | Devolve o usuário logado |
+| [**getAccount**](AccountApi.md#getaccount) | **GET** /v1/account | Devolve o usuário logado |
 
 
 
-## getMe
+## getAccount
 
-> User getMe()
+> User getAccount()
 
 Devolve o usuário logado
 
@@ -19,9 +19,9 @@ Devolve o usuário logado
 ```ts
 import {
   Configuration,
-  UsersApi,
+  AccountApi,
 } from '@spendly/api-client';
-import type { GetMeRequest } from '@spendly/api-client';
+import type { GetAccountRequest } from '@spendly/api-client';
 
 async function example() {
   console.log("🚀 Testing @spendly/api-client SDK...");
@@ -29,10 +29,10 @@ async function example() {
     // Configure HTTP bearer authorization: bearerAuth
     accessToken: "YOUR BEARER TOKEN",
   });
-  const api = new UsersApi(config);
+  const api = new AccountApi(config);
 
   try {
-    const data = await api.getMe();
+    const data = await api.getAccount();
     console.log(data);
   } catch (error) {
     console.error(error);

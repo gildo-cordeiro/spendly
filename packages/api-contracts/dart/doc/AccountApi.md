@@ -1,4 +1,4 @@
-# spendly_api.api.UsersApi
+# spendly_api.api.AccountApi
 
 ## Load the API package
 ```dart
@@ -9,11 +9,11 @@ All URIs are relative to *http://localhost*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**getMe**](UsersApi.md#getme) | **GET** /v1/me | Devolve o usuário logado
+[**getAccount**](AccountApi.md#getaccount) | **GET** /v1/account | Devolve o usuário logado
 
 
-# **getMe**
-> User getMe()
+# **getAccount**
+> User getAccount()
 
 Devolve o usuário logado
 
@@ -21,13 +21,13 @@ Devolve o usuário logado
 ```dart
 import 'package:spendly_api/api.dart';
 
-final api = SpendlyApi().getUsersApi();
+final api = SpendlyApi().getAccountApi();
 
 try {
-    final response = api.getMe();
+    final response = api.getAccount();
     print(response);
 } on DioException catch (e) {
-    print('Exception when calling UsersApi->getMe: $e\n');
+    print('Exception when calling AccountApi->getAccount: $e\n');
 }
 ```
 

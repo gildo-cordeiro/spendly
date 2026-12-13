@@ -1,6 +1,7 @@
 .gitignore
 README.md
 analysis_options.yaml
+doc/AccountApi.md
 doc/ApiProblem.md
 doc/AuthApi.md
 doc/AuthTokens.md
@@ -13,11 +14,10 @@ doc/RegisterRequest.md
 doc/ResendVerificationRequest.md
 doc/Session.md
 doc/User.md
-doc/UsersApi.md
 lib/spendly_api.dart
 lib/src/api.dart
+lib/src/api/account_api.dart
 lib/src/api/auth_api.dart
-lib/src/api/users_api.dart
 lib/src/api_util.dart
 lib/src/auth/api_key_auth.dart
 lib/src/auth/auth.dart

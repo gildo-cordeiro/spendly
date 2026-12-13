@@ -212,13 +212,13 @@ class AuthenticationTest {
   }
 
   @Test
-  void meReturnsTheLoggedUser() throws Exception {
+  void accountReturnsTheLoggedUser() throws Exception {
     JsonNode tokens = body(login("gildo@example.com", PASSWORD, null));
 
-    mvc.perform(get("/v1/me").header("Authorization", "Bearer " + tokens.get("accessToken").asString()))
+    mvc.perform(get("/v1/account").header("Authorization", "Bearer " + tokens.get("accessToken").asString()))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.email").value("gildo@example.com"));
-    mvc.perform(get("/v1/me")).andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+    mvc.perform(get("/v1/account")).andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
   }
 
   @Test

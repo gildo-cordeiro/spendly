@@ -14,17 +14,17 @@ import { type User } from '../models/User';
 /**
  *
  */
-export declare class UsersApi extends runtime.BaseAPI {
+export declare class AccountApi extends runtime.BaseAPI {
     /**
-     * Creates request options for getMe without sending the request
+     * Creates request options for getAccount without sending the request
      */
-    getMeRequestOpts(): Promise<runtime.RequestOpts>;
-    /**
-     * Devolve o usuário logado
-     */
-    getMeRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<User>>;
+    getAccountRequestOpts(): Promise<runtime.RequestOpts>;
     /**
      * Devolve o usuário logado
      */
-    getMe(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<User>;
+    getAccountRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<User>>;
+    /**
+     * Devolve o usuário logado
+     */
+    getAccount(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<User>;
 }

@@ -47,13 +47,13 @@ Please follow the [installation procedure](#installation--usage) and then run th
 import 'package:spendly_api/spendly_api.dart';
 
 
-final api = SpendlyApi().getAuthApi();
-final ConfirmEmailRequest confirmEmailRequest = ; // ConfirmEmailRequest | 
+final api = SpendlyApi().getAccountApi();
 
 try {
-    api.confirmEmail(confirmEmailRequest);
+    final response = await api.getAccount();
+    print(response);
 } on DioException catch (e) {
-    print("Exception when calling AuthApi->confirmEmail: $e\n");
+    print("Exception when calling AccountApi->getAccount: $e\n");
 }
 
 ```
@@ -64,6 +64,7 @@ All URIs are relative to *http://localhost*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+[*AccountApi*](doc/AccountApi.md) | [**getAccount**](doc/AccountApi.md#getaccount) | **GET** /v1/account | Devolve o usuário logado
 [*AuthApi*](doc/AuthApi.md) | [**confirmEmail**](doc/AuthApi.md#confirmemail) | **POST** /v1/auth/email-verification/confirm | Confirma o e-mail com o token recebido
 [*AuthApi*](doc/AuthApi.md) | [**listSessions**](doc/AuthApi.md#listsessions) | **GET** /v1/auth/sessions | Lista as sessões ativas do usuário
 [*AuthApi*](doc/AuthApi.md) | [**login**](doc/AuthApi.md#login) | **POST** /v1/auth/login | Entra com e-mail e senha e abre uma sessão para o dispositivo
@@ -72,7 +73,6 @@ Class | Method | HTTP request | Description
 [*AuthApi*](doc/AuthApi.md) | [**register**](doc/AuthApi.md#register) | **POST** /v1/auth/register | Cria a conta e envia o e-mail de verificação
 [*AuthApi*](doc/AuthApi.md) | [**resendVerificationEmail**](doc/AuthApi.md#resendverificationemail) | **POST** /v1/auth/email-verification/resend | Reenvia o e-mail de verificação
 [*AuthApi*](doc/AuthApi.md) | [**revokeSession**](doc/AuthApi.md#revokesession) | **DELETE** /v1/auth/sessions/{sessionId} | Encerra uma sessão do usuário
-[*UsersApi*](doc/UsersApi.md) | [**getMe**](doc/UsersApi.md#getme) | **GET** /v1/me | Devolve o usuário logado
 
 
 ## Documentation For Models

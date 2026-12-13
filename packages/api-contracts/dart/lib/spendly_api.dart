@@ -10,8 +10,8 @@ export 'package:spendly_api/src/auth/oauth.dart';
 export 'package:spendly_api/src/serializers.dart';
 export 'package:spendly_api/src/model/date.dart';
 
+export 'package:spendly_api/src/api/account_api.dart';
 export 'package:spendly_api/src/api/auth_api.dart';
-export 'package:spendly_api/src/api/users_api.dart';
 
 export 'package:spendly_api/src/model/api_problem.dart';
 export 'package:spendly_api/src/model/auth_tokens.dart';

@@ -15,21 +15,21 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/me")
-@Tag(name = "users")
+@RequestMapping("/account")
+@Tag(name = "account")
 @SecurityRequirement(name = "bearerAuth")
-class MeController {
+class AccountController {
 
   private final UserRepository users;
 
-  MeController(UserRepository users) {
+  AccountController(UserRepository users) {
     this.users = users;
   }
 
   @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
   @Transactional(readOnly = true)
-  @Operation(operationId = "getMe", summary = "Devolve o usuário logado")
-  UserResponse me(@AuthenticationPrincipal Jwt jwt) {
+  @Operation(operationId = "getAccount", summary = "Devolve o usuário logado")
+  UserResponse account(@AuthenticationPrincipal Jwt jwt) {
     return users.findById(UUID.fromString(jwt.getSubject()))
         .map(UserResponse::from)
         .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED));

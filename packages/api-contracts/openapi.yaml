@@ -6,6 +6,27 @@ servers:
 - description: Generated server url
   url: http://localhost
 paths:
+  /v1/account:
+    get:
+      operationId: getAccount
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Devolve o usuário logado
+      tags:
+      - account
   /v1/auth/email-verification/confirm:
     post:
       operationId: confirmEmail
@@ -199,27 +220,6 @@ paths:
       summary: Encerra uma sessão do usuário
       tags:
       - auth
-  /v1/me:
-    get:
-      operationId: getMe
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/User"
-          description: OK
-        default:
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ApiProblem"
-          description: Erro em Problem Details (RFC 9457)
-      security:
-      - bearerAuth: []
-      summary: Devolve o usuário logado
-      tags:
-      - users
 components:
   schemas:
     ApiProblem:

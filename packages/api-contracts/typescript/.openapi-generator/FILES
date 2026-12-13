@@ -1,5 +1,6 @@
 .npmignore
 README.md
+docs/AccountApi.md
 docs/ApiProblem.md
 docs/AuthApi.md
 docs/AuthTokens.md
@@ -12,10 +13,9 @@ docs/RegisterRequest.md
 docs/ResendVerificationRequest.md
 docs/Session.md
 docs/User.md
-docs/UsersApi.md
 package.json
+src/apis/AccountApi.ts
 src/apis/AuthApi.ts
-src/apis/UsersApi.ts
 src/apis/index.ts
 src/index.ts
 src/models/ApiProblem.ts

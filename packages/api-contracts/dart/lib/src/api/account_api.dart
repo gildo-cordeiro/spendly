@@ -11,13 +11,13 @@ import 'package:dio/dio.dart';
 import 'package:spendly_api/src/model/api_problem.dart';
 import 'package:spendly_api/src/model/user.dart';
 
-class UsersApi {
+class AccountApi {
 
   final Dio _dio;
 
   final Serializers _serializers;
 
-  const UsersApi(this._dio, this._serializers);
+  const AccountApi(this._dio, this._serializers);
 
   /// Devolve o usuário logado
   /// 
@@ -32,7 +32,7 @@ class UsersApi {
   ///
   /// Returns a [Future] containing a [Response] with a [User] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<User>> getMe({ 
+  Future<Response<User>> getAccount({ 
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -40,7 +40,7 @@ class UsersApi {
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
   }) async {
-    final _path = r'/v1/me';
+    final _path = r'/v1/account';
     final _options = Options(
       method: r'GET',
       headers: <String, dynamic>{

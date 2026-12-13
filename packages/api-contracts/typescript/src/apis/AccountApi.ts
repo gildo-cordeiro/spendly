@@ -27,12 +27,12 @@ import {
 /**
  * 
  */
-export class UsersApi extends runtime.BaseAPI {
+export class AccountApi extends runtime.BaseAPI {
 
     /**
-     * Creates request options for getMe without sending the request
+     * Creates request options for getAccount without sending the request
      */
-    async getMeRequestOpts(): Promise<runtime.RequestOpts> {
+    async getAccountRequestOpts(): Promise<runtime.RequestOpts> {
         const queryParameters: any = {};
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -46,7 +46,7 @@ export class UsersApi extends runtime.BaseAPI {
             }
         }
 
-        let urlPath = `/v1/me`;
+        let urlPath = `/v1/account`;
 
         return {
             path: urlPath,
@@ -59,8 +59,8 @@ export class UsersApi extends runtime.BaseAPI {
     /**
      * Devolve o usuário logado
      */
-    async getMeRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<User>> {
-        const requestOptions = await this.getMeRequestOpts();
+    async getAccountRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<User>> {
+        const requestOptions = await this.getAccountRequestOpts();
         const response = await this.request(requestOptions, initOverrides);
 
         return new runtime.JSONApiResponse(response, (jsonValue) => UserFromJSON(jsonValue));
@@ -69,8 +69,8 @@ export class UsersApi extends runtime.BaseAPI {
     /**
      * Devolve o usuário logado
      */
-    async getMe(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<User> {
-        const response = await this.getMeRaw(initOverrides);
+    async getAccount(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<User> {
+        const response = await this.getAccountRaw(initOverrides);
         return await response.value();
     }
 

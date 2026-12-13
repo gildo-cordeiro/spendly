@@ -1,4 +1,3 @@
-"use strict";
 /* tslint:disable */
 /* eslint-disable */
 /**
@@ -21,18 +20,16 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.UsersApi = void 0;
-const runtime = require("../runtime");
-const User_1 = require("../models/User");
+import * as runtime from '../runtime';
+import { UserFromJSON, } from '../models/User';
 /**
  *
  */
-class UsersApi extends runtime.BaseAPI {
+export class AccountApi extends runtime.BaseAPI {
     /**
-     * Creates request options for getMe without sending the request
+     * Creates request options for getAccount without sending the request
      */
-    getMeRequestOpts() {
+    getAccountRequestOpts() {
         return __awaiter(this, void 0, void 0, function* () {
             const queryParameters = {};
             const headerParameters = {};
@@ -43,7 +40,7 @@ class UsersApi extends runtime.BaseAPI {
                     headerParameters["Authorization"] = `Bearer ${tokenString}`;
                 }
             }
-            let urlPath = `/v1/me`;
+            let urlPath = `/v1/account`;
             return {
                 path: urlPath,
                 method: 'GET',
@@ -55,21 +52,20 @@ class UsersApi extends runtime.BaseAPI {
     /**
      * Devolve o usuário logado
      */
-    getMeRaw(initOverrides) {
+    getAccountRaw(initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
-            const requestOptions = yield this.getMeRequestOpts();
+            const requestOptions = yield this.getAccountRequestOpts();
             const response = yield this.request(requestOptions, initOverrides);
-            return new runtime.JSONApiResponse(response, (jsonValue) => (0, User_1.UserFromJSON)(jsonValue));
+            return new runtime.JSONApiResponse(response, (jsonValue) => UserFromJSON(jsonValue));
         });
     }
     /**
      * Devolve o usuário logado
      */
-    getMe(initOverrides) {
+    getAccount(initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
-            const response = yield this.getMeRaw(initOverrides);
+            const response = yield this.getAccountRaw(initOverrides);
             return yield response.value();
         });
     }
 }
-exports.UsersApi = UsersApi;
