@@ -9,3 +9,4 @@ export * from './RegisterRequest';
 export * from './ResendVerificationRequest';
 export * from './Session';
 export * from './User';
+export * from './WebAuthTokens';

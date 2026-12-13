@@ -27,3 +27,4 @@ __exportStar(require("./RegisterRequest"), exports);
 __exportStar(require("./ResendVerificationRequest"), exports);
 __exportStar(require("./Session"), exports);
 __exportStar(require("./User"), exports);
+__exportStar(require("./WebAuthTokens"), exports);

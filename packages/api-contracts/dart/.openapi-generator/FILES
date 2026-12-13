@@ -5,6 +5,7 @@ doc/AccountApi.md
 doc/ApiProblem.md
 doc/AuthApi.md
 doc/AuthTokens.md
+doc/AuthWebApi.md
 doc/ConfirmEmailRequest.md
 doc/ErrorCode.md
 doc/FieldViolation.md
@@ -14,10 +15,12 @@ doc/RegisterRequest.md
 doc/ResendVerificationRequest.md
 doc/Session.md
 doc/User.md
+doc/WebAuthTokens.md
 lib/spendly_api.dart
 lib/src/api.dart
 lib/src/api/account_api.dart
 lib/src/api/auth_api.dart
+lib/src/api/auth_web_api.dart
 lib/src/api_util.dart
 lib/src/auth/api_key_auth.dart
 lib/src/auth/auth.dart
@@ -37,5 +40,6 @@ lib/src/model/register_request.dart
 lib/src/model/resend_verification_request.dart
 lib/src/model/session.dart
 lib/src/model/user.dart
+lib/src/model/web_auth_tokens.dart
 lib/src/serializers.dart
 pubspec.yaml

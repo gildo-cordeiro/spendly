@@ -220,6 +220,71 @@ paths:
       summary: Encerra uma sessão do usuário
       tags:
       - auth
+  /v1/auth/web/login:
+    post:
+      description: "E-mail ou senha errados respondem sempre INVALID_CREDENTIALS,\
+        \ sem dizer qual falhou."
+      operationId: webLogin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebAuthTokens"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      summary: "Login da web: devolve o access token e grava o refresh token em cookie\
+        \ HttpOnly"
+      tags:
+      - auth-web
+  /v1/auth/web/logout:
+    post:
+      operationId: webLogout
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      summary: Encerra a sessão da web e apaga o cookie do refresh token
+      tags:
+      - auth-web
+  /v1/auth/web/refresh:
+    post:
+      description: Cada refresh token vale uma vez. Reusar um já trocado encerra a
+        sessão do dispositivo.
+      operationId: webRefresh
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebAuthTokens"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      summary: Troca o refresh token do cookie por um access token novo e um cookie
+        novo
+      tags:
+      - auth-web
 components:
   schemas:
     ApiProblem:
@@ -412,6 +477,25 @@ components:
       - emailVerified
       - id
       - name
+    WebAuthTokens:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        accessTokenExpiresAt:
+          type: string
+          format: date-time
+        tokenType:
+          type: string
+          enum:
+          - Bearer
+        user:
+          $ref: "#/components/schemas/User"
+      required:
+      - accessToken
+      - accessTokenExpiresAt
+      - tokenType
+      - user
   securitySchemes:
     bearerAuth:
       bearerFormat: JWT

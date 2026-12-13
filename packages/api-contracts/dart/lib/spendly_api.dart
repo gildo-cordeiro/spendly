@@ -12,6 +12,7 @@ export 'package:spendly_api/src/model/date.dart';
 
 export 'package:spendly_api/src/api/account_api.dart';
 export 'package:spendly_api/src/api/auth_api.dart';
+export 'package:spendly_api/src/api/auth_web_api.dart';
 
 export 'package:spendly_api/src/model/api_problem.dart';
 export 'package:spendly_api/src/model/auth_tokens.dart';
@@ -24,4 +25,5 @@ export 'package:spendly_api/src/model/register_request.dart';
 export 'package:spendly_api/src/model/resend_verification_request.dart';
 export 'package:spendly_api/src/model/session.dart';
 export 'package:spendly_api/src/model/user.dart';
+export 'package:spendly_api/src/model/web_auth_tokens.dart';
 

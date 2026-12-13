@@ -1,6 +1,7 @@
 package app.spendly.api.config
 
 import app.spendly.api.auth.AuthProperties
+import app.spendly.api.auth.WebRefreshCookie
 import jakarta.servlet.http.HttpServletResponse
 import java.time.Duration
 import org.springframework.beans.factory.annotation.Qualifier
@@ -32,6 +33,9 @@ private val PUBLIC_AUTH_ROUTES = listOf(
     "/v1/auth/login",
     "/v1/auth/refresh",
     "/v1/auth/logout",
+    "/v1/auth/web/login",
+    "/v1/auth/web/refresh",
+    "/v1/auth/web/logout",
 )
 
 private val DOCUMENTATION_ROUTES = listOf(
@@ -48,7 +52,7 @@ private val PUBLIC_REQUESTS: RequestMatcher = OrRequestMatcher(
 )
 
 @Configuration
-@EnableConfigurationProperties(CorsProperties::class, AuthProperties::class)
+@EnableConfigurationProperties(CorsProperties::class, AuthProperties::class, WebRefreshCookie::class)
 class SecurityConfig {
 
     @Bean
