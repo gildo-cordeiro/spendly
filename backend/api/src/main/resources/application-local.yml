@@ -1,5 +1,4 @@
-# Perfil local: desenvolvimento na máquina, com o Postgres do compose.yaml.
-# Os valores padrão são só do banco local de desenvolvimento, não são segredos.
+# Padrões do Postgres do compose.yaml: credenciais só de desenvolvimento, não são segredos.
 spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/spendly}
@@ -8,5 +7,4 @@ spring:
 
 spendly:
   cors:
-    # Vite (npm run dev) e vite preview.
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:4173}

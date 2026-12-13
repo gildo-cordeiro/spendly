@@ -17,8 +17,6 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
  * Configuração inicial de segurança: API stateless, só health e documentação
  * públicos. A autenticação (JWT de acesso + refresh token opaco) entra na
  * Fase 2, conforme docs/architecture.md.
- *
- * <p>CORS liberado só para as origens da web em {@link CorsProperties}.
  */
 @Configuration
 @EnableConfigurationProperties(CorsProperties.class)

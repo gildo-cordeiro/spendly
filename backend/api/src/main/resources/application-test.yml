@@ -1,4 +1,4 @@
-# Perfil test: o banco vem do Testcontainers (@ServiceConnection), não de variáveis.
+# Banco vem do Testcontainers (@ServiceConnection).
 spendly:
   cors:
     allowed-origins: http://localhost:5173,https://spendly-web.pages.dev

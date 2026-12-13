@@ -5,11 +5,8 @@ import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * Origens da web autorizadas a chamar a API pelo navegador.
- *
- * <p>Vem de {@code CORS_ALLOWED_ORIGINS}, com origens separadas por vírgula ou espaço (no
- * GitHub/Cloud Run use espaço, porque o deploy separa variáveis por vírgula). Curinga não é
- * aceito: cada origem precisa ser explícita, com esquema e host. Lista vazia impede a subida.
+ * Aceita origens separadas por espaço além de vírgula porque o deploy do Cloud Run usa a
+ * vírgula como separador de variáveis.
  */
 @ConfigurationProperties(prefix = "spendly.cors")
 public record CorsProperties(List<String> allowedOrigins) {

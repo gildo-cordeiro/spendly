@@ -5,10 +5,8 @@ spring:
     virtual:
       enabled: true
   profiles:
-    # Sem SPRING_PROFILES_ACTIVE, roda com o perfil local. A imagem Docker define "prod".
     default: local
   datasource:
-    # URL e credenciais ficam nos perfis (application-<perfil>.yml), sempre por variável.
     hikari:
       # Free tier do Supabase tem poucas conexões; mantenha o pool pequeno.
       maximum-pool-size: ${DB_POOL_SIZE:5}

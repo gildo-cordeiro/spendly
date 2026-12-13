@@ -13,7 +13,6 @@ RUN addgroup -S spendly && adduser -S spendly -G spendly
 USER spendly
 WORKDIR /app
 COPY --from=build /workspace/target/spendly-api.jar app.jar
-# A imagem roda sempre com o perfil prod (configuração só por variável de ambiente).
 ENV SPRING_PROFILES_ACTIVE=prod
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+UseSerialGC -XX:TieredStopAtLevel=1"
 EXPOSE 8080
