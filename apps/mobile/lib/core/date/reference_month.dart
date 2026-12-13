@@ -3,6 +3,9 @@ class ReferenceMonth implements Comparable<ReferenceMonth> {
   const ReferenceMonth(this.year, this.month)
     : assert(month >= 1 && month <= 12);
 
+  factory ReferenceMonth.fromDate(DateTime date) =>
+      ReferenceMonth(date.year, date.month);
+
   factory ReferenceMonth.parse(String value) {
     final match = RegExp(r'^(\d{4})-(0[1-9]|1[0-2])$').firstMatch(value);
     if (match == null) {
@@ -37,8 +40,26 @@ class ReferenceMonth implements Comparable<ReferenceMonth> {
       ? ReferenceMonth(year - 1, 12)
       : ReferenceMonth(year, month - 1);
 
+  static const _shortNames = [
+    'jan.',
+    'fev.',
+    'mar.',
+    'abr.',
+    'maio',
+    'jun.',
+    'jul.',
+    'ago.',
+    'set.',
+    'out.',
+    'nov.',
+    'dez.',
+  ];
+
   /// Nome para exibição, ex.: "Dezembro de 2026".
   String get label => '${_names[month - 1]} de $year';
+
+  /// Nome curto para espaços estreitos, ex.: "dez. 2026".
+  String get shortLabel => '${_shortNames[month - 1]} $year';
 
   String toApi() => '$year-${month.toString().padLeft(2, '0')}';
 

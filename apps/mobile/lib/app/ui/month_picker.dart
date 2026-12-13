@@ -10,6 +10,7 @@ class MonthPicker extends StatelessWidget {
     required this.onChanged,
     this.min,
     this.max,
+    this.compact = false,
     super.key,
   });
 
@@ -17,6 +18,9 @@ class MonthPicker extends StatelessWidget {
   final ValueChanged<ReferenceMonth> onChanged;
   final ReferenceMonth? min;
   final ReferenceMonth? max;
+
+  /// Mostra o mês abreviado ("dez. 2026"), para caber numa `AppBar`.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -35,15 +39,17 @@ class MonthPicker extends StatelessWidget {
           onPressed: canGoBack ? () => onChanged(value.previous) : null,
           icon: const Icon(Icons.chevron_left),
         ),
-        const SizedBox(width: SpendlySpacing.sm),
+        if (!compact) const SizedBox(width: SpendlySpacing.sm),
         Semantics(
           liveRegion: true,
+          label: compact ? value.label : null,
+          excludeSemantics: compact,
           child: Text(
-            value.label,
+            compact ? value.shortLabel : value.label,
             style: Theme.of(context).textTheme.titleMedium,
           ),
         ),
-        const SizedBox(width: SpendlySpacing.sm),
+        if (!compact) const SizedBox(width: SpendlySpacing.sm),
         IconButton(
           tooltip: 'Próximo mês',
           color: colorScheme.primary,

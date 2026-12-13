@@ -12,8 +12,10 @@ em `docs/architecture.md`; comandos em `docs/development.md`.
 
 1. Feature nova só com o ok explícito do Gildo. Proponha um plano curto e espere.
 2. Orçamento zero: nenhum pacote ou serviço pago.
-3. Gerência de estado, navegação e injeção de dependência ainda não foram escolhidas. A primeira
-   escolha é proposta ao Gildo e vira ADR em `docs/adr/` no mesmo PR; depois disso, siga a escolha.
+3. Navegação: `NavigationBar` + `IndexedStack` em `lib/app/home/`, sem pacote de rotas
+   ([ADR 0006](../../../docs/adr/0006-navegacao-do-app-mobile.md)). Gerência de estado e injeção
+   de dependência ainda não foram escolhidas: a primeira escolha é proposta ao Gildo e vira ADR
+   em `docs/adr/` no mesmo PR; depois disso, siga a escolha.
 
 ## Stack e convenções
 
@@ -21,8 +23,9 @@ em `docs/architecture.md`; comandos em `docs/development.md`.
 - Cores e estilos só por `lib/app/theme/` (`SpendlyColors`, `SpendlyTheme`). Nada de
   `Color(0x...)` em widgets. Não use lilás claro para texto pequeno sobre branco.
 - Textos visíveis em pt-BR, prontos para l10n. Código e identificadores em inglês.
-- Organização atual: `lib/app/` (app e tema). Ao criar features, proponha a estrutura de pastas
-  junto com o ADR de arquitetura; não reorganize o que existe sem motivo.
+- Organização: `lib/app/` (app, casca de navegação, tema e design system em `ui/`),
+  `lib/core/` (API, datas, formatação) e `lib/features/<feature>/` (telas). Não reorganize o
+  que existe sem motivo.
 
 ## O app não calcula regra financeira
 
