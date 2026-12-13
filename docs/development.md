@@ -35,7 +35,10 @@ npm run dev        # http://localhost:5173
 npm run lint && npm run typecheck && npm test && npm run build
 ```
 
-A URL da API vem de `VITE_API_BASE_URL` (padrão `http://localhost:8080`). A web fala com a API
+A web chama a API na própria origem (`/v1/...`); o Vite repassa para `http://localhost:8080`
+(outra API: `API_PROXY_TARGET=https://... npm run dev`). Para testar o proxy do Cloudflare
+Pages, rode `npx wrangler pages dev dist --binding API_ORIGIN=http://localhost:8080` depois do
+build e inclua `http://localhost:8788` em `CORS_ALLOWED_ORIGINS` da API. A web fala com a API
 só pelo cliente gerado `@spendly/api-client`, através de `src/api/apiClient.ts`, que traduz
 erros em `ApiFailure` (ADR 0005).
 

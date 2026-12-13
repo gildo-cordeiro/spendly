@@ -25,9 +25,9 @@ Em **Settings → Secrets and variables → Actions**.
 |---|---|---|
 | `GCP_PROJECT_ID` | `spendly-123456` | Projeto do Google Cloud |
 | `GCP_REGION` | `southamerica-east1` | Região do Cloud Run e do Artifact Registry |
-| `API_BASE_URL` | `https://spendly-api-xxxx.a.run.app` | Keep-alive, build da web e do APK (obrigatória para o APK) |
+| `API_BASE_URL` | `https://spendly-api-xxxx.a.run.app` | Keep-alive, destino do proxy `/v1` da web (ADR 0011) e build do APK (obrigatória para o APK e o deploy da web) |
 | `CLOUDFLARE_PAGES_PROJECT` | `spendly-web` | Projeto no Cloudflare Pages |
-| `CORS_ALLOWED_ORIGINS` | `https://spendly-web.pages.dev` | Origens da web aceitas pela API, separadas por **espaço** (o deploy do Cloud Run separa variáveis por vírgula), sem `/` no fim e sem curinga |
+| `CORS_ALLOWED_ORIGINS` | `https://spendly-web.pages.dev` | Origens da web aceitas pela API (o proxy repassa o `Origin` do navegador), separadas por **espaço** (o deploy do Cloud Run separa variáveis por vírgula), sem `/` no fim e sem curinga |
 
 ### Secrets
 

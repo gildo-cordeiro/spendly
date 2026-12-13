@@ -1,0 +1,37 @@
+// @vitest-environment node
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { proxyToApi } from './apiProxy'
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+describe('proxyToApi', () => {
+  it('repassa método, caminho, consulta, corpo e cookies para a API e devolve o Set-Cookie', async () => {
+    const fetchMock = vi.fn(async (_request: Request) =>
+      new Response('{}', { status: 200, headers: { 'Set-Cookie': 'spendly_refresh=novo; Path=/v1/auth/web' } }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    const request = new Request('https://web.example/v1/auth/web/login?x=1', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: 'spendly_refresh=antigo' },
+      body: '{"email":"a@b.c"}',
+    })
+
+    const response = await proxyToApi({ request, env: { API_ORIGIN: 'https://api.example' } })
+
+    const sent = fetchMock.mock.calls[0][0]
+    expect(sent.url).toBe('https://api.example/v1/auth/web/login?x=1')
+    expect(sent.method).toBe('POST')
+    expect(sent.headers.get('Cookie')).toBe('spendly_refresh=antigo')
+    expect(sent.headers.get('X-Forwarded-Host')).toBe('web.example')
+    expect(await sent.text()).toBe('{"email":"a@b.c"}')
+    expect(response.headers.get('Set-Cookie')).toContain('spendly_refresh=novo')
+  })
+
+  it('responde 503 quando a origem da API não foi configurada', async () => {
+    const response = await proxyToApi({ request: new Request('https://web.example/v1/account'), env: {} })
+
+    expect(response.status).toBe(503)
+  })
+})
