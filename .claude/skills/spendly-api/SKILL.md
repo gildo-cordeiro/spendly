@@ -1,9 +1,9 @@
 ---
 name: spendly-api
-description: Implementa e mantém a API do Spendly em backend/api (Spring Boot, Java 21, Maven, Flyway, Postgres no Supabase, Cloud Run). Use ao criar ou mudar endpoints, entidades, migrações, autenticação, despesas, parcelas, categorias, receitas, orçamento 50/30/20, conta compartilhada, convites, auditoria, e-mails ou o deploy da API.
+description: Implementa e mantém a API do Spendly em apps/api (Spring Boot em Kotlin, Gradle, Flyway, Postgres no Supabase, Cloud Run). Use ao criar ou mudar endpoints, entidades, migrações, autenticação, despesas, parcelas, categorias, receitas, orçamento 50/30/20, conta compartilhada, convites, auditoria, e-mails ou o deploy da API.
 ---
 
-# Spendly — API (backend/api)
+# Spendly — API (apps/api)
 
 Leia o `CLAUDE.md` da raiz antes de começar: ele prevalece sobre esta skill. Visão geral e
 decisões em `docs/architecture.md`; comandos em `docs/development.md`; deploy em `docs/deploy.md`.
@@ -18,31 +18,56 @@ decisões em `docs/architecture.md`; comandos em `docs/development.md`; deploy e
 
 ## Stack em uso
 
-- Spring Boot, Java 21, Maven (`./mvnw`), pacote base `app.spendly.api`.
+- Spring Boot em Kotlin, rodando na JVM 21. Build com Gradle (Kotlin DSL, `./gradlew`), pacote
+  base `app.spendly.api`, código em `src/main/kotlin` e testes em `src/test/kotlin`.
+- Plugins `kotlin("plugin.spring")` (abre as classes do Spring) e `kotlin("plugin.jpa")`
+  (construtor sem argumentos nas entidades). Jackson com `jackson-module-kotlin`.
 - Spring Data JPA + Postgres (Supabase gratuito, só como banco). Hibernate em `ddl-auto: validate`,
   `open-in-view` desligado, pool pequeno (limite de conexões do plano gratuito).
 - Flyway: migração nova `src/main/resources/db/migration/V<n>__descricao.sql`. Nunca edite uma
   migração já aplicada; não há undo, então escreva migrações seguras para dados existentes.
-- springdoc gera o OpenAPI. Testes com JUnit 5 + Testcontainers (Docker).
+- springdoc gera o OpenAPI. Testes com JUnit 5, AssertJ, DSL Kotlin do MockMvc e Testcontainers (Docker).
 - Cloud Run escala a zero: nada de estado ou agendamento em memória; cuide do tempo de startup.
 - `GET /health` consulta o banco; o workflow `supabase-keepalive.yml` depende disso para o
   Supabase não pausar. Não remova a consulta.
 
 ## Organização
 
-Separe transporte (controllers, DTOs como `record`, Bean Validation, mapeamento de erros),
+Separe transporte (controllers, DTOs como `data class`, Bean Validation, mapeamento de erros),
 aplicação (casos de uso, transações), domínio (entidades, invariantes, regras de dinheiro) e
 infraestrutura (repositórios, Brevo). Regras financeiras nunca ficam em controller.
 Siga a organização que já existir no código antes de criar uma nova.
 
+## Kotlin idiomático
+
+- `val` por padrão, tipos não anuláveis sempre que possível; nada de `!!` fora do mapeamento de
+  DTOs já validados. Prefira `?.`, `?:`, `let`/`takeIf` e retornos anuláveis (`User?`) nos
+  repositórios do Spring Data, com `findByIdOrNull`.
+- Injeção por construtor primário. `internal` para o que só o próprio pacote/módulo usa.
+- DTOs de request: campos anuláveis com `@field:NotBlank`/`@field:NotNull` etc., para que um
+  campo ausente vire `VALIDATION_FAILED` (e não erro de leitura do JSON). O contrato continua
+  marcando o campo como obrigatório pelas anotações; o `KotlinNullablePropertyCustomizer` do
+  springdoc fica desligado no `application.yml` para isso.
+- DTOs de resposta: `data class` com tipos não anuláveis; o springdoc marca como `required`.
+- Entidades JPA: classe comum (não `data class`), `val` no construtor para o que não muda,
+  `var` com `protected set` para o que muda, `@Id` com `UUID.randomUUID()`. Métodos de domínio
+  na entidade (`revoke`, `markEmailVerified`), não setters públicos.
+- Sobrescreva `toString` em DTOs e eventos que carregam senha, token ou e-mail.
+- `@ConfigurationProperties` com construtor e `require(...)` para validar na subida.
+- Testes: nomes com crases em pt-BR ou inglês descritivo, injeção por construtor com
+  `@Autowired`, DSL do MockMvc (`mvc.post(...) { ... }.andExpect { ... }`).
+
 ## Contrato primeiro
 
 - Endpoints versionados em `/v1/...`; DTOs separados das entidades JPA.
-- `./mvnw verify` regrava `packages/api-contracts/openapi.yaml`. Depois rode
+- `./gradlew build` regrava `packages/api-contracts/openapi.yaml`. Depois rode
   `packages/api-contracts/generate.sh` e faça commit de tudo junto. Nunca edite `openapi.yaml`
   nem os clientes gerados à mão.
 - Mudança incompatível no contrato: sinalize no PR e coordene com mobile e web.
-- Erros num formato único (ex.: Problem Details do Spring), sem stack trace nem detalhes internos.
+- Erros só pelo `GlobalExceptionHandler` (`error/`, `@RestControllerAdvice`), respondendo
+  `ProblemDetail` (RFC 9457) com `code` do `ErrorCode`. Regra de negócio lança `ApiException`;
+  controller nunca monta resposta de erro nem tem `@ExceptionHandler` próprio, e não se cria
+  outro advice. Sem stack trace nem detalhes internos na resposta.
 
 ## Autenticação (decidida, não reinvente)
 
@@ -56,8 +81,8 @@ Siga a organização que já existir no código antes de criar uma nova.
 
 ## Regras financeiras (só aqui são calculadas)
 
-- Dinheiro nunca em `double`/`float`: `BigDecimal` com escala 2 e `RoundingMode` explícito, ou
-  centavos `long`. Use um único formato no contrato (se ainda não decidido, proponha um ADR).
+- Dinheiro nunca em `Double`/`Float`: `BigDecimal` com escala 2 e `RoundingMode` explícito, ou
+  centavos `Long`. Use um único formato no contrato (se ainda não decidido, proponha um ADR).
 - Parcelas: valor total da compra separado do valor da parcela; uma parcela por mês de
   vencimento; soma das parcelas igual ao total, com o resto de centavos tratado de forma
   determinística. Compra e parcelas gravadas na mesma transação; criação idempotente.
@@ -103,9 +128,9 @@ existentes.
 
 1. Trabalhe numa branch `<tipo>/<nº da issue>-<titulo-curto>` (ex.: `feat/12-cadastro-despesa`)
    e abra o PR com o template preenchido. Detalhes em `CLAUDE.md`, seção "Branches e PRs".
-2. `./mvnw verify` em `backend/api` (precisa de Docker). Informe o resultado real; se não rodou,
+2. `./gradlew build` em `apps/api` (precisa de Docker). Informe o resultado real; se não rodou,
    diga que não rodou.
 3. Se o contrato mudou: `openapi.yaml` e clientes regenerados no mesmo commit.
-4. Pasta nova fora de `backend/api`? Ajuste os `paths` do workflow certo.
+4. Pasta nova fora de `apps/api`? Ajuste os `paths` do workflow certo (`api.yml`).
 5. Rode o agente `api-reviewer` antes de abrir ou atualizar o PR.
 6. Resuma arquivos alterados, mudanças de contrato e schema, e riscos.

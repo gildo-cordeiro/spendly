@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: spendly-api
+  threads:
+    virtual:
+      enabled: true
+  profiles:
+    default: local
+  datasource:
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+  web:
+    locale: pt_BR
+    locale-resolver: fixed
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    baseline-version: 0
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      base-path: /
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+  health:
+    db:
+      enabled: true
+
+springdoc:
+  override-with-generic-response: false
+  api-docs:
+    path: /v3/api-docs
+  writer-with-order-by-keys: true
+  model-converters:
+    kotlin-nullable-property-customizer:
+      enabled: false
+
+spendly:
+  auth:
+    email-verification-url: ${EMAIL_VERIFICATION_URL:https://spendly-web-cgr.pages.dev/verificar-email}

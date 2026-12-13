@@ -11,7 +11,7 @@ compartilham uma API. Visão geral em [docs/architecture.md](docs/architecture.m
 |---|---|---|
 | `apps/mobile` | Flutter (Android) | `flutter pub get`, `flutter analyze`, `flutter test`, `flutter build apk` |
 | `apps/web` | React + TS (Vite) | `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` |
-| `backend/api` | Spring Boot, Java 21, Maven | `./mvnw verify` (precisa de Docker), `./mvnw spring-boot:run` |
+| `apps/api` | Spring Boot, Kotlin (JVM 21), Gradle (Kotlin DSL) | `./gradlew build` (precisa de Docker), `./gradlew bootRun` |
 | `packages/api-contracts` | OpenAPI + clientes gerados | `./generate.sh` |
 
 Detalhes em [docs/development.md](docs/development.md) e [docs/deploy.md](docs/deploy.md).
@@ -22,7 +22,7 @@ Detalhes em [docs/development.md](docs/development.md) e [docs/deploy.md](docs/d
 2. **Orçamento zero.** Só serviços com plano gratuito. Não adicione dependência de serviço pago.
 3. **Regras financeiras só na API.** Mobile e web exibem e validam formato; não calculam
    totais, 50/30/20, parcelas ou saldos.
-4. **Contrato primeiro.** Endpoint novo ou alterado: rode `./mvnw verify` (regrava
+4. **Contrato primeiro.** Endpoint novo ou alterado: rode `./gradlew build` em `apps/api` (regrava
    `packages/api-contracts/openapi.yaml`), regenere os clientes e faça commit junto.
    Nunca edite `openapi.yaml` ou clientes gerados à mão.
 5. **Schema só por Flyway.** Nova migração `V<n>__descricao.sql`; nunca edite uma já
@@ -30,9 +30,11 @@ Detalhes em [docs/development.md](docs/development.md) e [docs/deploy.md](docs/d
 6. **Nenhum segredo no repositório** (ele é público). Use variáveis de ambiente e GitHub Secrets.
 7. **Dinheiro nunca em ponto flutuante.** `BigDecimal`/centavos no backend; centavos ou o
    tipo do contrato nos clientes.
-8. **Decisão de arquitetura nova vira ADR** em [docs/adr/](docs/adr/README.md), no mesmo PR.
+8. **Erros num lugar só.** Na API, todo erro passa pelo `GlobalExceptionHandler`
+   (`@RestControllerAdvice`) e sai como `ProblemDetail`; controllers só lançam `ApiException`.
+9. **Decisão de arquitetura nova vira ADR** em [docs/adr/](docs/adr/README.md), no mesmo PR.
    Os ADRs nascem ao longo do projeto, quando a decisão é implementada.
-9. **Deploys independentes.** Cada app tem seu workflow com filtro de paths. Ao criar
+10. **Deploys independentes.** Cada app tem seu workflow com filtro de paths. Ao criar
    pastas novas, ajuste os `paths` do workflow certo.
 
 ## Regras de negócio que não podem quebrar
@@ -93,6 +95,6 @@ antes de abrir ou atualizar um PR:
 |---|---|
 | `mobile-reviewer` | Mudanças em `apps/mobile` |
 | `web-reviewer` | Mudanças em `apps/web` |
-| `api-reviewer` | Mudanças em `backend/api` ou `packages/api-contracts` |
+| `api-reviewer` | Mudanças em `apps/api` ou `packages/api-contracts` |
 
 Se o PR tocar mais de um app, rode um agente para cada.

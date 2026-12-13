@@ -12,10 +12,9 @@ casal), com app mobile, versão web e uma API própria que concentra as regras d
 ```
 spendly/
 ├── apps/
+│   ├── api/               Spring Boot em Kotlin, Gradle (Cloud Run + Postgres/Supabase)
 │   ├── mobile/            App Flutter (APK Android)
 │   └── web/               React + TypeScript (Cloudflare Pages)
-├── backend/
-│   └── api/               Spring Boot, Java 21 (Cloud Run + Postgres/Supabase)
 ├── packages/
 │   └── api-contracts/     Contrato OpenAPI e clientes Dart/TS gerados
 ├── infrastructure/
@@ -31,7 +30,7 @@ spendly/
 |---|---|---|
 | Mobile | [`mobile.yml`](.github/workflows/mobile.yml) | APK como artefato do workflow |
 | Web | [`web.yml`](.github/workflows/web.yml) | Deploy no Cloudflare Pages |
-| API | [`backend.yml`](.github/workflows/backend.yml) | Deploy no Cloud Run |
+| API | [`api.yml`](.github/workflows/api.yml) | Deploy no Cloud Run |
 | Banco | [`supabase-keepalive.yml`](.github/workflows/supabase-keepalive.yml) | Ping no `/health` a cada 3 dias |
 
 Cada workflow só roda quando a pasta do app muda. Todos os serviços usados têm plano gratuito.

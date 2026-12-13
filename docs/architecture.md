@@ -13,7 +13,7 @@ financeiras por conta própria: consomem a API.
         │   HTTPS + JWT    │
         └────────┬─────────┘
           ┌──────▼───────┐        ┌──────────────┐
-          │ backend/api  │───────▶│  Postgres    │
+          │  apps/api    │───────▶│  Postgres    │
           │ Spring Boot  │  JDBC  │  (Supabase)  │
           │ (Cloud Run)  │        └──────────────┘
           └──────┬───────┘
@@ -36,7 +36,7 @@ implementadas (ver [processo](adr/README.md)).
 | Área | Decisão |
 |---|---|
 | Repositório | Monorepo público no GitHub, deploys separados com filtro de paths ([ADR 0002](adr/0002-monorepo-com-deploys-independentes.md)) |
-| Backend | Spring Boot, Java 21, Maven, no Google Cloud Run (escala a zero). Migrações com Flyway, Hibernate em `validate` |
+| Backend | Spring Boot em Kotlin (JVM 21), Gradle com Kotlin DSL, no Google Cloud Run (escala a zero). Migrações com Flyway, Hibernate em `validate` ([ADR 0010](adr/0010-api-em-kotlin-com-gradle.md)) |
 | Banco | Postgres no Supabase gratuito, usado só como banco. Workflow a cada 3 dias chama `GET /health` (que consulta o banco) para o projeto não pausar |
 | Autenticação | Própria, no Spring Security: BCrypt, access JWT de 15 min validado sem banco, refresh token opaco com hash no banco, rotação a cada uso, revogável por dispositivo |
 | E-mails | Brevo gratuito (300/dia) para verificação, recuperação de senha e convites |

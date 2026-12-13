@@ -1,7 +1,0 @@
-# Banco vem do Testcontainers (@ServiceConnection).
-spendly:
-  auth:
-    tokens:
-      jwt-secret: dGVzdGUtc29tZW50ZS1jaGF2ZS1qd3Qtc3BlbmRseS0zMi1ieXRlcy1vdS1tYWlz
-  cors:
-    allowed-origins: http://localhost:5173,https://spendly-web.pages.dev
