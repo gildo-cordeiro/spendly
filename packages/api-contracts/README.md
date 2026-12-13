@@ -6,7 +6,7 @@ Contrato da API do Spendly e clientes gerados a partir dele.
 |---|---|
 | `openapi.yaml` | Gerado pela API (springdoc) no teste `OpenApiExportTest`. **Não edite à mão.** |
 | `dart/` | Cliente Dart (`dart-dio` + `built_value`) para `apps/mobile`, gerado por `generate.sh`, incluindo os `.g.dart` do `build_runner` |
-| `typescript/` | Cliente TypeScript (`typescript-fetch`) para `apps/web`, gerado por `generate.sh` |
+| `typescript/` | Cliente TypeScript (`typescript-fetch`) para `apps/web`, gerado e compilado em `dist/` por `generate.sh` |
 
 ## Fluxo
 

@@ -30,3 +30,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0002](0002-monorepo-com-deploys-independentes.md) | Monorepo com deploys independentes por app | Aceita |
 | [0003](0003-convencoes-do-contrato-da-api.md) | Padronizar versão, erros, dinheiro e datas no contrato da API | Aceita |
 | [0004](0004-cliente-da-api-no-app-mobile.md) | Usar o cliente Dart gerado (dart-dio + built_value) no app mobile | Aceita |
+| [0005](0005-cliente-da-api-na-web.md) | Usar o cliente TypeScript gerado, compilado, na web | Aceita |
