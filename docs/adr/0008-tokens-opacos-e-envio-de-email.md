@@ -1,4 +1,4 @@
-# 0007. Guardar tokens opacos só como hash e enviar e-mails depois do commit
+# 0008. Guardar tokens opacos só como hash e enviar e-mails depois do commit
 
 - Status: Aceita
 - Data: 2026-12-13
