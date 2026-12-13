@@ -10,6 +10,10 @@ spring:
     hikari:
       # Free tier do Supabase tem poucas conexões; mantenha o pool pequeno.
       maximum-pool-size: ${DB_POOL_SIZE:5}
+  web:
+    # Textos de erro e de validação sempre em pt-BR, independente do Accept-Language.
+    locale: pt_BR
+    locale-resolver: fixed
   jpa:
     open-in-view: false
     hibernate:
@@ -40,6 +44,8 @@ management:
       enabled: true
 
 springdoc:
+  # As respostas de erro vêm do OpenApiConfig (schema ApiProblem), não da inferência pelo advice.
+  override-with-generic-response: false
   api-docs:
     path: /v3/api-docs
   writer-with-order-by-keys: true

@@ -7,6 +7,59 @@ servers:
   url: http://localhost
 paths: {}
 components:
+  schemas:
+    ApiProblem:
+      type: object
+      properties:
+        code:
+          $ref: "#/components/schemas/ErrorCode"
+        detail:
+          type: string
+        errors:
+          type: array
+          items:
+            $ref: "#/components/schemas/FieldViolation"
+        instance:
+          type: string
+          format: uri
+        status:
+          type: integer
+          format: int32
+        title:
+          type: string
+        type:
+          type: string
+          format: uri
+      required:
+      - code
+      - status
+      - title
+      - type
+    ErrorCode:
+      type: string
+      enum:
+      - BAD_REQUEST
+      - VALIDATION_FAILED
+      - UNAUTHORIZED
+      - FORBIDDEN
+      - NOT_FOUND
+      - METHOD_NOT_ALLOWED
+      - NOT_ACCEPTABLE
+      - CONFLICT
+      - PAYLOAD_TOO_LARGE
+      - UNSUPPORTED_MEDIA_TYPE
+      - TOO_MANY_REQUESTS
+      - INTERNAL_ERROR
+    FieldViolation:
+      type: object
+      properties:
+        field:
+          type: string
+          description: Campo inválido; nulo para erro do objeto todo
+        message:
+          type: string
+      required:
+      - message
   securitySchemes:
     bearerAuth:
       bearerFormat: JWT

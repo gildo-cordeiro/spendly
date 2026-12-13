@@ -32,6 +32,8 @@ class HealthEndpointTest {
 
   @Test
   void otherRoutesRequireAuthentication() throws Exception {
-    mvc.perform(get("/qualquer-coisa")).andExpect(status().isForbidden());
+    mvc.perform(get("/qualquer-coisa"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
   }
 }
