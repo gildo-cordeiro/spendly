@@ -17,6 +17,7 @@
   --color-warning: #d99a36;
   --color-danger: #d95c65;
   --color-on-primary: var(--color-surface);
+  --color-overlay: rgb(32 42 68 / 40%);
 
   --space-1: 4px;
   --space-2: 8px;
@@ -40,24 +41,10 @@
 body {
   margin: 0;
   min-height: 100vh;
-  display: grid;
-  place-items: center;
 }
 
-.card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 16px;
-  padding: 32px 40px;
-  text-align: center;
-}
-
-.card h1 {
-  margin: 0 0 8px;
-  color: var(--color-primary);
-}
-
-.card p {
+h1,
+h2,
+p {
   margin: 0;
-  color: var(--color-text-secondary);
 }

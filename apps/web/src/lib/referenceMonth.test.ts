@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addMonths, formatReferenceMonth, isReferenceMonth } from './referenceMonth'
+import { addMonths, currentReferenceMonth, formatReferenceMonth, isReferenceMonth } from './referenceMonth'
 
 describe('referenceMonth', () => {
   it('vira o ano nas duas direções', () => {
@@ -16,5 +16,12 @@ describe('referenceMonth', () => {
 
   it('tem rótulo em pt-BR', () => {
     expect(formatReferenceMonth('2026-03')).toBe('Março de 2026')
+  })
+})
+
+describe('currentReferenceMonth', () => {
+  it('usa o fuso de Fortaleza na virada do mês', () => {
+    expect(currentReferenceMonth(new Date('2027-01-01T02:59:00Z'))).toBe('2026-12')
+    expect(currentReferenceMonth(new Date('2027-01-01T03:00:00Z'))).toBe('2027-01')
   })
 })
