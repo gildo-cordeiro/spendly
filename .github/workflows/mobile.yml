@@ -6,10 +6,12 @@ on:
     paths:
       - apps/mobile/**
       - .github/workflows/mobile.yml
+      - packages/api-contracts/dart/**
   pull_request:
     paths:
       - apps/mobile/**
       - .github/workflows/mobile.yml
+      - packages/api-contracts/dart/**
   workflow_dispatch:
 
 concurrency:
@@ -49,8 +51,19 @@ jobs:
       - run: flutter analyze
       - run: flutter test
 
+      - name: Conferir a URL da API
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+        run: |
+          if [ -z "$API_BASE_URL" ]; then
+            echo "::error::Variable API_BASE_URL não definida; o APK sairia sem URL da API."
+            exit 1
+          fi
+
       - name: Build APK
-        run: flutter build apk --release --build-number=${{ github.run_number }}
+        run: >-
+          flutter build apk --release --build-number=${{ github.run_number }}
+          --dart-define=API_BASE_URL=${{ vars.API_BASE_URL }}
 
       - uses: actions/upload-artifact@v7
         with:

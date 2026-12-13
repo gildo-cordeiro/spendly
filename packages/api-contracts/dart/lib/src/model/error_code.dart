@@ -1,0 +1,54 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+
+// ignore_for_file: unused_element
+import 'package:built_collection/built_collection.dart';
+import 'package:built_value/built_value.dart';
+import 'package:built_value/serializer.dart';
+
+part 'error_code.g.dart';
+
+class ErrorCode extends EnumClass {
+
+  @BuiltValueEnumConst(wireName: r'BAD_REQUEST')
+  static const ErrorCode BAD_REQUEST = _$BAD_REQUEST;
+  @BuiltValueEnumConst(wireName: r'VALIDATION_FAILED')
+  static const ErrorCode VALIDATION_FAILED = _$VALIDATION_FAILED;
+  @BuiltValueEnumConst(wireName: r'UNAUTHORIZED')
+  static const ErrorCode UNAUTHORIZED = _$UNAUTHORIZED;
+  @BuiltValueEnumConst(wireName: r'FORBIDDEN')
+  static const ErrorCode FORBIDDEN = _$FORBIDDEN;
+  @BuiltValueEnumConst(wireName: r'NOT_FOUND')
+  static const ErrorCode NOT_FOUND = _$NOT_FOUND;
+  @BuiltValueEnumConst(wireName: r'METHOD_NOT_ALLOWED')
+  static const ErrorCode METHOD_NOT_ALLOWED = _$METHOD_NOT_ALLOWED;
+  @BuiltValueEnumConst(wireName: r'NOT_ACCEPTABLE')
+  static const ErrorCode NOT_ACCEPTABLE = _$NOT_ACCEPTABLE;
+  @BuiltValueEnumConst(wireName: r'CONFLICT')
+  static const ErrorCode CONFLICT = _$CONFLICT;
+  @BuiltValueEnumConst(wireName: r'PAYLOAD_TOO_LARGE')
+  static const ErrorCode PAYLOAD_TOO_LARGE = _$PAYLOAD_TOO_LARGE;
+  @BuiltValueEnumConst(wireName: r'UNSUPPORTED_MEDIA_TYPE')
+  static const ErrorCode UNSUPPORTED_MEDIA_TYPE = _$UNSUPPORTED_MEDIA_TYPE;
+  @BuiltValueEnumConst(wireName: r'TOO_MANY_REQUESTS')
+  static const ErrorCode TOO_MANY_REQUESTS = _$TOO_MANY_REQUESTS;
+  @BuiltValueEnumConst(wireName: r'INTERNAL_ERROR')
+  static const ErrorCode INTERNAL_ERROR = _$INTERNAL_ERROR;
+
+  static Serializer<ErrorCode> get serializer => _$errorCodeSerializer;
+
+  const ErrorCode._(String name): super(name);
+
+  static BuiltSet<ErrorCode> get values => _$values;
+  static ErrorCode valueOf(String name) => _$valueOf(name);
+}
+
+/// Optionally, enum_class can generate a mixin to go with your enum for use
+/// with Angular. It exposes your enum constants as getters. So, if you mix it
+/// in to your Dart component class, the values become available to the
+/// corresponding Angular template.
+///
+/// Trigger mixin generation by writing a line like this one next to your enum.
+abstract class ErrorCodeMixin = Object with _$ErrorCodeMixin;
+

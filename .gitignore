@@ -13,6 +13,7 @@ Thumbs.db
 *.jks
 key.properties
 
-# Clientes gerados ainda não versionados
+# Gerador de clientes
 packages/api-contracts/node_modules/
-openapitools.json
+packages/api-contracts/dart/.dart_tool/
+packages/api-contracts/dart/pubspec.lock

@@ -1,0 +1,15 @@
+.gitignore
+.npmignore
+README.md
+docs/ApiProblem.md
+docs/ErrorCode.md
+docs/FieldViolation.md
+package.json
+src/index.ts
+src/models/ApiProblem.ts
+src/models/ErrorCode.ts
+src/models/FieldViolation.ts
+src/models/index.ts
+src/runtime.ts
+tsconfig.esm.json
+tsconfig.json

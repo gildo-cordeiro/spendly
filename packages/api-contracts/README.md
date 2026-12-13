@@ -5,8 +5,8 @@ Contrato da API do Spendly e clientes gerados a partir dele.
 | Arquivo | Origem |
 |---|---|
 | `openapi.yaml` | Gerado pela API (springdoc) no teste `OpenApiExportTest`. **Não edite à mão.** |
-| `dart/` | Cliente Dart para `apps/mobile` (gerado por `generate.sh`, quando houver endpoints) |
-| `typescript/` | Cliente TypeScript para `apps/web` (gerado por `generate.sh`, quando houver endpoints) |
+| `dart/` | Cliente Dart (`dart-dio` + `built_value`) para `apps/mobile`, gerado por `generate.sh`, incluindo os `.g.dart` do `build_runner` |
+| `typescript/` | Cliente TypeScript (`typescript-fetch`) para `apps/web`, gerado por `generate.sh` |
 
 ## Fluxo
 
@@ -16,4 +16,5 @@ Contrato da API do Spendly e clientes gerados a partir dele.
 4. Faça commit de tudo no mesmo PR. O CI do backend falha se o `openapi.yaml` commitado
    estiver diferente do gerado.
 
-`generate.sh` usa o OpenAPI Generator via `npx` (precisa de Node e Java).
+`generate.sh` usa o OpenAPI Generator via `npx` (precisa de Node, Java e Dart/Flutter). A versão
+do gerador fica fixada em `openapitools.json` e as opções do cliente Dart em `generator-dart.yaml`.
