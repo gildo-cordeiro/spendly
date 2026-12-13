@@ -9,6 +9,16 @@ import org.springframework.web.util.UriComponentsBuilder
 
 private val log = LoggerFactory.getLogger(VerificationEmailListener::class.java)
 
+private val VERIFICATION_EMAIL_BODY = """
+    |Olá, %s!
+    |
+    |Para confirmar seu e-mail no Spendly, abra o link abaixo:
+    |%s
+    |
+    |O link vale por %d horas. Se você não criou uma conta, ignore este e-mail.
+    |
+""".trimMargin()
+
 /** Envia só depois do commit, e uma falha no envio não desfaz o cadastro: o usuário pode pedir reenvio. */
 @Component
 internal class VerificationEmailListener(
@@ -25,15 +35,7 @@ internal class VerificationEmailListener(
         val message = EmailMessage(
             to = event.email,
             subject = "Confirme seu e-mail no Spendly",
-            textBody = """
-                |Olá, ${event.name}!
-                |
-                |Para confirmar seu e-mail no Spendly, abra o link abaixo:
-                |$link
-                |
-                |O link vale por ${properties.emailVerificationTtl.toHours()} horas. Se você não criou uma conta, ignore este e-mail.
-                |
-            """.trimMargin(),
+            textBody = VERIFICATION_EMAIL_BODY.format(event.name, link, properties.emailVerificationTtl.toHours()),
         )
         try {
             emailSender.send(message)

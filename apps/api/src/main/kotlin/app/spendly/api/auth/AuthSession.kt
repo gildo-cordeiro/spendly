@@ -10,15 +10,25 @@ import java.util.UUID
 @Entity
 @Table(name = "auth_sessions")
 internal class AuthSession(
-    @Column(name = "user_id", nullable = false) val userId: UUID,
-    @Column(name = "device_name") val deviceName: String?,
+    userId: UUID,
+    deviceName: String?,
     now: Instant,
 ) {
+    @Column(name = "user_id", nullable = false)
+    var userId: UUID = userId
+        protected set
+
+    @Column(name = "device_name")
+    var deviceName: String? = deviceName
+        protected set
+
     @Id
-    val id: UUID = UUID.randomUUID()
+    var id: UUID = UUID.randomUUID()
+        protected set
 
     @Column(name = "created_at", nullable = false)
-    val createdAt: Instant = now
+    var createdAt: Instant = now
+        protected set
 
     @Column(name = "last_used_at", nullable = false)
     var lastUsedAt: Instant = now

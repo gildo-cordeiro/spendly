@@ -10,20 +10,34 @@ import java.util.UUID
 @Entity
 @Table(name = "users")
 class User(
-    @Column(nullable = false) val name: String,
-    @Column(nullable = false) val email: String,
-    @Column(name = "password_hash", nullable = false) val passwordHash: String,
+    name: String,
+    email: String,
+    passwordHash: String,
     now: Instant,
 ) {
+    @Column(nullable = false)
+    var name: String = name
+        protected set
+
+    @Column(nullable = false)
+    var email: String = email
+        protected set
+
+    @Column(name = "password_hash", nullable = false)
+    var passwordHash: String = passwordHash
+        protected set
+
     @Id
-    val id: UUID = UUID.randomUUID()
+    var id: UUID = UUID.randomUUID()
+        protected set
 
     @Column(name = "email_verified_at")
     var emailVerifiedAt: Instant? = null
         protected set
 
     @Column(name = "created_at", nullable = false)
-    val createdAt: Instant = now
+    var createdAt: Instant = now
+        protected set
 
     @Column(name = "updated_at", nullable = false)
     var updatedAt: Instant = now

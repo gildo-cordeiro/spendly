@@ -10,16 +10,30 @@ import java.util.UUID
 @Entity
 @Table(name = "email_verification_tokens")
 internal class EmailVerificationToken(
-    @Column(name = "user_id", nullable = false) val userId: UUID,
-    @Column(name = "token_hash", nullable = false) val tokenHash: String,
+    userId: UUID,
+    tokenHash: String,
     now: Instant,
-    @Column(name = "expires_at", nullable = false) val expiresAt: Instant,
+    expiresAt: Instant,
 ) {
+    @Column(name = "user_id", nullable = false)
+    var userId: UUID = userId
+        protected set
+
+    @Column(name = "token_hash", nullable = false)
+    var tokenHash: String = tokenHash
+        protected set
+
+    @Column(name = "expires_at", nullable = false)
+    var expiresAt: Instant = expiresAt
+        protected set
+
     @Id
-    val id: UUID = UUID.randomUUID()
+    var id: UUID = UUID.randomUUID()
+        protected set
 
     @Column(name = "created_at", nullable = false)
-    val createdAt: Instant = now
+    var createdAt: Instant = now
+        protected set
 
     @Column(name = "used_at")
     var usedAt: Instant? = null

@@ -63,6 +63,10 @@ jobs:
             exit 1
           fi
 
+      - name: Build da imagem (sem push)
+        if: github.event_name == 'pull_request'
+        run: docker build -t spendly-api:pr .
+
   deploy:
     needs: test
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

@@ -37,4 +37,8 @@ também destoava do resto do monorepo, em que cada app fica em `apps/`.
 - Plugins `kotlin-spring` e `kotlin-jpa` são obrigatórios: sem eles os proxies do Spring e as
   entidades do Hibernate quebram.
 - Anotações de validação em propriedades de construtor precisam do alvo `@field:`.
+- Colunas das entidades são `var` com `protected set`, não `val`: o Hibernate preenche por
+  reflexão e campos `final` deixam de aceitar isso nos JDKs futuros (JEP 500).
+- Única diferença de comportamento conhecida: o `trim()` do Kotlin também remove espaços não
+  separáveis (NBSP) de nome e e-mail, o que o `strip()` do Java não fazia.
 - Skill `spendly-api` e agente `api-reviewer` passam a cobrar Kotlin idiomático.
