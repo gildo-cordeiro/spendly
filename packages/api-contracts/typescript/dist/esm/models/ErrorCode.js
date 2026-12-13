@@ -27,6 +27,8 @@ export const ErrorCode = {
     PayloadTooLarge: 'PAYLOAD_TOO_LARGE',
     UnsupportedMediaType: 'UNSUPPORTED_MEDIA_TYPE',
     TooManyRequests: 'TOO_MANY_REQUESTS',
+    EmailAlreadyRegistered: 'EMAIL_ALREADY_REGISTERED',
+    InvalidVerificationToken: 'INVALID_VERIFICATION_TOKEN',
     InternalError: 'INTERNAL_ERROR',
 };
 export function instanceOfErrorCode(value) {

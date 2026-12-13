@@ -46,6 +46,16 @@ Please follow the [installation procedure](#installation--usage) and then run th
 ```dart
 import 'package:spendly_api/spendly_api.dart';
 
+
+final api = SpendlyApi().getAuthApi();
+final ConfirmEmailRequest confirmEmailRequest = ; // ConfirmEmailRequest | 
+
+try {
+    api.confirmEmail(confirmEmailRequest);
+} on DioException catch (e) {
+    print("Exception when calling AuthApi->confirmEmail: $e\n");
+}
+
 ```
 
 ## Documentation for API Endpoints
@@ -54,13 +64,20 @@ All URIs are relative to *http://localhost*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+[*AuthApi*](doc/AuthApi.md) | [**confirmEmail**](doc/AuthApi.md#confirmemail) | **POST** /v1/auth/email-verification/confirm | Confirma o e-mail com o token recebido
+[*AuthApi*](doc/AuthApi.md) | [**register**](doc/AuthApi.md#register) | **POST** /v1/auth/register | Cria a conta e envia o e-mail de verificação
+[*AuthApi*](doc/AuthApi.md) | [**resendVerificationEmail**](doc/AuthApi.md#resendverificationemail) | **POST** /v1/auth/email-verification/resend | Reenvia o e-mail de verificação
 
 
 ## Documentation For Models
 
  - [ApiProblem](doc/ApiProblem.md)
+ - [ConfirmEmailRequest](doc/ConfirmEmailRequest.md)
  - [ErrorCode](doc/ErrorCode.md)
  - [FieldViolation](doc/FieldViolation.md)
+ - [RegisterRequest](doc/RegisterRequest.md)
+ - [ResendVerificationRequest](doc/ResendVerificationRequest.md)
+ - [User](doc/User.md)
 
 
 ## Documentation For Authorization
@@ -73,5 +90,6 @@ Authentication schemes defined for the API:
 
 
 ## Author
+
 
 

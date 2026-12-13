@@ -33,6 +33,10 @@ class ErrorCode extends EnumClass {
   static const ErrorCode UNSUPPORTED_MEDIA_TYPE = _$UNSUPPORTED_MEDIA_TYPE;
   @BuiltValueEnumConst(wireName: r'TOO_MANY_REQUESTS')
   static const ErrorCode TOO_MANY_REQUESTS = _$TOO_MANY_REQUESTS;
+  @BuiltValueEnumConst(wireName: r'EMAIL_ALREADY_REGISTERED')
+  static const ErrorCode EMAIL_ALREADY_REGISTERED = _$EMAIL_ALREADY_REGISTERED;
+  @BuiltValueEnumConst(wireName: r'INVALID_VERIFICATION_TOKEN')
+  static const ErrorCode INVALID_VERIFICATION_TOKEN = _$INVALID_VERIFICATION_TOKEN;
   @BuiltValueEnumConst(wireName: r'INTERNAL_ERROR')
   static const ErrorCode INTERNAL_ERROR = _$INTERNAL_ERROR;
 

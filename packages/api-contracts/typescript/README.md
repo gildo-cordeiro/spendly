@@ -13,6 +13,34 @@ npm install @spendly/api-client --save
 Next, try it out.
 
 
+```ts
+import {
+  Configuration,
+  AuthApi,
+} from '@spendly/api-client';
+import type { ConfirmEmailOperationRequest } from '@spendly/api-client';
+
+async function example() {
+  console.log("🚀 Testing @spendly/api-client SDK...");
+  const api = new AuthApi();
+
+  const body = {
+    // ConfirmEmailRequest
+    confirmEmailRequest: ...,
+  } satisfies ConfirmEmailOperationRequest;
+
+  try {
+    const data = await api.confirmEmail(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
 
 ## Documentation
 
@@ -22,13 +50,20 @@ All URIs are relative to *http://localhost*
 
 | Class | Method | HTTP request | Description
 | ----- | ------ | ------------ | -------------
+*AuthApi* | [**confirmEmail**](docs/AuthApi.md#confirmemailoperation) | **POST** /v1/auth/email-verification/confirm | Confirma o e-mail com o token recebido
+*AuthApi* | [**register**](docs/AuthApi.md#registeroperation) | **POST** /v1/auth/register | Cria a conta e envia o e-mail de verificação
+*AuthApi* | [**resendVerificationEmail**](docs/AuthApi.md#resendverificationemail) | **POST** /v1/auth/email-verification/resend | Reenvia o e-mail de verificação
 
 
 ### Models
 
 - [ApiProblem](docs/ApiProblem.md)
+- [ConfirmEmailRequest](docs/ConfirmEmailRequest.md)
 - [ErrorCode](docs/ErrorCode.md)
 - [FieldViolation](docs/FieldViolation.md)
+- [RegisterRequest](docs/RegisterRequest.md)
+- [ResendVerificationRequest](docs/ResendVerificationRequest.md)
+- [User](docs/User.md)
 
 ### Authorization
 

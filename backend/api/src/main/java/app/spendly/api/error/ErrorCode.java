@@ -26,6 +26,12 @@ public enum ErrorCode {
       HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Tipo de conteúdo não suportado", "Envie o corpo da requisição em JSON."),
   TOO_MANY_REQUESTS(
       HttpStatus.TOO_MANY_REQUESTS, "Muitas requisições", "Aguarde um pouco e tente novamente."),
+  EMAIL_ALREADY_REGISTERED(
+      HttpStatus.CONFLICT, "E-mail já cadastrado", "Já existe uma conta com este e-mail."),
+  INVALID_VERIFICATION_TOKEN(
+      HttpStatus.BAD_REQUEST,
+      "Link de verificação inválido",
+      "O link de verificação é inválido, expirou ou já foi usado. Peça um novo."),
   INTERNAL_ERROR(
       HttpStatus.INTERNAL_SERVER_ERROR, "Erro interno", "Ocorreu um erro inesperado. Tente novamente mais tarde.");
 

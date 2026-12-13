@@ -15,15 +15,23 @@ import 'package:spendly_api/src/date_serializer.dart';
 import 'package:spendly_api/src/model/date.dart';
 
 import 'package:spendly_api/src/model/api_problem.dart';
+import 'package:spendly_api/src/model/confirm_email_request.dart';
 import 'package:spendly_api/src/model/error_code.dart';
 import 'package:spendly_api/src/model/field_violation.dart';
+import 'package:spendly_api/src/model/register_request.dart';
+import 'package:spendly_api/src/model/resend_verification_request.dart';
+import 'package:spendly_api/src/model/user.dart';
 
 part 'serializers.g.dart';
 
 @SerializersFor([
   ApiProblem,
+  ConfirmEmailRequest,
   ErrorCode,
   FieldViolation,
+  RegisterRequest,
+  ResendVerificationRequest,
+  User,
 ])
 Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(

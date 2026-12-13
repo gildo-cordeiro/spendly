@@ -18,6 +18,10 @@ const ErrorCode _$PAYLOAD_TOO_LARGE = const ErrorCode._('PAYLOAD_TOO_LARGE');
 const ErrorCode _$UNSUPPORTED_MEDIA_TYPE =
     const ErrorCode._('UNSUPPORTED_MEDIA_TYPE');
 const ErrorCode _$TOO_MANY_REQUESTS = const ErrorCode._('TOO_MANY_REQUESTS');
+const ErrorCode _$EMAIL_ALREADY_REGISTERED =
+    const ErrorCode._('EMAIL_ALREADY_REGISTERED');
+const ErrorCode _$INVALID_VERIFICATION_TOKEN =
+    const ErrorCode._('INVALID_VERIFICATION_TOKEN');
 const ErrorCode _$INTERNAL_ERROR = const ErrorCode._('INTERNAL_ERROR');
 
 ErrorCode _$valueOf(String name) {
@@ -44,6 +48,10 @@ ErrorCode _$valueOf(String name) {
       return _$UNSUPPORTED_MEDIA_TYPE;
     case 'TOO_MANY_REQUESTS':
       return _$TOO_MANY_REQUESTS;
+    case 'EMAIL_ALREADY_REGISTERED':
+      return _$EMAIL_ALREADY_REGISTERED;
+    case 'INVALID_VERIFICATION_TOKEN':
+      return _$INVALID_VERIFICATION_TOKEN;
     case 'INTERNAL_ERROR':
       return _$INTERNAL_ERROR;
     default:
@@ -63,6 +71,8 @@ final BuiltSet<ErrorCode> _$values = BuiltSet<ErrorCode>(const <ErrorCode>[
   _$PAYLOAD_TOO_LARGE,
   _$UNSUPPORTED_MEDIA_TYPE,
   _$TOO_MANY_REQUESTS,
+  _$EMAIL_ALREADY_REGISTERED,
+  _$INVALID_VERIFICATION_TOKEN,
   _$INTERNAL_ERROR,
 ]);
 
@@ -79,6 +89,8 @@ class _$ErrorCodeMeta {
   ErrorCode get PAYLOAD_TOO_LARGE => _$PAYLOAD_TOO_LARGE;
   ErrorCode get UNSUPPORTED_MEDIA_TYPE => _$UNSUPPORTED_MEDIA_TYPE;
   ErrorCode get TOO_MANY_REQUESTS => _$TOO_MANY_REQUESTS;
+  ErrorCode get EMAIL_ALREADY_REGISTERED => _$EMAIL_ALREADY_REGISTERED;
+  ErrorCode get INVALID_VERIFICATION_TOKEN => _$INVALID_VERIFICATION_TOKEN;
   ErrorCode get INTERNAL_ERROR => _$INTERNAL_ERROR;
   ErrorCode valueOf(String name) => _$valueOf(name);
   BuiltSet<ErrorCode> get values => _$values;
@@ -104,6 +116,8 @@ class _$ErrorCodeSerializer implements PrimitiveSerializer<ErrorCode> {
     'PAYLOAD_TOO_LARGE': 'PAYLOAD_TOO_LARGE',
     'UNSUPPORTED_MEDIA_TYPE': 'UNSUPPORTED_MEDIA_TYPE',
     'TOO_MANY_REQUESTS': 'TOO_MANY_REQUESTS',
+    'EMAIL_ALREADY_REGISTERED': 'EMAIL_ALREADY_REGISTERED',
+    'INVALID_VERIFICATION_TOKEN': 'INVALID_VERIFICATION_TOKEN',
     'INTERNAL_ERROR': 'INTERNAL_ERROR',
   };
   static const Map<Object, String> _fromWire = const <Object, String>{
@@ -118,6 +132,8 @@ class _$ErrorCodeSerializer implements PrimitiveSerializer<ErrorCode> {
     'PAYLOAD_TOO_LARGE': 'PAYLOAD_TOO_LARGE',
     'UNSUPPORTED_MEDIA_TYPE': 'UNSUPPORTED_MEDIA_TYPE',
     'TOO_MANY_REQUESTS': 'TOO_MANY_REQUESTS',
+    'EMAIL_ALREADY_REGISTERED': 'EMAIL_ALREADY_REGISTERED',
+    'INVALID_VERIFICATION_TOKEN': 'INVALID_VERIFICATION_TOKEN',
     'INTERNAL_ERROR': 'INTERNAL_ERROR',
   };
 
