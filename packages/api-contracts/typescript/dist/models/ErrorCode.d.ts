@@ -27,6 +27,8 @@ export declare const ErrorCode: {
     readonly TooManyRequests: "TOO_MANY_REQUESTS";
     readonly EmailAlreadyRegistered: "EMAIL_ALREADY_REGISTERED";
     readonly InvalidVerificationToken: "INVALID_VERIFICATION_TOKEN";
+    readonly InvalidCredentials: "INVALID_CREDENTIALS";
+    readonly InvalidRefreshToken: "INVALID_REFRESH_TOKEN";
     readonly InternalError: "INTERNAL_ERROR";
 };
 export type ErrorCode = typeof ErrorCode[keyof typeof ErrorCode];

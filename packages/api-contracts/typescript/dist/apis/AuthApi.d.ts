@@ -10,15 +10,37 @@
  * Do not edit the class manually.
  */
 import * as runtime from '../runtime';
+import { type AuthTokens } from '../models/AuthTokens';
 import { type ConfirmEmailRequest } from '../models/ConfirmEmailRequest';
+import { type LoginRequest } from '../models/LoginRequest';
+import { type RefreshTokenRequest } from '../models/RefreshTokenRequest';
 import { type RegisterRequest } from '../models/RegisterRequest';
 import { type ResendVerificationRequest } from '../models/ResendVerificationRequest';
+import { type Session } from '../models/Session';
 import { type User } from '../models/User';
 export interface ConfirmEmailOperationRequest {
     /**
      *
      */
     confirmEmailRequest: ConfirmEmailRequest;
+}
+export interface LoginOperationRequest {
+    /**
+     *
+     */
+    loginRequest: LoginRequest;
+}
+export interface LogoutRequest {
+    /**
+     *
+     */
+    refreshTokenRequest: RefreshTokenRequest;
+}
+export interface RefreshTokensRequest {
+    /**
+     *
+     */
+    refreshTokenRequest: RefreshTokenRequest;
 }
 export interface RegisterOperationRequest {
     /**
@@ -31,6 +53,12 @@ export interface ResendVerificationEmailRequest {
      *
      */
     resendVerificationRequest: ResendVerificationRequest;
+}
+export interface RevokeSessionRequest {
+    /**
+     *
+     */
+    sessionId: string;
 }
 /**
  *
@@ -48,6 +76,58 @@ export declare class AuthApi extends runtime.BaseAPI {
      * Confirma o e-mail com o token recebido
      */
     confirmEmail(requestParameters: ConfirmEmailOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
+    /**
+     * Creates request options for listSessions without sending the request
+     */
+    listSessionsRequestOpts(): Promise<runtime.RequestOpts>;
+    /**
+     * Lista as sessões ativas do usuário
+     */
+    listSessionsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<Session>>>;
+    /**
+     * Lista as sessões ativas do usuário
+     */
+    listSessions(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Session>>;
+    /**
+     * Creates request options for login without sending the request
+     */
+    loginRequestOpts(requestParameters: LoginOperationRequest): Promise<runtime.RequestOpts>;
+    /**
+     * E-mail ou senha errados respondem sempre INVALID_CREDENTIALS, sem dizer qual falhou.
+     * Entra com e-mail e senha e abre uma sessão para o dispositivo
+     */
+    loginRaw(requestParameters: LoginOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AuthTokens>>;
+    /**
+     * E-mail ou senha errados respondem sempre INVALID_CREDENTIALS, sem dizer qual falhou.
+     * Entra com e-mail e senha e abre uma sessão para o dispositivo
+     */
+    login(requestParameters: LoginOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AuthTokens>;
+    /**
+     * Creates request options for logout without sending the request
+     */
+    logoutRequestOpts(requestParameters: LogoutRequest): Promise<runtime.RequestOpts>;
+    /**
+     * Encerra a sessão do dispositivo dono do refresh token
+     */
+    logoutRaw(requestParameters: LogoutRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
+    /**
+     * Encerra a sessão do dispositivo dono do refresh token
+     */
+    logout(requestParameters: LogoutRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
+    /**
+     * Creates request options for refreshTokens without sending the request
+     */
+    refreshTokensRequestOpts(requestParameters: RefreshTokensRequest): Promise<runtime.RequestOpts>;
+    /**
+     * Cada refresh token vale uma vez. Reusar um já trocado encerra a sessão do dispositivo.
+     * Troca o refresh token por um par novo
+     */
+    refreshTokensRaw(requestParameters: RefreshTokensRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AuthTokens>>;
+    /**
+     * Cada refresh token vale uma vez. Reusar um já trocado encerra a sessão do dispositivo.
+     * Troca o refresh token por um par novo
+     */
+    refreshTokens(requestParameters: RefreshTokensRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AuthTokens>;
     /**
      * Creates request options for register without sending the request
      */
@@ -74,4 +154,18 @@ export declare class AuthApi extends runtime.BaseAPI {
      * Reenvia o e-mail de verificação
      */
     resendVerificationEmail(requestParameters: ResendVerificationEmailRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
+    /**
+     * Creates request options for revokeSession without sending the request
+     */
+    revokeSessionRequestOpts(requestParameters: RevokeSessionRequest): Promise<runtime.RequestOpts>;
+    /**
+     * O access token da sessão encerrada continua válido até vencer (no máximo 15 minutos).
+     * Encerra uma sessão do usuário
+     */
+    revokeSessionRaw(requestParameters: RevokeSessionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
+    /**
+     * O access token da sessão encerrada continua válido até vencer (no máximo 15 minutos).
+     * Encerra uma sessão do usuário
+     */
+    revokeSession(requestParameters: RevokeSessionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
 }

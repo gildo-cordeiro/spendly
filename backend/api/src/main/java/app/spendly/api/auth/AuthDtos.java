@@ -1,11 +1,14 @@
 package app.spendly.api.auth;
 
-import app.spendly.api.user.User;
+import app.spendly.api.auth.AuthenticationService.AuthResult;
+import app.spendly.api.auth.AuthenticationService.SessionView;
+import app.spendly.api.user.UserResponse;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.time.Instant;
 import java.util.UUID;
 
 final class AuthDtos {
@@ -33,15 +36,61 @@ final class AuthDtos {
 
   record ResendVerificationRequest(@NotBlank @Email @Size(max = 254) String email) {}
 
-  @Schema(name = "User")
-  record UserResponse(
-      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID id,
-      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String name,
-      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String email,
-      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean emailVerified) {
+  record LoginRequest(
+      @NotBlank @Size(max = 254) String email,
+      @NotBlank @Size(max = 200) @Schema(format = "password") String password,
+      @Size(max = 100) @Schema(description = "Nome do dispositivo, exibido na lista de sessões") String deviceName) {
 
-    static UserResponse from(User user) {
-      return new UserResponse(user.getId(), user.getName(), user.getEmail(), user.isEmailVerified());
+    @Override
+    public String toString() {
+      return "LoginRequest[email=" + email + "]";
+    }
+  }
+
+  record RefreshTokenRequest(@NotBlank @Size(max = 100) String refreshToken) {
+
+    @Override
+    public String toString() {
+      return "RefreshTokenRequest[]";
+    }
+  }
+
+  @Schema(name = "AuthTokens")
+  record AuthTokensResponse(
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String accessToken,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant accessTokenExpiresAt,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String refreshToken,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant refreshTokenExpiresAt,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, allowableValues = "Bearer") String tokenType,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UserResponse user) {
+
+    static AuthTokensResponse from(AuthResult result) {
+      return new AuthTokensResponse(
+          result.accessToken(),
+          result.accessTokenExpiresAt(),
+          result.refreshToken(),
+          result.refreshTokenExpiresAt(),
+          "Bearer",
+          UserResponse.from(result.user()));
+    }
+
+    @Override
+    public String toString() {
+      return "AuthTokensResponse[user=" + user.id() + "]";
+    }
+  }
+
+  @Schema(name = "Session")
+  record SessionResponse(
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID id,
+      String deviceName,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant createdAt,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant lastUsedAt,
+      @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Sessão do token usado nesta requisição")
+          boolean current) {
+
+    static SessionResponse from(SessionView view) {
+      return new SessionResponse(view.id(), view.deviceName(), view.createdAt(), view.lastUsedAt(), view.current());
     }
   }
 }

@@ -39,8 +39,9 @@ Em **Settings → Secrets and variables → Actions**.
 | `DB_USERNAME` / `DB_PASSWORD` | Credenciais do Postgres do Supabase |
 | `CLOUDFLARE_API_TOKEN` | Token com permissão "Cloudflare Pages: Edit" |
 | `CLOUDFLARE_ACCOUNT_ID` | ID da conta Cloudflare |
+| `JWT_SECRET` | Chave HS256 dos access tokens, em Base64 com pelo menos 32 bytes. Gere com `openssl rand -base64 48`. Trocar a chave derruba os access tokens em uso (os apps renovam pelo refresh) |
 
-Segredos futuros (entram com as features): `JWT_SECRET` e `BREVO_API_KEY` (Fase 2),
+Segredos futuros (entram com as features): `BREVO_API_KEY` (Fase 2),
 keystore Android em base64 (quando houver distribuição fora do artefato).
 
 ## Ambientes da API
@@ -53,6 +54,8 @@ segredo fica em `application*.yml`.
 | `local` | padrão, sem `SPRING_PROFILES_ACTIVE` | Postgres do `compose.yaml` (sobrescreva com `DB_*`) | `localhost:5173` e `localhost:4173` (sobrescreva com `CORS_ALLOWED_ORIGINS`) |
 | `test` | testes (`@ActiveProfiles("test")`) | Testcontainers | origens fixas de teste |
 | `prod` | imagem Docker / Cloud Run | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` obrigatórias | `CORS_ALLOWED_ORIGINS` obrigatória |
+
+O `JWT_SECRET` é obrigatório no `prod`; em `local` e `test` há uma chave fixa de desenvolvimento.
 
 No perfil `prod` não há valor padrão: se faltar alguma variável (ou `CORS_ALLOWED_ORIGINS`
 vier vazia), a API não sobe e o deploy falha, em vez de rodar com configuração errada.

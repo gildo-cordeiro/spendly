@@ -37,6 +37,10 @@ class ErrorCode extends EnumClass {
   static const ErrorCode EMAIL_ALREADY_REGISTERED = _$EMAIL_ALREADY_REGISTERED;
   @BuiltValueEnumConst(wireName: r'INVALID_VERIFICATION_TOKEN')
   static const ErrorCode INVALID_VERIFICATION_TOKEN = _$INVALID_VERIFICATION_TOKEN;
+  @BuiltValueEnumConst(wireName: r'INVALID_CREDENTIALS')
+  static const ErrorCode INVALID_CREDENTIALS = _$INVALID_CREDENTIALS;
+  @BuiltValueEnumConst(wireName: r'INVALID_REFRESH_TOKEN')
+  static const ErrorCode INVALID_REFRESH_TOKEN = _$INVALID_REFRESH_TOKEN;
   @BuiltValueEnumConst(wireName: r'INTERNAL_ERROR')
   static const ErrorCode INTERNAL_ERROR = _$INTERNAL_ERROR;
 

@@ -19,10 +19,25 @@ import {
     ApiProblemToJSON,
 } from '../models/ApiProblem';
 import {
+    type AuthTokens,
+    AuthTokensFromJSON,
+    AuthTokensToJSON,
+} from '../models/AuthTokens';
+import {
     type ConfirmEmailRequest,
     ConfirmEmailRequestFromJSON,
     ConfirmEmailRequestToJSON,
 } from '../models/ConfirmEmailRequest';
+import {
+    type LoginRequest,
+    LoginRequestFromJSON,
+    LoginRequestToJSON,
+} from '../models/LoginRequest';
+import {
+    type RefreshTokenRequest,
+    RefreshTokenRequestFromJSON,
+    RefreshTokenRequestToJSON,
+} from '../models/RefreshTokenRequest';
 import {
     type RegisterRequest,
     RegisterRequestFromJSON,
@@ -34,6 +49,11 @@ import {
     ResendVerificationRequestToJSON,
 } from '../models/ResendVerificationRequest';
 import {
+    type Session,
+    SessionFromJSON,
+    SessionToJSON,
+} from '../models/Session';
+import {
     type User,
     UserFromJSON,
     UserToJSON,
@@ -44,6 +64,27 @@ export interface ConfirmEmailOperationRequest {
      * 
      */
     confirmEmailRequest: ConfirmEmailRequest;
+}
+
+export interface LoginOperationRequest {
+    /**
+     * 
+     */
+    loginRequest: LoginRequest;
+}
+
+export interface LogoutRequest {
+    /**
+     * 
+     */
+    refreshTokenRequest: RefreshTokenRequest;
+}
+
+export interface RefreshTokensRequest {
+    /**
+     * 
+     */
+    refreshTokenRequest: RefreshTokenRequest;
 }
 
 export interface RegisterOperationRequest {
@@ -58,6 +99,13 @@ export interface ResendVerificationEmailRequest {
      * 
      */
     resendVerificationRequest: ResendVerificationRequest;
+}
+
+export interface RevokeSessionRequest {
+    /**
+     * 
+     */
+    sessionId: string;
 }
 
 /**
@@ -109,6 +157,195 @@ export class AuthApi extends runtime.BaseAPI {
      */
     async confirmEmail(requestParameters: ConfirmEmailOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.confirmEmailRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Creates request options for listSessions without sending the request
+     */
+    async listSessionsRequestOpts(): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/auth/sessions`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Lista as sessões ativas do usuário
+     */
+    async listSessionsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<Session>>> {
+        const requestOptions = await this.listSessionsRequestOpts();
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(SessionFromJSON));
+    }
+
+    /**
+     * Lista as sessões ativas do usuário
+     */
+    async listSessions(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Session>> {
+        const response = await this.listSessionsRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for login without sending the request
+     */
+    async loginRequestOpts(requestParameters: LoginOperationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['loginRequest'] == null) {
+            throw new runtime.RequiredError(
+                'loginRequest',
+                'Required parameter "loginRequest" was null or undefined when calling login().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/v1/auth/login`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: LoginRequestToJSON(requestParameters['loginRequest']),
+        };
+    }
+
+    /**
+     * E-mail ou senha errados respondem sempre INVALID_CREDENTIALS, sem dizer qual falhou.
+     * Entra com e-mail e senha e abre uma sessão para o dispositivo
+     */
+    async loginRaw(requestParameters: LoginOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AuthTokens>> {
+        const requestOptions = await this.loginRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => AuthTokensFromJSON(jsonValue));
+    }
+
+    /**
+     * E-mail ou senha errados respondem sempre INVALID_CREDENTIALS, sem dizer qual falhou.
+     * Entra com e-mail e senha e abre uma sessão para o dispositivo
+     */
+    async login(requestParameters: LoginOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AuthTokens> {
+        const response = await this.loginRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for logout without sending the request
+     */
+    async logoutRequestOpts(requestParameters: LogoutRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['refreshTokenRequest'] == null) {
+            throw new runtime.RequiredError(
+                'refreshTokenRequest',
+                'Required parameter "refreshTokenRequest" was null or undefined when calling logout().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/v1/auth/logout`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: RefreshTokenRequestToJSON(requestParameters['refreshTokenRequest']),
+        };
+    }
+
+    /**
+     * Encerra a sessão do dispositivo dono do refresh token
+     */
+    async logoutRaw(requestParameters: LogoutRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.logoutRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Encerra a sessão do dispositivo dono do refresh token
+     */
+    async logout(requestParameters: LogoutRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.logoutRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Creates request options for refreshTokens without sending the request
+     */
+    async refreshTokensRequestOpts(requestParameters: RefreshTokensRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['refreshTokenRequest'] == null) {
+            throw new runtime.RequiredError(
+                'refreshTokenRequest',
+                'Required parameter "refreshTokenRequest" was null or undefined when calling refreshTokens().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/v1/auth/refresh`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: RefreshTokenRequestToJSON(requestParameters['refreshTokenRequest']),
+        };
+    }
+
+    /**
+     * Cada refresh token vale uma vez. Reusar um já trocado encerra a sessão do dispositivo.
+     * Troca o refresh token por um par novo
+     */
+    async refreshTokensRaw(requestParameters: RefreshTokensRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AuthTokens>> {
+        const requestOptions = await this.refreshTokensRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => AuthTokensFromJSON(jsonValue));
+    }
+
+    /**
+     * Cada refresh token vale uma vez. Reusar um já trocado encerra a sessão do dispositivo.
+     * Troca o refresh token por um par novo
+     */
+    async refreshTokens(requestParameters: RefreshTokensRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AuthTokens> {
+        const response = await this.refreshTokensRaw(requestParameters, initOverrides);
+        return await response.value();
     }
 
     /**
@@ -204,6 +441,60 @@ export class AuthApi extends runtime.BaseAPI {
      */
     async resendVerificationEmail(requestParameters: ResendVerificationEmailRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.resendVerificationEmailRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Creates request options for revokeSession without sending the request
+     */
+    async revokeSessionRequestOpts(requestParameters: RevokeSessionRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['sessionId'] == null) {
+            throw new runtime.RequiredError(
+                'sessionId',
+                'Required parameter "sessionId" was null or undefined when calling revokeSession().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/auth/sessions/{sessionId}`;
+        urlPath = urlPath.replace('{sessionId}', encodeURIComponent(String(requestParameters['sessionId'])));
+
+        return {
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * O access token da sessão encerrada continua válido até vencer (no máximo 15 minutos).
+     * Encerra uma sessão do usuário
+     */
+    async revokeSessionRaw(requestParameters: RevokeSessionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.revokeSessionRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * O access token da sessão encerrada continua válido até vencer (no máximo 15 minutos).
+     * Encerra uma sessão do usuário
+     */
+    async revokeSession(requestParameters: RevokeSessionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.revokeSessionRaw(requestParameters, initOverrides);
     }
 
 }

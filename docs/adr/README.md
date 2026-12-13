@@ -34,3 +34,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0006](0006-navegacao-do-app-mobile.md) | Usar a NavigationBar do Flutter, sem pacote de rotas, no app mobile | Aceita |
 | [0007](0007-rotas-da-web-com-react-router.md) | Usar o React Router no modo data na web | Aceita |
 | [0008](0008-tokens-opacos-e-envio-de-email.md) | Guardar tokens opacos só como hash e enviar e-mails depois do commit | Aceita |
+| [0009](0009-autenticacao-propria-com-jwt-e-refresh-rotativo.md) | Autenticar na própria API com JWT curto e refresh token rotativo | Aceita |
