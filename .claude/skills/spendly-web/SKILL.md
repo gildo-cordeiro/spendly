@@ -86,7 +86,9 @@ Secrets/Variables. Não mexa em DNS nem publique em produção sem pedido. Pasta
 
 ## Fechando a tarefa
 
-1. Em `apps/web`: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`. Informe o
+1. Trabalhe numa branch `<tipo>/<nº da issue>-<titulo-curto>` (ex.: `feat/12-cadastro-despesa`)
+   e abra o PR com o template preenchido. Detalhes em `CLAUDE.md`, seção "Branches e PRs".
+2. Em `apps/web`: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`. Informe o
    resultado real; se não rodou, diga.
-2. Rode o agente `web-reviewer` antes de abrir ou atualizar o PR.
-3. Resuma arquivos alterados, comportamento novo e o que ficou pendente.
+3. Rode o agente `web-reviewer` antes de abrir ou atualizar o PR.
+4. Resuma arquivos alterados, comportamento novo e o que ficou pendente.

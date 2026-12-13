@@ -43,3 +43,22 @@ flutter run                    # emulador ou dispositivo Android
 flutter analyze && flutter test
 flutter build apk --release
 ```
+
+## Fluxo de contribuição
+
+1. Toda mudança parte de uma issue. Sem issue, crie uma.
+2. Crie a branch a partir de `main` no padrão `<tipo>/<nº da issue>-<titulo-curto>`:
+   - tipos: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `ci`, `build`, `perf`, `style`, `revert`;
+   - título curto em minúsculas, sem acento, separado por hífen;
+   - ex.: `git switch -c feat/12-cadastro-despesa origin/main`.
+3. Abra o PR para `main` e preencha o template (`Closes #12`, resumo, apps afetados, como
+   testar, checklist).
+4. O workflow `pr-checks` valida o nome da branch; os workflows de cada app rodam conforme os
+   `paths` tocados.
+
+Para renomear uma branch fora do padrão antes de abrir o PR:
+
+```bash
+git branch -m feat/12-cadastro-despesa
+git push -u origin feat/12-cadastro-despesa
+```

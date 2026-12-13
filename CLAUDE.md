@@ -49,9 +49,34 @@ Detalhes em [docs/development.md](docs/development.md) e [docs/deploy.md](docs/d
 - Idioma: código e identificadores em inglês; documentação, mensagens de commit e textos
   da interface em português (pt-BR).
 - Commits pequenos e descritivos; um PR por assunto, citando os apps afetados.
+
+## Branches e PRs
+
+Todo trabalho parte de uma issue e de uma branch criada a partir de `main` no padrão:
+
+```
+<tipo>/<nº da issue>-<titulo-curto>
+```
+
+- Tipos: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `ci`, `build`, `perf`, `style`, `revert`.
+- Título curto em minúsculas, sem acento, palavras separadas por hífen.
+- Exemplos: `feat/12-cadastro-despesa`, `fix/31-parcela-virada-de-ano`, `docs/01-teste`.
+- Sem issue? Crie uma antes (é ela que dá o número). Só branches do Dependabot ficam de fora.
+- Agentes de IA seguem o mesmo padrão, mesmo que o ambiente sugira outro nome de branch
+  (como `claude/...`): crie a branch no padrão e faça push nela.
+
+O workflow `pr-checks` (`.github/workflows/pr-checks.yml`) falha o PR quando o nome da branch
+não segue o padrão. O PR usa o template `.github/pull_request_template.md`: preencha
+`Closes #<nº>`, resumo, apps afetados, como testar e o checklist (contrato OpenAPI, ADR,
+testes e agente de revisão do app).
 - Cores da marca: use os tokens (`apps/web/src/index.css`,
   `apps/mobile/lib/app/theme/spendly_colors.dart`), nunca hex solto.
 - Flutter: importe `package:material_ui/material_ui.dart`.
+- **Comentários no código só quando necessários.** O código deve se explicar por nomes
+  claros. Comente apenas o "porquê" não óbvio (regra de negócio, workaround, limitação
+  externa). Não escreva comentários que repetem o que o código faz, narram a mudança
+  ("adicionado", "corrigido", "novo") ou marcam seções óbvias. Documentação de API pública
+  (Javadoc, `///`, TSDoc) só onde agrega.
 
 ## Skills
 
