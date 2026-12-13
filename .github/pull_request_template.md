@@ -16,7 +16,7 @@ Closes #
 
 - [ ] `apps/mobile`
 - [ ] `apps/web`
-- [ ] `backend/api`
+- [ ] `apps/api`
 - [ ] `packages/api-contracts`
 - [ ] Docs / infraestrutura (`docs/`, `.github/`, `.claude/`)
 
@@ -28,7 +28,7 @@ Closes #
 
 - [ ] Branch no padrão `<tipo>/<nº da issue>-<titulo-curto>`
 - [ ] Testes adicionados ou atualizados, e rodando verde
-- [ ] Contrato OpenAPI: endpoint novo ou alterado tem `openapi.yaml` atualizado por `./mvnw verify` e clientes regenerados no mesmo PR (ou não se aplica)
+- [ ] Contrato OpenAPI: endpoint novo ou alterado tem `openapi.yaml` atualizado por `./gradlew build` e clientes regenerados no mesmo PR (ou não se aplica)
 - [ ] Decisão de arquitetura nova tem ADR em `docs/adr/` (ou não se aplica)
 - [ ] Agente de revisão do app rodado (`mobile-reviewer`, `web-reviewer`, `api-reviewer`), um por app tocado
 - [ ] Regras financeiras ficam só na API; mobile e web não calculam totais, 50/30/20, parcelas ou saldos

@@ -7,7 +7,7 @@ workflow manualmente (**Actions → Run workflow**) na `main`. Depois de cadastr
 
 | Workflow | Dispara com mudanças em | Valida | Entrega |
 |---|---|---|---|
-| `backend.yml` | `backend/api/**`, `packages/api-contracts/**` | `mvnw verify` + contrato OpenAPI atualizado | Imagem no Artifact Registry e deploy no Cloud Run |
+| `api.yml` | `apps/api/**`, `packages/api-contracts/**` | `gradlew build` + contrato OpenAPI atualizado | Imagem no Artifact Registry e deploy no Cloud Run |
 | `web.yml` | `apps/web/**` | lint, typecheck, testes, build | Deploy no Cloudflare Pages |
 | `mobile.yml` | `apps/mobile/**` | analyze, formatação, testes | APK como artefato do workflow |
 | `supabase-keepalive.yml` | agenda (a cada 3 dias) ou manual | — | `GET /health` da API |

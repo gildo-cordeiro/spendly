@@ -4,19 +4,19 @@
 
 | Ferramenta | Versão | Usada em |
 |---|---|---|
-| Java (JDK) | 21 | `backend/api` |
+| Java (JDK) | 21 | `apps/api` (Kotlin roda na JVM 21; o Gradle vem pelo wrapper) |
 | Docker | recente | Postgres local e testes da API (Testcontainers) |
 | Node.js | 22+ | `apps/web` |
 | Flutter | 3.50.x (stable) | `apps/mobile` |
 | Android SDK | via Android Studio | build do APK |
 
-## API (`backend/api`)
+## API (`apps/api`)
 
 ```bash
-cd backend/api
+cd apps/api
 docker compose up -d          # Postgres local em localhost:5432 (spendly/spendly)
-./mvnw spring-boot:run        # API em http://localhost:8080
-./mvnw verify                 # testes (sobe Postgres via Testcontainers)
+./gradlew bootRun             # API em http://localhost:8080
+./gradlew build               # testes (sobe Postgres via Testcontainers)
 ```
 
 - Health: http://localhost:8080/health
@@ -24,7 +24,7 @@ docker compose up -d          # Postgres local em localhost:5432 (spendly/spendl
 - Migrações: `src/main/resources/db/migration/V<n>__descricao.sql`
 - Perfil padrão: `local`. CORS aceita a web em `localhost:5173`; outra origem via `CORS_ALLOWED_ORIGINS`.
 
-`./mvnw verify` também regrava `packages/api-contracts/openapi.yaml`. Faça commit do arquivo se ele mudar.
+`./gradlew build` também regrava `packages/api-contracts/openapi.yaml`. Faça commit do arquivo se ele mudar.
 
 ## Web (`apps/web`)
 
