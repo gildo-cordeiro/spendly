@@ -16,6 +16,10 @@ spring:
       ddl-auto: validate
   flyway:
     locations: classpath:db/migration
+    # O Supabase cria objetos próprios em "public" (ex.: função de RLS automático).
+    # Baseline 0 faz o Flyway aceitar o schema e ainda aplicar a partir da V1.
+    baseline-on-migrate: true
+    baseline-version: 0
 
 server:
   port: ${PORT:8080}
