@@ -12,6 +12,7 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
+    "@spendly/api-client": "file:../../packages/api-contracts/typescript",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

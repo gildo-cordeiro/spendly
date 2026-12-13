@@ -38,6 +38,15 @@ jobs:
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
 
+      - name: Conferir a URL da API
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+        run: |
+          if [ -z "$API_BASE_URL" ]; then
+            echo "::error::Variable API_BASE_URL não definida; a web sairia apontando para localhost."
+            exit 1
+          fi
+
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck

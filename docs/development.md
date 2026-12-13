@@ -35,6 +35,10 @@ npm run dev        # http://localhost:5173
 npm run lint && npm run typecheck && npm test && npm run build
 ```
 
+A URL da API vem de `VITE_API_BASE_URL` (padrão `http://localhost:8080`). A web fala com a API
+só pelo cliente gerado `@spendly/api-client`, através de `src/api/apiClient.ts`, que traduz
+erros em `ApiFailure` (ADR 0005).
+
 ## Mobile (`apps/mobile`)
 
 ```bash
