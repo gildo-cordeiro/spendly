@@ -32,3 +32,17 @@ export function formatReferenceMonth(month: ReferenceMonth): string {
   const name = monthName.format(new Date(Date.UTC(year, value - 1, 1)))
   return `${name.charAt(0).toUpperCase()}${name.slice(1)} de ${year}`
 }
+
+const yearMonthInZone = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Fortaleza',
+  year: 'numeric',
+  month: '2-digit',
+})
+
+/**
+ * Mês corrente no fuso padrão do produto, só para a seleção inicial da interface;
+ * totais e resumos usam o mês que a API devolve.
+ */
+export function currentReferenceMonth(now: Date = new Date()): ReferenceMonth {
+  return yearMonthInZone.format(now).slice(0, 7)
+}

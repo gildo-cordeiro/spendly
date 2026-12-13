@@ -32,3 +32,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0004](0004-cliente-da-api-no-app-mobile.md) | Usar o cliente Dart gerado (dart-dio + built_value) no app mobile | Aceita |
 | [0005](0005-cliente-da-api-na-web.md) | Usar o cliente TypeScript gerado, compilado, na web | Aceita |
 | [0006](0006-navegacao-do-app-mobile.md) | Usar a NavigationBar do Flutter, sem pacote de rotas, no app mobile | Aceita |
+| [0007](0007-rotas-da-web-com-react-router.md) | Usar o React Router no modo data na web | Aceita |
