@@ -53,6 +53,12 @@ Detalhes em [docs/development.md](docs/development.md) e [docs/deploy.md](docs/d
   `apps/mobile/lib/app/theme/spendly_colors.dart`), nunca hex solto.
 - Flutter: importe `package:material_ui/material_ui.dart`.
 
+## Skills
+
+Em `.claude/skills/` há uma skill por app com o "como implementar" (stack, estrutura,
+comandos): `spendly-api`, `spendly-mobile` e `spendly-web`. Elas seguem este arquivo; em
+caso de conflito, vale o `CLAUDE.md`.
+
 ## Revisão
 
 Há um agente de revisão por app em `.claude/agents/`. Use o que corresponde ao que mudou
