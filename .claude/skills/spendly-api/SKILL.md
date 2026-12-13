@@ -101,9 +101,11 @@ existentes.
 
 ## Fechando a tarefa
 
-1. `./mvnw verify` em `backend/api` (precisa de Docker). Informe o resultado real; se não rodou,
+1. Trabalhe numa branch `<tipo>/<nº da issue>-<titulo-curto>` (ex.: `feat/12-cadastro-despesa`)
+   e abra o PR com o template preenchido. Detalhes em `CLAUDE.md`, seção "Branches e PRs".
+2. `./mvnw verify` em `backend/api` (precisa de Docker). Informe o resultado real; se não rodou,
    diga que não rodou.
-2. Se o contrato mudou: `openapi.yaml` e clientes regenerados no mesmo commit.
-3. Pasta nova fora de `backend/api`? Ajuste os `paths` do workflow certo.
-4. Rode o agente `api-reviewer` antes de abrir ou atualizar o PR.
-5. Resuma arquivos alterados, mudanças de contrato e schema, e riscos.
+3. Se o contrato mudou: `openapi.yaml` e clientes regenerados no mesmo commit.
+4. Pasta nova fora de `backend/api`? Ajuste os `paths` do workflow certo.
+5. Rode o agente `api-reviewer` antes de abrir ou atualizar o PR.
+6. Resuma arquivos alterados, mudanças de contrato e schema, e riscos.

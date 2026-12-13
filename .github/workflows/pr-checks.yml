@@ -1,0 +1,31 @@
+name: pr-checks
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  branch-name:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Nome da branch segue <tipo>/<nº da issue>-<titulo-curto>
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          if [[ "$BRANCH" == dependabot/* ]]; then
+            echo "Branch do Dependabot, ignorada: $BRANCH"
+            exit 0
+          fi
+
+          pattern='^(feat|fix|chore|docs|refactor|test|ci|build|perf|style|revert)/[0-9]+-[a-z0-9]+(-[a-z0-9]+)*$'
+          if [[ "$BRANCH" =~ $pattern ]]; then
+            echo "Branch válida: $BRANCH"
+            exit 0
+          fi
+
+          echo "::error title=Nome de branch fora do padrão::'$BRANCH' não segue <tipo>/<nº da issue>-<titulo-curto> (ex.: feat/12-cadastro-despesa). Tipos: feat, fix, chore, docs, refactor, test, ci, build, perf, style, revert. Título curto em minúsculas, sem acento, palavras separadas por hífen."
+          exit 1
