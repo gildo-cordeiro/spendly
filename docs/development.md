@@ -40,10 +40,14 @@ npm run lint && npm run typecheck && npm test && npm run build
 ```bash
 cd apps/mobile
 flutter pub get
-flutter run                    # emulador ou dispositivo Android
+flutter run                    # emulador ou dispositivo Android, API local em 10.0.2.2:8080
+flutter run --dart-define=API_BASE_URL=https://spendly-api-1025715122868.southamerica-east1.run.app
 flutter analyze && flutter test
-flutter build apk --release
+flutter build apk --release --dart-define=API_BASE_URL=<url da API>
 ```
+
+O app fala com a API só pelo cliente gerado em `packages/api-contracts/dart`, através de
+`lib/core/api/api_client.dart`, que traduz erros em `ApiFailure` (ADR 0004).
 
 ## Fluxo de contribuição
 

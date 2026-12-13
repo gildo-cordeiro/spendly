@@ -29,3 +29,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0001](0001-registrar-decisoes-com-adrs.md) | Registrar decisões de arquitetura com ADRs | Aceita |
 | [0002](0002-monorepo-com-deploys-independentes.md) | Monorepo com deploys independentes por app | Aceita |
 | [0003](0003-convencoes-do-contrato-da-api.md) | Padronizar versão, erros, dinheiro e datas no contrato da API | Aceita |
+| [0004](0004-cliente-da-api-no-app-mobile.md) | Usar o cliente Dart gerado (dart-dio + built_value) no app mobile | Aceita |
