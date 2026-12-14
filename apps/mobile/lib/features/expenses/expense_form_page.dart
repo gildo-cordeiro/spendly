@@ -170,119 +170,123 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
           body: SafeArea(
             child: Form(
               key: _formKey,
-              child: ListView(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.all(SpendlySpacing.lg),
-                children: [
-                  if (submission.status == SubmissionStatus.failed &&
-                      submission.message != null) ...[
-                    FormAlert(submission.message!),
-                    gap,
-                  ],
-                  if (locked) ...[
-                    Text(
-                      'Esta despesa tem parcelas pagas: valor, data e número '
-                      'de parcelas não podem mudar.',
-                      style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(color: SpendlyColors.textSecondary),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (submission.status == SubmissionStatus.failed &&
+                        submission.message != null) ...[
+                      FormAlert(submission.message!),
+                      gap,
+                    ],
+                    if (locked) ...[
+                      Text(
+                        'Esta despesa tem parcelas pagas: valor, data e número '
+                        'de parcelas não podem mudar.',
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: SpendlyColors.textSecondary),
+                      ),
+                      gap,
+                    ],
+                    SpendlyTextField(
+                      label: 'Descrição',
+                      hint: 'Ex.: Mercado',
+                      controller: _description,
+                      validator: _validateDescription,
+                      errorText: fieldErrors['description'],
+                      enabled: enabled,
+                      textInputAction: TextInputAction.next,
+                      inputFormatters: [
+                        LengthLimitingTextInputFormatter(_maxDescription),
+                      ],
                     ),
                     gap,
-                  ],
-                  SpendlyTextField(
-                    label: 'Descrição',
-                    hint: 'Ex.: Mercado',
-                    controller: _description,
-                    validator: _validateDescription,
-                    errorText: fieldErrors['description'],
-                    enabled: enabled,
-                    textInputAction: TextInputAction.next,
-                    inputFormatters: [
-                      LengthLimitingTextInputFormatter(_maxDescription),
-                    ],
-                  ),
-                  gap,
-                  MoneyField(
-                    label: 'Valor total',
-                    initialCents: _amountCents,
-                    onChanged: (cents) => _amountCents = cents,
-                    validator: _validateAmount,
-                    errorText: fieldErrors['amountCents'],
-                    enabled: enabled && !locked,
-                  ),
-                  gap,
-                  _CategoryField(
-                    state: state,
-                    options: _categoryOptions,
-                    value: _categoryId,
-                    errorText: fieldErrors['categoryId'],
-                    enabled: enabled,
-                    onChanged: (id) => setState(() => _categoryId = id),
-                  ),
-                  gap,
-                  ChoiceField(
-                    label: 'Forma de pagamento',
-                    options: [
-                      for (final MapEntry(:key, :value)
-                          in paymentMethodLabels.entries)
-                        ChoiceOption(value: key, label: value),
-                    ],
-                    value: _paymentMethod,
-                    requiredMessage: 'Escolha a forma de pagamento.',
-                    errorText: fieldErrors['paymentMethod'],
-                    enabled: enabled,
-                    onChanged: (method) =>
-                        setState(() => _paymentMethod = method),
-                  ),
-                  gap,
-                  _DateField(
-                    date: _date,
-                    errorText: fieldErrors['date'],
-                    onTap: enabled && !locked ? _pickDate : null,
-                  ),
-                  gap,
-                  DropdownButtonFormField<int>(
-                    initialValue: _installmentCount,
-                    decoration: InputDecoration(
-                      labelText: 'Parcelas',
-                      helperText: 'A 1ª parcela vence na data da compra.',
-                      errorText: fieldErrors['installmentCount'],
+                    MoneyField(
+                      label: 'Valor total',
+                      initialCents: _amountCents,
+                      onChanged: (cents) => _amountCents = cents,
+                      validator: _validateAmount,
+                      errorText: fieldErrors['amountCents'],
+                      enabled: enabled && !locked,
                     ),
-                    items: [
-                      for (var count = 1; count <= _maxInstallments; count++)
-                        DropdownMenuItem(
-                          value: count,
-                          child: Text(count == 1 ? 'À vista' : '${count}x'),
-                        ),
-                    ],
-                    onChanged: enabled && !locked
-                        ? (count) =>
-                              setState(() => _installmentCount = count ?? 1)
-                        : null,
-                  ),
-                  gap,
-                  ChoiceField(
-                    label: 'Pessoal ou compartilhada',
-                    options: [
-                      for (final MapEntry(:key, :value) in scopeLabels.entries)
-                        ChoiceOption(
-                          value: key,
-                          label: value,
-                          icon: scopeIcon(key),
-                        ),
-                    ],
-                    value: _scope,
-                    errorText: fieldErrors['scope'],
-                    enabled: enabled,
-                    onChanged: (scope) => setState(() => _scope = scope),
-                  ),
-                  const SizedBox(height: SpendlySpacing.xl),
-                  SpendlyButton(
-                    label: 'Salvar despesa',
-                    icon: Icons.check,
-                    onPressed: state.categories == null ? null : _submit,
-                    loading: submission.submitting,
-                    expand: true,
-                  ),
-                ],
+                    gap,
+                    _CategoryField(
+                      state: state,
+                      options: _categoryOptions,
+                      value: _categoryId,
+                      errorText: fieldErrors['categoryId'],
+                      enabled: enabled,
+                      onChanged: (id) => setState(() => _categoryId = id),
+                    ),
+                    gap,
+                    ChoiceField(
+                      label: 'Forma de pagamento',
+                      options: [
+                        for (final MapEntry(:key, :value)
+                            in paymentMethodLabels.entries)
+                          ChoiceOption(value: key, label: value),
+                      ],
+                      value: _paymentMethod,
+                      requiredMessage: 'Escolha a forma de pagamento.',
+                      errorText: fieldErrors['paymentMethod'],
+                      enabled: enabled,
+                      onChanged: (method) =>
+                          setState(() => _paymentMethod = method),
+                    ),
+                    gap,
+                    _DateField(
+                      date: _date,
+                      errorText: fieldErrors['date'],
+                      onTap: enabled && !locked ? _pickDate : null,
+                    ),
+                    gap,
+                    DropdownButtonFormField<int>(
+                      initialValue: _installmentCount,
+                      decoration: InputDecoration(
+                        labelText: 'Parcelas',
+                        helperText: 'A 1ª parcela vence na data da compra.',
+                        errorText: fieldErrors['installmentCount'],
+                      ),
+                      items: [
+                        for (var count = 1; count <= _maxInstallments; count++)
+                          DropdownMenuItem(
+                            value: count,
+                            child: Text(count == 1 ? 'À vista' : '${count}x'),
+                          ),
+                      ],
+                      onChanged: enabled && !locked
+                          ? (count) =>
+                                setState(() => _installmentCount = count ?? 1)
+                          : null,
+                    ),
+                    gap,
+                    ChoiceField(
+                      label: 'Pessoal ou compartilhada',
+                      options: [
+                        for (final MapEntry(:key, :value)
+                            in scopeLabels.entries)
+                          ChoiceOption(
+                            value: key,
+                            label: value,
+                            icon: scopeIcon(key),
+                          ),
+                      ],
+                      value: _scope,
+                      errorText: fieldErrors['scope'],
+                      enabled: enabled,
+                      onChanged: (scope) => setState(() => _scope = scope),
+                    ),
+                    const SizedBox(height: SpendlySpacing.xl),
+                    SpendlyButton(
+                      label: 'Salvar despesa',
+                      icon: Icons.check,
+                      onPressed: state.categories == null ? null : _submit,
+                      loading: submission.submitting,
+                      expand: true,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
