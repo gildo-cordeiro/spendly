@@ -80,6 +80,25 @@ void main() {
       expect(failure, isA<UnauthorizedFailure>());
     });
 
+    test('401 de login traz a mensagem de credenciais da API', () async {
+      final failure = await _failureOf(
+        _clientReplying(401, {
+          'type': 'urn:spendly:problem:invalid-credentials',
+          'title': 'Login inválido',
+          'status': 401,
+          'code': 'INVALID_CREDENTIALS',
+          'detail': 'E-mail ou senha incorretos.',
+        }),
+      );
+
+      expect(
+        failure,
+        isA<UnauthorizedFailure>()
+            .having((f) => f.message, 'message', 'E-mail ou senha incorretos.')
+            .having((f) => f.code, 'code', ErrorCode.INVALID_CREDENTIALS),
+      );
+    });
+
     test('403 vira ForbiddenFailure', () async {
       final failure = await _failureOf(
         _clientReplying(403, {'code': 'FORBIDDEN'}),

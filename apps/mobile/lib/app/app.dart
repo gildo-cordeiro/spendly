@@ -1,13 +1,47 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/auth/auth_repository.dart';
 import '../core/date/reference_month.dart';
+import '../features/auth/login_page.dart';
+import '../features/auth/session_cubit.dart';
+import '../features/auth/session_views.dart';
 import 'home/home_shell.dart';
 import 'theme/spendly_theme.dart';
 
 class SpendlyApp extends StatelessWidget {
-  const SpendlyApp({required this.initialMonth, super.key});
+  const SpendlyApp({
+    required this.initialMonth,
+    required this.authRepository,
+    super.key,
+  });
 
   final ReferenceMonth initialMonth;
+  final AuthRepository authRepository;
+
+  @override
+  Widget build(BuildContext context) {
+    return RepositoryProvider.value(
+      value: authRepository,
+      child: BlocProvider(
+        create: (_) => SessionCubit(authRepository)..restore(),
+        child: _SpendlyView(initialMonth: initialMonth),
+      ),
+    );
+  }
+}
+
+class _SpendlyView extends StatefulWidget {
+  const _SpendlyView({required this.initialMonth});
+
+  final ReferenceMonth initialMonth;
+
+  @override
+  State<_SpendlyView> createState() => _SpendlyViewState();
+}
+
+class _SpendlyViewState extends State<_SpendlyView> {
+  final _navigatorKey = GlobalKey<NavigatorState>();
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +49,28 @@ class SpendlyApp extends StatelessWidget {
       title: 'Spendly',
       debugShowCheckedModeBanner: false,
       theme: SpendlyTheme.light(),
-      home: HomeShell(initialMonth: initialMonth),
+      navigatorKey: _navigatorKey,
+      builder: (context, child) => BlocListener<SessionCubit, SessionState>(
+        listenWhen: (previous, current) =>
+            previous.runtimeType != current.runtimeType,
+        listener: (_, _) =>
+            _navigatorKey.currentState?.popUntil((route) => route.isFirst),
+        child: child,
+      ),
+      home: BlocBuilder<SessionCubit, SessionState>(
+        builder: (context, state) => switch (state) {
+          SessionRestoring() => const SessionRestoringView(),
+          SessionUnavailable(:final message) => SessionUnavailableView(
+            message: message,
+          ),
+          SignedOut() => const LoginPage(),
+          SignedIn(:final user) => HomeShell(
+            initialMonth: widget.initialMonth,
+            user: user,
+            onSignOut: context.read<SessionCubit>().signOut,
+          ),
+        },
+      ),
     );
   }
 }

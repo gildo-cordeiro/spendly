@@ -20,7 +20,10 @@ class NetworkFailure extends ApiFailure {
 class UnauthorizedFailure extends ApiFailure {
   const UnauthorizedFailure([
     super.message = 'Sua sessão expirou. Entre de novo.',
+    this.code,
   ]);
+
+  final ErrorCode? code;
 }
 
 class ForbiddenFailure extends ApiFailure {

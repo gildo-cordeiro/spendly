@@ -13,9 +13,10 @@ em `docs/architecture.md`; comandos em `docs/development.md`.
 1. Feature nova só com o ok explícito do Gildo. Proponha um plano curto e espere.
 2. Orçamento zero: nenhum pacote ou serviço pago.
 3. Navegação: `NavigationBar` + `IndexedStack` em `lib/app/home/`, sem pacote de rotas
-   ([ADR 0006](../../../docs/adr/0006-navegacao-do-app-mobile.md)). Gerência de estado e injeção
-   de dependência ainda não foram escolhidas: a primeira escolha é proposta ao Gildo e vira ADR
-   em `docs/adr/` no mesmo PR; depois disso, siga a escolha.
+   ([ADR 0006](../../../docs/adr/0006-navegacao-do-app-mobile.md)).
+4. Estado e DI: Cubit (`flutter_bloc`) por tela, repositórios por `RepositoryProvider` e sessão no
+   `AuthRepository`; chamadas autenticadas passam por `AuthRepository.authorized`
+   ([ADR 0012](../../../docs/adr/0012-estado-e-sessao-do-app-mobile.md)).
 
 ## Stack e convenções
 
