@@ -25,7 +25,10 @@ class SpendlyApp extends StatelessWidget {
     return MultiRepositoryProvider(
       providers: [
         RepositoryProvider.value(value: authRepository),
-        RepositoryProvider(create: (_) => ExpenseRepository(authRepository)),
+        RepositoryProvider(
+          create: (_) => ExpenseRepository(authRepository),
+          dispose: (repository) => repository.dispose(),
+        ),
       ],
       child: BlocProvider(
         create: (_) => SessionCubit(authRepository)..restore(),

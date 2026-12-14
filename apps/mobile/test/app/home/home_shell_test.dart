@@ -17,11 +17,12 @@ final verifiedUser = User(
     ..emailVerified = true,
 );
 
+late ExpenseRepository expenses;
+
 extension on WidgetTester {
   Future<void> pumpShell({VoidCallback? onSignOut}) => pumpWidget(
-    RepositoryProvider(
-      create: (_) =>
-          ExpenseRepository(fakeRepository(FakeApi(), MemoryTokenStore())),
+    RepositoryProvider.value(
+      value: expenses,
       child: MaterialApp(
         theme: SpendlyTheme.light(),
         home: HomeShell(
@@ -48,6 +49,11 @@ Finder appBarTitle(String title) =>
     find.descendant(of: find.byType(AppBar), matching: find.text(title));
 
 void main() {
+  setUp(() async {
+    final api = FakeApi()..on('GET /v1/expenses', (_) => (200, <Object>[]));
+    expenses = ExpenseRepository(await signedInRepository(api));
+  });
+
   testWidgets('tem três abas na ordem da spec, com Resumo selecionado', (
     tester,
   ) async {
@@ -84,7 +90,11 @@ void main() {
     expect(find.text('jan. 2027'), findsOneWidget);
 
     await tester.tapTab('Planilha');
-    expect(find.textContaining('despesas de Janeiro de 2027'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Nenhuma despesa em Janeiro de 2027'),
+      findsWidgets,
+    );
   });
 
   testWidgets('mostra o primeiro nome no topo e sai pela conta', (
