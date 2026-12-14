@@ -1,9 +1,13 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendly/app/home/home_shell.dart';
 import 'package:spendly/app/theme/spendly_theme.dart';
 import 'package:spendly/core/date/reference_month.dart';
+import 'package:spendly/core/expenses/expense_repository.dart';
 import 'package:spendly_api/spendly_api.dart';
+
+import '../../support/fake_api.dart';
 
 final verifiedUser = User(
   (b) => b
@@ -15,12 +19,16 @@ final verifiedUser = User(
 
 extension on WidgetTester {
   Future<void> pumpShell({VoidCallback? onSignOut}) => pumpWidget(
-    MaterialApp(
-      theme: SpendlyTheme.light(),
-      home: HomeShell(
-        initialMonth: const ReferenceMonth(2026, 12),
-        user: verifiedUser,
-        onSignOut: onSignOut ?? () {},
+    RepositoryProvider(
+      create: (_) =>
+          ExpenseRepository(fakeRepository(FakeApi(), MemoryTokenStore())),
+      child: MaterialApp(
+        theme: SpendlyTheme.light(),
+        home: HomeShell(
+          initialMonth: const ReferenceMonth(2026, 12),
+          user: verifiedUser,
+          onSignOut: onSignOut ?? () {},
+        ),
       ),
     ),
   );

@@ -1,0 +1,263 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spendly/app/theme/spendly_theme.dart';
+import 'package:spendly/core/date/reference_month.dart';
+import 'package:spendly/core/expenses/expense_repository.dart';
+import 'package:spendly/features/tasks/tasks_page.dart';
+
+import '../../support/fake_api.dart';
+
+const list = 'GET /v1/expenses';
+const categories = 'GET /v1/categories';
+const create = 'POST /v1/expenses';
+const expenseId = 'e0000000-0000-4000-8000-000000000001';
+const update = 'PUT /v1/expenses/$expenseId';
+const remove = 'DELETE /v1/expenses/$expenseId';
+
+void main() {
+  late FakeApi api;
+  late ExpenseRepository repository;
+
+  setUp(() async {
+    api = FakeApi();
+    repository = ExpenseRepository(await signedInRepository(api));
+    api.on(categories, (_) => (200, [categoryJson()]));
+  });
+
+  Future<void> pumpTasks(WidgetTester tester) async {
+    await tester.pumpWidget(
+      RepositoryProvider.value(
+        value: repository,
+        child: MaterialApp(
+          theme: SpendlyTheme.light(),
+          home: TasksPage(
+            month: const ReferenceMonth(2026, 12),
+            now: () => DateTime(2026, 12, 14, 9),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Finder field(String label) => find.widgetWithText(TextFormField, label);
+
+  testWidgets('lista a parcela do mês com total, tipo e forma de pagamento', (
+    tester,
+  ) async {
+    final expense = expenseJson(
+      description: 'Geladeira',
+      amountCents: 300000,
+      installmentCount: 3,
+      paymentMethod: 'CREDIT',
+      scope: 'SHARED',
+      installments: [
+        installmentJson(amountCents: 100000),
+        installmentJson(number: 2, amountCents: 100000, dueDate: '2027-01-10'),
+        installmentJson(number: 3, amountCents: 100000, dueDate: '2027-02-10'),
+      ],
+    );
+    api.on(list, (_) => (200, [monthlyExpenseJson(expense, installment: 2)]));
+
+    await pumpTasks(tester);
+
+    expect(find.text('Geladeira'), findsOneWidget);
+    expect(find.text('R\$ 1.000,00'), findsOneWidget);
+    expect(find.text('Parcela 2 de 3 · total R\$ 3.000,00'), findsOneWidget);
+    expect(find.text('Alimentação · Crédito · 10/12/2026'), findsOneWidget);
+    expect(find.text('Compartilhada'), findsOneWidget);
+  });
+
+  testWidgets('sem despesas mostra o estado vazio', (tester) async {
+    api.on(list, (_) => (200, <Object>[]));
+
+    await pumpTasks(tester);
+
+    expect(
+      find.textContaining('Nenhuma despesa em Dezembro de 2026'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('erro de rede oferece tentar de novo', (tester) async {
+    api.offline(list);
+    await pumpTasks(tester);
+    expect(find.textContaining('Sem conexão'), findsOneWidget);
+
+    api.on(list, (_) => (200, [monthlyExpenseJson(expenseJson())]));
+    await tester.tap(find.text('Tentar de novo'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mercado'), findsOneWidget);
+  });
+
+  testWidgets('valida os campos obrigatórios antes de enviar', (tester) async {
+    api.on(list, (_) => (200, <Object>[]));
+    await pumpTasks(tester);
+
+    await tester.tap(find.text('Nova despesa'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Salvar despesa'));
+    await tester.tap(find.text('Salvar despesa'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Informe a descrição.'), findsOneWidget);
+    expect(find.text('Informe um valor maior que zero.'), findsOneWidget);
+    expect(find.text('Escolha a categoria.'), findsOneWidget);
+    expect(find.text('Escolha a forma de pagamento.'), findsOneWidget);
+    expect(api.requestsTo(create), isEmpty);
+  });
+
+  testWidgets('registra uma despesa e recarrega a lista', (tester) async {
+    var created = false;
+    api.on(
+      list,
+      (_) => (200, [if (created) monthlyExpenseJson(expenseJson())]),
+    );
+    api.on(create, (_) {
+      created = true;
+      return (201, expenseJson());
+    });
+    await pumpTasks(tester);
+
+    await tester.tap(find.text('Nova despesa'));
+    await tester.pumpAndSettle();
+    expect(find.text('14/12/2026'), findsOneWidget);
+
+    await tester.enterText(field('Descrição'), 'Mercado');
+    await tester.enterText(field('Valor total'), '12990');
+    await tester.tap(find.text('Alimentação'));
+    await tester.tap(find.text('Pix'));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Salvar despesa'));
+    await tester.tap(find.text('Salvar despesa'));
+    await tester.pumpAndSettle();
+
+    final body = api.requestsTo(create).single.data as Map<String, dynamic>;
+    expect(body, {
+      'amountCents': 12990,
+      'categoryId': 'c0000000-0000-4000-8000-000000000001',
+      'date': '2026-12-14',
+      'description': 'Mercado',
+      'installmentCount': 1,
+      'paymentMethod': 'PIX',
+      'scope': 'PERSONAL',
+    });
+    expect(find.text('Despesa salva.'), findsOneWidget);
+    expect(find.text('Mercado'), findsOneWidget);
+  });
+
+  testWidgets('abre os detalhes e edita a despesa', (tester) async {
+    api.on(list, (_) => (200, [monthlyExpenseJson(expenseJson())]));
+    api.on(update, (_) => (200, expenseJson(description: 'Feira')));
+    await pumpTasks(tester);
+
+    await tester.tap(find.text('Mercado'));
+    await tester.pumpAndSettle();
+    expect(find.text('R\$ 129,90 à vista'), findsOneWidget);
+    expect(find.text('Gildo Cordeiro'), findsOneWidget);
+
+    await tester.tap(find.text('Editar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Editar despesa'), findsOneWidget);
+
+    await tester.enterText(field('Descrição'), 'Feira');
+    await tester.ensureVisible(find.text('Salvar despesa'));
+    await tester.tap(find.text('Salvar despesa'));
+    await tester.pumpAndSettle();
+
+    final body = api.requestsTo(update).single.data as Map<String, dynamic>;
+    expect(body['description'], 'Feira');
+    expect(body['amountCents'], 12990);
+    expect(body['paymentMethod'], 'PIX');
+  });
+
+  testWidgets('exclui depois de confirmar', (tester) async {
+    var deleted = false;
+    api.on(
+      list,
+      (_) => (200, [if (!deleted) monthlyExpenseJson(expenseJson())]),
+    );
+    api.on(remove, (_) {
+      deleted = true;
+      return (204, null);
+    });
+    await pumpTasks(tester);
+
+    await tester.tap(find.text('Mercado'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Excluir'));
+    await tester.pumpAndSettle();
+    expect(find.text('Excluir despesa?'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Excluir'));
+    await tester.pumpAndSettle();
+
+    expect(api.requestsTo(remove), hasLength(1));
+    expect(find.text('Despesa excluída.'), findsOneWidget);
+    expect(find.textContaining('Nenhuma despesa'), findsOneWidget);
+  });
+
+  testWidgets('com parcela paga trava valor, data e parcelas na edição', (
+    tester,
+  ) async {
+    final expense = expenseJson(
+      installmentCount: 2,
+      installments: [
+        installmentJson(amountCents: 6495, paid: true),
+        installmentJson(number: 2, amountCents: 6495, dueDate: '2027-01-10'),
+      ],
+    );
+    api.on(list, (_) => (200, [monthlyExpenseJson(expense)]));
+    await pumpTasks(tester);
+
+    await tester.tap(find.text('Mercado'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Editar'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('tem parcelas pagas'), findsOneWidget);
+    final amount = tester.widget<TextFormField>(field('Valor total'));
+    expect(amount.enabled, isFalse);
+  });
+
+  testWidgets('sem categorias não deixa salvar e oferece tentar de novo', (
+    tester,
+  ) async {
+    api.on(list, (_) => (200, <Object>[]));
+    api.offline(categories);
+    await pumpTasks(tester);
+
+    await tester.tap(find.text('Nova despesa'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Descrição'), 'Mercado');
+    await tester.enterText(field('Valor total'), '12990');
+    await tester.tap(find.text('Pix'));
+    await tester.ensureVisible(find.text('Salvar despesa'));
+    await tester.tap(find.text('Salvar despesa'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(api.requestsTo(create), isEmpty);
+
+    api.on(categories, (_) => (200, [categoryJson()]));
+    await tester.ensureVisible(find.text('Tentar de novo'));
+    await tester.tap(find.text('Tentar de novo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Alimentação'), findsOneWidget);
+  });
+
+  testWidgets('não estoura o formulário numa tela de 320dp', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    api.on(list, (_) => (200, [monthlyExpenseJson(expenseJson())]));
+
+    await pumpTasks(tester);
+    await tester.tap(find.text('Nova despesa'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+  });
+}

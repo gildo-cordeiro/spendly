@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/auth/auth_repository.dart';
 import '../core/date/reference_month.dart';
+import '../core/expenses/expense_repository.dart';
 import '../features/auth/login_page.dart';
 import '../features/auth/session_cubit.dart';
 import '../features/auth/session_views.dart';
@@ -21,8 +22,11 @@ class SpendlyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RepositoryProvider.value(
-      value: authRepository,
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider.value(value: authRepository),
+        RepositoryProvider(create: (_) => ExpenseRepository(authRepository)),
+      ],
       child: BlocProvider(
         create: (_) => SessionCubit(authRepository)..restore(),
         child: _SpendlyView(initialMonth: initialMonth),
@@ -49,6 +53,9 @@ class _SpendlyViewState extends State<_SpendlyView> {
       title: 'Spendly',
       debugShowCheckedModeBanner: false,
       theme: SpendlyTheme.light(),
+      locale: const Locale('pt', 'BR'),
+      supportedLocales: const [Locale('pt', 'BR')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       navigatorKey: _navigatorKey,
       builder: (context, child) => BlocListener<SessionCubit, SessionState>(
         listenWhen: (previous, current) =>

@@ -116,3 +116,73 @@ Map<String, Object?> problem(int status, String code, [String? detail]) => {
   'code': code,
   'detail': ?detail,
 };
+
+Future<AuthRepository> signedInRepository(FakeApi api) async {
+  api.on('POST /v1/auth/login', (_) => (200, tokensJson()));
+  final repository = fakeRepository(api, MemoryTokenStore());
+  await repository.signIn(email: 'gildo@example.com', password: 'x');
+  return repository;
+}
+
+Map<String, Object?> categoryJson({
+  String id = 'c0000000-0000-4000-8000-000000000001',
+  String name = 'Alimentação',
+  String icon = 'shopping_cart',
+  bool archived = false,
+}) => {
+  'id': id,
+  'name': name,
+  'color': '#2E9E6B',
+  'icon': icon,
+  'budgetGroup': 'NEEDS',
+  'archived': archived,
+};
+
+Map<String, Object?> expenseJson({
+  String id = 'e0000000-0000-4000-8000-000000000001',
+  String description = 'Mercado',
+  int amountCents = 12990,
+  int installmentCount = 1,
+  String paymentMethod = 'PIX',
+  String scope = 'PERSONAL',
+  String date = '2026-12-10',
+  Map<String, Object?>? category,
+  List<Map<String, Object?>>? installments,
+}) => {
+  'id': id,
+  'description': description,
+  'amountCents': amountCents,
+  'installmentCount': installmentCount,
+  'paymentMethod': paymentMethod,
+  'scope': scope,
+  'date': date,
+  'createdAt': DateTime.utc(2026, 12, 10, 15).toIso8601String(),
+  'category': category ?? categoryJson(),
+  'registeredBy': {
+    'id': '6f1c9a52-1d2b-4b7e-9f1e-0a6c2c1d3e4f',
+    'name': 'Gildo Cordeiro',
+  },
+  'installments':
+      installments ??
+      [installmentJson(amountCents: amountCents, dueDate: date)],
+};
+
+Map<String, Object?> installmentJson({
+  int number = 1,
+  int amountCents = 12990,
+  String dueDate = '2026-12-10',
+  bool paid = false,
+}) => {
+  'number': number,
+  'amountCents': amountCents,
+  'dueDate': dueDate,
+  'paid': paid,
+};
+
+Map<String, Object?> monthlyExpenseJson(
+  Map<String, Object?> expense, {
+  int installment = 1,
+}) => {
+  'expense': expense,
+  'installment': (expense['installments']! as List)[installment - 1],
+};
