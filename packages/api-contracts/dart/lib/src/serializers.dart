@@ -16,8 +16,10 @@ import 'package:spendly_api/src/model/date.dart';
 
 import 'package:spendly_api/src/model/api_problem.dart';
 import 'package:spendly_api/src/model/auth_tokens.dart';
+import 'package:spendly_api/src/model/budget_group_share.dart';
 import 'package:spendly_api/src/model/category.dart';
 import 'package:spendly_api/src/model/category_request.dart';
+import 'package:spendly_api/src/model/category_share.dart';
 import 'package:spendly_api/src/model/category_spending.dart';
 import 'package:spendly_api/src/model/confirm_email_request.dart';
 import 'package:spendly_api/src/model/error_code.dart';
@@ -28,10 +30,12 @@ import 'package:spendly_api/src/model/field_violation.dart';
 import 'package:spendly_api/src/model/installment.dart';
 import 'package:spendly_api/src/model/login_request.dart';
 import 'package:spendly_api/src/model/monthly_expense.dart';
+import 'package:spendly_api/src/model/monthly_summary.dart';
 import 'package:spendly_api/src/model/refresh_token_request.dart';
 import 'package:spendly_api/src/model/register_request.dart';
 import 'package:spendly_api/src/model/resend_verification_request.dart';
 import 'package:spendly_api/src/model/session.dart';
+import 'package:spendly_api/src/model/upcoming_installment.dart';
 import 'package:spendly_api/src/model/user.dart';
 import 'package:spendly_api/src/model/web_auth_tokens.dart';
 
@@ -40,8 +44,10 @@ part 'serializers.g.dart';
 @SerializersFor([
   ApiProblem,
   AuthTokens,
+  BudgetGroupShare,
   Category,
   CategoryRequest,
+  CategoryShare,
   CategorySpending,
   ConfirmEmailRequest,
   ErrorCode,
@@ -52,10 +58,12 @@ part 'serializers.g.dart';
   Installment,
   LoginRequest,
   MonthlyExpense,
+  MonthlySummary,
   RefreshTokenRequest,
   RegisterRequest,
   ResendVerificationRequest,
   Session,
+  UpcomingInstallment,
   User,
   WebAuthTokens,
 ])
@@ -65,12 +73,24 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<FieldViolation>(),
       )
       ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(UpcomingInstallment)]),
+        () => ListBuilder<UpcomingInstallment>(),
+      )
+      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Installment)]),
         () => ListBuilder<Installment>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Session)]),
         () => ListBuilder<Session>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(CategoryShare)]),
+        () => ListBuilder<CategoryShare>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(BudgetGroupShare)]),
+        () => ListBuilder<BudgetGroupShare>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(CategorySpending)]),

@@ -5,3 +5,4 @@ export * from './AuthApi';
 export * from './AuthWebApi';
 export * from './CategoriesApi';
 export * from './ExpensesApi';
+export * from './SummariesApi';

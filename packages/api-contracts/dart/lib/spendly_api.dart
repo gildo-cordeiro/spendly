@@ -15,11 +15,14 @@ export 'package:spendly_api/src/api/auth_api.dart';
 export 'package:spendly_api/src/api/auth_web_api.dart';
 export 'package:spendly_api/src/api/categories_api.dart';
 export 'package:spendly_api/src/api/expenses_api.dart';
+export 'package:spendly_api/src/api/summaries_api.dart';
 
 export 'package:spendly_api/src/model/api_problem.dart';
 export 'package:spendly_api/src/model/auth_tokens.dart';
+export 'package:spendly_api/src/model/budget_group_share.dart';
 export 'package:spendly_api/src/model/category.dart';
 export 'package:spendly_api/src/model/category_request.dart';
+export 'package:spendly_api/src/model/category_share.dart';
 export 'package:spendly_api/src/model/category_spending.dart';
 export 'package:spendly_api/src/model/confirm_email_request.dart';
 export 'package:spendly_api/src/model/error_code.dart';
@@ -30,10 +33,12 @@ export 'package:spendly_api/src/model/field_violation.dart';
 export 'package:spendly_api/src/model/installment.dart';
 export 'package:spendly_api/src/model/login_request.dart';
 export 'package:spendly_api/src/model/monthly_expense.dart';
+export 'package:spendly_api/src/model/monthly_summary.dart';
 export 'package:spendly_api/src/model/refresh_token_request.dart';
 export 'package:spendly_api/src/model/register_request.dart';
 export 'package:spendly_api/src/model/resend_verification_request.dart';
 export 'package:spendly_api/src/model/session.dart';
+export 'package:spendly_api/src/model/upcoming_installment.dart';
 export 'package:spendly_api/src/model/user.dart';
 export 'package:spendly_api/src/model/web_auth_tokens.dart';
 

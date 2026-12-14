@@ -1,0 +1,79 @@
+package app.spendly.api.summary
+
+import app.spendly.api.category.BudgetGroup
+import app.spendly.api.category.CategoryResponse
+import io.swagger.v3.oas.annotations.media.Schema
+import java.time.LocalDate
+import java.time.YearMonth
+import java.util.UUID
+
+private const val SHARE_DESCRIPTION = "Participação no total do mês em pontos-base (10000 = 100%); as participações da lista somam 10000"
+
+@Schema(name = "MonthlySummary")
+data class MonthlySummaryResponse(
+    val month: YearMonth,
+    val previousMonth: YearMonth,
+    val nextMonth: YearMonth,
+    @field:Schema(description = "Soma das parcelas que vencem no mês, em centavos") val totalCents: Long,
+    @field:Schema(description = "Parte do total já marcada como paga, em centavos") val paidCents: Long,
+    @field:Schema(description = "Parte do total ainda pendente, em centavos") val pendingCents: Long,
+    @field:Schema(description = "Categorias com gasto no mês, da maior para a menor")
+    val byCategory: List<CategoryShareResponse>,
+    @field:Schema(description = "Os quatro grupos do 50/30/20, sempre presentes")
+    val byBudgetGroup: List<BudgetGroupShareResponse>,
+    @field:Schema(description = "Até 10 parcelas pendentes de compras parceladas que vencem depois do mês")
+    val upcomingInstallments: List<UpcomingInstallmentResponse>,
+) {
+    companion object {
+        fun from(summary: MonthlySummary) = MonthlySummaryResponse(
+            month = summary.month,
+            previousMonth = summary.month.minusMonths(1),
+            nextMonth = summary.month.plusMonths(1),
+            totalCents = summary.totalCents,
+            paidCents = summary.paidCents,
+            pendingCents = summary.totalCents - summary.paidCents,
+            byCategory = summary.byCategory.map {
+                CategoryShareResponse(CategoryResponse.from(it.category), it.totalCents, it.shareBasisPoints)
+            },
+            byBudgetGroup = summary.byBudgetGroup.map {
+                BudgetGroupShareResponse(it.group, it.totalCents, it.shareBasisPoints)
+            },
+            upcomingInstallments = summary.upcoming.map {
+                UpcomingInstallmentResponse(
+                    expenseId = it.expense.id,
+                    description = it.expense.description,
+                    category = CategoryResponse.from(it.category),
+                    number = it.installment.number,
+                    installmentCount = it.expense.installmentCount,
+                    amountCents = it.installment.amountCents,
+                    dueDate = it.installment.dueDate,
+                )
+            },
+        )
+    }
+}
+
+@Schema(name = "CategoryShare")
+data class CategoryShareResponse(
+    val category: CategoryResponse,
+    val totalCents: Long,
+    @field:Schema(description = SHARE_DESCRIPTION) val shareBasisPoints: Int,
+)
+
+@Schema(name = "BudgetGroupShare")
+data class BudgetGroupShareResponse(
+    val budgetGroup: BudgetGroup,
+    val totalCents: Long,
+    @field:Schema(description = SHARE_DESCRIPTION) val shareBasisPoints: Int,
+)
+
+@Schema(name = "UpcomingInstallment")
+data class UpcomingInstallmentResponse(
+    val expenseId: UUID,
+    val description: String,
+    val category: CategoryResponse,
+    val number: Int,
+    val installmentCount: Int,
+    @field:Schema(description = "Valor da parcela em centavos") val amountCents: Long,
+    val dueDate: LocalDate,
+)
