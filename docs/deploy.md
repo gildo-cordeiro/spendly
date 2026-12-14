@@ -9,7 +9,7 @@ workflow manualmente (**Actions → Run workflow**) na `main`. Depois de cadastr
 |---|---|---|---|
 | `api.yml` | `apps/api/**`, `packages/api-contracts/**` | `gradlew build` + contrato OpenAPI atualizado | Imagem no Artifact Registry e deploy no Cloud Run |
 | `web.yml` | `apps/web/**` | lint, typecheck, testes, build | Deploy no Cloudflare Pages (site e proxy `/v1` em `functions/`; `API_ORIGIN` vem de `API_BASE_URL` e vai para o `wrangler.toml` no deploy, não pelo painel) |
-| `mobile.yml` | `apps/mobile/**` | analyze, formatação, testes | APK como artefato do workflow |
+| `mobile.yml` | `apps/mobile/**` | analyze, formatação, testes | APK assinado com a chave fixa, como artefato do workflow |
 | `supabase-keepalive.yml` | agenda (a cada 3 dias) ou manual | — | `GET /health` da API |
 
 Os jobs de deploy verificam se a configuração existe. Enquanto ela não for cadastrada,
@@ -40,9 +40,29 @@ Em **Settings → Secrets and variables → Actions**.
 | `CLOUDFLARE_API_TOKEN` | Token com permissão "Cloudflare Pages: Edit" |
 | `CLOUDFLARE_ACCOUNT_ID` | ID da conta Cloudflare |
 | `JWT_SECRET` | Chave HS256 dos access tokens, em Base64 com pelo menos 32 bytes. Gere com `openssl rand -base64 48`. Trocar a chave derruba os access tokens em uso (os apps renovam pelo refresh) |
+| `ANDROID_KEYSTORE_BASE64` | Keystore (`.jks`) de assinatura do APK, em base64 numa linha só. Ver "Chave de assinatura do APK" |
+| `ANDROID_KEYSTORE_PASSWORD` | Senha do keystore (a mesma da chave, no formato PKCS12) |
+| `ANDROID_KEY_ALIAS` | Alias da chave no keystore (`spendly`) |
 
-Segredos futuros (entram com as features): `BREVO_API_KEY` (Fase 2),
-keystore Android em base64 (quando houver distribuição fora do artefato).
+Segredos futuros (entram com as features): `BREVO_API_KEY` (Fase 2).
+
+### Chave de assinatura do APK
+
+O Android só atualiza um app instalado se o APK novo tiver a mesma assinatura. Sem os secrets
+`ANDROID_*`, o `mobile.yml` assina com a chave de debug do runner, que muda a cada build: o
+APK sai com um aviso e só instala depois de desinstalar o app. Para gerar a chave (uma vez,
+com o `keytool` do JDK ou do Android Studio):
+
+```sh
+keytool -genkeypair -v -storetype PKCS12 -keystore spendly-release.jks \
+  -alias spendly -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Spendly"
+base64 -w0 spendly-release.jks > spendly-release.jks.b64   # macOS: base64 -i spendly-release.jks | tr -d '\n' > spendly-release.jks.b64
+```
+
+Cadastre o conteúdo do `.b64` em `ANDROID_KEYSTORE_BASE64`, a senha em
+`ANDROID_KEYSTORE_PASSWORD` e `spendly` em `ANDROID_KEY_ALIAS`. Guarde o `.jks` e a senha fora
+do repositório (gerenciador de senhas): perder a chave obriga a desinstalar o app de novo. O
+log do build mostra o SHA-256 do certificado, para conferir que é sempre o mesmo.
 
 ## Ambientes da API
 
