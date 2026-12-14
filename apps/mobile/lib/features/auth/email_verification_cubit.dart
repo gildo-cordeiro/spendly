@@ -2,9 +2,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/api/api_failure.dart';
 import '../../core/auth/auth_repository.dart';
+import 'safe_emit.dart';
 import 'submission_state.dart';
 
-class EmailVerificationCubit extends Cubit<SubmissionState> {
+class EmailVerificationCubit extends Cubit<SubmissionState>
+    with SafeEmit<SubmissionState> {
   EmailVerificationCubit(this._repository) : super(const SubmissionState());
 
   static const stillPendingNotice =
@@ -27,11 +29,11 @@ class EmailVerificationCubit extends Cubit<SubmissionState> {
     if (state.submitting) {
       return;
     }
-    emit(const SubmissionState.submitting());
+    safeEmit(const SubmissionState.submitting());
     try {
-      emit(SubmissionState.succeeded(await action()));
+      safeEmit(SubmissionState.succeeded(await action()));
     } on ApiFailure catch (failure) {
-      emit(SubmissionState.failedWith(failure));
+      safeEmit(SubmissionState.failedWith(failure));
     }
   }
 }

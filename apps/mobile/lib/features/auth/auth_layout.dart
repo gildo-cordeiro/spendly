@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/ui/ui.dart';
 
-/// Moldura das telas de entrada: marca, título e o formulário com largura limitada.
 class AuthLayout extends StatelessWidget {
   const AuthLayout({required this.title, required this.child, super.key});
 
@@ -62,7 +61,7 @@ class FormAlert extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(SpendlySpacing.md),
         decoration: BoxDecoration(
-          color: SpendlyColors.danger.withValues(alpha: 0.08),
+          color: SpendlyColors.surface,
           borderRadius: BorderRadius.circular(SpendlySpacing.radiusSm),
           border: Border.all(color: SpendlyColors.danger),
         ),

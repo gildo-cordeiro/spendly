@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 abstract interface class RefreshTokenStore {
@@ -8,7 +9,8 @@ abstract interface class RefreshTokenStore {
   Future<void> clear();
 }
 
-/// Guarda o refresh token no Keystore do Android, via `flutter_secure_storage`.
+/// Uma chave do Keystore invalidada ou corrompida (caso conhecido no Android) não pode travar
+/// o app: a leitura falha como "sem sessão" e o token é descartado.
 class SecureRefreshTokenStore implements RefreshTokenStore {
   const SecureRefreshTokenStore([this._storage = const FlutterSecureStorage()]);
 
@@ -17,11 +19,30 @@ class SecureRefreshTokenStore implements RefreshTokenStore {
   final FlutterSecureStorage _storage;
 
   @override
-  Future<String?> read() => _storage.read(key: _key);
+  Future<String?> read() async {
+    try {
+      return await _storage.read(key: _key);
+    } on PlatformException {
+      await clear();
+      return null;
+    }
+  }
 
   @override
-  Future<void> write(String token) => _storage.write(key: _key, value: token);
+  Future<void> write(String token) async {
+    try {
+      await _storage.write(key: _key, value: token);
+    } on PlatformException {
+      await clear();
+    }
+  }
 
   @override
-  Future<void> clear() => _storage.delete(key: _key);
+  Future<void> clear() async {
+    try {
+      await _storage.deleteAll();
+    } on PlatformException {
+      return;
+    }
+  }
 }

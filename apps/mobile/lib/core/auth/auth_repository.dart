@@ -36,6 +36,10 @@ class AuthRepository {
   DateTime? _accessTokenExpiresAt;
   Future<AuthTokens>? _pendingRefresh;
 
+  /// Muda a cada login e logout; respostas que chegam depois disso são descartadas para não
+  /// reabrir uma sessão encerrada.
+  var _generation = 0;
+
   Stream<User?> get userChanges => _userChanges.stream;
 
   /// Retoma a sessão guardada. Lança [ApiFailure] só quando não deu para falar com a API.
@@ -52,6 +56,7 @@ class AuthRepository {
   }
 
   Future<void> signIn({required String email, required String password}) async {
+    final generation = ++_generation;
     final tokens = await _apiClient.call(
       (api) => api.getAuthApi().login(
         loginRequest: LoginRequest(
@@ -62,7 +67,7 @@ class AuthRepository {
         ),
       ),
     );
-    await _accept(tokens);
+    await _accept(tokens, generation);
   }
 
   Future<User> register({
@@ -93,9 +98,13 @@ class AuthRepository {
   }
 
   Future<User> reloadAccount() async {
+    final generation = _generation;
     final user = await authorized(
       (api, headers) => api.getAccountApi().getAccount(headers: headers),
     );
+    if (generation != _generation) {
+      throw const UnauthorizedFailure();
+    }
     _userChanges.add(user);
     return user;
   }
@@ -103,6 +112,9 @@ class AuthRepository {
   /// Encerra a sessão no aparelho na hora e avisa a API em seguida; sem rede, a sessão
   /// remota expira sozinha.
   Future<void> signOut() async {
+    _generation++;
+    _accessToken = null;
+    _accessTokenExpiresAt = null;
     await _pendingRefresh?.then<void>((_) {}, onError: (Object _) {});
     final refreshToken = await _tokenStore.read();
     await _endSession();
@@ -128,10 +140,11 @@ class AuthRepository {
     try {
       return await _apiClient.call((api) => request(api, _bearer(token)));
     } on UnauthorizedFailure {
-      final renewed = await _refresh();
-      return _apiClient.call(
-        (api) => request(api, _bearer(renewed.accessToken)),
-      );
+      final current = _accessToken;
+      final renewed = current != null && current != token
+          ? current
+          : (await _refresh()).accessToken;
+      return _apiClient.call((api) => request(api, _bearer(renewed)));
     }
   }
 
@@ -157,35 +170,50 @@ class AuthRepository {
   }
 
   Future<AuthTokens> _performRefresh() async {
+    final generation = _generation;
     final refreshToken = await _tokenStore.read();
     if (refreshToken == null) {
-      await _endSession();
+      await _endSessionOf(generation);
       throw const UnauthorizedFailure();
     }
+    final AuthTokens tokens;
     try {
-      final tokens = await _apiClient.call(
+      tokens = await _apiClient.call(
         (api) => api.getAuthApi().refreshTokens(
           refreshTokenRequest: RefreshTokenRequest(
             (b) => b..refreshToken = refreshToken,
           ),
         ),
       );
-      await _accept(tokens);
-      return tokens;
     } on UnauthorizedFailure {
-      await _endSession();
+      await _endSessionOf(generation);
       rethrow;
     }
+    await _accept(tokens, generation);
+    return tokens;
   }
 
-  Future<void> _accept(AuthTokens tokens) async {
+  Future<void> _accept(AuthTokens tokens, int generation) async {
+    if (generation != _generation) {
+      throw const UnauthorizedFailure();
+    }
     await _tokenStore.write(tokens.refreshToken);
+    if (generation != _generation) {
+      throw const UnauthorizedFailure();
+    }
     _accessToken = tokens.accessToken;
     _accessTokenExpiresAt = tokens.accessTokenExpiresAt;
     _userChanges.add(tokens.user);
   }
 
+  Future<void> _endSessionOf(int generation) async {
+    if (generation == _generation) {
+      await _endSession();
+    }
+  }
+
   Future<void> _endSession() async {
+    _generation++;
     _accessToken = null;
     _accessTokenExpiresAt = null;
     await _tokenStore.clear();

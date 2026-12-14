@@ -35,7 +35,7 @@ void main() {
       },
       build: () => SessionCubit(repository),
       act: (cubit) => cubit.restore(),
-      expect: () => [isA<SignedIn>()],
+      expect: () => [const SessionRestoring(), isA<SignedIn>()],
     );
 
     blocTest<SessionCubit, SessionState>(

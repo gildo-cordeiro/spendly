@@ -70,12 +70,13 @@ class _HomeShellState extends State<HomeShell> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(_destination.label),
-            Text(
-              'Olá, $_firstName',
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: SpendlyColors.textSecondary),
-            ),
+            if (_firstName.isNotEmpty)
+              Text(
+                'Olá, $_firstName',
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: SpendlyColors.textSecondary),
+              ),
           ],
         ),
         actions: [

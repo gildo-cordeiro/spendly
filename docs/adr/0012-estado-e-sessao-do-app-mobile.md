@@ -24,8 +24,12 @@ corpo; a web usa cookie só por ser navegador ([ADR 0011](0011-sessao-da-web-com
   renovação 30 s antes de vencer e, em 401, uma renovação e uma nova tentativa. Expõe
   `userChanges`, que a `SessionCubit` segue. Chamadas autenticadas de outras features passam por
   `AuthRepository.authorized`.
+- Login e logout abrem uma nova "geração" da sessão; respostas de refresh ou de conta que chegam
+  depois disso são descartadas, para um logout nunca ser desfeito por uma resposta atrasada.
 - **Refresh token no Keystore** com `flutter_secure_storage`. `android:allowBackup="false"`, porque
-  um backup restaurado em outro aparelho não abre com a chave do Keystore original.
+  um backup restaurado em outro aparelho não abre com a chave do Keystore original. Se o
+  Keystore falhar (chave invalidada ou corrompida), o token é apagado e o app abre deslogado, em
+  vez de travar.
 - Ao abrir o app, um refresh restaura a sessão. Sem rede, a sessão fica "indisponível" com opção de
   tentar de novo; só um 401 da API desloga.
 - A troca entre login e app é feita pela `SessionCubit` na raiz, sem rotas nomeadas; quando o

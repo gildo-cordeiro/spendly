@@ -92,6 +92,24 @@ void main() {
     expect(api.requestsTo(logout), hasLength(1));
   });
 
+  testWidgets('"Já confirmei" tira o aviso quando o e-mail foi confirmado', (
+    tester,
+  ) async {
+    store.token = 'refresh-0';
+    api.on(
+      refresh,
+      (_) => (200, tokensJson(user: userJson(emailVerified: false))),
+    );
+    api.on('GET /v1/account', (_) => (200, userJson()));
+    await pumpApp(tester);
+    expect(find.textContaining('Confirme seu e-mail'), findsOneWidget);
+
+    await tester.tap(find.text('Já confirmei'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Confirme seu e-mail'), findsNothing);
+  });
+
   testWidgets('mostra o erro de credenciais', (tester) async {
     api.on(
       login,
@@ -147,5 +165,20 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Olá, Gildo'), findsOneWidget);
+  });
+
+  testWidgets('sem rede ao abrir permite entrar com outra conta', (
+    tester,
+  ) async {
+    store.token = 'refresh-0';
+    api.offline(refresh);
+    api.offline(logout);
+    await pumpApp(tester);
+
+    await tester.tap(find.text('Entrar com outra conta'));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(FilledButton, 'Entrar'), findsOneWidget);
+    expect(store.token, isNull);
   });
 }

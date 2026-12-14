@@ -3,9 +3,11 @@ import 'package:spendly_api/spendly_api.dart';
 
 import '../../core/api/api_failure.dart';
 import '../../core/auth/auth_repository.dart';
+import 'safe_emit.dart';
 import 'submission_state.dart';
 
-class RegisterCubit extends Cubit<SubmissionState> {
+class RegisterCubit extends Cubit<SubmissionState>
+    with SafeEmit<SubmissionState> {
   RegisterCubit(this._repository) : super(const SubmissionState());
 
   static const accountCreatedNotice =
@@ -22,11 +24,11 @@ class RegisterCubit extends Cubit<SubmissionState> {
     if (state.submitting) {
       return;
     }
-    emit(const SubmissionState.submitting());
+    safeEmit(const SubmissionState.submitting());
     try {
       await _repository.register(name: name, email: email, password: password);
     } on ApiFailure catch (failure) {
-      emit(switch (failure) {
+      safeEmit(switch (failure) {
         RequestFailure(code: ErrorCode.EMAIL_ALREADY_REGISTERED) =>
           SubmissionState(
             status: SubmissionStatus.failed,
@@ -41,9 +43,9 @@ class RegisterCubit extends Cubit<SubmissionState> {
     }
     try {
       await _repository.signIn(email: email, password: password);
-      emit(const SubmissionState.succeeded());
+      safeEmit(const SubmissionState.succeeded());
     } on ApiFailure {
-      emit(const SubmissionState.succeeded(accountCreatedNotice));
+      safeEmit(const SubmissionState.succeeded(accountCreatedNotice));
     }
   }
 }

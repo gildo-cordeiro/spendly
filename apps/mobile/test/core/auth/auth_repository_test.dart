@@ -150,12 +150,36 @@ void main() {
       expect(store.token, 'refresh-2');
     });
 
+    test('renova antes de usar um token a menos de 30 s de vencer', () async {
+      final nearExpiry = fakeRepository(
+        api,
+        store,
+        now: () => DateTime.utc(2026, 12, 14, 12, 14, 45),
+      );
+      await nearExpiry.signIn(email: 'gildo@example.com', password: 'x');
+      api.on(
+        refresh,
+        (_) => (200, tokensJson(accessToken: 'access-2', refreshToken: 'r2')),
+      );
+      api.on(account, (_) => (200, userJson()));
+
+      await nearExpiry.reloadAccount();
+
+      expect(api.requestsTo(refresh), hasLength(1));
+      expect(
+        api.requestsTo(account).single.headers['Authorization'],
+        'Bearer access-2',
+      );
+      await nearExpiry.dispose();
+    });
+
     test('chamadas simultâneas esperam um único refresh', () async {
       final expired = fakeRepository(
         api,
         store,
         now: () => DateTime.utc(2026, 12, 14, 13),
       );
+      await expired.signIn(email: 'gildo@example.com', password: 'x');
       final release = Completer<void>();
       api.on(refresh, (_) async {
         await release.future;
@@ -192,6 +216,48 @@ void main() {
   });
 
   group('signOut', () {
+    test('resposta que chega depois do logout não reabre a sessão', () async {
+      api.on(login, (_) => (200, tokensJson()));
+      api.on(logout, (_) => (204, null));
+      await repository.signIn(email: 'gildo@example.com', password: 'x');
+      final release = Completer<void>();
+      api.on(account, (_) async {
+        await release.future;
+        return (200, userJson());
+      });
+
+      final reload = repository.reloadAccount();
+      await flush();
+      await repository.signOut();
+      release.complete();
+
+      await expectLater(reload, throwsA(isA<UnauthorizedFailure>()));
+      await flush();
+      expect(users.last, isNull);
+      expect(store.token, isNull);
+    });
+
+    test('refresh em andamento no logout não grava token novo', () async {
+      store.token = 'refresh-0';
+      api.on(logout, (_) => (204, null));
+      final release = Completer<void>();
+      api.on(refresh, (_) async {
+        await release.future;
+        return (200, tokensJson(refreshToken: 'refresh-1'));
+      });
+
+      final restore = repository.restore();
+      await flush();
+      final signOut = repository.signOut();
+      release.complete();
+      await Future.wait([restore, signOut]);
+      await flush();
+
+      expect(store.token, isNull);
+      expect(users.whereType<Object>(), isEmpty);
+      expect(api.requestsTo(logout).single.data, {'refreshToken': 'refresh-0'});
+    });
+
     test('limpa o aparelho e revoga a sessão na API', () async {
       store.token = 'refresh-0';
       api.on(logout, (_) => (204, null));

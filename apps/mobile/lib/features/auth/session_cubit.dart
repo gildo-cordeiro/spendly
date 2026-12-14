@@ -6,6 +6,7 @@ import 'package:spendly_api/spendly_api.dart';
 
 import '../../core/api/api_failure.dart';
 import '../../core/auth/auth_repository.dart';
+import 'safe_emit.dart';
 
 sealed class SessionState extends Equatable {
   const SessionState();
@@ -41,10 +42,10 @@ final class SignedIn extends SessionState {
   List<Object?> get props => [user];
 }
 
-class SessionCubit extends Cubit<SessionState> {
+class SessionCubit extends Cubit<SessionState> with SafeEmit<SessionState> {
   SessionCubit(this._repository) : super(const SessionRestoring()) {
     _subscription = _repository.userChanges.listen(
-      (user) => emit(user == null ? const SignedOut() : SignedIn(user)),
+      (user) => safeEmit(user == null ? const SignedOut() : SignedIn(user)),
     );
   }
 
@@ -52,11 +53,11 @@ class SessionCubit extends Cubit<SessionState> {
   late final StreamSubscription<User?> _subscription;
 
   Future<void> restore() async {
-    emit(const SessionRestoring());
+    safeEmit(const SessionRestoring());
     try {
       await _repository.restore();
     } on ApiFailure catch (failure) {
-      emit(SessionUnavailable(failure.message));
+      safeEmit(SessionUnavailable(failure.message));
     }
   }
 

@@ -3,7 +3,6 @@ import 'package:spendly_api/spendly_api.dart';
 
 import '../../app/ui/ui.dart';
 
-/// Avatar com a inicial do usuário; abre a conta com nome, e-mail e "Sair".
 class AccountButton extends StatelessWidget {
   const AccountButton({required this.user, required this.onSignOut, super.key});
 
