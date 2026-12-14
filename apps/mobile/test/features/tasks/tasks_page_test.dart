@@ -221,6 +221,32 @@ void main() {
     expect(amount.enabled, isFalse);
   });
 
+  testWidgets('sem categorias não deixa salvar e oferece tentar de novo', (
+    tester,
+  ) async {
+    api.on(list, (_) => (200, <Object>[]));
+    api.offline(categories);
+    await pumpTasks(tester);
+
+    await tester.tap(find.text('Nova despesa'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Descrição'), 'Mercado');
+    await tester.enterText(field('Valor total'), '12990');
+    await tester.tap(find.text('Pix'));
+    await tester.ensureVisible(find.text('Salvar despesa'));
+    await tester.tap(find.text('Salvar despesa'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(api.requestsTo(create), isEmpty);
+
+    api.on(categories, (_) => (200, [categoryJson()]));
+    await tester.ensureVisible(find.text('Tentar de novo'));
+    await tester.tap(find.text('Tentar de novo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Alimentação'), findsOneWidget);
+  });
+
   testWidgets('não estoura o formulário numa tela de 320dp', (tester) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;

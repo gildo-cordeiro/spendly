@@ -54,7 +54,6 @@ class ExpenseFormView extends StatefulWidget {
 
 class _ExpenseFormViewState extends State<ExpenseFormView> {
   static const _maxDescription = 120;
-  static const _maxAmountCents = 100000000000;
   static const _maxInstallments = 60;
 
   final _formKey = GlobalKey<FormState>();
@@ -79,7 +78,9 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
   }
 
   void _submit() {
-    if (!_formKey.currentState!.validate()) {
+    if (!_formKey.currentState!.validate() ||
+        _categoryId == null ||
+        _paymentMethod == null) {
       return;
     }
     context.read<ExpenseFormCubit>().submit(
@@ -122,9 +123,6 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
   String? _validateAmount(int? cents) {
     if (cents == null || cents <= 0) {
       return 'Informe um valor maior que zero.';
-    }
-    if (cents > _maxAmountCents) {
-      return 'Valor acima do limite permitido.';
     }
     return null;
   }
@@ -280,7 +278,7 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                   SpendlyButton(
                     label: 'Salvar despesa',
                     icon: Icons.check,
-                    onPressed: _submit,
+                    onPressed: state.categories == null ? null : _submit,
                     loading: submission.submitting,
                     expand: true,
                   ),
