@@ -6,6 +6,9 @@ doc/ApiProblem.md
 doc/AuthApi.md
 doc/AuthTokens.md
 doc/AuthWebApi.md
+doc/CategoriesApi.md
+doc/Category.md
+doc/CategoryRequest.md
 doc/ConfirmEmailRequest.md
 doc/ErrorCode.md
 doc/FieldViolation.md
@@ -21,6 +24,7 @@ lib/src/api.dart
 lib/src/api/account_api.dart
 lib/src/api/auth_api.dart
 lib/src/api/auth_web_api.dart
+lib/src/api/categories_api.dart
 lib/src/api_util.dart
 lib/src/auth/api_key_auth.dart
 lib/src/auth/auth.dart
@@ -30,6 +34,8 @@ lib/src/auth/oauth.dart
 lib/src/date_serializer.dart
 lib/src/model/api_problem.dart
 lib/src/model/auth_tokens.dart
+lib/src/model/category.dart
+lib/src/model/category_request.dart
 lib/src/model/confirm_email_request.dart
 lib/src/model/date.dart
 lib/src/model/error_code.dart

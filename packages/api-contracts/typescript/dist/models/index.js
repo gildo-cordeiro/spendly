@@ -18,6 +18,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 /* eslint-disable */
 __exportStar(require("./ApiProblem"), exports);
 __exportStar(require("./AuthTokens"), exports);
+__exportStar(require("./Category"), exports);
+__exportStar(require("./CategoryRequest"), exports);
 __exportStar(require("./ConfirmEmailRequest"), exports);
 __exportStar(require("./ErrorCode"), exports);
 __exportStar(require("./FieldViolation"), exports);

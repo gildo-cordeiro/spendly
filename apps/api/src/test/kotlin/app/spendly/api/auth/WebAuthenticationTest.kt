@@ -37,6 +37,7 @@ class WebAuthenticationTest(
         jdbc.update("delete from refresh_tokens")
         jdbc.update("delete from auth_sessions")
         jdbc.update("delete from email_verification_tokens")
+        jdbc.update("delete from categories")
         jdbc.update("delete from users")
         mvc.post("/v1/auth/register") {
             contentType = MediaType.APPLICATION_JSON

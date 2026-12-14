@@ -30,6 +30,7 @@ export const ErrorCode = {
     UnsupportedMediaType: 'UNSUPPORTED_MEDIA_TYPE',
     TooManyRequests: 'TOO_MANY_REQUESTS',
     EmailAlreadyRegistered: 'EMAIL_ALREADY_REGISTERED',
+    CategoryNameTaken: 'CATEGORY_NAME_TAKEN',
     InvalidVerificationToken: 'INVALID_VERIFICATION_TOKEN',
     InvalidCredentials: 'INVALID_CREDENTIALS',
     InvalidRefreshToken: 'INVALID_REFRESH_TOKEN',

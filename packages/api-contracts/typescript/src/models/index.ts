@@ -2,6 +2,8 @@
 /* eslint-disable */
 export * from './ApiProblem';
 export * from './AuthTokens';
+export * from './Category';
+export * from './CategoryRequest';
 export * from './ConfirmEmailRequest';
 export * from './ErrorCode';
 export * from './FieldViolation';

@@ -1,5 +1,6 @@
 package app.spendly.api.auth
 
+import app.spendly.api.category.CategoryService
 import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
 import app.spendly.api.user.User
@@ -18,6 +19,7 @@ class RegistrationService(
     private val users: UserRepository,
     private val passwordEncoder: PasswordEncoder,
     private val emailVerification: EmailVerificationService,
+    private val categories: CategoryService,
 ) {
 
     @Transactional
@@ -33,6 +35,7 @@ class RegistrationService(
             if (e.violates(EMAIL_UNIQUE_INDEX)) throw ApiException(ErrorCode.EMAIL_ALREADY_REGISTERED)
             throw e
         }
+        categories.createDefaults(user.id, now)
         emailVerification.issue(user, now)
         return user
     }

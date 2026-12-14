@@ -13,9 +13,12 @@ export 'package:spendly_api/src/model/date.dart';
 export 'package:spendly_api/src/api/account_api.dart';
 export 'package:spendly_api/src/api/auth_api.dart';
 export 'package:spendly_api/src/api/auth_web_api.dart';
+export 'package:spendly_api/src/api/categories_api.dart';
 
 export 'package:spendly_api/src/model/api_problem.dart';
 export 'package:spendly_api/src/model/auth_tokens.dart';
+export 'package:spendly_api/src/model/category.dart';
+export 'package:spendly_api/src/model/category_request.dart';
 export 'package:spendly_api/src/model/confirm_email_request.dart';
 export 'package:spendly_api/src/model/error_code.dart';
 export 'package:spendly_api/src/model/field_violation.dart';
