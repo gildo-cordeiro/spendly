@@ -129,6 +129,7 @@ void main() {
     await tester.enterText(field('Valor total'), '12990');
     await tester.tap(find.text('Alimentação'));
     await tester.tap(find.text('Pix'));
+    await tester.pump();
     await tester.ensureVisible(find.text('Salvar despesa'));
     await tester.tap(find.text('Salvar despesa'));
     await tester.pumpAndSettle();
