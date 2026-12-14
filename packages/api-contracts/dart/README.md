@@ -81,8 +81,14 @@ Class | Method | HTTP request | Description
 [*CategoriesApi*](doc/CategoriesApi.md) | [**deleteCategory**](doc/CategoriesApi.md#deletecategory) | **DELETE** /v1/categories/{id} | Exclui a categoria
 [*CategoriesApi*](doc/CategoriesApi.md) | [**getCategory**](doc/CategoriesApi.md#getcategory) | **GET** /v1/categories/{id} | Devolve uma categoria do usuário
 [*CategoriesApi*](doc/CategoriesApi.md) | [**listCategories**](doc/CategoriesApi.md#listcategories) | **GET** /v1/categories | Lista as categorias do usuário, em ordem alfabética
+[*CategoriesApi*](doc/CategoriesApi.md) | [**listCategorySpending**](doc/CategoriesApi.md#listcategoryspending) | **GET** /v1/categories/spending | Total gasto por categoria no mês
 [*CategoriesApi*](doc/CategoriesApi.md) | [**unarchiveCategory**](doc/CategoriesApi.md#unarchivecategory) | **POST** /v1/categories/{id}/unarchive | Reativa uma categoria arquivada
 [*CategoriesApi*](doc/CategoriesApi.md) | [**updateCategory**](doc/CategoriesApi.md#updatecategory) | **PUT** /v1/categories/{id} | Altera nome, cor, ícone e grupo 50/30/20
+[*ExpensesApi*](doc/ExpensesApi.md) | [**createExpense**](doc/ExpensesApi.md#createexpense) | **POST** /v1/expenses | Registra uma despesa em nome do usuário logado
+[*ExpensesApi*](doc/ExpensesApi.md) | [**deleteExpense**](doc/ExpensesApi.md#deleteexpense) | **DELETE** /v1/expenses/{id} | Exclui uma despesa
+[*ExpensesApi*](doc/ExpensesApi.md) | [**getExpense**](doc/ExpensesApi.md#getexpense) | **GET** /v1/expenses/{id} | Devolve uma despesa
+[*ExpensesApi*](doc/ExpensesApi.md) | [**listExpenses**](doc/ExpensesApi.md#listexpenses) | **GET** /v1/expenses | Lista as despesas do mês, da mais recente para a mais antiga
+[*ExpensesApi*](doc/ExpensesApi.md) | [**updateExpense**](doc/ExpensesApi.md#updateexpense) | **PUT** /v1/expenses/{id} | Altera uma despesa
 
 
 ## Documentation For Models
@@ -91,8 +97,12 @@ Class | Method | HTTP request | Description
  - [AuthTokens](doc/AuthTokens.md)
  - [Category](doc/Category.md)
  - [CategoryRequest](doc/CategoryRequest.md)
+ - [CategorySpending](doc/CategorySpending.md)
  - [ConfirmEmailRequest](doc/ConfirmEmailRequest.md)
  - [ErrorCode](doc/ErrorCode.md)
+ - [Expense](doc/Expense.md)
+ - [ExpenseAuthor](doc/ExpenseAuthor.md)
+ - [ExpenseRequest](doc/ExpenseRequest.md)
  - [FieldViolation](doc/FieldViolation.md)
  - [LoginRequest](doc/LoginRequest.md)
  - [RefreshTokenRequest](doc/RefreshTokenRequest.md)

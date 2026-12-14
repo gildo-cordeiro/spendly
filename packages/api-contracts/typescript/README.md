@@ -66,8 +66,14 @@ All URIs are relative to *http://localhost*
 *CategoriesApi* | [**deleteCategory**](docs/CategoriesApi.md#deletecategory) | **DELETE** /v1/categories/{id} | Exclui a categoria
 *CategoriesApi* | [**getCategory**](docs/CategoriesApi.md#getcategory) | **GET** /v1/categories/{id} | Devolve uma categoria do usuário
 *CategoriesApi* | [**listCategories**](docs/CategoriesApi.md#listcategories) | **GET** /v1/categories | Lista as categorias do usuário, em ordem alfabética
+*CategoriesApi* | [**listCategorySpending**](docs/CategoriesApi.md#listcategoryspending) | **GET** /v1/categories/spending | Total gasto por categoria no mês
 *CategoriesApi* | [**unarchiveCategory**](docs/CategoriesApi.md#unarchivecategory) | **POST** /v1/categories/{id}/unarchive | Reativa uma categoria arquivada
 *CategoriesApi* | [**updateCategory**](docs/CategoriesApi.md#updatecategory) | **PUT** /v1/categories/{id} | Altera nome, cor, ícone e grupo 50/30/20
+*ExpensesApi* | [**createExpense**](docs/ExpensesApi.md#createexpense) | **POST** /v1/expenses | Registra uma despesa em nome do usuário logado
+*ExpensesApi* | [**deleteExpense**](docs/ExpensesApi.md#deleteexpense) | **DELETE** /v1/expenses/{id} | Exclui uma despesa
+*ExpensesApi* | [**getExpense**](docs/ExpensesApi.md#getexpense) | **GET** /v1/expenses/{id} | Devolve uma despesa
+*ExpensesApi* | [**listExpenses**](docs/ExpensesApi.md#listexpenses) | **GET** /v1/expenses | Lista as despesas do mês, da mais recente para a mais antiga
+*ExpensesApi* | [**updateExpense**](docs/ExpensesApi.md#updateexpense) | **PUT** /v1/expenses/{id} | Altera uma despesa
 
 
 ### Models
@@ -76,8 +82,12 @@ All URIs are relative to *http://localhost*
 - [AuthTokens](docs/AuthTokens.md)
 - [Category](docs/Category.md)
 - [CategoryRequest](docs/CategoryRequest.md)
+- [CategorySpending](docs/CategorySpending.md)
 - [ConfirmEmailRequest](docs/ConfirmEmailRequest.md)
 - [ErrorCode](docs/ErrorCode.md)
+- [Expense](docs/Expense.md)
+- [ExpenseAuthor](docs/ExpenseAuthor.md)
+- [ExpenseRequest](docs/ExpenseRequest.md)
 - [FieldViolation](docs/FieldViolation.md)
 - [LoginRequest](docs/LoginRequest.md)
 - [RefreshTokenRequest](docs/RefreshTokenRequest.md)

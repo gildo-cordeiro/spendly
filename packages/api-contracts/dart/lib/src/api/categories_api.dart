@@ -13,6 +13,7 @@ import 'package:spendly_api/src/api_util.dart';
 import 'package:spendly_api/src/model/api_problem.dart';
 import 'package:spendly_api/src/model/category.dart';
 import 'package:spendly_api/src/model/category_request.dart';
+import 'package:spendly_api/src/model/category_spending.dart';
 
 class CategoriesApi {
 
@@ -205,10 +206,11 @@ class CategoriesApi {
   }
 
   /// Exclui a categoria
-  /// Categoria com despesas não poderá ser excluída quando as despesas existirem; use o arquivamento.
+  /// Com despesas, responde CATEGORY_IN_USE, a menos que moveExpensesTo indique outra categoria ativa para receber as despesas. Para manter o histórico na categoria, arquive.
   ///
   /// Parameters:
   /// * [id] 
+  /// * [moveExpensesTo] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -220,6 +222,7 @@ class CategoriesApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<void>> deleteCategory({ 
     required String id,
+    String? moveExpensesTo,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -246,9 +249,14 @@ class CategoriesApi {
       validateStatus: validateStatus,
     );
 
+    final _queryParameters = <String, dynamic>{
+      if (moveExpensesTo != null) r'moveExpensesTo': encodeQueryParameter(_serializers, moveExpensesTo, const FullType(String)),
+    };
+
     final _response = await _dio.request<Object>(
       _path,
       options: _options,
+      queryParameters: _queryParameters,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,
@@ -413,6 +421,95 @@ class CategoriesApi {
     }
 
     return Response<BuiltList<Category>>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Total gasto por categoria no mês
+  /// Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. O mês é o da data da compra. Sem scope, soma pessoais e compartilhadas.
+  ///
+  /// Parameters:
+  /// * [month] 
+  /// * [scope] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [BuiltList<CategorySpending>] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<BuiltList<CategorySpending>>> listCategorySpending({ 
+    required String month,
+    String? scope,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/categories/spending';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{
+      r'month': encodeQueryParameter(_serializers, month, const FullType(String)),
+      if (scope != null) r'scope': encodeQueryParameter(_serializers, scope, const FullType(String)),
+    };
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    BuiltList<CategorySpending>? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(BuiltList, [FullType(CategorySpending)]),
+      ) as BuiltList<CategorySpending>;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<BuiltList<CategorySpending>>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

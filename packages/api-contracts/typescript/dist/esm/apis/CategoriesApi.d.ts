@@ -12,6 +12,7 @@
 import * as runtime from '../runtime';
 import { type Category } from '../models/Category';
 import { type CategoryRequest } from '../models/CategoryRequest';
+import { type CategorySpending } from '../models/CategorySpending';
 export interface ArchiveCategoryRequest {
     /**
      *
@@ -29,6 +30,10 @@ export interface DeleteCategoryRequest {
      *
      */
     id: string;
+    /**
+     *
+     */
+    moveExpensesTo?: string;
 }
 export interface GetCategoryRequest {
     /**
@@ -41,6 +46,16 @@ export interface ListCategoriesRequest {
      *
      */
     includeArchived?: boolean;
+}
+export interface ListCategorySpendingRequest {
+    /**
+     *
+     */
+    month: string;
+    /**
+     *
+     */
+    scope?: ListCategorySpendingScopeEnum;
 }
 export interface UnarchiveCategoryRequest {
     /**
@@ -95,12 +110,12 @@ export declare class CategoriesApi extends runtime.BaseAPI {
      */
     deleteCategoryRequestOpts(requestParameters: DeleteCategoryRequest): Promise<runtime.RequestOpts>;
     /**
-     * Categoria com despesas não poderá ser excluída quando as despesas existirem; use o arquivamento.
+     * Com despesas, responde CATEGORY_IN_USE, a menos que moveExpensesTo indique outra categoria ativa para receber as despesas. Para manter o histórico na categoria, arquive.
      * Exclui a categoria
      */
     deleteCategoryRaw(requestParameters: DeleteCategoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
     /**
-     * Categoria com despesas não poderá ser excluída quando as despesas existirem; use o arquivamento.
+     * Com despesas, responde CATEGORY_IN_USE, a menos que moveExpensesTo indique outra categoria ativa para receber as despesas. Para manter o histórico na categoria, arquive.
      * Exclui a categoria
      */
     deleteCategory(requestParameters: DeleteCategoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
@@ -129,6 +144,20 @@ export declare class CategoriesApi extends runtime.BaseAPI {
      */
     listCategories(requestParameters?: ListCategoriesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Category>>;
     /**
+     * Creates request options for listCategorySpending without sending the request
+     */
+    listCategorySpendingRequestOpts(requestParameters: ListCategorySpendingRequest): Promise<runtime.RequestOpts>;
+    /**
+     * Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. O mês é o da data da compra. Sem scope, soma pessoais e compartilhadas.
+     * Total gasto por categoria no mês
+     */
+    listCategorySpendingRaw(requestParameters: ListCategorySpendingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<CategorySpending>>>;
+    /**
+     * Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. O mês é o da data da compra. Sem scope, soma pessoais e compartilhadas.
+     * Total gasto por categoria no mês
+     */
+    listCategorySpending(requestParameters: ListCategorySpendingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<CategorySpending>>;
+    /**
      * Creates request options for unarchiveCategory without sending the request
      */
     unarchiveCategoryRequestOpts(requestParameters: UnarchiveCategoryRequest): Promise<runtime.RequestOpts>;
@@ -153,3 +182,11 @@ export declare class CategoriesApi extends runtime.BaseAPI {
      */
     updateCategory(requestParameters: UpdateCategoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Category>;
 }
+/**
+ * @export
+ */
+export declare const ListCategorySpendingScopeEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Shared: "SHARED";
+};
+export type ListCategorySpendingScopeEnum = typeof ListCategorySpendingScopeEnum[keyof typeof ListCategorySpendingScopeEnum];

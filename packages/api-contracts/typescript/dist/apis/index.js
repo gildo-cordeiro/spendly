@@ -20,3 +20,4 @@ __exportStar(require("./AccountApi"), exports);
 __exportStar(require("./AuthApi"), exports);
 __exportStar(require("./AuthWebApi"), exports);
 __exportStar(require("./CategoriesApi"), exports);
+__exportStar(require("./ExpensesApi"), exports);

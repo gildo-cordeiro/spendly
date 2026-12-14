@@ -1,0 +1,275 @@
+package app.spendly.api.expense
+
+import app.spendly.api.TestcontainersConfig
+import java.util.UUID
+import org.assertj.core.api.Assertions.assertThat
+import org.hamcrest.Matchers.contains
+import org.hamcrest.Matchers.hasItems
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.context.annotation.Import
+import org.springframework.http.MediaType
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.jdbc.core.queryForObject
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.ResultActionsDsl
+import org.springframework.test.web.servlet.delete
+import org.springframework.test.web.servlet.get
+import org.springframework.test.web.servlet.post
+import org.springframework.test.web.servlet.put
+import tools.jackson.databind.ObjectMapper
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Import(TestcontainersConfig::class)
+class ExpenseTest(
+    @Autowired private val mvc: MockMvc,
+    @Autowired private val jdbc: JdbcTemplate,
+    @Autowired private val json: ObjectMapper,
+) {
+    private lateinit var gildo: UUID
+    private lateinit var other: UUID
+
+    @BeforeEach
+    fun setUp() {
+        jdbc.update("delete from refresh_tokens")
+        jdbc.update("delete from auth_sessions")
+        jdbc.update("delete from email_verification_tokens")
+        jdbc.update("delete from expenses")
+        jdbc.update("delete from categories")
+        jdbc.update("delete from users")
+        gildo = register("Gildo", "gildo@example.com")
+        other = register("Outra", "outra@example.com")
+    }
+
+    @Test
+    fun `registra despesa com o usuario logado como responsavel`() {
+        val alimentacao = categoryOf(gildo, "Alimentação")
+
+        create(gildo, expense(alimentacao, description = "  Mercado  ", amountCents = 25990)).andExpect {
+            status { isCreated() }
+            jsonPath("$.description") { value("Mercado") }
+            jsonPath("$.amountCents") { value(25990) }
+            jsonPath("$.category.id") { value(alimentacao.toString()) }
+            jsonPath("$.category.name") { value("Alimentação") }
+            jsonPath("$.paymentMethod") { value("PIX") }
+            jsonPath("$.date") { value("2026-12-10") }
+            jsonPath("$.installmentCount") { value(1) }
+            jsonPath("$.scope") { value("PERSONAL") }
+            jsonPath("$.registeredBy.id") { value(gildo.toString()) }
+            jsonPath("$.registeredBy.name") { value("Gildo") }
+        }
+
+        assertThat(jdbc.queryForObject<Long>("select amount_cents from expenses")).isEqualTo(25990)
+    }
+
+    @Test
+    fun `guarda compra parcelada e despesa compartilhada`() {
+        create(
+            gildo,
+            expense(
+                categoryOf(gildo, "Compras pessoais"),
+                amountCents = 60000,
+                paymentMethod = "CREDIT",
+                installmentCount = 6,
+                scope = "SHARED",
+            ),
+        ).andExpect {
+            status { isCreated() }
+            jsonPath("$.amountCents") { value(60000) }
+            jsonPath("$.installmentCount") { value(6) }
+            jsonPath("$.scope") { value("SHARED") }
+        }
+    }
+
+    @Test
+    fun `lista as despesas do mes da mais recente para a mais antiga`() {
+        val moradia = categoryOf(gildo, "Moradia")
+        create(gildo, expense(moradia, description = "Aluguel", date = "2026-12-05"))
+        create(gildo, expense(moradia, description = "Luz", date = "2026-12-20"))
+        create(gildo, expense(moradia, description = "Novembro", date = "2026-11-30"))
+        create(gildo, expense(moradia, description = "Janeiro", date = "2027-01-01"))
+        create(other, expense(categoryOf(other, "Moradia"), description = "Da outra", date = "2026-12-10"))
+
+        list(gildo, "month=2026-12").andExpect {
+            status { isOk() }
+            jsonPath("$[*].description") { value(contains("Luz", "Aluguel")) }
+        }
+    }
+
+    @Test
+    fun `filtra por categoria e forma de pagamento`() {
+        val moradia = categoryOf(gildo, "Moradia")
+        val lazer = categoryOf(gildo, "Lazer")
+        create(gildo, expense(moradia, description = "Aluguel", paymentMethod = "PIX"))
+        create(gildo, expense(lazer, description = "Cinema", paymentMethod = "CREDIT"))
+        create(gildo, expense(lazer, description = "Show", paymentMethod = "PIX"))
+
+        list(gildo, "month=2026-12&categoryId=$lazer").andExpect {
+            jsonPath("$[*].description") { value(hasItems("Cinema", "Show")) }
+            jsonPath("$.length()") { value(2) }
+        }
+        list(gildo, "month=2026-12&categoryId=$lazer&paymentMethod=PIX").andExpect {
+            jsonPath("$[*].description") { value(contains("Show")) }
+        }
+    }
+
+    @Test
+    fun `filtra pessoais e compartilhadas`() {
+        val moradia = categoryOf(gildo, "Moradia")
+        create(gildo, expense(moradia, description = "Aluguel", scope = "SHARED"))
+        create(gildo, expense(moradia, description = "Celular", scope = "PERSONAL"))
+
+        list(gildo, "month=2026-12&scope=SHARED").andExpect { jsonPath("$[*].description") { value(contains("Aluguel")) } }
+        list(gildo, "month=2026-12&scope=PERSONAL").andExpect { jsonPath("$[*].description") { value(contains("Celular")) } }
+    }
+
+    @Test
+    fun `mes e obrigatorio e validado`() {
+        list(gildo, "").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("VALIDATION_FAILED") }
+            jsonPath("$.errors[0].field") { value("month") }
+        }
+        list(gildo, "month=2026-13").andExpect { status { isBadRequest() } }
+        list(gildo, "month=2026-12&paymentMethod=BOLETO").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.errors[0].field") { value("paymentMethod") }
+        }
+    }
+
+    @Test
+    fun `altera e exclui despesa`() {
+        val id = create(gildo, expense(categoryOf(gildo, "Lazer"))).id()
+        val restaurantes = categoryOf(gildo, "Restaurantes")
+
+        update(gildo, id, expense(restaurantes, description = "Jantar", amountCents = 15000, paymentMethod = "DEBIT"))
+            .andExpect {
+                status { isOk() }
+                jsonPath("$.description") { value("Jantar") }
+                jsonPath("$.amountCents") { value(15000) }
+                jsonPath("$.category.name") { value("Restaurantes") }
+                jsonPath("$.paymentMethod") { value("DEBIT") }
+            }
+        mvc.get("/v1/expenses/$id") { with(asUser(gildo)) }.andExpect { jsonPath("$.description") { value("Jantar") } }
+
+        mvc.delete("/v1/expenses/$id") { with(asUser(gildo)) }.andExpect { status { isNoContent() } }
+        mvc.get("/v1/expenses/$id") { with(asUser(gildo)) }.andExpect { status { isNotFound() } }
+    }
+
+    @Test
+    fun `categoria precisa ser do usuario e estar ativa`() {
+        create(gildo, expense(categoryOf(other, "Moradia"))).andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("INVALID_CATEGORY") }
+        }
+        create(gildo, expense(UUID.randomUUID())).andExpect { jsonPath("$.code") { value("INVALID_CATEGORY") } }
+
+        val lazer = categoryOf(gildo, "Lazer")
+        mvc.post("/v1/categories/$lazer/archive") { with(asUser(gildo)) }
+        create(gildo, expense(lazer)).andExpect { jsonPath("$.code") { value("INVALID_CATEGORY") } }
+    }
+
+    @Test
+    fun `despesa pode manter categoria arquivada depois do registro, mas nao trocar para outra arquivada`() {
+        val lazer = categoryOf(gildo, "Lazer")
+        val viagens = categoryOf(gildo, "Viagens")
+        val id = create(gildo, expense(lazer)).id()
+        mvc.post("/v1/categories/$lazer/archive") { with(asUser(gildo)) }
+        mvc.post("/v1/categories/$viagens/archive") { with(asUser(gildo)) }
+
+        update(gildo, id, expense(lazer, description = "Cinema e pipoca")).andExpect {
+            status { isOk() }
+            jsonPath("$.category.archived") { value(true) }
+        }
+        update(gildo, id, expense(viagens)).andExpect { jsonPath("$.code") { value("INVALID_CATEGORY") } }
+    }
+
+    @Test
+    fun `usuario nao enxerga nem altera despesa de outro`() {
+        val id = create(other, expense(categoryOf(other, "Lazer"))).id()
+
+        mvc.get("/v1/expenses/$id") { with(asUser(gildo)) }.andExpect {
+            status { isNotFound() }
+            jsonPath("$.code") { value("NOT_FOUND") }
+        }
+        update(gildo, id, expense(categoryOf(gildo, "Lazer"))).andExpect { status { isNotFound() } }
+        mvc.delete("/v1/expenses/$id") { with(asUser(gildo)) }.andExpect { status { isNotFound() } }
+        assertThat(jdbc.queryForObject<Int>("select count(*) from expenses where id = ?", id)).isOne()
+    }
+
+    @Test
+    fun `valida os campos da despesa`() {
+        create(
+            gildo,
+            """
+            {"description":" ","amountCents":0,"categoryId":"${categoryOf(gildo, "Lazer")}",
+             "paymentMethod":"PIX","date":"2026-12-10","installmentCount":61}
+            """,
+        ).andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("VALIDATION_FAILED") }
+            jsonPath("$.errors[*].field") { value(hasItems("description", "amountCents", "installmentCount", "scope")) }
+        }
+        create(gildo, expense(categoryOf(gildo, "Lazer"), paymentMethod = "BOLETO")).andExpect {
+            status { isBadRequest() }
+        }
+    }
+
+    @Test
+    fun `exige autenticacao`() {
+        mvc.get("/v1/expenses?month=2026-12").andExpect { status { isUnauthorized() } }
+    }
+
+    private fun expense(
+        categoryId: UUID,
+        description: String = "Cinema",
+        amountCents: Long = 5000,
+        paymentMethod: String = "PIX",
+        date: String = "2026-12-10",
+        installmentCount: Int = 1,
+        scope: String = "PERSONAL",
+    ) = """
+        {"description":"$description","amountCents":$amountCents,"categoryId":"$categoryId",
+         "paymentMethod":"$paymentMethod","date":"$date","installmentCount":$installmentCount,"scope":"$scope"}
+    """
+
+    private fun register(name: String, email: String): UUID {
+        val body = mvc.post("/v1/auth/register") {
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"name": "$name", "email": "$email", "password": "senha-forte-123"}"""
+        }.andExpect { status { isCreated() } }.andReturn().response.contentAsString
+        return UUID.fromString(json.readTree(body)["id"].asString())
+    }
+
+    private fun asUser(user: UUID) = jwt().jwt { it.subject(user.toString()) }
+
+    private fun list(user: UUID, query: String): ResultActionsDsl =
+        mvc.get("/v1/expenses?$query") { with(asUser(user)) }
+
+    private fun create(user: UUID, body: String): ResultActionsDsl =
+        mvc.post("/v1/expenses") {
+            with(asUser(user))
+            contentType = MediaType.APPLICATION_JSON
+            content = body
+        }
+
+    private fun update(user: UUID, id: UUID, body: String): ResultActionsDsl =
+        mvc.put("/v1/expenses/$id") {
+            with(asUser(user))
+            contentType = MediaType.APPLICATION_JSON
+            content = body
+        }
+
+    private fun categoryOf(user: UUID, name: String): UUID =
+        checkNotNull(jdbc.queryForObject<UUID>("select id from categories where user_id = ? and name = ?", user, name))
+
+    private fun ResultActionsDsl.id(): UUID =
+        UUID.fromString(json.readTree(andReturn().response.contentAsString)["id"].asString())
+}

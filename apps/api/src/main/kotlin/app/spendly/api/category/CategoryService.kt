@@ -2,16 +2,23 @@ package app.spendly.api.category
 
 import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
+import app.spendly.api.expense.ExpenseRepository
+import app.spendly.api.expense.ExpenseScope
 import java.time.Instant
+import java.time.YearMonth
 import java.util.UUID
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 private const val ACTIVE_NAME_UNIQUE_INDEX = "categories_user_active_name_key"
+private const val EXPENSE_CATEGORY_FK = "expenses_category_id_fkey"
 
 @Service
-class CategoryService(private val categories: CategoryRepository) {
+class CategoryService(
+    private val categories: CategoryRepository,
+    private val expenses: ExpenseRepository,
+) {
 
     @Transactional
     fun createDefaults(userId: UUID, now: Instant) {
@@ -51,8 +58,34 @@ class CategoryService(private val categories: CategoryRepository) {
     }
 
     @Transactional
-    fun delete(userId: UUID, id: UUID) {
-        categories.delete(find(userId, id))
+    fun delete(userId: UUID, id: UUID, moveExpensesTo: UUID?) {
+        val category = find(userId, id)
+        if (moveExpensesTo != null) {
+            val target = categories.findByIdAndUserId(moveExpensesTo, userId)
+            if (target == null || target.isArchived || target.id == category.id) {
+                throw ApiException(ErrorCode.INVALID_CATEGORY)
+            }
+            expenses.moveCategory(category.id, target.id, Instant.now())
+        } else if (expenses.existsByCategoryId(category.id)) {
+            throw ApiException(ErrorCode.CATEGORY_IN_USE)
+        }
+        try {
+            categories.delete(category)
+            categories.flush()
+        } catch (e: DataIntegrityViolationException) {
+            if (e.violates(EXPENSE_CATEGORY_FK)) throw ApiException(ErrorCode.CATEGORY_IN_USE)
+            throw e
+        }
+    }
+
+    @Transactional(readOnly = true)
+    fun spending(userId: UUID, month: YearMonth, scope: ExpenseScope?): List<CategorySpending> {
+        val scopes = scope?.let(::listOf) ?: ExpenseScope.entries
+        val totals = expenses.totalsByCategory(userId, month.atDay(1), month.atEndOfMonth(), scopes)
+        val categoriesById = categories.findAllById(totals.map { it.categoryId }).associateBy { it.id }
+        return totals
+            .map { CategorySpending(categoriesById.getValue(it.categoryId), it.totalCents) }
+            .sortedWith(compareByDescending<CategorySpending> { it.totalCents }.thenBy { it.category.name.lowercase() })
     }
 
     private fun find(userId: UUID, id: UUID): Category =
@@ -73,9 +106,14 @@ class CategoryService(private val categories: CategoryRepository) {
         try {
             save()
         } catch (e: DataIntegrityViolationException) {
-            if (e.mostSpecificCause.message.orEmpty().contains(ACTIVE_NAME_UNIQUE_INDEX)) {
+            if (e.violates(ACTIVE_NAME_UNIQUE_INDEX)) {
                 throw ApiException(ErrorCode.CATEGORY_NAME_TAKEN)
             }
             throw e
         }
+
+    private fun DataIntegrityViolationException.violates(constraint: String): Boolean =
+        mostSpecificCause.message.orEmpty().contains(constraint)
 }
+
+data class CategorySpending(val category: Category, val totalCents: Long)

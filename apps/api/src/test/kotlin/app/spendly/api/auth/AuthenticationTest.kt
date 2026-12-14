@@ -58,6 +58,7 @@ class AuthenticationTest(
         jdbc.update("delete from refresh_tokens")
         jdbc.update("delete from auth_sessions")
         jdbc.update("delete from email_verification_tokens")
+        jdbc.update("delete from expenses")
         jdbc.update("delete from categories")
         jdbc.update("delete from users")
         register("Gildo", "gildo@example.com").andExpect { status { isCreated() } }

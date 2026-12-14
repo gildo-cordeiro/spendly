@@ -1,0 +1,250 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+
+// ignore_for_file: unused_element
+import 'package:spendly_api/src/model/date.dart';
+import 'package:built_collection/built_collection.dart';
+import 'package:built_value/built_value.dart';
+import 'package:built_value/serializer.dart';
+
+part 'expense_request.g.dart';
+
+/// ExpenseRequest
+///
+/// Properties:
+/// * [amountCents] - Valor total da compra em centavos
+/// * [categoryId] 
+/// * [date] - Data da compra
+/// * [description] 
+/// * [installmentCount] - Número de parcelas; 1 é compra à vista
+/// * [paymentMethod] - Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
+/// * [scope] - Despesa pessoal ou compartilhada com a conta do casal
+@BuiltValue()
+abstract class ExpenseRequest implements Built<ExpenseRequest, ExpenseRequestBuilder> {
+  /// Valor total da compra em centavos
+  @BuiltValueField(wireName: r'amountCents')
+  int get amountCents;
+
+  @BuiltValueField(wireName: r'categoryId')
+  String get categoryId;
+
+  /// Data da compra
+  @BuiltValueField(wireName: r'date')
+  Date get date;
+
+  @BuiltValueField(wireName: r'description')
+  String get description;
+
+  /// Número de parcelas; 1 é compra à vista
+  @BuiltValueField(wireName: r'installmentCount')
+  int get installmentCount;
+
+  /// Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
+  @BuiltValueField(wireName: r'paymentMethod')
+  ExpenseRequestPaymentMethodEnum get paymentMethod;
+  // enum paymentMethodEnum {  CREDIT,  DEBIT,  PIX,  CASH,  OTHER,  };
+
+  /// Despesa pessoal ou compartilhada com a conta do casal
+  @BuiltValueField(wireName: r'scope')
+  ExpenseRequestScopeEnum get scope;
+  // enum scopeEnum {  PERSONAL,  SHARED,  };
+
+  ExpenseRequest._();
+
+  factory ExpenseRequest([void updates(ExpenseRequestBuilder b)]) = _$ExpenseRequest;
+
+  @BuiltValueHook(initializeBuilder: true)
+  static void _defaults(ExpenseRequestBuilder b) => b;
+
+  @BuiltValueSerializer(custom: true)
+  static Serializer<ExpenseRequest> get serializer => _$ExpenseRequestSerializer();
+}
+
+class _$ExpenseRequestSerializer implements PrimitiveSerializer<ExpenseRequest> {
+  @override
+  final Iterable<Type> types = const [ExpenseRequest, _$ExpenseRequest];
+
+  @override
+  final String wireName = r'ExpenseRequest';
+
+  Iterable<Object?> _serializeProperties(
+    Serializers serializers,
+    ExpenseRequest object, {
+    FullType specifiedType = FullType.unspecified,
+  }) sync* {
+    yield r'amountCents';
+    yield serializers.serialize(
+      object.amountCents,
+      specifiedType: const FullType(int),
+    );
+    yield r'categoryId';
+    yield serializers.serialize(
+      object.categoryId,
+      specifiedType: const FullType(String),
+    );
+    yield r'date';
+    yield serializers.serialize(
+      object.date,
+      specifiedType: const FullType(Date),
+    );
+    yield r'description';
+    yield serializers.serialize(
+      object.description,
+      specifiedType: const FullType(String),
+    );
+    yield r'installmentCount';
+    yield serializers.serialize(
+      object.installmentCount,
+      specifiedType: const FullType(int),
+    );
+    yield r'paymentMethod';
+    yield serializers.serialize(
+      object.paymentMethod,
+      specifiedType: const FullType(ExpenseRequestPaymentMethodEnum),
+    );
+    yield r'scope';
+    yield serializers.serialize(
+      object.scope,
+      specifiedType: const FullType(ExpenseRequestScopeEnum),
+    );
+  }
+
+  @override
+  Object serialize(
+    Serializers serializers,
+    ExpenseRequest object, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    return _serializeProperties(serializers, object, specifiedType: specifiedType).toList();
+  }
+
+  void _deserializeProperties(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+    required List<Object?> serializedList,
+    required ExpenseRequestBuilder result,
+    required List<Object?> unhandled,
+  }) {
+    for (var i = 0; i < serializedList.length; i += 2) {
+      final key = serializedList[i] as String;
+      final value = serializedList[i + 1];
+      switch (key) {
+        case r'amountCents':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.amountCents = valueDes;
+          break;
+        case r'categoryId':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.categoryId = valueDes;
+          break;
+        case r'date':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(Date),
+          ) as Date;
+          result.date = valueDes;
+          break;
+        case r'description':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.description = valueDes;
+          break;
+        case r'installmentCount':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.installmentCount = valueDes;
+          break;
+        case r'paymentMethod':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(ExpenseRequestPaymentMethodEnum),
+          ) as ExpenseRequestPaymentMethodEnum;
+          result.paymentMethod = valueDes;
+          break;
+        case r'scope':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(ExpenseRequestScopeEnum),
+          ) as ExpenseRequestScopeEnum;
+          result.scope = valueDes;
+          break;
+        default:
+          unhandled.add(key);
+          unhandled.add(value);
+          break;
+      }
+    }
+  }
+
+  @override
+  ExpenseRequest deserialize(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = ExpenseRequestBuilder();
+    final serializedList = (serialized as Iterable<Object?>).toList();
+    final unhandled = <Object?>[];
+    _deserializeProperties(
+      serializers,
+      serialized,
+      specifiedType: specifiedType,
+      serializedList: serializedList,
+      unhandled: unhandled,
+      result: result,
+    );
+    return result.build();
+  }
+}
+
+
+/// Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
+class ExpenseRequestPaymentMethodEnum extends EnumClass {
+
+  @BuiltValueEnumConst(wireName: r'CREDIT')
+  static const ExpenseRequestPaymentMethodEnum CREDIT = _$expenseRequestPaymentMethodEnum_CREDIT;
+  @BuiltValueEnumConst(wireName: r'DEBIT')
+  static const ExpenseRequestPaymentMethodEnum DEBIT = _$expenseRequestPaymentMethodEnum_DEBIT;
+  @BuiltValueEnumConst(wireName: r'PIX')
+  static const ExpenseRequestPaymentMethodEnum PIX = _$expenseRequestPaymentMethodEnum_PIX;
+  @BuiltValueEnumConst(wireName: r'CASH')
+  static const ExpenseRequestPaymentMethodEnum CASH = _$expenseRequestPaymentMethodEnum_CASH;
+  @BuiltValueEnumConst(wireName: r'OTHER')
+  static const ExpenseRequestPaymentMethodEnum OTHER = _$expenseRequestPaymentMethodEnum_OTHER;
+
+  static Serializer<ExpenseRequestPaymentMethodEnum> get serializer => _$expenseRequestPaymentMethodEnumSerializer;
+
+  const ExpenseRequestPaymentMethodEnum._(String name): super(name);
+
+  static BuiltSet<ExpenseRequestPaymentMethodEnum> get values => _$expenseRequestPaymentMethodEnumValues;
+  static ExpenseRequestPaymentMethodEnum valueOf(String name) => _$expenseRequestPaymentMethodEnumValueOf(name);
+}
+
+/// Despesa pessoal ou compartilhada com a conta do casal
+class ExpenseRequestScopeEnum extends EnumClass {
+
+  @BuiltValueEnumConst(wireName: r'PERSONAL')
+  static const ExpenseRequestScopeEnum PERSONAL = _$expenseRequestScopeEnum_PERSONAL;
+  @BuiltValueEnumConst(wireName: r'SHARED')
+  static const ExpenseRequestScopeEnum SHARED = _$expenseRequestScopeEnum_SHARED;
+
+  static Serializer<ExpenseRequestScopeEnum> get serializer => _$expenseRequestScopeEnumSerializer;
+
+  const ExpenseRequestScopeEnum._(String name): super(name);
+
+  static BuiltSet<ExpenseRequestScopeEnum> get values => _$expenseRequestScopeEnumValues;
+  static ExpenseRequestScopeEnum valueOf(String name) => _$expenseRequestScopeEnumValueOf(name);
+}
+

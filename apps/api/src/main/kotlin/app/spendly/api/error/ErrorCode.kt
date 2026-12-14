@@ -37,6 +37,16 @@ enum class ErrorCode(val status: HttpStatus, val title: String, val defaultDetai
         "Categoria já existe",
         "Já existe uma categoria ativa com este nome.",
     ),
+    CATEGORY_IN_USE(
+        HttpStatus.CONFLICT,
+        "Categoria em uso",
+        "A categoria tem despesas. Arquive-a ou mova as despesas para outra categoria antes de excluir.",
+    ),
+    INVALID_CATEGORY(
+        HttpStatus.BAD_REQUEST,
+        "Categoria inválida",
+        "A categoria não existe ou está arquivada.",
+    ),
     INVALID_VERIFICATION_TOKEN(
         HttpStatus.BAD_REQUEST,
         "Link de verificação inválido",

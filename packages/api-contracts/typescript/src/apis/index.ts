@@ -4,3 +4,4 @@ export * from './AccountApi';
 export * from './AuthApi';
 export * from './AuthWebApi';
 export * from './CategoriesApi';
+export * from './ExpensesApi';
