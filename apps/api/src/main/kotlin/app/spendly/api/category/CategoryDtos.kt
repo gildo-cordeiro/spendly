@@ -24,6 +24,17 @@ data class CategoryRequest(
     fun toDetails() = CategoryDetails.normalized(name!!, color!!, icon!!, budgetGroup!!)
 }
 
+@Schema(name = "CategorySpending")
+data class CategorySpendingResponse(
+    val category: CategoryResponse,
+    @field:Schema(description = "Soma das despesas da categoria no mês, em centavos") val totalCents: Long,
+) {
+    companion object {
+        fun from(spending: CategorySpending) =
+            CategorySpendingResponse(CategoryResponse.from(spending.category), spending.totalCents)
+    }
+}
+
 @Schema(name = "Category")
 data class CategoryResponse(
     val id: UUID,

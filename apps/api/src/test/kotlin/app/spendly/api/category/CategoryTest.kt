@@ -40,6 +40,7 @@ class CategoryTest(
         jdbc.update("delete from refresh_tokens")
         jdbc.update("delete from auth_sessions")
         jdbc.update("delete from email_verification_tokens")
+        jdbc.update("delete from expenses")
         jdbc.update("delete from categories")
         jdbc.update("delete from users")
         gildo = register("Gildo", "gildo@example.com")
@@ -178,6 +179,85 @@ class CategoryTest(
     }
 
     @Test
+    fun `categoria com despesas nao e excluida sem tratar as despesas`() {
+        val lazer = idOf(gildo, "Lazer")
+        createExpense(gildo, lazer, 5000, "2026-12-10")
+
+        mvc.delete("/v1/categories/$lazer") { with(jwt().jwt { it.subject(gildo.toString()) }) }.andExpect {
+            status { isConflict() }
+            jsonPath("$.code") { value("CATEGORY_IN_USE") }
+        }
+        action(gildo, lazer, "archive").andExpect { status { isOk() } }
+    }
+
+    @Test
+    fun `excluir movendo as despesas para outra categoria ativa`() {
+        val lazer = idOf(gildo, "Lazer")
+        val restaurantes = idOf(gildo, "Restaurantes")
+        val viagens = idOf(gildo, "Viagens")
+        createExpense(gildo, lazer, 5000, "2026-12-10")
+        createExpense(gildo, lazer, 7000, "2026-11-10")
+        action(gildo, viagens, "archive")
+        val asGildo = jwt().jwt { it.subject(gildo.toString()) }
+
+        mvc.delete("/v1/categories/$lazer?moveExpensesTo=$viagens") { with(asGildo) }.andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("INVALID_CATEGORY") }
+        }
+        mvc.delete("/v1/categories/$lazer?moveExpensesTo=$lazer") { with(asGildo) }.andExpect {
+            jsonPath("$.code") { value("INVALID_CATEGORY") }
+        }
+        mvc.delete("/v1/categories/$lazer?moveExpensesTo=${idOf(other, "Moradia")}") { with(asGildo) }.andExpect {
+            jsonPath("$.code") { value("INVALID_CATEGORY") }
+        }
+
+        mvc.delete("/v1/categories/$lazer?moveExpensesTo=$restaurantes") { with(asGildo) }
+            .andExpect { status { isNoContent() } }
+
+        assertThat(jdbc.queryForObject<Int>("select count(*) from expenses where category_id = ?", restaurantes))
+            .isEqualTo(2)
+        assertThat(jdbc.queryForObject<Int>("select count(*) from categories where id = ?", lazer)).isZero()
+    }
+
+    @Test
+    fun `total gasto por categoria no mes`() {
+        val moradia = idOf(gildo, "Moradia")
+        val lazer = idOf(gildo, "Lazer")
+        createExpense(gildo, moradia, 150000, "2026-12-01")
+        createExpense(gildo, lazer, 4990, "2026-12-15")
+        createExpense(gildo, lazer, 10010, "2026-12-31")
+        createExpense(gildo, lazer, 99999, "2026-11-30")
+        createExpense(gildo, lazer, 99999, "2027-01-01")
+        createExpense(other, idOf(other, "Lazer"), 77777, "2026-12-10")
+
+        mvc.get("/v1/categories/spending?month=2026-12") { with(jwt().jwt { it.subject(gildo.toString()) }) }
+            .andExpect {
+                status { isOk() }
+                jsonPath("$.length()") { value(2) }
+                jsonPath("$[0].category.name") { value("Moradia") }
+                jsonPath("$[0].totalCents") { value(150000) }
+                jsonPath("$[1].category.name") { value("Lazer") }
+                jsonPath("$[1].category.budgetGroup") { value("WANTS") }
+                jsonPath("$[1].totalCents") { value(15000) }
+            }
+    }
+
+    @Test
+    fun `total por categoria separa pessoais e compartilhadas`() {
+        val moradia = idOf(gildo, "Moradia")
+        createExpense(gildo, moradia, 100000, "2026-12-01", "SHARED")
+        createExpense(gildo, moradia, 2000, "2026-12-02", "PERSONAL")
+        val asGildo = jwt().jwt { it.subject(gildo.toString()) }
+
+        mvc.get("/v1/categories/spending?month=2026-12&scope=SHARED") { with(asGildo) }
+            .andExpect { jsonPath("$[0].totalCents") { value(100000) } }
+        mvc.get("/v1/categories/spending?month=2026-12&scope=PERSONAL") { with(asGildo) }
+            .andExpect { jsonPath("$[0].totalCents") { value(2000) } }
+        mvc.get("/v1/categories/spending?month=2026-12") { with(asGildo) }
+            .andExpect { jsonPath("$[0].totalCents") { value(102000) } }
+    }
+
+    @Test
     fun `usuario nao enxerga nem altera categoria de outro`() {
         val moradiaDaOutra = idOf(other, "Moradia")
         val asGildo = jwt().jwt { it.subject(gildo.toString()) }
@@ -218,6 +298,17 @@ class CategoryTest(
             content = """{"name": "$name", "email": "$email", "password": "senha-forte-123"}"""
         }.andExpect { status { isCreated() } }.andReturn().response.contentAsString
         return UUID.fromString(json.readTree(body)["id"].asString())
+    }
+
+    private fun createExpense(user: UUID, categoryId: UUID, amountCents: Long, date: String, scope: String = "PERSONAL") {
+        mvc.post("/v1/expenses") {
+            with(jwt().jwt { it.subject(user.toString()) })
+            contentType = MediaType.APPLICATION_JSON
+            content = """
+                {"description":"Despesa","amountCents":$amountCents,"categoryId":"$categoryId",
+                 "paymentMethod":"PIX","date":"$date","installmentCount":1,"scope":"$scope"}
+            """
+        }.andExpect { status { isCreated() } }
     }
 
     private fun list(user: UUID): ResultActionsDsl =

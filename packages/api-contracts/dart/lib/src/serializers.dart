@@ -18,8 +18,12 @@ import 'package:spendly_api/src/model/api_problem.dart';
 import 'package:spendly_api/src/model/auth_tokens.dart';
 import 'package:spendly_api/src/model/category.dart';
 import 'package:spendly_api/src/model/category_request.dart';
+import 'package:spendly_api/src/model/category_spending.dart';
 import 'package:spendly_api/src/model/confirm_email_request.dart';
 import 'package:spendly_api/src/model/error_code.dart';
+import 'package:spendly_api/src/model/expense.dart';
+import 'package:spendly_api/src/model/expense_author.dart';
+import 'package:spendly_api/src/model/expense_request.dart';
 import 'package:spendly_api/src/model/field_violation.dart';
 import 'package:spendly_api/src/model/login_request.dart';
 import 'package:spendly_api/src/model/refresh_token_request.dart';
@@ -36,8 +40,12 @@ part 'serializers.g.dart';
   AuthTokens,
   Category,
   CategoryRequest,
+  CategorySpending,
   ConfirmEmailRequest,
   ErrorCode,
+  Expense,
+  ExpenseAuthor,
+  ExpenseRequest,
   FieldViolation,
   LoginRequest,
   RefreshTokenRequest,
@@ -55,6 +63,14 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Session)]),
         () => ListBuilder<Session>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(CategorySpending)]),
+        () => ListBuilder<CategorySpending>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(Expense)]),
+        () => ListBuilder<Expense>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Category)]),

@@ -9,6 +9,7 @@ All URIs are relative to *http://localhost*
 | [**deleteCategory**](CategoriesApi.md#deletecategory) | **DELETE** /v1/categories/{id} | Exclui a categoria |
 | [**getCategory**](CategoriesApi.md#getcategory) | **GET** /v1/categories/{id} | Devolve uma categoria do usuário |
 | [**listCategories**](CategoriesApi.md#listcategories) | **GET** /v1/categories | Lista as categorias do usuário, em ordem alfabética |
+| [**listCategorySpending**](CategoriesApi.md#listcategoryspending) | **GET** /v1/categories/spending | Total gasto por categoria no mês |
 | [**unarchiveCategory**](CategoriesApi.md#unarchivecategory) | **POST** /v1/categories/{id}/unarchive | Reativa uma categoria arquivada |
 | [**updateCategory**](CategoriesApi.md#updatecategory) | **PUT** /v1/categories/{id} | Altera nome, cor, ícone e grupo 50/30/20 |
 
@@ -160,11 +161,11 @@ example().catch(console.error);
 
 ## deleteCategory
 
-> deleteCategory(id)
+> deleteCategory(id, moveExpensesTo)
 
 Exclui a categoria
 
-Categoria com despesas não poderá ser excluída quando as despesas existirem; use o arquivamento.
+Com despesas, responde CATEGORY_IN_USE, a menos que moveExpensesTo indique outra categoria ativa para receber as despesas. Para manter o histórico na categoria, arquive.
 
 ### Example
 
@@ -186,6 +187,8 @@ async function example() {
   const body = {
     // string
     id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // string (optional)
+    moveExpensesTo: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
   } satisfies DeleteCategoryRequest;
 
   try {
@@ -206,6 +209,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **id** | `string` |  | [Defaults to `undefined`] |
+| **moveExpensesTo** | `string` |  | [Optional] [Defaults to `undefined`] |
 
 ### Return type
 
@@ -350,6 +354,81 @@ example().catch(console.error);
 ### Return type
 
 [**Array&lt;Category&gt;**](Category.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+| **0** | Erro em Problem Details (RFC 9457) |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## listCategorySpending
+
+> Array&lt;CategorySpending&gt; listCategorySpending(month, scope)
+
+Total gasto por categoria no mês
+
+Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. O mês é o da data da compra. Sem scope, soma pessoais e compartilhadas.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  CategoriesApi,
+} from '@spendly/api-client';
+import type { ListCategorySpendingRequest } from '@spendly/api-client';
+
+async function example() {
+  console.log("🚀 Testing @spendly/api-client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearerAuth
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new CategoriesApi(config);
+
+  const body = {
+    // string
+    month: 2026-12,
+    // 'PERSONAL' | 'SHARED' (optional)
+    scope: scope_example,
+  } satisfies ListCategorySpendingRequest;
+
+  try {
+    const data = await api.listCategorySpending(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **month** | `string` |  | [Defaults to `undefined`] |
+| **scope** | `PERSONAL`, `SHARED` |  | [Optional] [Defaults to `undefined`] [Enum: PERSONAL, SHARED] |
+
+### Return type
+
+[**Array&lt;CategorySpending&gt;**](CategorySpending.md)
 
 ### Authorization
 

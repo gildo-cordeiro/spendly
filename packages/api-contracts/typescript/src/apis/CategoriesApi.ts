@@ -28,6 +28,11 @@ import {
     CategoryRequestFromJSON,
     CategoryRequestToJSON,
 } from '../models/CategoryRequest';
+import {
+    type CategorySpending,
+    CategorySpendingFromJSON,
+    CategorySpendingToJSON,
+} from '../models/CategorySpending';
 
 export interface ArchiveCategoryRequest {
     /**
@@ -48,6 +53,10 @@ export interface DeleteCategoryRequest {
      * 
      */
     id: string;
+    /**
+     * 
+     */
+    moveExpensesTo?: string;
 }
 
 export interface GetCategoryRequest {
@@ -62,6 +71,17 @@ export interface ListCategoriesRequest {
      * 
      */
     includeArchived?: boolean;
+}
+
+export interface ListCategorySpendingRequest {
+    /**
+     * 
+     */
+    month: string;
+    /**
+     * 
+     */
+    scope?: ListCategorySpendingScopeEnum;
 }
 
 export interface UnarchiveCategoryRequest {
@@ -212,6 +232,10 @@ export class CategoriesApi extends runtime.BaseAPI {
 
         const queryParameters: any = {};
 
+        if (requestParameters['moveExpensesTo'] != null) {
+            queryParameters['moveExpensesTo'] = requestParameters['moveExpensesTo'];
+        }
+
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (this.configuration && this.configuration.accessToken) {
@@ -235,7 +259,7 @@ export class CategoriesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Categoria com despesas não poderá ser excluída quando as despesas existirem; use o arquivamento.
+     * Com despesas, responde CATEGORY_IN_USE, a menos que moveExpensesTo indique outra categoria ativa para receber as despesas. Para manter o histórico na categoria, arquive.
      * Exclui a categoria
      */
     async deleteCategoryRaw(requestParameters: DeleteCategoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -246,7 +270,7 @@ export class CategoriesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Categoria com despesas não poderá ser excluída quando as despesas existirem; use o arquivamento.
+     * Com despesas, responde CATEGORY_IN_USE, a menos que moveExpensesTo indique outra categoria ativa para receber as despesas. Para manter o histórico na categoria, arquive.
      * Exclui a categoria
      */
     async deleteCategory(requestParameters: DeleteCategoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
@@ -352,6 +376,68 @@ export class CategoriesApi extends runtime.BaseAPI {
      */
     async listCategories(requestParameters: ListCategoriesRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Category>> {
         const response = await this.listCategoriesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for listCategorySpending without sending the request
+     */
+    async listCategorySpendingRequestOpts(requestParameters: ListCategorySpendingRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['month'] == null) {
+            throw new runtime.RequiredError(
+                'month',
+                'Required parameter "month" was null or undefined when calling listCategorySpending().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['month'] != null) {
+            queryParameters['month'] = requestParameters['month'];
+        }
+
+        if (requestParameters['scope'] != null) {
+            queryParameters['scope'] = requestParameters['scope'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/categories/spending`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. O mês é o da data da compra. Sem scope, soma pessoais e compartilhadas.
+     * Total gasto por categoria no mês
+     */
+    async listCategorySpendingRaw(requestParameters: ListCategorySpendingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<CategorySpending>>> {
+        const requestOptions = await this.listCategorySpendingRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(CategorySpendingFromJSON));
+    }
+
+    /**
+     * Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. O mês é o da data da compra. Sem scope, soma pessoais e compartilhadas.
+     * Total gasto por categoria no mês
+     */
+    async listCategorySpending(requestParameters: ListCategorySpendingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<CategorySpending>> {
+        const response = await this.listCategorySpendingRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -472,3 +558,12 @@ export class CategoriesApi extends runtime.BaseAPI {
     }
 
 }
+
+/**
+ * @export
+ */
+export const ListCategorySpendingScopeEnum = {
+    Personal: 'PERSONAL',
+    Shared: 'SHARED',
+} as const;
+export type ListCategorySpendingScopeEnum = typeof ListCategorySpendingScopeEnum[keyof typeof ListCategorySpendingScopeEnum];

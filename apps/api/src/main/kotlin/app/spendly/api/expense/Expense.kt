@@ -1,0 +1,86 @@
+package app.spendly.api.expense
+
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
+import jakarta.persistence.Id
+import jakarta.persistence.Table
+import java.time.Instant
+import java.time.LocalDate
+import java.util.UUID
+
+@Entity
+@Table(name = "expenses")
+class Expense(
+    registeredBy: UUID,
+    details: ExpenseDetails,
+    now: Instant,
+) {
+    @Column(name = "registered_by", nullable = false, updatable = false)
+    var registeredBy: UUID = registeredBy
+        protected set
+
+    @Column(name = "category_id", nullable = false)
+    var categoryId: UUID = details.categoryId
+        protected set
+
+    @Column(nullable = false)
+    var description: String = details.description
+        protected set
+
+    @Column(name = "amount_cents", nullable = false)
+    var amountCents: Long = details.amountCents
+        protected set
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payment_method", nullable = false)
+    var paymentMethod: PaymentMethod = details.paymentMethod
+        protected set
+
+    @Column(name = "expense_date", nullable = false)
+    var date: LocalDate = details.date
+        protected set
+
+    @Column(name = "installment_count", nullable = false)
+    var installmentCount: Int = details.installmentCount
+        protected set
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    var scope: ExpenseScope = details.scope
+        protected set
+
+    @Id
+    var id: UUID = UUID.randomUUID()
+        protected set
+
+    @Column(name = "created_at", nullable = false)
+    var createdAt: Instant = now
+        protected set
+
+    @Column(name = "updated_at", nullable = false)
+    var updatedAt: Instant = now
+        protected set
+
+    fun update(details: ExpenseDetails, now: Instant) {
+        categoryId = details.categoryId
+        description = details.description
+        amountCents = details.amountCents
+        paymentMethod = details.paymentMethod
+        date = details.date
+        installmentCount = details.installmentCount
+        scope = details.scope
+        updatedAt = now
+    }
+}
+
+data class ExpenseDetails(
+    val description: String,
+    val amountCents: Long,
+    val categoryId: UUID,
+    val paymentMethod: PaymentMethod,
+    val date: LocalDate,
+    val installmentCount: Int,
+    val scope: ExpenseScope,
+)

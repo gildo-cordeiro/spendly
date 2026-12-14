@@ -22,10 +22,11 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CategoriesApi = void 0;
+exports.ListCategorySpendingScopeEnum = exports.CategoriesApi = void 0;
 const runtime = require("../runtime");
 const Category_1 = require("../models/Category");
 const CategoryRequest_1 = require("../models/CategoryRequest");
+const CategorySpending_1 = require("../models/CategorySpending");
 /**
  *
  */
@@ -136,6 +137,9 @@ class CategoriesApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('id', 'Required parameter "id" was null or undefined when calling deleteCategory().');
             }
             const queryParameters = {};
+            if (requestParameters['moveExpensesTo'] != null) {
+                queryParameters['moveExpensesTo'] = requestParameters['moveExpensesTo'];
+            }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
                 const token = this.configuration.accessToken;
@@ -155,7 +159,7 @@ class CategoriesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Categoria com despesas não poderá ser excluída quando as despesas existirem; use o arquivamento.
+     * Com despesas, responde CATEGORY_IN_USE, a menos que moveExpensesTo indique outra categoria ativa para receber as despesas. Para manter o histórico na categoria, arquive.
      * Exclui a categoria
      */
     deleteCategoryRaw(requestParameters, initOverrides) {
@@ -166,7 +170,7 @@ class CategoriesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Categoria com despesas não poderá ser excluída quando as despesas existirem; use o arquivamento.
+     * Com despesas, responde CATEGORY_IN_USE, a menos que moveExpensesTo indique outra categoria ativa para receber as despesas. Para manter o histórico na categoria, arquive.
      * Exclui a categoria
      */
     deleteCategory(requestParameters, initOverrides) {
@@ -262,6 +266,59 @@ class CategoriesApi extends runtime.BaseAPI {
     listCategories() {
         return __awaiter(this, arguments, void 0, function* (requestParameters = {}, initOverrides) {
             const response = yield this.listCategoriesRaw(requestParameters, initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
+     * Creates request options for listCategorySpending without sending the request
+     */
+    listCategorySpendingRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['month'] == null) {
+                throw new runtime.RequiredError('month', 'Required parameter "month" was null or undefined when calling listCategorySpending().');
+            }
+            const queryParameters = {};
+            if (requestParameters['month'] != null) {
+                queryParameters['month'] = requestParameters['month'];
+            }
+            if (requestParameters['scope'] != null) {
+                queryParameters['scope'] = requestParameters['scope'];
+            }
+            const headerParameters = {};
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/categories/spending`;
+            return {
+                path: urlPath,
+                method: 'GET',
+                headers: headerParameters,
+                query: queryParameters,
+            };
+        });
+    }
+    /**
+     * Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. O mês é o da data da compra. Sem scope, soma pessoais e compartilhadas.
+     * Total gasto por categoria no mês
+     */
+    listCategorySpendingRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.listCategorySpendingRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(CategorySpending_1.CategorySpendingFromJSON));
+        });
+    }
+    /**
+     * Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. O mês é o da data da compra. Sem scope, soma pessoais e compartilhadas.
+     * Total gasto por categoria no mês
+     */
+    listCategorySpending(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.listCategorySpendingRaw(requestParameters, initOverrides);
             return yield response.value();
         });
     }
@@ -364,3 +421,10 @@ class CategoriesApi extends runtime.BaseAPI {
     }
 }
 exports.CategoriesApi = CategoriesApi;
+/**
+ * @export
+ */
+exports.ListCategorySpendingScopeEnum = {
+    Personal: 'PERSONAL',
+    Shared: 'SHARED',
+};

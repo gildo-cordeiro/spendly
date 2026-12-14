@@ -1,9 +1,12 @@
 package app.spendly.api.category
 
+import app.spendly.api.expense.ExpenseScope
+import app.spendly.api.user.userId
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
+import java.time.YearMonth
 import java.util.UUID
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -43,6 +46,20 @@ internal class CategoryController(private val categories: CategoryService) {
     fun create(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody request: CategoryRequest): CategoryResponse =
         CategoryResponse.from(categories.create(jwt.userId, request.toDetails()))
 
+    @GetMapping(path = ["/spending"], produces = [MediaType.APPLICATION_JSON_VALUE])
+    @Operation(
+        operationId = "listCategorySpending",
+        summary = "Total gasto por categoria no mês",
+        description = "Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. " +
+            "O mês é o da data da compra. Sem scope, soma pessoais e compartilhadas.",
+    )
+    fun spending(
+        @AuthenticationPrincipal jwt: Jwt,
+        @RequestParam month: YearMonth,
+        @RequestParam(required = false) scope: ExpenseScope?,
+    ): List<CategorySpendingResponse> =
+        categories.spending(jwt.userId, month, scope).map(CategorySpendingResponse::from)
+
     @GetMapping(path = ["/{id}"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(operationId = "getCategory", summary = "Devolve uma categoria do usuário")
     fun get(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID): CategoryResponse =
@@ -75,12 +92,14 @@ internal class CategoryController(private val categories: CategoryService) {
     @Operation(
         operationId = "deleteCategory",
         summary = "Exclui a categoria",
-        description = "Categoria com despesas não poderá ser excluída quando as despesas existirem; use o arquivamento.",
+        description = "Com despesas, responde CATEGORY_IN_USE, a menos que moveExpensesTo indique outra " +
+            "categoria ativa para receber as despesas. Para manter o histórico na categoria, arquive.",
     )
-    fun delete(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID) {
-        categories.delete(jwt.userId, id)
+    fun delete(
+        @AuthenticationPrincipal jwt: Jwt,
+        @PathVariable id: UUID,
+        @RequestParam(required = false) moveExpensesTo: UUID?,
+    ) {
+        categories.delete(jwt.userId, id, moveExpensesTo)
     }
-
-    private val Jwt.userId: UUID
-        get() = UUID.fromString(subject)
 }

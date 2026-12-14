@@ -344,15 +344,65 @@ paths:
       summary: Cria uma categoria
       tags:
       - categories
+  /v1/categories/spending:
+    get:
+      description: "Só categorias com despesas registradas pelo usuário no mês, da\
+        \ maior para a menor. O mês é o da data da compra. Sem scope, soma pessoais\
+        \ e compartilhadas."
+      operationId: listCategorySpending
+      parameters:
+      - in: query
+        name: month
+        required: true
+        schema:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+      - in: query
+        name: scope
+        required: false
+        schema:
+          type: string
+          description: Despesa pessoal ou compartilhada com a conta do casal
+          enum:
+          - PERSONAL
+          - SHARED
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CategorySpending"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Total gasto por categoria no mês
+      tags:
+      - categories
   /v1/categories/{id}:
     delete:
-      description: Categoria com despesas não poderá ser excluída quando as despesas
-        existirem; use o arquivamento.
+      description: "Com despesas, responde CATEGORY_IN_USE, a menos que moveExpensesTo\
+        \ indique outra categoria ativa para receber as despesas. Para manter o histó\
+        rico na categoria, arquive."
       operationId: deleteCategory
       parameters:
       - in: path
         name: id
         required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: moveExpensesTo
+        required: false
         schema:
           type: string
           format: uuid
@@ -488,6 +538,178 @@ paths:
       summary: Reativa uma categoria arquivada
       tags:
       - categories
+  /v1/expenses:
+    get:
+      description: Despesas registradas pelo usuário. O mês é o da data da compra.
+      operationId: listExpenses
+      parameters:
+      - in: query
+        name: month
+        required: true
+        schema:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+      - in: query
+        name: categoryId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: paymentMethod
+        required: false
+        schema:
+          type: string
+          description: "Forma de pagamento: crédito, débito, PIX, dinheiro ou outros"
+          enum:
+          - CREDIT
+          - DEBIT
+          - PIX
+          - CASH
+          - OTHER
+      - in: query
+        name: scope
+        required: false
+        schema:
+          type: string
+          description: Despesa pessoal ou compartilhada com a conta do casal
+          enum:
+          - PERSONAL
+          - SHARED
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Expense"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: "Lista as despesas do mês, da mais recente para a mais antiga"
+      tags:
+      - expenses
+    post:
+      description: A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY).
+      operationId: createExpense
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExpenseRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Expense"
+          description: Created
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Registra uma despesa em nome do usuário logado
+      tags:
+      - expenses
+  /v1/expenses/{id}:
+    delete:
+      operationId: deleteExpense
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Exclui uma despesa
+      tags:
+      - expenses
+    get:
+      operationId: getExpense
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Expense"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Devolve uma despesa
+      tags:
+      - expenses
+    put:
+      description: "Pode manter uma categoria que foi arquivada depois, mas não trocar\
+        \ por outra arquivada."
+      operationId: updateExpense
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExpenseRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Expense"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Altera uma despesa
+      tags:
+      - expenses
 components:
   schemas:
     ApiProblem:
@@ -606,6 +828,18 @@ components:
       - color
       - icon
       - name
+    CategorySpending:
+      type: object
+      properties:
+        category:
+          $ref: "#/components/schemas/Category"
+        totalCents:
+          type: integer
+          format: int64
+          description: "Soma das despesas da categoria no mês, em centavos"
+      required:
+      - category
+      - totalCents
     ConfirmEmailRequest:
       type: object
       properties:
@@ -631,10 +865,126 @@ components:
       - TOO_MANY_REQUESTS
       - EMAIL_ALREADY_REGISTERED
       - CATEGORY_NAME_TAKEN
+      - CATEGORY_IN_USE
+      - INVALID_CATEGORY
       - INVALID_VERIFICATION_TOKEN
       - INVALID_CREDENTIALS
       - INVALID_REFRESH_TOKEN
       - INTERNAL_ERROR
+    Expense:
+      type: object
+      properties:
+        amountCents:
+          type: integer
+          format: int64
+          description: Valor total da compra em centavos
+        category:
+          $ref: "#/components/schemas/Category"
+        createdAt:
+          type: string
+          format: date-time
+        date:
+          type: string
+          format: date
+        description:
+          type: string
+        id:
+          type: string
+          format: uuid
+        installmentCount:
+          type: integer
+          format: int32
+        paymentMethod:
+          type: string
+          description: "Forma de pagamento: crédito, débito, PIX, dinheiro ou outros"
+          enum:
+          - CREDIT
+          - DEBIT
+          - PIX
+          - CASH
+          - OTHER
+        registeredBy:
+          $ref: "#/components/schemas/ExpenseAuthor"
+        scope:
+          type: string
+          description: Despesa pessoal ou compartilhada com a conta do casal
+          enum:
+          - PERSONAL
+          - SHARED
+      required:
+      - amountCents
+      - category
+      - createdAt
+      - date
+      - description
+      - id
+      - installmentCount
+      - paymentMethod
+      - registeredBy
+      - scope
+    ExpenseAuthor:
+      type: object
+      description: Quem registrou a despesa
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
+    ExpenseRequest:
+      type: object
+      properties:
+        amountCents:
+          type: integer
+          format: int64
+          description: Valor total da compra em centavos
+          example: 12990
+          exclusiveMinimum: 0
+          maximum: 100000000000
+        categoryId:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+          description: Data da compra
+        description:
+          type: string
+          maxLength: 120
+          minLength: 0
+        installmentCount:
+          type: integer
+          format: int32
+          description: Número de parcelas; 1 é compra à vista
+          example: 1
+          maximum: 60
+          minimum: 1
+        paymentMethod:
+          type: string
+          description: "Forma de pagamento: crédito, débito, PIX, dinheiro ou outros"
+          enum:
+          - CREDIT
+          - DEBIT
+          - PIX
+          - CASH
+          - OTHER
+        scope:
+          type: string
+          description: Despesa pessoal ou compartilhada com a conta do casal
+          enum:
+          - PERSONAL
+          - SHARED
+      required:
+      - amountCents
+      - categoryId
+      - date
+      - description
+      - installmentCount
+      - paymentMethod
+      - scope
     FieldViolation:
       type: object
       properties:
