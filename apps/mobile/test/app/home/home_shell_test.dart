@@ -20,19 +20,22 @@ final verifiedUser = User(
 late ExpenseRepository expenses;
 
 extension on WidgetTester {
-  Future<void> pumpShell({VoidCallback? onSignOut}) => pumpWidget(
-    RepositoryProvider.value(
-      value: expenses,
-      child: MaterialApp(
-        theme: SpendlyTheme.light(),
-        home: HomeShell(
-          initialMonth: const ReferenceMonth(2026, 12),
-          user: verifiedUser,
-          onSignOut: onSignOut ?? () {},
+  Future<void> pumpShell({VoidCallback? onSignOut}) async {
+    await pumpWidget(
+      RepositoryProvider.value(
+        value: expenses,
+        child: MaterialApp(
+          theme: SpendlyTheme.light(),
+          home: HomeShell(
+            initialMonth: const ReferenceMonth(2026, 12),
+            user: verifiedUser,
+            onSignOut: onSignOut ?? () {},
+          ),
         ),
       ),
-    ),
-  );
+    );
+    await pumpAndSettle();
+  }
 
   Future<void> tapTab(String label) async {
     await tap(
