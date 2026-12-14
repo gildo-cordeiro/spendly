@@ -186,3 +186,20 @@ Map<String, Object?> monthlyExpenseJson(
   'expense': expense,
   'installment': (expense['installments']! as List)[installment - 1],
 };
+
+Map<String, Object?> summaryJson({
+  String month = '2026-12',
+  int totalCents = 42990,
+  int paidCents = 30000,
+  int pendingCents = 12990,
+}) => {
+  'month': month,
+  'previousMonth': '2026-11',
+  'nextMonth': '2027-01',
+  'totalCents': totalCents,
+  'paidCents': paidCents,
+  'pendingCents': pendingCents,
+  'byBudgetGroup': <Object>[],
+  'byCategory': <Object>[],
+  'upcomingInstallments': <Object>[],
+};

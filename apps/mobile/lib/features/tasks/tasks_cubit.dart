@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:spendly_api/spendly_api.dart';
@@ -28,9 +30,18 @@ final class TasksState extends Equatable {
 
 class TasksCubit extends Cubit<TasksState> with SafeEmit<TasksState> {
   TasksCubit(this._repository, ReferenceMonth month)
-    : super(TasksState(month: month));
+    : super(TasksState(month: month)) {
+    _changes = _repository.changes.listen((_) => load());
+  }
 
   final ExpenseRepository _repository;
+  late final StreamSubscription<void> _changes;
+
+  @override
+  Future<void> close() async {
+    await _changes.cancel();
+    return super.close();
+  }
 
   Future<void> load([ReferenceMonth? month]) async {
     final target = month ?? state.month;
@@ -59,15 +70,5 @@ class TasksCubit extends Cubit<TasksState> with SafeEmit<TasksState> {
         );
       }
     }
-  }
-
-  Future<ApiFailure?> delete(Expense expense) async {
-    try {
-      await _repository.delete(expense.id);
-    } on ApiFailure catch (failure) {
-      return failure;
-    }
-    await load();
-    return null;
   }
 }

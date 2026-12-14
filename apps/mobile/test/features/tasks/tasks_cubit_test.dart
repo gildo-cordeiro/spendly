@@ -79,43 +79,17 @@ void main() {
   );
 
   blocTest<TasksCubit, TasksState>(
-    'exclui e recarrega a lista',
+    'recarrega quando uma despesa é excluída',
     setUp: () {
       api.on(remove, (_) => (204, null));
       api.on(list, (_) => (200, <Object>[]));
     },
     build: () => TasksCubit(repository, december),
-    act: (cubit) async {
-      final failure = await cubit.delete(_expense());
-      expect(failure, isNull);
-    },
-    verify: (cubit) {
-      expect(api.requestsTo(remove), hasLength(1));
-      expect(cubit.state.status, TasksStatus.loaded);
-    },
-  );
-
-  blocTest<TasksCubit, TasksState>(
-    'devolve o erro da API quando a despesa tem parcela paga',
-    setUp: () => api.on(
-      remove,
-      (_) => (
-        409,
-        problem(
-          409,
-          'EXPENSE_HAS_PAID_INSTALLMENTS',
-          'A despesa tem parcelas pagas.',
-        ),
-      ),
-    ),
-    build: () => TasksCubit(repository, december),
-    act: (cubit) async {
-      final failure = await cubit.delete(_expense());
-      expect(failure?.message, 'A despesa tem parcelas pagas.');
-    },
-    expect: () => <TasksState>[],
+    act: (_) => repository.delete(expenseId),
+    wait: const Duration(milliseconds: 50),
+    expect: () => [
+      const TasksState(month: december),
+      const TasksState(month: december, status: TasksStatus.loaded),
+    ],
   );
 }
-
-Expense _expense() =>
-    standardSerializers.deserializeWith(Expense.serializer, expenseJson())!;

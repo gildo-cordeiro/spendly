@@ -7,8 +7,7 @@ import '../../core/date/reference_month.dart';
 import '../../core/expenses/expense_repository.dart';
 import '../../core/format/date_format.dart';
 import '../../core/format/money_format.dart';
-import '../expenses/expense_details_sheet.dart';
-import '../expenses/expense_form_page.dart';
+import '../expenses/expense_actions.dart';
 import '../expenses/expense_labels.dart';
 import 'tasks_cubit.dart';
 
@@ -38,7 +37,13 @@ class TasksView extends StatefulWidget {
   State<TasksView> createState() => _TasksViewState();
 }
 
-class _TasksViewState extends State<TasksView> {
+class _TasksViewState extends State<TasksView> with ExpenseActions {
+  @override
+  ReferenceMonth get actionsMonth => widget.month;
+
+  @override
+  DateTime actionsNow() => widget.now();
+
   @override
   void didUpdateWidget(TasksView oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -47,82 +52,13 @@ class _TasksViewState extends State<TasksView> {
     }
   }
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
-
-  Future<void> _openForm([Expense? expense]) async {
-    final cubit = context.read<TasksCubit>();
-    final saved = await ExpenseFormPage.open(
-      context,
-      initialDate: defaultExpenseDate(widget.month, widget.now()),
-      expense: expense,
-    );
-    if (saved != true || !mounted) {
-      return;
-    }
-    _showMessage('Despesa salva.');
-    await cubit.load();
-  }
-
-  Future<void> _confirmDelete(Expense expense) async {
-    final cubit = context.read<TasksCubit>();
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Excluir despesa?'),
-        content: Text(
-          '"${expense.description}" e todas as parcelas serão excluídas.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancelar'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: TextButton.styleFrom(foregroundColor: SpendlyColors.danger),
-            child: const Text('Excluir'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) {
-      return;
-    }
-    final failure = await cubit.delete(expense);
-    if (mounted) {
-      _showMessage(failure?.message ?? 'Despesa excluída.');
-    }
-  }
-
-  void _openDetails(Expense expense) {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (sheetContext) => ExpenseDetailsSheet(
-        expense: expense,
-        onEdit: () {
-          Navigator.of(sheetContext).pop();
-          _openForm(expense);
-        },
-        onDelete: () {
-          Navigator.of(sheetContext).pop();
-          _confirmDelete(expense);
-        },
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = context.watch<TasksCubit>().state;
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _openForm,
+        heroTag: null,
+        onPressed: openExpenseForm,
         icon: const Icon(Icons.add),
         label: const Text('Nova despesa'),
       ),
@@ -186,7 +122,7 @@ class _TasksViewState extends State<TasksView> {
             padding: const EdgeInsets.only(bottom: SpendlySpacing.sm),
             child: ExpenseTile(
               item: item,
-              onTap: () => _openDetails(item.expense),
+              onTap: () => openExpenseDetails(item.expense),
             ),
           ),
       ],

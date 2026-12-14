@@ -1,0 +1,90 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spendly_api/spendly_api.dart';
+
+import '../../app/ui/ui.dart';
+import '../../core/api/api_failure.dart';
+import '../../core/date/reference_month.dart';
+import '../../core/expenses/expense_repository.dart';
+import 'expense_details_sheet.dart';
+import 'expense_form_page.dart';
+import 'expense_labels.dart';
+
+mixin ExpenseActions<T extends StatefulWidget> on State<T> {
+  ReferenceMonth get actionsMonth;
+
+  DateTime actionsNow();
+
+  void showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> openExpenseForm([Expense? expense]) async {
+    final saved = await ExpenseFormPage.open(
+      context,
+      initialDate: defaultExpenseDate(actionsMonth, actionsNow()),
+      expense: expense,
+    );
+    if (saved == true && mounted) {
+      showMessage('Despesa salva.');
+    }
+  }
+
+  Future<void> confirmDeleteExpense(Expense expense) async {
+    final repository = context.read<ExpenseRepository>();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Excluir despesa?'),
+        content: Text(
+          '"${expense.description}" e todas as parcelas serão excluídas.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: TextButton.styleFrom(foregroundColor: SpendlyColors.danger),
+            child: const Text('Excluir'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
+    String message;
+    try {
+      await repository.delete(expense.id);
+      message = 'Despesa excluída.';
+    } on ApiFailure catch (failure) {
+      message = failure.message;
+    }
+    if (mounted) {
+      showMessage(message);
+    }
+  }
+
+  void openExpenseDetails(Expense expense) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) => ExpenseDetailsSheet(
+        expense: expense,
+        onEdit: () {
+          Navigator.of(sheetContext).pop();
+          openExpenseForm(expense);
+        },
+        onDelete: () {
+          Navigator.of(sheetContext).pop();
+          confirmDeleteExpense(expense);
+        },
+      ),
+    );
+  }
+}
