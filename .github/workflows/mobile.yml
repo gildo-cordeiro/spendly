@@ -96,7 +96,10 @@ jobs:
           exit 1
 
       - name: Mostrar o certificado do APK
-        run: keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk | grep -E "Owner|SHA256:"
+        run: |
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          "$apksigner" verify --print-certs build/app/outputs/flutter-apk/app-release.apk \
+            | grep -E "certificate (DN|SHA-256)"
 
       - uses: actions/upload-artifact@v7
         with:
