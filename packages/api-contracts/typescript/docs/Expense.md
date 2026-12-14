@@ -13,6 +13,7 @@ Name | Type
 `description` | string
 `id` | string
 `installmentCount` | number
+`installments` | [Array&lt;Installment&gt;](Installment.md)
 `paymentMethod` | string
 `registeredBy` | [ExpenseAuthor](ExpenseAuthor.md)
 `scope` | string
@@ -31,6 +32,7 @@ const example = {
   "description": null,
   "id": null,
   "installmentCount": null,
+  "installments": null,
   "paymentMethod": null,
   "registeredBy": null,
   "scope": null,

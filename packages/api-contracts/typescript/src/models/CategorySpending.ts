@@ -32,7 +32,7 @@ export interface CategorySpending {
      */
     category: Category;
     /**
-     * Soma das despesas da categoria no mês, em centavos
+     * Soma das parcelas da categoria que vencem no mês, em centavos
      */
     totalCents: number;
 }

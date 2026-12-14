@@ -29,6 +29,8 @@ export declare const ErrorCode: {
     readonly CategoryNameTaken: "CATEGORY_NAME_TAKEN";
     readonly CategoryInUse: "CATEGORY_IN_USE";
     readonly InvalidCategory: "INVALID_CATEGORY";
+    readonly InvalidInstallments: "INVALID_INSTALLMENTS";
+    readonly ExpenseHasPaidInstallments: "EXPENSE_HAS_PAID_INSTALLMENTS";
     readonly InvalidVerificationToken: "INVALID_VERIFICATION_TOKEN";
     readonly InvalidCredentials: "INVALID_CREDENTIALS";
     readonly InvalidRefreshToken: "INVALID_REFRESH_TOKEN";

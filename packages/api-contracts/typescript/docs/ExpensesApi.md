@@ -5,9 +5,11 @@ All URIs are relative to *http://localhost*
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
 | [**createExpense**](ExpensesApi.md#createexpense) | **POST** /v1/expenses | Registra uma despesa em nome do usuário logado |
-| [**deleteExpense**](ExpensesApi.md#deleteexpense) | **DELETE** /v1/expenses/{id} | Exclui uma despesa |
+| [**deleteExpense**](ExpensesApi.md#deleteexpense) | **DELETE** /v1/expenses/{id} | Exclui uma despesa e suas parcelas |
 | [**getExpense**](ExpensesApi.md#getexpense) | **GET** /v1/expenses/{id} | Devolve uma despesa |
-| [**listExpenses**](ExpensesApi.md#listexpenses) | **GET** /v1/expenses | Lista as despesas do mês, da mais recente para a mais antiga |
+| [**listExpenses**](ExpensesApi.md#listexpenses) | **GET** /v1/expenses | Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga |
+| [**payInstallment**](ExpensesApi.md#payinstallment) | **POST** /v1/expenses/{id}/installments/{number}/pay | Marca a parcela como paga |
+| [**unpayInstallment**](ExpensesApi.md#unpayinstallment) | **POST** /v1/expenses/{id}/installments/{number}/unpay | Volta a parcela para pendente |
 | [**updateExpense**](ExpensesApi.md#updateexpense) | **PUT** /v1/expenses/{id} | Altera uma despesa |
 
 
@@ -18,7 +20,7 @@ All URIs are relative to *http://localhost*
 
 Registra uma despesa em nome do usuário logado
 
-A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY).
+A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY). As parcelas são geradas na mesma operação.
 
 ### Example
 
@@ -88,7 +90,9 @@ example().catch(console.error);
 
 > deleteExpense(id)
 
-Exclui uma despesa
+Exclui uma despesa e suas parcelas
+
+Com parcela paga, responde EXPENSE_HAS_PAID_INSTALLMENTS para não perder o histórico.
 
 ### Example
 
@@ -226,11 +230,11 @@ example().catch(console.error);
 
 ## listExpenses
 
-> Array&lt;Expense&gt; listExpenses(month, categoryId, paymentMethod, scope)
+> Array&lt;MonthlyExpense&gt; listExpenses(month, categoryId, paymentMethod, scope)
 
-Lista as despesas do mês, da mais recente para a mais antiga
+Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
 
-Despesas registradas pelo usuário. O mês é o da data da compra.
+Despesas registradas pelo usuário. Cada item traz a parcela do mês; compra à vista entra no mês da compra.
 
 ### Example
 
@@ -284,7 +288,153 @@ example().catch(console.error);
 
 ### Return type
 
-[**Array&lt;Expense&gt;**](Expense.md)
+[**Array&lt;MonthlyExpense&gt;**](MonthlyExpense.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+| **0** | Erro em Problem Details (RFC 9457) |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## payInstallment
+
+> Expense payInstallment(id, number)
+
+Marca a parcela como paga
+
+### Example
+
+```ts
+import {
+  Configuration,
+  ExpensesApi,
+} from '@spendly/api-client';
+import type { PayInstallmentRequest } from '@spendly/api-client';
+
+async function example() {
+  console.log("🚀 Testing @spendly/api-client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearerAuth
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new ExpensesApi(config);
+
+  const body = {
+    // string
+    id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // number
+    number: 56,
+  } satisfies PayInstallmentRequest;
+
+  try {
+    const data = await api.payInstallment(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **number** | `number` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**Expense**](Expense.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+| **0** | Erro em Problem Details (RFC 9457) |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## unpayInstallment
+
+> Expense unpayInstallment(id, number)
+
+Volta a parcela para pendente
+
+### Example
+
+```ts
+import {
+  Configuration,
+  ExpensesApi,
+} from '@spendly/api-client';
+import type { UnpayInstallmentRequest } from '@spendly/api-client';
+
+async function example() {
+  console.log("🚀 Testing @spendly/api-client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearerAuth
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new ExpensesApi(config);
+
+  const body = {
+    // string
+    id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // number
+    number: 56,
+  } satisfies UnpayInstallmentRequest;
+
+  try {
+    const data = await api.unpayInstallment(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **number** | `number` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**Expense**](Expense.md)
 
 ### Authorization
 
@@ -311,7 +461,7 @@ example().catch(console.error);
 
 Altera uma despesa
 
-Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada.
+Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada. Mudar valor, data ou nº de parcelas refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma já estiver paga.
 
 ### Example
 

@@ -12,6 +12,7 @@
 import * as runtime from '../runtime';
 import { type Expense } from '../models/Expense';
 import { type ExpenseRequest } from '../models/ExpenseRequest';
+import { type MonthlyExpense } from '../models/MonthlyExpense';
 export interface CreateExpenseRequest {
     /**
      *
@@ -48,6 +49,26 @@ export interface ListExpensesRequest {
      */
     scope?: ListExpensesScopeEnum;
 }
+export interface PayInstallmentRequest {
+    /**
+     *
+     */
+    id: string;
+    /**
+     *
+     */
+    number: number;
+}
+export interface UnpayInstallmentRequest {
+    /**
+     *
+     */
+    id: string;
+    /**
+     *
+     */
+    number: number;
+}
 export interface UpdateExpenseRequest {
     /**
      *
@@ -67,12 +88,12 @@ export declare class ExpensesApi extends runtime.BaseAPI {
      */
     createExpenseRequestOpts(requestParameters: CreateExpenseRequest): Promise<runtime.RequestOpts>;
     /**
-     * A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY).
+     * A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY). As parcelas são geradas na mesma operação.
      * Registra uma despesa em nome do usuário logado
      */
     createExpenseRaw(requestParameters: CreateExpenseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Expense>>;
     /**
-     * A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY).
+     * A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY). As parcelas são geradas na mesma operação.
      * Registra uma despesa em nome do usuário logado
      */
     createExpense(requestParameters: CreateExpenseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Expense>;
@@ -81,11 +102,13 @@ export declare class ExpensesApi extends runtime.BaseAPI {
      */
     deleteExpenseRequestOpts(requestParameters: DeleteExpenseRequest): Promise<runtime.RequestOpts>;
     /**
-     * Exclui uma despesa
+     * Com parcela paga, responde EXPENSE_HAS_PAID_INSTALLMENTS para não perder o histórico.
+     * Exclui uma despesa e suas parcelas
      */
     deleteExpenseRaw(requestParameters: DeleteExpenseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
     /**
-     * Exclui uma despesa
+     * Com parcela paga, responde EXPENSE_HAS_PAID_INSTALLMENTS para não perder o histórico.
+     * Exclui uma despesa e suas parcelas
      */
     deleteExpense(requestParameters: DeleteExpenseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
     /**
@@ -105,26 +128,50 @@ export declare class ExpensesApi extends runtime.BaseAPI {
      */
     listExpensesRequestOpts(requestParameters: ListExpensesRequest): Promise<runtime.RequestOpts>;
     /**
-     * Despesas registradas pelo usuário. O mês é o da data da compra.
-     * Lista as despesas do mês, da mais recente para a mais antiga
+     * Despesas registradas pelo usuário. Cada item traz a parcela do mês; compra à vista entra no mês da compra.
+     * Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
      */
-    listExpensesRaw(requestParameters: ListExpensesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<Expense>>>;
+    listExpensesRaw(requestParameters: ListExpensesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<MonthlyExpense>>>;
     /**
-     * Despesas registradas pelo usuário. O mês é o da data da compra.
-     * Lista as despesas do mês, da mais recente para a mais antiga
+     * Despesas registradas pelo usuário. Cada item traz a parcela do mês; compra à vista entra no mês da compra.
+     * Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
      */
-    listExpenses(requestParameters: ListExpensesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Expense>>;
+    listExpenses(requestParameters: ListExpensesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<MonthlyExpense>>;
+    /**
+     * Creates request options for payInstallment without sending the request
+     */
+    payInstallmentRequestOpts(requestParameters: PayInstallmentRequest): Promise<runtime.RequestOpts>;
+    /**
+     * Marca a parcela como paga
+     */
+    payInstallmentRaw(requestParameters: PayInstallmentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Expense>>;
+    /**
+     * Marca a parcela como paga
+     */
+    payInstallment(requestParameters: PayInstallmentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Expense>;
+    /**
+     * Creates request options for unpayInstallment without sending the request
+     */
+    unpayInstallmentRequestOpts(requestParameters: UnpayInstallmentRequest): Promise<runtime.RequestOpts>;
+    /**
+     * Volta a parcela para pendente
+     */
+    unpayInstallmentRaw(requestParameters: UnpayInstallmentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Expense>>;
+    /**
+     * Volta a parcela para pendente
+     */
+    unpayInstallment(requestParameters: UnpayInstallmentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Expense>;
     /**
      * Creates request options for updateExpense without sending the request
      */
     updateExpenseRequestOpts(requestParameters: UpdateExpenseRequest): Promise<runtime.RequestOpts>;
     /**
-     * Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada.
+     * Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada. Mudar valor, data ou nº de parcelas refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma já estiver paga.
      * Altera uma despesa
      */
     updateExpenseRaw(requestParameters: UpdateExpenseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Expense>>;
     /**
-     * Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada.
+     * Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada. Mudar valor, data ou nº de parcelas refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma já estiver paga.
      * Altera uma despesa
      */
     updateExpense(requestParameters: UpdateExpenseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Expense>;

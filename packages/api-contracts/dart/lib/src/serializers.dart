@@ -25,7 +25,9 @@ import 'package:spendly_api/src/model/expense.dart';
 import 'package:spendly_api/src/model/expense_author.dart';
 import 'package:spendly_api/src/model/expense_request.dart';
 import 'package:spendly_api/src/model/field_violation.dart';
+import 'package:spendly_api/src/model/installment.dart';
 import 'package:spendly_api/src/model/login_request.dart';
+import 'package:spendly_api/src/model/monthly_expense.dart';
 import 'package:spendly_api/src/model/refresh_token_request.dart';
 import 'package:spendly_api/src/model/register_request.dart';
 import 'package:spendly_api/src/model/resend_verification_request.dart';
@@ -47,7 +49,9 @@ part 'serializers.g.dart';
   ExpenseAuthor,
   ExpenseRequest,
   FieldViolation,
+  Installment,
   LoginRequest,
+  MonthlyExpense,
   RefreshTokenRequest,
   RegisterRequest,
   ResendVerificationRequest,
@@ -61,6 +65,10 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<FieldViolation>(),
       )
       ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(Installment)]),
+        () => ListBuilder<Installment>(),
+      )
+      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Session)]),
         () => ListBuilder<Session>(),
       )
@@ -69,8 +77,8 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<CategorySpending>(),
       )
       ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(Expense)]),
-        () => ListBuilder<Expense>(),
+        const FullType(BuiltList, [FullType(MonthlyExpense)]),
+        () => ListBuilder<MonthlyExpense>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Category)]),

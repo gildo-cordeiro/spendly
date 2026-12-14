@@ -20,6 +20,7 @@ exports.ExpenseFromJSONTyped = ExpenseFromJSONTyped;
 exports.ExpenseToJSON = ExpenseToJSON;
 exports.ExpenseToJSONTyped = ExpenseToJSONTyped;
 const runtime_1 = require("../runtime");
+const Installment_1 = require("./Installment");
 const Category_1 = require("./Category");
 const ExpenseAuthor_1 = require("./ExpenseAuthor");
 /**
@@ -57,6 +58,8 @@ function instanceOfExpense(value) {
         return false;
     if (!('installmentCount' in value) || value['installmentCount'] === undefined)
         return false;
+    if (!('installments' in value) || value['installments'] === undefined)
+        return false;
     if (!('paymentMethod' in value) || value['paymentMethod'] === undefined)
         return false;
     if (!('registeredBy' in value) || value['registeredBy'] === undefined)
@@ -80,6 +83,7 @@ function ExpenseFromJSONTyped(json, ignoreDiscriminator) {
         'description': json['description'],
         'id': json['id'],
         'installmentCount': json['installmentCount'],
+        'installments': (json['installments'].map(Installment_1.InstallmentFromJSON)),
         'paymentMethod': json['paymentMethod'],
         'registeredBy': (0, ExpenseAuthor_1.ExpenseAuthorFromJSON)(json['registeredBy']),
         'scope': json['scope'],
@@ -100,6 +104,7 @@ function ExpenseToJSONTyped(value, ignoreDiscriminator = false) {
         'description': value['description'],
         'id': value['id'],
         'installmentCount': value['installmentCount'],
+        'installments': (value['installments'].map(Installment_1.InstallmentToJSON)),
         'paymentMethod': value['paymentMethod'],
         'registeredBy': (0, ExpenseAuthor_1.ExpenseAuthorToJSON)(value['registeredBy']),
         'scope': value['scope'],

@@ -34,8 +34,9 @@ internal class ExpenseController(
     @GetMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
         operationId = "listExpenses",
-        summary = "Lista as despesas do mês, da mais recente para a mais antiga",
-        description = "Despesas registradas pelo usuário. O mês é o da data da compra.",
+        summary = "Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga",
+        description = "Despesas registradas pelo usuário. Cada item traz a parcela do mês; compra à vista entra " +
+            "no mês da compra.",
     )
     fun list(
         @AuthenticationPrincipal jwt: Jwt,
@@ -43,14 +44,16 @@ internal class ExpenseController(
         @RequestParam(required = false) categoryId: UUID?,
         @RequestParam(required = false) paymentMethod: PaymentMethod?,
         @RequestParam(required = false) scope: ExpenseScope?,
-    ): List<ExpenseResponse> = responses.of(expenses.list(jwt.userId, month, categoryId, paymentMethod, scope))
+    ): List<MonthlyExpenseResponse> =
+        responses.ofMonth(expenses.list(jwt.userId, month, categoryId, paymentMethod, scope))
 
     @PostMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(
         operationId = "createExpense",
         summary = "Registra uma despesa em nome do usuário logado",
-        description = "A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY).",
+        description = "A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY). As parcelas são " +
+            "geradas na mesma operação.",
     )
     fun create(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody request: ExpenseRequest): ExpenseResponse =
         responses.of(expenses.create(jwt.userId, request.toDetails()))
@@ -64,7 +67,9 @@ internal class ExpenseController(
     @Operation(
         operationId = "updateExpense",
         summary = "Altera uma despesa",
-        description = "Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada.",
+        description = "Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada. " +
+            "Mudar valor, data ou nº de parcelas refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS " +
+            "se alguma já estiver paga.",
     )
     fun update(
         @AuthenticationPrincipal jwt: Jwt,
@@ -74,8 +79,28 @@ internal class ExpenseController(
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(operationId = "deleteExpense", summary = "Exclui uma despesa")
+    @Operation(
+        operationId = "deleteExpense",
+        summary = "Exclui uma despesa e suas parcelas",
+        description = "Com parcela paga, responde EXPENSE_HAS_PAID_INSTALLMENTS para não perder o histórico.",
+    )
     fun delete(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID) {
         expenses.delete(jwt.userId, id)
     }
+
+    @PostMapping(path = ["/{id}/installments/{number}/pay"], produces = [MediaType.APPLICATION_JSON_VALUE])
+    @Operation(operationId = "payInstallment", summary = "Marca a parcela como paga")
+    fun payInstallment(
+        @AuthenticationPrincipal jwt: Jwt,
+        @PathVariable id: UUID,
+        @PathVariable number: Int,
+    ): ExpenseResponse = responses.of(expenses.markInstallment(jwt.userId, id, number, paid = true))
+
+    @PostMapping(path = ["/{id}/installments/{number}/unpay"], produces = [MediaType.APPLICATION_JSON_VALUE])
+    @Operation(operationId = "unpayInstallment", summary = "Volta a parcela para pendente")
+    fun unpayInstallment(
+        @AuthenticationPrincipal jwt: Jwt,
+        @PathVariable id: UUID,
+        @PathVariable number: Int,
+    ): ExpenseResponse = responses.of(expenses.markInstallment(jwt.userId, id, number, paid = false))
 }

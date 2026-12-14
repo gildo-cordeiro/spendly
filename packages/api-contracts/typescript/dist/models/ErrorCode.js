@@ -39,6 +39,8 @@ exports.ErrorCode = {
     CategoryNameTaken: 'CATEGORY_NAME_TAKEN',
     CategoryInUse: 'CATEGORY_IN_USE',
     InvalidCategory: 'INVALID_CATEGORY',
+    InvalidInstallments: 'INVALID_INSTALLMENTS',
+    ExpenseHasPaidInstallments: 'EXPENSE_HAS_PAID_INSTALLMENTS',
     InvalidVerificationToken: 'INVALID_VERIFICATION_TOKEN',
     InvalidCredentials: 'INVALID_CREDENTIALS',
     InvalidRefreshToken: 'INVALID_REFRESH_TOKEN',

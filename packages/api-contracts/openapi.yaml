@@ -347,8 +347,8 @@ paths:
   /v1/categories/spending:
     get:
       description: "Só categorias com despesas registradas pelo usuário no mês, da\
-        \ maior para a menor. O mês é o da data da compra. Sem scope, soma pessoais\
-        \ e compartilhadas."
+        \ maior para a menor. Soma as parcelas que vencem no mês. Sem scope, soma\
+        \ pessoais e compartilhadas."
       operationId: listCategorySpending
       parameters:
       - in: query
@@ -540,7 +540,8 @@ paths:
       - categories
   /v1/expenses:
     get:
-      description: Despesas registradas pelo usuário. O mês é o da data da compra.
+      description: Despesas registradas pelo usuário. Cada item traz a parcela do
+        mês; compra à vista entra no mês da compra.
       operationId: listExpenses
       parameters:
       - in: query
@@ -584,7 +585,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/Expense"
+                  $ref: "#/components/schemas/MonthlyExpense"
           description: OK
         default:
           content:
@@ -594,11 +595,13 @@ paths:
           description: Erro em Problem Details (RFC 9457)
       security:
       - bearerAuth: []
-      summary: "Lista as despesas do mês, da mais recente para a mais antiga"
+      summary: "Lista as despesas com parcela vencendo no mês, da compra mais recente\
+        \ para a mais antiga"
       tags:
       - expenses
     post:
       description: A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY).
+        As parcelas são geradas na mesma operação.
       operationId: createExpense
       requestBody:
         content:
@@ -626,6 +629,8 @@ paths:
       - expenses
   /v1/expenses/{id}:
     delete:
+      description: "Com parcela paga, responde EXPENSE_HAS_PAID_INSTALLMENTS para\
+        \ não perder o histórico."
       operationId: deleteExpense
       parameters:
       - in: path
@@ -645,7 +650,7 @@ paths:
           description: Erro em Problem Details (RFC 9457)
       security:
       - bearerAuth: []
-      summary: Exclui uma despesa
+      summary: Exclui uma despesa e suas parcelas
       tags:
       - expenses
     get:
@@ -677,7 +682,8 @@ paths:
       - expenses
     put:
       description: "Pode manter uma categoria que foi arquivada depois, mas não trocar\
-        \ por outra arquivada."
+        \ por outra arquivada. Mudar valor, data ou nº de parcelas refaz as parcelas\
+        \ e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma já estiver paga."
       operationId: updateExpense
       parameters:
       - in: path
@@ -708,6 +714,74 @@ paths:
       security:
       - bearerAuth: []
       summary: Altera uma despesa
+      tags:
+      - expenses
+  /v1/expenses/{id}/installments/{number}/pay:
+    post:
+      operationId: payInstallment
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: number
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Expense"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Marca a parcela como paga
+      tags:
+      - expenses
+  /v1/expenses/{id}/installments/{number}/unpay:
+    post:
+      operationId: unpayInstallment
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: number
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Expense"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Volta a parcela para pendente
       tags:
       - expenses
 components:
@@ -836,7 +910,7 @@ components:
         totalCents:
           type: integer
           format: int64
-          description: "Soma das despesas da categoria no mês, em centavos"
+          description: "Soma das parcelas da categoria que vencem no mês, em centavos"
       required:
       - category
       - totalCents
@@ -867,6 +941,8 @@ components:
       - CATEGORY_NAME_TAKEN
       - CATEGORY_IN_USE
       - INVALID_CATEGORY
+      - INVALID_INSTALLMENTS
+      - EXPENSE_HAS_PAID_INSTALLMENTS
       - INVALID_VERIFICATION_TOKEN
       - INVALID_CREDENTIALS
       - INVALID_REFRESH_TOKEN
@@ -894,6 +970,11 @@ components:
         installmentCount:
           type: integer
           format: int32
+        installments:
+          type: array
+          description: Parcelas em ordem; compra à vista tem uma só
+          items:
+            $ref: "#/components/schemas/Installment"
         paymentMethod:
           type: string
           description: "Forma de pagamento: crédito, débito, PIX, dinheiro ou outros"
@@ -919,6 +1000,7 @@ components:
       - description
       - id
       - installmentCount
+      - installments
       - paymentMethod
       - registeredBy
       - scope
@@ -958,7 +1040,9 @@ components:
         installmentCount:
           type: integer
           format: int32
-          description: Número de parcelas; 1 é compra à vista
+          description: Número de parcelas; 1 é compra à vista. A 1ª vence na data
+            da compra e as demais nos meses seguintes; o resto da divisão em centavos
+            fica na 1ª.
           example: 1
           maximum: 60
           minimum: 1
@@ -995,6 +1079,27 @@ components:
           type: string
       required:
       - message
+    Installment:
+      type: object
+      properties:
+        amountCents:
+          type: integer
+          format: int64
+          description: Valor da parcela em centavos
+        dueDate:
+          type: string
+          format: date
+          description: Vencimento; o mês da parcela é o desta data
+        number:
+          type: integer
+          format: int32
+        paid:
+          type: boolean
+      required:
+      - amountCents
+      - dueDate
+      - number
+      - paid
     LoginRequest:
       type: object
       properties:
@@ -1015,6 +1120,17 @@ components:
       required:
       - email
       - password
+    MonthlyExpense:
+      type: object
+      description: Despesa com a parcela que vence no mês consultado
+      properties:
+        expense:
+          $ref: "#/components/schemas/Expense"
+        installment:
+          $ref: "#/components/schemas/Installment"
+      required:
+      - expense
+      - installment
     RefreshTokenRequest:
       type: object
       properties:

@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 **categoryId** | **String** |  | 
 **date** | [**Date**](Date.md) | Data da compra | 
 **description** | **String** |  | 
-**installmentCount** | **int** | Número de parcelas; 1 é compra à vista | 
+**installmentCount** | **int** | Número de parcelas; 1 é compra à vista. A 1ª vence na data da compra e as demais nos meses seguintes; o resto da divisão em centavos fica na 1ª. | 
 **paymentMethod** | **String** | Forma de pagamento: crédito, débito, PIX, dinheiro ou outros | 
 **scope** | **String** | Despesa pessoal ou compartilhada com a conta do casal | 
 

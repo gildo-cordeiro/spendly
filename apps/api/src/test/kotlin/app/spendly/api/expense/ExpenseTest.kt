@@ -4,6 +4,7 @@ import app.spendly.api.TestcontainersConfig
 import java.util.UUID
 import org.assertj.core.api.Assertions.assertThat
 import org.hamcrest.Matchers.contains
+import org.hamcrest.Matchers.empty
 import org.hamcrest.Matchers.hasItems
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -41,6 +42,7 @@ class ExpenseTest(
         jdbc.update("delete from refresh_tokens")
         jdbc.update("delete from auth_sessions")
         jdbc.update("delete from email_verification_tokens")
+        jdbc.update("delete from expense_installments")
         jdbc.update("delete from expenses")
         jdbc.update("delete from categories")
         jdbc.update("delete from users")
@@ -99,7 +101,7 @@ class ExpenseTest(
 
         list(gildo, "month=2026-12").andExpect {
             status { isOk() }
-            jsonPath("$[*].description") { value(contains("Luz", "Aluguel")) }
+            jsonPath("$[*].expense.description") { value(contains("Luz", "Aluguel")) }
         }
     }
 
@@ -112,11 +114,11 @@ class ExpenseTest(
         create(gildo, expense(lazer, description = "Show", paymentMethod = "PIX"))
 
         list(gildo, "month=2026-12&categoryId=$lazer").andExpect {
-            jsonPath("$[*].description") { value(hasItems("Cinema", "Show")) }
+            jsonPath("$[*].expense.description") { value(hasItems("Cinema", "Show")) }
             jsonPath("$.length()") { value(2) }
         }
         list(gildo, "month=2026-12&categoryId=$lazer&paymentMethod=PIX").andExpect {
-            jsonPath("$[*].description") { value(contains("Show")) }
+            jsonPath("$[*].expense.description") { value(contains("Show")) }
         }
     }
 
@@ -126,8 +128,8 @@ class ExpenseTest(
         create(gildo, expense(moradia, description = "Aluguel", scope = "SHARED"))
         create(gildo, expense(moradia, description = "Celular", scope = "PERSONAL"))
 
-        list(gildo, "month=2026-12&scope=SHARED").andExpect { jsonPath("$[*].description") { value(contains("Aluguel")) } }
-        list(gildo, "month=2026-12&scope=PERSONAL").andExpect { jsonPath("$[*].description") { value(contains("Celular")) } }
+        list(gildo, "month=2026-12&scope=SHARED").andExpect { jsonPath("$[*].expense.description") { value(contains("Aluguel")) } }
+        list(gildo, "month=2026-12&scope=PERSONAL").andExpect { jsonPath("$[*].expense.description") { value(contains("Celular")) } }
     }
 
     @Test
@@ -223,6 +225,121 @@ class ExpenseTest(
     }
 
     @Test
+    fun `compra parcelada gera parcelas com valor e mes de vencimento`() {
+        val id = create(
+            gildo,
+            expense(categoryOf(gildo, "Compras pessoais"), amountCents = 10000, date = "2026-12-15", installmentCount = 3),
+        ).andExpect {
+            jsonPath("$.installments[*].amountCents") { value(contains(3334, 3333, 3333)) }
+            jsonPath("$.installments[*].dueDate") { value(contains("2026-12-15", "2027-01-15", "2027-02-15")) }
+            jsonPath("$.installments[*].paid") { value(contains(false, false, false)) }
+        }.id()
+
+        list(gildo, "month=2027-01").andExpect {
+            jsonPath("$.length()") { value(1) }
+            jsonPath("$[0].expense.id") { value(id.toString()) }
+            jsonPath("$[0].expense.amountCents") { value(10000) }
+            jsonPath("$[0].installment.number") { value(2) }
+            jsonPath("$[0].installment.amountCents") { value(3333) }
+        }
+        list(gildo, "month=2027-03").andExpect { jsonPath("$") { value(empty<Any>()) } }
+        assertThat(jdbc.queryForObject<Long>("select sum(amount_cents) from expense_installments where expense_id = ?", id))
+            .isEqualTo(10000)
+    }
+
+    @Test
+    fun `total por categoria soma a parcela do mes, nao a compra inteira`() {
+        create(
+            gildo,
+            expense(categoryOf(gildo, "Compras pessoais"), amountCents = 60000, date = "2026-12-10", installmentCount = 6),
+        )
+
+        mvc.get("/v1/categories/spending?month=2027-02") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$[0].category.name") { value("Compras pessoais") }
+            jsonPath("$[0].totalCents") { value(10000) }
+        }
+    }
+
+    @Test
+    fun `alterar valor ou parcelas refaz as parcelas`() {
+        val id = create(gildo, expense(categoryOf(gildo, "Lazer"), amountCents = 10000, installmentCount = 3)).id()
+
+        update(gildo, id, expense(categoryOf(gildo, "Lazer"), amountCents = 10000, installmentCount = 2, date = "2027-01-31"))
+            .andExpect {
+                status { isOk() }
+                jsonPath("$.installments[*].amountCents") { value(contains(5000, 5000)) }
+                jsonPath("$.installments[*].dueDate") { value(contains("2027-01-31", "2027-02-28")) }
+            }
+        assertThat(jdbc.queryForObject<Int>("select count(*) from expense_installments where expense_id = ?", id))
+            .isEqualTo(2)
+    }
+
+    @Test
+    fun `mudar a data leva a parcela para o novo mes, com os filtros valendo nos meses seguintes`() {
+        val moradia = categoryOf(gildo, "Moradia")
+        val id = create(gildo, expense(moradia, amountCents = 20000, date = "2026-12-10", installmentCount = 2, scope = "SHARED"))
+            .id()
+
+        list(gildo, "month=2027-01&categoryId=$moradia&scope=SHARED").andExpect {
+            jsonPath("$[0].installment.number") { value(2) }
+        }
+        list(gildo, "month=2027-01&scope=PERSONAL").andExpect { jsonPath("$") { value(empty<Any>()) } }
+
+        update(gildo, id, expense(moradia, amountCents = 20000, date = "2027-02-10", installmentCount = 2, scope = "SHARED"))
+        list(gildo, "month=2026-12").andExpect { jsonPath("$") { value(empty<Any>()) } }
+        list(gildo, "month=2027-03").andExpect { jsonPath("$[0].installment.number") { value(2) } }
+        mvc.get("/v1/categories/spending?month=2027-02") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$[0].totalCents") { value(10000) } }
+    }
+
+    @Test
+    fun `parcela paga preserva o historico da compra`() {
+        val lazer = categoryOf(gildo, "Lazer")
+        val id = create(gildo, expense(lazer, amountCents = 30000, installmentCount = 3)).id()
+
+        installment(gildo, id, 1, "pay").andExpect {
+            status { isOk() }
+            jsonPath("$.installments[*].paid") { value(contains(true, false, false)) }
+        }
+        update(gildo, id, expense(lazer, amountCents = 45000, installmentCount = 3)).andExpect {
+            status { isConflict() }
+            jsonPath("$.code") { value("EXPENSE_HAS_PAID_INSTALLMENTS") }
+        }
+        mvc.delete("/v1/expenses/$id") { with(asUser(gildo)) }.andExpect {
+            status { isConflict() }
+            jsonPath("$.code") { value("EXPENSE_HAS_PAID_INSTALLMENTS") }
+        }
+        update(gildo, id, expense(lazer, description = "Show", amountCents = 30000, installmentCount = 3)).andExpect {
+            status { isOk() }
+            jsonPath("$.description") { value("Show") }
+            jsonPath("$.installments[*].paid") { value(contains(true, false, false)) }
+        }
+
+        installment(gildo, id, 1, "unpay").andExpect { jsonPath("$.installments[0].paid") { value(false) } }
+        mvc.delete("/v1/expenses/$id") { with(asUser(gildo)) }.andExpect { status { isNoContent() } }
+        assertThat(jdbc.queryForObject<Int>("select count(*) from expense_installments where expense_id = ?", id)).isZero()
+    }
+
+    @Test
+    fun `parcela inexistente ou de outro usuario responde NOT_FOUND`() {
+        val minha = create(gildo, expense(categoryOf(gildo, "Lazer"), installmentCount = 2)).id()
+        val daOutra = create(other, expense(categoryOf(other, "Lazer"), installmentCount = 2)).id()
+
+        installment(gildo, minha, 3, "pay").andExpect { status { isNotFound() } }
+        installment(gildo, daOutra, 1, "pay").andExpect { status { isNotFound() } }
+        assertThat(jdbc.queryForObject<Int>("select count(*) from expense_installments where paid_at is not null"))
+            .isZero()
+    }
+
+    @Test
+    fun `valor menor que um centavo por parcela responde INVALID_INSTALLMENTS`() {
+        create(gildo, expense(categoryOf(gildo, "Lazer"), amountCents = 2, installmentCount = 3)).andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("INVALID_INSTALLMENTS") }
+        }
+    }
+
+    @Test
     fun `exige autenticacao`() {
         mvc.get("/v1/expenses?month=2026-12").andExpect { status { isUnauthorized() } }
     }
@@ -266,6 +383,9 @@ class ExpenseTest(
             contentType = MediaType.APPLICATION_JSON
             content = body
         }
+
+    private fun installment(user: UUID, id: UUID, number: Int, action: String): ResultActionsDsl =
+        mvc.post("/v1/expenses/$id/installments/$number/$action") { with(asUser(user)) }
 
     private fun categoryOf(user: UUID, name: String): UUID =
         checkNotNull(jdbc.queryForObject<UUID>("select id from categories where user_id = ? and name = ?", user, name))

@@ -148,12 +148,12 @@ export declare class CategoriesApi extends runtime.BaseAPI {
      */
     listCategorySpendingRequestOpts(requestParameters: ListCategorySpendingRequest): Promise<runtime.RequestOpts>;
     /**
-     * Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. O mês é o da data da compra. Sem scope, soma pessoais e compartilhadas.
+     * Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. Soma as parcelas que vencem no mês. Sem scope, soma pessoais e compartilhadas.
      * Total gasto por categoria no mês
      */
     listCategorySpendingRaw(requestParameters: ListCategorySpendingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<CategorySpending>>>;
     /**
-     * Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. O mês é o da data da compra. Sem scope, soma pessoais e compartilhadas.
+     * Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. Soma as parcelas que vencem no mês. Sem scope, soma pessoais e compartilhadas.
      * Total gasto por categoria no mês
      */
     listCategorySpending(requestParameters: ListCategorySpendingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<CategorySpending>>;

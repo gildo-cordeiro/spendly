@@ -32,7 +32,7 @@ export interface ExpenseRequest {
      */
     description: string;
     /**
-     * Número de parcelas; 1 é compra à vista
+     * Número de parcelas; 1 é compra à vista. A 1ª vence na data da compra e as demais nos meses seguintes; o resto da divisão em centavos fica na 1ª.
      */
     installmentCount: number;
     /**

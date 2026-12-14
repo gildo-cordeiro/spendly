@@ -28,6 +28,11 @@ import {
     ExpenseRequestFromJSON,
     ExpenseRequestToJSON,
 } from '../models/ExpenseRequest';
+import {
+    type MonthlyExpense,
+    MonthlyExpenseFromJSON,
+    MonthlyExpenseToJSON,
+} from '../models/MonthlyExpense';
 
 export interface CreateExpenseRequest {
     /**
@@ -67,6 +72,28 @@ export interface ListExpensesRequest {
      * 
      */
     scope?: ListExpensesScopeEnum;
+}
+
+export interface PayInstallmentRequest {
+    /**
+     * 
+     */
+    id: string;
+    /**
+     * 
+     */
+    number: number;
+}
+
+export interface UnpayInstallmentRequest {
+    /**
+     * 
+     */
+    id: string;
+    /**
+     * 
+     */
+    number: number;
 }
 
 export interface UpdateExpenseRequest {
@@ -123,7 +150,7 @@ export class ExpensesApi extends runtime.BaseAPI {
     }
 
     /**
-     * A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY).
+     * A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY). As parcelas são geradas na mesma operação.
      * Registra uma despesa em nome do usuário logado
      */
     async createExpenseRaw(requestParameters: CreateExpenseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Expense>> {
@@ -134,7 +161,7 @@ export class ExpensesApi extends runtime.BaseAPI {
     }
 
     /**
-     * A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY).
+     * A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY). As parcelas são geradas na mesma operação.
      * Registra uma despesa em nome do usuário logado
      */
     async createExpense(requestParameters: CreateExpenseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Expense> {
@@ -178,7 +205,8 @@ export class ExpensesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Exclui uma despesa
+     * Com parcela paga, responde EXPENSE_HAS_PAID_INSTALLMENTS para não perder o histórico.
+     * Exclui uma despesa e suas parcelas
      */
     async deleteExpenseRaw(requestParameters: DeleteExpenseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
         const requestOptions = await this.deleteExpenseRequestOpts(requestParameters);
@@ -188,7 +216,8 @@ export class ExpensesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Exclui uma despesa
+     * Com parcela paga, responde EXPENSE_HAS_PAID_INSTALLMENTS para não perder o histórico.
+     * Exclui uma despesa e suas parcelas
      */
     async deleteExpense(requestParameters: DeleteExpenseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.deleteExpenseRaw(requestParameters, initOverrides);
@@ -298,22 +327,144 @@ export class ExpensesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Despesas registradas pelo usuário. O mês é o da data da compra.
-     * Lista as despesas do mês, da mais recente para a mais antiga
+     * Despesas registradas pelo usuário. Cada item traz a parcela do mês; compra à vista entra no mês da compra.
+     * Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
      */
-    async listExpensesRaw(requestParameters: ListExpensesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<Expense>>> {
+    async listExpensesRaw(requestParameters: ListExpensesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<MonthlyExpense>>> {
         const requestOptions = await this.listExpensesRequestOpts(requestParameters);
         const response = await this.request(requestOptions, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(ExpenseFromJSON));
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(MonthlyExpenseFromJSON));
     }
 
     /**
-     * Despesas registradas pelo usuário. O mês é o da data da compra.
-     * Lista as despesas do mês, da mais recente para a mais antiga
+     * Despesas registradas pelo usuário. Cada item traz a parcela do mês; compra à vista entra no mês da compra.
+     * Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
      */
-    async listExpenses(requestParameters: ListExpensesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Expense>> {
+    async listExpenses(requestParameters: ListExpensesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<MonthlyExpense>> {
         const response = await this.listExpensesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for payInstallment without sending the request
+     */
+    async payInstallmentRequestOpts(requestParameters: PayInstallmentRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling payInstallment().'
+            );
+        }
+
+        if (requestParameters['number'] == null) {
+            throw new runtime.RequiredError(
+                'number',
+                'Required parameter "number" was null or undefined when calling payInstallment().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/expenses/{id}/installments/{number}/pay`;
+        urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace('{number}', encodeURIComponent(String(requestParameters['number'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Marca a parcela como paga
+     */
+    async payInstallmentRaw(requestParameters: PayInstallmentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Expense>> {
+        const requestOptions = await this.payInstallmentRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ExpenseFromJSON(jsonValue));
+    }
+
+    /**
+     * Marca a parcela como paga
+     */
+    async payInstallment(requestParameters: PayInstallmentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Expense> {
+        const response = await this.payInstallmentRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for unpayInstallment without sending the request
+     */
+    async unpayInstallmentRequestOpts(requestParameters: UnpayInstallmentRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling unpayInstallment().'
+            );
+        }
+
+        if (requestParameters['number'] == null) {
+            throw new runtime.RequiredError(
+                'number',
+                'Required parameter "number" was null or undefined when calling unpayInstallment().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/expenses/{id}/installments/{number}/unpay`;
+        urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace('{number}', encodeURIComponent(String(requestParameters['number'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Volta a parcela para pendente
+     */
+    async unpayInstallmentRaw(requestParameters: UnpayInstallmentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Expense>> {
+        const requestOptions = await this.unpayInstallmentRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ExpenseFromJSON(jsonValue));
+    }
+
+    /**
+     * Volta a parcela para pendente
+     */
+    async unpayInstallment(requestParameters: UnpayInstallmentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Expense> {
+        const response = await this.unpayInstallmentRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -363,7 +514,7 @@ export class ExpensesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada.
+     * Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada. Mudar valor, data ou nº de parcelas refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma já estiver paga.
      * Altera uma despesa
      */
     async updateExpenseRaw(requestParameters: UpdateExpenseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Expense>> {
@@ -374,7 +525,7 @@ export class ExpensesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada.
+     * Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada. Mudar valor, data ou nº de parcelas refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma já estiver paga.
      * Altera uma despesa
      */
     async updateExpense(requestParameters: UpdateExpenseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Expense> {

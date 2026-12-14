@@ -13,6 +13,7 @@ import 'package:spendly_api/src/api_util.dart';
 import 'package:spendly_api/src/model/api_problem.dart';
 import 'package:spendly_api/src/model/expense.dart';
 import 'package:spendly_api/src/model/expense_request.dart';
+import 'package:spendly_api/src/model/monthly_expense.dart';
 
 class ExpensesApi {
 
@@ -23,7 +24,7 @@ class ExpensesApi {
   const ExpensesApi(this._dio, this._serializers);
 
   /// Registra uma despesa em nome do usuário logado
-  /// A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY).
+  /// A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY). As parcelas são geradas na mesma operação.
   ///
   /// Parameters:
   /// * [expenseRequest] 
@@ -123,8 +124,8 @@ class ExpensesApi {
     );
   }
 
-  /// Exclui uma despesa
-  /// 
+  /// Exclui uma despesa e suas parcelas
+  /// Com parcela paga, responde EXPENSE_HAS_PAID_INSTALLMENTS para não perder o histórico.
   ///
   /// Parameters:
   /// * [id] 
@@ -257,8 +258,8 @@ class ExpensesApi {
     );
   }
 
-  /// Lista as despesas do mês, da mais recente para a mais antiga
-  /// Despesas registradas pelo usuário. O mês é o da data da compra.
+  /// Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
+  /// Despesas registradas pelo usuário. Cada item traz a parcela do mês; compra à vista entra no mês da compra.
   ///
   /// Parameters:
   /// * [month] 
@@ -272,9 +273,9 @@ class ExpensesApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [BuiltList<Expense>] as data
+  /// Returns a [Future] containing a [Response] with a [BuiltList<MonthlyExpense>] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<BuiltList<Expense>>> listExpenses({ 
+  Future<Response<BuiltList<MonthlyExpense>>> listExpenses({ 
     required String month,
     String? categoryId,
     String? paymentMethod,
@@ -321,14 +322,14 @@ class ExpensesApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    BuiltList<Expense>? _responseData;
+    BuiltList<MonthlyExpense>? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(BuiltList, [FullType(Expense)]),
-      ) as BuiltList<Expense>;
+        specifiedType: const FullType(BuiltList, [FullType(MonthlyExpense)]),
+      ) as BuiltList<MonthlyExpense>;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -340,7 +341,173 @@ class ExpensesApi {
       );
     }
 
-    return Response<BuiltList<Expense>>(
+    return Response<BuiltList<MonthlyExpense>>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Marca a parcela como paga
+  /// 
+  ///
+  /// Parameters:
+  /// * [id] 
+  /// * [number] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [Expense] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<Expense>> payInstallment({ 
+    required String id,
+    required int number,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/expenses/{id}/installments/{number}/pay'.replaceAll('{' r'id' '}', Uri.encodeComponent(encodeQueryParameter(_serializers, id, const FullType(String)).toString()),).replaceAll('{' r'number' '}', Uri.encodeComponent(encodeQueryParameter(_serializers, number, const FullType(int)).toString()),);
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    Expense? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(Expense),
+      ) as Expense;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<Expense>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Volta a parcela para pendente
+  /// 
+  ///
+  /// Parameters:
+  /// * [id] 
+  /// * [number] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [Expense] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<Expense>> unpayInstallment({ 
+    required String id,
+    required int number,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/expenses/{id}/installments/{number}/unpay'.replaceAll('{' r'id' '}', Uri.encodeComponent(encodeQueryParameter(_serializers, id, const FullType(String)).toString()),).replaceAll('{' r'number' '}', Uri.encodeComponent(encodeQueryParameter(_serializers, number, const FullType(int)).toString()),);
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    Expense? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(Expense),
+      ) as Expense;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<Expense>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -353,7 +520,7 @@ class ExpensesApi {
   }
 
   /// Altera uma despesa
-  /// Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada.
+  /// Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada. Mudar valor, data ou nº de parcelas refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma já estiver paga.
   ///
   /// Parameters:
   /// * [id] 
