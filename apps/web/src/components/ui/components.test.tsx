@@ -183,6 +183,23 @@ describe('Table', () => {
     expect(screen.getByRole('cell', { name: 'Mercado' }).getAttribute('data-label')).toBe('Descrição')
   })
 
+  it('anuncia a ordenação e alterna pelo cabeçalho', () => {
+    const onToggle = vi.fn()
+    render(
+      <Table
+        caption="Despesas"
+        columns={[{ ...columns[0], sort: { direction: 'ascending', onToggle } }, columns[1]]}
+        rows={[]}
+        rowKey={(row) => row.id}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: /Descrição/ }))
+
+    expect(screen.getByRole('columnheader', { name: /Descrição/ }).getAttribute('aria-sort')).toBe('ascending')
+    expect(onToggle).toHaveBeenCalledOnce()
+  })
+
   it('mostra a mensagem de vazio', () => {
     render(
       <Table caption="Despesas" columns={columns} rows={[]} rowKey={(row) => row.id} emptyMessage="Nenhuma despesa." />,

@@ -3,7 +3,9 @@ import { RouterProvider, createMemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { AuthProvider } from '../auth/AuthProvider'
 import { currentReferenceMonth, formatReferenceMonth } from '../lib/referenceMonth'
+import { ExpensesGatewayContext } from '../pages/expenses/expensesGateway'
 import { signedInSession } from '../test/fakeAuth'
+import { fakeExpensesGateway } from '../test/fakeExpenses'
 import { RouteError } from './RouteError'
 import { routes } from './routes'
 
@@ -11,7 +13,9 @@ async function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(
     <AuthProvider session={signedInSession()}>
-      <RouterProvider router={router} />
+      <ExpensesGatewayContext value={fakeExpensesGateway()}>
+        <RouterProvider router={router} />
+      </ExpensesGatewayContext>
     </AuthProvider>,
   )
   await screen.findByRole('navigation', { name: 'Principal' })

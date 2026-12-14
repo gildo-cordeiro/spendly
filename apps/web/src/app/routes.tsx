@@ -4,6 +4,7 @@ import { AuthLayout } from '../pages/auth/AuthLayout'
 import { LoginPage } from '../pages/auth/LoginPage'
 import { RegisterPage } from '../pages/auth/RegisterPage'
 import { VerifyEmailPage } from '../pages/auth/VerifyEmailPage'
+import { ExpensesPage } from '../pages/expenses/ExpensesPage'
 import { PlaceholderPage } from '../pages/PlaceholderPage'
 import { AppLayout } from './AppLayout'
 import { RouteError } from './RouteError'
@@ -24,7 +25,7 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'planilha',
-        element: <PlaceholderPage title="Planilha" description="As despesas do mês, com filtros, parcelas e responsáveis, vão aparecer aqui." />,
+        element: <ExpensesPage />,
       },
       {
         path: 'categorias',
