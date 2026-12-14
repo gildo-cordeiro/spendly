@@ -6,7 +6,10 @@ export type TableColumn<Row> = {
   header: string
   render: (row: Row) => ReactNode
   align?: 'start' | 'end'
+  sort?: { direction: 'ascending' | 'descending' | 'none'; onToggle: () => void }
 }
+
+const sortIndicators = { ascending: '↑', descending: '↓', none: '↕' } as const
 
 type TableProps<Row> = {
   caption: string
@@ -26,8 +29,15 @@ export function Table<Row>({ caption, columns, rows, rowKey, emptyMessage = 'Nad
         <thead>
           <tr>
             {columns.map((column) => (
-              <th key={column.key} scope="col" className={alignClass(column)}>
-                {column.header}
+              <th key={column.key} scope="col" className={alignClass(column)} aria-sort={column.sort?.direction}>
+                {column.sort ? (
+                  <button type="button" className={styles.sortButton} onClick={column.sort.onToggle}>
+                    {column.header}
+                    <span aria-hidden="true">{sortIndicators[column.sort.direction]}</span>
+                  </button>
+                ) : (
+                  column.header
+                )}
               </th>
             ))}
           </tr>

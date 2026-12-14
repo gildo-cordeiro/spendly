@@ -10,18 +10,52 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ApiProblem.serializer)
       ..add(AuthTokens.serializer)
       ..add(AuthTokensTokenTypeEnum.serializer)
+      ..add(BudgetGroupShare.serializer)
+      ..add(BudgetGroupShareBudgetGroupEnum.serializer)
+      ..add(Category.serializer)
+      ..add(CategoryBudgetGroupEnum.serializer)
+      ..add(CategoryRequest.serializer)
+      ..add(CategoryRequestBudgetGroupEnum.serializer)
+      ..add(CategoryShare.serializer)
+      ..add(CategorySpending.serializer)
       ..add(ConfirmEmailRequest.serializer)
       ..add(ErrorCode.serializer)
+      ..add(Expense.serializer)
+      ..add(ExpenseAuthor.serializer)
+      ..add(ExpensePaymentMethodEnum.serializer)
+      ..add(ExpenseRequest.serializer)
+      ..add(ExpenseRequestPaymentMethodEnum.serializer)
+      ..add(ExpenseRequestScopeEnum.serializer)
+      ..add(ExpenseScopeEnum.serializer)
       ..add(FieldViolation.serializer)
+      ..add(Installment.serializer)
       ..add(LoginRequest.serializer)
+      ..add(MonthlyExpense.serializer)
+      ..add(MonthlySummary.serializer)
       ..add(RefreshTokenRequest.serializer)
       ..add(RegisterRequest.serializer)
       ..add(ResendVerificationRequest.serializer)
       ..add(Session.serializer)
+      ..add(UpcomingInstallment.serializer)
       ..add(User.serializer)
+      ..add(WebAuthTokens.serializer)
+      ..add(WebAuthTokensTokenTypeEnum.serializer)
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(BudgetGroupShare)]),
+          () => ListBuilder<BudgetGroupShare>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(CategoryShare)]),
+          () => ListBuilder<CategoryShare>())
+      ..addBuilderFactory(
+          const FullType(
+              BuiltList, const [const FullType(UpcomingInstallment)]),
+          () => ListBuilder<UpcomingInstallment>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(FieldViolation)]),
-          () => ListBuilder<FieldViolation>()))
+          () => ListBuilder<FieldViolation>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(Installment)]),
+          () => ListBuilder<Installment>()))
     .build();
 
 // ignore_for_file: deprecated_member_use_from_same_package,type=lint

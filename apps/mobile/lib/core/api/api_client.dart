@@ -45,9 +45,6 @@ ApiFailure failureFrom(DioException error) {
     return const NetworkFailure();
   }
   final status = response.statusCode ?? 0;
-  if (status == 401) {
-    return const UnauthorizedFailure();
-  }
   // 2xx com erro vem de uma resposta que não bateu com o contrato.
   if (status >= 500 || (status >= 200 && status < 300)) {
     return const ServerFailure();
@@ -55,6 +52,16 @@ ApiFailure failureFrom(DioException error) {
 
   final problem = _parseProblem(response.data);
   final detail = problem?.detail ?? _rawDetail(response.data);
+  if (status == 401) {
+    return switch ((problem?.code, detail)) {
+      (ErrorCode.INVALID_CREDENTIALS, final String detail) =>
+        UnauthorizedFailure(detail, ErrorCode.INVALID_CREDENTIALS),
+      (final code, _) => UnauthorizedFailure(
+        const UnauthorizedFailure().message,
+        code,
+      ),
+    };
+  }
   if (status == 403) {
     return ForbiddenFailure(detail ?? const ForbiddenFailure().message);
   }

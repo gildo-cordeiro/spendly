@@ -58,21 +58,53 @@ All URIs are relative to *http://localhost*
 *AuthApi* | [**register**](docs/AuthApi.md#registeroperation) | **POST** /v1/auth/register | Cria a conta e envia o e-mail de verificação
 *AuthApi* | [**resendVerificationEmail**](docs/AuthApi.md#resendverificationemail) | **POST** /v1/auth/email-verification/resend | Reenvia o e-mail de verificação
 *AuthApi* | [**revokeSession**](docs/AuthApi.md#revokesession) | **DELETE** /v1/auth/sessions/{sessionId} | Encerra uma sessão do usuário
+*AuthWebApi* | [**webLogin**](docs/AuthWebApi.md#weblogin) | **POST** /v1/auth/web/login | Login da web: devolve o access token e grava o refresh token no cookie spendly_refresh
+*AuthWebApi* | [**webLogout**](docs/AuthWebApi.md#weblogout) | **POST** /v1/auth/web/logout | Encerra a sessão do cookie spendly_refresh e apaga o cookie
+*AuthWebApi* | [**webRefresh**](docs/AuthWebApi.md#webrefresh) | **POST** /v1/auth/web/refresh | Troca o refresh token do cookie spendly_refresh por um access token novo e um cookie novo
+*CategoriesApi* | [**archiveCategory**](docs/CategoriesApi.md#archivecategory) | **POST** /v1/categories/{id}/archive | Arquiva a categoria
+*CategoriesApi* | [**createCategory**](docs/CategoriesApi.md#createcategory) | **POST** /v1/categories | Cria uma categoria
+*CategoriesApi* | [**deleteCategory**](docs/CategoriesApi.md#deletecategory) | **DELETE** /v1/categories/{id} | Exclui a categoria
+*CategoriesApi* | [**getCategory**](docs/CategoriesApi.md#getcategory) | **GET** /v1/categories/{id} | Devolve uma categoria do usuário
+*CategoriesApi* | [**listCategories**](docs/CategoriesApi.md#listcategories) | **GET** /v1/categories | Lista as categorias do usuário, em ordem alfabética
+*CategoriesApi* | [**listCategorySpending**](docs/CategoriesApi.md#listcategoryspending) | **GET** /v1/categories/spending | Total gasto por categoria no mês
+*CategoriesApi* | [**unarchiveCategory**](docs/CategoriesApi.md#unarchivecategory) | **POST** /v1/categories/{id}/unarchive | Reativa uma categoria arquivada
+*CategoriesApi* | [**updateCategory**](docs/CategoriesApi.md#updatecategory) | **PUT** /v1/categories/{id} | Altera nome, cor, ícone e grupo 50/30/20
+*ExpensesApi* | [**createExpense**](docs/ExpensesApi.md#createexpense) | **POST** /v1/expenses | Registra uma despesa em nome do usuário logado
+*ExpensesApi* | [**deleteExpense**](docs/ExpensesApi.md#deleteexpense) | **DELETE** /v1/expenses/{id} | Exclui uma despesa e suas parcelas
+*ExpensesApi* | [**getExpense**](docs/ExpensesApi.md#getexpense) | **GET** /v1/expenses/{id} | Devolve uma despesa
+*ExpensesApi* | [**listExpenses**](docs/ExpensesApi.md#listexpenses) | **GET** /v1/expenses | Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
+*ExpensesApi* | [**payInstallment**](docs/ExpensesApi.md#payinstallment) | **POST** /v1/expenses/{id}/installments/{number}/pay | Marca a parcela como paga
+*ExpensesApi* | [**unpayInstallment**](docs/ExpensesApi.md#unpayinstallment) | **POST** /v1/expenses/{id}/installments/{number}/unpay | Volta a parcela para pendente
+*ExpensesApi* | [**updateExpense**](docs/ExpensesApi.md#updateexpense) | **PUT** /v1/expenses/{id} | Altera uma despesa
+*SummariesApi* | [**getMonthlySummary**](docs/SummariesApi.md#getmonthlysummary) | **GET** /v1/summaries/{month} | Resumo do mês: total, pago e pendente, categorias, grupos 50/30/20 e próximas parcelas
 
 
 ### Models
 
 - [ApiProblem](docs/ApiProblem.md)
 - [AuthTokens](docs/AuthTokens.md)
+- [BudgetGroupShare](docs/BudgetGroupShare.md)
+- [Category](docs/Category.md)
+- [CategoryRequest](docs/CategoryRequest.md)
+- [CategoryShare](docs/CategoryShare.md)
+- [CategorySpending](docs/CategorySpending.md)
 - [ConfirmEmailRequest](docs/ConfirmEmailRequest.md)
 - [ErrorCode](docs/ErrorCode.md)
+- [Expense](docs/Expense.md)
+- [ExpenseAuthor](docs/ExpenseAuthor.md)
+- [ExpenseRequest](docs/ExpenseRequest.md)
 - [FieldViolation](docs/FieldViolation.md)
+- [Installment](docs/Installment.md)
 - [LoginRequest](docs/LoginRequest.md)
+- [MonthlyExpense](docs/MonthlyExpense.md)
+- [MonthlySummary](docs/MonthlySummary.md)
 - [RefreshTokenRequest](docs/RefreshTokenRequest.md)
 - [RegisterRequest](docs/RegisterRequest.md)
 - [ResendVerificationRequest](docs/ResendVerificationRequest.md)
 - [Session](docs/Session.md)
+- [UpcomingInstallment](docs/UpcomingInstallment.md)
 - [User](docs/User.md)
+- [WebAuthTokens](docs/WebAuthTokens.md)
 
 ### Authorization
 

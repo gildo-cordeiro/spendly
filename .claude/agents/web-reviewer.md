@@ -32,7 +32,7 @@ verificação (`git diff`, `git log`, `npm run lint`, `npm run typecheck`, `npm 
 **Contrato**
 - Chamadas usam o cliente gerado em `packages/api-contracts/typescript`; sem tipos de
   resposta duplicados à mão.
-- URL da API só via `import.meta.env.VITE_API_BASE_URL`.
+- API só na mesma origem (`/v1/...`), pelo proxy do Pages/Vite (ADR 0011); nada de URL fixa.
 
 **Segurança**
 - Refresh token nunca em `localStorage`/`sessionStorage`; preferir cookie `HttpOnly` definido pela API.

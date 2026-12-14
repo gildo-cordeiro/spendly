@@ -5,7 +5,6 @@ import app.spendly.api.error.ErrorCode
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
-import java.util.UUID
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.http.MediaType
 import org.springframework.security.core.annotation.AuthenticationPrincipal
@@ -25,6 +24,6 @@ internal class AccountController(private val users: UserRepository) {
     @Transactional(readOnly = true)
     @Operation(operationId = "getAccount", summary = "Devolve o usuário logado")
     fun account(@AuthenticationPrincipal jwt: Jwt): UserResponse =
-        users.findByIdOrNull(UUID.fromString(jwt.subject))?.let(UserResponse::from)
+        users.findByIdOrNull(jwt.userId)?.let(UserResponse::from)
             ?: throw ApiException(ErrorCode.UNAUTHORIZED)
 }

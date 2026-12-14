@@ -58,6 +58,9 @@ class RegistrationTest(
     @BeforeEach
     fun clean() {
         jdbc.update("delete from email_verification_tokens")
+        jdbc.update("delete from expense_installments")
+        jdbc.update("delete from expenses")
+        jdbc.update("delete from categories")
         jdbc.update("delete from users")
         emails.sent.clear()
     }

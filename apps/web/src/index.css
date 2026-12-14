@@ -16,6 +16,8 @@
   --color-success: #278b68;
   --color-warning: #d99a36;
   --color-danger: #d95c65;
+  --color-success-text: #1f6f53;
+  --color-danger-text: #b23a44;
   --color-on-primary: var(--color-surface);
   --color-overlay: rgb(32 42 68 / 40%);
 

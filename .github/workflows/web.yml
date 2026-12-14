@@ -38,22 +38,11 @@ jobs:
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
 
-      - name: Conferir a URL da API
-        env:
-          API_BASE_URL: ${{ vars.API_BASE_URL }}
-        run: |
-          if [ -z "$API_BASE_URL" ]; then
-            echo "::error::Variable API_BASE_URL não definida; a web sairia apontando para localhost."
-            exit 1
-          fi
-
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-        env:
-          VITE_API_BASE_URL: ${{ vars.API_BASE_URL }}
 
       - uses: actions/upload-artifact@v7
         with:
@@ -73,24 +62,40 @@ jobs:
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
         run: |
           if [ -z "$CF_TOKEN" ] || [ -z "$CF_PROJECT" ]; then
             echo "::warning::Cloudflare não configurado (ver docs/deploy.md). Deploy pulado."
             echo "ready=false" >> "$GITHUB_OUTPUT"
+          elif [ -z "$API_BASE_URL" ]; then
+            echo "::error::Variable API_BASE_URL não definida; o proxy /v1 da web não saberia para onde ir."
+            exit 1
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
         working-directory: .
 
+      - uses: actions/checkout@v7
+        if: steps.config.outputs.ready == 'true'
+        with:
+          sparse-checkout: apps/web
+
       - uses: actions/download-artifact@v8
         if: steps.config.outputs.ready == 'true'
         with:
           name: web-dist
-          path: dist
+          path: apps/web/dist
+
+      - name: Apontar o proxy /v1 para a API
+        if: steps.config.outputs.ready == 'true'
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+        run: printf '\n[vars]\nAPI_ORIGIN = "%s"\n' "${API_BASE_URL%/}" >> wrangler.toml
 
       - uses: cloudflare/wrangler-action@v4
         if: steps.config.outputs.ready == 'true'
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: apps/web
           command: pages deploy dist --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }} --branch=main

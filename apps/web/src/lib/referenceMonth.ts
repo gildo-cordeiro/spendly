@@ -1,3 +1,5 @@
+import { productTimeZone } from './dates'
+
 /** Mês de referência no formato `YYYY-MM` do contrato da API. */
 export type ReferenceMonth = string
 
@@ -34,7 +36,7 @@ export function formatReferenceMonth(month: ReferenceMonth): string {
 }
 
 const yearMonthInZone = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'America/Fortaleza',
+  timeZone: productTimeZone,
   year: 'numeric',
   month: '2-digit',
 })

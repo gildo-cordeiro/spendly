@@ -73,21 +73,53 @@ Class | Method | HTTP request | Description
 [*AuthApi*](doc/AuthApi.md) | [**register**](doc/AuthApi.md#register) | **POST** /v1/auth/register | Cria a conta e envia o e-mail de verificação
 [*AuthApi*](doc/AuthApi.md) | [**resendVerificationEmail**](doc/AuthApi.md#resendverificationemail) | **POST** /v1/auth/email-verification/resend | Reenvia o e-mail de verificação
 [*AuthApi*](doc/AuthApi.md) | [**revokeSession**](doc/AuthApi.md#revokesession) | **DELETE** /v1/auth/sessions/{sessionId} | Encerra uma sessão do usuário
+[*AuthWebApi*](doc/AuthWebApi.md) | [**webLogin**](doc/AuthWebApi.md#weblogin) | **POST** /v1/auth/web/login | Login da web: devolve o access token e grava o refresh token no cookie spendly_refresh
+[*AuthWebApi*](doc/AuthWebApi.md) | [**webLogout**](doc/AuthWebApi.md#weblogout) | **POST** /v1/auth/web/logout | Encerra a sessão do cookie spendly_refresh e apaga o cookie
+[*AuthWebApi*](doc/AuthWebApi.md) | [**webRefresh**](doc/AuthWebApi.md#webrefresh) | **POST** /v1/auth/web/refresh | Troca o refresh token do cookie spendly_refresh por um access token novo e um cookie novo
+[*CategoriesApi*](doc/CategoriesApi.md) | [**archiveCategory**](doc/CategoriesApi.md#archivecategory) | **POST** /v1/categories/{id}/archive | Arquiva a categoria
+[*CategoriesApi*](doc/CategoriesApi.md) | [**createCategory**](doc/CategoriesApi.md#createcategory) | **POST** /v1/categories | Cria uma categoria
+[*CategoriesApi*](doc/CategoriesApi.md) | [**deleteCategory**](doc/CategoriesApi.md#deletecategory) | **DELETE** /v1/categories/{id} | Exclui a categoria
+[*CategoriesApi*](doc/CategoriesApi.md) | [**getCategory**](doc/CategoriesApi.md#getcategory) | **GET** /v1/categories/{id} | Devolve uma categoria do usuário
+[*CategoriesApi*](doc/CategoriesApi.md) | [**listCategories**](doc/CategoriesApi.md#listcategories) | **GET** /v1/categories | Lista as categorias do usuário, em ordem alfabética
+[*CategoriesApi*](doc/CategoriesApi.md) | [**listCategorySpending**](doc/CategoriesApi.md#listcategoryspending) | **GET** /v1/categories/spending | Total gasto por categoria no mês
+[*CategoriesApi*](doc/CategoriesApi.md) | [**unarchiveCategory**](doc/CategoriesApi.md#unarchivecategory) | **POST** /v1/categories/{id}/unarchive | Reativa uma categoria arquivada
+[*CategoriesApi*](doc/CategoriesApi.md) | [**updateCategory**](doc/CategoriesApi.md#updatecategory) | **PUT** /v1/categories/{id} | Altera nome, cor, ícone e grupo 50/30/20
+[*ExpensesApi*](doc/ExpensesApi.md) | [**createExpense**](doc/ExpensesApi.md#createexpense) | **POST** /v1/expenses | Registra uma despesa em nome do usuário logado
+[*ExpensesApi*](doc/ExpensesApi.md) | [**deleteExpense**](doc/ExpensesApi.md#deleteexpense) | **DELETE** /v1/expenses/{id} | Exclui uma despesa e suas parcelas
+[*ExpensesApi*](doc/ExpensesApi.md) | [**getExpense**](doc/ExpensesApi.md#getexpense) | **GET** /v1/expenses/{id} | Devolve uma despesa
+[*ExpensesApi*](doc/ExpensesApi.md) | [**listExpenses**](doc/ExpensesApi.md#listexpenses) | **GET** /v1/expenses | Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
+[*ExpensesApi*](doc/ExpensesApi.md) | [**payInstallment**](doc/ExpensesApi.md#payinstallment) | **POST** /v1/expenses/{id}/installments/{number}/pay | Marca a parcela como paga
+[*ExpensesApi*](doc/ExpensesApi.md) | [**unpayInstallment**](doc/ExpensesApi.md#unpayinstallment) | **POST** /v1/expenses/{id}/installments/{number}/unpay | Volta a parcela para pendente
+[*ExpensesApi*](doc/ExpensesApi.md) | [**updateExpense**](doc/ExpensesApi.md#updateexpense) | **PUT** /v1/expenses/{id} | Altera uma despesa
+[*SummariesApi*](doc/SummariesApi.md) | [**getMonthlySummary**](doc/SummariesApi.md#getmonthlysummary) | **GET** /v1/summaries/{month} | Resumo do mês: total, pago e pendente, categorias, grupos 50/30/20 e próximas parcelas
 
 
 ## Documentation For Models
 
  - [ApiProblem](doc/ApiProblem.md)
  - [AuthTokens](doc/AuthTokens.md)
+ - [BudgetGroupShare](doc/BudgetGroupShare.md)
+ - [Category](doc/Category.md)
+ - [CategoryRequest](doc/CategoryRequest.md)
+ - [CategoryShare](doc/CategoryShare.md)
+ - [CategorySpending](doc/CategorySpending.md)
  - [ConfirmEmailRequest](doc/ConfirmEmailRequest.md)
  - [ErrorCode](doc/ErrorCode.md)
+ - [Expense](doc/Expense.md)
+ - [ExpenseAuthor](doc/ExpenseAuthor.md)
+ - [ExpenseRequest](doc/ExpenseRequest.md)
  - [FieldViolation](doc/FieldViolation.md)
+ - [Installment](doc/Installment.md)
  - [LoginRequest](doc/LoginRequest.md)
+ - [MonthlyExpense](doc/MonthlyExpense.md)
+ - [MonthlySummary](doc/MonthlySummary.md)
  - [RefreshTokenRequest](doc/RefreshTokenRequest.md)
  - [RegisterRequest](doc/RegisterRequest.md)
  - [ResendVerificationRequest](doc/ResendVerificationRequest.md)
  - [Session](doc/Session.md)
+ - [UpcomingInstallment](doc/UpcomingInstallment.md)
  - [User](doc/User.md)
+ - [WebAuthTokens](doc/WebAuthTokens.md)
 
 
 ## Documentation For Authorization

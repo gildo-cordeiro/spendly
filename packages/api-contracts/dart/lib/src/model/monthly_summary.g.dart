@@ -1,0 +1,221 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'monthly_summary.dart';
+
+// **************************************************************************
+// BuiltValueGenerator
+// **************************************************************************
+
+class _$MonthlySummary extends MonthlySummary {
+  @override
+  final BuiltList<BudgetGroupShare> byBudgetGroup;
+  @override
+  final BuiltList<CategoryShare> byCategory;
+  @override
+  final String month;
+  @override
+  final String nextMonth;
+  @override
+  final int paidCents;
+  @override
+  final int pendingCents;
+  @override
+  final String previousMonth;
+  @override
+  final int totalCents;
+  @override
+  final BuiltList<UpcomingInstallment> upcomingInstallments;
+
+  factory _$MonthlySummary([void Function(MonthlySummaryBuilder)? updates]) =>
+      (MonthlySummaryBuilder()..update(updates))._build();
+
+  _$MonthlySummary._(
+      {required this.byBudgetGroup,
+      required this.byCategory,
+      required this.month,
+      required this.nextMonth,
+      required this.paidCents,
+      required this.pendingCents,
+      required this.previousMonth,
+      required this.totalCents,
+      required this.upcomingInstallments})
+      : super._();
+  @override
+  MonthlySummary rebuild(void Function(MonthlySummaryBuilder) updates) =>
+      (toBuilder()..update(updates)).build();
+
+  @override
+  MonthlySummaryBuilder toBuilder() => MonthlySummaryBuilder()..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other is MonthlySummary &&
+        byBudgetGroup == other.byBudgetGroup &&
+        byCategory == other.byCategory &&
+        month == other.month &&
+        nextMonth == other.nextMonth &&
+        paidCents == other.paidCents &&
+        pendingCents == other.pendingCents &&
+        previousMonth == other.previousMonth &&
+        totalCents == other.totalCents &&
+        upcomingInstallments == other.upcomingInstallments;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, byBudgetGroup.hashCode);
+    _$hash = $jc(_$hash, byCategory.hashCode);
+    _$hash = $jc(_$hash, month.hashCode);
+    _$hash = $jc(_$hash, nextMonth.hashCode);
+    _$hash = $jc(_$hash, paidCents.hashCode);
+    _$hash = $jc(_$hash, pendingCents.hashCode);
+    _$hash = $jc(_$hash, previousMonth.hashCode);
+    _$hash = $jc(_$hash, totalCents.hashCode);
+    _$hash = $jc(_$hash, upcomingInstallments.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(r'MonthlySummary')
+          ..add('byBudgetGroup', byBudgetGroup)
+          ..add('byCategory', byCategory)
+          ..add('month', month)
+          ..add('nextMonth', nextMonth)
+          ..add('paidCents', paidCents)
+          ..add('pendingCents', pendingCents)
+          ..add('previousMonth', previousMonth)
+          ..add('totalCents', totalCents)
+          ..add('upcomingInstallments', upcomingInstallments))
+        .toString();
+  }
+}
+
+class MonthlySummaryBuilder
+    implements Builder<MonthlySummary, MonthlySummaryBuilder> {
+  _$MonthlySummary? _$v;
+
+  ListBuilder<BudgetGroupShare>? _byBudgetGroup;
+  ListBuilder<BudgetGroupShare> get byBudgetGroup =>
+      _$this._byBudgetGroup ??= ListBuilder<BudgetGroupShare>();
+  set byBudgetGroup(ListBuilder<BudgetGroupShare>? byBudgetGroup) =>
+      _$this._byBudgetGroup = byBudgetGroup;
+
+  ListBuilder<CategoryShare>? _byCategory;
+  ListBuilder<CategoryShare> get byCategory =>
+      _$this._byCategory ??= ListBuilder<CategoryShare>();
+  set byCategory(ListBuilder<CategoryShare>? byCategory) =>
+      _$this._byCategory = byCategory;
+
+  String? _month;
+  String? get month => _$this._month;
+  set month(String? month) => _$this._month = month;
+
+  String? _nextMonth;
+  String? get nextMonth => _$this._nextMonth;
+  set nextMonth(String? nextMonth) => _$this._nextMonth = nextMonth;
+
+  int? _paidCents;
+  int? get paidCents => _$this._paidCents;
+  set paidCents(int? paidCents) => _$this._paidCents = paidCents;
+
+  int? _pendingCents;
+  int? get pendingCents => _$this._pendingCents;
+  set pendingCents(int? pendingCents) => _$this._pendingCents = pendingCents;
+
+  String? _previousMonth;
+  String? get previousMonth => _$this._previousMonth;
+  set previousMonth(String? previousMonth) =>
+      _$this._previousMonth = previousMonth;
+
+  int? _totalCents;
+  int? get totalCents => _$this._totalCents;
+  set totalCents(int? totalCents) => _$this._totalCents = totalCents;
+
+  ListBuilder<UpcomingInstallment>? _upcomingInstallments;
+  ListBuilder<UpcomingInstallment> get upcomingInstallments =>
+      _$this._upcomingInstallments ??= ListBuilder<UpcomingInstallment>();
+  set upcomingInstallments(
+          ListBuilder<UpcomingInstallment>? upcomingInstallments) =>
+      _$this._upcomingInstallments = upcomingInstallments;
+
+  MonthlySummaryBuilder() {
+    MonthlySummary._defaults(this);
+  }
+
+  MonthlySummaryBuilder get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _byBudgetGroup = $v.byBudgetGroup.toBuilder();
+      _byCategory = $v.byCategory.toBuilder();
+      _month = $v.month;
+      _nextMonth = $v.nextMonth;
+      _paidCents = $v.paidCents;
+      _pendingCents = $v.pendingCents;
+      _previousMonth = $v.previousMonth;
+      _totalCents = $v.totalCents;
+      _upcomingInstallments = $v.upcomingInstallments.toBuilder();
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(MonthlySummary other) {
+    _$v = other as _$MonthlySummary;
+  }
+
+  @override
+  void update(void Function(MonthlySummaryBuilder)? updates) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  MonthlySummary build() => _build();
+
+  _$MonthlySummary _build() {
+    _$MonthlySummary _$result;
+    try {
+      _$result = _$v ??
+          _$MonthlySummary._(
+            byBudgetGroup: byBudgetGroup.build(),
+            byCategory: byCategory.build(),
+            month: BuiltValueNullFieldError.checkNotNull(
+                month, r'MonthlySummary', 'month'),
+            nextMonth: BuiltValueNullFieldError.checkNotNull(
+                nextMonth, r'MonthlySummary', 'nextMonth'),
+            paidCents: BuiltValueNullFieldError.checkNotNull(
+                paidCents, r'MonthlySummary', 'paidCents'),
+            pendingCents: BuiltValueNullFieldError.checkNotNull(
+                pendingCents, r'MonthlySummary', 'pendingCents'),
+            previousMonth: BuiltValueNullFieldError.checkNotNull(
+                previousMonth, r'MonthlySummary', 'previousMonth'),
+            totalCents: BuiltValueNullFieldError.checkNotNull(
+                totalCents, r'MonthlySummary', 'totalCents'),
+            upcomingInstallments: upcomingInstallments.build(),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'byBudgetGroup';
+        byBudgetGroup.build();
+        _$failedField = 'byCategory';
+        byCategory.build();
+
+        _$failedField = 'upcomingInstallments';
+        upcomingInstallments.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+            r'MonthlySummary', _$failedField, e.toString());
+      }
+      rethrow;
+    }
+    replace(_$result);
+    return _$result;
+  }
+}
+
+// ignore_for_file: deprecated_member_use_from_same_package,type=lint

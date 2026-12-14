@@ -14,6 +14,9 @@ class SpendlyTextField extends StatelessWidget {
     this.textInputAction,
     this.inputFormatters,
     this.prefixText,
+    this.suffixIcon,
+    this.autofillHints,
+    this.onFieldSubmitted,
     this.obscureText = false,
     this.enabled = true,
     super.key,
@@ -29,6 +32,9 @@ class SpendlyTextField extends StatelessWidget {
   final TextInputAction? textInputAction;
   final List<TextInputFormatter>? inputFormatters;
   final String? prefixText;
+  final Widget? suffixIcon;
+  final Iterable<String>? autofillHints;
+  final ValueChanged<String>? onFieldSubmitted;
   final bool obscureText;
   final bool enabled;
 
@@ -38,6 +44,8 @@ class SpendlyTextField extends StatelessWidget {
       controller: controller,
       validator: validator,
       onChanged: onChanged,
+      onFieldSubmitted: onFieldSubmitted,
+      autofillHints: autofillHints,
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       inputFormatters: inputFormatters,
@@ -48,6 +56,7 @@ class SpendlyTextField extends StatelessWidget {
         hintText: hint,
         errorText: errorText,
         prefixText: prefixText,
+        suffixIcon: suffixIcon,
       ),
     );
   }

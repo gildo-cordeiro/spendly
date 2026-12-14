@@ -9,12 +9,10 @@ import {
 } from '@spendly/api-client'
 import { ApiError, type ApiFailure, failureMessages } from './apiFailure'
 
-const defaultBaseUrl = 'http://localhost:8080'
+/** Mesma origem da web: o Cloudflare Pages (e o Vite, em desenvolvimento) repassa `/v1/*` para a API. */
+export const apiBasePath = ''
 
-/** Configuração compartilhada pelas classes de API geradas (`new XxxApi(apiConfiguration)`). */
-export const apiConfiguration = new Configuration({
-  basePath: import.meta.env.VITE_API_BASE_URL || defaultBaseUrl,
-})
+export const apiConfiguration = new Configuration({ basePath: apiBasePath })
 
 /** Executa uma chamada do cliente gerado e lança {@link ApiError} em qualquer falha. */
 export async function callApi<T>(request: () => Promise<T>): Promise<T> {

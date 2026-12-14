@@ -1,0 +1,202 @@
+import type { Category, Expense, ExpenseRequest } from '@spendly/api-client'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { ApiError, failureMessages } from '../../api/apiFailure'
+import { Button, MoneyInput, Select, TextInput } from '../../components/ui'
+import { fromIsoDate, toIsoDate } from '../../lib/dates'
+import { isPaymentMethod, isScope, paymentMethodOptions, scopeOptions } from './expenseLabels'
+import styles from './ExpensesPage.module.css'
+
+const maxDescription = 120
+const maxAmountCents = 100_000_000_000
+const maxInstallments = 60
+
+type ExpenseFormProps = {
+  categories: Category[]
+  expense?: Expense
+  defaultDate: string
+  onSubmit: (request: ExpenseRequest) => Promise<void>
+  onCancel: () => void
+}
+
+const fieldNames = [
+  'description',
+  'amountCents',
+  'categoryId',
+  'paymentMethod',
+  'date',
+  'installmentCount',
+  'scope',
+] as const
+
+type FieldName = (typeof fieldNames)[number]
+type FieldErrors = Partial<Record<FieldName, string>>
+
+export function ExpenseForm({ categories, expense, defaultDate, onSubmit, onCancel }: ExpenseFormProps) {
+  const [description, setDescription] = useState(expense?.description ?? '')
+  const [amountCents, setAmountCents] = useState<number | null>(expense?.amountCents ?? null)
+  const [categoryId, setCategoryId] = useState(expense?.category.id ?? '')
+  const [paymentMethod, setPaymentMethod] = useState<string>(expense?.paymentMethod ?? '')
+  const [date, setDate] = useState(expense ? toIsoDate(expense.date) : defaultDate)
+  const [installmentCount, setInstallmentCount] = useState(String(expense?.installmentCount ?? 1))
+  const [scope, setScope] = useState<string>(expense?.scope ?? 'PERSONAL')
+  const [errors, setErrors] = useState<FieldErrors>({})
+  const [formError, setFormError] = useState<string>()
+  const [submitting, setSubmitting] = useState(false)
+  const titleRef = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => {
+    titleRef.current?.focus()
+    titleRef.current?.scrollIntoView?.({ block: 'center' })
+  }, [])
+
+  const hasPaidInstallments = expense?.installments.some((installment) => installment.paid) ?? false
+  const categoryOptions = categories
+    .filter((category) => !category.archived)
+    .map((category) => ({ value: category.id, label: category.name }))
+  if (expense && !categoryOptions.some((option) => option.value === expense.category.id)) {
+    categoryOptions.push({ value: expense.category.id, label: `${expense.category.name} (arquivada)` })
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const parsedDate = fromIsoDate(date)
+    const count = Number(installmentCount)
+    const found: FieldErrors = {}
+    if (description.trim() === '') found.description = 'Informe a descrição.'
+    else if (description.trim().length > maxDescription) found.description = `Use até ${maxDescription} caracteres.`
+    if (amountCents === null || amountCents <= 0) found.amountCents = 'Informe um valor maior que zero.'
+    else if (amountCents > maxAmountCents) found.amountCents = 'Valor acima do limite permitido.'
+    if (categoryId === '') found.categoryId = 'Escolha a categoria.'
+    if (!isPaymentMethod(paymentMethod)) found.paymentMethod = 'Escolha a forma de pagamento.'
+    if (parsedDate === null) found.date = 'Informe uma data válida.'
+    if (!Number.isInteger(count) || count < 1 || count > maxInstallments) {
+      found.installmentCount = `Use um número de 1 a ${maxInstallments}.`
+    }
+    if (!isScope(scope)) found.scope = 'Escolha se é pessoal ou compartilhada.'
+    setErrors(found)
+    setFormError(undefined)
+    if (
+      Object.keys(found).length > 0 ||
+      amountCents === null ||
+      parsedDate === null ||
+      !isPaymentMethod(paymentMethod) ||
+      !isScope(scope)
+    ) {
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      await onSubmit({
+        description: description.trim(),
+        amountCents,
+        categoryId,
+        paymentMethod,
+        date: parsedDate,
+        installmentCount: count,
+        scope,
+      })
+    } catch (error) {
+      setSubmitting(false)
+      if (error instanceof ApiError && error.failure.kind === 'validation') {
+        const fromApi: FieldErrors = {}
+        for (const [field, messages] of Object.entries(error.failure.fieldErrors)) {
+          if (isFieldName(field) && messages?.[0]) fromApi[field] = messages[0]
+        }
+        setErrors(fromApi)
+        setFormError(error.failure.formErrors[0] ?? (Object.keys(fromApi).length === 0 ? error.message : undefined))
+      } else {
+        setFormError(error instanceof ApiError ? error.message : failureMessages.server)
+      }
+    }
+  }
+
+  const title = expense ? 'Editar despesa' : 'Nova despesa'
+  return (
+    <form className={styles.form} onSubmit={handleSubmit} aria-label={title} noValidate>
+      <h2 ref={titleRef} className={styles.sectionTitle} tabIndex={-1}>
+        {title}
+      </h2>
+      {formError && (
+        <p className={styles.alert} role="alert">
+          {formError}
+        </p>
+      )}
+      {hasPaidInstallments && (
+        <p className={styles.notice}>Esta despesa tem parcelas pagas: valor, data e número de parcelas não podem mudar.</p>
+      )}
+      <div className={styles.formGrid}>
+        <TextInput
+          label="Descrição"
+          placeholder="Ex.: Mercado"
+          value={description}
+          maxLength={maxDescription}
+          onChange={(event) => setDescription(event.target.value)}
+          error={errors.description}
+        />
+        <MoneyInput
+          label="Valor total"
+          valueCents={amountCents}
+          onChange={setAmountCents}
+          error={errors.amountCents}
+          disabled={hasPaidInstallments}
+        />
+        <Select
+          label="Categoria"
+          placeholder="Selecione"
+          options={categoryOptions}
+          value={categoryId}
+          onChange={(event) => setCategoryId(event.target.value)}
+          error={errors.categoryId}
+        />
+        <Select
+          label="Forma de pagamento"
+          placeholder="Selecione"
+          options={paymentMethodOptions}
+          value={paymentMethod}
+          onChange={(event) => setPaymentMethod(event.target.value)}
+          error={errors.paymentMethod}
+        />
+        <TextInput
+          label="Data da compra"
+          type="date"
+          value={date}
+          onChange={(event) => setDate(event.target.value)}
+          error={errors.date}
+          disabled={hasPaidInstallments}
+        />
+        <TextInput
+          label="Parcelas"
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={maxInstallments}
+          value={installmentCount}
+          onChange={(event) => setInstallmentCount(event.target.value)}
+          error={errors.installmentCount}
+          hint="1 para compra à vista. A 1ª parcela vence na data da compra."
+          disabled={hasPaidInstallments}
+        />
+        <Select
+          label="Pessoal ou compartilhada"
+          options={scopeOptions}
+          value={scope}
+          onChange={(event) => setScope(event.target.value)}
+          error={errors.scope}
+        />
+      </div>
+      <div className={styles.actions}>
+        <Button type="submit" loading={submitting}>
+          {submitting ? 'Salvando' : 'Salvar despesa'}
+        </Button>
+        <Button variant="secondary" onClick={onCancel} disabled={submitting}>
+          Cancelar
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+function isFieldName(field: string): field is FieldName {
+  return fieldNames.some((name) => name === field)
+}

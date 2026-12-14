@@ -73,3 +73,18 @@ data class SessionResponse(
             SessionResponse(view.id, view.deviceName, view.createdAt, view.lastUsedAt, view.current)
     }
 }
+
+@Schema(name = "WebAuthTokens")
+data class WebAuthResponse(
+    val accessToken: String,
+    val accessTokenExpiresAt: Instant,
+    @field:Schema(allowableValues = ["Bearer"]) val tokenType: String,
+    val user: UserResponse,
+) {
+    override fun toString() = "WebAuthResponse[user=${user.id}]"
+
+    companion object {
+        fun from(result: AuthResult) =
+            WebAuthResponse(result.accessToken, result.accessTokenExpiresAt, "Bearer", UserResponse.from(result.user))
+    }
+}

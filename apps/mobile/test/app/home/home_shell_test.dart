@@ -1,16 +1,41 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendly/app/home/home_shell.dart';
 import 'package:spendly/app/theme/spendly_theme.dart';
 import 'package:spendly/core/date/reference_month.dart';
+import 'package:spendly/core/expenses/expense_repository.dart';
+import 'package:spendly_api/spendly_api.dart';
+
+import '../../support/fake_api.dart';
+
+final verifiedUser = User(
+  (b) => b
+    ..id = '6f1c9a52-1d2b-4b7e-9f1e-0a6c2c1d3e4f'
+    ..name = 'Gildo Cordeiro'
+    ..email = 'gildo@example.com'
+    ..emailVerified = true,
+);
+
+late ExpenseRepository expenses;
 
 extension on WidgetTester {
-  Future<void> pumpShell() => pumpWidget(
-    MaterialApp(
-      theme: SpendlyTheme.light(),
-      home: const HomeShell(initialMonth: ReferenceMonth(2026, 12)),
-    ),
-  );
+  Future<void> pumpShell({VoidCallback? onSignOut}) async {
+    await pumpWidget(
+      RepositoryProvider.value(
+        value: expenses,
+        child: MaterialApp(
+          theme: SpendlyTheme.light(),
+          home: HomeShell(
+            initialMonth: const ReferenceMonth(2026, 12),
+            user: verifiedUser,
+            onSignOut: onSignOut ?? () {},
+          ),
+        ),
+      ),
+    );
+    await pumpAndSettle();
+  }
 
   Future<void> tapTab(String label) async {
     await tap(
@@ -27,6 +52,11 @@ Finder appBarTitle(String title) =>
     find.descendant(of: find.byType(AppBar), matching: find.text(title));
 
 void main() {
+  setUp(() async {
+    final api = FakeApi()..on('GET /v1/expenses', (_) => (200, <Object>[]));
+    expenses = ExpenseRepository(await signedInRepository(api));
+  });
+
   testWidgets('tem três abas na ordem da spec, com Resumo selecionado', (
     tester,
   ) async {
@@ -63,7 +93,28 @@ void main() {
     expect(find.text('jan. 2027'), findsOneWidget);
 
     await tester.tapTab('Planilha');
-    expect(find.textContaining('despesas de Janeiro de 2027'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Nenhuma despesa em Janeiro de 2027'),
+      findsWidgets,
+    );
+  });
+
+  testWidgets('mostra o primeiro nome no topo e sai pela conta', (
+    tester,
+  ) async {
+    var signedOut = false;
+    await tester.pumpShell(onSignOut: () => signedOut = true);
+
+    expect(find.text('Olá, Gildo'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Conta de Gildo Cordeiro'));
+    await tester.pumpAndSettle();
+    expect(find.text('gildo@example.com'), findsOneWidget);
+
+    await tester.tap(find.text('Sair'));
+    await tester.pumpAndSettle();
+    expect(signedOut, isTrue);
   });
 
   testWidgets('não estoura o layout numa tela de 320dp', (tester) async {

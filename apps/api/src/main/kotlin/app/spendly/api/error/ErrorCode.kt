@@ -32,6 +32,32 @@ enum class ErrorCode(val status: HttpStatus, val title: String, val defaultDetai
     ),
     TOO_MANY_REQUESTS(HttpStatus.TOO_MANY_REQUESTS, "Muitas requisições", "Aguarde um pouco e tente novamente."),
     EMAIL_ALREADY_REGISTERED(HttpStatus.CONFLICT, "E-mail já cadastrado", "Já existe uma conta com este e-mail."),
+    CATEGORY_NAME_TAKEN(
+        HttpStatus.CONFLICT,
+        "Categoria já existe",
+        "Já existe uma categoria ativa com este nome.",
+    ),
+    CATEGORY_IN_USE(
+        HttpStatus.CONFLICT,
+        "Categoria em uso",
+        "A categoria tem despesas. Arquive-a ou mova as despesas para outra categoria antes de excluir.",
+    ),
+    INVALID_CATEGORY(
+        HttpStatus.BAD_REQUEST,
+        "Categoria inválida",
+        "A categoria não existe ou está arquivada.",
+    ),
+    INVALID_INSTALLMENTS(
+        HttpStatus.BAD_REQUEST,
+        "Parcelamento inválido",
+        "O valor precisa ser de pelo menos 1 centavo por parcela.",
+    ),
+    EXPENSE_HAS_PAID_INSTALLMENTS(
+        HttpStatus.CONFLICT,
+        "Despesa com parcelas pagas",
+        "Esta despesa já tem parcelas pagas. Marque-as como pendentes antes de mudar valor, data ou parcelas, " +
+            "ou de excluir.",
+    ),
     INVALID_VERIFICATION_TOKEN(
         HttpStatus.BAD_REQUEST,
         "Link de verificação inválido",

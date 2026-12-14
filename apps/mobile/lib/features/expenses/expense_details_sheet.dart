@@ -1,0 +1,158 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:spendly_api/spendly_api.dart';
+
+import '../../app/ui/ui.dart';
+import '../../core/format/date_format.dart';
+import '../../core/format/money_format.dart';
+import 'expense_labels.dart';
+
+class ExpenseDetailsSheet extends StatelessWidget {
+  const ExpenseDetailsSheet({
+    required this.expense,
+    required this.onEdit,
+    required this.onDelete,
+    super.key,
+  });
+
+  final Expense expense;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final count = expense.installmentCount;
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          SpendlySpacing.xl,
+          0,
+          SpendlySpacing.xl,
+          SpendlySpacing.xl,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(expense.description, style: textTheme.titleLarge),
+            ),
+            const SizedBox(height: SpendlySpacing.xs),
+            Text(
+              count == 1
+                  ? '${formatBrl(expense.amountCents)} à vista'
+                  : '${formatBrl(expense.amountCents)} em ${count}x',
+              style: textTheme.titleMedium?.copyWith(
+                color: SpendlyColors.primary,
+              ),
+            ),
+            const SizedBox(height: SpendlySpacing.lg),
+            _DetailRow('Categoria', expense.category.name),
+            _DetailRow(
+              'Forma de pagamento',
+              paymentMethodLabels[expense.paymentMethod.name] ??
+                  expense.paymentMethod.name,
+            ),
+            _DetailRow('Data da compra', formatDate(expense.date)),
+            _DetailRow(
+              'Tipo',
+              scopeLabels[expense.scope.name] ?? expense.scope.name,
+            ),
+            _DetailRow('Registrada por', expense.registeredBy.name),
+            if (count > 1) ...[
+              const SizedBox(height: SpendlySpacing.lg),
+              Text('Parcelas', style: textTheme.titleMedium),
+              const SizedBox(height: SpendlySpacing.sm),
+              for (final installment in expense.installments)
+                _InstallmentRow(installment: installment, count: count),
+            ],
+            const SizedBox(height: SpendlySpacing.xl),
+            SpendlyButton(
+              label: 'Editar',
+              icon: Icons.edit_outlined,
+              expand: true,
+              onPressed: onEdit,
+            ),
+            const SizedBox(height: SpendlySpacing.sm),
+            SpendlyButton.secondary(
+              label: 'Excluir',
+              icon: Icons.delete_outline,
+              expand: true,
+              onPressed: onDelete,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DetailRow extends StatelessWidget {
+  const _DetailRow(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: SpendlySpacing.xs),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: textTheme.bodyMedium?.copyWith(
+                color: SpendlyColors.textSecondary,
+              ),
+            ),
+          ),
+          const SizedBox(width: SpendlySpacing.md),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: textTheme.bodyMedium,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InstallmentRow extends StatelessWidget {
+  const _InstallmentRow({required this.installment, required this.count});
+
+  final Installment installment;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final paid = installment.paid;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: SpendlySpacing.xs),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              '${installment.number}/$count · ${formatDate(installment.dueDate)}',
+              style: textTheme.bodyMedium,
+            ),
+          ),
+          Text(formatBrl(installment.amountCents), style: textTheme.bodyMedium),
+          const SizedBox(width: SpendlySpacing.sm),
+          Icon(
+            paid ? Icons.check_circle : Icons.schedule,
+            size: 18,
+            color: paid ? SpendlyColors.success : SpendlyColors.textSecondary,
+            semanticLabel: paid ? 'Paga' : 'Pendente',
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,0 +1,287 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { RouterProvider, createMemoryRouter } from 'react-router'
+import { describe, expect, it, vi } from 'vitest'
+import { ApiError } from '../../api/apiFailure'
+import { AuthProvider } from '../../auth/AuthProvider'
+import { signedInSession } from '../../test/fakeAuth'
+import { expense, fakeExpensesGateway, food, monthly, summary, tvInstallments } from '../../test/fakeExpenses'
+import { ExpensesGatewayContext } from './expensesGateway'
+import { ExpensesPage, pageSize } from './ExpensesPage'
+
+function renderPage(gateway = fakeExpensesGateway(), path = '/planilha?mes=2026-12') {
+  const router = createMemoryRouter([{ path: '/planilha', element: <ExpensesPage /> }], { initialEntries: [path] })
+  render(
+    <AuthProvider session={signedInSession()}>
+      <ExpensesGatewayContext value={gateway}>
+        <RouterProvider router={router} />
+      </ExpensesGatewayContext>
+    </AuthProvider>,
+  )
+  return gateway
+}
+
+async function table() {
+  return screen.findByRole('table', { name: 'Despesas de dezembro de 2026' })
+}
+
+function descriptions() {
+  return screen
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => within(row).getAllByRole('cell')[1]?.textContent)
+}
+
+describe('planilha de despesas', () => {
+  it('mostra as despesas do mês com todas as colunas e os totais da API', async () => {
+    const gateway = renderPage()
+
+    const grid = await table()
+
+    expect(gateway.listExpenses).toHaveBeenCalledWith('2026-12', {})
+    expect(within(grid).getAllByRole('columnheader').map((th) => th.textContent?.replace(/[↑↓↕]/g, ''))).toEqual([
+      'Data',
+      'Descrição',
+      'Categoria',
+      'Forma de pagamento',
+      'Valor total',
+      'Parcela',
+      'Valor do mês',
+      'Status',
+      'Responsável',
+      'Pessoal ou compartilhada',
+      'Ações',
+    ])
+    const tv = within(grid).getByRole('cell', { name: 'Televisão' }).closest('tr')
+    expect(tv && within(tv).getAllByRole('cell').map((cell) => cell.textContent?.replace(/\s+/g, ' ')).slice(0, 10)).toEqual([
+      '20/10/2026',
+      'Televisão',
+      'Transporte',
+      'Crédito',
+      'R$ 3.000,00',
+      '3 de 3',
+      'R$ 1.000,00',
+      'Pendente',
+      'Ana',
+      'Compartilhada',
+    ])
+    expect(within(grid).getByRole('cell', { name: 'À vista' })).toBeTruthy()
+    const totals = screen.getByRole('region', { name: 'Resumo do mês' })
+    await within(totals).findByText('R$ 1.234,56')
+    expect(within(totals).getByText('R$ 234,56')).toBeTruthy()
+    expect(within(totals).getByText('R$ 1.000,00')).toBeTruthy()
+  })
+
+  it('mostra o estado vazio do mês', async () => {
+    renderPage(fakeExpensesGateway({ listExpenses: vi.fn(async () => []) }))
+
+    expect(await screen.findByRole('cell', { name: 'Nenhuma despesa em dezembro de 2026.' })).toBeTruthy()
+  })
+
+  it('mostra o erro e tenta de novo', async () => {
+    const listExpenses = vi
+      .fn()
+      .mockRejectedValueOnce(new ApiError({ kind: 'network', message: 'Sem conexão com o servidor.' }))
+      .mockResolvedValue([monthly(expense())])
+    renderPage(fakeExpensesGateway({ listExpenses }))
+
+    const alert = await screen.findByText('Sem conexão com o servidor.')
+    fireEvent.click(within(alert.parentElement ?? document.body).getByRole('button', { name: 'Tentar de novo' }))
+
+    expect(await screen.findByRole('cell', { name: 'Mercado' })).toBeTruthy()
+  })
+
+  it('manda os filtros para a API e busca no texto do mês', async () => {
+    const gateway = renderPage()
+    await table()
+
+    fireEvent.change(screen.getByLabelText('Forma de pagamento'), { target: { value: 'CREDIT' } })
+    fireEvent.change(screen.getByLabelText('Pessoal ou compartilhada'), { target: { value: 'SHARED' } })
+
+    await waitFor(() =>
+      expect(gateway.listExpenses).toHaveBeenLastCalledWith('2026-12', { paymentMethod: 'CREDIT', scope: 'SHARED' }),
+    )
+    expect(gateway.monthlySummary).toHaveBeenLastCalledWith('2026-12', 'SHARED')
+    expect(await screen.findByText(/sem a busca e os filtros/)).toBeTruthy()
+
+    fireEvent.change(screen.getByLabelText('Buscar'), { target: { value: 'televisao' } })
+
+    await waitFor(() => expect(descriptions()).toEqual(['Televisão']))
+  })
+
+  it('filtra por status da parcela', async () => {
+    renderPage()
+    await table()
+
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'paid' } })
+
+    expect(screen.getByRole('cell', { name: 'Nenhuma despesa com esses filtros.' })).toBeTruthy()
+  })
+
+  it('ordena pelo cabeçalho', async () => {
+    renderPage()
+    await table()
+    expect(descriptions()).toEqual(['Televisão', 'Mercado'])
+
+    fireEvent.click(screen.getByRole('button', { name: /Valor do mês/ }))
+    expect(descriptions()).toEqual(['Mercado', 'Televisão'])
+    expect(screen.getByRole('columnheader', { name: /Valor do mês/ }).getAttribute('aria-sort')).toBe('ascending')
+
+    fireEvent.click(screen.getByRole('button', { name: /Valor do mês/ }))
+    expect(descriptions()).toEqual(['Televisão', 'Mercado'])
+  })
+
+  it('pagina as despesas', async () => {
+    const many = Array.from({ length: pageSize + 5 }, (_, index) =>
+      monthly(expense({ id: `e-${index}`, description: `Despesa ${String(index).padStart(2, '0')}` })),
+    )
+    renderPage(fakeExpensesGateway({ listExpenses: vi.fn(async () => many) }))
+    await table()
+
+    expect(descriptions()).toHaveLength(pageSize)
+    expect(screen.getByText('Página 1 de 2')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Próxima' }))
+
+    expect(descriptions()).toHaveLength(5)
+    expect(screen.getByRole('button', { name: 'Próxima' })).toHaveProperty('disabled', true)
+  })
+
+  it('valida e cadastra uma despesa parcelada', async () => {
+    const gateway = renderPage()
+    await table()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Nova despesa' }))
+    const form = await screen.findByRole('form', { name: 'Nova despesa' })
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
+
+    expect(within(form).getByText('Informe a descrição.')).toBeTruthy()
+    expect(within(form).getByText('Informe um valor maior que zero.')).toBeTruthy()
+    expect(gateway.createExpense).not.toHaveBeenCalled()
+
+    fireEvent.change(within(form).getByLabelText('Descrição'), { target: { value: ' Geladeira ' } })
+    fireEvent.change(within(form).getByLabelText('Valor total'), { target: { value: '250000' } })
+    fireEvent.change(within(form).getByLabelText('Categoria'), { target: { value: food.id } })
+    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'CREDIT' } })
+    fireEvent.change(within(form).getByLabelText('Data da compra'), { target: { value: '2026-12-10' } })
+    fireEvent.change(within(form).getByLabelText('Parcelas'), { target: { value: '10' } })
+    fireEvent.change(within(form).getByLabelText('Pessoal ou compartilhada'), { target: { value: 'SHARED' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
+
+    expect(await screen.findByText('Despesa cadastrada.')).toBeTruthy()
+    expect(gateway.createExpense).toHaveBeenCalledWith({
+      description: 'Geladeira',
+      amountCents: 250000,
+      categoryId: food.id,
+      paymentMethod: 'CREDIT',
+      date: new Date(2026, 11, 10),
+      installmentCount: 10,
+      scope: 'SHARED',
+    })
+    expect(screen.queryByRole('form', { name: 'Nova despesa' })).toBeNull()
+    await waitFor(() => expect(gateway.listExpenses).toHaveBeenCalledTimes(2))
+    expect(gateway.monthlySummary).toHaveBeenCalledTimes(2)
+  })
+
+  it('mostra nos campos os erros de validação da API', async () => {
+    const createExpense = vi.fn().mockRejectedValue(
+      new ApiError({
+        kind: 'validation',
+        message: 'Dados inválidos.',
+        fieldErrors: { description: ['Descrição muito longa.'] },
+        formErrors: [],
+      }),
+    )
+    renderPage(fakeExpensesGateway({ createExpense }))
+    await table()
+    fireEvent.click(screen.getByRole('button', { name: 'Nova despesa' }))
+    const form = await screen.findByRole('form', { name: 'Nova despesa' })
+
+    fireEvent.change(within(form).getByLabelText('Descrição'), { target: { value: 'Mercado' } })
+    fireEvent.change(within(form).getByLabelText('Valor total'), { target: { value: '1000' } })
+    fireEvent.change(within(form).getByLabelText('Categoria'), { target: { value: food.id } })
+    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'PIX' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
+
+    expect(await within(form).findByText('Descrição muito longa.')).toBeTruthy()
+    expect(within(form).getByLabelText('Descrição').getAttribute('aria-invalid')).toBe('true')
+  })
+
+  it('edita uma despesa com parcelas pagas sem mexer em valor, data e parcelas', async () => {
+    const gateway = renderPage()
+    await table()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Editar Televisão' }))
+    const form = await screen.findByRole('form', { name: 'Editar despesa' })
+    expect(document.activeElement).toBe(within(form).getByRole('heading', { name: 'Editar despesa' }))
+
+    expect(within(form).getByLabelText('Valor total')).toHaveProperty('disabled', true)
+    expect(within(form).getByLabelText('Data da compra')).toHaveProperty('disabled', true)
+    expect(within(form).getByLabelText('Parcelas')).toHaveProperty('disabled', true)
+
+    fireEvent.change(within(form).getByLabelText('Descrição'), { target: { value: 'TV da sala' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
+
+    expect(await screen.findByText('Despesa atualizada.')).toBeTruthy()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Editar Televisão' }))
+    expect(gateway.updateExpense).toHaveBeenCalledWith(tvInstallments.id, {
+      description: 'TV da sala',
+      amountCents: 300000,
+      categoryId: tvInstallments.category.id,
+      paymentMethod: 'CREDIT',
+      date: new Date(2026, 9, 20),
+      installmentCount: 3,
+      scope: 'SHARED',
+    })
+  })
+
+  it('pede confirmação antes de excluir', async () => {
+    const gateway = renderPage()
+    await table()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Excluir Mercado' }))
+    const dialog = screen.getByRole('alertdialog', { name: 'Excluir Mercado?' })
+    expect(document.activeElement).toBe(within(dialog).getByRole('button', { name: 'Cancelar' }))
+
+    fireEvent.keyDown(dialog, { key: 'Escape' })
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Excluir Mercado' }))
+    expect(gateway.deleteExpense).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Excluir Mercado' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Excluir despesa' }))
+
+    expect(await screen.findByText('Despesa excluída.')).toBeTruthy()
+    expect(gateway.deleteExpense).toHaveBeenCalledWith('e-1')
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Planilha' }))
+  })
+
+  it('mostra o motivo quando a API recusa a exclusão', async () => {
+    const deleteExpense = vi.fn().mockRejectedValue(
+      new ApiError({
+        kind: 'request',
+        message: 'Despesa com parcelas pagas não pode ser excluída.',
+        code: 'EXPENSE_HAS_PAID_INSTALLMENTS',
+      }),
+    )
+    renderPage(fakeExpensesGateway({ deleteExpense }))
+    await table()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Excluir Televisão' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Excluir despesa' }))
+
+    expect(await screen.findByText('Despesa com parcelas pagas não pode ser excluída.')).toBeTruthy()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Excluir Televisão' }))
+  })
+
+  it('marca a parcela do mês como paga e recarrega os totais', async () => {
+    const monthlySummary = vi.fn().mockResolvedValueOnce(summary()).mockResolvedValue(summary({ paidCents: 46906 }))
+    const gateway = renderPage(fakeExpensesGateway({ monthlySummary }))
+    await table()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pendente. Marcar Mercado como paga' }))
+
+    expect(await screen.findByText('Parcela de Mercado marcada como paga.')).toBeTruthy()
+    expect(gateway.payInstallment).toHaveBeenCalledWith('e-1', 1)
+    expect(await screen.findByText('R$ 469,06')).toBeTruthy()
+  })
+})

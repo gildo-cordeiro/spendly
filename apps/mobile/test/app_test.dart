@@ -1,17 +1,184 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:spendly/app/app.dart';
+import 'package:spendly/core/auth/auth_repository.dart';
 import 'package:spendly/core/date/reference_month.dart';
 
-void main() {
-  testWidgets('abre no resumo do mês inicial', (tester) async {
-    await tester.pumpWidget(
-      const SpendlyApp(initialMonth: ReferenceMonth(2026, 12)),
-    );
+import 'support/fake_api.dart';
 
+const login = 'POST /v1/auth/login';
+const register = 'POST /v1/auth/register';
+const refresh = 'POST /v1/auth/refresh';
+const logout = 'POST /v1/auth/logout';
+
+void main() {
+  late FakeApi api;
+  late MemoryTokenStore store;
+  late AuthRepository repository;
+
+  setUp(() {
+    api = FakeApi();
+    store = MemoryTokenStore();
+    repository = fakeRepository(api, store);
+  });
+
+  tearDown(() => repository.dispose());
+
+  Future<void> pumpApp(WidgetTester tester) async {
+    await tester.pumpWidget(
+      SpendlyApp(
+        initialMonth: const ReferenceMonth(2026, 12),
+        authRepository: repository,
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Finder field(String label) => find.widgetWithText(TextFormField, label);
+
+  testWidgets('com sessão guardada abre no resumo com o nome no topo', (
+    tester,
+  ) async {
+    store.token = 'refresh-0';
+    api.on(refresh, (_) => (200, tokensJson()));
+
+    await pumpApp(tester);
+
+    expect(find.text('Olá, Gildo'), findsOneWidget);
     expect(find.text('dez. 2026'), findsOneWidget);
     expect(
       find.textContaining('resumo financeiro de Dezembro de 2026'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('sem sessão pede login e valida o formato antes de enviar', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+
+    await tester.enterText(field('E-mail'), 'gildo');
+    await tester.tap(find.widgetWithText(FilledButton, 'Entrar'));
+    await tester.pump();
+
+    expect(find.text('Informe um e-mail válido.'), findsOneWidget);
+    expect(find.text('Informe sua senha.'), findsOneWidget);
+    expect(api.requests, isEmpty);
+  });
+
+  testWidgets('entra, vê o aviso de e-mail e sai', (tester) async {
+    api.on(
+      login,
+      (_) => (200, tokensJson(user: userJson(emailVerified: false))),
+    );
+    api.on(logout, (_) => (204, null));
+    await pumpApp(tester);
+
+    await tester.enterText(field('E-mail'), 'gildo@example.com');
+    await tester.enterText(field('Senha'), 'segredo123');
+    await tester.tap(find.widgetWithText(FilledButton, 'Entrar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Olá, Gildo'), findsOneWidget);
+    expect(find.textContaining('Confirme seu e-mail'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Conta de Gildo Cordeiro'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sair'));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(FilledButton, 'Entrar'), findsOneWidget);
+    expect(store.token, isNull);
+    expect(api.requestsTo(logout), hasLength(1));
+  });
+
+  testWidgets('"Já confirmei" tira o aviso quando o e-mail foi confirmado', (
+    tester,
+  ) async {
+    store.token = 'refresh-0';
+    api.on(
+      refresh,
+      (_) => (200, tokensJson(user: userJson(emailVerified: false))),
+    );
+    api.on('GET /v1/account', (_) => (200, userJson()));
+    await pumpApp(tester);
+    expect(find.textContaining('Confirme seu e-mail'), findsOneWidget);
+
+    await tester.tap(find.text('Já confirmei'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Confirme seu e-mail'), findsNothing);
+  });
+
+  testWidgets('mostra o erro de credenciais', (tester) async {
+    api.on(
+      login,
+      (_) => (
+        401,
+        problem(401, 'INVALID_CREDENTIALS', 'E-mail ou senha incorretos.'),
+      ),
+    );
+    await pumpApp(tester);
+
+    await tester.enterText(field('E-mail'), 'gildo@example.com');
+    await tester.enterText(field('Senha'), 'errada');
+    await tester.tap(find.widgetWithText(FilledButton, 'Entrar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('E-mail ou senha incorretos.'), findsOneWidget);
+  });
+
+  testWidgets('cria a conta e cai direto no app', (tester) async {
+    api.on(register, (_) => (201, userJson(emailVerified: false)));
+    api.on(
+      login,
+      (_) => (200, tokensJson(user: userJson(emailVerified: false))),
+    );
+    await pumpApp(tester);
+
+    await tester.tap(find.text('Não tem conta? Criar conta'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Nome'), 'Gildo Cordeiro');
+    await tester.enterText(field('E-mail'), 'gildo@example.com');
+    await tester.enterText(field('Senha'), 'segredo123');
+    await tester.tap(find.widgetWithText(FilledButton, 'Criar conta'));
+    await tester.pumpAndSettle();
+
+    expect(api.requestsTo(register).single.data, {
+      'name': 'Gildo Cordeiro',
+      'email': 'gildo@example.com',
+      'password': 'segredo123',
+    });
+    expect(find.text('Olá, Gildo'), findsOneWidget);
+    expect(find.text('Criar conta'), findsNothing);
+  });
+
+  testWidgets('sem rede ao abrir oferece tentar de novo', (tester) async {
+    store.token = 'refresh-0';
+    api.offline(refresh);
+    await pumpApp(tester);
+
+    expect(find.textContaining('Sem conexão'), findsOneWidget);
+
+    api.on(refresh, (_) => (200, tokensJson()));
+    await tester.tap(find.text('Tentar de novo'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Olá, Gildo'), findsOneWidget);
+  });
+
+  testWidgets('sem rede ao abrir permite entrar com outra conta', (
+    tester,
+  ) async {
+    store.token = 'refresh-0';
+    api.offline(refresh);
+    api.offline(logout);
+    await pumpApp(tester);
+
+    await tester.tap(find.text('Entrar com outra conta'));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(FilledButton, 'Entrar'), findsOneWidget);
+    expect(store.token, isNull);
   });
 }
