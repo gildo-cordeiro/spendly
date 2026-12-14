@@ -287,6 +287,207 @@ paths:
         novo e um cookie novo
       tags:
       - auth-web
+  /v1/categories:
+    get:
+      operationId: listCategories
+      parameters:
+      - in: query
+        name: includeArchived
+        required: false
+        schema:
+          type: boolean
+          default: false
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: "Lista as categorias do usuário, em ordem alfabética"
+      tags:
+      - categories
+    post:
+      description: O nome não pode repetir o de outra categoria ativa do usuário (CATEGORY_NAME_TAKEN).
+      operationId: createCategory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+          description: Created
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Cria uma categoria
+      tags:
+      - categories
+  /v1/categories/{id}:
+    delete:
+      description: Categoria com despesas não poderá ser excluída quando as despesas
+        existirem; use o arquivamento.
+      operationId: deleteCategory
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Exclui a categoria
+      tags:
+      - categories
+    get:
+      operationId: getCategory
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Devolve uma categoria do usuário
+      tags:
+      - categories
+    put:
+      operationId: updateCategory
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: "Altera nome, cor, ícone e grupo 50/30/20"
+      tags:
+      - categories
+  /v1/categories/{id}/archive:
+    post:
+      description: "Some da lista padrão e de novas despesas, mas o histórico continua\
+        \ ligado a ela."
+      operationId: archiveCategory
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Arquiva a categoria
+      tags:
+      - categories
+  /v1/categories/{id}/unarchive:
+    post:
+      operationId: unarchiveCategory
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Reativa uma categoria arquivada
+      tags:
+      - categories
 components:
   schemas:
     ApiProblem:
@@ -342,6 +543,69 @@ components:
       - refreshTokenExpiresAt
       - tokenType
       - user
+    Category:
+      type: object
+      properties:
+        archived:
+          type: boolean
+        budgetGroup:
+          type: string
+          description: "Grupo do método 50/30/20: necessidades, desejos, poupança\
+            \ ou ainda sem classificação"
+          enum:
+          - NEEDS
+          - WANTS
+          - SAVINGS
+          - UNCLASSIFIED
+        color:
+          type: string
+          example: "#5275D8"
+        icon:
+          type: string
+          description: "Nome de um ícone do Material Symbols, como home ou restaurant"
+          example: home
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - archived
+      - budgetGroup
+      - color
+      - icon
+      - id
+      - name
+    CategoryRequest:
+      type: object
+      properties:
+        budgetGroup:
+          type: string
+          description: "Grupo do método 50/30/20: necessidades, desejos, poupança\
+            \ ou ainda sem classificação"
+          enum:
+          - NEEDS
+          - WANTS
+          - SAVINGS
+          - UNCLASSIFIED
+        color:
+          type: string
+          example: "#5275D8"
+          pattern: "^#[0-9A-Fa-f]{6}$"
+        icon:
+          type: string
+          description: "Nome de um ícone do Material Symbols, como home ou restaurant"
+          example: home
+          pattern: "^[a-z0-9_]{1,50}$"
+        name:
+          type: string
+          maxLength: 50
+          minLength: 0
+      required:
+      - budgetGroup
+      - color
+      - icon
+      - name
     ConfirmEmailRequest:
       type: object
       properties:
@@ -366,6 +630,7 @@ components:
       - UNSUPPORTED_MEDIA_TYPE
       - TOO_MANY_REQUESTS
       - EMAIL_ALREADY_REGISTERED
+      - CATEGORY_NAME_TAKEN
       - INVALID_VERIFICATION_TOKEN
       - INVALID_CREDENTIALS
       - INVALID_REFRESH_TOKEN

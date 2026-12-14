@@ -16,6 +16,8 @@ import 'package:spendly_api/src/model/date.dart';
 
 import 'package:spendly_api/src/model/api_problem.dart';
 import 'package:spendly_api/src/model/auth_tokens.dart';
+import 'package:spendly_api/src/model/category.dart';
+import 'package:spendly_api/src/model/category_request.dart';
 import 'package:spendly_api/src/model/confirm_email_request.dart';
 import 'package:spendly_api/src/model/error_code.dart';
 import 'package:spendly_api/src/model/field_violation.dart';
@@ -32,6 +34,8 @@ part 'serializers.g.dart';
 @SerializersFor([
   ApiProblem,
   AuthTokens,
+  Category,
+  CategoryRequest,
   ConfirmEmailRequest,
   ErrorCode,
   FieldViolation,
@@ -51,6 +55,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Session)]),
         () => ListBuilder<Session>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(Category)]),
+        () => ListBuilder<Category>(),
       )
       ..add(const OneOfSerializer())
       ..add(const AnyOfSerializer())

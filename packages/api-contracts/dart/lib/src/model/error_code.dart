@@ -35,6 +35,8 @@ class ErrorCode extends EnumClass {
   static const ErrorCode TOO_MANY_REQUESTS = _$TOO_MANY_REQUESTS;
   @BuiltValueEnumConst(wireName: r'EMAIL_ALREADY_REGISTERED')
   static const ErrorCode EMAIL_ALREADY_REGISTERED = _$EMAIL_ALREADY_REGISTERED;
+  @BuiltValueEnumConst(wireName: r'CATEGORY_NAME_TAKEN')
+  static const ErrorCode CATEGORY_NAME_TAKEN = _$CATEGORY_NAME_TAKEN;
   @BuiltValueEnumConst(wireName: r'INVALID_VERIFICATION_TOKEN')
   static const ErrorCode INVALID_VERIFICATION_TOKEN = _$INVALID_VERIFICATION_TOKEN;
   @BuiltValueEnumConst(wireName: r'INVALID_CREDENTIALS')

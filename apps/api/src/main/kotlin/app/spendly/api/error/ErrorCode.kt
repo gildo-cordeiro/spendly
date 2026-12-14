@@ -32,6 +32,11 @@ enum class ErrorCode(val status: HttpStatus, val title: String, val defaultDetai
     ),
     TOO_MANY_REQUESTS(HttpStatus.TOO_MANY_REQUESTS, "Muitas requisições", "Aguarde um pouco e tente novamente."),
     EMAIL_ALREADY_REGISTERED(HttpStatus.CONFLICT, "E-mail já cadastrado", "Já existe uma conta com este e-mail."),
+    CATEGORY_NAME_TAKEN(
+        HttpStatus.CONFLICT,
+        "Categoria já existe",
+        "Já existe uma categoria ativa com este nome.",
+    ),
     INVALID_VERIFICATION_TOKEN(
         HttpStatus.BAD_REQUEST,
         "Link de verificação inválido",

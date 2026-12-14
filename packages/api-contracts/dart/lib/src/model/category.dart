@@ -1,0 +1,211 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+
+// ignore_for_file: unused_element
+import 'package:built_collection/built_collection.dart';
+import 'package:built_value/built_value.dart';
+import 'package:built_value/serializer.dart';
+
+part 'category.g.dart';
+
+/// Category
+///
+/// Properties:
+/// * [archived] 
+/// * [budgetGroup] - Grupo do método 50/30/20: necessidades, desejos, poupança ou ainda sem classificação
+/// * [color] 
+/// * [icon] - Nome de um ícone do Material Symbols, como home ou restaurant
+/// * [id] 
+/// * [name] 
+@BuiltValue()
+abstract class Category implements Built<Category, CategoryBuilder> {
+  @BuiltValueField(wireName: r'archived')
+  bool get archived;
+
+  /// Grupo do método 50/30/20: necessidades, desejos, poupança ou ainda sem classificação
+  @BuiltValueField(wireName: r'budgetGroup')
+  CategoryBudgetGroupEnum get budgetGroup;
+  // enum budgetGroupEnum {  NEEDS,  WANTS,  SAVINGS,  UNCLASSIFIED,  };
+
+  @BuiltValueField(wireName: r'color')
+  String get color;
+
+  /// Nome de um ícone do Material Symbols, como home ou restaurant
+  @BuiltValueField(wireName: r'icon')
+  String get icon;
+
+  @BuiltValueField(wireName: r'id')
+  String get id;
+
+  @BuiltValueField(wireName: r'name')
+  String get name;
+
+  Category._();
+
+  factory Category([void updates(CategoryBuilder b)]) = _$Category;
+
+  @BuiltValueHook(initializeBuilder: true)
+  static void _defaults(CategoryBuilder b) => b;
+
+  @BuiltValueSerializer(custom: true)
+  static Serializer<Category> get serializer => _$CategorySerializer();
+}
+
+class _$CategorySerializer implements PrimitiveSerializer<Category> {
+  @override
+  final Iterable<Type> types = const [Category, _$Category];
+
+  @override
+  final String wireName = r'Category';
+
+  Iterable<Object?> _serializeProperties(
+    Serializers serializers,
+    Category object, {
+    FullType specifiedType = FullType.unspecified,
+  }) sync* {
+    yield r'archived';
+    yield serializers.serialize(
+      object.archived,
+      specifiedType: const FullType(bool),
+    );
+    yield r'budgetGroup';
+    yield serializers.serialize(
+      object.budgetGroup,
+      specifiedType: const FullType(CategoryBudgetGroupEnum),
+    );
+    yield r'color';
+    yield serializers.serialize(
+      object.color,
+      specifiedType: const FullType(String),
+    );
+    yield r'icon';
+    yield serializers.serialize(
+      object.icon,
+      specifiedType: const FullType(String),
+    );
+    yield r'id';
+    yield serializers.serialize(
+      object.id,
+      specifiedType: const FullType(String),
+    );
+    yield r'name';
+    yield serializers.serialize(
+      object.name,
+      specifiedType: const FullType(String),
+    );
+  }
+
+  @override
+  Object serialize(
+    Serializers serializers,
+    Category object, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    return _serializeProperties(serializers, object, specifiedType: specifiedType).toList();
+  }
+
+  void _deserializeProperties(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+    required List<Object?> serializedList,
+    required CategoryBuilder result,
+    required List<Object?> unhandled,
+  }) {
+    for (var i = 0; i < serializedList.length; i += 2) {
+      final key = serializedList[i] as String;
+      final value = serializedList[i + 1];
+      switch (key) {
+        case r'archived':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.archived = valueDes;
+          break;
+        case r'budgetGroup':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(CategoryBudgetGroupEnum),
+          ) as CategoryBudgetGroupEnum;
+          result.budgetGroup = valueDes;
+          break;
+        case r'color':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.color = valueDes;
+          break;
+        case r'icon':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.icon = valueDes;
+          break;
+        case r'id':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.id = valueDes;
+          break;
+        case r'name':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.name = valueDes;
+          break;
+        default:
+          unhandled.add(key);
+          unhandled.add(value);
+          break;
+      }
+    }
+  }
+
+  @override
+  Category deserialize(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = CategoryBuilder();
+    final serializedList = (serialized as Iterable<Object?>).toList();
+    final unhandled = <Object?>[];
+    _deserializeProperties(
+      serializers,
+      serialized,
+      specifiedType: specifiedType,
+      serializedList: serializedList,
+      unhandled: unhandled,
+      result: result,
+    );
+    return result.build();
+  }
+}
+
+
+/// Grupo do método 50/30/20: necessidades, desejos, poupança ou ainda sem classificação
+class CategoryBudgetGroupEnum extends EnumClass {
+
+  @BuiltValueEnumConst(wireName: r'NEEDS')
+  static const CategoryBudgetGroupEnum NEEDS = _$categoryBudgetGroupEnum_NEEDS;
+  @BuiltValueEnumConst(wireName: r'WANTS')
+  static const CategoryBudgetGroupEnum WANTS = _$categoryBudgetGroupEnum_WANTS;
+  @BuiltValueEnumConst(wireName: r'SAVINGS')
+  static const CategoryBudgetGroupEnum SAVINGS = _$categoryBudgetGroupEnum_SAVINGS;
+  @BuiltValueEnumConst(wireName: r'UNCLASSIFIED')
+  static const CategoryBudgetGroupEnum UNCLASSIFIED = _$categoryBudgetGroupEnum_UNCLASSIFIED;
+
+  static Serializer<CategoryBudgetGroupEnum> get serializer => _$categoryBudgetGroupEnumSerializer;
+
+  const CategoryBudgetGroupEnum._(String name): super(name);
+
+  static BuiltSet<CategoryBudgetGroupEnum> get values => _$categoryBudgetGroupEnumValues;
+  static CategoryBudgetGroupEnum valueOf(String name) => _$categoryBudgetGroupEnumValueOf(name);
+}
+
