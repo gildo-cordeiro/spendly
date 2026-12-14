@@ -199,6 +199,34 @@ void main() {
     expect(find.textContaining('Nenhuma despesa'), findsOneWidget);
   });
 
+  testWidgets('mostra o erro da API quando não dá para excluir', (
+    tester,
+  ) async {
+    api.on(list, (_) => (200, [monthlyExpenseJson(expenseJson())]));
+    api.on(
+      remove,
+      (_) => (
+        409,
+        problem(
+          409,
+          'EXPENSE_HAS_PAID_INSTALLMENTS',
+          'A despesa tem parcelas pagas.',
+        ),
+      ),
+    );
+    await pumpTasks(tester);
+
+    await tester.tap(find.text('Mercado'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Excluir'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Excluir'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('A despesa tem parcelas pagas.'), findsOneWidget);
+    expect(find.text('Mercado'), findsOneWidget);
+  });
+
   testWidgets('com parcela paga trava valor, data e parcelas na edição', (
     tester,
   ) async {

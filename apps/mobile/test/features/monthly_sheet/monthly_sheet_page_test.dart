@@ -109,6 +109,29 @@ void main() {
     expect(find.widgetWithText(TextButton, 'Paga'), findsOneWidget);
   });
 
+  testWidgets('volta a parcela para pendente', (tester) async {
+    const unpay = 'POST /v1/expenses/$expenseId/installments/2/unpay';
+    api.on(
+      list,
+      (_) => (
+        200,
+        [
+          monthlyExpenseJson(
+            installmentExpense(secondPaid: true),
+            installment: 2,
+          ),
+        ],
+      ),
+    );
+    api.on(unpay, (_) => (200, installmentExpense()));
+    await pumpSheet(tester);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Paga'));
+    await tester.pumpAndSettle();
+
+    expect(api.requestsTo(unpay), hasLength(1));
+  });
+
   testWidgets('filtra por forma de pagamento pela API', (tester) async {
     api.on(list, (request) {
       final method = request.queryParameters['paymentMethod'];

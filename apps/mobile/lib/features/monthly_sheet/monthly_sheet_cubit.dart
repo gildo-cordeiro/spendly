@@ -231,7 +231,7 @@ class MonthlySheetCubit extends Cubit<MonthlySheetState>
     safeEmit(
       MonthlySheetState(
         month: month,
-        filters: filters,
+        filters: filters.withPaymentStatus(state.filters.paymentStatus),
         status: expenses.$2 == null ? SheetStatus.loaded : SheetStatus.failed,
         expenses: expenses.$1 ?? state.expenses,
         message: expenses.$2?.message,

@@ -98,7 +98,9 @@ class ExpenseRepository {
 
   Future<T> _changing<T>(Future<T> request) async {
     final result = await request;
-    _changes.add(null);
+    if (!_changes.isClosed) {
+      _changes.add(null);
+    }
     return result;
   }
 }

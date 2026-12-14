@@ -375,6 +375,7 @@ class _FilterChip extends StatelessWidget {
     return Semantics(
       button: true,
       label: 'Filtrar por $label: ${value ?? 'todas'}',
+      onTap: onPressed,
       excludeSemantics: true,
       child: InputChip(
         label: Text(value == null ? label : '$label: $value'),
