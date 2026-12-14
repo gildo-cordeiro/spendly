@@ -1,0 +1,478 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spendly_api/spendly_api.dart';
+
+import '../../app/ui/ui.dart';
+import '../../core/expenses/expense_repository.dart';
+import '../../core/format/date_format.dart';
+import '../auth/submission_state.dart';
+import 'expense_form_cubit.dart';
+import 'expense_labels.dart';
+
+class ExpenseFormPage extends StatelessWidget {
+  const ExpenseFormPage({required this.initialDate, this.expense, super.key});
+
+  final Date initialDate;
+  final Expense? expense;
+
+  static Future<bool?> open(
+    BuildContext context, {
+    required Date initialDate,
+    Expense? expense,
+  }) {
+    return Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) =>
+            ExpenseFormPage(initialDate: initialDate, expense: expense),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => ExpenseFormCubit(
+        context.read<ExpenseRepository>(),
+        expenseId: expense?.id,
+      )..loadCategories(),
+      child: ExpenseFormView(initialDate: initialDate, expense: expense),
+    );
+  }
+}
+
+class ExpenseFormView extends StatefulWidget {
+  const ExpenseFormView({required this.initialDate, this.expense, super.key});
+
+  final Date initialDate;
+  final Expense? expense;
+
+  @override
+  State<ExpenseFormView> createState() => _ExpenseFormViewState();
+}
+
+class _ExpenseFormViewState extends State<ExpenseFormView> {
+  static const _maxDescription = 120;
+  static const _maxAmountCents = 100000000000;
+  static const _maxInstallments = 60;
+
+  final _formKey = GlobalKey<FormState>();
+  late final _description = TextEditingController(
+    text: widget.expense?.description ?? '',
+  );
+  late int? _amountCents = widget.expense?.amountCents;
+  late String? _categoryId = widget.expense?.category.id;
+  late String? _paymentMethod = widget.expense?.paymentMethod.name;
+  late Date _date = widget.expense?.date ?? widget.initialDate;
+  late int _installmentCount = widget.expense?.installmentCount ?? 1;
+  late String _scope = widget.expense?.scope.name ?? 'PERSONAL';
+
+  bool get _hasPaidInstallments =>
+      widget.expense?.installments.any((installment) => installment.paid) ??
+      false;
+
+  @override
+  void dispose() {
+    _description.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+    context.read<ExpenseFormCubit>().submit(
+      ExpenseRequest(
+        (b) => b
+          ..description = _description.text.trim()
+          ..amountCents = _amountCents
+          ..categoryId = _categoryId
+          ..paymentMethod = ExpenseRequestPaymentMethodEnum.valueOf(
+            _paymentMethod!,
+          )
+          ..date = _date
+          ..installmentCount = _installmentCount
+          ..scope = ExpenseRequestScopeEnum.valueOf(_scope),
+      ),
+    );
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _date.toDateTime(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100, 12, 31),
+      helpText: 'Data da compra',
+    );
+    if (picked != null && mounted) {
+      setState(() => _date = picked.toDate());
+    }
+  }
+
+  String? _validateDescription(String? text) {
+    final description = text?.trim() ?? '';
+    if (description.isEmpty) {
+      return 'Informe a descrição.';
+    }
+    return null;
+  }
+
+  String? _validateAmount(int? cents) {
+    if (cents == null || cents <= 0) {
+      return 'Informe um valor maior que zero.';
+    }
+    if (cents > _maxAmountCents) {
+      return 'Valor acima do limite permitido.';
+    }
+    return null;
+  }
+
+  List<ChoiceOption> _categoryOptions(List<Category> categories) {
+    final current = widget.expense?.category;
+    final visible = [
+      for (final category in categories)
+        if (!category.archived || category.id == current?.id) category,
+    ];
+    if (current != null && !visible.any((c) => c.id == current.id)) {
+      visible.add(current);
+    }
+    return [
+      for (final category in visible)
+        ChoiceOption(
+          value: category.id,
+          label: category.archived
+              ? '${category.name} (arquivada)'
+              : category.name,
+          icon: categoryIcon(category.icon),
+        ),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<ExpenseFormCubit, ExpenseFormState>(
+      listenWhen: (previous, current) =>
+          previous.submission.status != current.submission.status &&
+          current.submission.status == SubmissionStatus.succeeded,
+      listener: (context, _) => Navigator.of(context).pop(true),
+      builder: (context, state) {
+        final submission = state.submission;
+        final enabled = !submission.submitting;
+        final locked = _hasPaidInstallments;
+        final fieldErrors = submission.fieldErrors;
+        const gap = SizedBox(height: SpendlySpacing.lg);
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(
+              widget.expense == null ? 'Nova despesa' : 'Editar despesa',
+            ),
+          ),
+          body: SafeArea(
+            child: Form(
+              key: _formKey,
+              child: ListView(
+                padding: const EdgeInsets.all(SpendlySpacing.lg),
+                children: [
+                  if (submission.status == SubmissionStatus.failed &&
+                      submission.message != null) ...[
+                    FormAlert(submission.message!),
+                    gap,
+                  ],
+                  if (locked) ...[
+                    Text(
+                      'Esta despesa tem parcelas pagas: valor, data e número '
+                      'de parcelas não podem mudar.',
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(color: SpendlyColors.textSecondary),
+                    ),
+                    gap,
+                  ],
+                  SpendlyTextField(
+                    label: 'Descrição',
+                    hint: 'Ex.: Mercado',
+                    controller: _description,
+                    validator: _validateDescription,
+                    errorText: fieldErrors['description'],
+                    enabled: enabled,
+                    textInputAction: TextInputAction.next,
+                    inputFormatters: [
+                      LengthLimitingTextInputFormatter(_maxDescription),
+                    ],
+                  ),
+                  gap,
+                  MoneyField(
+                    label: 'Valor total',
+                    initialCents: _amountCents,
+                    onChanged: (cents) => _amountCents = cents,
+                    validator: _validateAmount,
+                    errorText: fieldErrors['amountCents'],
+                    enabled: enabled && !locked,
+                  ),
+                  gap,
+                  _CategoryField(
+                    state: state,
+                    options: _categoryOptions,
+                    value: _categoryId,
+                    errorText: fieldErrors['categoryId'],
+                    enabled: enabled,
+                    onChanged: (id) => setState(() => _categoryId = id),
+                  ),
+                  gap,
+                  ChoiceField(
+                    label: 'Forma de pagamento',
+                    options: [
+                      for (final MapEntry(:key, :value)
+                          in paymentMethodLabels.entries)
+                        ChoiceOption(value: key, label: value),
+                    ],
+                    value: _paymentMethod,
+                    requiredMessage: 'Escolha a forma de pagamento.',
+                    errorText: fieldErrors['paymentMethod'],
+                    enabled: enabled,
+                    onChanged: (method) =>
+                        setState(() => _paymentMethod = method),
+                  ),
+                  gap,
+                  _DateField(
+                    date: _date,
+                    errorText: fieldErrors['date'],
+                    onTap: enabled && !locked ? _pickDate : null,
+                  ),
+                  gap,
+                  DropdownButtonFormField<int>(
+                    initialValue: _installmentCount,
+                    decoration: InputDecoration(
+                      labelText: 'Parcelas',
+                      helperText: 'A 1ª parcela vence na data da compra.',
+                      errorText: fieldErrors['installmentCount'],
+                    ),
+                    items: [
+                      for (var count = 1; count <= _maxInstallments; count++)
+                        DropdownMenuItem(
+                          value: count,
+                          child: Text(count == 1 ? 'À vista' : '${count}x'),
+                        ),
+                    ],
+                    onChanged: enabled && !locked
+                        ? (count) =>
+                              setState(() => _installmentCount = count ?? 1)
+                        : null,
+                  ),
+                  gap,
+                  ChoiceField(
+                    label: 'Pessoal ou compartilhada',
+                    options: [
+                      for (final MapEntry(:key, :value) in scopeLabels.entries)
+                        ChoiceOption(
+                          value: key,
+                          label: value,
+                          icon: scopeIcon(key),
+                        ),
+                    ],
+                    value: _scope,
+                    errorText: fieldErrors['scope'],
+                    enabled: enabled,
+                    onChanged: (scope) => setState(() => _scope = scope),
+                  ),
+                  const SizedBox(height: SpendlySpacing.xl),
+                  SpendlyButton(
+                    label: 'Salvar despesa',
+                    icon: Icons.check,
+                    onPressed: _submit,
+                    loading: submission.submitting,
+                    expand: true,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _CategoryField extends StatelessWidget {
+  const _CategoryField({
+    required this.state,
+    required this.options,
+    required this.value,
+    required this.onChanged,
+    required this.enabled,
+    this.errorText,
+  });
+
+  final ExpenseFormState state;
+  final List<ChoiceOption> Function(List<Category>) options;
+  final String? value;
+  final ValueChanged<String> onChanged;
+  final bool enabled;
+  final String? errorText;
+
+  @override
+  Widget build(BuildContext context) {
+    final categories = state.categories;
+    final error = state.categoriesError;
+    if (categories == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _FieldLabel('Categoria'),
+          const SizedBox(height: SpendlySpacing.sm),
+          if (error == null)
+            const LinearProgressIndicator(
+              semanticsLabel: 'Carregando categorias',
+            )
+          else ...[
+            Text(error),
+            TextButton(
+              onPressed: context.read<ExpenseFormCubit>().loadCategories,
+              child: const Text('Tentar de novo'),
+            ),
+          ],
+        ],
+      );
+    }
+    return ChoiceField(
+      label: 'Categoria',
+      options: options(categories),
+      value: value,
+      requiredMessage: 'Escolha a categoria.',
+      errorText: errorText,
+      enabled: enabled,
+      onChanged: onChanged,
+    );
+  }
+}
+
+class _DateField extends StatelessWidget {
+  const _DateField({required this.date, required this.onTap, this.errorText});
+
+  final Date date;
+  final VoidCallback? onTap;
+  final String? errorText;
+
+  @override
+  Widget build(BuildContext context) {
+    final formatted = formatDate(date);
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      label: 'Data da compra, $formatted',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(SpendlySpacing.radiusSm),
+        child: InputDecorator(
+          decoration: InputDecoration(
+            labelText: 'Data da compra',
+            errorText: errorText,
+            enabled: onTap != null,
+            suffixIcon: const Icon(Icons.calendar_today_outlined),
+          ),
+          child: Text(formatted),
+        ),
+      ),
+    );
+  }
+}
+
+class ChoiceOption {
+  const ChoiceOption({required this.value, required this.label, this.icon});
+
+  final String value;
+  final String label;
+  final IconData? icon;
+}
+
+class ChoiceField extends StatelessWidget {
+  const ChoiceField({
+    required this.label,
+    required this.options,
+    required this.value,
+    required this.onChanged,
+    this.requiredMessage,
+    this.errorText,
+    this.enabled = true,
+    super.key,
+  });
+
+  final String label;
+  final List<ChoiceOption> options;
+  final String? value;
+  final ValueChanged<String> onChanged;
+  final String? requiredMessage;
+  final String? errorText;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return FormField<String>(
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      validator: (_) => value == null ? requiredMessage : null,
+      builder: (field) {
+        final error = field.errorText ?? errorText;
+        return Semantics(
+          label: label,
+          container: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _FieldLabel(label),
+              const SizedBox(height: SpendlySpacing.sm),
+              Wrap(
+                spacing: SpendlySpacing.sm,
+                runSpacing: SpendlySpacing.sm,
+                children: [
+                  for (final option in options)
+                    CategoryChip(
+                      label: option.label,
+                      icon: option.icon,
+                      selected: option.value == value,
+                      onSelected: enabled
+                          ? (_) {
+                              onChanged(option.value);
+                              field.didChange(option.value);
+                            }
+                          : null,
+                    ),
+                ],
+              ),
+              if (error != null)
+                Padding(
+                  padding: const EdgeInsets.only(
+                    top: SpendlySpacing.xs,
+                    left: SpendlySpacing.lg,
+                  ),
+                  child: Text(
+                    error,
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: SpendlyColors.danger),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _FieldLabel extends StatelessWidget {
+  const _FieldLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.bodyMedium
+            ?.copyWith(color: SpendlyColors.textSecondary),
+      ),
+    );
+  }
+}
