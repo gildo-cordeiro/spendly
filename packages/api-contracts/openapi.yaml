@@ -784,6 +784,48 @@ paths:
       summary: Volta a parcela para pendente
       tags:
       - expenses
+  /v1/summaries/{month}:
+    get:
+      description: "Considera só as parcelas que vencem no mês, das despesas registradas\
+        \ pelo usuário. Serve para qualquer mês, passado ou futuro. Sem scope, soma\
+        \ pessoais e compartilhadas."
+      operationId: getMonthlySummary
+      parameters:
+      - in: path
+        name: month
+        required: true
+        schema:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+      - in: query
+        name: scope
+        required: false
+        schema:
+          type: string
+          description: Despesa pessoal ou compartilhada com a conta do casal
+          enum:
+          - PERSONAL
+          - SHARED
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonthlySummary"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: "Resumo do mês: total, pago e pendente, categorias, grupos 50/30/20\
+        \ e próximas parcelas"
+      tags:
+      - summaries
 components:
   schemas:
     ApiProblem:
@@ -839,6 +881,30 @@ components:
       - refreshTokenExpiresAt
       - tokenType
       - user
+    BudgetGroupShare:
+      type: object
+      properties:
+        budgetGroup:
+          type: string
+          description: "Grupo do método 50/30/20: necessidades, desejos, poupança\
+            \ ou ainda sem classificação"
+          enum:
+          - NEEDS
+          - WANTS
+          - SAVINGS
+          - UNCLASSIFIED
+        shareBasisPoints:
+          type: integer
+          format: int32
+          description: Participação no total do mês em pontos-base (10000 = 100%);
+            as participações da lista somam 10000
+        totalCents:
+          type: integer
+          format: int64
+      required:
+      - budgetGroup
+      - shareBasisPoints
+      - totalCents
     Category:
       type: object
       properties:
@@ -902,6 +968,23 @@ components:
       - color
       - icon
       - name
+    CategoryShare:
+      type: object
+      properties:
+        category:
+          $ref: "#/components/schemas/Category"
+        shareBasisPoints:
+          type: integer
+          format: int32
+          description: Participação no total do mês em pontos-base (10000 = 100%);
+            as participações da lista somam 10000
+        totalCents:
+          type: integer
+          format: int64
+      required:
+      - category
+      - shareBasisPoints
+      - totalCents
     CategorySpending:
       type: object
       properties:
@@ -1131,6 +1214,59 @@ components:
       required:
       - expense
       - installment
+    MonthlySummary:
+      type: object
+      properties:
+        byBudgetGroup:
+          type: array
+          description: "Os quatro grupos do 50/30/20, sempre presentes"
+          items:
+            $ref: "#/components/schemas/BudgetGroupShare"
+        byCategory:
+          type: array
+          description: "Categorias com gasto no mês, da maior para a menor"
+          items:
+            $ref: "#/components/schemas/CategoryShare"
+        month:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+        nextMonth:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+        paidCents:
+          type: integer
+          format: int64
+          description: "Parte do total já marcada como paga, em centavos"
+        pendingCents:
+          type: integer
+          format: int64
+          description: "Parte do total ainda pendente, em centavos"
+        previousMonth:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+        totalCents:
+          type: integer
+          format: int64
+          description: "Soma das parcelas que vencem no mês, em centavos"
+        upcomingInstallments:
+          type: array
+          description: Até 10 parcelas pendentes de compras parceladas que vencem
+            depois do mês
+          items:
+            $ref: "#/components/schemas/UpcomingInstallment"
+      required:
+      - byBudgetGroup
+      - byCategory
+      - month
+      - nextMonth
+      - paidCents
+      - pendingCents
+      - previousMonth
+      - totalCents
+      - upcomingInstallments
     RefreshTokenRequest:
       type: object
       properties:
@@ -1193,6 +1329,37 @@ components:
       - current
       - id
       - lastUsedAt
+    UpcomingInstallment:
+      type: object
+      properties:
+        amountCents:
+          type: integer
+          format: int64
+          description: Valor da parcela em centavos
+        category:
+          $ref: "#/components/schemas/Category"
+        description:
+          type: string
+        dueDate:
+          type: string
+          format: date
+        expenseId:
+          type: string
+          format: uuid
+        installmentCount:
+          type: integer
+          format: int32
+        number:
+          type: integer
+          format: int32
+      required:
+      - amountCents
+      - category
+      - description
+      - dueDate
+      - expenseId
+      - installmentCount
+      - number
     User:
       type: object
       properties:

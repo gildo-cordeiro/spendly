@@ -76,14 +76,17 @@ All URIs are relative to *http://localhost*
 *ExpensesApi* | [**payInstallment**](docs/ExpensesApi.md#payinstallment) | **POST** /v1/expenses/{id}/installments/{number}/pay | Marca a parcela como paga
 *ExpensesApi* | [**unpayInstallment**](docs/ExpensesApi.md#unpayinstallment) | **POST** /v1/expenses/{id}/installments/{number}/unpay | Volta a parcela para pendente
 *ExpensesApi* | [**updateExpense**](docs/ExpensesApi.md#updateexpense) | **PUT** /v1/expenses/{id} | Altera uma despesa
+*SummariesApi* | [**getMonthlySummary**](docs/SummariesApi.md#getmonthlysummary) | **GET** /v1/summaries/{month} | Resumo do mês: total, pago e pendente, categorias, grupos 50/30/20 e próximas parcelas
 
 
 ### Models
 
 - [ApiProblem](docs/ApiProblem.md)
 - [AuthTokens](docs/AuthTokens.md)
+- [BudgetGroupShare](docs/BudgetGroupShare.md)
 - [Category](docs/Category.md)
 - [CategoryRequest](docs/CategoryRequest.md)
+- [CategoryShare](docs/CategoryShare.md)
 - [CategorySpending](docs/CategorySpending.md)
 - [ConfirmEmailRequest](docs/ConfirmEmailRequest.md)
 - [ErrorCode](docs/ErrorCode.md)
@@ -94,10 +97,12 @@ All URIs are relative to *http://localhost*
 - [Installment](docs/Installment.md)
 - [LoginRequest](docs/LoginRequest.md)
 - [MonthlyExpense](docs/MonthlyExpense.md)
+- [MonthlySummary](docs/MonthlySummary.md)
 - [RefreshTokenRequest](docs/RefreshTokenRequest.md)
 - [RegisterRequest](docs/RegisterRequest.md)
 - [ResendVerificationRequest](docs/ResendVerificationRequest.md)
 - [Session](docs/Session.md)
+- [UpcomingInstallment](docs/UpcomingInstallment.md)
 - [User](docs/User.md)
 - [WebAuthTokens](docs/WebAuthTokens.md)
 

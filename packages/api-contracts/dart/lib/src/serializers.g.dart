@@ -10,10 +10,13 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ApiProblem.serializer)
       ..add(AuthTokens.serializer)
       ..add(AuthTokensTokenTypeEnum.serializer)
+      ..add(BudgetGroupShare.serializer)
+      ..add(BudgetGroupShareBudgetGroupEnum.serializer)
       ..add(Category.serializer)
       ..add(CategoryBudgetGroupEnum.serializer)
       ..add(CategoryRequest.serializer)
       ..add(CategoryRequestBudgetGroupEnum.serializer)
+      ..add(CategoryShare.serializer)
       ..add(CategorySpending.serializer)
       ..add(ConfirmEmailRequest.serializer)
       ..add(ErrorCode.serializer)
@@ -28,13 +31,25 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(Installment.serializer)
       ..add(LoginRequest.serializer)
       ..add(MonthlyExpense.serializer)
+      ..add(MonthlySummary.serializer)
       ..add(RefreshTokenRequest.serializer)
       ..add(RegisterRequest.serializer)
       ..add(ResendVerificationRequest.serializer)
       ..add(Session.serializer)
+      ..add(UpcomingInstallment.serializer)
       ..add(User.serializer)
       ..add(WebAuthTokens.serializer)
       ..add(WebAuthTokensTokenTypeEnum.serializer)
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(BudgetGroupShare)]),
+          () => ListBuilder<BudgetGroupShare>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(CategoryShare)]),
+          () => ListBuilder<CategoryShare>())
+      ..addBuilderFactory(
+          const FullType(
+              BuiltList, const [const FullType(UpcomingInstallment)]),
+          () => ListBuilder<UpcomingInstallment>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(FieldViolation)]),
           () => ListBuilder<FieldViolation>())

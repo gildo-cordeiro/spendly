@@ -1,0 +1,197 @@
+package app.spendly.api.summary
+
+import app.spendly.api.TestcontainersConfig
+import java.util.UUID
+import org.hamcrest.Matchers.contains
+import org.hamcrest.Matchers.empty
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.context.annotation.Import
+import org.springframework.http.MediaType
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.jdbc.core.queryForObject
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.ResultActionsDsl
+import org.springframework.test.web.servlet.get
+import org.springframework.test.web.servlet.post
+import tools.jackson.databind.ObjectMapper
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Import(TestcontainersConfig::class)
+class MonthlySummaryTest(
+    @Autowired private val mvc: MockMvc,
+    @Autowired private val jdbc: JdbcTemplate,
+    @Autowired private val json: ObjectMapper,
+) {
+    private lateinit var gildo: UUID
+    private lateinit var other: UUID
+
+    @BeforeEach
+    fun setUp() {
+        jdbc.update("delete from refresh_tokens")
+        jdbc.update("delete from auth_sessions")
+        jdbc.update("delete from email_verification_tokens")
+        jdbc.update("delete from expense_installments")
+        jdbc.update("delete from expenses")
+        jdbc.update("delete from categories")
+        jdbc.update("delete from users")
+        gildo = register("Gildo", "gildo@example.com")
+        other = register("Outra", "outra@example.com")
+    }
+
+    @Test
+    fun `resume o mes considerando so as parcelas que vencem nele`() {
+        create(gildo, "Moradia", "Aluguel", 150000, "2026-12-05")
+        create(gildo, "Lazer", "Cinema", 5000, "2026-12-20")
+        create(gildo, "Compras pessoais", "Celular", 60000, "2026-11-10", installmentCount = 6)
+        create(gildo, "Lazer", "Novembro", 99999, "2026-11-30")
+        create(other, "Moradia", "Da outra", 77777, "2026-12-05")
+
+        summary(gildo, "2026-12").andExpect {
+            status { isOk() }
+            jsonPath("$.month") { value("2026-12") }
+            jsonPath("$.previousMonth") { value("2026-11") }
+            jsonPath("$.nextMonth") { value("2027-01") }
+            jsonPath("$.totalCents") { value(165000) }
+            jsonPath("$.paidCents") { value(0) }
+            jsonPath("$.pendingCents") { value(165000) }
+            jsonPath("$.byCategory[*].category.name") { value(contains("Moradia", "Compras pessoais", "Lazer")) }
+            jsonPath("$.byCategory[*].totalCents") { value(contains(150000, 10000, 5000)) }
+            jsonPath("$.byCategory[*].shareBasisPoints") { value(contains(9091, 606, 303)) }
+            jsonPath("$.byBudgetGroup[*].budgetGroup") { value(contains("NEEDS", "WANTS", "SAVINGS", "UNCLASSIFIED")) }
+            jsonPath("$.byBudgetGroup[*].totalCents") { value(contains(150000, 15000, 0, 0)) }
+        }
+    }
+
+    @Test
+    fun `participacoes somam 100 por cento mesmo com valores iguais`() {
+        create(gildo, "Moradia", "A", 1000, "2026-12-01")
+        create(gildo, "Lazer", "B", 1000, "2026-12-01")
+        create(gildo, "Viagens", "C", 1000, "2026-12-01")
+
+        summary(gildo, "2026-12").andExpect {
+            jsonPath("$.byCategory[*].shareBasisPoints") { value(contains(3334, 3333, 3333)) }
+            jsonPath("$.byBudgetGroup[*].shareBasisPoints") { value(contains(3333, 6667, 0, 0)) }
+        }
+    }
+
+    @Test
+    fun `filtra pessoais e compartilhadas e nao mistura usuarios`() {
+        create(gildo, "Moradia", "Aluguel", 150000, "2026-12-05", scope = "SHARED")
+        create(gildo, "Lazer", "Cinema", 5000, "2026-12-20")
+        create(other, "Lazer", "Parcelado da outra", 30000, "2026-12-01", installmentCount = 3)
+
+        summary(gildo, "2026-12", "&scope=SHARED").andExpect { jsonPath("$.totalCents") { value(150000) } }
+        summary(gildo, "2026-12", "&scope=PERSONAL").andExpect {
+            jsonPath("$.totalCents") { value(5000) }
+            jsonPath("$.upcomingInstallments") { value(empty<Any>()) }
+        }
+    }
+
+    @Test
+    fun `parcela de compra de 31 de janeiro entra no resumo de fevereiro`() {
+        create(gildo, "Compras pessoais", "Notebook", 300000, "2027-01-31", installmentCount = 3)
+
+        summary(gildo, "2027-02").andExpect {
+            jsonPath("$.totalCents") { value(100000) }
+            jsonPath("$.upcomingInstallments[0].dueDate") { value("2027-03-31") }
+        }
+    }
+
+    @Test
+    fun `separa pago e pendente`() {
+        val aluguel = create(gildo, "Moradia", "Aluguel", 150000, "2026-12-05")
+        create(gildo, "Lazer", "Cinema", 5000, "2026-12-20")
+        mvc.post("/v1/expenses/$aluguel/installments/1/pay") { with(asUser(gildo)) }
+
+        summary(gildo, "2026-12").andExpect {
+            jsonPath("$.paidCents") { value(150000) }
+            jsonPath("$.pendingCents") { value(5000) }
+        }
+    }
+
+    @Test
+    fun `proximas parcelas pendentes vencem depois do mes, em ordem`() {
+        val celular = create(gildo, "Compras pessoais", "Celular", 30000, "2026-11-10", installmentCount = 3)
+        create(gildo, "Lazer", "Show", 20000, "2026-12-28", installmentCount = 2)
+        create(gildo, "Moradia", "Aluguel de janeiro", 150000, "2027-01-05")
+        mvc.post("/v1/expenses/$celular/installments/3/pay") { with(asUser(gildo)) }
+
+        summary(gildo, "2026-12").andExpect {
+            jsonPath("$.upcomingInstallments[*].description") { value(contains("Show")) }
+            jsonPath("$.upcomingInstallments[0].number") { value(2) }
+            jsonPath("$.upcomingInstallments[0].installmentCount") { value(2) }
+            jsonPath("$.upcomingInstallments[0].amountCents") { value(10000) }
+            jsonPath("$.upcomingInstallments[0].dueDate") { value("2027-01-28") }
+        }
+        summary(gildo, "2026-11").andExpect {
+            jsonPath("$.upcomingInstallments[*].description") { value(contains("Celular", "Show", "Show")) }
+            jsonPath("$.upcomingInstallments[*].number") { value(contains(2, 1, 2)) }
+        }
+    }
+
+    @Test
+    fun `mes sem despesas e meses passados respondem resumo vazio`() {
+        summary(gildo, "2020-02").andExpect {
+            status { isOk() }
+            jsonPath("$.totalCents") { value(0) }
+            jsonPath("$.byCategory") { value(empty<Any>()) }
+            jsonPath("$.byBudgetGroup[*].shareBasisPoints") { value(contains(0, 0, 0, 0)) }
+            jsonPath("$.upcomingInstallments") { value(empty<Any>()) }
+        }
+    }
+
+    @Test
+    fun `mes invalido e autenticacao`() {
+        summary(gildo, "2026-13").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("VALIDATION_FAILED") }
+        }
+        mvc.get("/v1/summaries/2026-12").andExpect { status { isUnauthorized() } }
+    }
+
+    private fun summary(user: UUID, month: String, query: String = ""): ResultActionsDsl =
+        mvc.get("/v1/summaries/$month?${query.removePrefix("&")}") { with(asUser(user)) }
+
+    private fun create(
+        user: UUID,
+        category: String,
+        description: String,
+        amountCents: Long,
+        date: String,
+        installmentCount: Int = 1,
+        scope: String = "PERSONAL",
+    ): UUID {
+        val categoryId = jdbc.queryForObject<UUID>(
+            "select id from categories where user_id = ? and name = ?",
+            user,
+            category,
+        )
+        val body = mvc.post("/v1/expenses") {
+            with(asUser(user))
+            contentType = MediaType.APPLICATION_JSON
+            content = """
+                {"description":"$description","amountCents":$amountCents,"categoryId":"$categoryId",
+                 "paymentMethod":"CREDIT","date":"$date","installmentCount":$installmentCount,"scope":"$scope"}
+            """
+        }.andExpect { status { isCreated() } }.andReturn().response.contentAsString
+        return UUID.fromString(json.readTree(body)["id"].asString())
+    }
+
+    private fun register(name: String, email: String): UUID {
+        val body = mvc.post("/v1/auth/register") {
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"name": "$name", "email": "$email", "password": "senha-forte-123"}"""
+        }.andExpect { status { isCreated() } }.andReturn().response.contentAsString
+        return UUID.fromString(json.readTree(body)["id"].asString())
+    }
+
+    private fun asUser(user: UUID) = jwt().jwt { it.subject(user.toString()) }
+}

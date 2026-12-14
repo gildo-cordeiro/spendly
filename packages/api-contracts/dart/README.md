@@ -91,14 +91,17 @@ Class | Method | HTTP request | Description
 [*ExpensesApi*](doc/ExpensesApi.md) | [**payInstallment**](doc/ExpensesApi.md#payinstallment) | **POST** /v1/expenses/{id}/installments/{number}/pay | Marca a parcela como paga
 [*ExpensesApi*](doc/ExpensesApi.md) | [**unpayInstallment**](doc/ExpensesApi.md#unpayinstallment) | **POST** /v1/expenses/{id}/installments/{number}/unpay | Volta a parcela para pendente
 [*ExpensesApi*](doc/ExpensesApi.md) | [**updateExpense**](doc/ExpensesApi.md#updateexpense) | **PUT** /v1/expenses/{id} | Altera uma despesa
+[*SummariesApi*](doc/SummariesApi.md) | [**getMonthlySummary**](doc/SummariesApi.md#getmonthlysummary) | **GET** /v1/summaries/{month} | Resumo do mês: total, pago e pendente, categorias, grupos 50/30/20 e próximas parcelas
 
 
 ## Documentation For Models
 
  - [ApiProblem](doc/ApiProblem.md)
  - [AuthTokens](doc/AuthTokens.md)
+ - [BudgetGroupShare](doc/BudgetGroupShare.md)
  - [Category](doc/Category.md)
  - [CategoryRequest](doc/CategoryRequest.md)
+ - [CategoryShare](doc/CategoryShare.md)
  - [CategorySpending](doc/CategorySpending.md)
  - [ConfirmEmailRequest](doc/ConfirmEmailRequest.md)
  - [ErrorCode](doc/ErrorCode.md)
@@ -109,10 +112,12 @@ Class | Method | HTTP request | Description
  - [Installment](doc/Installment.md)
  - [LoginRequest](doc/LoginRequest.md)
  - [MonthlyExpense](doc/MonthlyExpense.md)
+ - [MonthlySummary](doc/MonthlySummary.md)
  - [RefreshTokenRequest](doc/RefreshTokenRequest.md)
  - [RegisterRequest](doc/RegisterRequest.md)
  - [ResendVerificationRequest](doc/ResendVerificationRequest.md)
  - [Session](doc/Session.md)
+ - [UpcomingInstallment](doc/UpcomingInstallment.md)
  - [User](doc/User.md)
  - [WebAuthTokens](doc/WebAuthTokens.md)
 

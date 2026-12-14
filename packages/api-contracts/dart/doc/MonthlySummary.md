@@ -1,0 +1,23 @@
+# spendly_api.model.MonthlySummary
+
+## Load the model package
+```dart
+import 'package:spendly_api/api.dart';
+```
+
+## Properties
+Name | Type | Description | Notes
+------------ | ------------- | ------------- | -------------
+**byBudgetGroup** | [**BuiltList&lt;BudgetGroupShare&gt;**](BudgetGroupShare.md) | Os quatro grupos do 50/30/20, sempre presentes | 
+**byCategory** | [**BuiltList&lt;CategoryShare&gt;**](CategoryShare.md) | Categorias com gasto no mês, da maior para a menor | 
+**month** | **String** |  | 
+**nextMonth** | **String** |  | 
+**paidCents** | **int** | Parte do total já marcada como paga, em centavos | 
+**pendingCents** | **int** | Parte do total ainda pendente, em centavos | 
+**previousMonth** | **String** |  | 
+**totalCents** | **int** | Soma das parcelas que vencem no mês, em centavos | 
+**upcomingInstallments** | [**BuiltList&lt;UpcomingInstallment&gt;**](UpcomingInstallment.md) | Até 10 parcelas pendentes de compras parceladas que vencem depois do mês | 
+
+[[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
+
+
