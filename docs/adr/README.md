@@ -37,3 +37,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0009](0009-autenticacao-propria-com-jwt-e-refresh-rotativo.md) | Autenticar na própria API com JWT curto e refresh token rotativo | Aceita |
 | [0010](0010-api-em-kotlin-com-gradle.md) | Escrever a API em Kotlin, com Gradle, dentro de apps/ | Aceita |
 | [0011](0011-sessao-da-web-com-cookie-e-proxy.md) | Sessão da web com refresh token em cookie HttpOnly e proxy no Cloudflare Pages | Aceita |
+| [0012](0012-estado-e-sessao-do-app-mobile.md) | Usar Cubit (flutter_bloc) para estado e DI e guardar a sessão do app no Keystore | Aceita |

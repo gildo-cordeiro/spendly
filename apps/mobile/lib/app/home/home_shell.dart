@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:spendly_api/spendly_api.dart';
+
 import '../../core/date/reference_month.dart';
+import '../../features/auth/account_button.dart';
+import '../../features/auth/email_verification_banner.dart';
 import '../../features/monthly_sheet/monthly_sheet_page.dart';
 import '../../features/summary/summary_page.dart';
 import '../../features/tasks/tasks_page.dart';
@@ -35,9 +39,16 @@ enum HomeDestination {
 }
 
 class HomeShell extends StatefulWidget {
-  const HomeShell({required this.initialMonth, super.key});
+  const HomeShell({
+    required this.initialMonth,
+    required this.user,
+    required this.onSignOut,
+    super.key,
+  });
 
   final ReferenceMonth initialMonth;
+  final User user;
+  final VoidCallback onSignOut;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -47,11 +58,27 @@ class _HomeShellState extends State<HomeShell> {
   var _destination = HomeDestination.summary;
   late var _month = widget.initialMonth;
 
+  String get _firstName => widget.user.name.trim().split(RegExp(r'\s+')).first;
+
   @override
   Widget build(BuildContext context) {
+    final user = widget.user;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_destination.label),
+        leading: AccountButton(user: user, onSignOut: widget.onSignOut),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(_destination.label),
+            if (_firstName.isNotEmpty)
+              Text(
+                'Olá, $_firstName',
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: SpendlyColors.textSecondary),
+              ),
+          ],
+        ),
         actions: [
           MonthPicker(
             value: _month,
@@ -61,12 +88,19 @@ class _HomeShellState extends State<HomeShell> {
           const SizedBox(width: SpendlySpacing.xs),
         ],
       ),
-      body: IndexedStack(
-        index: _destination.index,
+      body: Column(
         children: [
-          TasksPage(month: _month),
-          SummaryPage(month: _month),
-          MonthlySheetPage(month: _month),
+          if (!user.emailVerified) EmailVerificationBanner(email: user.email),
+          Expanded(
+            child: IndexedStack(
+              index: _destination.index,
+              children: [
+                TasksPage(month: _month),
+                SummaryPage(month: _month),
+                MonthlySheetPage(month: _month),
+              ],
+            ),
+          ),
         ],
       ),
       bottomNavigationBar: NavigationBar(

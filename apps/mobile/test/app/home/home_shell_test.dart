@@ -3,12 +3,25 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendly/app/home/home_shell.dart';
 import 'package:spendly/app/theme/spendly_theme.dart';
 import 'package:spendly/core/date/reference_month.dart';
+import 'package:spendly_api/spendly_api.dart';
+
+final verifiedUser = User(
+  (b) => b
+    ..id = '6f1c9a52-1d2b-4b7e-9f1e-0a6c2c1d3e4f'
+    ..name = 'Gildo Cordeiro'
+    ..email = 'gildo@example.com'
+    ..emailVerified = true,
+);
 
 extension on WidgetTester {
-  Future<void> pumpShell() => pumpWidget(
+  Future<void> pumpShell({VoidCallback? onSignOut}) => pumpWidget(
     MaterialApp(
       theme: SpendlyTheme.light(),
-      home: const HomeShell(initialMonth: ReferenceMonth(2026, 12)),
+      home: HomeShell(
+        initialMonth: const ReferenceMonth(2026, 12),
+        user: verifiedUser,
+        onSignOut: onSignOut ?? () {},
+      ),
     ),
   );
 
@@ -64,6 +77,23 @@ void main() {
 
     await tester.tapTab('Planilha');
     expect(find.textContaining('despesas de Janeiro de 2027'), findsOneWidget);
+  });
+
+  testWidgets('mostra o primeiro nome no topo e sai pela conta', (
+    tester,
+  ) async {
+    var signedOut = false;
+    await tester.pumpShell(onSignOut: () => signedOut = true);
+
+    expect(find.text('Olá, Gildo'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Conta de Gildo Cordeiro'));
+    await tester.pumpAndSettle();
+    expect(find.text('gildo@example.com'), findsOneWidget);
+
+    await tester.tap(find.text('Sair'));
+    await tester.pumpAndSettle();
+    expect(signedOut, isTrue);
   });
 
   testWidgets('não estoura o layout numa tela de 320dp', (tester) async {
