@@ -16,7 +16,9 @@ docs/ExpenseAuthor.md
 docs/ExpenseRequest.md
 docs/ExpensesApi.md
 docs/FieldViolation.md
+docs/Installment.md
 docs/LoginRequest.md
+docs/MonthlyExpense.md
 docs/RefreshTokenRequest.md
 docs/RegisterRequest.md
 docs/ResendVerificationRequest.md
@@ -42,7 +44,9 @@ src/models/Expense.ts
 src/models/ExpenseAuthor.ts
 src/models/ExpenseRequest.ts
 src/models/FieldViolation.ts
+src/models/Installment.ts
 src/models/LoginRequest.ts
+src/models/MonthlyExpense.ts
 src/models/RefreshTokenRequest.ts
 src/models/RegisterRequest.ts
 src/models/ResendVerificationRequest.ts

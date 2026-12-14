@@ -149,6 +149,8 @@ class _$Expense extends Expense {
   @override
   final int installmentCount;
   @override
+  final BuiltList<Installment> installments;
+  @override
   final ExpensePaymentMethodEnum paymentMethod;
   @override
   final ExpenseAuthor registeredBy;
@@ -166,6 +168,7 @@ class _$Expense extends Expense {
       required this.description,
       required this.id,
       required this.installmentCount,
+      required this.installments,
       required this.paymentMethod,
       required this.registeredBy,
       required this.scope})
@@ -188,6 +191,7 @@ class _$Expense extends Expense {
         description == other.description &&
         id == other.id &&
         installmentCount == other.installmentCount &&
+        installments == other.installments &&
         paymentMethod == other.paymentMethod &&
         registeredBy == other.registeredBy &&
         scope == other.scope;
@@ -203,6 +207,7 @@ class _$Expense extends Expense {
     _$hash = $jc(_$hash, description.hashCode);
     _$hash = $jc(_$hash, id.hashCode);
     _$hash = $jc(_$hash, installmentCount.hashCode);
+    _$hash = $jc(_$hash, installments.hashCode);
     _$hash = $jc(_$hash, paymentMethod.hashCode);
     _$hash = $jc(_$hash, registeredBy.hashCode);
     _$hash = $jc(_$hash, scope.hashCode);
@@ -220,6 +225,7 @@ class _$Expense extends Expense {
           ..add('description', description)
           ..add('id', id)
           ..add('installmentCount', installmentCount)
+          ..add('installments', installments)
           ..add('paymentMethod', paymentMethod)
           ..add('registeredBy', registeredBy)
           ..add('scope', scope))
@@ -259,6 +265,12 @@ class ExpenseBuilder implements Builder<Expense, ExpenseBuilder> {
   set installmentCount(int? installmentCount) =>
       _$this._installmentCount = installmentCount;
 
+  ListBuilder<Installment>? _installments;
+  ListBuilder<Installment> get installments =>
+      _$this._installments ??= ListBuilder<Installment>();
+  set installments(ListBuilder<Installment>? installments) =>
+      _$this._installments = installments;
+
   ExpensePaymentMethodEnum? _paymentMethod;
   ExpensePaymentMethodEnum? get paymentMethod => _$this._paymentMethod;
   set paymentMethod(ExpensePaymentMethodEnum? paymentMethod) =>
@@ -288,6 +300,7 @@ class ExpenseBuilder implements Builder<Expense, ExpenseBuilder> {
       _description = $v.description;
       _id = $v.id;
       _installmentCount = $v.installmentCount;
+      _installments = $v.installments.toBuilder();
       _paymentMethod = $v.paymentMethod;
       _registeredBy = $v.registeredBy.toBuilder();
       _scope = $v.scope;
@@ -326,6 +339,7 @@ class ExpenseBuilder implements Builder<Expense, ExpenseBuilder> {
             id: BuiltValueNullFieldError.checkNotNull(id, r'Expense', 'id'),
             installmentCount: BuiltValueNullFieldError.checkNotNull(
                 installmentCount, r'Expense', 'installmentCount'),
+            installments: installments.build(),
             paymentMethod: BuiltValueNullFieldError.checkNotNull(
                 paymentMethod, r'Expense', 'paymentMethod'),
             registeredBy: registeredBy.build(),
@@ -337,6 +351,9 @@ class ExpenseBuilder implements Builder<Expense, ExpenseBuilder> {
       try {
         _$failedField = 'category';
         category.build();
+
+        _$failedField = 'installments';
+        installments.build();
 
         _$failedField = 'registeredBy';
         registeredBy.build();

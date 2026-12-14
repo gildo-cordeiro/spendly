@@ -13,6 +13,13 @@
  */
 
 import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime';
+import type { Installment } from './Installment';
+import {
+    InstallmentFromJSON,
+    InstallmentFromJSONTyped,
+    InstallmentToJSON,
+    InstallmentToJSONTyped,
+} from './Installment';
 import type { Category } from './Category';
 import {
     CategoryFromJSON,
@@ -63,6 +70,10 @@ export interface Expense {
      */
     installmentCount: number;
     /**
+     * Parcelas em ordem; compra à vista tem uma só
+     */
+    installments: Array<Installment>;
+    /**
      * Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
      */
     paymentMethod: ExpensePaymentMethodEnum;
@@ -110,6 +121,7 @@ export function instanceOfExpense(value: object): value is Expense {
     if (!('description' in value) || value['description'] === undefined) return false;
     if (!('id' in value) || value['id'] === undefined) return false;
     if (!('installmentCount' in value) || value['installmentCount'] === undefined) return false;
+    if (!('installments' in value) || value['installments'] === undefined) return false;
     if (!('paymentMethod' in value) || value['paymentMethod'] === undefined) return false;
     if (!('registeredBy' in value) || value['registeredBy'] === undefined) return false;
     if (!('scope' in value) || value['scope'] === undefined) return false;
@@ -133,6 +145,7 @@ export function ExpenseFromJSONTyped(json: any, ignoreDiscriminator: boolean): E
         'description': json['description'],
         'id': json['id'],
         'installmentCount': json['installmentCount'],
+        'installments': ((json['installments'] as Array<any>).map(InstallmentFromJSON)),
         'paymentMethod': json['paymentMethod'],
         'registeredBy': ExpenseAuthorFromJSON(json['registeredBy']),
         'scope': json['scope'],
@@ -157,6 +170,7 @@ export function ExpenseToJSONTyped(value?: Expense | null, ignoreDiscriminator: 
         'description': value['description'],
         'id': value['id'],
         'installmentCount': value['installmentCount'],
+        'installments': ((value['installments'] as Array<any>).map(InstallmentToJSON)),
         'paymentMethod': value['paymentMethod'],
         'registeredBy': ExpenseAuthorToJSON(value['registeredBy']),
         'scope': value['scope'],

@@ -13,13 +13,13 @@ part 'category_spending.g.dart';
 ///
 /// Properties:
 /// * [category] 
-/// * [totalCents] - Soma das despesas da categoria no mês, em centavos
+/// * [totalCents] - Soma das parcelas da categoria que vencem no mês, em centavos
 @BuiltValue()
 abstract class CategorySpending implements Built<CategorySpending, CategorySpendingBuilder> {
   @BuiltValueField(wireName: r'category')
   Category get category;
 
-  /// Soma das despesas da categoria no mês, em centavos
+  /// Soma das parcelas da categoria que vencem no mês, em centavos
   @BuiltValueField(wireName: r'totalCents')
   int get totalCents;
 

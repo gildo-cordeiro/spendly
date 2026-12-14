@@ -25,7 +25,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ExpenseRequestScopeEnum.serializer)
       ..add(ExpenseScopeEnum.serializer)
       ..add(FieldViolation.serializer)
+      ..add(Installment.serializer)
       ..add(LoginRequest.serializer)
+      ..add(MonthlyExpense.serializer)
       ..add(RefreshTokenRequest.serializer)
       ..add(RegisterRequest.serializer)
       ..add(ResendVerificationRequest.serializer)
@@ -35,7 +37,10 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(WebAuthTokensTokenTypeEnum.serializer)
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(FieldViolation)]),
-          () => ListBuilder<FieldViolation>()))
+          () => ListBuilder<FieldViolation>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(Installment)]),
+          () => ListBuilder<Installment>()))
     .build();
 
 // ignore_for_file: deprecated_member_use_from_same_package,type=lint

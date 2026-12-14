@@ -10,9 +10,11 @@ All URIs are relative to *http://localhost*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**createExpense**](ExpensesApi.md#createexpense) | **POST** /v1/expenses | Registra uma despesa em nome do usuário logado
-[**deleteExpense**](ExpensesApi.md#deleteexpense) | **DELETE** /v1/expenses/{id} | Exclui uma despesa
+[**deleteExpense**](ExpensesApi.md#deleteexpense) | **DELETE** /v1/expenses/{id} | Exclui uma despesa e suas parcelas
 [**getExpense**](ExpensesApi.md#getexpense) | **GET** /v1/expenses/{id} | Devolve uma despesa
-[**listExpenses**](ExpensesApi.md#listexpenses) | **GET** /v1/expenses | Lista as despesas do mês, da mais recente para a mais antiga
+[**listExpenses**](ExpensesApi.md#listexpenses) | **GET** /v1/expenses | Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
+[**payInstallment**](ExpensesApi.md#payinstallment) | **POST** /v1/expenses/{id}/installments/{number}/pay | Marca a parcela como paga
+[**unpayInstallment**](ExpensesApi.md#unpayinstallment) | **POST** /v1/expenses/{id}/installments/{number}/unpay | Volta a parcela para pendente
 [**updateExpense**](ExpensesApi.md#updateexpense) | **PUT** /v1/expenses/{id} | Altera uma despesa
 
 
@@ -21,7 +23,7 @@ Method | HTTP request | Description
 
 Registra uma despesa em nome do usuário logado
 
-A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY).
+A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY). As parcelas são geradas na mesma operação.
 
 ### Example
 ```dart
@@ -62,7 +64,9 @@ Name | Type | Description  | Notes
 # **deleteExpense**
 > deleteExpense(id)
 
-Exclui uma despesa
+Exclui uma despesa e suas parcelas
+
+Com parcela paga, responde EXPENSE_HAS_PAID_INSTALLMENTS para não perder o histórico.
 
 ### Example
 ```dart
@@ -141,11 +145,11 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **listExpenses**
-> BuiltList<Expense> listExpenses(month, categoryId, paymentMethod, scope)
+> BuiltList<MonthlyExpense> listExpenses(month, categoryId, paymentMethod, scope)
 
-Lista as despesas do mês, da mais recente para a mais antiga
+Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
 
-Despesas registradas pelo usuário. O mês é o da data da compra.
+Despesas registradas pelo usuário. Cada item traz a parcela do mês; compra à vista entra no mês da compra.
 
 ### Example
 ```dart
@@ -176,7 +180,93 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**BuiltList&lt;Expense&gt;**](Expense.md)
+[**BuiltList&lt;MonthlyExpense&gt;**](MonthlyExpense.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json, application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **payInstallment**
+> Expense payInstallment(id, number)
+
+Marca a parcela como paga
+
+### Example
+```dart
+import 'package:spendly_api/api.dart';
+
+final api = SpendlyApi().getExpensesApi();
+final String id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final int number = 56; // int | 
+
+try {
+    final response = api.payInstallment(id, number);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling ExpensesApi->payInstallment: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  | 
+ **number** | **int**|  | 
+
+### Return type
+
+[**Expense**](Expense.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json, application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **unpayInstallment**
+> Expense unpayInstallment(id, number)
+
+Volta a parcela para pendente
+
+### Example
+```dart
+import 'package:spendly_api/api.dart';
+
+final api = SpendlyApi().getExpensesApi();
+final String id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final int number = 56; // int | 
+
+try {
+    final response = api.unpayInstallment(id, number);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling ExpensesApi->unpayInstallment: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  | 
+ **number** | **int**|  | 
+
+### Return type
+
+[**Expense**](Expense.md)
 
 ### Authorization
 
@@ -194,7 +284,7 @@ Name | Type | Description  | Notes
 
 Altera uma despesa
 
-Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada.
+Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada. Mudar valor, data ou nº de parcelas refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma já estiver paga.
 
 ### Example
 ```dart

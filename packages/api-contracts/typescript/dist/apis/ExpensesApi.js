@@ -26,6 +26,7 @@ exports.ListExpensesScopeEnum = exports.ListExpensesPaymentMethodEnum = exports.
 const runtime = require("../runtime");
 const Expense_1 = require("../models/Expense");
 const ExpenseRequest_1 = require("../models/ExpenseRequest");
+const MonthlyExpense_1 = require("../models/MonthlyExpense");
 /**
  *
  */
@@ -59,7 +60,7 @@ class ExpensesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY).
+     * A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY). As parcelas são geradas na mesma operação.
      * Registra uma despesa em nome do usuário logado
      */
     createExpenseRaw(requestParameters, initOverrides) {
@@ -70,7 +71,7 @@ class ExpensesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY).
+     * A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY). As parcelas são geradas na mesma operação.
      * Registra uma despesa em nome do usuário logado
      */
     createExpense(requestParameters, initOverrides) {
@@ -107,7 +108,8 @@ class ExpensesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Exclui uma despesa
+     * Com parcela paga, responde EXPENSE_HAS_PAID_INSTALLMENTS para não perder o histórico.
+     * Exclui uma despesa e suas parcelas
      */
     deleteExpenseRaw(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -117,7 +119,8 @@ class ExpensesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Exclui uma despesa
+     * Com parcela paga, responde EXPENSE_HAS_PAID_INSTALLMENTS para não perder o histórico.
+     * Exclui uma despesa e suas parcelas
      */
     deleteExpense(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -209,23 +212,123 @@ class ExpensesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Despesas registradas pelo usuário. O mês é o da data da compra.
-     * Lista as despesas do mês, da mais recente para a mais antiga
+     * Despesas registradas pelo usuário. Cada item traz a parcela do mês; compra à vista entra no mês da compra.
+     * Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
      */
     listExpensesRaw(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
             const requestOptions = yield this.listExpensesRequestOpts(requestParameters);
             const response = yield this.request(requestOptions, initOverrides);
-            return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(Expense_1.ExpenseFromJSON));
+            return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(MonthlyExpense_1.MonthlyExpenseFromJSON));
         });
     }
     /**
-     * Despesas registradas pelo usuário. O mês é o da data da compra.
-     * Lista as despesas do mês, da mais recente para a mais antiga
+     * Despesas registradas pelo usuário. Cada item traz a parcela do mês; compra à vista entra no mês da compra.
+     * Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
      */
     listExpenses(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
             const response = yield this.listExpensesRaw(requestParameters, initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
+     * Creates request options for payInstallment without sending the request
+     */
+    payInstallmentRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['id'] == null) {
+                throw new runtime.RequiredError('id', 'Required parameter "id" was null or undefined when calling payInstallment().');
+            }
+            if (requestParameters['number'] == null) {
+                throw new runtime.RequiredError('number', 'Required parameter "number" was null or undefined when calling payInstallment().');
+            }
+            const queryParameters = {};
+            const headerParameters = {};
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/expenses/{id}/installments/{number}/pay`;
+            urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+            urlPath = urlPath.replace('{number}', encodeURIComponent(String(requestParameters['number'])));
+            return {
+                path: urlPath,
+                method: 'POST',
+                headers: headerParameters,
+                query: queryParameters,
+            };
+        });
+    }
+    /**
+     * Marca a parcela como paga
+     */
+    payInstallmentRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.payInstallmentRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => (0, Expense_1.ExpenseFromJSON)(jsonValue));
+        });
+    }
+    /**
+     * Marca a parcela como paga
+     */
+    payInstallment(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.payInstallmentRaw(requestParameters, initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
+     * Creates request options for unpayInstallment without sending the request
+     */
+    unpayInstallmentRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['id'] == null) {
+                throw new runtime.RequiredError('id', 'Required parameter "id" was null or undefined when calling unpayInstallment().');
+            }
+            if (requestParameters['number'] == null) {
+                throw new runtime.RequiredError('number', 'Required parameter "number" was null or undefined when calling unpayInstallment().');
+            }
+            const queryParameters = {};
+            const headerParameters = {};
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/expenses/{id}/installments/{number}/unpay`;
+            urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+            urlPath = urlPath.replace('{number}', encodeURIComponent(String(requestParameters['number'])));
+            return {
+                path: urlPath,
+                method: 'POST',
+                headers: headerParameters,
+                query: queryParameters,
+            };
+        });
+    }
+    /**
+     * Volta a parcela para pendente
+     */
+    unpayInstallmentRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.unpayInstallmentRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => (0, Expense_1.ExpenseFromJSON)(jsonValue));
+        });
+    }
+    /**
+     * Volta a parcela para pendente
+     */
+    unpayInstallment(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.unpayInstallmentRaw(requestParameters, initOverrides);
             return yield response.value();
         });
     }
@@ -262,7 +365,7 @@ class ExpensesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada.
+     * Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada. Mudar valor, data ou nº de parcelas refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma já estiver paga.
      * Altera uma despesa
      */
     updateExpenseRaw(requestParameters, initOverrides) {
@@ -273,7 +376,7 @@ class ExpensesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada.
+     * Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada. Mudar valor, data ou nº de parcelas refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma já estiver paga.
      * Altera uma despesa
      */
     updateExpense(requestParameters, initOverrides) {

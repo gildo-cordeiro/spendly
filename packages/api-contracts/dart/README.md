@@ -85,9 +85,11 @@ Class | Method | HTTP request | Description
 [*CategoriesApi*](doc/CategoriesApi.md) | [**unarchiveCategory**](doc/CategoriesApi.md#unarchivecategory) | **POST** /v1/categories/{id}/unarchive | Reativa uma categoria arquivada
 [*CategoriesApi*](doc/CategoriesApi.md) | [**updateCategory**](doc/CategoriesApi.md#updatecategory) | **PUT** /v1/categories/{id} | Altera nome, cor, ícone e grupo 50/30/20
 [*ExpensesApi*](doc/ExpensesApi.md) | [**createExpense**](doc/ExpensesApi.md#createexpense) | **POST** /v1/expenses | Registra uma despesa em nome do usuário logado
-[*ExpensesApi*](doc/ExpensesApi.md) | [**deleteExpense**](doc/ExpensesApi.md#deleteexpense) | **DELETE** /v1/expenses/{id} | Exclui uma despesa
+[*ExpensesApi*](doc/ExpensesApi.md) | [**deleteExpense**](doc/ExpensesApi.md#deleteexpense) | **DELETE** /v1/expenses/{id} | Exclui uma despesa e suas parcelas
 [*ExpensesApi*](doc/ExpensesApi.md) | [**getExpense**](doc/ExpensesApi.md#getexpense) | **GET** /v1/expenses/{id} | Devolve uma despesa
-[*ExpensesApi*](doc/ExpensesApi.md) | [**listExpenses**](doc/ExpensesApi.md#listexpenses) | **GET** /v1/expenses | Lista as despesas do mês, da mais recente para a mais antiga
+[*ExpensesApi*](doc/ExpensesApi.md) | [**listExpenses**](doc/ExpensesApi.md#listexpenses) | **GET** /v1/expenses | Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
+[*ExpensesApi*](doc/ExpensesApi.md) | [**payInstallment**](doc/ExpensesApi.md#payinstallment) | **POST** /v1/expenses/{id}/installments/{number}/pay | Marca a parcela como paga
+[*ExpensesApi*](doc/ExpensesApi.md) | [**unpayInstallment**](doc/ExpensesApi.md#unpayinstallment) | **POST** /v1/expenses/{id}/installments/{number}/unpay | Volta a parcela para pendente
 [*ExpensesApi*](doc/ExpensesApi.md) | [**updateExpense**](doc/ExpensesApi.md#updateexpense) | **PUT** /v1/expenses/{id} | Altera uma despesa
 
 
@@ -104,7 +106,9 @@ Class | Method | HTTP request | Description
  - [ExpenseAuthor](doc/ExpenseAuthor.md)
  - [ExpenseRequest](doc/ExpenseRequest.md)
  - [FieldViolation](doc/FieldViolation.md)
+ - [Installment](doc/Installment.md)
  - [LoginRequest](doc/LoginRequest.md)
+ - [MonthlyExpense](doc/MonthlyExpense.md)
  - [RefreshTokenRequest](doc/RefreshTokenRequest.md)
  - [RegisterRequest](doc/RegisterRequest.md)
  - [ResendVerificationRequest](doc/ResendVerificationRequest.md)

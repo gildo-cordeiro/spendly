@@ -47,6 +47,17 @@ enum class ErrorCode(val status: HttpStatus, val title: String, val defaultDetai
         "Categoria inválida",
         "A categoria não existe ou está arquivada.",
     ),
+    INVALID_INSTALLMENTS(
+        HttpStatus.BAD_REQUEST,
+        "Parcelamento inválido",
+        "O valor precisa ser de pelo menos 1 centavo por parcela.",
+    ),
+    EXPENSE_HAS_PAID_INSTALLMENTS(
+        HttpStatus.CONFLICT,
+        "Despesa com parcelas pagas",
+        "Esta despesa já tem parcelas pagas. Marque-as como pendentes antes de mudar valor, data ou parcelas, " +
+            "ou de excluir.",
+    ),
     INVALID_VERIFICATION_TOKEN(
         HttpStatus.BAD_REQUEST,
         "Link de verificação inválido",

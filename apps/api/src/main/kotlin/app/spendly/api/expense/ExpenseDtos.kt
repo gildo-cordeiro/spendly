@@ -24,7 +24,11 @@ data class ExpenseRequest(
     @field:NotNull val paymentMethod: PaymentMethod?,
     @field:NotNull @field:Schema(description = "Data da compra") val date: LocalDate?,
     @field:NotNull @field:Min(1) @field:Max(MAX_INSTALLMENTS)
-    @field:Schema(description = "Número de parcelas; 1 é compra à vista", example = "1")
+    @field:Schema(
+        description = "Número de parcelas; 1 é compra à vista. A 1ª vence na data da compra e as demais nos " +
+            "meses seguintes; o resto da divisão em centavos fica na 1ª.",
+        example = "1",
+    )
     val installmentCount: Int?,
     @field:NotNull val scope: ExpenseScope?,
 ) {
@@ -54,4 +58,21 @@ data class ExpenseResponse(
     val scope: ExpenseScope,
     val registeredBy: ExpenseAuthorResponse,
     val createdAt: Instant,
+    @field:Schema(description = "Parcelas em ordem; compra à vista tem uma só") val installments: List<InstallmentResponse>,
 )
+
+@Schema(name = "Installment")
+data class InstallmentResponse(
+    val number: Int,
+    @field:Schema(description = "Valor da parcela em centavos") val amountCents: Long,
+    @field:Schema(description = "Vencimento; o mês da parcela é o desta data") val dueDate: LocalDate,
+    val paid: Boolean,
+) {
+    companion object {
+        fun from(installment: ExpenseInstallment) =
+            InstallmentResponse(installment.number, installment.amountCents, installment.dueDate, installment.isPaid)
+    }
+}
+
+@Schema(name = "MonthlyExpense", description = "Despesa com a parcela que vence no mês consultado")
+data class MonthlyExpenseResponse(val expense: ExpenseResponse, val installment: InstallmentResponse)

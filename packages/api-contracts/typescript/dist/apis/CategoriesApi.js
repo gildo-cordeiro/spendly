@@ -302,7 +302,7 @@ class CategoriesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. O mês é o da data da compra. Sem scope, soma pessoais e compartilhadas.
+     * Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. Soma as parcelas que vencem no mês. Sem scope, soma pessoais e compartilhadas.
      * Total gasto por categoria no mês
      */
     listCategorySpendingRaw(requestParameters, initOverrides) {
@@ -313,7 +313,7 @@ class CategoriesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. O mês é o da data da compra. Sem scope, soma pessoais e compartilhadas.
+     * Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. Soma as parcelas que vencem no mês. Sem scope, soma pessoais e compartilhadas.
      * Total gasto por categoria no mês
      */
     listCategorySpending(requestParameters, initOverrides) {

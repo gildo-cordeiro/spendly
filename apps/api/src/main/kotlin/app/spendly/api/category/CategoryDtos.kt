@@ -27,7 +27,7 @@ data class CategoryRequest(
 @Schema(name = "CategorySpending")
 data class CategorySpendingResponse(
     val category: CategoryResponse,
-    @field:Schema(description = "Soma das despesas da categoria no mês, em centavos") val totalCents: Long,
+    @field:Schema(description = "Soma das parcelas da categoria que vencem no mês, em centavos") val totalCents: Long,
 ) {
     companion object {
         fun from(spending: CategorySpending) =

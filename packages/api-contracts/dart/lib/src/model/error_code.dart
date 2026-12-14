@@ -41,6 +41,10 @@ class ErrorCode extends EnumClass {
   static const ErrorCode CATEGORY_IN_USE = _$CATEGORY_IN_USE;
   @BuiltValueEnumConst(wireName: r'INVALID_CATEGORY')
   static const ErrorCode INVALID_CATEGORY = _$INVALID_CATEGORY;
+  @BuiltValueEnumConst(wireName: r'INVALID_INSTALLMENTS')
+  static const ErrorCode INVALID_INSTALLMENTS = _$INVALID_INSTALLMENTS;
+  @BuiltValueEnumConst(wireName: r'EXPENSE_HAS_PAID_INSTALLMENTS')
+  static const ErrorCode EXPENSE_HAS_PAID_INSTALLMENTS = _$EXPENSE_HAS_PAID_INSTALLMENTS;
   @BuiltValueEnumConst(wireName: r'INVALID_VERIFICATION_TOKEN')
   static const ErrorCode INVALID_VERIFICATION_TOKEN = _$INVALID_VERIFICATION_TOKEN;
   @BuiltValueEnumConst(wireName: r'INVALID_CREDENTIALS')

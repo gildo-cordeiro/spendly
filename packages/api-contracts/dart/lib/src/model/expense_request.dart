@@ -17,7 +17,7 @@ part 'expense_request.g.dart';
 /// * [categoryId] 
 /// * [date] - Data da compra
 /// * [description] 
-/// * [installmentCount] - Número de parcelas; 1 é compra à vista
+/// * [installmentCount] - Número de parcelas; 1 é compra à vista. A 1ª vence na data da compra e as demais nos meses seguintes; o resto da divisão em centavos fica na 1ª.
 /// * [paymentMethod] - Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
 /// * [scope] - Despesa pessoal ou compartilhada com a conta do casal
 @BuiltValue()
@@ -36,7 +36,7 @@ abstract class ExpenseRequest implements Built<ExpenseRequest, ExpenseRequestBui
   @BuiltValueField(wireName: r'description')
   String get description;
 
-  /// Número de parcelas; 1 é compra à vista
+  /// Número de parcelas; 1 é compra à vista. A 1ª vence na data da compra e as demais nos meses seguintes; o resto da divisão em centavos fica na 1ª.
   @BuiltValueField(wireName: r'installmentCount')
   int get installmentCount;
 

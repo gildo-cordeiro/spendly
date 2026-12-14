@@ -9,6 +9,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import type { Installment } from './Installment';
 import type { Category } from './Category';
 import type { ExpenseAuthor } from './ExpenseAuthor';
 /**
@@ -45,6 +46,10 @@ export interface Expense {
      *
      */
     installmentCount: number;
+    /**
+     * Parcelas em ordem; compra à vista tem uma só
+     */
+    installments: Array<Installment>;
     /**
      * Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
      */

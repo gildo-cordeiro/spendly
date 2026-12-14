@@ -51,7 +51,7 @@ internal class CategoryController(private val categories: CategoryService) {
         operationId = "listCategorySpending",
         summary = "Total gasto por categoria no mês",
         description = "Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. " +
-            "O mês é o da data da compra. Sem scope, soma pessoais e compartilhadas.",
+            "Soma as parcelas que vencem no mês. Sem scope, soma pessoais e compartilhadas.",
     )
     fun spending(
         @AuthenticationPrincipal jwt: Jwt,

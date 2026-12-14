@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:spendly_api/src/model/installment.dart';
 import 'package:spendly_api/src/model/date.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:spendly_api/src/model/category.dart';
@@ -22,6 +23,7 @@ part 'expense.g.dart';
 /// * [description] 
 /// * [id] 
 /// * [installmentCount] 
+/// * [installments] - Parcelas em ordem; compra à vista tem uma só
 /// * [paymentMethod] - Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
 /// * [registeredBy] 
 /// * [scope] - Despesa pessoal ou compartilhada com a conta do casal
@@ -48,6 +50,10 @@ abstract class Expense implements Built<Expense, ExpenseBuilder> {
 
   @BuiltValueField(wireName: r'installmentCount')
   int get installmentCount;
+
+  /// Parcelas em ordem; compra à vista tem uma só
+  @BuiltValueField(wireName: r'installments')
+  BuiltList<Installment> get installments;
 
   /// Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
   @BuiltValueField(wireName: r'paymentMethod')
@@ -119,6 +125,11 @@ class _$ExpenseSerializer implements PrimitiveSerializer<Expense> {
     yield serializers.serialize(
       object.installmentCount,
       specifiedType: const FullType(int),
+    );
+    yield r'installments';
+    yield serializers.serialize(
+      object.installments,
+      specifiedType: const FullType(BuiltList, [FullType(Installment)]),
     );
     yield r'paymentMethod';
     yield serializers.serialize(
@@ -206,6 +217,13 @@ class _$ExpenseSerializer implements PrimitiveSerializer<Expense> {
             specifiedType: const FullType(int),
           ) as int;
           result.installmentCount = valueDes;
+          break;
+        case r'installments':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(BuiltList, [FullType(Installment)]),
+          ) as BuiltList<Installment>;
+          result.installments.replace(valueDes);
           break;
         case r'paymentMethod':
           final valueDes = serializers.deserialize(

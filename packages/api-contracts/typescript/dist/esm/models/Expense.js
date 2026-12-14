@@ -12,6 +12,7 @@
  * Do not edit the class manually.
  */
 import { parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime';
+import { InstallmentFromJSON, InstallmentToJSON, } from './Installment';
 import { CategoryFromJSON, CategoryToJSON, } from './Category';
 import { ExpenseAuthorFromJSON, ExpenseAuthorToJSON, } from './ExpenseAuthor';
 /**
@@ -49,6 +50,8 @@ export function instanceOfExpense(value) {
         return false;
     if (!('installmentCount' in value) || value['installmentCount'] === undefined)
         return false;
+    if (!('installments' in value) || value['installments'] === undefined)
+        return false;
     if (!('paymentMethod' in value) || value['paymentMethod'] === undefined)
         return false;
     if (!('registeredBy' in value) || value['registeredBy'] === undefined)
@@ -72,6 +75,7 @@ export function ExpenseFromJSONTyped(json, ignoreDiscriminator) {
         'description': json['description'],
         'id': json['id'],
         'installmentCount': json['installmentCount'],
+        'installments': (json['installments'].map(InstallmentFromJSON)),
         'paymentMethod': json['paymentMethod'],
         'registeredBy': ExpenseAuthorFromJSON(json['registeredBy']),
         'scope': json['scope'],
@@ -92,6 +96,7 @@ export function ExpenseToJSONTyped(value, ignoreDiscriminator = false) {
         'description': value['description'],
         'id': value['id'],
         'installmentCount': value['installmentCount'],
+        'installments': (value['installments'].map(InstallmentToJSON)),
         'paymentMethod': value['paymentMethod'],
         'registeredBy': ExpenseAuthorToJSON(value['registeredBy']),
         'scope': value['scope'],
