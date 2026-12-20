@@ -27,6 +27,53 @@ paths:
       summary: Devolve o usuário logado
       tags:
       - account
+  /v1/account/preferences:
+    get:
+      operationId: getPreferences
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Preferences"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Devolve as preferências do usuário logado
+      tags:
+      - account
+    put:
+      operationId: updatePreferences
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PreferencesRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Preferences"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Altera as preferências do usuário logado
+      tags:
+      - account
   /v1/auth/email-verification/confirm:
     post:
       operationId: confirmEmail
@@ -863,6 +910,148 @@ paths:
       summary: Volta a parcela para pendente
       tags:
       - expenses
+  /v1/incomes:
+    get:
+      operationId: listIncomes
+      parameters:
+      - in: query
+        name: month
+        required: true
+        schema:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Income"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: "Lista as receitas do mês de referência, da mais recente para a mais\
+        \ antiga"
+      tags:
+      - incomes
+    post:
+      operationId: createIncome
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncomeRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Income"
+          description: Created
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Registra uma receita do usuário logado
+      tags:
+      - incomes
+  /v1/incomes/{id}:
+    delete:
+      operationId: deleteIncome
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Exclui uma receita
+      tags:
+      - incomes
+    get:
+      operationId: getIncome
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Income"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Devolve uma receita
+      tags:
+      - incomes
+    put:
+      operationId: updateIncome
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncomeRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Income"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Altera uma receita
+      tags:
+      - incomes
   /v1/summaries/{month}:
     get:
       description: "Considera só as parcelas que vencem no mês, das despesas registradas\
@@ -1257,6 +1446,63 @@ components:
           type: string
       required:
       - message
+    Income:
+      type: object
+      properties:
+        amountCents:
+          type: integer
+          format: int64
+          description: Valor da receita em centavos
+        createdAt:
+          type: string
+          format: date-time
+        date:
+          type: string
+          format: date
+        description:
+          type: string
+        id:
+          type: string
+          format: uuid
+        referenceMonth:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+      required:
+      - amountCents
+      - createdAt
+      - date
+      - description
+      - id
+      - referenceMonth
+    IncomeRequest:
+      type: object
+      properties:
+        amountCents:
+          type: integer
+          format: int64
+          description: Valor da receita em centavos
+          example: 500000
+          exclusiveMinimum: 0
+          maximum: 100000000000
+        date:
+          type: string
+          format: date
+          description: Data em que a receita entrou
+        description:
+          type: string
+          maxLength: 120
+          minLength: 0
+        referenceMonth:
+          type: string
+          description: "Mês do orçamento a que a receita pertence; sem ele, vale o\
+            \ mês da data"
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+      required:
+      - amountCents
+      - date
+      - description
     Installment:
       type: object
       properties:
@@ -1322,6 +1568,13 @@ components:
           description: "Categorias com gasto no mês, da maior para a menor"
           items:
             $ref: "#/components/schemas/CategoryShare"
+        incomeCents:
+          type:
+          - integer
+          - "null"
+          format: int64
+          description: "Soma das receitas cujo mês de referência é o do resumo, em\
+            \ centavos; nulo quando o controle de receitas está desligado"
         month:
           type: string
           example: 2026-12
@@ -1372,6 +1625,21 @@ components:
           minLength: 0
       required:
       - email
+    Preferences:
+      type: object
+      properties:
+        incomeTrackingEnabled:
+          type: boolean
+          description: "Quando ligado, o resumo mensal traz as receitas do mês"
+      required:
+      - incomeTrackingEnabled
+    PreferencesRequest:
+      type: object
+      properties:
+        incomeTrackingEnabled:
+          type: boolean
+      required:
+      - incomeTrackingEnabled
     RefreshTokenRequest:
       type: object
       properties:

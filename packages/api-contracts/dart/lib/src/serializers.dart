@@ -28,11 +28,15 @@ import 'package:spendly_api/src/model/expense.dart';
 import 'package:spendly_api/src/model/expense_author.dart';
 import 'package:spendly_api/src/model/expense_request.dart';
 import 'package:spendly_api/src/model/field_violation.dart';
+import 'package:spendly_api/src/model/income.dart';
+import 'package:spendly_api/src/model/income_request.dart';
 import 'package:spendly_api/src/model/installment.dart';
 import 'package:spendly_api/src/model/login_request.dart';
 import 'package:spendly_api/src/model/monthly_expense.dart';
 import 'package:spendly_api/src/model/monthly_summary.dart';
 import 'package:spendly_api/src/model/password_reset_request.dart';
+import 'package:spendly_api/src/model/preferences.dart';
+import 'package:spendly_api/src/model/preferences_request.dart';
 import 'package:spendly_api/src/model/refresh_token_request.dart';
 import 'package:spendly_api/src/model/register_request.dart';
 import 'package:spendly_api/src/model/resend_verification_request.dart';
@@ -58,11 +62,15 @@ part 'serializers.g.dart';
   ExpenseAuthor,
   ExpenseRequest,
   FieldViolation,
+  Income,
+  IncomeRequest,
   Installment,
   LoginRequest,
   MonthlyExpense,
   MonthlySummary,
   PasswordResetRequest,
+  Preferences,
+  PreferencesRequest,
   RefreshTokenRequest,
   RegisterRequest,
   ResendVerificationRequest,
@@ -87,6 +95,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Session)]),
         () => ListBuilder<Session>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(Income)]),
+        () => ListBuilder<Income>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(CategoryShare)]),

@@ -1,0 +1,133 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'income_request.dart';
+
+// **************************************************************************
+// BuiltValueGenerator
+// **************************************************************************
+
+class _$IncomeRequest extends IncomeRequest {
+  @override
+  final int amountCents;
+  @override
+  final Date date;
+  @override
+  final String description;
+  @override
+  final String? referenceMonth;
+
+  factory _$IncomeRequest([void Function(IncomeRequestBuilder)? updates]) =>
+      (IncomeRequestBuilder()..update(updates))._build();
+
+  _$IncomeRequest._(
+      {required this.amountCents,
+      required this.date,
+      required this.description,
+      this.referenceMonth})
+      : super._();
+  @override
+  IncomeRequest rebuild(void Function(IncomeRequestBuilder) updates) =>
+      (toBuilder()..update(updates)).build();
+
+  @override
+  IncomeRequestBuilder toBuilder() => IncomeRequestBuilder()..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other is IncomeRequest &&
+        amountCents == other.amountCents &&
+        date == other.date &&
+        description == other.description &&
+        referenceMonth == other.referenceMonth;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, amountCents.hashCode);
+    _$hash = $jc(_$hash, date.hashCode);
+    _$hash = $jc(_$hash, description.hashCode);
+    _$hash = $jc(_$hash, referenceMonth.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(r'IncomeRequest')
+          ..add('amountCents', amountCents)
+          ..add('date', date)
+          ..add('description', description)
+          ..add('referenceMonth', referenceMonth))
+        .toString();
+  }
+}
+
+class IncomeRequestBuilder
+    implements Builder<IncomeRequest, IncomeRequestBuilder> {
+  _$IncomeRequest? _$v;
+
+  int? _amountCents;
+  int? get amountCents => _$this._amountCents;
+  set amountCents(int? amountCents) => _$this._amountCents = amountCents;
+
+  Date? _date;
+  Date? get date => _$this._date;
+  set date(Date? date) => _$this._date = date;
+
+  String? _description;
+  String? get description => _$this._description;
+  set description(String? description) => _$this._description = description;
+
+  String? _referenceMonth;
+  String? get referenceMonth => _$this._referenceMonth;
+  set referenceMonth(String? referenceMonth) =>
+      _$this._referenceMonth = referenceMonth;
+
+  IncomeRequestBuilder() {
+    IncomeRequest._defaults(this);
+  }
+
+  IncomeRequestBuilder get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _amountCents = $v.amountCents;
+      _date = $v.date;
+      _description = $v.description;
+      _referenceMonth = $v.referenceMonth;
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(IncomeRequest other) {
+    _$v = other as _$IncomeRequest;
+  }
+
+  @override
+  void update(void Function(IncomeRequestBuilder)? updates) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  IncomeRequest build() => _build();
+
+  _$IncomeRequest _build() {
+    final _$result = _$v ??
+        _$IncomeRequest._(
+          amountCents: BuiltValueNullFieldError.checkNotNull(
+              amountCents, r'IncomeRequest', 'amountCents'),
+          date: BuiltValueNullFieldError.checkNotNull(
+              date, r'IncomeRequest', 'date'),
+          description: BuiltValueNullFieldError.checkNotNull(
+              description, r'IncomeRequest', 'description'),
+          referenceMonth: referenceMonth,
+        );
+    replace(_$result);
+    return _$result;
+  }
+}
+
+// ignore_for_file: deprecated_member_use_from_same_package,type=lint

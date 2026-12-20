@@ -10,7 +10,15 @@
  * Do not edit the class manually.
  */
 import * as runtime from '../runtime';
+import { type Preferences } from '../models/Preferences';
+import { type PreferencesRequest } from '../models/PreferencesRequest';
 import { type User } from '../models/User';
+export interface UpdatePreferencesRequest {
+    /**
+     *
+     */
+    preferencesRequest: PreferencesRequest;
+}
 /**
  *
  */
@@ -27,4 +35,28 @@ export declare class AccountApi extends runtime.BaseAPI {
      * Devolve o usuário logado
      */
     getAccount(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<User>;
+    /**
+     * Creates request options for getPreferences without sending the request
+     */
+    getPreferencesRequestOpts(): Promise<runtime.RequestOpts>;
+    /**
+     * Devolve as preferências do usuário logado
+     */
+    getPreferencesRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Preferences>>;
+    /**
+     * Devolve as preferências do usuário logado
+     */
+    getPreferences(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Preferences>;
+    /**
+     * Creates request options for updatePreferences without sending the request
+     */
+    updatePreferencesRequestOpts(requestParameters: UpdatePreferencesRequest): Promise<runtime.RequestOpts>;
+    /**
+     * Altera as preferências do usuário logado
+     */
+    updatePreferencesRaw(requestParameters: UpdatePreferencesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Preferences>>;
+    /**
+     * Altera as preferências do usuário logado
+     */
+    updatePreferences(requestParameters: UpdatePreferencesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Preferences>;
 }

@@ -48,6 +48,7 @@ export function MonthlySummaryFromJSONTyped(json, ignoreDiscriminator) {
     return {
         'byBudgetGroup': (json['byBudgetGroup'].map(BudgetGroupShareFromJSON)),
         'byCategory': (json['byCategory'].map(CategoryShareFromJSON)),
+        'incomeCents': json['incomeCents'] === undefined ? undefined : json['incomeCents'] === null ? null : json['incomeCents'],
         'month': json['month'],
         'nextMonth': json['nextMonth'],
         'paidCents': json['paidCents'],
@@ -67,6 +68,7 @@ export function MonthlySummaryToJSONTyped(value, ignoreDiscriminator = false) {
     return {
         'byBudgetGroup': (value['byBudgetGroup'].map(BudgetGroupShareToJSON)),
         'byCategory': (value['byCategory'].map(CategoryShareToJSON)),
+        'incomeCents': value['incomeCents'],
         'month': value['month'],
         'nextMonth': value['nextMonth'],
         'paidCents': value['paidCents'],

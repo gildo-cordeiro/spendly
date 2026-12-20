@@ -27,6 +27,10 @@ class User(
     var passwordHash: String = passwordHash
         protected set
 
+    @Column(name = "income_tracking_enabled", nullable = false)
+    var incomeTrackingEnabled: Boolean = false
+        protected set
+
     @Id
     var id: UUID = UUID.randomUUID()
         protected set
@@ -48,6 +52,11 @@ class User(
 
     fun changePasswordHash(newHash: String, now: Instant) {
         passwordHash = newHash
+        updatedAt = now
+    }
+
+    fun changeIncomeTracking(enabled: Boolean, now: Instant) {
+        incomeTrackingEnabled = enabled
         updatedAt = now
     }
 

@@ -50,6 +50,8 @@ All URIs are relative to *http://localhost*
 | Class | Method | HTTP request | Description
 | ----- | ------ | ------------ | -------------
 *AccountApi* | [**getAccount**](docs/AccountApi.md#getaccount) | **GET** /v1/account | Devolve o usuário logado
+*AccountApi* | [**getPreferences**](docs/AccountApi.md#getpreferences) | **GET** /v1/account/preferences | Devolve as preferências do usuário logado
+*AccountApi* | [**updatePreferences**](docs/AccountApi.md#updatepreferences) | **PUT** /v1/account/preferences | Altera as preferências do usuário logado
 *AuthApi* | [**confirmEmail**](docs/AuthApi.md#confirmemailoperation) | **POST** /v1/auth/email-verification/confirm | Confirma o e-mail com o token recebido
 *AuthApi* | [**confirmPasswordReset**](docs/AuthApi.md#confirmpasswordresetoperation) | **POST** /v1/auth/password-reset/confirm | Troca a senha com o token recebido por e-mail
 *AuthApi* | [**listSessions**](docs/AuthApi.md#listsessions) | **GET** /v1/auth/sessions | Lista as sessões ativas do usuário
@@ -79,6 +81,11 @@ All URIs are relative to *http://localhost*
 *ExpensesApi* | [**payInstallment**](docs/ExpensesApi.md#payinstallment) | **POST** /v1/expenses/{id}/installments/{number}/pay | Marca a parcela como paga
 *ExpensesApi* | [**unpayInstallment**](docs/ExpensesApi.md#unpayinstallment) | **POST** /v1/expenses/{id}/installments/{number}/unpay | Volta a parcela para pendente
 *ExpensesApi* | [**updateExpense**](docs/ExpensesApi.md#updateexpense) | **PUT** /v1/expenses/{id} | Altera uma despesa
+*IncomesApi* | [**createIncome**](docs/IncomesApi.md#createincome) | **POST** /v1/incomes | Registra uma receita do usuário logado
+*IncomesApi* | [**deleteIncome**](docs/IncomesApi.md#deleteincome) | **DELETE** /v1/incomes/{id} | Exclui uma receita
+*IncomesApi* | [**getIncome**](docs/IncomesApi.md#getincome) | **GET** /v1/incomes/{id} | Devolve uma receita
+*IncomesApi* | [**listIncomes**](docs/IncomesApi.md#listincomes) | **GET** /v1/incomes | Lista as receitas do mês de referência, da mais recente para a mais antiga
+*IncomesApi* | [**updateIncome**](docs/IncomesApi.md#updateincome) | **PUT** /v1/incomes/{id} | Altera uma receita
 *SummariesApi* | [**getMonthlySummary**](docs/SummariesApi.md#getmonthlysummary) | **GET** /v1/summaries/{month} | Resumo do mês: total, pago e pendente, categorias, grupos 50/30/20 e próximas parcelas
 
 
@@ -98,11 +105,15 @@ All URIs are relative to *http://localhost*
 - [ExpenseAuthor](docs/ExpenseAuthor.md)
 - [ExpenseRequest](docs/ExpenseRequest.md)
 - [FieldViolation](docs/FieldViolation.md)
+- [Income](docs/Income.md)
+- [IncomeRequest](docs/IncomeRequest.md)
 - [Installment](docs/Installment.md)
 - [LoginRequest](docs/LoginRequest.md)
 - [MonthlyExpense](docs/MonthlyExpense.md)
 - [MonthlySummary](docs/MonthlySummary.md)
 - [PasswordResetRequest](docs/PasswordResetRequest.md)
+- [Preferences](docs/Preferences.md)
+- [PreferencesRequest](docs/PreferencesRequest.md)
 - [RefreshTokenRequest](docs/RefreshTokenRequest.md)
 - [RegisterRequest](docs/RegisterRequest.md)
 - [ResendVerificationRequest](docs/ResendVerificationRequest.md)

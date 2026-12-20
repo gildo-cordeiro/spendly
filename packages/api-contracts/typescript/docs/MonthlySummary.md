@@ -8,6 +8,7 @@ Name | Type
 ------------ | -------------
 `byBudgetGroup` | [Array&lt;BudgetGroupShare&gt;](BudgetGroupShare.md)
 `byCategory` | [Array&lt;CategoryShare&gt;](CategoryShare.md)
+`incomeCents` | number
 `month` | string
 `nextMonth` | string
 `paidCents` | number
@@ -25,6 +26,7 @@ import type { MonthlySummary } from '@spendly/api-client'
 const example = {
   "byBudgetGroup": null,
   "byCategory": null,
+  "incomeCents": null,
   "month": 2026-12,
   "nextMonth": 2026-12,
   "paidCents": null,

@@ -23,6 +23,12 @@ data class MonthlySummaryResponse(
     val byBudgetGroup: List<BudgetGroupShareResponse>,
     @field:Schema(description = "Até 10 parcelas pendentes de compras parceladas que vencem depois do mês")
     val upcomingInstallments: List<UpcomingInstallmentResponse>,
+    @field:Schema(
+        description = "Soma das receitas cujo mês de referência é o do resumo, em centavos; " +
+            "nulo quando o controle de receitas está desligado",
+        nullable = true,
+    )
+    val incomeCents: Long?,
 ) {
     companion object {
         fun from(summary: MonthlySummary) = MonthlySummaryResponse(
@@ -49,6 +55,7 @@ data class MonthlySummaryResponse(
                     dueDate = it.installment.dueDate,
                 )
             },
+            incomeCents = summary.incomeCents,
         )
     }
 }
