@@ -4,8 +4,8 @@ import app.spendly.api.category.service.CategoryService
 import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
 import app.spendly.api.user.domain.User
-import app.spendly.api.user.repository.UserRepository
 import app.spendly.api.user.normalizeEmail
+import app.spendly.api.user.repository.UserRepository
 import java.time.Instant
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.security.crypto.password.PasswordEncoder

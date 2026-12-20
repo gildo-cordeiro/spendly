@@ -5,9 +5,9 @@ import app.spendly.api.category.domain.Category
 import app.spendly.api.category.repository.CategoryRepository
 import app.spendly.api.expense.domain.Expense
 import app.spendly.api.expense.domain.ExpenseInstallment
+import app.spendly.api.expense.domain.ExpenseScope
 import app.spendly.api.expense.repository.ExpenseInstallmentRepository
 import app.spendly.api.expense.repository.ExpenseRepository
-import app.spendly.api.expense.domain.ExpenseScope
 import app.spendly.api.income.repository.IncomeRepository
 import app.spendly.api.user.repository.UserRepository
 import java.time.YearMonth

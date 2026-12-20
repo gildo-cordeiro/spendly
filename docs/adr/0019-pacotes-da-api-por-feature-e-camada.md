@@ -23,8 +23,9 @@ dividir cada um em subpacotes por camada, criando só os que a feature precisa:
 
 `config`, `error` e `email` continuam planos (poucos arquivos, sem camadas). Testes ficam no
 pacote raiz da feature. O pacote base `app.spendly.api` e as rotas não mudam; o contrato OpenAPI
-sai idêntico. Dependências entre features seguem de `service` para `service`/`domain`, nunca de
-`domain` para `web`.
+sai idêntico. A regra geral é `web` → `service` → `domain`/`repository`; hoje há duas exceções
+pequenas (`ExpenseInstallment` usa `PlannedInstallment` de `service`, e `AuthenticationService`
+usa `fitsBcrypt` de `web`) que podem ser movidas quando alguém mexer ali.
 
 ## Alternativas consideradas
 
@@ -35,5 +36,5 @@ sai idêntico. Dependências entre features seguem de `service` para `service`/`
 ## Consequências
 
 Fica fácil achar e revisar o que pertence a uma feature, e cada pasta é pequena. Em contrapartida,
-classes `internal` ou de visibilidade de pacote que atravessam camadas precisam ser públicas ou
-`internal` do módulo. Arquivo novo deve entrar na camada certa, seguindo este padrão.
+classes `private` ao arquivo que passem a ser usadas por outra camada precisam ganhar `internal`
+ou ficar públicas. Arquivo novo deve entrar na camada certa, seguindo este padrão.
