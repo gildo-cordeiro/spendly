@@ -104,7 +104,9 @@ class _CategoryFormViewState extends State<CategoryFormView> {
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: TextButton.styleFrom(foregroundColor: SpendlyColors.danger),
+            style: TextButton.styleFrom(
+              foregroundColor: dialogContext.palette.danger,
+            ),
             child: const Text('Excluir'),
           ),
         ],
@@ -195,7 +197,7 @@ class _CategoryFormViewState extends State<CategoryFormView> {
                         'Categoria arquivada: não aparece para novas despesas, '
                         'mas o histórico continua nela.',
                         style: Theme.of(context).textTheme.bodyMedium
-                            ?.copyWith(color: SpendlyColors.textSecondary),
+                            ?.copyWith(color: context.palette.textSecondary),
                       ),
                       const SizedBox(height: SpendlySpacing.lg),
                     ],
@@ -279,7 +281,7 @@ class _CategoryFormViewState extends State<CategoryFormView> {
                       TextButton.icon(
                         onPressed: enabled ? _confirmDelete : null,
                         style: TextButton.styleFrom(
-                          foregroundColor: SpendlyColors.danger,
+                          foregroundColor: context.palette.danger,
                           minimumSize: const Size.fromHeight(
                             SpendlySpacing.minTouchTarget,
                           ),
@@ -320,8 +322,8 @@ class _Preview extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 color: text.isEmpty
-                    ? SpendlyColors.textSecondary
-                    : SpendlyColors.textPrimary,
+                    ? context.palette.textSecondary
+                    : context.palette.textPrimary,
               ),
             ),
           ),
@@ -364,7 +366,7 @@ class _SwatchSection extends StatelessWidget {
               child: Text(
                 error,
                 style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: SpendlyColors.danger),
+                    ?.copyWith(color: context.palette.danger),
               ),
             ),
         ],
@@ -399,7 +401,7 @@ class _ColorField extends StatelessWidget {
             label: name,
             selected: hex == value,
             onTap: onChanged == null ? null : () => onChanged!(hex),
-            color: categoryColor(hex),
+            color: categoryColor(context, hex),
           ),
       ],
     );
@@ -421,7 +423,7 @@ class _IconField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = categoryColor(color);
+    final tint = categoryColor(context, color);
     final names = [
       ...categoryIconNames,
       if (!categoryIconNames.contains(value)) value,
@@ -476,9 +478,11 @@ class _Swatch extends StatelessWidget {
     if (icon == null) {
       decoration = BoxDecoration(
         shape: BoxShape.circle,
-        color: SpendlyColors.surface,
+        color: context.palette.surface,
         border: Border.all(
-          color: selected ? SpendlyColors.textPrimary : SpendlyColors.surface,
+          color: selected
+              ? context.palette.textPrimary
+              : context.palette.surface,
           width: 2,
         ),
       );
@@ -491,9 +495,11 @@ class _Swatch extends StatelessWidget {
     } else {
       decoration = BoxDecoration(
         shape: BoxShape.circle,
-        color: selected ? color.withValues(alpha: 0.14) : SpendlyColors.surface,
+        color: selected
+            ? color.withValues(alpha: 0.14)
+            : context.palette.surface,
         border: Border.all(
-          color: selected ? color : SpendlyColors.border,
+          color: selected ? color : context.palette.border,
           width: selected ? 2 : 1,
         ),
       );
@@ -565,7 +571,7 @@ class _InUseSheet extends StatelessWidget {
               'Arquive para manter o histórico nela, ou mova as despesas para '
               'outra categoria e exclua esta.',
               style: textTheme.bodyMedium?.copyWith(
-                color: SpendlyColors.textSecondary,
+                color: context.palette.textSecondary,
               ),
             ),
             const SizedBox(height: SpendlySpacing.xl),

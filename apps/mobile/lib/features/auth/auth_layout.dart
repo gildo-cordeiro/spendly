@@ -26,7 +26,7 @@ class AuthLayout extends StatelessWidget {
                       'Spendly',
                       textAlign: TextAlign.center,
                       style: textTheme.headlineMedium?.copyWith(
-                        color: SpendlyColors.primary,
+                        color: context.palette.primary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

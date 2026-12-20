@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendly/app/home/home_shell.dart';
 import 'package:spendly/app/theme/spendly_theme.dart';
+import 'package:spendly/app/theme/theme_mode_cubit.dart';
 import 'package:spendly/core/date/reference_month.dart';
 import 'package:spendly/core/expenses/expense_repository.dart';
 import 'package:spendly_api/spendly_api.dart';
@@ -24,12 +25,15 @@ extension on WidgetTester {
     await pumpWidget(
       RepositoryProvider.value(
         value: expenses,
-        child: MaterialApp(
-          theme: SpendlyTheme.light(),
-          home: HomeShell(
-            initialMonth: const ReferenceMonth(2026, 12),
-            user: verifiedUser,
-            onSignOut: onSignOut ?? () {},
+        child: BlocProvider(
+          create: (_) => ThemeModeCubit(MemoryThemeModeStore()),
+          child: MaterialApp(
+            theme: SpendlyTheme.light(),
+            home: HomeShell(
+              initialMonth: const ReferenceMonth(2026, 12),
+              user: verifiedUser,
+              onSignOut: onSignOut ?? () {},
+            ),
           ),
         ),
       ),

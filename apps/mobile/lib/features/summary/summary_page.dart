@@ -151,7 +151,7 @@ class _TotalsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final muted = textTheme.bodySmall?.copyWith(
-      color: SpendlyColors.textSecondary,
+      color: context.palette.textSecondary,
     );
     return SpendlyCard(
       child: Column(
@@ -162,7 +162,7 @@ class _TotalsCard extends StatelessWidget {
           Text(
             formatBrl(summary.totalCents),
             style: textTheme.headlineMedium?.copyWith(
-              color: SpendlyColors.textPrimary,
+              color: context.palette.textPrimary,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -173,14 +173,14 @@ class _TotalsCard extends StatelessWidget {
                 child: _Amount(
                   label: 'Pago',
                   cents: summary.paidCents,
-                  color: SpendlyColors.success,
+                  color: context.palette.success,
                 ),
               ),
               Expanded(
                 child: _Amount(
                   label: 'Pendente',
                   cents: summary.pendingCents,
-                  color: SpendlyColors.textPrimary,
+                  color: context.palette.textPrimary,
                 ),
               ),
             ],
@@ -213,7 +213,7 @@ class _Amount extends StatelessWidget {
           Text(
             label,
             style: textTheme.bodySmall?.copyWith(
-              color: SpendlyColors.textSecondary,
+              color: context.palette.textSecondary,
             ),
           ),
           Text(amount, style: textTheme.titleMedium?.copyWith(color: color)),
@@ -249,7 +249,7 @@ class _CategoriesCard extends StatelessWidget {
           ? Text(
               _emptyMessage,
               style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: SpendlyColors.textSecondary),
+                  ?.copyWith(color: context.palette.textSecondary),
             )
           : Column(
               children: [
@@ -280,8 +280,8 @@ class _CategoryShareRow extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 18,
-              backgroundColor: SpendlyColors.secondaryLight,
-              foregroundColor: SpendlyColors.primary,
+              backgroundColor: context.palette.accentSurface,
+              foregroundColor: context.palette.primary,
               child: Icon(categoryIcon(category.icon), size: 20),
             ),
             const SizedBox(width: SpendlySpacing.md),
@@ -314,8 +314,8 @@ class _CategoryShareRow extends StatelessWidget {
                           child: LinearProgressIndicator(
                             value: share.shareBasisPoints / 10000,
                             minHeight: 6,
-                            color: SpendlyColors.primary,
-                            backgroundColor: SpendlyColors.border,
+                            color: context.palette.primary,
+                            backgroundColor: context.palette.border,
                           ),
                         ),
                       ),
@@ -323,7 +323,7 @@ class _CategoryShareRow extends StatelessWidget {
                       Text(
                         percent,
                         style: textTheme.bodySmall?.copyWith(
-                          color: SpendlyColors.textSecondary,
+                          color: context.palette.textSecondary,
                         ),
                       ),
                     ],
@@ -352,7 +352,7 @@ class _UpcomingCard extends StatelessWidget {
           ? Text(
               'Nenhuma parcela pendente nos próximos meses.',
               style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: SpendlyColors.textSecondary),
+                  ?.copyWith(color: context.palette.textSecondary),
             )
           : Column(
               children: [
@@ -399,7 +399,7 @@ class _UpcomingRow extends StatelessWidget {
                   Text(
                     [installment, item.category.name, due].join(' · '),
                     style: textTheme.bodySmall?.copyWith(
-                      color: SpendlyColors.textSecondary,
+                      color: context.palette.textSecondary,
                     ),
                   ),
                 ],

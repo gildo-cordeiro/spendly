@@ -37,7 +37,7 @@ Você **não edita arquivos**. Use Bash só para comandos de leitura e verifica�
 
 **Flutter/Dart**
 - Imports de `package:material_ui/material_ui.dart` (não o `flutter/material.dart` depreciado).
-- Cores e estilos vêm de `lib/app/theme/` (`SpendlyColors`, `SpendlyTheme`); nada de `Color(0x...)` solto em widgets.
+- Cores e estilos vêm de `lib/app/theme/`; widgets usam `context.palette` (funciona no modo claro e no escuro), não `SpendlyColors` direto; nada de `Color(0x...)` solto em widgets.
 - Widgets `const` quando possível; `build` sem efeitos colaterais; `BuildContext` não usado após `await` sem checar `mounted`.
 - Controllers, streams e timers são descartados (`dispose`).
 - Textos visíveis ao usuário em pt-BR e prontos para l10n.

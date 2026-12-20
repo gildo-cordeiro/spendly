@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:spendly_api/spendly_api.dart';
 
-import '../../app/theme/spendly_colors.dart';
+import '../../app/theme/spendly_palette.dart';
 import '../../core/date/reference_month.dart';
 
 const paymentMethodLabels = {
@@ -101,10 +101,16 @@ const budgetGroupIcons = {
   'UNCLASSIFIED': Icons.help_outline,
 };
 
-Color categoryColor(String hex) {
+/// Cor da categoria para desenhar no tema atual. No escuro ela é clareada para manter o contraste
+/// do ícone; o valor enviado à API não muda.
+Color categoryColor(BuildContext context, String hex) {
+  final palette = context.palette;
   final value = int.tryParse(hex.replaceFirst('#', ''), radix: 16);
   if (hex.length != 7 || value == null) {
-    return SpendlyColors.primary;
+    return palette.primary;
   }
-  return Color(0xFF000000 | value);
+  final color = Color(0xFF000000 | value);
+  return Theme.of(context).brightness == Brightness.dark
+      ? Color.lerp(color, palette.textPrimary, 0.35)!
+      : color;
 }
