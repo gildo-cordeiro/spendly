@@ -8,14 +8,15 @@ void main() {
   testWidgets('desenha o logo no tamanho pedido', (tester) async {
     await tester.pumpUi(const SpendlyLogo(size: 64));
 
-    final paint = tester.widget<CustomPaint>(
+    final image = tester.widget<Image>(
       find.descendant(
         of: find.byType(SpendlyLogo),
-        matching: find.byType(CustomPaint),
+        matching: find.byType(Image),
       ),
     );
 
-    expect(paint.size, const Size.square(64));
+    expect(image.width, 64);
+    expect(image.height, 64);
   });
 
   testWidgets('não aparece para leitores de tela', (tester) async {

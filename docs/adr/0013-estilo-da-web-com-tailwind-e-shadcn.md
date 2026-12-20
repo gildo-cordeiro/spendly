@@ -36,7 +36,7 @@ fonte única das cores.
 
 - Sem CSS Modules na web; estilos ficam nas classes dos componentes.
 - Cores novas viram token em `src/index.css` antes de serem usadas.
-- A paleta da marca (azul `#5275D8`, lilás `#A995E8`, navy `#202A44`, lilás claro `#F1EEFA`,
+- (Paleta substituída pelo ADR 0027.) A paleta da marca (azul `#5275D8`, lilás `#A995E8`, navy `#202A44`, lilás claro `#F1EEFA`,
   fundo `#F5F7FB`) não mudou. Ajustes só da web, por contraste ou estados de interface: cinza
   secundário `#646D84` (era `#727B91`, abaixo de 4,5:1 em texto pequeno), azul forte `#3D5FC2`
   para texto em azul e hover, e tons claros de sucesso, aviso e erro. O app mobile não muda

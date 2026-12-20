@@ -1,24 +1,25 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import '@fontsource-variable/inter';
+@import '@fontsource-variable/sora';
 
-/* Tokens de design do Spendly (fonte: spec, seção 2), no formato de tema do shadcn/ui. */
+/* Tokens de design do Spendly (fonte: documento Upgrade, identidade 2.0), no formato de tema do shadcn/ui. */
 :root {
-  --brand-blue: #5275d8;
-  --brand-blue-strong: #3d5fc2;
-  --brand-lilac: #a995e8;
-  --brand-lilac-soft: #f1eefa;
-  --brand-navy: #202a44;
+  --brand-purple: #7058c8;
+  --brand-purple-strong: #5a45a8;
+  --brand-lilac: #a99ae8;
+  --brand-lavender-mist: #e9e5f8;
+  --brand-navy: #20243a;
 
-  --background: #f5f7fb;
+  --background: #f5f6fa;
   --foreground: var(--brand-navy);
   --card: #ffffff;
   --card-foreground: var(--brand-navy);
 
-  --primary: var(--brand-blue);
-  --primary-strong: var(--brand-blue-strong);
+  --primary: var(--brand-purple);
+  --primary-strong: var(--brand-purple-strong);
   --primary-foreground: #ffffff;
-  --secondary: var(--brand-lilac-soft);
+  --secondary: var(--brand-lavender-mist);
   --secondary-foreground: var(--brand-navy);
   --accent: var(--brand-lilac);
 
@@ -27,7 +28,7 @@
 
   --border: #e6e8f0;
   --input: #dde1eb;
-  --ring: var(--brand-blue);
+  --ring: var(--brand-purple);
 
   --success: #278b68;
   --success-text: #1f6f53;
@@ -39,11 +40,12 @@
   --destructive-text: #b23a44;
   --destructive-soft: #fceced;
 
-  --overlay: rgb(32 42 68 / 40%);
-  --shadow-color: 32 42 68;
+  --overlay: rgb(32 36 58 / 40%);
+  --shadow-color: 32 36 58;
 }
 
 @theme inline {
+  --font-display: 'Sora Variable', 'Inter Variable', system-ui, sans-serif;
   --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   --color-background: var(--background);
@@ -97,6 +99,12 @@
   h3,
   p {
     margin: 0;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
   }
 
   ::selection {

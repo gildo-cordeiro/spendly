@@ -1,6 +1,6 @@
 # 0016. Identidade visual: logo e ícone do app
 
-- Status: aceito
+- Status: substituído pelo [ADR 0027](0027-identidade-visual-2.md)
 - Data: 2026-12-20
 
 ## Contexto
