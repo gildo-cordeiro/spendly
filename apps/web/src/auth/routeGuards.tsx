@@ -1,9 +1,10 @@
+import { LoaderCircle, WifiOff } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
+import { BrandMark } from '../components/brand/BrandMark'
 import { Button } from '../components/ui'
 import { useAuthSession, useSessionState } from './authContext'
 import { loginPath, redirectParam, useRedirectTarget } from './redirect'
-import styles from './routeGuards.module.css'
 
 export function RequireAuth({ children }: { children: ReactNode }) {
   const state = useSessionState()
@@ -29,8 +30,14 @@ export function GuestOnly({ children }: { children: ReactNode }) {
 
 function SessionLoading() {
   return (
-    <div className={styles.loading} role="status">
-      Carregando…
+    <div className="grid min-h-dvh place-items-center" role="status">
+      <div className="flex animate-in flex-col items-center gap-4 duration-500 fade-in">
+        <BrandMark />
+        <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+          <LoaderCircle className="size-4 animate-spin text-primary" aria-hidden="true" />
+          Carregando…
+        </span>
+      </div>
     </div>
   )
 }
@@ -38,9 +45,15 @@ function SessionLoading() {
 function SessionUnavailable() {
   const session = useAuthSession()
   return (
-    <div className={styles.loading}>
-      <div className={styles.unavailable} role="alert">
-        <p>Não foi possível falar com o servidor agora.</p>
+    <div className="grid min-h-dvh place-items-center px-4">
+      <div className="flex animate-in flex-col items-center gap-4 text-center duration-500 fade-in" role="alert">
+        <span
+          className="grid size-12 place-items-center rounded-2xl bg-destructive-soft text-destructive-text"
+          aria-hidden="true"
+        >
+          <WifiOff className="size-5" />
+        </span>
+        <p className="font-medium">Não foi possível falar com o servidor agora.</p>
         <Button onClick={() => void session.restore()}>Tentar de novo</Button>
       </div>
     </div>

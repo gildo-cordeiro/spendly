@@ -34,7 +34,7 @@ describe('Button', () => {
   it('aplica a variante secundária', () => {
     render(<Button variant="secondary">Cancelar</Button>)
 
-    expect(screen.getByRole('button').className).toContain('secondary')
+    expect(screen.getByRole('button').dataset.variant).toBe('secondary')
   })
 })
 

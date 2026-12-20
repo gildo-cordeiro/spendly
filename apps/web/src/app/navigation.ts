@@ -1,10 +1,12 @@
-export type NavItem = { path: string; label: string }
+import { LayoutDashboard, type LucideIcon, Settings, TableProperties, Tags, Target, Users } from 'lucide-react'
+
+export type NavItem = { path: string; label: string; icon: LucideIcon }
 
 export const navItems: NavItem[] = [
-  { path: '/', label: 'Dashboard' },
-  { path: '/planilha', label: 'Planilha' },
-  { path: '/categorias', label: 'Categorias' },
-  { path: '/planejamento', label: 'Planejamento' },
-  { path: '/conta-compartilhada', label: 'Conta compartilhada' },
-  { path: '/configuracoes', label: 'Configurações' },
+  { path: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { path: '/planilha', label: 'Planilha', icon: TableProperties },
+  { path: '/categorias', label: 'Categorias', icon: Tags },
+  { path: '/planejamento', label: 'Planejamento', icon: Target },
+  { path: '/conta-compartilhada', label: 'Conta compartilhada', icon: Users },
+  { path: '/configuracoes', label: 'Configurações', icon: Settings },
 ]

@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { ApiError, failureMessages } from '../../api/apiFailure'
 import { useAuthSession } from '../../auth/authContext'
-import { Card } from '../../components/ui'
-import styles from './authForm.module.css'
+import { Alert, Card } from '../../components/ui'
 import { useDocumentTitle } from './useDocumentTitle'
 
 type Outcome = { status: 'confirming' } | { status: 'confirmed' } | { status: 'failed'; message: string }
@@ -34,22 +33,29 @@ export function VerifyEmailPage() {
   const shown: Outcome = token ? outcome : { status: 'failed', message: missingTokenMessage }
 
   return (
-    <Card>
-      <div className={styles.form}>
-        <h1 className={styles.title}>Confirmar e-mail</h1>
-        {shown.status === 'confirming' && <p role="status">Confirmando seu e-mail…</p>}
-        {shown.status === 'confirmed' && (
-          <p className={styles.success} role="status">
-            E-mail confirmado. Tudo certo com a sua conta.
+    <Card className="p-6 shadow-float sm:p-8">
+      <div className="flex flex-col gap-5">
+        <h1 className="text-2xl font-bold tracking-tight">Confirmar e-mail</h1>
+        {shown.status === 'confirming' && (
+          <p className="text-sm text-muted-foreground" role="status">
+            Confirmando seu e-mail…
           </p>
+        )}
+        {shown.status === 'confirmed' && (
+          <Alert tone="success" role="status">
+            E-mail confirmado. Tudo certo com a sua conta.
+          </Alert>
         )}
         {shown.status === 'failed' && (
-          <p className={styles.alert} role="alert">
+          <Alert tone="error" role="alert">
             {shown.message}
-          </p>
+          </Alert>
         )}
-        <p className={styles.footer}>
-          <Link className={styles.link} to="/">
+        <p className="text-center text-sm text-muted-foreground">
+          <Link
+            className="font-semibold text-primary-strong underline-offset-4 transition-colors hover:text-foreground hover:underline"
+            to="/"
+          >
             Ir para o Spendly
           </Link>
         </p>

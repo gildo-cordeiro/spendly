@@ -1,17 +1,26 @@
 import type { ExpenseRequest, MonthlyExpense } from '@spendly/api-client'
-import { useEffect, useId, useRef, useState } from 'react'
+import { CircleCheck, Clock, Pencil, Plus, Trash2, TriangleAlert, Users, User, Wallet } from 'lucide-react'
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import type { ApiFailure } from '../../api/apiFailure'
 import { useReferenceMonth } from '../../app/useReferenceMonth'
-import { Button, Card, Select, Table, type TableColumn, TextInput } from '../../components/ui'
+import { Alert, Button, Card, Select, Table, type TableColumn, TextInput } from '../../components/ui'
+import { cn } from '../../lib/cn'
 import { formatDate, todayIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
 import { formatReferenceMonth } from '../../lib/referenceMonth'
 import { useDocumentTitle } from '../auth/useDocumentTitle'
 import { ExpenseForm } from './ExpenseForm'
-import { isPaymentMethod, isScope, paymentMethodLabels, paymentMethodOptions, scopeLabels, scopeOptions } from './expenseLabels'
+import {
+  isPaymentMethod,
+  isScope,
+  paymentMethodLabels,
+  paymentMethodOptions,
+  scopeLabels,
+  scopeOptions,
+} from './expenseLabels'
 import { type Sort, type SortKey, type StatusFilter, filterExpenses, sortExpenses } from './expenseSorting'
 import { type ExpenseFilters, useExpensesGateway } from './expensesGateway'
-import styles from './ExpensesPage.module.css'
+import { PageHeader } from '../PageHeader'
 import { toFailure, useApiResource } from './useApiResource'
 
 export const pageSize = 20
@@ -151,8 +160,13 @@ export function ExpensesPage() {
 
   const columns: TableColumn<MonthlyExpense>[] = [
     column('date', 'Data', (row) => formatDate(row.expense.date)),
-    column('description', 'Descrição', (row) => row.expense.description),
-    column('category', 'Categoria', (row) => row.expense.category.name),
+    column('description', 'Descrição', (row) => <span className="font-medium">{row.expense.description}</span>),
+    column('category', 'Categoria', (row) => (
+      <span className="inline-flex items-center gap-2">
+        <span className="size-2 rounded-full bg-linear-to-br from-primary to-accent" aria-hidden="true" />
+        {row.expense.category.name}
+      </span>
+    )),
     column('paymentMethod', 'Forma de pagamento', (row) => paymentMethodLabels[row.expense.paymentMethod]),
     column('amount', 'Valor total', (row) => formatBrl(row.expense.amountCents), 'end'),
     column('installment', 'Parcela', (row) =>
@@ -162,7 +176,13 @@ export function ExpensesPage() {
     column('status', 'Status', (row) => (
       <button
         type="button"
-        className={[styles.linkButton, row.installment.paid ? styles.paid : styles.pending].join(' ')}
+        className={cn(
+          'inline-flex h-8 max-sm:h-11 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-semibold outline-none transition-all duration-200',
+          'hover:shadow-sm active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-wait disabled:opacity-60',
+          row.installment.paid
+            ? 'bg-success-soft text-success-text hover:bg-success/15'
+            : 'bg-warning-soft text-warning-text hover:bg-warning/20',
+        )}
         aria-label={
           row.installment.paid
             ? `Paga. Marcar ${row.expense.description} como pendente`
@@ -172,32 +192,52 @@ export function ExpensesPage() {
         disabled={busyRow === rowKey(row)}
         onClick={() => void togglePaid(row)}
       >
+        {row.installment.paid ? (
+          <CircleCheck className="size-3.5" aria-hidden="true" />
+        ) : (
+          <Clock className="size-3.5" aria-hidden="true" />
+        )}
         {row.installment.paid ? 'Paga' : 'Pendente'}
       </button>
     )),
     column('registeredBy', 'Responsável', (row) => row.expense.registeredBy.name),
-    column('scope', 'Pessoal ou compartilhada', (row) => scopeLabels[row.expense.scope]),
+    column('scope', 'Pessoal ou compartilhada', (row) => {
+      const ScopeIcon = row.expense.scope === 'SHARED' ? Users : User
+      return (
+        <span
+          className={cn(
+            'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium',
+            row.expense.scope === 'SHARED' ? 'bg-secondary text-foreground' : 'bg-muted text-muted-foreground',
+          )}
+        >
+          <ScopeIcon className="size-3.5" aria-hidden="true" />
+          {scopeLabels[row.expense.scope]}
+        </span>
+      )
+    }),
     {
       key: 'actions',
       header: 'Ações',
       render: (row) => (
-        <div className={styles.rowActions}>
+        <div className="flex justify-end gap-1">
           <button
             type="button"
-            className={styles.linkButton}
+            className={iconButtonClass}
             aria-label={`Editar ${row.expense.description}`}
+            title="Editar"
             onClick={(event) => {
               rememberFocus(event.currentTarget)
               setNotice(undefined)
               setEditing({ mode: 'edit', row })
             }}
           >
-            Editar
+            <Pencil className="size-4" aria-hidden="true" />
           </button>
           <button
             type="button"
-            className={[styles.linkButton, styles.danger].join(' ')}
+            className={cn(iconButtonClass, 'hover:bg-destructive-soft hover:text-destructive-text')}
             aria-label={`Excluir ${row.expense.description}`}
+            title="Excluir"
             onClick={(event) => {
               rememberFocus(event.currentTarget)
               setNotice(undefined)
@@ -205,7 +245,7 @@ export function ExpensesPage() {
               setDeleting(row)
             }}
           >
-            Excluir
+            <Trash2 className="size-4" aria-hidden="true" />
           </button>
         </div>
       ),
@@ -213,21 +253,25 @@ export function ExpensesPage() {
   ]
 
   return (
-    <div className={styles.page}>
-      <div className={styles.heading}>
-        <h1 ref={headingRef} className={styles.title} tabIndex={-1}>
-          Planilha
-        </h1>
-        <Button
-          onClick={(event) => {
-            rememberFocus(event.currentTarget)
-            setNotice(undefined)
-            setEditing({ mode: 'create' })
-          }}
-        >
-          Nova despesa
-        </Button>
-      </div>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Planilha"
+        titleRef={headingRef}
+        eyebrow={formatReferenceMonth(month)}
+        description="Todas as despesas do mês, com parcelas, responsáveis e status."
+        actions={
+          <Button
+            icon={<Plus aria-hidden="true" />}
+            onClick={(event) => {
+              rememberFocus(event.currentTarget)
+              setNotice(undefined)
+              setEditing({ mode: 'create' })
+            }}
+          >
+            Nova despesa
+          </Button>
+        }
+      />
 
       <MonthSummary
         loading={summary.loading && !summary.data}
@@ -237,11 +281,15 @@ export function ExpensesPage() {
         partial={filtered}
       />
 
-      <div role="status">{notice && <p className={styles.notice}>{notice}</p>}</div>
-      <div role="alert">{actionError && <p className={styles.alert}>{actionError}</p>}</div>
+      <div role="status" className="empty:sr-only">
+        {notice && <Alert tone="success">{notice}</Alert>}
+      </div>
+      <div role="alert" className="empty:sr-only">
+        {actionError && <Alert tone="error">{actionError}</Alert>}
+      </div>
 
       {editing && (
-        <Card>
+        <Card className="animate-in border-accent/40 p-6 duration-300 fade-in slide-in-from-top-2">
           {categories.failure ? (
             <ErrorMessage failure={categories.failure} onRetry={categories.reload} />
           ) : categories.data ? (
@@ -254,7 +302,7 @@ export function ExpensesPage() {
               onCancel={closeEditing}
             />
           ) : (
-            <p className={styles.muted}>Carregando categorias…</p>
+            <p className="text-sm text-muted-foreground">Carregando categorias…</p>
           )}
         </Card>
       )}
@@ -281,7 +329,11 @@ export function ExpensesPage() {
         />
       )}
 
-      <Card className={styles.filters} role="search" aria-label="Filtros da planilha">
+      <Card
+        className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] gap-4"
+        role="search"
+        aria-label="Filtros da planilha"
+      >
         <TextInput
           label="Buscar"
           type="search"
@@ -333,7 +385,7 @@ export function ExpensesPage() {
             setPage(1)
           }}
         />
-        <div className={styles.narrowOnly}>
+        <div className="sm:hidden">
           <Select
             label="Ordenar por"
             options={sortOptions}
@@ -344,7 +396,7 @@ export function ExpensesPage() {
             }}
           />
         </div>
-        <div className={styles.narrowOnly}>
+        <div className="sm:hidden">
           <Select
             label="Ordem"
             options={[
@@ -365,14 +417,21 @@ export function ExpensesPage() {
         </Card>
       ) : expenses.data === undefined ? (
         <Card>
-          <p className={styles.muted} role="status">
-            Carregando despesas…
-          </p>
+          <div className="flex flex-col gap-3" role="status">
+            <span className="sr-only">Carregando despesas…</span>
+            {[0, 1, 2].map((item) => (
+              <div key={item} className="h-12 animate-pulse rounded-lg bg-muted" aria-hidden="true" />
+            ))}
+          </div>
         </Card>
       ) : (
         <>
-          <div className={styles.sheet} aria-busy={expenses.loading || undefined}>
+          <div
+            className={cn('transition-opacity duration-300', expenses.loading && 'opacity-60')}
+            aria-busy={expenses.loading || undefined}
+          >
             <Table
+              className="[&_td]:sm:whitespace-nowrap"
               caption={`Despesas de ${monthName}`}
               columns={columns}
               rows={pageRows}
@@ -381,11 +440,11 @@ export function ExpensesPage() {
             />
           </div>
           {pageCount > 1 && (
-            <nav className={styles.pagination} aria-label="Paginação da planilha">
+            <nav className="flex items-center justify-center gap-4 text-sm" aria-label="Paginação da planilha">
               <Button variant="secondary" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>
                 Anterior
               </Button>
-              <span aria-live="polite">
+              <span className="text-muted-foreground" aria-live="polite">
                 Página {currentPage} de {pageCount}
               </span>
               <Button variant="secondary" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)}>
@@ -398,6 +457,9 @@ export function ExpensesPage() {
     </div>
   )
 }
+
+const iconButtonClass =
+  'inline-flex size-9 max-sm:size-11 cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none transition-all duration-200 hover:bg-secondary hover:text-primary active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
 
 function rowKey(row: MonthlyExpense): string {
   return `${row.expense.id}:${row.installment.number}`
@@ -422,25 +484,45 @@ function MonthSummary({ loading, failure, totals, onRetry, partial }: MonthSumma
       {failure ? (
         <ErrorMessage failure={failure} onRetry={onRetry} />
       ) : loading || !totals ? (
-        <p className={styles.muted}>Carregando resumo…</p>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <p className="sr-only">Carregando resumo…</p>
+          {[0, 1, 2].map((item) => (
+            <div key={item} className="h-24 animate-pulse rounded-xl bg-muted" aria-hidden="true" />
+          ))}
+        </div>
       ) : (
         <>
-          <dl className={styles.totals}>
-            <div>
-              <dt>Total do mês</dt>
-              <dd>{formatBrl(totals.totalCents)}</dd>
+          <dl className="grid gap-4 sm:grid-cols-3">
+            <div className="relative overflow-hidden rounded-xl bg-linear-to-br from-primary-strong to-primary p-4 text-primary-foreground shadow-lg shadow-primary/25">
+              <div
+                className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full bg-accent/50 blur-2xl"
+                aria-hidden="true"
+              />
+              <dt className="relative flex items-center gap-2 text-sm font-medium opacity-90">
+                <Wallet className="size-4" aria-hidden="true" />
+                Total do mês
+              </dt>
+              <dd className="relative mt-3 text-2xl font-bold tracking-tight tabular-nums">
+                {formatBrl(totals.totalCents)}
+              </dd>
             </div>
-            <div>
-              <dt>Pago</dt>
-              <dd>{formatBrl(totals.paidCents)}</dd>
-            </div>
-            <div>
-              <dt>Pendente</dt>
-              <dd>{formatBrl(totals.pendingCents)}</dd>
-            </div>
+            <SummaryTile
+              label="Pago"
+              value={totals.paidCents}
+              icon={<CircleCheck className="size-4" />}
+              tone="bg-success-soft text-success-text"
+            />
+            <SummaryTile
+              label="Pendente"
+              value={totals.pendingCents}
+              icon={<Clock className="size-4" />}
+              tone="bg-warning-soft text-warning-text"
+            />
           </dl>
           {partial && (
-            <p className={styles.muted}>Os totais consideram o mês inteiro, sem a busca e os filtros de categoria, forma de pagamento e status.</p>
+            <p className="mt-4 text-xs text-muted-foreground">
+              Os totais consideram o mês inteiro, sem a busca e os filtros de categoria, forma de pagamento e status.
+            </p>
           )}
         </>
       )}
@@ -448,10 +530,29 @@ function MonthSummary({ loading, failure, totals, onRetry, partial }: MonthSumma
   )
 }
 
+type SummaryTileProps = { label: string; value: number; icon: ReactNode; tone: string }
+
+function SummaryTile({ label, value, icon, tone }: SummaryTileProps) {
+  return (
+    <div className="rounded-xl border border-border/70 bg-card p-4 transition-shadow duration-200 hover:shadow-card">
+      <dt className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+        <span className={cn('grid size-7 place-items-center rounded-lg', tone)} aria-hidden="true">
+          {icon}
+        </span>
+        {label}
+      </dt>
+      <dd className="mt-3 text-2xl font-bold tracking-tight tabular-nums">{formatBrl(value)}</dd>
+    </div>
+  )
+}
+
 function ErrorMessage({ failure, onRetry }: { failure: ApiFailure; onRetry: () => void }) {
   return (
-    <div className={styles.errorBox} role="alert">
-      <p>{failure.message}</p>
+    <div className="flex flex-wrap items-center justify-between gap-4 text-sm text-destructive-text" role="alert">
+      <p className="flex items-center gap-2">
+        <TriangleAlert className="size-4 shrink-0" aria-hidden="true" />
+        {failure.message}
+      </p>
       <Button variant="secondary" onClick={onRetry}>
         Tentar de novo
       </Button>
@@ -479,7 +580,7 @@ function DeleteConfirmation({ row, onCancel, onConfirm }: DeleteConfirmationProp
   const installments = expense.installmentCount > 1 ? `, com ${expense.installmentCount} parcelas,` : ''
   return (
     <Card
-      className={styles.confirm}
+      className="flex animate-in flex-col gap-4 border-destructive/40 p-6 duration-300 fade-in zoom-in-95"
       role="alertdialog"
       aria-labelledby={titleId}
       aria-describedby={textId}
@@ -487,26 +588,36 @@ function DeleteConfirmation({ row, onCancel, onConfirm }: DeleteConfirmationProp
         if (event.key === 'Escape' && !deleting) onCancel()
       }}
     >
-      <h2 id={titleId} className={styles.sectionTitle}>
-        Excluir {expense.description}?
-      </h2>
-      <p id={textId}>
-        A despesa de {formatBrl(expense.amountCents)}
-        {installments} será apagada. Essa ação não pode ser desfeita.
-      </p>
-      <div className={styles.actions}>
+      <div className="flex items-start gap-3">
+        <span
+          className="grid size-10 shrink-0 place-items-center rounded-xl bg-destructive-soft text-destructive-text"
+          aria-hidden="true"
+        >
+          <Trash2 className="size-5" />
+        </span>
+        <div className="flex flex-col gap-1">
+          <h2 id={titleId} className="text-lg font-semibold tracking-tight">
+            Excluir {expense.description}?
+          </h2>
+          <p id={textId} className="text-sm text-muted-foreground">
+            A despesa de {formatBrl(expense.amountCents)}
+            {installments} será apagada. Essa ação não pode ser desfeita.
+          </p>
+        </div>
+      </div>
+      <div className="flex flex-wrap justify-end gap-3">
+        <Button ref={cancelRef} variant="secondary" disabled={deleting} onClick={onCancel}>
+          Cancelar
+        </Button>
         <Button
           loading={deleting}
-          className={styles.dangerButton}
+          variant="destructive"
           onClick={async () => {
             setDeleting(true)
             await onConfirm()
           }}
         >
           Excluir despesa
-        </Button>
-        <Button ref={cancelRef} variant="secondary" disabled={deleting} onClick={onCancel}>
-          Cancelar
         </Button>
       </div>
     </Card>

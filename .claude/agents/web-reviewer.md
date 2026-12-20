@@ -44,7 +44,7 @@ verificação (`git diff`, `git log`, `npm run lint`, `npm run typecheck`, `npm 
 - `strict` respeitado: sem `any`, sem `as` desnecessário, sem `@ts-ignore`.
 - Hooks seguem as regras (dependências corretas, sem efeitos para estado derivado).
 - Estados de carregamento, erro e vazio tratados em telas que buscam dados.
-- Cores e espaçamentos via tokens CSS de `src/index.css` (`var(--color-...)`), sem hex solto.
+- Cores via tokens de `src/index.css` em classes Tailwind (`bg-primary`, `text-muted-foreground`), sem hex solto fora desse arquivo; componentes no padrão shadcn/ui (ADR 0013).
 - Acessibilidade: elementos interativos são `button`/`a`, inputs com `label`, contraste ok, navegação por teclado.
 - Textos visíveis em pt-BR.
 

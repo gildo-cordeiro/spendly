@@ -1,52 +1,116 @@
-/* Tokens de design do Spendly (fonte: spec, seção 2). */
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/inter';
+
+/* Tokens de design do Spendly (fonte: spec, seção 2), no formato de tema do shadcn/ui. */
 :root {
-  --color-primary: #5275d8;
-  --color-primary-dark: #202a44;
-  --color-secondary: #a995e8;
-  --color-secondary-light: #f1eefa;
+  --brand-blue: #5275d8;
+  --brand-blue-strong: #3d5fc2;
+  --brand-lilac: #a995e8;
+  --brand-lilac-soft: #f1eefa;
+  --brand-navy: #202a44;
 
-  --color-background: #f5f7fb;
-  --color-surface: #ffffff;
+  --background: #f5f7fb;
+  --foreground: var(--brand-navy);
+  --card: #ffffff;
+  --card-foreground: var(--brand-navy);
 
-  --color-text-primary: #202a44;
-  --color-text-secondary: #727b91;
+  --primary: var(--brand-blue);
+  --primary-strong: var(--brand-blue-strong);
+  --primary-foreground: #ffffff;
+  --secondary: var(--brand-lilac-soft);
+  --secondary-foreground: var(--brand-navy);
+  --accent: var(--brand-lilac);
 
-  --color-border: #e9eaf0;
+  --muted: #eef1f7;
+  --muted-foreground: #646d84;
 
-  --color-success: #278b68;
-  --color-warning: #d99a36;
-  --color-danger: #d95c65;
-  --color-success-text: #1f6f53;
-  --color-danger-text: #b23a44;
-  --color-on-primary: var(--color-surface);
-  --color-overlay: rgb(32 42 68 / 40%);
+  --border: #e6e8f0;
+  --input: #dde1eb;
+  --ring: var(--brand-blue);
 
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-6: 24px;
-  --space-8: 32px;
+  --success: #278b68;
+  --success-text: #1f6f53;
+  --success-soft: #e5f4ee;
+  --warning: #d99a36;
+  --warning-text: #87560e;
+  --warning-soft: #fcf2e2;
+  --destructive: #d95c65;
+  --destructive-text: #b23a44;
+  --destructive-soft: #fceced;
 
-  --radius-sm: 12px;
-  --radius-md: 16px;
-  --radius-pill: 999px;
-
-  --touch-target: 44px;
-  --focus-ring: 0 0 0 3px var(--color-secondary-light), 0 0 0 5px var(--color-primary);
-
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color: var(--color-text-primary);
-  background: var(--color-background);
+  --overlay: rgb(32 42 68 / 40%);
+  --shadow-color: 32 42 68;
 }
 
-body {
-  margin: 0;
-  min-height: 100vh;
+@theme inline {
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-text: var(--success-text);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-text: var(--warning-text);
+  --color-warning-soft: var(--warning-soft);
+  --color-destructive: var(--destructive);
+  --color-destructive-text: var(--destructive-text);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-overlay: var(--overlay);
+
+  --shadow-card: 0 1px 2px rgb(var(--shadow-color) / 4%), 0 12px 32px -16px rgb(var(--shadow-color) / 14%);
+  --shadow-float: 0 24px 48px -20px rgb(var(--shadow-color) / 30%);
+
+  --breakpoint-desk: 900px;
 }
 
-h1,
-h2,
-p {
-  margin: 0;
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply min-h-dvh bg-background font-sans text-foreground antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+
+  ::selection {
+    @apply bg-accent/30;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

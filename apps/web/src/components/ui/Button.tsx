@@ -1,16 +1,20 @@
+import type { VariantProps } from 'class-variance-authority'
+import { LoaderCircle } from 'lucide-react'
 import type { ComponentPropsWithRef, ReactNode } from 'react'
-import styles from './Button.module.css'
+import { cn } from '../../lib/cn'
+import { buttonVariants } from './buttonVariants'
 
-type ButtonProps = ComponentPropsWithRef<'button'> & {
-  variant?: 'primary' | 'secondary'
-  loading?: boolean
-  fullWidth?: boolean
-  icon?: ReactNode
-}
+type ButtonProps = ComponentPropsWithRef<'button'> &
+  VariantProps<typeof buttonVariants> & {
+    loading?: boolean
+    fullWidth?: boolean
+    icon?: ReactNode
+  }
 
 /** Botão de ação. Enquanto `loading` for verdadeiro fica desabilitado, para evitar envio duplicado. */
 export function Button({
   variant = 'primary',
+  size,
   loading = false,
   fullWidth = false,
   icon,
@@ -20,12 +24,16 @@ export function Button({
   children,
   ...rest
 }: ButtonProps) {
-  const classes = [styles.button, styles[variant], fullWidth && styles.fullWidth, className]
-    .filter(Boolean)
-    .join(' ')
   return (
-    <button {...rest} type={type} className={classes} disabled={disabled || loading} aria-busy={loading || undefined}>
-      {loading ? <span className={styles.spinner} aria-hidden="true" /> : icon}
+    <button
+      {...rest}
+      type={type}
+      data-variant={variant}
+      className={cn(buttonVariants({ variant, size }), fullWidth && 'w-full', className)}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+    >
+      {loading ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : icon}
       {children}
     </button>
   )

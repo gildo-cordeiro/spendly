@@ -1,4 +1,5 @@
 import { type InputHTMLAttributes, useId } from 'react'
+import { cn } from '../../lib/cn'
 import { Field } from './Field'
 import { describedBy, fieldInputClass } from './fieldParts'
 
@@ -15,7 +16,7 @@ export function TextInput({ label, error, hint, className, ...rest }: TextInputP
       <input
         {...rest}
         id={id}
-        className={[fieldInputClass, className].filter(Boolean).join(' ')}
+        className={cn(fieldInputClass, className)}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, error, hint)}
       />

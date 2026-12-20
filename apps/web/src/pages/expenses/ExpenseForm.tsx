@@ -1,10 +1,9 @@
 import type { Category, Expense, ExpenseRequest } from '@spendly/api-client'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { ApiError, failureMessages } from '../../api/apiFailure'
-import { Button, MoneyInput, Select, TextInput } from '../../components/ui'
+import { Alert, Button, MoneyInput, Select, TextInput } from '../../components/ui'
 import { fromIsoDate, toIsoDate } from '../../lib/dates'
 import { isPaymentMethod, isScope, paymentMethodOptions, scopeOptions } from './expenseLabels'
-import styles from './ExpensesPage.module.css'
 
 const maxDescription = 120
 const maxAmountCents = 100_000_000_000
@@ -113,19 +112,19 @@ export function ExpenseForm({ categories, expense, defaultDate, onSubmit, onCanc
 
   const title = expense ? 'Editar despesa' : 'Nova despesa'
   return (
-    <form className={styles.form} onSubmit={handleSubmit} aria-label={title} noValidate>
-      <h2 ref={titleRef} className={styles.sectionTitle} tabIndex={-1}>
+    <form className="flex flex-col gap-5" onSubmit={handleSubmit} aria-label={title} noValidate>
+      <h2 ref={titleRef} className="text-lg font-semibold tracking-tight outline-none" tabIndex={-1}>
         {title}
       </h2>
       {formError && (
-        <p className={styles.alert} role="alert">
+        <Alert tone="error" role="alert">
           {formError}
-        </p>
+        </Alert>
       )}
       {hasPaidInstallments && (
-        <p className={styles.notice}>Esta despesa tem parcelas pagas: valor, data e número de parcelas não podem mudar.</p>
+        <Alert>Esta despesa tem parcelas pagas: valor, data e número de parcelas não podem mudar.</Alert>
       )}
-      <div className={styles.formGrid}>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-4">
         <TextInput
           label="Descrição"
           placeholder="Ex.: Mercado"
@@ -185,12 +184,12 @@ export function ExpenseForm({ categories, expense, defaultDate, onSubmit, onCanc
           error={errors.scope}
         />
       </div>
-      <div className={styles.actions}>
-        <Button type="submit" loading={submitting}>
-          {submitting ? 'Salvando' : 'Salvar despesa'}
-        </Button>
+      <div className="flex flex-wrap justify-end gap-3 border-t border-border/70 pt-5">
         <Button variant="secondary" onClick={onCancel} disabled={submitting}>
           Cancelar
+        </Button>
+        <Button type="submit" loading={submitting}>
+          {submitting ? 'Salvando' : 'Salvar despesa'}
         </Button>
       </div>
     </form>

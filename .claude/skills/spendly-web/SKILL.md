@@ -20,10 +20,14 @@ em `docs/architecture.md`; comandos em `docs/development.md`; deploy em `docs/de
 - React + TypeScript `strict` + Vite. Lint com oxlint, testes com Vitest.
 - Sem `any`, sem `as` desnecessário, sem `@ts-ignore`. Hooks com dependências corretas, sem
   efeito para estado derivado.
-- Cores e espaçamentos só por tokens de `src/index.css` (`var(--color-...)`); nada de hex solto.
+- Estilo com Tailwind CSS v4 e componentes no padrão shadcn/ui em `src/components/ui`
+  (`cva` + `cn` de `src/lib/cn.ts`), ícones `lucide-react` (ADR 0013). Sem CSS Modules.
+- Cores só pelos tokens de `src/index.css` em classes (`bg-primary`, `text-muted-foreground`,
+  `bg-secondary`...); nada de hex solto fora desse arquivo. Cor nova vira token antes.
 - Textos visíveis em pt-BR. Código e identificadores em inglês.
-- Visual calmo e claro: fundo `--color-background`, cartões `--color-surface`, ação principal
-  `--color-primary`, lilás para ênfase secundária e seleção.
+- Visual moderno e calmo: fundo `background` com brilho suave, cartões `card` com
+  `shadow-card`, ação principal `primary`, lilás (`secondary`/`accent`) para ênfase e seleção.
+  Transições curtas; `prefers-reduced-motion` já é respeitado globalmente.
 
 ## O front não calcula regra financeira
 
