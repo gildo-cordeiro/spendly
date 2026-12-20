@@ -11,12 +11,10 @@ class BrevoProperties(
     senderEmail: String?,
     @DefaultValue("Spendly") val senderName: String,
     @DefaultValue("https://api.brevo.com") val baseUrl: URI,
-    @DefaultValue("10s") val timeout: Duration,
+    @DefaultValue("5s") val timeout: Duration,
 ) {
     val apiKey: String? = apiKey?.trim()?.takeIf { it.isNotEmpty() }
     val senderEmail: String? = senderEmail?.trim()?.takeIf { it.isNotEmpty() }
-
-    val enabled: Boolean get() = apiKey != null
 
     init {
         require(this.apiKey == null || this.senderEmail != null) {

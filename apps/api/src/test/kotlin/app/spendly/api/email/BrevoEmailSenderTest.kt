@@ -1,5 +1,7 @@
 package app.spendly.api.email
 
+import java.net.URI
+import java.time.Duration
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
@@ -53,8 +55,8 @@ class BrevoEmailSenderTest {
     @Test
     fun `uses the Brevo sender only when the api key is set`() {
         val config = EmailConfig()
-        val logOnly = BrevoProperties(null, null, "Spendly", java.net.URI("https://api.brevo.com"), java.time.Duration.ofSeconds(10))
-        val live = BrevoProperties(" k ", "no-reply@spendly.test", "Spendly", java.net.URI("https://api.brevo.com"), java.time.Duration.ofSeconds(10))
+        val logOnly = BrevoProperties(null, null, "Spendly", URI("https://api.brevo.com"), Duration.ofSeconds(10))
+        val live = BrevoProperties(" k ", "no-reply@spendly.test", "Spendly", URI("https://api.brevo.com"), Duration.ofSeconds(10))
 
         assertThat(config.emailSender(logOnly, false)).isInstanceOf(LoggingEmailSender::class.java)
         assertThat(config.emailSender(live, false)).isInstanceOf(BrevoEmailSender::class.java)
@@ -64,7 +66,7 @@ class BrevoEmailSenderTest {
     @Test
     fun `requires a sender address when the api key is set`() {
         assertThatThrownBy {
-            BrevoProperties("k", " ", "Spendly", java.net.URI("https://api.brevo.com"), java.time.Duration.ofSeconds(10))
+            BrevoProperties("k", " ", "Spendly", URI("https://api.brevo.com"), Duration.ofSeconds(10))
         }.isInstanceOf(IllegalArgumentException::class.java).hasMessageContaining("BREVO_SENDER_EMAIL")
     }
 }

@@ -12,7 +12,7 @@ log (ADR 0008). A #15 liga o envio real. O orçamento é zero: o plano gratuito 
 ## Decisão
 
 - `BrevoEmailSender` chama `POST /v3/smtp/email` do Brevo com `RestClient`, sem SDK, com
-  timeout de 10 s. Qualquer erro vira exceção, que o listener já registra sem desfazer o cadastro.
+  timeout de 5 s na conexão e 5 s na leitura. Qualquer erro vira exceção, que o listener já registra sem desfazer o cadastro.
 - A escolha da implementação fica em `EmailConfig`: com `BREVO_API_KEY` usa o Brevo (exige
   `BREVO_SENDER_EMAIL`); sem ela, volta ao log e avisa na subida. Assim `local`, testes e
   ambientes sem conta continuam funcionando.
