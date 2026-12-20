@@ -14,6 +14,7 @@
 import { BudgetStatusFromJSON, BudgetStatusToJSON, } from './BudgetStatus';
 import { CategoryShareFromJSON, CategoryShareToJSON, } from './CategoryShare';
 import { UpcomingInstallmentFromJSON, UpcomingInstallmentToJSON, } from './UpcomingInstallment';
+import { NextMonthInstallmentsFromJSON, NextMonthInstallmentsToJSON, } from './NextMonthInstallments';
 import { RegistrantShareFromJSON, RegistrantShareToJSON, } from './RegistrantShare';
 import { BudgetGroupShareFromJSON, BudgetGroupShareToJSON, } from './BudgetGroupShare';
 /**
@@ -29,6 +30,8 @@ export function instanceOfMonthlySummary(value) {
     if (!('month' in value) || value['month'] === undefined)
         return false;
     if (!('nextMonth' in value) || value['nextMonth'] === undefined)
+        return false;
+    if (!('nextMonthInstallments' in value) || value['nextMonthInstallments'] === undefined)
         return false;
     if (!('paidCents' in value) || value['paidCents'] === undefined)
         return false;
@@ -58,6 +61,7 @@ export function MonthlySummaryFromJSONTyped(json, ignoreDiscriminator) {
         'incomeCents': json['incomeCents'] === undefined ? undefined : json['incomeCents'] === null ? null : json['incomeCents'],
         'month': json['month'],
         'nextMonth': json['nextMonth'],
+        'nextMonthInstallments': NextMonthInstallmentsFromJSON(json['nextMonthInstallments']),
         'paidCents': json['paidCents'],
         'pendingCents': json['pendingCents'],
         'previousMonth': json['previousMonth'],
@@ -81,6 +85,7 @@ export function MonthlySummaryToJSONTyped(value, ignoreDiscriminator = false) {
         'incomeCents': value['incomeCents'],
         'month': value['month'],
         'nextMonth': value['nextMonth'],
+        'nextMonthInstallments': NextMonthInstallmentsToJSON(value['nextMonthInstallments']),
         'paidCents': value['paidCents'],
         'pendingCents': value['pendingCents'],
         'previousMonth': value['previousMonth'],

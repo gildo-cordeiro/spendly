@@ -42,6 +42,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(Income.serializer)
       ..add(IncomeRequest.serializer)
       ..add(Installment.serializer)
+      ..add(InstallmentPurchase.serializer)
       ..add(InvitationPreview.serializer)
       ..add(InvitationRequest.serializer)
       ..add(InvitationTokenRequest.serializer)
@@ -60,6 +61,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(MoodMoodEnum.serializer)
       ..add(MoodReason.serializer)
       ..add(MoodReasonCodeEnum.serializer)
+      ..add(NextMonthInstallments.serializer)
       ..add(PasswordResetRequest.serializer)
       ..add(PaymentMethodShare.serializer)
       ..add(PaymentMethodSharePaymentMethodEnum.serializer)
@@ -111,6 +113,10 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(Installment)]),
           () => ListBuilder<Installment>())
+      ..addBuilderFactory(
+          const FullType(
+              BuiltList, const [const FullType(InstallmentPurchase)]),
+          () => ListBuilder<InstallmentPurchase>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(MoodReason)]),
           () => ListBuilder<MoodReason>())

@@ -35,6 +35,7 @@ docs/Income.md
 docs/IncomeRequest.md
 docs/IncomesApi.md
 docs/Installment.md
+docs/InstallmentPurchase.md
 docs/InvitationPreview.md
 docs/InvitationRequest.md
 docs/InvitationTokenRequest.md
@@ -50,6 +51,7 @@ docs/Mood.md
 docs/MoodApi.md
 docs/MoodCriteria.md
 docs/MoodReason.md
+docs/NextMonthInstallments.md
 docs/PasswordResetRequest.md
 docs/PaymentMethodShare.md
 docs/PlanRequest.md
@@ -112,6 +114,7 @@ src/models/GroupIndicator.ts
 src/models/Income.ts
 src/models/IncomeRequest.ts
 src/models/Installment.ts
+src/models/InstallmentPurchase.ts
 src/models/InvitationPreview.ts
 src/models/InvitationRequest.ts
 src/models/InvitationTokenRequest.ts
@@ -126,6 +129,7 @@ src/models/MonthlySummary.ts
 src/models/Mood.ts
 src/models/MoodCriteria.ts
 src/models/MoodReason.ts
+src/models/NextMonthInstallments.ts
 src/models/PasswordResetRequest.ts
 src/models/PaymentMethodShare.ts
 src/models/PlanRequest.ts

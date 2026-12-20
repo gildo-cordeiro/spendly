@@ -16,6 +16,7 @@ Name | Type | Description | Notes
 **incomeCents** | **int** | Soma das receitas cujo mês de referência é o do resumo, em centavos; nulo quando o controle de receitas está desligado | [optional] 
 **month** | **String** |  | 
 **nextMonth** | **String** |  | 
+**nextMonthInstallments** | [**NextMonthInstallments**](NextMonthInstallments.md) | Parcelas pendentes de compras parceladas que vencem no mês seguinte ao do resumo | 
 **paidCents** | **int** | Parte do total já marcada como paga, em centavos | 
 **pendingCents** | **int** | Parte do total ainda pendente, em centavos | 
 **previousMonth** | **String** |  | 

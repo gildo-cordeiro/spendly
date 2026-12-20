@@ -40,6 +40,7 @@ import 'package:spendly_api/src/model/group_indicator.dart';
 import 'package:spendly_api/src/model/income.dart';
 import 'package:spendly_api/src/model/income_request.dart';
 import 'package:spendly_api/src/model/installment.dart';
+import 'package:spendly_api/src/model/installment_purchase.dart';
 import 'package:spendly_api/src/model/invitation_preview.dart';
 import 'package:spendly_api/src/model/invitation_request.dart';
 import 'package:spendly_api/src/model/invitation_token_request.dart';
@@ -54,6 +55,7 @@ import 'package:spendly_api/src/model/monthly_summary.dart';
 import 'package:spendly_api/src/model/mood.dart';
 import 'package:spendly_api/src/model/mood_criteria.dart';
 import 'package:spendly_api/src/model/mood_reason.dart';
+import 'package:spendly_api/src/model/next_month_installments.dart';
 import 'package:spendly_api/src/model/password_reset_request.dart';
 import 'package:spendly_api/src/model/payment_method_share.dart';
 import 'package:spendly_api/src/model/plan_request.dart';
@@ -101,6 +103,7 @@ part 'serializers.g.dart';
   Income,
   IncomeRequest,
   Installment,
+  InstallmentPurchase,
   InvitationPreview,
   InvitationRequest,
   InvitationTokenRequest,
@@ -115,6 +118,7 @@ part 'serializers.g.dart';
   Mood,
   MoodCriteria,
   MoodReason,
+  NextMonthInstallments,
   PasswordResetRequest,
   PaymentMethodShare,
   PlanRequest,
@@ -153,6 +157,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(PaymentMethodShare)]),
         () => ListBuilder<PaymentMethodShare>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(InstallmentPurchase)]),
+        () => ListBuilder<InstallmentPurchase>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Installment)]),

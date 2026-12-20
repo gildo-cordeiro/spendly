@@ -269,6 +269,7 @@ Map<String, Object?> summaryJson({
   'incomeCents': incomeCents,
   'availableBalanceCents': availableBalanceCents,
   'budget': budget,
+  'nextMonthInstallments': {'totalCents': 0, 'purchases': <Object>[]},
 };
 
 Map<String, Object?> categoryShareJson({

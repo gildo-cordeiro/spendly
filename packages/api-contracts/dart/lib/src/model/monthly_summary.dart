@@ -6,6 +6,7 @@
 import 'package:spendly_api/src/model/registrant_share.dart';
 import 'package:spendly_api/src/model/budget_status.dart';
 import 'package:built_collection/built_collection.dart';
+import 'package:spendly_api/src/model/next_month_installments.dart';
 import 'package:spendly_api/src/model/upcoming_installment.dart';
 import 'package:spendly_api/src/model/budget_group_share.dart';
 import 'package:spendly_api/src/model/category_share.dart';
@@ -25,6 +26,7 @@ part 'monthly_summary.g.dart';
 /// * [incomeCents] - Soma das receitas cujo mês de referência é o do resumo, em centavos; nulo quando o controle de receitas está desligado
 /// * [month] 
 /// * [nextMonth] 
+/// * [nextMonthInstallments] - Parcelas pendentes de compras parceladas que vencem no mês seguinte ao do resumo
 /// * [paidCents] - Parte do total já marcada como paga, em centavos
 /// * [pendingCents] - Parte do total ainda pendente, em centavos
 /// * [previousMonth] 
@@ -61,6 +63,10 @@ abstract class MonthlySummary implements Built<MonthlySummary, MonthlySummaryBui
 
   @BuiltValueField(wireName: r'nextMonth')
   String get nextMonth;
+
+  /// Parcelas pendentes de compras parceladas que vencem no mês seguinte ao do resumo
+  @BuiltValueField(wireName: r'nextMonthInstallments')
+  NextMonthInstallments get nextMonthInstallments;
 
   /// Parte do total já marcada como paga, em centavos
   @BuiltValueField(wireName: r'paidCents')
@@ -149,6 +155,11 @@ class _$MonthlySummarySerializer implements PrimitiveSerializer<MonthlySummary> 
     yield serializers.serialize(
       object.nextMonth,
       specifiedType: const FullType(String),
+    );
+    yield r'nextMonthInstallments';
+    yield serializers.serialize(
+      object.nextMonthInstallments,
+      specifiedType: const FullType(NextMonthInstallments),
     );
     yield r'paidCents';
     yield serializers.serialize(
@@ -256,6 +267,13 @@ class _$MonthlySummarySerializer implements PrimitiveSerializer<MonthlySummary> 
             specifiedType: const FullType(String),
           ) as String;
           result.nextMonth = valueDes;
+          break;
+        case r'nextMonthInstallments':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(NextMonthInstallments),
+          ) as NextMonthInstallments;
+          result.nextMonthInstallments.replace(valueDes);
           break;
         case r'paidCents':
           final valueDes = serializers.deserialize(

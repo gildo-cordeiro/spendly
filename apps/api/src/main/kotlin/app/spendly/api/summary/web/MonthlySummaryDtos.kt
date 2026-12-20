@@ -47,6 +47,8 @@ data class MonthlySummaryResponse(
         nullable = true,
     )
     val budget: BudgetStatusResponse?,
+    @field:Schema(description = "Parcelas pendentes de compras parceladas que vencem no mês seguinte ao do resumo")
+    val nextMonthInstallments: NextMonthInstallmentsResponse,
 ) {
     companion object {
         fun from(summary: MonthlySummary) = MonthlySummaryResponse(
@@ -81,6 +83,22 @@ data class MonthlySummaryResponse(
             budget = summary.budget?.let {
                 BudgetStatusResponse(it.amountCents, it.balanceCents, it.usedBasisPoints)
             },
+            nextMonthInstallments = NextMonthInstallmentsResponse(
+                totalCents = summary.nextMonthInstallments.totalCents,
+                purchases = summary.nextMonthInstallments.purchases.map {
+                    InstallmentPurchaseResponse(
+                        expenseId = it.expense.id,
+                        description = it.expense.description,
+                        category = CategoryResponse.from(it.category),
+                        amountCents = it.installment.amountCents,
+                        dueDate = it.installment.dueDate,
+                        nextNumber = it.installment.number,
+                        installmentCount = it.expense.installmentCount,
+                        paidCount = it.paidCount,
+                        remainingCount = it.expense.installmentCount - it.installment.number,
+                    )
+                },
+            ),
         )
     }
 }
@@ -125,4 +143,23 @@ data class BudgetStatusResponse(
     val balanceCents: Long,
     @field:Schema(description = "Parte do orçamento usada em pontos-base (10000 = 100%); passa de 10000 se estourou")
     val usedBasisPoints: Long,
+)
+
+@Schema(name = "NextMonthInstallments")
+data class NextMonthInstallmentsResponse(
+    @field:Schema(description = "Soma das parcelas pendentes que vencem no mês seguinte, em centavos") val totalCents: Long,
+    val purchases: List<InstallmentPurchaseResponse>,
+)
+
+@Schema(name = "InstallmentPurchase")
+data class InstallmentPurchaseResponse(
+    val expenseId: UUID,
+    val description: String,
+    val category: CategoryResponse,
+    @field:Schema(description = "Valor da parcela que vence no mês seguinte, em centavos") val amountCents: Long,
+    val dueDate: LocalDate,
+    @field:Schema(description = "Número da parcela que vence no mês seguinte") val nextNumber: Int,
+    val installmentCount: Int,
+    @field:Schema(description = "Parcelas já pagas da compra") val paidCount: Int,
+    @field:Schema(description = "Parcelas que restam depois da que vence no mês seguinte") val remainingCount: Int,
 )

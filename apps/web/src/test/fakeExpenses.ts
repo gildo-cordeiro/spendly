@@ -63,6 +63,7 @@ export function summary(overrides: Partial<MonthlySummary> = {}): MonthlySummary
     byCategory: [],
     upcomingInstallments: [],
     byRegistrant: [],
+    nextMonthInstallments: { totalCents: 0, purchases: [] },
     ...overrides,
   }
 }
