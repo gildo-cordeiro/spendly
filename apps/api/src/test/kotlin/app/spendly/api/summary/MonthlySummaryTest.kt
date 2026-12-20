@@ -161,6 +161,20 @@ class MonthlySummaryTest(
     }
 
     @Test
+    fun `compromissos do proximo mes viram o ano e nao incluem parcelas de outro usuario`() {
+        create(gildo, "Compras pessoais", "Notebook", 60000, "2026-11-20", installmentCount = 3)
+        val outra = register("Outra", "outra-compromissos@spendly.test")
+        create(outra, "Compras pessoais", "Sofa", 90000, "2026-11-20", installmentCount = 3)
+
+        summary(gildo, "2026-12").andExpect {
+            jsonPath("$.nextMonthInstallments.totalCents") { value(20000) }
+            jsonPath("$.nextMonthInstallments.purchases.length()") { value(1) }
+            jsonPath("$.nextMonthInstallments.purchases[0].dueDate") { value("2027-01-20") }
+            jsonPath("$.nextMonthInstallments.purchases[0].remainingCount") { value(0) }
+        }
+    }
+
+    @Test
     fun `mes sem despesas e meses passados respondem resumo vazio`() {
         summary(gildo, "2020-02").andExpect {
             status { isOk() }

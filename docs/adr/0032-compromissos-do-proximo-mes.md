@@ -16,6 +16,8 @@ ao mês selecionado, com detalhe por compra parcelada (issue #164).
   antecipadamente não conta, e compra à vista não é "parcelada".
 - Cada compra traz o valor da parcela do mês, `nextNumber`, `paidCount`, `installmentCount` e `remainingCount`
   (parcelas que restam depois da do mês). O progresso é `paidCount / installmentCount`, nunca percentual do valor.
+- As compras vêm em ordem de vencimento e depois de descrição. `remainingCount` é posicional (`installmentCount - nextNumber`)
+  e não desconta parcelas pagas fora de ordem.
 - Respeita o perfil (`PERSONAL`/`COUPLE`) como o resto do resumo.
 - `upcomingInstallments` continua como estava (até 10 pendentes depois do mês).
 
