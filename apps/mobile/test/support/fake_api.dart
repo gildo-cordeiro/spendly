@@ -209,6 +209,8 @@ Map<String, Object?> summaryJson({
   int pendingCents = 12990,
   List<Map<String, Object?>> byCategory = const [],
   List<Map<String, Object?>> upcomingInstallments = const [],
+  int? incomeCents,
+  Map<String, Object?>? budget,
 }) => {
   'month': month,
   'previousMonth': '2026-11',
@@ -219,6 +221,8 @@ Map<String, Object?> summaryJson({
   'byBudgetGroup': <Object>[],
   'byCategory': byCategory,
   'upcomingInstallments': upcomingInstallments,
+  'incomeCents': incomeCents,
+  'budget': budget,
 };
 
 Map<String, Object?> categoryShareJson({
@@ -253,3 +257,81 @@ Map<String, Object?> categorySpendingJson({
   Map<String, Object?>? category,
   int totalCents = 12990,
 }) => {'category': category ?? categoryJson(), 'totalCents': totalCents};
+
+Map<String, Object?> budgetStatusJson({
+  int amountCents = 400000,
+  int balanceCents = 235000,
+  int usedBasisPoints = 4125,
+}) => {
+  'amountCents': amountCents,
+  'balanceCents': balanceCents,
+  'usedBasisPoints': usedBasisPoints,
+};
+
+Map<String, Object?> budgetJson({
+  String month = '2026-12',
+  int amountCents = 400000,
+}) => {'month': month, 'amountCents': amountCents};
+
+Map<String, Object?> groupIndicatorJson(
+  String group, {
+  int basisPoints = 5000,
+  int plannedCents = 250000,
+  int usedCents = 100000,
+  int usedBasisPoints = 4000,
+  String status = 'ON_TRACK',
+}) => {
+  'budgetGroup': group,
+  'basisPoints': basisPoints,
+  'plannedCents': plannedCents,
+  'usedCents': usedCents,
+  'remainingCents': plannedCents - usedCents,
+  'usedBasisPoints': usedBasisPoints,
+  'status': status,
+};
+
+Map<String, Object?> planJson({
+  String month = '2026-12',
+  int incomeCents = 500000,
+  int unclassifiedCents = 0,
+  List<Map<String, Object?>>? groups,
+}) => {
+  'month': month,
+  'incomeCents': incomeCents,
+  'unclassifiedCents': unclassifiedCents,
+  'groups':
+      groups ??
+      [
+        groupIndicatorJson('NEEDS'),
+        groupIndicatorJson(
+          'WANTS',
+          basisPoints: 3000,
+          plannedCents: 150000,
+          usedCents: 165000,
+          usedBasisPoints: 11000,
+          status: 'EXCEEDED',
+        ),
+        groupIndicatorJson(
+          'SAVINGS',
+          basisPoints: 2000,
+          plannedCents: 100000,
+          usedCents: 0,
+          usedBasisPoints: 0,
+        ),
+      ],
+};
+
+Map<String, Object?> incomeJson({
+  String id = 'i0000000-0000-4000-8000-000000000001',
+  String description = 'Salário',
+  int amountCents = 500000,
+  String date = '2026-12-05',
+  String referenceMonth = '2026-12',
+}) => {
+  'id': id,
+  'description': description,
+  'amountCents': amountCents,
+  'date': date,
+  'referenceMonth': referenceMonth,
+  'createdAt': '2026-12-05T10:00:00Z',
+};

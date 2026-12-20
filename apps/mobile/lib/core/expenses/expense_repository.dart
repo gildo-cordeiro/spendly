@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:spendly_api/spendly_api.dart';
 
+import '../api/api_failure.dart';
 import '../auth/auth_repository.dart';
 import '../date/reference_month.dart';
 
@@ -157,7 +158,150 @@ class ExpenseRepository {
     ),
   );
 
+  Future<MonthlyPlan?> monthlyPlan(ReferenceMonth month) => _orNotFound(
+    _auth.authorized(
+      (api, headers) => api.getPlansApi().getMonthlyPlan(
+        month: month.toApi(),
+        headers: headers,
+      ),
+    ),
+  );
+
+  Future<MonthlyPlan> setMonthlyPlan(
+    ReferenceMonth month,
+    PlanRequest request,
+  ) => _changing(
+    _auth.authorized(
+      (api, headers) => api.getPlansApi().setMonthlyPlan(
+        month: month.toApi(),
+        planRequest: request,
+        headers: headers,
+      ),
+    ),
+  );
+
+  Future<MonthlyPlan> repeatPreviousPlan(ReferenceMonth month) => _changing(
+    _auth.authorized(
+      (api, headers) => api.getPlansApi().repeatPreviousPlan(
+        month: month.toApi(),
+        headers: headers,
+      ),
+    ),
+  );
+
+  Future<void> deleteMonthlyPlan(ReferenceMonth month) => _changing(
+    _auth.authorized(
+      (api, headers) => api.getPlansApi().deleteMonthlyPlan(
+        month: month.toApi(),
+        headers: headers,
+      ),
+    ),
+  );
+
+  Future<Budget?> budget(ReferenceMonth month) => _orNotFound(
+    _auth.authorized(
+      (api, headers) =>
+          api.getBudgetsApi().getBudget(month: month.toApi(), headers: headers),
+    ),
+  );
+
+  Future<Budget> setBudget(ReferenceMonth month, int amountCents) => _changing(
+    _auth.authorized(
+      (api, headers) => api.getBudgetsApi().setBudget(
+        month: month.toApi(),
+        budgetRequest: BudgetRequest((b) => b.amountCents = amountCents),
+        headers: headers,
+      ),
+    ),
+  );
+
+  Future<Budget> repeatPreviousBudget(ReferenceMonth month) => _changing(
+    _auth.authorized(
+      (api, headers) => api.getBudgetsApi().repeatPreviousBudget(
+        month: month.toApi(),
+        headers: headers,
+      ),
+    ),
+  );
+
+  Future<void> deleteBudget(ReferenceMonth month) => _changing(
+    _auth.authorized(
+      (api, headers) => api.getBudgetsApi().deleteBudget(
+        month: month.toApi(),
+        headers: headers,
+      ),
+    ),
+  );
+
+  Future<bool> incomeTrackingEnabled() async {
+    final preferences = await _auth.authorized(
+      (api, headers) => api.getAccountApi().getPreferences(headers: headers),
+    );
+    return preferences.incomeTrackingEnabled;
+  }
+
+  Future<bool> setIncomeTracking({required bool enabled}) async {
+    final preferences = await _changing(
+      _auth.authorized(
+        (api, headers) => api.getAccountApi().updatePreferences(
+          preferencesRequest: PreferencesRequest(
+            (b) => b.incomeTrackingEnabled = enabled,
+          ),
+          headers: headers,
+        ),
+      ),
+    );
+    return preferences.incomeTrackingEnabled;
+  }
+
+  Future<List<Income>> listIncomes(ReferenceMonth month) async {
+    final incomes = await _auth.authorized(
+      (api, headers) => api.getIncomesApi().listIncomes(
+        month: month.toApi(),
+        headers: headers,
+      ),
+    );
+    return incomes.toList();
+  }
+
+  Future<Income> createIncome(IncomeRequest request) => _changing(
+    _auth.authorized(
+      (api, headers) => api.getIncomesApi().createIncome(
+        incomeRequest: request,
+        headers: headers,
+      ),
+    ),
+  );
+
+  Future<Income> updateIncome(String id, IncomeRequest request) => _changing(
+    _auth.authorized(
+      (api, headers) => api.getIncomesApi().updateIncome(
+        id: id,
+        incomeRequest: request,
+        headers: headers,
+      ),
+    ),
+  );
+
+  Future<void> deleteIncome(String id) => _changing(
+    _auth.authorized(
+      (api, headers) =>
+          api.getIncomesApi().deleteIncome(id: id, headers: headers),
+    ),
+  );
+
   Future<void> dispose() => _changes.close();
+
+  Future<T?> _orNotFound<T>(Future<T> request) async {
+    try {
+      return await request;
+    } on RequestFailure catch (failure) {
+      if (failure.code == ErrorCode.NOT_FOUND) {
+        return null;
+      }
+      rethrow;
+    }
+  }
 
   Future<T> _changing<T>(Future<T> request) async {
     final result = await request;

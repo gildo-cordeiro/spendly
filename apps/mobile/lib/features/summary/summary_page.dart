@@ -10,6 +10,7 @@ import '../../core/format/money_format.dart';
 import '../../core/format/share_format.dart';
 import '../expenses/expense_actions.dart';
 import '../expenses/expense_labels.dart';
+import '../planning/planning_page.dart';
 import 'summary_cubit.dart';
 
 class SummaryPage extends StatelessWidget {
@@ -101,6 +102,16 @@ class _SummaryViewState extends State<SummaryView> with ExpenseActions {
             if (summary != null) ...[
               _TotalsCard(summary: summary),
               const SizedBox(height: SpendlySpacing.lg),
+              if (summary.budget != null) ...[
+                _BudgetCard(budget: summary.budget!),
+                const SizedBox(height: SpendlySpacing.lg),
+              ],
+              _PlanCard(
+                plan: state.plan,
+                month: state.month,
+                onOpen: () => PlanningPage.open(context, month: widget.month),
+              ),
+              const SizedBox(height: SpendlySpacing.lg),
               _CategoriesCard(
                 summary: summary,
                 month: state.month,
@@ -185,7 +196,203 @@ class _TotalsCard extends StatelessWidget {
               ),
             ],
           ),
+          if (summary.incomeCents != null) ...[
+            const SizedBox(height: SpendlySpacing.md),
+            _Amount(
+              label: 'Receitas do mês',
+              cents: summary.incomeCents!,
+              color: context.palette.primary,
+            ),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+class _BudgetCard extends StatelessWidget {
+  const _BudgetCard({required this.budget});
+
+  final BudgetStatus budget;
+
+  @override
+  Widget build(BuildContext context) {
+    final exceeded = budget.balanceCents < 0;
+    final used = formatShare(budget.usedBasisPoints);
+    final color = exceeded ? context.palette.danger : context.palette.primary;
+    return SpendlyCard(
+      title: 'Orçamento do mês',
+      child: Semantics(
+        label:
+            'Orçamento de ${formatBrl(budget.amountCents)}, '
+            '${exceeded ? 'estourado em ${formatBrl(-budget.balanceCents)}' : 'saldo de ${formatBrl(budget.balanceCents)}'}, '
+            '$used usado',
+        excludeSemantics: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: _Amount(
+                    label: 'Orçamento',
+                    cents: budget.amountCents,
+                    color: context.palette.textPrimary,
+                  ),
+                ),
+                Expanded(
+                  child: _Amount(
+                    label: exceeded ? 'Acima do orçamento' : 'Saldo disponível',
+                    cents: exceeded
+                        ? -budget.balanceCents
+                        : budget.balanceCents,
+                    color: color,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: SpendlySpacing.md),
+            _ProgressBar(basisPoints: budget.usedBasisPoints, color: color),
+            const SizedBox(height: SpendlySpacing.xs),
+            Text(
+              '$used usado',
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: context.palette.textSecondary),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProgressBar extends StatelessWidget {
+  const _ProgressBar({required this.basisPoints, required this.color});
+
+  final int basisPoints;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: LinearProgressIndicator(
+        value: (basisPoints.clamp(0, 10000)) / 10000,
+        minHeight: 8,
+        color: color,
+        backgroundColor: context.palette.accentSurface,
+      ),
+    );
+  }
+}
+
+class _PlanCard extends StatelessWidget {
+  const _PlanCard({
+    required this.plan,
+    required this.month,
+    required this.onOpen,
+  });
+
+  final MonthlyPlan? plan;
+  final ReferenceMonth month;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final plan = this.plan;
+    return SpendlyCard(
+      title: 'Método 50/30/20',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (plan == null)
+            Text(
+              'Informe a renda de ${month.label} para ver quanto cada grupo pode gastar.',
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: context.palette.textSecondary),
+            )
+          else ...[
+            for (final group in plan.groups) _GroupIndicatorRow(group: group),
+            if (plan.unclassifiedCents > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: SpendlySpacing.sm),
+                child: Text(
+                  'Sem classificação: ${formatBrl(plan.unclassifiedCents)}',
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: context.palette.textSecondary),
+                ),
+              ),
+          ],
+          const SizedBox(height: SpendlySpacing.sm),
+          TextButton(
+            onPressed: onOpen,
+            child: Text(
+              plan == null ? 'Planejar o mês' : 'Editar planejamento',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GroupIndicatorRow extends StatelessWidget {
+  const _GroupIndicatorRow({required this.group});
+
+  final GroupIndicator group;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final palette = context.palette;
+    final label = switch (group.budgetGroup) {
+      GroupIndicatorBudgetGroupEnum.NEEDS => 'Necessidades',
+      GroupIndicatorBudgetGroupEnum.WANTS => 'Desejos',
+      _ => 'Poupança',
+    };
+    final exceeded = group.status == GroupIndicatorStatusEnum.EXCEEDED;
+    final color = exceeded
+        ? palette.danger
+        : group.budgetGroup == GroupIndicatorBudgetGroupEnum.WANTS
+        ? palette.secondary
+        : palette.primary;
+    final status = switch (group.status) {
+      GroupIndicatorStatusEnum.EXCEEDED => 'acima do planejado',
+      GroupIndicatorStatusEnum.NEAR_LIMIT => 'perto do limite',
+      _ => 'dentro do planejado',
+    };
+    final used = formatBrl(group.usedCents);
+    final planned = formatBrl(group.plannedCents);
+    return Semantics(
+      label:
+          '$label, ${formatShare(group.basisPoints)} da renda: $used de '
+          '$planned, $status',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: SpendlySpacing.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '$label · ${formatShare(group.basisPoints)}',
+                    style: textTheme.bodyLarge,
+                  ),
+                ),
+                Text(
+                  '$used de $planned',
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: exceeded ? palette.danger : palette.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: SpendlySpacing.xs),
+            _ProgressBar(basisPoints: group.usedBasisPoints, color: color),
+          ],
+        ),
       ),
     );
   }
