@@ -92,7 +92,7 @@ class _HomeShellState extends State<HomeShell> {
         children: [
           if (!user.emailVerified) EmailVerificationBanner(email: user.email),
           Expanded(
-            child: IndexedStack(
+            child: _FadeIndexedStack(
               index: _destination.index,
               children: [
                 TasksPage(month: _month),
@@ -116,6 +116,61 @@ class _HomeShellState extends State<HomeShell> {
               tooltip: destination.title,
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// [IndexedStack] que mantém o estado das abas e faz a aba nova surgir com
+/// um leve fade e deslize.
+class _FadeIndexedStack extends StatefulWidget {
+  const _FadeIndexedStack({required this.index, required this.children});
+
+  final int index;
+  final List<Widget> children;
+
+  @override
+  State<_FadeIndexedStack> createState() => _FadeIndexedStackState();
+}
+
+class _FadeIndexedStackState extends State<_FadeIndexedStack>
+    with SingleTickerProviderStateMixin {
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: SpendlyMotion.medium,
+    value: 1,
+  );
+  late final _curved = CurvedAnimation(
+    parent: _controller,
+    curve: SpendlyMotion.curve,
+  );
+  late final _offset = Tween(
+    begin: const Offset(0, 0.015),
+    end: Offset.zero,
+  ).animate(_curved);
+
+  @override
+  void didUpdateWidget(_FadeIndexedStack oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.index != widget.index) {
+      _controller.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _curved.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _curved,
+      child: SlideTransition(
+        position: _offset,
+        child: IndexedStack(index: widget.index, children: widget.children),
       ),
     );
   }

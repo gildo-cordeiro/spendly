@@ -9,6 +9,7 @@ abstract final class SpendlySpacing {
 
   static const radiusSm = 12.0;
   static const radiusMd = 16.0;
+  static const radiusLg = 24.0;
   static const radiusPill = 999.0;
 
   /// Altura mínima de alvos de toque (acessibilidade).

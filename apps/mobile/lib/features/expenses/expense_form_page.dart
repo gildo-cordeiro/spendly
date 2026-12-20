@@ -7,6 +7,7 @@ import '../../app/ui/ui.dart';
 import '../../core/expenses/expense_repository.dart';
 import '../../core/format/date_format.dart';
 import '../auth/submission_state.dart';
+import 'category_picker.dart';
 import 'expense_form_cubit.dart';
 import 'expense_labels.dart';
 
@@ -127,7 +128,7 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
     return null;
   }
 
-  List<ChoiceOption> _categoryOptions(List<Category> categories) {
+  List<Category> _visibleCategories(List<Category> categories) {
     final current = widget.expense?.category;
     final visible = [
       for (final category in categories)
@@ -136,16 +137,7 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
     if (current != null && !visible.any((c) => c.id == current.id)) {
       visible.add(current);
     }
-    return [
-      for (final category in visible)
-        ChoiceOption(
-          value: category.id,
-          label: category.archived
-              ? '${category.name} (arquivada)'
-              : category.name,
-          icon: categoryIcon(category.icon),
-        ),
-    ];
+    return visible;
   }
 
   @override
@@ -213,7 +205,7 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                     gap,
                     _CategoryField(
                       state: state,
-                      options: _categoryOptions,
+                      visibleCategories: _visibleCategories,
                       value: _categoryId,
                       errorText: fieldErrors['categoryId'],
                       enabled: enabled,
@@ -299,7 +291,7 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
 class _CategoryField extends StatelessWidget {
   const _CategoryField({
     required this.state,
-    required this.options,
+    required this.visibleCategories,
     required this.value,
     required this.onChanged,
     required this.enabled,
@@ -307,7 +299,7 @@ class _CategoryField extends StatelessWidget {
   });
 
   final ExpenseFormState state;
-  final List<ChoiceOption> Function(List<Category>) options;
+  final List<Category> Function(List<Category>) visibleCategories;
   final String? value;
   final ValueChanged<String> onChanged;
   final bool enabled;
@@ -337,11 +329,9 @@ class _CategoryField extends StatelessWidget {
         ],
       );
     }
-    return ChoiceField(
-      label: 'Categoria',
-      options: options(categories),
+    return CategoryPickerField(
+      categories: visibleCategories(categories),
       value: value,
-      requiredMessage: 'Escolha a categoria.',
       errorText: errorText,
       enabled: enabled,
       onChanged: onChanged,
@@ -390,6 +380,8 @@ class ChoiceOption {
 }
 
 class ChoiceField extends StatelessWidget {
+  static const _maxSideBySide = 2;
+
   const ChoiceField({
     required this.label,
     required this.options,
@@ -416,6 +408,18 @@ class ChoiceField extends StatelessWidget {
       validator: (_) => value == null ? requiredMessage : null,
       builder: (field) {
         final error = field.errorText ?? errorText;
+        Widget pill(ChoiceOption option, {bool expand = false}) => ChoicePill(
+          label: option.label,
+          icon: option.icon,
+          expand: expand,
+          selected: option.value == value,
+          onSelected: enabled
+              ? () {
+                  onChanged(option.value);
+                  field.didChange(option.value);
+                }
+              : null,
+        );
         return Semantics(
           label: label,
           container: true,
@@ -424,24 +428,21 @@ class ChoiceField extends StatelessWidget {
             children: [
               _FieldLabel(label),
               const SizedBox(height: SpendlySpacing.sm),
-              Wrap(
-                spacing: SpendlySpacing.sm,
-                runSpacing: SpendlySpacing.sm,
-                children: [
-                  for (final option in options)
-                    CategoryChip(
-                      label: option.label,
-                      icon: option.icon,
-                      selected: option.value == value,
-                      onSelected: enabled
-                          ? (_) {
-                              onChanged(option.value);
-                              field.didChange(option.value);
-                            }
-                          : null,
-                    ),
-                ],
-              ),
+              if (options.length <= _maxSideBySide)
+                Row(
+                  children: [
+                    for (final (index, option) in options.indexed) ...[
+                      if (index > 0) const SizedBox(width: SpendlySpacing.sm),
+                      Expanded(child: pill(option, expand: true)),
+                    ],
+                  ],
+                )
+              else
+                Wrap(
+                  spacing: SpendlySpacing.sm,
+                  runSpacing: SpendlySpacing.sm,
+                  children: [for (final option in options) pill(option)],
+                ),
               if (error != null)
                 Padding(
                   padding: const EdgeInsets.only(
