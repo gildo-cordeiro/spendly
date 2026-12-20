@@ -10,6 +10,7 @@ import '../../core/format/money_format.dart';
 import '../../core/format/share_format.dart';
 import '../expenses/expense_actions.dart';
 import '../expenses/expense_labels.dart';
+import '../mascot/mood_card.dart';
 import '../planning/planning_page.dart';
 import 'summary_cubit.dart';
 
@@ -98,6 +99,7 @@ class _SummaryViewState extends State<SummaryView> with ExpenseActions {
                 ),
               ),
             if (summary != null) ...[
+              MoodCard(month: state.month),
               _TotalsCard(summary: summary),
               const SizedBox(height: SpendlySpacing.lg),
               if (context.read<ExpenseRepository>().profile == 'COUPLE') ...[

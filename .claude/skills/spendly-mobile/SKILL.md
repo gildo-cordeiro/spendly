@@ -56,6 +56,12 @@ Formulário de despesa compacto. Trate carregamento, vazio, erro, rede lenta/off
 Tela Metas aberta pelo menu da conta: `lib/features/goals` (lista, detalhe com aportes manuais, formulário).
 As chamadas de metas ficam no `ExpenseRepository`, que já segue o perfil ativo; progresso e status vêm da API.
 
+## Mascote (#138, #140)
+
+`lib/features/mascot`: catálogo (personagem, cor e pose → `assets/mascots/<personagem>/<cor>/<pose>.webp`, geradas por
+`packages/mascots-3d`), `MascotImage` (respira devagar; parado com `disableAnimations`), tela de escolha (menu da conta) e
+`MoodCard` no Resumo. O humor vem de `GET /v1/mood`; sem humor o cartão some. No perfil Casal aparecem os dois mascotes.
+
 ## Integração com a API
 
 - Use o cliente Dart gerado em `packages/api-contracts/dart` (gerado por `generate.sh`; se ainda

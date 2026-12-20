@@ -422,3 +422,20 @@ Map<String, Object?> contributionJson({
   'registeredByName': 'Gildo Cordeiro',
   'createdAt': '2026-12-02T10:00:00Z',
 };
+
+Map<String, Object?> moodJson({
+  String mood = 'CALM',
+  String message = 'Tudo sob controle.',
+}) => {
+  'month': '2026-12',
+  'mood': mood,
+  'message': message,
+  'reasons': [
+    {
+      'code': 'ON_TRACK',
+      'message': 'Você usou 40% do orçamento.',
+      'usedBasisPoints': 4000,
+    },
+  ],
+  'criteria': {'nearLimitBasisPoints': 8000, 'healthyBasisPoints': 5000},
+};
