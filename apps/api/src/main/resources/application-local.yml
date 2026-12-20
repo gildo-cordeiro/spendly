@@ -12,6 +12,8 @@ spendly:
     password-reset-url: ${PASSWORD_RESET_URL:http://localhost:5173/redefinir-senha}
     web-cookie:
       secure: false
+  shared-account:
+    invitation-url: ${INVITATION_URL:http://localhost:5173/convite}
   email:
     log-body: true
   cors:

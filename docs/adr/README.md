@@ -50,3 +50,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0022](0022-historico-e-series-mensais.md) | Histórico mensal calculado sob demanda, sem snapshots | Aceita |
 | [0023](0023-conta-compartilhada-e-registros-pessoais.md) | Conta compartilhada como dona opcional dos registros | Aceita |
 | [0024](0024-lembretes-locais-no-app.md) | Lembretes de despesas como notificações locais agendadas no app | Aceita |
+| [0025](0025-convites-da-conta-compartilhada.md) | Convites da conta compartilhada por e-mail com aceite explícito | Aceita |

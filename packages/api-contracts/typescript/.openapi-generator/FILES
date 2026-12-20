@@ -29,6 +29,9 @@ docs/Income.md
 docs/IncomeRequest.md
 docs/IncomesApi.md
 docs/Installment.md
+docs/InvitationPreview.md
+docs/InvitationRequest.md
+docs/InvitationTokenRequest.md
 docs/LoginRequest.md
 docs/MonthDistribution.md
 docs/MonthPoint.md
@@ -47,6 +50,7 @@ docs/ResendVerificationRequest.md
 docs/Session.md
 docs/SharedAccount.md
 docs/SharedAccountApi.md
+docs/SharedAccountInvitation.md
 docs/SharedAccountMember.md
 docs/SharedAccountRequest.md
 docs/SummariesApi.md
@@ -88,6 +92,9 @@ src/models/GroupIndicator.ts
 src/models/Income.ts
 src/models/IncomeRequest.ts
 src/models/Installment.ts
+src/models/InvitationPreview.ts
+src/models/InvitationRequest.ts
+src/models/InvitationTokenRequest.ts
 src/models/LoginRequest.ts
 src/models/MonthDistribution.ts
 src/models/MonthPoint.ts
@@ -104,6 +111,7 @@ src/models/RegisterRequest.ts
 src/models/ResendVerificationRequest.ts
 src/models/Session.ts
 src/models/SharedAccount.ts
+src/models/SharedAccountInvitation.ts
 src/models/SharedAccountMember.ts
 src/models/SharedAccountRequest.ts
 src/models/UpcomingInstallment.ts

@@ -19,15 +19,49 @@ import {
     ApiProblemToJSON,
 } from '../models/ApiProblem';
 import {
+    type InvitationPreview,
+    InvitationPreviewFromJSON,
+    InvitationPreviewToJSON,
+} from '../models/InvitationPreview';
+import {
+    type InvitationRequest,
+    InvitationRequestFromJSON,
+    InvitationRequestToJSON,
+} from '../models/InvitationRequest';
+import {
+    type InvitationTokenRequest,
+    InvitationTokenRequestFromJSON,
+    InvitationTokenRequestToJSON,
+} from '../models/InvitationTokenRequest';
+import {
     type SharedAccount,
     SharedAccountFromJSON,
     SharedAccountToJSON,
 } from '../models/SharedAccount';
 import {
+    type SharedAccountInvitation,
+    SharedAccountInvitationFromJSON,
+    SharedAccountInvitationToJSON,
+} from '../models/SharedAccountInvitation';
+import {
     type SharedAccountRequest,
     SharedAccountRequestFromJSON,
     SharedAccountRequestToJSON,
 } from '../models/SharedAccountRequest';
+
+export interface AcceptSharedAccountInvitationRequest {
+    /**
+     * 
+     */
+    invitationTokenRequest: InvitationTokenRequest;
+}
+
+export interface CancelSharedAccountInvitationRequest {
+    /**
+     * 
+     */
+    id: string;
+}
 
 export interface CreateSharedAccountRequest {
     /**
@@ -36,10 +70,140 @@ export interface CreateSharedAccountRequest {
     sharedAccountRequest: SharedAccountRequest;
 }
 
+export interface DeclineSharedAccountInvitationRequest {
+    /**
+     * 
+     */
+    invitationTokenRequest: InvitationTokenRequest;
+}
+
+export interface InspectSharedAccountInvitationRequest {
+    /**
+     * 
+     */
+    invitationTokenRequest: InvitationTokenRequest;
+}
+
+export interface InviteToSharedAccountRequest {
+    /**
+     * 
+     */
+    invitationRequest: InvitationRequest;
+}
+
 /**
  * 
  */
 export class SharedAccountApi extends runtime.BaseAPI {
+
+    /**
+     * Creates request options for acceptSharedAccountInvitation without sending the request
+     */
+    async acceptSharedAccountInvitationRequestOpts(requestParameters: AcceptSharedAccountInvitationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['invitationTokenRequest'] == null) {
+            throw new runtime.RequiredError(
+                'invitationTokenRequest',
+                'Required parameter "invitationTokenRequest" was null or undefined when calling acceptSharedAccountInvitation().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/shared-account/invitations/accept`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: InvitationTokenRequestToJSON(requestParameters['invitationTokenRequest']),
+        };
+    }
+
+    /**
+     * Exige login com o e-mail convidado. Respostas: INVALID_INVITATION, ALREADY_IN_SHARED_ACCOUNT e SHARED_ACCOUNT_FULL.
+     * Aceita o convite e entra na conta compartilhada
+     */
+    async acceptSharedAccountInvitationRaw(requestParameters: AcceptSharedAccountInvitationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SharedAccount>> {
+        const requestOptions = await this.acceptSharedAccountInvitationRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => SharedAccountFromJSON(jsonValue));
+    }
+
+    /**
+     * Exige login com o e-mail convidado. Respostas: INVALID_INVITATION, ALREADY_IN_SHARED_ACCOUNT e SHARED_ACCOUNT_FULL.
+     * Aceita o convite e entra na conta compartilhada
+     */
+    async acceptSharedAccountInvitation(requestParameters: AcceptSharedAccountInvitationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SharedAccount> {
+        const response = await this.acceptSharedAccountInvitationRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for cancelSharedAccountInvitation without sending the request
+     */
+    async cancelSharedAccountInvitationRequestOpts(requestParameters: CancelSharedAccountInvitationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling cancelSharedAccountInvitation().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/shared-account/invitations/{id}`;
+        urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+
+        return {
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Cancela um convite pendente
+     */
+    async cancelSharedAccountInvitationRaw(requestParameters: CancelSharedAccountInvitationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.cancelSharedAccountInvitationRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Cancela um convite pendente
+     */
+    async cancelSharedAccountInvitation(requestParameters: CancelSharedAccountInvitationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.cancelSharedAccountInvitationRaw(requestParameters, initOverrides);
+    }
 
     /**
      * Creates request options for createSharedAccount without sending the request
@@ -99,6 +263,60 @@ export class SharedAccountApi extends runtime.BaseAPI {
     }
 
     /**
+     * Creates request options for declineSharedAccountInvitation without sending the request
+     */
+    async declineSharedAccountInvitationRequestOpts(requestParameters: DeclineSharedAccountInvitationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['invitationTokenRequest'] == null) {
+            throw new runtime.RequiredError(
+                'invitationTokenRequest',
+                'Required parameter "invitationTokenRequest" was null or undefined when calling declineSharedAccountInvitation().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/shared-account/invitations/decline`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: InvitationTokenRequestToJSON(requestParameters['invitationTokenRequest']),
+        };
+    }
+
+    /**
+     * Recusa o convite
+     */
+    async declineSharedAccountInvitationRaw(requestParameters: DeclineSharedAccountInvitationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.declineSharedAccountInvitationRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Recusa o convite
+     */
+    async declineSharedAccountInvitation(requestParameters: DeclineSharedAccountInvitationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.declineSharedAccountInvitationRaw(requestParameters, initOverrides);
+    }
+
+    /**
      * Creates request options for getSharedAccount without sending the request
      */
     async getSharedAccountRequestOpts(): Promise<runtime.RequestOpts> {
@@ -142,6 +360,165 @@ export class SharedAccountApi extends runtime.BaseAPI {
      */
     async getSharedAccount(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SharedAccount> {
         const response = await this.getSharedAccountRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for inspectSharedAccountInvitation without sending the request
+     */
+    async inspectSharedAccountInvitationRequestOpts(requestParameters: InspectSharedAccountInvitationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['invitationTokenRequest'] == null) {
+            throw new runtime.RequiredError(
+                'invitationTokenRequest',
+                'Required parameter "invitationTokenRequest" was null or undefined when calling inspectSharedAccountInvitation().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/shared-account/invitations/inspect`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: InvitationTokenRequestToJSON(requestParameters['invitationTokenRequest']),
+        };
+    }
+
+    /**
+     * Só funciona para quem está logado com o e-mail convidado; senão, INVALID_INVITATION.
+     * Mostra quem convidou e para qual conta, antes de aceitar
+     */
+    async inspectSharedAccountInvitationRaw(requestParameters: InspectSharedAccountInvitationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<InvitationPreview>> {
+        const requestOptions = await this.inspectSharedAccountInvitationRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => InvitationPreviewFromJSON(jsonValue));
+    }
+
+    /**
+     * Só funciona para quem está logado com o e-mail convidado; senão, INVALID_INVITATION.
+     * Mostra quem convidou e para qual conta, antes de aceitar
+     */
+    async inspectSharedAccountInvitation(requestParameters: InspectSharedAccountInvitationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<InvitationPreview> {
+        const response = await this.inspectSharedAccountInvitationRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for inviteToSharedAccount without sending the request
+     */
+    async inviteToSharedAccountRequestOpts(requestParameters: InviteToSharedAccountRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['invitationRequest'] == null) {
+            throw new runtime.RequiredError(
+                'invitationRequest',
+                'Required parameter "invitationRequest" was null or undefined when calling inviteToSharedAccount().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/shared-account/invitations`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: InvitationRequestToJSON(requestParameters['invitationRequest']),
+        };
+    }
+
+    /**
+     * A resposta é a mesma exista ou não conta com o e-mail. Um novo convite cancela o pendente. Respostas: SHARED_ACCOUNT_FULL (já são duas pessoas) e INVITATION_TOO_SOON.
+     * Convida uma pessoa por e-mail para a conta compartilhada
+     */
+    async inviteToSharedAccountRaw(requestParameters: InviteToSharedAccountRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SharedAccountInvitation>> {
+        const requestOptions = await this.inviteToSharedAccountRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => SharedAccountInvitationFromJSON(jsonValue));
+    }
+
+    /**
+     * A resposta é a mesma exista ou não conta com o e-mail. Um novo convite cancela o pendente. Respostas: SHARED_ACCOUNT_FULL (já são duas pessoas) e INVITATION_TOO_SOON.
+     * Convida uma pessoa por e-mail para a conta compartilhada
+     */
+    async inviteToSharedAccount(requestParameters: InviteToSharedAccountRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SharedAccountInvitation> {
+        const response = await this.inviteToSharedAccountRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for listSharedAccountInvitations without sending the request
+     */
+    async listSharedAccountInvitationsRequestOpts(): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/shared-account/invitations`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Lista os convites pendentes da conta
+     */
+    async listSharedAccountInvitationsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<SharedAccountInvitation>>> {
+        const requestOptions = await this.listSharedAccountInvitationsRequestOpts();
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(SharedAccountInvitationFromJSON));
+    }
+
+    /**
+     * Lista os convites pendentes da conta
+     */
+    async listSharedAccountInvitations(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<SharedAccountInvitation>> {
+        const response = await this.listSharedAccountInvitationsRaw(initOverrides);
         return await response.value();
     }
 

@@ -111,8 +111,14 @@ Class | Method | HTTP request | Description
 [*PlansApi*](doc/PlansApi.md) | [**getMonthlyPlan**](doc/PlansApi.md#getmonthlyplan) | **GET** /v1/plans/{month} | Planejamento 50/30/20 do mês com os indicadores por grupo
 [*PlansApi*](doc/PlansApi.md) | [**repeatPreviousPlan**](doc/PlansApi.md#repeatpreviousplan) | **POST** /v1/plans/{month}/repeat-previous | Repete no mês a renda e os percentuais do planejamento mais recente anterior a ele
 [*PlansApi*](doc/PlansApi.md) | [**setMonthlyPlan**](doc/PlansApi.md#setmonthlyplan) | **PUT** /v1/plans/{month} | Define a renda e os percentuais do mês
+[*SharedAccountApi*](doc/SharedAccountApi.md) | [**acceptSharedAccountInvitation**](doc/SharedAccountApi.md#acceptsharedaccountinvitation) | **POST** /v1/shared-account/invitations/accept | Aceita o convite e entra na conta compartilhada
+[*SharedAccountApi*](doc/SharedAccountApi.md) | [**cancelSharedAccountInvitation**](doc/SharedAccountApi.md#cancelsharedaccountinvitation) | **DELETE** /v1/shared-account/invitations/{id} | Cancela um convite pendente
 [*SharedAccountApi*](doc/SharedAccountApi.md) | [**createSharedAccount**](doc/SharedAccountApi.md#createsharedaccount) | **POST** /v1/shared-account | Cria a conta compartilhada
+[*SharedAccountApi*](doc/SharedAccountApi.md) | [**declineSharedAccountInvitation**](doc/SharedAccountApi.md#declinesharedaccountinvitation) | **POST** /v1/shared-account/invitations/decline | Recusa o convite
 [*SharedAccountApi*](doc/SharedAccountApi.md) | [**getSharedAccount**](doc/SharedAccountApi.md#getsharedaccount) | **GET** /v1/shared-account | Devolve a conta compartilhada do usuário logado
+[*SharedAccountApi*](doc/SharedAccountApi.md) | [**inspectSharedAccountInvitation**](doc/SharedAccountApi.md#inspectsharedaccountinvitation) | **POST** /v1/shared-account/invitations/inspect | Mostra quem convidou e para qual conta, antes de aceitar
+[*SharedAccountApi*](doc/SharedAccountApi.md) | [**inviteToSharedAccount**](doc/SharedAccountApi.md#invitetosharedaccount) | **POST** /v1/shared-account/invitations | Convida uma pessoa por e-mail para a conta compartilhada
+[*SharedAccountApi*](doc/SharedAccountApi.md) | [**listSharedAccountInvitations**](doc/SharedAccountApi.md#listsharedaccountinvitations) | **GET** /v1/shared-account/invitations | Lista os convites pendentes da conta
 [*SummariesApi*](doc/SummariesApi.md) | [**getMonthlySummary**](doc/SummariesApi.md#getmonthlysummary) | **GET** /v1/summaries/{month} | Resumo do mês: total, pago e pendente, categorias, grupos 50/30/20 e próximas parcelas
 
 
@@ -139,6 +145,9 @@ Class | Method | HTTP request | Description
  - [Income](doc/Income.md)
  - [IncomeRequest](doc/IncomeRequest.md)
  - [Installment](doc/Installment.md)
+ - [InvitationPreview](doc/InvitationPreview.md)
+ - [InvitationRequest](doc/InvitationRequest.md)
+ - [InvitationTokenRequest](doc/InvitationTokenRequest.md)
  - [LoginRequest](doc/LoginRequest.md)
  - [MonthDistribution](doc/MonthDistribution.md)
  - [MonthPoint](doc/MonthPoint.md)
@@ -155,6 +164,7 @@ Class | Method | HTTP request | Description
  - [ResendVerificationRequest](doc/ResendVerificationRequest.md)
  - [Session](doc/Session.md)
  - [SharedAccount](doc/SharedAccount.md)
+ - [SharedAccountInvitation](doc/SharedAccountInvitation.md)
  - [SharedAccountMember](doc/SharedAccountMember.md)
  - [SharedAccountRequest](doc/SharedAccountRequest.md)
  - [UpcomingInstallment](doc/UpcomingInstallment.md)

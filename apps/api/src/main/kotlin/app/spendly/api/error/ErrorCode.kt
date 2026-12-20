@@ -83,6 +83,21 @@ enum class ErrorCode(val status: HttpStatus, val title: String, val defaultDetai
         "Já participa de uma conta compartilhada",
         "Você já participa de uma conta compartilhada.",
     ),
+    SHARED_ACCOUNT_FULL(
+        HttpStatus.CONFLICT,
+        "Conta compartilhada completa",
+        "A conta compartilhada já tem as duas pessoas.",
+    ),
+    INVITATION_TOO_SOON(
+        HttpStatus.TOO_MANY_REQUESTS,
+        "Convite enviado há pouco",
+        "Aguarde um pouco antes de enviar outro convite.",
+    ),
+    INVALID_INVITATION(
+        HttpStatus.BAD_REQUEST,
+        "Convite inválido",
+        "O convite é inválido, expirou, já foi respondido ou não é para este e-mail.",
+    ),
     INVALID_PASSWORD_RESET_TOKEN(
         HttpStatus.BAD_REQUEST,
         "Link de redefinição inválido",

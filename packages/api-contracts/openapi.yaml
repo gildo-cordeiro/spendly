@@ -1427,6 +1427,163 @@ paths:
       summary: Cria a conta compartilhada
       tags:
       - shared-account
+  /v1/shared-account/invitations:
+    get:
+      operationId: listSharedAccountInvitations
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SharedAccountInvitation"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Lista os convites pendentes da conta
+      tags:
+      - shared-account
+    post:
+      description: "A resposta é a mesma exista ou não conta com o e-mail. Um novo\
+        \ convite cancela o pendente. Respostas: SHARED_ACCOUNT_FULL (já são duas\
+        \ pessoas) e INVITATION_TOO_SOON."
+      operationId: inviteToSharedAccount
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvitationRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SharedAccountInvitation"
+          description: Created
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Convida uma pessoa por e-mail para a conta compartilhada
+      tags:
+      - shared-account
+  /v1/shared-account/invitations/accept:
+    post:
+      description: "Exige login com o e-mail convidado. Respostas: INVALID_INVITATION,\
+        \ ALREADY_IN_SHARED_ACCOUNT e SHARED_ACCOUNT_FULL."
+      operationId: acceptSharedAccountInvitation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvitationTokenRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SharedAccount"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Aceita o convite e entra na conta compartilhada
+      tags:
+      - shared-account
+  /v1/shared-account/invitations/decline:
+    post:
+      operationId: declineSharedAccountInvitation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvitationTokenRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Recusa o convite
+      tags:
+      - shared-account
+  /v1/shared-account/invitations/inspect:
+    post:
+      description: "Só funciona para quem está logado com o e-mail convidado; senã\
+        o, INVALID_INVITATION."
+      operationId: inspectSharedAccountInvitation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvitationTokenRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InvitationPreview"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: "Mostra quem convidou e para qual conta, antes de aceitar"
+      tags:
+      - shared-account
+  /v1/shared-account/invitations/{id}:
+    delete:
+      operationId: cancelSharedAccountInvitation
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Cancela um convite pendente
+      tags:
+      - shared-account
   /v1/summaries/{month}:
     get:
       description: "Considera só as parcelas que vencem no mês, das despesas registradas\
@@ -1736,6 +1893,9 @@ components:
       - NO_PREVIOUS_PLAN
       - INVALID_PERIOD
       - ALREADY_IN_SHARED_ACCOUNT
+      - SHARED_ACCOUNT_FULL
+      - INVITATION_TOO_SOON
+      - INVALID_INVITATION
       - INVALID_PASSWORD_RESET_TOKEN
       - INVALID_VERIFICATION_TOKEN
       - INVALID_CREDENTIALS
@@ -2001,6 +2161,42 @@ components:
       - dueDate
       - number
       - paid
+    InvitationPreview:
+      type: object
+      properties:
+        accountName:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        invitedByName:
+          type: string
+      required:
+      - accountName
+      - expiresAt
+      - invitedByName
+    InvitationRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          description: E-mail da pessoa convidada
+          example: parceira@example.com
+          maxLength: 254
+          minLength: 0
+      required:
+      - email
+    InvitationTokenRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          description: Código do convite recebido por e-mail
+          maxLength: 200
+          minLength: 0
+      required:
+      - token
     LoginRequest:
       type: object
       properties:
@@ -2348,6 +2544,33 @@ components:
       - id
       - members
       - name
+    SharedAccountInvitation:
+      type: object
+      properties:
+        createdAt:
+          type: string
+          format: date-time
+        email:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - PENDING
+          - ACCEPTED
+          - DECLINED
+          - CANCELED
+      required:
+      - createdAt
+      - email
+      - expiresAt
+      - id
+      - status
     SharedAccountMember:
       type: object
       properties:
