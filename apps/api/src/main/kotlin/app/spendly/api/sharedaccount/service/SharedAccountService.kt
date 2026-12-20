@@ -4,6 +4,7 @@ import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
 import app.spendly.api.sharedaccount.domain.SharedAccount
 import app.spendly.api.sharedaccount.domain.SharedAccountMember
+import app.spendly.api.sharedaccount.repository.SharedAccountInvitationRepository
 import app.spendly.api.sharedaccount.repository.SharedAccountMemberRepository
 import app.spendly.api.sharedaccount.repository.SharedAccountRepository
 import app.spendly.api.user.domain.User
@@ -23,6 +24,7 @@ data class SharedAccountView(val account: SharedAccount, val members: List<Share
 class SharedAccountService(
     private val accounts: SharedAccountRepository,
     private val members: SharedAccountMemberRepository,
+    private val invitations: SharedAccountInvitationRepository,
     private val users: UserRepository,
 ) {
 
@@ -43,6 +45,13 @@ class SharedAccountService(
             throw ApiException(ErrorCode.ALREADY_IN_SHARED_ACCOUNT)
         }
         return view(account.id)
+    }
+
+    @Transactional
+    fun leave(userId: UUID) {
+        val membership = members.findByUserId(userId) ?: throw ApiException(ErrorCode.NOT_FOUND)
+        invitations.cancelPendingBy(membership.sharedAccountId, userId, Instant.now())
+        members.delete(membership)
     }
 
     private fun view(accountId: UUID): SharedAccountView {

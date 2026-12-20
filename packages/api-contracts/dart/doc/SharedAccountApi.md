@@ -16,6 +16,7 @@ Method | HTTP request | Description
 [**getSharedAccount**](SharedAccountApi.md#getsharedaccount) | **GET** /v1/shared-account | Devolve a conta compartilhada do usuário logado
 [**inspectSharedAccountInvitation**](SharedAccountApi.md#inspectsharedaccountinvitation) | **POST** /v1/shared-account/invitations/inspect | Mostra quem convidou e para qual conta, antes de aceitar
 [**inviteToSharedAccount**](SharedAccountApi.md#invitetosharedaccount) | **POST** /v1/shared-account/invitations | Convida uma pessoa por e-mail para a conta compartilhada
+[**leaveSharedAccount**](SharedAccountApi.md#leavesharedaccount) | **DELETE** /v1/shared-account/membership | Sai da conta compartilhada
 [**listSharedAccountInvitations**](SharedAccountApi.md#listsharedaccountinvitations) | **GET** /v1/shared-account/invitations | Lista os convites pendentes da conta
 
 
@@ -307,6 +308,44 @@ Name | Type | Description  | Notes
 
  - **Content-Type**: application/json
  - **Accept**: application/json, application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **leaveSharedAccount**
+> leaveSharedAccount()
+
+Sai da conta compartilhada
+
+Qualquer integrante pode sair quando quiser. Perde o acesso à conta, mantém os registros pessoais, e os registros da conta ficam com quem permanece. Convites pendentes feitos por quem sai são cancelados. Sem conta, responde NOT_FOUND.
+
+### Example
+```dart
+import 'package:spendly_api/api.dart';
+
+final api = SpendlyApi().getSharedAccountApi();
+
+try {
+    api.leaveSharedAccount();
+} on DioException catch (e) {
+    print('Exception when calling SharedAccountApi->leaveSharedAccount: $e\n');
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/problem+json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.oauth2.jwt.Jwt
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -41,4 +42,17 @@ internal class SharedAccountController(private val sharedAccounts: SharedAccount
     )
     fun create(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody request: SharedAccountRequest): SharedAccountResponse =
         SharedAccountResponse.from(sharedAccounts.create(jwt.userId, request.name!!.trim()))
+
+    @DeleteMapping("/membership")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(
+        operationId = "leaveSharedAccount",
+        summary = "Sai da conta compartilhada",
+        description = "Qualquer integrante pode sair quando quiser. Perde o acesso à conta, mantém os registros " +
+            "pessoais, e os registros da conta ficam com quem permanece. Convites pendentes feitos por quem sai " +
+            "são cancelados. Sem conta, responde NOT_FOUND.",
+    )
+    fun leave(@AuthenticationPrincipal jwt: Jwt) {
+        sharedAccounts.leave(jwt.userId)
+    }
 }

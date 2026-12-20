@@ -41,4 +41,13 @@ interface SharedAccountInvitationRepository : JpaRepository<SharedAccountInvitat
         """,
     )
     fun cancelPending(sharedAccountId: UUID, now: Instant): Int
+
+    @Modifying
+    @Query(
+        """
+        update SharedAccountInvitation i set i.status = 'CANCELED', i.respondedAt = :now
+        where i.sharedAccountId = :sharedAccountId and i.invitedBy = :invitedBy and i.status = 'PENDING'
+        """,
+    )
+    fun cancelPendingBy(sharedAccountId: UUID, invitedBy: UUID, now: Instant): Int
 }

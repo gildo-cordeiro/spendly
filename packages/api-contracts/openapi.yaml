@@ -1584,6 +1584,27 @@ paths:
       summary: Cancela um convite pendente
       tags:
       - shared-account
+  /v1/shared-account/membership:
+    delete:
+      description: "Qualquer integrante pode sair quando quiser. Perde o acesso à\
+        \ conta, mantém os registros pessoais, e os registros da conta ficam com quem\
+        \ permanece. Convites pendentes feitos por quem sai são cancelados. Sem conta,\
+        \ responde NOT_FOUND."
+      operationId: leaveSharedAccount
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Sai da conta compartilhada
+      tags:
+      - shared-account
   /v1/summaries/{month}:
     get:
       description: "Considera só as parcelas que vencem no mês, das despesas registradas\
