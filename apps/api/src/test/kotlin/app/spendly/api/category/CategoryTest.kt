@@ -245,21 +245,6 @@ class CategoryTest(
     }
 
     @Test
-    fun `total por categoria separa pessoais e compartilhadas`() {
-        val moradia = idOf(gildo, "Moradia")
-        createExpense(gildo, moradia, 100000, "2026-12-01", "SHARED")
-        createExpense(gildo, moradia, 2000, "2026-12-02", "PERSONAL")
-        val asGildo = jwt().jwt { it.subject(gildo.toString()) }
-
-        mvc.get("/v1/categories/spending?month=2026-12&scope=SHARED") { with(asGildo) }
-            .andExpect { jsonPath("$[0].totalCents") { value(100000) } }
-        mvc.get("/v1/categories/spending?month=2026-12&scope=PERSONAL") { with(asGildo) }
-            .andExpect { jsonPath("$[0].totalCents") { value(2000) } }
-        mvc.get("/v1/categories/spending?month=2026-12") { with(asGildo) }
-            .andExpect { jsonPath("$[0].totalCents") { value(102000) } }
-    }
-
-    @Test
     fun `usuario nao enxerga nem altera categoria de outro`() {
         val moradiaDaOutra = idOf(other, "Moradia")
         val asGildo = jwt().jwt { it.subject(gildo.toString()) }
@@ -302,13 +287,13 @@ class CategoryTest(
         return UUID.fromString(json.readTree(body)["id"].asString())
     }
 
-    private fun createExpense(user: UUID, categoryId: UUID, amountCents: Long, date: String, scope: String = "PERSONAL") {
+    private fun createExpense(user: UUID, categoryId: UUID, amountCents: Long, date: String) {
         mvc.post("/v1/expenses") {
             with(jwt().jwt { it.subject(user.toString()) })
             contentType = MediaType.APPLICATION_JSON
             content = """
                 {"description":"Despesa","amountCents":$amountCents,"categoryId":"$categoryId",
-                 "paymentMethod":"PIX","date":"$date","installmentCount":1,"scope":"$scope"}
+                 "paymentMethod":"PIX","date":"$date","installmentCount":1}
             """
         }.andExpect { status { isCreated() } }
     }

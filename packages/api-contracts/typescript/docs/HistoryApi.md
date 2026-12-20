@@ -11,11 +11,11 @@ All URIs are relative to *http://localhost*
 
 ## getMonthDistribution
 
-> MonthDistribution getMonthDistribution(month, scope)
+> MonthDistribution getMonthDistribution(month, profile)
 
 Distribuição do mês por forma de pagamento e por categoria
 
-Considera só as parcelas que vencem no mês. Sem scope, soma pessoais e compartilhadas.
+Considera só as parcelas que vencem no mês, do perfil ativo.
 
 ### Example
 
@@ -37,8 +37,8 @@ async function example() {
   const body = {
     // string
     month: 2026-12,
-    // 'PERSONAL' | 'SHARED' (optional)
-    scope: scope_example,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies GetMonthDistributionRequest;
 
   try {
@@ -59,7 +59,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **month** | `string` |  | [Defaults to `undefined`] |
-| **scope** | `PERSONAL`, `SHARED` |  | [Optional] [Defaults to `undefined`] [Enum: PERSONAL, SHARED] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
@@ -86,11 +86,11 @@ example().catch(console.error);
 
 ## listMonthlyHistory
 
-> Array&lt;MonthPoint&gt; listMonthlyHistory(from, to)
+> Array&lt;MonthPoint&gt; listMonthlyHistory(from, to, profile)
 
 Série mensal de despesas, receitas e saldo para um intervalo de meses
 
-Um item por mês do intervalo, em ordem cronológica, inclusive meses sem movimento. Despesas são as parcelas que vencem no mês (pessoais e compartilhadas); receitas entram pelo mês de referência e só aparecem com o controle de receitas ligado. O intervalo tem no máximo 24 meses (INVALID_PERIOD).
+Um item por mês do intervalo, em ordem cronológica, inclusive meses sem movimento. Despesas são as parcelas que vencem no mês, do perfil ativo; receitas entram pelo mês de referência, só no perfil pessoal e com o controle de receitas ligado. O intervalo tem no máximo 24 meses (INVALID_PERIOD).
 
 ### Example
 
@@ -114,6 +114,8 @@ async function example() {
     from: 2026-12,
     // string
     to: 2026-12,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies ListMonthlyHistoryRequest;
 
   try {
@@ -135,6 +137,7 @@ example().catch(console.error);
 |------------- | ------------- | ------------- | -------------|
 | **from** | `string` |  | [Defaults to `undefined`] |
 | **to** | `string` |  | [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 

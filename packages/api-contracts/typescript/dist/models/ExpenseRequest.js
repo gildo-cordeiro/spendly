@@ -13,7 +13,7 @@
  * Do not edit the class manually.
  */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ExpenseRequestScopeEnum = exports.ExpenseRequestPaymentMethodEnum = void 0;
+exports.ExpenseRequestPaymentMethodEnum = void 0;
 exports.instanceOfExpenseRequest = instanceOfExpenseRequest;
 exports.ExpenseRequestFromJSON = ExpenseRequestFromJSON;
 exports.ExpenseRequestFromJSONTyped = ExpenseRequestFromJSONTyped;
@@ -31,13 +31,6 @@ exports.ExpenseRequestPaymentMethodEnum = {
     Other: 'OTHER',
 };
 /**
- * @export
- */
-exports.ExpenseRequestScopeEnum = {
-    Personal: 'PERSONAL',
-    Shared: 'SHARED',
-};
-/**
  * Check if a given object implements the ExpenseRequest interface.
  */
 function instanceOfExpenseRequest(value) {
@@ -52,8 +45,6 @@ function instanceOfExpenseRequest(value) {
     if (!('installmentCount' in value) || value['installmentCount'] === undefined)
         return false;
     if (!('paymentMethod' in value) || value['paymentMethod'] === undefined)
-        return false;
-    if (!('scope' in value) || value['scope'] === undefined)
         return false;
     return true;
 }
@@ -71,7 +62,6 @@ function ExpenseRequestFromJSONTyped(json, ignoreDiscriminator) {
         'description': json['description'],
         'installmentCount': json['installmentCount'],
         'paymentMethod': json['paymentMethod'],
-        'scope': json['scope'],
     };
 }
 function ExpenseRequestToJSON(json) {
@@ -88,6 +78,5 @@ function ExpenseRequestToJSONTyped(value, ignoreDiscriminator = false) {
         'description': value['description'],
         'installmentCount': value['installmentCount'],
         'paymentMethod': value['paymentMethod'],
-        'scope': value['scope'],
     };
 }

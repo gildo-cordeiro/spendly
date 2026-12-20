@@ -32,7 +32,7 @@ export interface GetMonthlySummaryRequest {
     /**
      * 
      */
-    scope?: GetMonthlySummaryScopeEnum;
+    profile?: GetMonthlySummaryProfileEnum;
 }
 
 /**
@@ -53,8 +53,8 @@ export class SummariesApi extends runtime.BaseAPI {
 
         const queryParameters: any = {};
 
-        if (requestParameters['scope'] != null) {
-            queryParameters['scope'] = requestParameters['scope'];
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -80,7 +80,7 @@ export class SummariesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Considera só as parcelas que vencem no mês, das despesas registradas pelo usuário. Serve para qualquer mês, passado ou futuro. Sem scope, soma pessoais e compartilhadas.
+     * Considera só as parcelas que vencem no mês, das despesas do perfil ativo (pessoal ou casal). Serve para qualquer mês, passado ou futuro. Receita e orçamento só existem no perfil pessoal por enquanto, e vêm nulos no do casal.
      * Resumo do mês: total, pago e pendente, categorias, grupos 50/30/20 e próximas parcelas
      */
     async getMonthlySummaryRaw(requestParameters: GetMonthlySummaryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<MonthlySummary>> {
@@ -91,7 +91,7 @@ export class SummariesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Considera só as parcelas que vencem no mês, das despesas registradas pelo usuário. Serve para qualquer mês, passado ou futuro. Sem scope, soma pessoais e compartilhadas.
+     * Considera só as parcelas que vencem no mês, das despesas do perfil ativo (pessoal ou casal). Serve para qualquer mês, passado ou futuro. Receita e orçamento só existem no perfil pessoal por enquanto, e vêm nulos no do casal.
      * Resumo do mês: total, pago e pendente, categorias, grupos 50/30/20 e próximas parcelas
      */
     async getMonthlySummary(requestParameters: GetMonthlySummaryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MonthlySummary> {
@@ -104,8 +104,8 @@ export class SummariesApi extends runtime.BaseAPI {
 /**
  * @export
  */
-export const GetMonthlySummaryScopeEnum = {
+export const GetMonthlySummaryProfileEnum = {
     Personal: 'PERSONAL',
-    Shared: 'SHARED',
+    Couple: 'COUPLE',
 } as const;
-export type GetMonthlySummaryScopeEnum = typeof GetMonthlySummaryScopeEnum[keyof typeof GetMonthlySummaryScopeEnum];
+export type GetMonthlySummaryProfileEnum = typeof GetMonthlySummaryProfileEnum[keyof typeof GetMonthlySummaryProfileEnum];

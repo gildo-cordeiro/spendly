@@ -12,7 +12,6 @@ Name | Type
 `description` | string
 `installmentCount` | number
 `paymentMethod` | string
-`scope` | string
 
 ## Example
 
@@ -27,7 +26,6 @@ const example = {
   "description": null,
   "installmentCount": 1,
   "paymentMethod": null,
-  "scope": null,
 } satisfies ExpenseRequest
 
 console.log(example)

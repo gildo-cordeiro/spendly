@@ -138,12 +138,12 @@ class HistoryTest(
     }
 
     @Test
-    fun `distribuicao respeita o scope e exige autenticacao`() {
-        create(gildo, "Moradia", "Aluguel", 150000, "2026-12-05", scope = "SHARED")
+    fun `distribuicao exige autenticacao`() {
+        create(gildo, "Moradia", "Aluguel", 150000, "2026-12-05")
         create(gildo, "Lazer", "Cinema", 5000, "2026-12-20", paymentMethod = "DEBIT")
 
-        mvc.get("/v1/history/months/2026-12/distribution?scope=PERSONAL") { with(asUser(gildo)) }.andExpect {
-            jsonPath("$.totalCents") { value(5000) }
+        mvc.get("/v1/history/months/2026-12/distribution") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.totalCents") { value(155000) }
             jsonPath("$.byPaymentMethod[1].totalCents") { value(5000) }
         }
         mvc.get("/v1/history/months/2026-12/distribution").andExpect { status { isUnauthorized() } }
@@ -169,7 +169,6 @@ class HistoryTest(
         date: String,
         installmentCount: Int = 1,
         paymentMethod: String = "CREDIT",
-        scope: String = "PERSONAL",
     ) {
         val categoryId = jdbc.queryForObject<UUID>(
             "select id from categories where user_id = ? and name = ?",
@@ -181,7 +180,7 @@ class HistoryTest(
             contentType = MediaType.APPLICATION_JSON
             content = """
                 {"description":"$description","amountCents":$amountCents,"categoryId":"$categoryId",
-                 "paymentMethod":"$paymentMethod","date":"$date","installmentCount":$installmentCount,"scope":"$scope"}
+                 "paymentMethod":"$paymentMethod","date":"$date","installmentCount":$installmentCount}
             """
         }.andExpect { status { isCreated() } }
     }

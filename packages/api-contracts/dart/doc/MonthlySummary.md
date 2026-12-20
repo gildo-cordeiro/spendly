@@ -8,7 +8,7 @@ import 'package:spendly_api/api.dart';
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**budget** | [**BudgetStatus**](BudgetStatus.md) | Orçamento do mês com saldo e percentual usado, sobre o total do mês (pessoais e compartilhadas, mesmo com scope); nulo quando o mês não tem orçamento | [optional] 
+**budget** | [**BudgetStatus**](BudgetStatus.md) | Orçamento do mês com saldo e percentual usado, sobre o total do mês do perfil; nulo quando o mês não tem orçamento (e no perfil do casal, por enquanto) | [optional] 
 **byBudgetGroup** | [**BuiltList&lt;BudgetGroupShare&gt;**](BudgetGroupShare.md) | Os quatro grupos do 50/30/20, sempre presentes | 
 **byCategory** | [**BuiltList&lt;CategoryShare&gt;**](CategoryShare.md) | Categorias com gasto no mês, da maior para a menor | 
 **incomeCents** | **int** | Soma das receitas cujo mês de referência é o do resumo, em centavos; nulo quando o controle de receitas está desligado | [optional] 

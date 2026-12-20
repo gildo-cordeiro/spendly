@@ -14,18 +14,12 @@ import { formatShare, shareWidth } from '../../lib/share'
 import { useDocumentTitle } from '../auth/useDocumentTitle'
 import { type BudgetGroup, budgetGroupLabels, categoryBackground, hasCategoryColor } from '../categories/categoryAppearance'
 import { ErrorMessage } from '../ErrorMessage'
-import { type ExpenseScope, useExpensesGateway } from '../expenses/expensesGateway'
+import { useExpensesGateway } from '../expenses/expensesGateway'
 import { useApiResource } from '../expenses/useApiResource'
 import { PageHeader } from '../PageHeader'
 import { MonthTotals, MonthTotalsSkeleton } from '../summary/MonthTotals'
 import { PaymentMethodCard, PlanTargetsCard } from './DistributionCards'
 import { HistoryCard } from './HistoryCard'
-
-const scopeChoices: { value: ExpenseScope | undefined; label: string }[] = [
-  { value: undefined, label: 'Tudo' },
-  { value: 'PERSONAL', label: 'Pessoais' },
-  { value: 'SHARED', label: 'Compartilhadas' },
-]
 
 const budgetGroupTones: Record<BudgetGroup, string> = {
   NEEDS: 'bg-primary',
@@ -42,8 +36,7 @@ export function DashboardPage() {
   useDocumentTitle('Dashboard')
   const gateway = useExpensesGateway()
   const [month] = useReferenceMonth()
-  const [scope, setScope] = useState<ExpenseScope>()
-  const summary = useApiResource(`summary:${month}:${scope ?? ''}`, () => gateway.monthlySummary(month, scope))
+  const summary = useApiResource(`summary:${month}`, () => gateway.monthlySummary(month))
   const [lastData, setLastData] = useState<MonthlySummary>()
   if (summary.data && summary.data !== lastData) setLastData(summary.data)
   const data = summary.data ?? lastData
@@ -54,7 +47,6 @@ export function DashboardPage() {
         title="Dashboard"
         eyebrow={formatReferenceMonth(month)}
         description="Como está o seu mês: quanto saiu, para onde foi e o que vem pela frente."
-        actions={<ScopeSwitch value={scope} onChange={setScope} />}
       />
 
       {summary.failure ? (
@@ -81,39 +73,10 @@ export function DashboardPage() {
           <HistoryCard month={month} />
           <div className="grid gap-6 lg:grid-cols-2">
             <PlanTargetsCard month={month} />
-            <PaymentMethodCard month={month} scope={scope} />
+            <PaymentMethodCard month={month} />
           </div>
         </div>
       )}
-    </div>
-  )
-}
-
-function ScopeSwitch({ value, onChange }: { value: ExpenseScope | undefined; onChange: (scope?: ExpenseScope) => void }) {
-  return (
-    <div
-      className="inline-flex rounded-full border border-border/80 bg-card/80 p-1 shadow-xs backdrop-blur"
-      role="group"
-      aria-label="Despesas consideradas"
-    >
-      {scopeChoices.map((choice) => {
-        const selected = choice.value === value
-        return (
-          <button
-            key={choice.label}
-            type="button"
-            className={cn(
-              'h-9 cursor-pointer rounded-full px-4 text-sm font-medium text-muted-foreground outline-none transition-all duration-200',
-              'hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background max-sm:h-11',
-              selected && 'bg-secondary font-semibold text-foreground shadow-xs',
-            )}
-            aria-pressed={selected}
-            onClick={() => onChange(choice.value)}
-          >
-            {choice.label}
-          </button>
-        )
-      })}
     </div>
   )
 }

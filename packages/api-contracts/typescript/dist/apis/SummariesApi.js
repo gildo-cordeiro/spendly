@@ -22,7 +22,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.GetMonthlySummaryScopeEnum = exports.SummariesApi = void 0;
+exports.GetMonthlySummaryProfileEnum = exports.SummariesApi = void 0;
 const runtime = require("../runtime");
 const MonthlySummary_1 = require("../models/MonthlySummary");
 /**
@@ -38,8 +38,8 @@ class SummariesApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('month', 'Required parameter "month" was null or undefined when calling getMonthlySummary().');
             }
             const queryParameters = {};
-            if (requestParameters['scope'] != null) {
-                queryParameters['scope'] = requestParameters['scope'];
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
             }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
@@ -60,7 +60,7 @@ class SummariesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Considera só as parcelas que vencem no mês, das despesas registradas pelo usuário. Serve para qualquer mês, passado ou futuro. Sem scope, soma pessoais e compartilhadas.
+     * Considera só as parcelas que vencem no mês, das despesas do perfil ativo (pessoal ou casal). Serve para qualquer mês, passado ou futuro. Receita e orçamento só existem no perfil pessoal por enquanto, e vêm nulos no do casal.
      * Resumo do mês: total, pago e pendente, categorias, grupos 50/30/20 e próximas parcelas
      */
     getMonthlySummaryRaw(requestParameters, initOverrides) {
@@ -71,7 +71,7 @@ class SummariesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Considera só as parcelas que vencem no mês, das despesas registradas pelo usuário. Serve para qualquer mês, passado ou futuro. Sem scope, soma pessoais e compartilhadas.
+     * Considera só as parcelas que vencem no mês, das despesas do perfil ativo (pessoal ou casal). Serve para qualquer mês, passado ou futuro. Receita e orçamento só existem no perfil pessoal por enquanto, e vêm nulos no do casal.
      * Resumo do mês: total, pago e pendente, categorias, grupos 50/30/20 e próximas parcelas
      */
     getMonthlySummary(requestParameters, initOverrides) {
@@ -85,7 +85,7 @@ exports.SummariesApi = SummariesApi;
 /**
  * @export
  */
-exports.GetMonthlySummaryScopeEnum = {
+exports.GetMonthlySummaryProfileEnum = {
     Personal: 'PERSONAL',
-    Shared: 'SHARED',
+    Couple: 'COUPLE',
 };

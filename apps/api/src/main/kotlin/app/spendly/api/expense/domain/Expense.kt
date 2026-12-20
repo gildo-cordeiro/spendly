@@ -47,11 +47,6 @@ class Expense(
     var installmentCount: Int = details.installmentCount
         protected set
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    var scope: ExpenseScope = details.scope
-        protected set
-
     @Column(name = "shared_account_id", updatable = false)
     var sharedAccountId: UUID? = sharedAccountId
         protected set
@@ -75,7 +70,6 @@ class Expense(
         paymentMethod = details.paymentMethod
         date = details.date
         installmentCount = details.installmentCount
-        scope = details.scope
         updatedAt = now
     }
 }
@@ -87,5 +81,4 @@ data class ExpenseDetails(
     val paymentMethod: PaymentMethod,
     val date: LocalDate,
     val installmentCount: Int,
-    val scope: ExpenseScope,
 )

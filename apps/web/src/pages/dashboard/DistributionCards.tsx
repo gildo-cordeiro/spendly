@@ -5,13 +5,13 @@ import { type ReferenceMonth } from '../../lib/referenceMonth'
 import { formatShare, shareWidth } from '../../lib/share'
 import { ErrorMessage } from '../ErrorMessage'
 import { paymentMethodLabels } from '../expenses/expenseLabels'
-import { type ExpenseScope, useExpensesGateway } from '../expenses/expensesGateway'
+import { useExpensesGateway } from '../expenses/expensesGateway'
 import { useApiResource } from '../expenses/useApiResource'
 import { Indicators } from '../planning/PlanCard'
 
-export function PaymentMethodCard({ month, scope }: { month: ReferenceMonth; scope: ExpenseScope | undefined }) {
+export function PaymentMethodCard({ month }: { month: ReferenceMonth }) {
   const gateway = useExpensesGateway()
-  const distribution = useApiResource(`distribution:${month}:${scope ?? ''}`, () => gateway.monthDistribution(month, scope))
+  const distribution = useApiResource(`distribution:${month}`, () => gateway.monthDistribution(month))
   const shares = distribution.data?.byPaymentMethod ?? []
   return (
     <Card heading="Despesas por forma de pagamento">

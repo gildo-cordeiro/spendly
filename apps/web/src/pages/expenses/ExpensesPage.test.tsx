@@ -48,7 +48,6 @@ describe('planilha de despesas', () => {
       'Valor do mês',
       'Status',
       'Responsável',
-      'Pessoal ou compartilhada',
       'Ações',
     ])
     const tv = within(grid).getByRole('cell', { name: 'Televisão' }).closest('tr')
@@ -62,7 +61,7 @@ describe('planilha de despesas', () => {
       'R$ 1.000,00',
       'Pendente',
       'Ana',
-      'Compartilhada',
+      '',
     ])
     expect(within(grid).getByRole('cell', { name: 'À vista' })).toBeTruthy()
     const totals = screen.getByRole('region', { name: 'Resumo do mês' })
@@ -95,12 +94,11 @@ describe('planilha de despesas', () => {
     await table()
 
     fireEvent.change(screen.getByLabelText('Forma de pagamento'), { target: { value: 'CREDIT' } })
-    fireEvent.change(screen.getByLabelText('Pessoal ou compartilhada'), { target: { value: 'SHARED' } })
 
     await waitFor(() =>
-      expect(gateway.listExpenses).toHaveBeenLastCalledWith('2026-12', { paymentMethod: 'CREDIT', scope: 'SHARED' }),
+      expect(gateway.listExpenses).toHaveBeenLastCalledWith('2026-12', { paymentMethod: 'CREDIT' }),
     )
-    expect(gateway.monthlySummary).toHaveBeenLastCalledWith('2026-12', 'SHARED')
+    expect(gateway.monthlySummary).toHaveBeenLastCalledWith('2026-12')
     expect(await screen.findByText(/sem a busca e os filtros/)).toBeTruthy()
 
     fireEvent.change(screen.getByLabelText('Buscar'), { target: { value: 'televisao' } })
@@ -164,7 +162,6 @@ describe('planilha de despesas', () => {
     fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'CREDIT' } })
     fireEvent.change(within(form).getByLabelText('Data da compra'), { target: { value: '2026-12-10' } })
     fireEvent.change(within(form).getByLabelText('Parcelas'), { target: { value: '10' } })
-    fireEvent.change(within(form).getByLabelText('Pessoal ou compartilhada'), { target: { value: 'SHARED' } })
     fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
 
     expect(await screen.findByText('Despesa cadastrada.')).toBeTruthy()
@@ -175,7 +172,6 @@ describe('planilha de despesas', () => {
       paymentMethod: 'CREDIT',
       date: new Date(2026, 11, 10),
       installmentCount: 10,
-      scope: 'SHARED',
     })
     expect(screen.queryByRole('form', { name: 'Nova despesa' })).toBeNull()
     await waitFor(() => expect(gateway.listExpenses).toHaveBeenCalledTimes(2))
@@ -230,7 +226,6 @@ describe('planilha de despesas', () => {
       paymentMethod: 'CREDIT',
       date: new Date(2026, 9, 20),
       installmentCount: 3,
-      scope: 'SHARED',
     })
   })
 

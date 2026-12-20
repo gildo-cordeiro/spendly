@@ -124,20 +124,6 @@ void main() {
     );
   });
 
-  testWidgets('filtra por compartilhadas na API', (tester) async {
-    api.on(summary, (_) => (200, summaryJson()));
-
-    await pumpSummary(tester);
-    await tester.tap(find.text('Compartilhada'));
-    await tester.pumpAndSettle();
-
-    expect(api.requestsTo(summary).last.queryParameters['scope'], 'SHARED');
-    expect(
-      find.text('Nenhuma despesa compartilhada em Dezembro de 2026.'),
-      findsOneWidget,
-    );
-  });
-
   testWidgets('mostra o carregamento antes da resposta', (tester) async {
     api.on(summary, (_) async {
       await Future<void>.delayed(const Duration(milliseconds: 100));

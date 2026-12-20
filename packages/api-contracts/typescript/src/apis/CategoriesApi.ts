@@ -39,6 +39,10 @@ export interface ArchiveCategoryRequest {
      * 
      */
     id: string;
+    /**
+     * 
+     */
+    profile?: ArchiveCategoryProfileEnum;
 }
 
 export interface CreateCategoryRequest {
@@ -46,6 +50,10 @@ export interface CreateCategoryRequest {
      * 
      */
     categoryRequest: CategoryRequest;
+    /**
+     * 
+     */
+    profile?: CreateCategoryProfileEnum;
 }
 
 export interface DeleteCategoryRequest {
@@ -57,6 +65,10 @@ export interface DeleteCategoryRequest {
      * 
      */
     moveExpensesTo?: string;
+    /**
+     * 
+     */
+    profile?: DeleteCategoryProfileEnum;
 }
 
 export interface GetCategoryRequest {
@@ -64,6 +76,10 @@ export interface GetCategoryRequest {
      * 
      */
     id: string;
+    /**
+     * 
+     */
+    profile?: GetCategoryProfileEnum;
 }
 
 export interface ListCategoriesRequest {
@@ -71,6 +87,10 @@ export interface ListCategoriesRequest {
      * 
      */
     includeArchived?: boolean;
+    /**
+     * 
+     */
+    profile?: ListCategoriesProfileEnum;
 }
 
 export interface ListCategorySpendingRequest {
@@ -81,7 +101,7 @@ export interface ListCategorySpendingRequest {
     /**
      * 
      */
-    scope?: ListCategorySpendingScopeEnum;
+    profile?: ListCategorySpendingProfileEnum;
 }
 
 export interface UnarchiveCategoryRequest {
@@ -89,6 +109,10 @@ export interface UnarchiveCategoryRequest {
      * 
      */
     id: string;
+    /**
+     * 
+     */
+    profile?: UnarchiveCategoryProfileEnum;
 }
 
 export interface UpdateCategoryRequest {
@@ -100,6 +124,10 @@ export interface UpdateCategoryRequest {
      * 
      */
     categoryRequest: CategoryRequest;
+    /**
+     * 
+     */
+    profile?: UpdateCategoryProfileEnum;
 }
 
 /**
@@ -119,6 +147,10 @@ export class CategoriesApi extends runtime.BaseAPI {
         }
 
         const queryParameters: any = {};
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
@@ -175,6 +207,10 @@ export class CategoriesApi extends runtime.BaseAPI {
 
         const queryParameters: any = {};
 
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
+
         const headerParameters: runtime.HTTPHeaders = {};
 
         headerParameters['Content-Type'] = 'application/json';
@@ -200,7 +236,7 @@ export class CategoriesApi extends runtime.BaseAPI {
     }
 
     /**
-     * O nome não pode repetir o de outra categoria ativa do usuário (CATEGORY_NAME_TAKEN).
+     * O nome não pode repetir o de outra categoria ativa do mesmo perfil (CATEGORY_NAME_TAKEN).
      * Cria uma categoria
      */
     async createCategoryRaw(requestParameters: CreateCategoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Category>> {
@@ -211,7 +247,7 @@ export class CategoriesApi extends runtime.BaseAPI {
     }
 
     /**
-     * O nome não pode repetir o de outra categoria ativa do usuário (CATEGORY_NAME_TAKEN).
+     * O nome não pode repetir o de outra categoria ativa do mesmo perfil (CATEGORY_NAME_TAKEN).
      * Cria uma categoria
      */
     async createCategory(requestParameters: CreateCategoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Category> {
@@ -234,6 +270,10 @@ export class CategoriesApi extends runtime.BaseAPI {
 
         if (requestParameters['moveExpensesTo'] != null) {
             queryParameters['moveExpensesTo'] = requestParameters['moveExpensesTo'];
+        }
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -290,6 +330,10 @@ export class CategoriesApi extends runtime.BaseAPI {
 
         const queryParameters: any = {};
 
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
+
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (this.configuration && this.configuration.accessToken) {
@@ -313,7 +357,7 @@ export class CategoriesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Devolve uma categoria do usuário
+     * Devolve uma categoria do perfil ativo
      */
     async getCategoryRaw(requestParameters: GetCategoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Category>> {
         const requestOptions = await this.getCategoryRequestOpts(requestParameters);
@@ -323,7 +367,7 @@ export class CategoriesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Devolve uma categoria do usuário
+     * Devolve uma categoria do perfil ativo
      */
     async getCategory(requestParameters: GetCategoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Category> {
         const response = await this.getCategoryRaw(requestParameters, initOverrides);
@@ -338,6 +382,10 @@ export class CategoriesApi extends runtime.BaseAPI {
 
         if (requestParameters['includeArchived'] != null) {
             queryParameters['includeArchived'] = requestParameters['includeArchived'];
+        }
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -362,7 +410,7 @@ export class CategoriesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Lista as categorias do usuário, em ordem alfabética
+     * Lista as categorias do perfil ativo, em ordem alfabética
      */
     async listCategoriesRaw(requestParameters: ListCategoriesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<Category>>> {
         const requestOptions = await this.listCategoriesRequestOpts(requestParameters);
@@ -372,7 +420,7 @@ export class CategoriesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Lista as categorias do usuário, em ordem alfabética
+     * Lista as categorias do perfil ativo, em ordem alfabética
      */
     async listCategories(requestParameters: ListCategoriesRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Category>> {
         const response = await this.listCategoriesRaw(requestParameters, initOverrides);
@@ -396,8 +444,8 @@ export class CategoriesApi extends runtime.BaseAPI {
             queryParameters['month'] = requestParameters['month'];
         }
 
-        if (requestParameters['scope'] != null) {
-            queryParameters['scope'] = requestParameters['scope'];
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -422,7 +470,7 @@ export class CategoriesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. Soma as parcelas que vencem no mês. Sem scope, soma pessoais e compartilhadas.
+     * Só categorias com despesas do perfil ativo no mês, da maior para a menor. Soma as parcelas que vencem no mês.
      * Total gasto por categoria no mês
      */
     async listCategorySpendingRaw(requestParameters: ListCategorySpendingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<CategorySpending>>> {
@@ -433,7 +481,7 @@ export class CategoriesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. Soma as parcelas que vencem no mês. Sem scope, soma pessoais e compartilhadas.
+     * Só categorias com despesas do perfil ativo no mês, da maior para a menor. Soma as parcelas que vencem no mês.
      * Total gasto por categoria no mês
      */
     async listCategorySpending(requestParameters: ListCategorySpendingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<CategorySpending>> {
@@ -453,6 +501,10 @@ export class CategoriesApi extends runtime.BaseAPI {
         }
 
         const queryParameters: any = {};
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
@@ -514,6 +566,10 @@ export class CategoriesApi extends runtime.BaseAPI {
 
         const queryParameters: any = {};
 
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
+
         const headerParameters: runtime.HTTPHeaders = {};
 
         headerParameters['Content-Type'] = 'application/json';
@@ -562,8 +618,64 @@ export class CategoriesApi extends runtime.BaseAPI {
 /**
  * @export
  */
-export const ListCategorySpendingScopeEnum = {
+export const ArchiveCategoryProfileEnum = {
     Personal: 'PERSONAL',
-    Shared: 'SHARED',
+    Couple: 'COUPLE',
 } as const;
-export type ListCategorySpendingScopeEnum = typeof ListCategorySpendingScopeEnum[keyof typeof ListCategorySpendingScopeEnum];
+export type ArchiveCategoryProfileEnum = typeof ArchiveCategoryProfileEnum[keyof typeof ArchiveCategoryProfileEnum];
+/**
+ * @export
+ */
+export const CreateCategoryProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type CreateCategoryProfileEnum = typeof CreateCategoryProfileEnum[keyof typeof CreateCategoryProfileEnum];
+/**
+ * @export
+ */
+export const DeleteCategoryProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type DeleteCategoryProfileEnum = typeof DeleteCategoryProfileEnum[keyof typeof DeleteCategoryProfileEnum];
+/**
+ * @export
+ */
+export const GetCategoryProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type GetCategoryProfileEnum = typeof GetCategoryProfileEnum[keyof typeof GetCategoryProfileEnum];
+/**
+ * @export
+ */
+export const ListCategoriesProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type ListCategoriesProfileEnum = typeof ListCategoriesProfileEnum[keyof typeof ListCategoriesProfileEnum];
+/**
+ * @export
+ */
+export const ListCategorySpendingProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type ListCategorySpendingProfileEnum = typeof ListCategorySpendingProfileEnum[keyof typeof ListCategorySpendingProfileEnum];
+/**
+ * @export
+ */
+export const UnarchiveCategoryProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type UnarchiveCategoryProfileEnum = typeof UnarchiveCategoryProfileEnum[keyof typeof UnarchiveCategoryProfileEnum];
+/**
+ * @export
+ */
+export const UpdateCategoryProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type UpdateCategoryProfileEnum = typeof UpdateCategoryProfileEnum[keyof typeof UpdateCategoryProfileEnum];

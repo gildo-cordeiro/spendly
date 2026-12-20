@@ -20,7 +20,7 @@ export interface GetMonthDistributionRequest {
     /**
      *
      */
-    scope?: GetMonthDistributionScopeEnum;
+    profile?: GetMonthDistributionProfileEnum;
 }
 export interface ListMonthlyHistoryRequest {
     /**
@@ -31,6 +31,10 @@ export interface ListMonthlyHistoryRequest {
      *
      */
     to: string;
+    /**
+     *
+     */
+    profile?: ListMonthlyHistoryProfileEnum;
 }
 /**
  *
@@ -41,12 +45,12 @@ export declare class HistoryApi extends runtime.BaseAPI {
      */
     getMonthDistributionRequestOpts(requestParameters: GetMonthDistributionRequest): Promise<runtime.RequestOpts>;
     /**
-     * Considera só as parcelas que vencem no mês. Sem scope, soma pessoais e compartilhadas.
+     * Considera só as parcelas que vencem no mês, do perfil ativo.
      * Distribuição do mês por forma de pagamento e por categoria
      */
     getMonthDistributionRaw(requestParameters: GetMonthDistributionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<MonthDistribution>>;
     /**
-     * Considera só as parcelas que vencem no mês. Sem scope, soma pessoais e compartilhadas.
+     * Considera só as parcelas que vencem no mês, do perfil ativo.
      * Distribuição do mês por forma de pagamento e por categoria
      */
     getMonthDistribution(requestParameters: GetMonthDistributionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MonthDistribution>;
@@ -55,12 +59,12 @@ export declare class HistoryApi extends runtime.BaseAPI {
      */
     listMonthlyHistoryRequestOpts(requestParameters: ListMonthlyHistoryRequest): Promise<runtime.RequestOpts>;
     /**
-     * Um item por mês do intervalo, em ordem cronológica, inclusive meses sem movimento. Despesas são as parcelas que vencem no mês (pessoais e compartilhadas); receitas entram pelo mês de referência e só aparecem com o controle de receitas ligado. O intervalo tem no máximo 24 meses (INVALID_PERIOD).
+     * Um item por mês do intervalo, em ordem cronológica, inclusive meses sem movimento. Despesas são as parcelas que vencem no mês, do perfil ativo; receitas entram pelo mês de referência, só no perfil pessoal e com o controle de receitas ligado. O intervalo tem no máximo 24 meses (INVALID_PERIOD).
      * Série mensal de despesas, receitas e saldo para um intervalo de meses
      */
     listMonthlyHistoryRaw(requestParameters: ListMonthlyHistoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<MonthPoint>>>;
     /**
-     * Um item por mês do intervalo, em ordem cronológica, inclusive meses sem movimento. Despesas são as parcelas que vencem no mês (pessoais e compartilhadas); receitas entram pelo mês de referência e só aparecem com o controle de receitas ligado. O intervalo tem no máximo 24 meses (INVALID_PERIOD).
+     * Um item por mês do intervalo, em ordem cronológica, inclusive meses sem movimento. Despesas são as parcelas que vencem no mês, do perfil ativo; receitas entram pelo mês de referência, só no perfil pessoal e com o controle de receitas ligado. O intervalo tem no máximo 24 meses (INVALID_PERIOD).
      * Série mensal de despesas, receitas e saldo para um intervalo de meses
      */
     listMonthlyHistory(requestParameters: ListMonthlyHistoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<MonthPoint>>;
@@ -68,8 +72,16 @@ export declare class HistoryApi extends runtime.BaseAPI {
 /**
  * @export
  */
-export declare const GetMonthDistributionScopeEnum: {
+export declare const GetMonthDistributionProfileEnum: {
     readonly Personal: "PERSONAL";
-    readonly Shared: "SHARED";
+    readonly Couple: "COUPLE";
 };
-export type GetMonthDistributionScopeEnum = typeof GetMonthDistributionScopeEnum[keyof typeof GetMonthDistributionScopeEnum];
+export type GetMonthDistributionProfileEnum = typeof GetMonthDistributionProfileEnum[keyof typeof GetMonthDistributionProfileEnum];
+/**
+ * @export
+ */
+export declare const ListMonthlyHistoryProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type ListMonthlyHistoryProfileEnum = typeof ListMonthlyHistoryProfileEnum[keyof typeof ListMonthlyHistoryProfileEnum];

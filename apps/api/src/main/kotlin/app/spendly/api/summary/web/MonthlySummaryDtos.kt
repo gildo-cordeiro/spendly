@@ -34,8 +34,8 @@ data class MonthlySummaryResponse(
     )
     val incomeCents: Long?,
     @field:Schema(
-        description = "Orçamento do mês com saldo e percentual usado, sobre o total do mês (pessoais e " +
-            "compartilhadas, mesmo com scope); nulo quando o mês não tem orçamento",
+        description = "Orçamento do mês com saldo e percentual usado, sobre o total do mês do perfil; " +
+            "nulo quando o mês não tem orçamento (e no perfil do casal, por enquanto)",
         nullable = true,
     )
     val budget: BudgetStatusResponse?,

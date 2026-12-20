@@ -16,7 +16,7 @@ part 'monthly_summary.g.dart';
 /// MonthlySummary
 ///
 /// Properties:
-/// * [budget] - Orçamento do mês com saldo e percentual usado, sobre o total do mês (pessoais e compartilhadas, mesmo com scope); nulo quando o mês não tem orçamento
+/// * [budget] - Orçamento do mês com saldo e percentual usado, sobre o total do mês do perfil; nulo quando o mês não tem orçamento (e no perfil do casal, por enquanto)
 /// * [byBudgetGroup] - Os quatro grupos do 50/30/20, sempre presentes
 /// * [byCategory] - Categorias com gasto no mês, da maior para a menor
 /// * [incomeCents] - Soma das receitas cujo mês de referência é o do resumo, em centavos; nulo quando o controle de receitas está desligado
@@ -29,7 +29,7 @@ part 'monthly_summary.g.dart';
 /// * [upcomingInstallments] - Até 10 parcelas pendentes de compras parceladas que vencem depois do mês
 @BuiltValue()
 abstract class MonthlySummary implements Built<MonthlySummary, MonthlySummaryBuilder> {
-  /// Orçamento do mês com saldo e percentual usado, sobre o total do mês (pessoais e compartilhadas, mesmo com scope); nulo quando o mês não tem orçamento
+  /// Orçamento do mês com saldo e percentual usado, sobre o total do mês do perfil; nulo quando o mês não tem orçamento (e no perfil do casal, por enquanto)
   @BuiltValueField(wireName: r'budget')
   BudgetStatus? get budget;
 

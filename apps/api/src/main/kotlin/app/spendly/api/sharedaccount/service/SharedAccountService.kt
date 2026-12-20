@@ -2,6 +2,8 @@ package app.spendly.api.sharedaccount.service
 
 import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
+import app.spendly.api.category.service.CategoryService
+import app.spendly.api.sharedaccount.domain.Ownership
 import app.spendly.api.sharedaccount.domain.SharedAccount
 import app.spendly.api.sharedaccount.domain.SharedAccountMember
 import app.spendly.api.sharedaccount.repository.SharedAccountInvitationRepository
@@ -26,6 +28,7 @@ class SharedAccountService(
     private val members: SharedAccountMemberRepository,
     private val invitations: SharedAccountInvitationRepository,
     private val users: UserRepository,
+    private val categories: CategoryService,
 ) {
 
     @Transactional(readOnly = true)
@@ -44,6 +47,7 @@ class SharedAccountService(
         } catch (_: DataIntegrityViolationException) {
             throw ApiException(ErrorCode.ALREADY_IN_SHARED_ACCOUNT)
         }
+        categories.createDefaults(Ownership(userId, account.id), now)
         return view(account.id)
     }
 

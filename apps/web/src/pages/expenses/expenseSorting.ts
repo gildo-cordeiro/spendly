@@ -1,5 +1,5 @@
 import type { MonthlyExpense } from '@spendly/api-client'
-import { paymentMethodLabels, scopeLabels } from './expenseLabels'
+import { paymentMethodLabels } from './expenseLabels'
 
 export type SortKey =
   | 'date'
@@ -11,7 +11,6 @@ export type SortKey =
   | 'monthlyAmount'
   | 'status'
   | 'registeredBy'
-  | 'scope'
 
 export type SortDirection = 'ascending' | 'descending'
 export type Sort = { key: SortKey; direction: SortDirection }
@@ -39,8 +38,6 @@ function compareBy(key: SortKey, a: MonthlyExpense, b: MonthlyExpense): number {
       return Number(a.installment.paid) - Number(b.installment.paid)
     case 'registeredBy':
       return collator.compare(a.expense.registeredBy.name, b.expense.registeredBy.name)
-    case 'scope':
-      return collator.compare(scopeLabels[a.expense.scope], scopeLabels[b.expense.scope])
   }
 }
 

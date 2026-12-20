@@ -66,7 +66,6 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
   late String? _paymentMethod = widget.expense?.paymentMethod.name;
   late Date _date = widget.expense?.date ?? widget.initialDate;
   late int _installmentCount = widget.expense?.installmentCount ?? 1;
-  late String _scope = widget.expense?.scope.name ?? 'PERSONAL';
 
   bool get _hasPaidInstallments =>
       widget.expense?.installments.any((installment) => installment.paid) ??
@@ -94,8 +93,7 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
             _paymentMethod!,
           )
           ..date = _date
-          ..installmentCount = _installmentCount
-          ..scope = ExpenseRequestScopeEnum.valueOf(_scope),
+          ..installmentCount = _installmentCount,
       ),
     );
   }
@@ -251,23 +249,6 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                           ? (count) =>
                                 setState(() => _installmentCount = count ?? 1)
                           : null,
-                    ),
-                    gap,
-                    ChoiceField(
-                      label: 'Pessoal ou compartilhada',
-                      options: [
-                        for (final MapEntry(:key, :value)
-                            in scopeLabels.entries)
-                          ChoiceOption(
-                            value: key,
-                            label: value,
-                            icon: scopeIcon(key),
-                          ),
-                      ],
-                      value: _scope,
-                      errorText: fieldErrors['scope'],
-                      enabled: enabled,
-                      onChanged: (scope) => setState(() => _scope = scope),
                     ),
                     const SizedBox(height: SpendlySpacing.xl),
                     SpendlyButton(

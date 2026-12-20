@@ -59,7 +59,7 @@ describe('dashboard', () => {
     const { gateway } = renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => filledSummary) }))
 
     const totals = await screen.findByRole('region', { name: 'Resumo do mês' })
-    expect(gateway.monthlySummary).toHaveBeenCalledWith('2026-12', undefined)
+    expect(gateway.monthlySummary).toHaveBeenCalledWith('2026-12')
     expect(within(totals).getByText('R$ 1.234,56')).toBeTruthy()
     expect(within(totals).getByText('R$ 234,56')).toBeTruthy()
     expect(within(totals).getByText('R$ 1.000,00')).toBeTruthy()
@@ -91,21 +91,6 @@ describe('dashboard', () => {
     expect(text(link)).toContain('Parcela 4 de 10 · Transporte')
     expect(text(link)).toContain('R$ 300,00')
     expect(link.getAttribute('href')).toBe('/planilha?mes=2027-01')
-  })
-
-  it('pede o resumo de novo ao trocar entre pessoais e compartilhadas', async () => {
-    const { gateway } = renderPage()
-    await screen.findByRole('region', { name: 'Resumo do mês' })
-
-    const scope = screen.getByRole('group', { name: 'Despesas consideradas' })
-    expect(within(scope).getByRole('button', { name: 'Tudo' }).getAttribute('aria-pressed')).toBe('true')
-
-    fireEvent.click(within(scope).getByRole('button', { name: 'Compartilhadas' }))
-    await waitFor(() => expect(gateway.monthlySummary).toHaveBeenLastCalledWith('2026-12', 'SHARED'))
-    expect(within(scope).getByRole('button', { name: 'Compartilhadas' }).getAttribute('aria-pressed')).toBe('true')
-
-    fireEvent.click(within(scope).getByRole('button', { name: 'Pessoais' }))
-    await waitFor(() => expect(gateway.monthlySummary).toHaveBeenLastCalledWith('2026-12', 'PERSONAL'))
   })
 
   it('mostra os estados vazios do mês sem despesas', async () => {
@@ -147,7 +132,7 @@ describe('dashboard', () => {
 
     await router.navigate('/?mes=2027-03')
 
-    await waitFor(() => expect(gateway.monthlySummary).toHaveBeenLastCalledWith('2027-03', undefined))
+    await waitFor(() => expect(gateway.monthlySummary).toHaveBeenLastCalledWith('2027-03'))
     expect(screen.getAllByText('Março de 2027').length).toBeGreaterThan(0)
   })
 
@@ -177,12 +162,11 @@ describe('dashboard', () => {
     expect(within(card).queryByText('Saldo')).toBeNull()
   })
 
-  it('mostra despesas por forma de pagamento respeitando o escopo', async () => {
+  it('mostra despesas por forma de pagamento do mês', async () => {
     const { gateway } = renderPage(fakeExpensesGateway({ monthDistribution: vi.fn(async () => distribution()) }))
     const card = await screen.findByRole('region', { name: 'Despesas por forma de pagamento' })
     expect(await within(card).findByText('R$ 900,00')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Pessoais' }))
-    await waitFor(() => expect(gateway.monthDistribution).toHaveBeenLastCalledWith('2026-12', 'PERSONAL'))
+    expect(gateway.monthDistribution).toHaveBeenCalledWith('2026-12')
   })
 
   it('mostra as metas do 50/30/20 e convida a definir a renda quando não há plano', async () => {

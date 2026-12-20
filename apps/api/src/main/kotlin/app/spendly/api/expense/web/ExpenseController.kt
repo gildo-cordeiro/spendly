@@ -1,8 +1,9 @@
 package app.spendly.api.expense.web
 
-import app.spendly.api.expense.domain.ExpenseScope
 import app.spendly.api.expense.domain.PaymentMethod
 import app.spendly.api.expense.service.ExpenseService
+import app.spendly.api.sharedaccount.domain.Profile
+import app.spendly.api.sharedaccount.service.ProfileResolver
 import app.spendly.api.user.web.userId
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
@@ -33,23 +34,24 @@ import org.springframework.web.bind.annotation.RestController
 internal class ExpenseController(
     private val expenses: ExpenseService,
     private val responses: ExpenseResponses,
+    private val profiles: ProfileResolver,
 ) {
 
     @GetMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
         operationId = "listExpenses",
         summary = "Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga",
-        description = "Despesas registradas pelo usuário. Cada item traz a parcela do mês; compra à vista entra " +
-            "no mês da compra.",
+        description = "Despesas do perfil ativo (pessoal ou casal). Cada item traz a parcela do mês; compra à " +
+            "vista entra no mês da compra.",
     )
     fun list(
         @AuthenticationPrincipal jwt: Jwt,
         @RequestParam month: YearMonth,
         @RequestParam(required = false) categoryId: UUID?,
         @RequestParam(required = false) paymentMethod: PaymentMethod?,
-        @RequestParam(required = false) scope: ExpenseScope?,
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
     ): List<MonthlyExpenseResponse> =
-        responses.ofMonth(expenses.list(jwt.userId, month, categoryId, paymentMethod, scope))
+        responses.ofMonth(expenses.list(profiles.resolve(jwt.userId, profile), month, categoryId, paymentMethod))
 
     @GetMapping(path = ["/daily"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
@@ -58,24 +60,34 @@ internal class ExpenseController(
         description = "Registro no dia é contado no fuso America/Fortaleza. Despesa registrada no dia sem parcela " +
             "vencendo nele vem com a 1ª parcela. Da compra mais recente para a mais antiga.",
     )
-    fun daily(@AuthenticationPrincipal jwt: Jwt, @RequestParam date: LocalDate): List<MonthlyExpenseResponse> =
-        responses.ofMonth(expenses.daily(jwt.userId, date))
+    fun daily(
+        @AuthenticationPrincipal jwt: Jwt,
+        @RequestParam date: LocalDate,
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
+    ): List<MonthlyExpenseResponse> =
+        responses.ofMonth(expenses.daily(profiles.resolve(jwt.userId, profile), date))
 
     @PostMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(
         operationId = "createExpense",
-        summary = "Registra uma despesa em nome do usuário logado",
-        description = "A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY). As parcelas são " +
+        summary = "Registra uma despesa no perfil ativo, em nome do usuário logado",
+        description = "A categoria precisa ser do mesmo perfil e estar ativa (INVALID_CATEGORY). As parcelas são " +
             "geradas na mesma operação.",
     )
-    fun create(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody request: ExpenseRequest): ExpenseResponse =
-        responses.of(expenses.create(jwt.userId, request.toDetails()))
+    fun create(
+        @AuthenticationPrincipal jwt: Jwt,
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
+        @Valid @RequestBody request: ExpenseRequest,
+    ): ExpenseResponse = responses.of(expenses.create(profiles.resolve(jwt.userId, profile), request.toDetails()))
 
     @GetMapping(path = ["/{id}"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(operationId = "getExpense", summary = "Devolve uma despesa")
-    fun get(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID): ExpenseResponse =
-        responses.of(expenses.get(jwt.userId, id))
+    fun get(
+        @AuthenticationPrincipal jwt: Jwt,
+        @PathVariable id: UUID,
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
+    ): ExpenseResponse = responses.of(expenses.get(profiles.resolve(jwt.userId, profile), id))
 
     @PutMapping(path = ["/{id}"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
@@ -88,8 +100,9 @@ internal class ExpenseController(
     fun update(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable id: UUID,
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
         @Valid @RequestBody request: ExpenseRequest,
-    ): ExpenseResponse = responses.of(expenses.update(jwt.userId, id, request.toDetails()))
+    ): ExpenseResponse = responses.of(expenses.update(profiles.resolve(jwt.userId, profile), id, request.toDetails()))
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -98,8 +111,12 @@ internal class ExpenseController(
         summary = "Exclui uma despesa e suas parcelas",
         description = "Com parcela paga, responde EXPENSE_HAS_PAID_INSTALLMENTS para não perder o histórico.",
     )
-    fun delete(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID) {
-        expenses.delete(jwt.userId, id)
+    fun delete(
+        @AuthenticationPrincipal jwt: Jwt,
+        @PathVariable id: UUID,
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
+    ) {
+        expenses.delete(profiles.resolve(jwt.userId, profile), id)
     }
 
     @PostMapping(path = ["/{id}/installments/{number}/pay"], produces = [MediaType.APPLICATION_JSON_VALUE])
@@ -108,7 +125,9 @@ internal class ExpenseController(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable id: UUID,
         @PathVariable number: Int,
-    ): ExpenseResponse = responses.of(expenses.markInstallment(jwt.userId, id, number, paid = true))
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
+    ): ExpenseResponse =
+        responses.of(expenses.markInstallment(profiles.resolve(jwt.userId, profile), id, number, paid = true))
 
     @PostMapping(path = ["/{id}/installments/{number}/unpay"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(operationId = "unpayInstallment", summary = "Volta a parcela para pendente")
@@ -116,5 +135,7 @@ internal class ExpenseController(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable id: UUID,
         @PathVariable number: Int,
-    ): ExpenseResponse = responses.of(expenses.markInstallment(jwt.userId, id, number, paid = false))
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
+    ): ExpenseResponse =
+        responses.of(expenses.markInstallment(profiles.resolve(jwt.userId, profile), id, number, paid = false))
 }

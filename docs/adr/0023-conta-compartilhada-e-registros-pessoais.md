@@ -30,11 +30,18 @@ no resumo conjunto.
   coexistirem.
 - Endpoints: `POST /v1/shared-account` cria a conta e `GET /v1/shared-account` devolve a do usuário logado
   (`NOT_FOUND` sem conta). Convites (#41), permissões (#42), resumo conjunto (#43) e auditoria (#44) vêm depois.
-- `expenses.scope` (`PERSONAL`/`SHARED`) segue como está até a #43, que o aposenta em favor do perfil ativo.
-
-- Nenhum endpoint grava `shared_account_id` ainda. Quando as issues #42 e #43 passarem a gravá-lo, as consultas
-  pessoais existentes ganham o filtro `shared_account_id is null`, para o compartilhado não aparecer nem somar
-  duas vezes nos totais pessoais.
+- Perfil ativo (#43): despesas, categorias, resumo mensal e histórico aceitam `profile=PERSONAL|COUPLE` (padrão
+  `PERSONAL`). `ProfileResolver` traduz o perfil em `Ownership(userId, sharedAccountId?)`; `COUPLE` sem conta dá
+  `FORBIDDEN`. No perfil pessoal só aparece o que a pessoa registrou com `shared_account_id` nulo; no do casal,
+  tudo da conta, para os dois integrantes, contado uma única vez. O registro nasce no perfil ativo e a categoria
+  precisa ser do mesmo perfil. A migração V13 remove `expenses.scope` e cria as 13 categorias padrão para as
+  contas já existentes; a conta nova as recebe ao ser criada. Nenhum endpoint gravava `shared_account_id` antes da
+  #43, então as despesas antigas marcadas como `SHARED` permanecem pessoais de quem as registrou: não havia casal
+  a que atribuí-las.
+- Mudança incompatível: `scope` sai de `Expense`/`ExpenseRequest` e os clientes passam a enviar `profile`; app e web
+  deixam de oferecer o filtro Tudo/Pessoais/Compartilhadas até o seletor Pessoal / Casal (#45, #46).
+- Receita, orçamento e planejamento 50/30/20 seguem só no perfil pessoal; no do casal `incomeCents` e `budget`
+  vêm nulos. O suporte do casal a eles vem na sequência da #43.
 
 ## Alternativas consideradas
 

@@ -37,6 +37,9 @@ export class CategoriesApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('id', 'Required parameter "id" was null or undefined when calling archiveCategory().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
                 const token = this.configuration.accessToken;
@@ -85,6 +88,9 @@ export class CategoriesApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('categoryRequest', 'Required parameter "categoryRequest" was null or undefined when calling createCategory().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             headerParameters['Content-Type'] = 'application/json';
             if (this.configuration && this.configuration.accessToken) {
@@ -105,7 +111,7 @@ export class CategoriesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * O nome não pode repetir o de outra categoria ativa do usuário (CATEGORY_NAME_TAKEN).
+     * O nome não pode repetir o de outra categoria ativa do mesmo perfil (CATEGORY_NAME_TAKEN).
      * Cria uma categoria
      */
     createCategoryRaw(requestParameters, initOverrides) {
@@ -116,7 +122,7 @@ export class CategoriesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * O nome não pode repetir o de outra categoria ativa do usuário (CATEGORY_NAME_TAKEN).
+     * O nome não pode repetir o de outra categoria ativa do mesmo perfil (CATEGORY_NAME_TAKEN).
      * Cria uma categoria
      */
     createCategory(requestParameters, initOverrides) {
@@ -136,6 +142,9 @@ export class CategoriesApi extends runtime.BaseAPI {
             const queryParameters = {};
             if (requestParameters['moveExpensesTo'] != null) {
                 queryParameters['moveExpensesTo'] = requestParameters['moveExpensesTo'];
+            }
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
             }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
@@ -184,6 +193,9 @@ export class CategoriesApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('id', 'Required parameter "id" was null or undefined when calling getCategory().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
                 const token = this.configuration.accessToken;
@@ -203,7 +215,7 @@ export class CategoriesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Devolve uma categoria do usuário
+     * Devolve uma categoria do perfil ativo
      */
     getCategoryRaw(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -213,7 +225,7 @@ export class CategoriesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Devolve uma categoria do usuário
+     * Devolve uma categoria do perfil ativo
      */
     getCategory(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -229,6 +241,9 @@ export class CategoriesApi extends runtime.BaseAPI {
             const queryParameters = {};
             if (requestParameters['includeArchived'] != null) {
                 queryParameters['includeArchived'] = requestParameters['includeArchived'];
+            }
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
             }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
@@ -248,7 +263,7 @@ export class CategoriesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Lista as categorias do usuário, em ordem alfabética
+     * Lista as categorias do perfil ativo, em ordem alfabética
      */
     listCategoriesRaw(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -258,7 +273,7 @@ export class CategoriesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Lista as categorias do usuário, em ordem alfabética
+     * Lista as categorias do perfil ativo, em ordem alfabética
      */
     listCategories() {
         return __awaiter(this, arguments, void 0, function* (requestParameters = {}, initOverrides) {
@@ -278,8 +293,8 @@ export class CategoriesApi extends runtime.BaseAPI {
             if (requestParameters['month'] != null) {
                 queryParameters['month'] = requestParameters['month'];
             }
-            if (requestParameters['scope'] != null) {
-                queryParameters['scope'] = requestParameters['scope'];
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
             }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
@@ -299,7 +314,7 @@ export class CategoriesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. Soma as parcelas que vencem no mês. Sem scope, soma pessoais e compartilhadas.
+     * Só categorias com despesas do perfil ativo no mês, da maior para a menor. Soma as parcelas que vencem no mês.
      * Total gasto por categoria no mês
      */
     listCategorySpendingRaw(requestParameters, initOverrides) {
@@ -310,7 +325,7 @@ export class CategoriesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. Soma as parcelas que vencem no mês. Sem scope, soma pessoais e compartilhadas.
+     * Só categorias com despesas do perfil ativo no mês, da maior para a menor. Soma as parcelas que vencem no mês.
      * Total gasto por categoria no mês
      */
     listCategorySpending(requestParameters, initOverrides) {
@@ -328,6 +343,9 @@ export class CategoriesApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('id', 'Required parameter "id" was null or undefined when calling unarchiveCategory().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
                 const token = this.configuration.accessToken;
@@ -377,6 +395,9 @@ export class CategoriesApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('categoryRequest', 'Required parameter "categoryRequest" was null or undefined when calling updateCategory().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             headerParameters['Content-Type'] = 'application/json';
             if (this.configuration && this.configuration.accessToken) {
@@ -420,7 +441,56 @@ export class CategoriesApi extends runtime.BaseAPI {
 /**
  * @export
  */
-export const ListCategorySpendingScopeEnum = {
+export const ArchiveCategoryProfileEnum = {
     Personal: 'PERSONAL',
-    Shared: 'SHARED',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const CreateCategoryProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const DeleteCategoryProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const GetCategoryProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const ListCategoriesProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const ListCategorySpendingProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const UnarchiveCategoryProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const UpdateCategoryProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
 };

@@ -13,11 +13,11 @@ Method | HTTP request | Description
 
 
 # **getMonthlySummary**
-> MonthlySummary getMonthlySummary(month, scope)
+> MonthlySummary getMonthlySummary(month, profile)
 
 Resumo do mês: total, pago e pendente, categorias, grupos 50/30/20 e próximas parcelas
 
-Considera só as parcelas que vencem no mês, das despesas registradas pelo usuário. Serve para qualquer mês, passado ou futuro. Sem scope, soma pessoais e compartilhadas.
+Considera só as parcelas que vencem no mês, das despesas do perfil ativo (pessoal ou casal). Serve para qualquer mês, passado ou futuro. Receita e orçamento só existem no perfil pessoal por enquanto, e vêm nulos no do casal.
 
 ### Example
 ```dart
@@ -25,10 +25,10 @@ import 'package:spendly_api/api.dart';
 
 final api = SpendlyApi().getSummariesApi();
 final String month = 2026-12; // String | 
-final String scope = scope_example; // String | 
+final String profile = profile_example; // String | 
 
 try {
-    final response = api.getMonthlySummary(month, scope);
+    final response = api.getMonthlySummary(month, profile);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling SummariesApi->getMonthlySummary: $e\n');
@@ -40,7 +40,7 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **month** | **String**|  | 
- **scope** | **String**|  | [optional] 
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
 
 ### Return type
 

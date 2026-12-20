@@ -44,7 +44,6 @@ class ExpenseFormCubit extends Cubit<ExpenseFormState>
     'paymentMethod',
     'date',
     'installmentCount',
-    'scope',
   };
 
   final ExpenseRepository _repository;

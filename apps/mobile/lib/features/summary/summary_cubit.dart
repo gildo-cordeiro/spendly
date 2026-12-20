@@ -14,7 +14,6 @@ enum SummaryStatus { loading, loaded, failed }
 final class SummaryState extends Equatable {
   const SummaryState({
     required this.month,
-    this.scope,
     this.status = SummaryStatus.loading,
     this.summary,
     this.plan,
@@ -22,7 +21,6 @@ final class SummaryState extends Equatable {
   });
 
   final ReferenceMonth month;
-  final String? scope;
   final SummaryStatus status;
   final MonthlySummary? summary;
 
@@ -31,7 +29,7 @@ final class SummaryState extends Equatable {
   final String? message;
 
   @override
-  List<Object?> get props => [month, scope, status, summary, plan, message];
+  List<Object?> get props => [month, status, summary, plan, message];
 }
 
 class SummaryCubit extends Cubit<SummaryState> with SafeEmit<SummaryState> {
@@ -44,11 +42,7 @@ class SummaryCubit extends Cubit<SummaryState> with SafeEmit<SummaryState> {
   late final StreamSubscription<void> _changes;
   var _request = 0;
 
-  Future<void> load([ReferenceMonth? month]) =>
-      _reload(month ?? state.month, state.scope);
-
-  Future<void> selectScope(String? scope) =>
-      scope == state.scope ? Future.value() : _reload(state.month, scope);
+  Future<void> load([ReferenceMonth? month]) => _reload(month ?? state.month);
 
   @override
   Future<void> close() async {
@@ -56,22 +50,19 @@ class SummaryCubit extends Cubit<SummaryState> with SafeEmit<SummaryState> {
     return super.close();
   }
 
-  Future<void> _reload(ReferenceMonth month, String? scope) async {
+  Future<void> _reload(ReferenceMonth month) async {
     final request = ++_request;
-    final sameView = month == state.month && scope == state.scope;
+    final sameView = month == state.month;
     final kept = sameView ? state.summary : null;
     final keptPlan = sameView ? state.plan : null;
-    safeEmit(
-      SummaryState(month: month, scope: scope, summary: kept, plan: keptPlan),
-    );
+    safeEmit(SummaryState(month: month, summary: kept, plan: keptPlan));
     try {
-      final summary = await _repository.monthlySummary(month, scope: scope);
+      final summary = await _repository.monthlySummary(month);
       final plan = await _planOrNull(month);
       if (request == _request) {
         safeEmit(
           SummaryState(
             month: month,
-            scope: scope,
             status: SummaryStatus.loaded,
             summary: summary,
             plan: plan,
@@ -83,7 +74,6 @@ class SummaryCubit extends Cubit<SummaryState> with SafeEmit<SummaryState> {
         safeEmit(
           SummaryState(
             month: month,
-            scope: scope,
             status: SummaryStatus.failed,
             summary: kept,
             plan: keptPlan,

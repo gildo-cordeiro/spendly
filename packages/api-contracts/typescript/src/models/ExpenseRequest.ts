@@ -43,10 +43,6 @@ export interface ExpenseRequest {
      * Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
      */
     paymentMethod: ExpenseRequestPaymentMethodEnum;
-    /**
-     * Despesa pessoal ou compartilhada com a conta do casal
-     */
-    scope: ExpenseRequestScopeEnum;
 }
 
 
@@ -62,15 +58,6 @@ export const ExpenseRequestPaymentMethodEnum = {
 } as const;
 export type ExpenseRequestPaymentMethodEnum = typeof ExpenseRequestPaymentMethodEnum[keyof typeof ExpenseRequestPaymentMethodEnum];
 
-/**
- * @export
- */
-export const ExpenseRequestScopeEnum = {
-    Personal: 'PERSONAL',
-    Shared: 'SHARED',
-} as const;
-export type ExpenseRequestScopeEnum = typeof ExpenseRequestScopeEnum[keyof typeof ExpenseRequestScopeEnum];
-
 
 /**
  * Check if a given object implements the ExpenseRequest interface.
@@ -82,7 +69,6 @@ export function instanceOfExpenseRequest(value: object): value is ExpenseRequest
     if (!('description' in value) || value['description'] === undefined) return false;
     if (!('installmentCount' in value) || value['installmentCount'] === undefined) return false;
     if (!('paymentMethod' in value) || value['paymentMethod'] === undefined) return false;
-    if (!('scope' in value) || value['scope'] === undefined) return false;
     return true;
 }
 
@@ -102,7 +88,6 @@ export function ExpenseRequestFromJSONTyped(json: any, ignoreDiscriminator: bool
         'description': json['description'],
         'installmentCount': json['installmentCount'],
         'paymentMethod': json['paymentMethod'],
-        'scope': json['scope'],
     };
 }
 
@@ -123,7 +108,6 @@ export function ExpenseRequestToJSONTyped(value?: ExpenseRequest | null, ignoreD
         'description': value['description'],
         'installmentCount': value['installmentCount'],
         'paymentMethod': value['paymentMethod'],
-        'scope': value['scope'],
     };
 }
 

@@ -214,7 +214,6 @@ class ExpenseTile extends StatelessWidget {
     final secondary = textTheme.bodySmall?.copyWith(
       color: context.palette.textSecondary,
     );
-    final scope = expense.scope.name;
     return SpendlyCard(
       onTap: onTap,
       padding: const EdgeInsets.all(SpendlySpacing.md),
@@ -259,18 +258,6 @@ class ExpenseTile extends StatelessWidget {
               Text(
                 formatBrl(installment.amountCents),
                 style: textTheme.titleMedium,
-              ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    scopeIcon(scope),
-                    size: 16,
-                    color: context.palette.textSecondary,
-                  ),
-                  const SizedBox(width: SpendlySpacing.xs),
-                  Text(scopeLabels[scope] ?? scope, style: secondary),
-                ],
               ),
             ],
           ),

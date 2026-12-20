@@ -23,13 +23,6 @@ export const ExpenseRequestPaymentMethodEnum = {
     Other: 'OTHER',
 };
 /**
- * @export
- */
-export const ExpenseRequestScopeEnum = {
-    Personal: 'PERSONAL',
-    Shared: 'SHARED',
-};
-/**
  * Check if a given object implements the ExpenseRequest interface.
  */
 export function instanceOfExpenseRequest(value) {
@@ -44,8 +37,6 @@ export function instanceOfExpenseRequest(value) {
     if (!('installmentCount' in value) || value['installmentCount'] === undefined)
         return false;
     if (!('paymentMethod' in value) || value['paymentMethod'] === undefined)
-        return false;
-    if (!('scope' in value) || value['scope'] === undefined)
         return false;
     return true;
 }
@@ -63,7 +54,6 @@ export function ExpenseRequestFromJSONTyped(json, ignoreDiscriminator) {
         'description': json['description'],
         'installmentCount': json['installmentCount'],
         'paymentMethod': json['paymentMethod'],
-        'scope': json['scope'],
     };
 }
 export function ExpenseRequestToJSON(json) {
@@ -80,6 +70,5 @@ export function ExpenseRequestToJSONTyped(value, ignoreDiscriminator = false) {
         'description': value['description'],
         'installmentCount': value['installmentCount'],
         'paymentMethod': value['paymentMethod'],
-        'scope': value['scope'],
     };
 }

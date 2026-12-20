@@ -21,11 +21,11 @@ class SummariesApi {
   const SummariesApi(this._dio, this._serializers);
 
   /// Resumo do mês: total, pago e pendente, categorias, grupos 50/30/20 e próximas parcelas
-  /// Considera só as parcelas que vencem no mês, das despesas registradas pelo usuário. Serve para qualquer mês, passado ou futuro. Sem scope, soma pessoais e compartilhadas.
+  /// Considera só as parcelas que vencem no mês, das despesas do perfil ativo (pessoal ou casal). Serve para qualquer mês, passado ou futuro. Receita e orçamento só existem no perfil pessoal por enquanto, e vêm nulos no do casal.
   ///
   /// Parameters:
   /// * [month] 
-  /// * [scope] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -37,7 +37,7 @@ class SummariesApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<MonthlySummary>> getMonthlySummary({ 
     required String month,
-    String? scope,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -65,7 +65,7 @@ class SummariesApi {
     );
 
     final _queryParameters = <String, dynamic>{
-      if (scope != null) r'scope': encodeQueryParameter(_serializers, scope, const FullType(String)),
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
     };
 
     final _response = await _dio.request<Object>(

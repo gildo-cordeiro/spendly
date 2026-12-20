@@ -19,7 +19,7 @@ export interface GetMonthlySummaryRequest {
     /**
      *
      */
-    scope?: GetMonthlySummaryScopeEnum;
+    profile?: GetMonthlySummaryProfileEnum;
 }
 /**
  *
@@ -30,12 +30,12 @@ export declare class SummariesApi extends runtime.BaseAPI {
      */
     getMonthlySummaryRequestOpts(requestParameters: GetMonthlySummaryRequest): Promise<runtime.RequestOpts>;
     /**
-     * Considera só as parcelas que vencem no mês, das despesas registradas pelo usuário. Serve para qualquer mês, passado ou futuro. Sem scope, soma pessoais e compartilhadas.
+     * Considera só as parcelas que vencem no mês, das despesas do perfil ativo (pessoal ou casal). Serve para qualquer mês, passado ou futuro. Receita e orçamento só existem no perfil pessoal por enquanto, e vêm nulos no do casal.
      * Resumo do mês: total, pago e pendente, categorias, grupos 50/30/20 e próximas parcelas
      */
     getMonthlySummaryRaw(requestParameters: GetMonthlySummaryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<MonthlySummary>>;
     /**
-     * Considera só as parcelas que vencem no mês, das despesas registradas pelo usuário. Serve para qualquer mês, passado ou futuro. Sem scope, soma pessoais e compartilhadas.
+     * Considera só as parcelas que vencem no mês, das despesas do perfil ativo (pessoal ou casal). Serve para qualquer mês, passado ou futuro. Receita e orçamento só existem no perfil pessoal por enquanto, e vêm nulos no do casal.
      * Resumo do mês: total, pago e pendente, categorias, grupos 50/30/20 e próximas parcelas
      */
     getMonthlySummary(requestParameters: GetMonthlySummaryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MonthlySummary>;
@@ -43,8 +43,8 @@ export declare class SummariesApi extends runtime.BaseAPI {
 /**
  * @export
  */
-export declare const GetMonthlySummaryScopeEnum: {
+export declare const GetMonthlySummaryProfileEnum: {
     readonly Personal: "PERSONAL";
-    readonly Shared: "SHARED";
+    readonly Couple: "COUPLE";
 };
-export type GetMonthlySummaryScopeEnum = typeof GetMonthlySummaryScopeEnum[keyof typeof GetMonthlySummaryScopeEnum];
+export type GetMonthlySummaryProfileEnum = typeof GetMonthlySummaryProfileEnum[keyof typeof GetMonthlySummaryProfileEnum];

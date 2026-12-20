@@ -37,6 +37,9 @@ export class ExpensesApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('expenseRequest', 'Required parameter "expenseRequest" was null or undefined when calling createExpense().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             headerParameters['Content-Type'] = 'application/json';
             if (this.configuration && this.configuration.accessToken) {
@@ -57,8 +60,8 @@ export class ExpensesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY). As parcelas são geradas na mesma operação.
-     * Registra uma despesa em nome do usuário logado
+     * A categoria precisa ser do mesmo perfil e estar ativa (INVALID_CATEGORY). As parcelas são geradas na mesma operação.
+     * Registra uma despesa no perfil ativo, em nome do usuário logado
      */
     createExpenseRaw(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -68,8 +71,8 @@ export class ExpensesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY). As parcelas são geradas na mesma operação.
-     * Registra uma despesa em nome do usuário logado
+     * A categoria precisa ser do mesmo perfil e estar ativa (INVALID_CATEGORY). As parcelas são geradas na mesma operação.
+     * Registra uma despesa no perfil ativo, em nome do usuário logado
      */
     createExpense(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -86,6 +89,9 @@ export class ExpensesApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('id', 'Required parameter "id" was null or undefined when calling deleteExpense().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
                 const token = this.configuration.accessToken;
@@ -133,6 +139,9 @@ export class ExpensesApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('id', 'Required parameter "id" was null or undefined when calling getExpense().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
                 const token = this.configuration.accessToken;
@@ -181,6 +190,9 @@ export class ExpensesApi extends runtime.BaseAPI {
             const queryParameters = {};
             if (requestParameters['date'] != null) {
                 queryParameters['date'] = runtime.serializeDate(requestParameters['date']);
+            }
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
             }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
@@ -238,8 +250,8 @@ export class ExpensesApi extends runtime.BaseAPI {
             if (requestParameters['paymentMethod'] != null) {
                 queryParameters['paymentMethod'] = requestParameters['paymentMethod'];
             }
-            if (requestParameters['scope'] != null) {
-                queryParameters['scope'] = requestParameters['scope'];
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
             }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
@@ -259,7 +271,7 @@ export class ExpensesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Despesas registradas pelo usuário. Cada item traz a parcela do mês; compra à vista entra no mês da compra.
+     * Despesas do perfil ativo (pessoal ou casal). Cada item traz a parcela do mês; compra à vista entra no mês da compra.
      * Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
      */
     listExpensesRaw(requestParameters, initOverrides) {
@@ -270,7 +282,7 @@ export class ExpensesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Despesas registradas pelo usuário. Cada item traz a parcela do mês; compra à vista entra no mês da compra.
+     * Despesas do perfil ativo (pessoal ou casal). Cada item traz a parcela do mês; compra à vista entra no mês da compra.
      * Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
      */
     listExpenses(requestParameters, initOverrides) {
@@ -291,6 +303,9 @@ export class ExpensesApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('number', 'Required parameter "number" was null or undefined when calling payInstallment().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
                 const token = this.configuration.accessToken;
@@ -341,6 +356,9 @@ export class ExpensesApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('number', 'Required parameter "number" was null or undefined when calling unpayInstallment().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
                 const token = this.configuration.accessToken;
@@ -391,6 +409,9 @@ export class ExpensesApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('expenseRequest', 'Required parameter "expenseRequest" was null or undefined when calling updateExpense().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             headerParameters['Content-Type'] = 'application/json';
             if (this.configuration && this.configuration.accessToken) {
@@ -436,6 +457,34 @@ export class ExpensesApi extends runtime.BaseAPI {
 /**
  * @export
  */
+export const CreateExpenseProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const DeleteExpenseProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const GetExpenseProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const ListDailyExpensesProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
 export const ListExpensesPaymentMethodEnum = {
     Credit: 'CREDIT',
     Debit: 'DEBIT',
@@ -446,7 +495,28 @@ export const ListExpensesPaymentMethodEnum = {
 /**
  * @export
  */
-export const ListExpensesScopeEnum = {
+export const ListExpensesProfileEnum = {
     Personal: 'PERSONAL',
-    Shared: 'SHARED',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const PayInstallmentProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const UnpayInstallmentProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const UpdateExpenseProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
 };

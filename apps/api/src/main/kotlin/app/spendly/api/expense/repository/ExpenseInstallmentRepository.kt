@@ -2,7 +2,7 @@ package app.spendly.api.expense.repository
 
 import app.spendly.api.expense.domain.Expense
 import app.spendly.api.expense.domain.ExpenseInstallment
-import app.spendly.api.expense.domain.ExpenseScope
+import app.spendly.api.sharedaccount.domain.Ownership
 import java.time.LocalDate
 import java.util.UUID
 import org.springframework.data.domain.Pageable
@@ -26,29 +26,18 @@ interface ExpenseInstallmentRepository : JpaRepository<ExpenseInstallment, UUID>
     @Query(
         """
         select i from ExpenseInstallment i, Expense e
-        where e.id = i.expenseId and e.registeredBy = :registeredBy and i.dueDate between :start and :end
-          and e.scope in :scopes
+        where e.id = i.expenseId and $EXPENSE_OWNED and i.dueDate between :start and :end
         """,
     )
-    fun findDueBetween(
-        registeredBy: UUID,
-        start: LocalDate,
-        end: LocalDate,
-        scopes: Collection<ExpenseScope> = ExpenseScope.entries,
-    ): List<ExpenseInstallment>
+    fun findDueBetween(owner: Ownership, start: LocalDate, end: LocalDate): List<ExpenseInstallment>
 
     @Query(
         """
         select i from ExpenseInstallment i, Expense e
-        where e.id = i.expenseId and e.registeredBy = :registeredBy and e.installmentCount > 1
-          and i.dueDate > :after and i.paidAt is null and e.scope in :scopes
+        where e.id = i.expenseId and $EXPENSE_OWNED and e.installmentCount > 1
+          and i.dueDate > :after and i.paidAt is null
         order by i.dueDate, i.number
         """,
     )
-    fun findUpcomingPending(
-        registeredBy: UUID,
-        after: LocalDate,
-        scopes: Collection<ExpenseScope>,
-        page: Pageable,
-    ): List<ExpenseInstallment>
+    fun findUpcomingPending(owner: Ownership, after: LocalDate, page: Pageable): List<ExpenseInstallment>
 }

@@ -1,5 +1,5 @@
 import type { ExpenseRequest, MonthlyExpense } from '@spendly/api-client'
-import { CircleCheck, Clock, Pencil, Plus, Trash2, Users, User } from 'lucide-react'
+import { CircleCheck, Clock, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ApiFailure } from '../../api/apiFailure'
 import { useReferenceMonth } from '../../app/useReferenceMonth'
@@ -12,11 +12,8 @@ import { useDocumentTitle } from '../auth/useDocumentTitle'
 import { ExpenseForm } from './ExpenseForm'
 import {
   isPaymentMethod,
-  isScope,
   paymentMethodLabels,
   paymentMethodOptions,
-  scopeLabels,
-  scopeOptions,
 } from './expenseLabels'
 import { type Sort, type SortKey, type StatusFilter, filterExpenses, sortExpenses } from './expenseSorting'
 import { type ExpenseFilters, useExpensesGateway } from './expensesGateway'
@@ -44,7 +41,6 @@ const sortOptions: { value: SortKey; label: string }[] = [
   { value: 'monthlyAmount', label: 'Valor do mês' },
   { value: 'status', label: 'Status' },
   { value: 'registeredBy', label: 'Responsável' },
-  { value: 'scope', label: 'Pessoal ou compartilhada' },
 ]
 
 export function ExpensesPage() {
@@ -73,12 +69,10 @@ export function ExpensesPage() {
   }, [focusRequest])
 
   const expenses = useApiResource(
-    `expenses:${month}:${filters.categoryId ?? ''}:${filters.paymentMethod ?? ''}:${filters.scope ?? ''}`,
+    `expenses:${month}:${filters.categoryId ?? ''}:${filters.paymentMethod ?? ''}`,
     () => gateway.listExpenses(month, filters),
   )
-  const summary = useApiResource(`summary:${month}:${filters.scope ?? ''}`, () =>
-    gateway.monthlySummary(month, filters.scope),
-  )
+  const summary = useApiResource(`summary:${month}`, () => gateway.monthlySummary(month))
   const categories = useApiResource('categories', () => gateway.listCategories())
 
   const monthName = formatReferenceMonth(month).toLocaleLowerCase('pt-BR')
@@ -203,20 +197,6 @@ export function ExpensesPage() {
       </button>
     )),
     column('registeredBy', 'Responsável', (row) => row.expense.registeredBy.name),
-    column('scope', 'Pessoal ou compartilhada', (row) => {
-      const ScopeIcon = row.expense.scope === 'SHARED' ? Users : User
-      return (
-        <span
-          className={cn(
-            'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium',
-            row.expense.scope === 'SHARED' ? 'bg-secondary text-foreground' : 'bg-muted text-muted-foreground',
-          )}
-        >
-          <ScopeIcon className="size-3.5" aria-hidden="true" />
-          {scopeLabels[row.expense.scope]}
-        </span>
-      )
-    }),
     {
       key: 'actions',
       header: 'Ações',
@@ -364,16 +344,6 @@ export function ExpensesPage() {
           onChange={(event) => {
             const value = event.target.value
             updateFilters({ ...filters, paymentMethod: isPaymentMethod(value) ? value : undefined })
-          }}
-        />
-        <Select
-          label="Pessoal ou compartilhada"
-          placeholder="Todas"
-          options={scopeOptions}
-          value={filters.scope ?? ''}
-          onChange={(event) => {
-            const value = event.target.value
-            updateFilters({ ...filters, scope: isScope(value) ? value : undefined })
           }}
         />
         <Select

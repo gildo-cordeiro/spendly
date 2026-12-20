@@ -3,6 +3,7 @@ package app.spendly.api.auth.service
 import app.spendly.api.category.service.CategoryService
 import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
+import app.spendly.api.sharedaccount.domain.Ownership
 import app.spendly.api.user.domain.User
 import app.spendly.api.user.normalizeEmail
 import app.spendly.api.user.repository.UserRepository
@@ -35,7 +36,7 @@ class RegistrationService(
             if (e.violates(EMAIL_UNIQUE_INDEX)) throw ApiException(ErrorCode.EMAIL_ALREADY_REGISTERED)
             throw e
         }
-        categories.createDefaults(user.id, now)
+        categories.createDefaults(Ownership.personal(user.id), now)
         emailVerification.issue(user, now)
         return user
     }

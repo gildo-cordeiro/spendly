@@ -19,7 +19,6 @@ part 'expense_request.g.dart';
 /// * [description] 
 /// * [installmentCount] - Número de parcelas; 1 é compra à vista. A 1ª vence na data da compra e as demais nos meses seguintes; o resto da divisão em centavos fica na 1ª.
 /// * [paymentMethod] - Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
-/// * [scope] - Despesa pessoal ou compartilhada com a conta do casal
 @BuiltValue()
 abstract class ExpenseRequest implements Built<ExpenseRequest, ExpenseRequestBuilder> {
   /// Valor total da compra em centavos
@@ -44,11 +43,6 @@ abstract class ExpenseRequest implements Built<ExpenseRequest, ExpenseRequestBui
   @BuiltValueField(wireName: r'paymentMethod')
   ExpenseRequestPaymentMethodEnum get paymentMethod;
   // enum paymentMethodEnum {  CREDIT,  DEBIT,  PIX,  CASH,  OTHER,  };
-
-  /// Despesa pessoal ou compartilhada com a conta do casal
-  @BuiltValueField(wireName: r'scope')
-  ExpenseRequestScopeEnum get scope;
-  // enum scopeEnum {  PERSONAL,  SHARED,  };
 
   ExpenseRequest._();
 
@@ -102,11 +96,6 @@ class _$ExpenseRequestSerializer implements PrimitiveSerializer<ExpenseRequest> 
     yield serializers.serialize(
       object.paymentMethod,
       specifiedType: const FullType(ExpenseRequestPaymentMethodEnum),
-    );
-    yield r'scope';
-    yield serializers.serialize(
-      object.scope,
-      specifiedType: const FullType(ExpenseRequestScopeEnum),
     );
   }
 
@@ -173,13 +162,6 @@ class _$ExpenseRequestSerializer implements PrimitiveSerializer<ExpenseRequest> 
           ) as ExpenseRequestPaymentMethodEnum;
           result.paymentMethod = valueDes;
           break;
-        case r'scope':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType(ExpenseRequestScopeEnum),
-          ) as ExpenseRequestScopeEnum;
-          result.scope = valueDes;
-          break;
         default:
           unhandled.add(key);
           unhandled.add(value);
@@ -230,21 +212,5 @@ class ExpenseRequestPaymentMethodEnum extends EnumClass {
 
   static BuiltSet<ExpenseRequestPaymentMethodEnum> get values => _$expenseRequestPaymentMethodEnumValues;
   static ExpenseRequestPaymentMethodEnum valueOf(String name) => _$expenseRequestPaymentMethodEnumValueOf(name);
-}
-
-/// Despesa pessoal ou compartilhada com a conta do casal
-class ExpenseRequestScopeEnum extends EnumClass {
-
-  @BuiltValueEnumConst(wireName: r'PERSONAL')
-  static const ExpenseRequestScopeEnum PERSONAL = _$expenseRequestScopeEnum_PERSONAL;
-  @BuiltValueEnumConst(wireName: r'SHARED')
-  static const ExpenseRequestScopeEnum SHARED = _$expenseRequestScopeEnum_SHARED;
-
-  static Serializer<ExpenseRequestScopeEnum> get serializer => _$expenseRequestScopeEnumSerializer;
-
-  const ExpenseRequestScopeEnum._(String name): super(name);
-
-  static BuiltSet<ExpenseRequestScopeEnum> get values => _$expenseRequestScopeEnumValues;
-  static ExpenseRequestScopeEnum valueOf(String name) => _$expenseRequestScopeEnumValueOf(name);
 }
 

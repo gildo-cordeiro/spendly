@@ -26,13 +26,6 @@ export const ExpensePaymentMethodEnum = {
     Other: 'OTHER',
 };
 /**
- * @export
- */
-export const ExpenseScopeEnum = {
-    Personal: 'PERSONAL',
-    Shared: 'SHARED',
-};
-/**
  * Check if a given object implements the Expense interface.
  */
 export function instanceOfExpense(value) {
@@ -56,8 +49,6 @@ export function instanceOfExpense(value) {
         return false;
     if (!('registeredBy' in value) || value['registeredBy'] === undefined)
         return false;
-    if (!('scope' in value) || value['scope'] === undefined)
-        return false;
     return true;
 }
 export function ExpenseFromJSON(json) {
@@ -78,7 +69,6 @@ export function ExpenseFromJSONTyped(json, ignoreDiscriminator) {
         'installments': (json['installments'].map(InstallmentFromJSON)),
         'paymentMethod': json['paymentMethod'],
         'registeredBy': ExpenseAuthorFromJSON(json['registeredBy']),
-        'scope': json['scope'],
     };
 }
 export function ExpenseToJSON(json) {
@@ -99,6 +89,5 @@ export function ExpenseToJSONTyped(value, ignoreDiscriminator = false) {
         'installments': (value['installments'].map(InstallmentToJSON)),
         'paymentMethod': value['paymentMethod'],
         'registeredBy': ExpenseAuthorToJSON(value['registeredBy']),
-        'scope': value['scope'],
     };
 }

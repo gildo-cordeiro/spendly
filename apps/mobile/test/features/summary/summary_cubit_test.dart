@@ -56,23 +56,6 @@ void main() {
   );
 
   blocTest<SummaryCubit, SummaryState>(
-    'filtra por tipo na API',
-    setUp: () => api.on(decemberSummary, (_) => (200, summaryJson())),
-    build: () => SummaryCubit(repository, december),
-    act: (cubit) => cubit.selectScope('SHARED'),
-    expect: () => [
-      const SummaryState(month: december, scope: 'SHARED'),
-      isA<SummaryState>()
-          .having((s) => s.status, 'status', SummaryStatus.loaded)
-          .having((s) => s.scope, 'scope', 'SHARED'),
-    ],
-    verify: (_) => expect(
-      api.requestsTo(decemberSummary).single.queryParameters['scope'],
-      'SHARED',
-    ),
-  );
-
-  blocTest<SummaryCubit, SummaryState>(
     'ignora a resposta de um mês que já foi trocado',
     setUp: () => api
       ..on(decemberSummary, (_) async {

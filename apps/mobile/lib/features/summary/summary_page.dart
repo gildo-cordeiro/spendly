@@ -76,8 +76,6 @@ class _SummaryViewState extends State<SummaryView> with ExpenseActions {
             SpendlySpacing.xxl * 3,
           ),
           children: [
-            _ScopeSelector(scope: state.scope, onChanged: cubit.selectScope),
-            const SizedBox(height: SpendlySpacing.md),
             if (state.status == SummaryStatus.loading)
               const Padding(
                 padding: EdgeInsets.only(bottom: SpendlySpacing.md),
@@ -112,43 +110,13 @@ class _SummaryViewState extends State<SummaryView> with ExpenseActions {
                 onOpen: () => PlanningPage.open(context, month: widget.month),
               ),
               const SizedBox(height: SpendlySpacing.lg),
-              _CategoriesCard(
-                summary: summary,
-                month: state.month,
-                scope: state.scope,
-              ),
+              _CategoriesCard(summary: summary, month: state.month),
               const SizedBox(height: SpendlySpacing.lg),
               _UpcomingCard(summary: summary),
             ],
           ],
         ),
       ),
-    );
-  }
-}
-
-const _allScopes = 'ALL';
-
-class _ScopeSelector extends StatelessWidget {
-  const _ScopeSelector({required this.scope, required this.onChanged});
-
-  final String? scope;
-  final ValueChanged<String?> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return SegmentedButton<String>(
-      showSelectedIcon: false,
-      segments: [
-        const ButtonSegment(value: _allScopes, label: Text('Tudo')),
-        for (final MapEntry(:key, :value) in scopeLabels.entries)
-          ButtonSegment(value: key, label: Text(value)),
-      ],
-      selected: {scope ?? _allScopes},
-      onSelectionChanged: (selection) {
-        final value = selection.single;
-        onChanged(value == _allScopes ? null : value);
-      },
     );
   }
 }
@@ -431,21 +399,11 @@ class _Amount extends StatelessWidget {
 }
 
 class _CategoriesCard extends StatelessWidget {
-  const _CategoriesCard({
-    required this.summary,
-    required this.month,
-    required this.scope,
-  });
+  const _CategoriesCard({required this.summary, required this.month});
 
   final MonthlySummary summary;
   final ReferenceMonth month;
-  final String? scope;
-
-  String get _emptyMessage => switch (scope) {
-    'PERSONAL' => 'Nenhuma despesa pessoal em ${month.label}.',
-    'SHARED' => 'Nenhuma despesa compartilhada em ${month.label}.',
-    _ => 'Nenhuma despesa em ${month.label}.',
-  };
+  String get _emptyMessage => 'Nenhuma despesa em ${month.label}.';
 
   @override
   Widget build(BuildContext context) {

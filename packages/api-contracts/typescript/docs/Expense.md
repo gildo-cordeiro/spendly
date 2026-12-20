@@ -16,7 +16,6 @@ Name | Type
 `installments` | [Array&lt;Installment&gt;](Installment.md)
 `paymentMethod` | string
 `registeredBy` | [ExpenseAuthor](ExpenseAuthor.md)
-`scope` | string
 
 ## Example
 
@@ -35,7 +34,6 @@ const example = {
   "installments": null,
   "paymentMethod": null,
   "registeredBy": null,
-  "scope": null,
 } satisfies Expense
 
 console.log(example)

@@ -15,13 +15,13 @@ anterior.
 - `POST /v1/budgets/{mês}/repeat-previous` copia o orçamento mais recente de um mês anterior (não só o imediato),
   para o orçamento valer mesmo depois de meses sem configuração. Sem anterior, responde `NO_PREVIOUS_BUDGET`.
 - O resumo traz `budget` (`amountCents`, `balanceCents`, `usedBasisPoints`), nulo quando o mês não tem orçamento.
-  O gasto é o total das parcelas do mês, pessoais e compartilhadas, mesmo quando o resumo é filtrado por `scope`;
+  O gasto é o total das parcelas do mês, pessoais e compartilhadas, dentro do perfil ativo;
   o saldo é `orçamento - gasto` (negativo se estourou) e o percentual usado pode passar de 10000 pontos-base.
 
 ## Alternativas consideradas
 
 - Orçamento que vale a partir de um mês até mudar: esconde o valor do mês e dificulta o histórico.
-- Gasto do orçamento respeitando o filtro de `scope`: o mesmo orçamento mostraria saldos diferentes por tela.
+- Gasto do orçamento respeitando um filtro de recorte: o mesmo orçamento mostraria saldos diferentes por tela.
 
 ## Consequências
 

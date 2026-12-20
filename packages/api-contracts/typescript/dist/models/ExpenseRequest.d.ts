@@ -39,10 +39,6 @@ export interface ExpenseRequest {
      * Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
      */
     paymentMethod: ExpenseRequestPaymentMethodEnum;
-    /**
-     * Despesa pessoal ou compartilhada com a conta do casal
-     */
-    scope: ExpenseRequestScopeEnum;
 }
 /**
  * @export
@@ -55,14 +51,6 @@ export declare const ExpenseRequestPaymentMethodEnum: {
     readonly Other: "OTHER";
 };
 export type ExpenseRequestPaymentMethodEnum = typeof ExpenseRequestPaymentMethodEnum[keyof typeof ExpenseRequestPaymentMethodEnum];
-/**
- * @export
- */
-export declare const ExpenseRequestScopeEnum: {
-    readonly Personal: "PERSONAL";
-    readonly Shared: "SHARED";
-};
-export type ExpenseRequestScopeEnum = typeof ExpenseRequestScopeEnum[keyof typeof ExpenseRequestScopeEnum];
 /**
  * Check if a given object implements the ExpenseRequest interface.
  */

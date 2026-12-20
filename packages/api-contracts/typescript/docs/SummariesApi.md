@@ -10,11 +10,11 @@ All URIs are relative to *http://localhost*
 
 ## getMonthlySummary
 
-> MonthlySummary getMonthlySummary(month, scope)
+> MonthlySummary getMonthlySummary(month, profile)
 
 Resumo do mês: total, pago e pendente, categorias, grupos 50/30/20 e próximas parcelas
 
-Considera só as parcelas que vencem no mês, das despesas registradas pelo usuário. Serve para qualquer mês, passado ou futuro. Sem scope, soma pessoais e compartilhadas.
+Considera só as parcelas que vencem no mês, das despesas do perfil ativo (pessoal ou casal). Serve para qualquer mês, passado ou futuro. Receita e orçamento só existem no perfil pessoal por enquanto, e vêm nulos no do casal.
 
 ### Example
 
@@ -36,8 +36,8 @@ async function example() {
   const body = {
     // string
     month: 2026-12,
-    // 'PERSONAL' | 'SHARED' (optional)
-    scope: scope_example,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies GetMonthlySummaryRequest;
 
   try {
@@ -58,7 +58,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **month** | `string` |  | [Defaults to `undefined`] |
-| **scope** | `PERSONAL`, `SHARED` |  | [Optional] [Defaults to `undefined`] [Enum: PERSONAL, SHARED] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 

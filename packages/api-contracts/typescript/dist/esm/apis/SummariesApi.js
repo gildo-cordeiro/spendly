@@ -35,8 +35,8 @@ export class SummariesApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('month', 'Required parameter "month" was null or undefined when calling getMonthlySummary().');
             }
             const queryParameters = {};
-            if (requestParameters['scope'] != null) {
-                queryParameters['scope'] = requestParameters['scope'];
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
             }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
@@ -57,7 +57,7 @@ export class SummariesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Considera só as parcelas que vencem no mês, das despesas registradas pelo usuário. Serve para qualquer mês, passado ou futuro. Sem scope, soma pessoais e compartilhadas.
+     * Considera só as parcelas que vencem no mês, das despesas do perfil ativo (pessoal ou casal). Serve para qualquer mês, passado ou futuro. Receita e orçamento só existem no perfil pessoal por enquanto, e vêm nulos no do casal.
      * Resumo do mês: total, pago e pendente, categorias, grupos 50/30/20 e próximas parcelas
      */
     getMonthlySummaryRaw(requestParameters, initOverrides) {
@@ -68,7 +68,7 @@ export class SummariesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Considera só as parcelas que vencem no mês, das despesas registradas pelo usuário. Serve para qualquer mês, passado ou futuro. Sem scope, soma pessoais e compartilhadas.
+     * Considera só as parcelas que vencem no mês, das despesas do perfil ativo (pessoal ou casal). Serve para qualquer mês, passado ou futuro. Receita e orçamento só existem no perfil pessoal por enquanto, e vêm nulos no do casal.
      * Resumo do mês: total, pago e pendente, categorias, grupos 50/30/20 e próximas parcelas
      */
     getMonthlySummary(requestParameters, initOverrides) {
@@ -81,7 +81,7 @@ export class SummariesApi extends runtime.BaseAPI {
 /**
  * @export
  */
-export const GetMonthlySummaryScopeEnum = {
+export const GetMonthlySummaryProfileEnum = {
     Personal: 'PERSONAL',
-    Shared: 'SHARED',
+    Couple: 'COUPLE',
 };

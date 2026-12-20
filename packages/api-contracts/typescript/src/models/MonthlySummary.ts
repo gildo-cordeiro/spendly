@@ -49,7 +49,7 @@ import {
  */
 export interface MonthlySummary {
     /**
-     * Orçamento do mês com saldo e percentual usado, sobre o total do mês (pessoais e compartilhadas, mesmo com scope); nulo quando o mês não tem orçamento
+     * Orçamento do mês com saldo e percentual usado, sobre o total do mês do perfil; nulo quando o mês não tem orçamento (e no perfil do casal, por enquanto)
      */
     budget?: BudgetStatus;
     /**

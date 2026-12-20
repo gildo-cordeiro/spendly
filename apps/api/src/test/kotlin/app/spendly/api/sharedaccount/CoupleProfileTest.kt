@@ -1,0 +1,220 @@
+package app.spendly.api.sharedaccount
+
+import app.spendly.api.TestcontainersConfig
+import java.util.UUID
+import org.hamcrest.Matchers.hasItem
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.context.annotation.Import
+import org.springframework.http.MediaType
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.ResultActionsDsl
+import org.springframework.test.web.servlet.delete
+import org.springframework.test.web.servlet.get
+import org.springframework.test.web.servlet.post
+import org.springframework.test.web.servlet.put
+import tools.jackson.databind.ObjectMapper
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Import(TestcontainersConfig::class)
+class CoupleProfileTest(
+    @Autowired private val mvc: MockMvc,
+    @Autowired private val jdbc: JdbcTemplate,
+    @Autowired private val json: ObjectMapper,
+) {
+    private lateinit var gildo: UUID
+    private lateinit var parceira: UUID
+    private lateinit var intrusa: UUID
+    private lateinit var accountId: UUID
+
+    @BeforeEach
+    fun setUp() {
+        clean()
+        gildo = register("Gildo", "gildo@example.com")
+        parceira = register("Parceira", "parceira@example.com")
+        intrusa = register("Intrusa", "intrusa@example.com")
+        accountId = UUID.fromString(
+            json.readTree(
+                mvc.post("/v1/shared-account") {
+                    with(asUser(gildo))
+                    contentType = MediaType.APPLICATION_JSON
+                    content = """{"name": "Casa"}"""
+                }.andReturn().response.contentAsString,
+            )["id"].asString(),
+        )
+        jdbc.update(
+            "insert into shared_account_members (id, shared_account_id, user_id, joined_at) values (?, ?, ?, now())",
+            UUID.randomUUID(), accountId, parceira,
+        )
+    }
+
+    @AfterEach
+    fun clean() {
+        jdbc.update("delete from expense_installments")
+        jdbc.update("delete from expenses")
+        jdbc.update("delete from budgets")
+        jdbc.update("delete from categories")
+        jdbc.update("delete from shared_account_invitations")
+        jdbc.update("delete from shared_account_members")
+        jdbc.update("delete from shared_accounts")
+        jdbc.update("delete from refresh_tokens")
+        jdbc.update("delete from auth_sessions")
+        jdbc.update("delete from email_verification_tokens")
+        jdbc.update("delete from users")
+    }
+
+    @Test
+    fun `quem nao participa de uma conta nao acessa o perfil do casal`() {
+        mvc.get("/v1/categories?profile=COUPLE") { with(asUser(intrusa)) }.andExpect { status { isForbidden() } }
+        mvc.get("/v1/expenses?month=2026-12&profile=COUPLE") { with(asUser(intrusa)) }.andExpect { status { isForbidden() } }
+        mvc.get("/v1/summaries/2026-12?profile=COUPLE") { with(asUser(intrusa)) }.andExpect { status { isForbidden() } }
+    }
+
+    @Test
+    fun `a conta nasce com as categorias iniciais, separadas das pessoais`() {
+        mvc.get("/v1/categories?profile=COUPLE") { with(asUser(parceira)) }.andExpect {
+            status { isOk() }
+            jsonPath("$.length()") { value(13) }
+        }
+        val personal = categoryOf(gildo, "PERSONAL", "Moradia")
+        val couple = categoryOf(gildo, "COUPLE", "Moradia")
+        check(personal != couple)
+
+        mvc.get("/v1/categories/$couple") { with(asUser(gildo)) }.andExpect { status { isNotFound() } }
+        mvc.get("/v1/categories/$couple?profile=COUPLE") { with(asUser(parceira)) }.andExpect { status { isOk() } }
+    }
+
+    @Test
+    fun `categoria do casal aceita nome igual ao de uma pessoal e rejeita repetir no casal`() {
+        category(gildo, "COUPLE", "Pets").andExpect { status { isCreated() } }
+        category(gildo, "PERSONAL", "Pets").andExpect { status { isCreated() } }
+        category(parceira, "COUPLE", "Pets").andExpect { status { isConflict() } }
+    }
+
+    @Test
+    fun `despesa do casal e vista pelos dois, conta uma vez e nao entra no pessoal`() {
+        val moradia = categoryOf(gildo, "COUPLE", "Moradia")
+        expense(gildo, "COUPLE", moradia, "Aluguel", 150000).andExpect {
+            status { isCreated() }
+            jsonPath("$.registeredBy.name") { value("Gildo") }
+        }
+        expense(parceira, "COUPLE", moradia, "Condomínio", 30000).andExpect {
+            jsonPath("$.registeredBy.name") { value("Parceira") }
+        }
+        expense(gildo, "PERSONAL", categoryOf(gildo, "PERSONAL", "Lazer"), "Cinema", 5000)
+
+        listOf(gildo, parceira).forEach { user ->
+            mvc.get("/v1/expenses?month=2026-12&profile=COUPLE") { with(asUser(user)) }.andExpect {
+                jsonPath("$.length()") { value(2) }
+            }
+            mvc.get("/v1/summaries/2026-12?profile=COUPLE") { with(asUser(user)) }.andExpect {
+                jsonPath("$.totalCents") { value(180000) }
+            }
+        }
+        mvc.get("/v1/expenses?month=2026-12") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.length()") { value(1) }
+            jsonPath("$[0].expense.description") { value("Cinema") }
+        }
+        mvc.get("/v1/summaries/2026-12") { with(asUser(gildo)) }.andExpect { jsonPath("$.totalCents") { value(5000) } }
+        mvc.get("/v1/expenses?month=2026-12") { with(asUser(parceira)) }.andExpect { jsonPath("$.length()") { value(0) } }
+        mvc.get("/v1/categories/spending?month=2026-12&profile=COUPLE") { with(asUser(parceira)) }.andExpect {
+            jsonPath("$[0].totalCents") { value(180000) }
+        }
+    }
+
+    @Test
+    fun `os dois editam e excluem despesas do casal, mas o pessoal nao enxerga`() {
+        val moradia = categoryOf(gildo, "COUPLE", "Moradia")
+        val id = json.readTree(expense(gildo, "COUPLE", moradia, "Aluguel", 150000).andReturn().response.contentAsString)["id"].asString()
+
+        mvc.put("/v1/expenses/$id?profile=COUPLE") {
+            with(asUser(parceira))
+            contentType = MediaType.APPLICATION_JSON
+            content = body(moradia, "Aluguel novo", 160000)
+        }.andExpect {
+            status { isOk() }
+            jsonPath("$.amountCents") { value(160000) }
+            jsonPath("$.registeredBy.name") { value("Gildo") }
+        }
+        mvc.get("/v1/expenses/$id") { with(asUser(gildo)) }.andExpect { status { isNotFound() } }
+        mvc.delete("/v1/expenses/$id?profile=COUPLE") { with(asUser(parceira)) }.andExpect { status { isNoContent() } }
+    }
+
+    @Test
+    fun `categoria precisa ser do mesmo perfil da despesa`() {
+        expense(gildo, "COUPLE", categoryOf(gildo, "PERSONAL", "Moradia"), "Aluguel", 150000).andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("INVALID_CATEGORY") }
+        }
+        expense(gildo, "PERSONAL", categoryOf(gildo, "COUPLE", "Moradia"), "Aluguel", 150000).andExpect {
+            status { isBadRequest() }
+        }
+    }
+
+    @Test
+    fun `quem sai perde o casal, mantem o pessoal e os registros ficam com quem permanece`() {
+        val moradia = categoryOf(gildo, "COUPLE", "Moradia")
+        expense(parceira, "COUPLE", moradia, "Aluguel", 150000)
+        expense(parceira, "PERSONAL", categoryOf(parceira, "PERSONAL", "Lazer"), "Cinema", 5000)
+
+        mvc.delete("/v1/shared-account/membership") { with(asUser(parceira)) }.andExpect { status { isNoContent() } }
+
+        mvc.get("/v1/expenses?month=2026-12&profile=COUPLE") { with(asUser(parceira)) }.andExpect { status { isForbidden() } }
+        mvc.get("/v1/expenses?month=2026-12") { with(asUser(parceira)) }.andExpect { jsonPath("$.length()") { value(1) } }
+        mvc.get("/v1/expenses?month=2026-12&profile=COUPLE") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.length()") { value(1) }
+            jsonPath("$[0].expense.registeredBy.name") { value("Parceira") }
+        }
+    }
+
+    @Test
+    fun `receita e orcamento ainda vem nulos no perfil do casal`() {
+        mvc.get("/v1/summaries/2026-12?profile=COUPLE") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.incomeCents") { doesNotExist() }
+            jsonPath("$.budget") { doesNotExist() }
+        }
+    }
+
+    private fun categoryOf(user: UUID, profile: String, name: String): UUID {
+        val body = mvc.get("/v1/categories?profile=$profile") { with(asUser(user)) }.andReturn().response.contentAsString
+        return UUID.fromString(json.readTree(body).first { it["name"].asString() == name }["id"].asString())
+    }
+
+    private fun category(user: UUID, profile: String, name: String): ResultActionsDsl =
+        mvc.post("/v1/categories?profile=$profile") {
+            with(asUser(user))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"name":"$name","color":"#5275D8","icon":"pets","budgetGroup":"WANTS"}"""
+        }
+
+    private fun body(categoryId: UUID, description: String, amountCents: Long) = """
+        {"description":"$description","amountCents":$amountCents,"categoryId":"$categoryId",
+         "paymentMethod":"PIX","date":"2026-12-10","installmentCount":1}
+    """
+
+    private fun expense(user: UUID, profile: String, categoryId: UUID, description: String, amountCents: Long) =
+        mvc.post("/v1/expenses?profile=$profile") {
+            with(asUser(user))
+            contentType = MediaType.APPLICATION_JSON
+            content = body(categoryId, description, amountCents)
+        }
+
+    private fun register(name: String, email: String): UUID {
+        val body = mvc.post("/v1/auth/register") {
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"name": "$name", "email": "$email", "password": "senha-forte-123"}"""
+        }.andExpect { status { isCreated() } }.andReturn().response.contentAsString
+        return UUID.fromString(json.readTree(body)["id"].asString())
+    }
+
+    private fun asUser(user: UUID) = jwt().jwt { it.subject(user.toString()) }
+}

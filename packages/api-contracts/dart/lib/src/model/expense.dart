@@ -26,7 +26,6 @@ part 'expense.g.dart';
 /// * [installments] - Parcelas em ordem; compra à vista tem uma só
 /// * [paymentMethod] - Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
 /// * [registeredBy] 
-/// * [scope] - Despesa pessoal ou compartilhada com a conta do casal
 @BuiltValue()
 abstract class Expense implements Built<Expense, ExpenseBuilder> {
   /// Valor total da compra em centavos
@@ -62,11 +61,6 @@ abstract class Expense implements Built<Expense, ExpenseBuilder> {
 
   @BuiltValueField(wireName: r'registeredBy')
   ExpenseAuthor get registeredBy;
-
-  /// Despesa pessoal ou compartilhada com a conta do casal
-  @BuiltValueField(wireName: r'scope')
-  ExpenseScopeEnum get scope;
-  // enum scopeEnum {  PERSONAL,  SHARED,  };
 
   Expense._();
 
@@ -140,11 +134,6 @@ class _$ExpenseSerializer implements PrimitiveSerializer<Expense> {
     yield serializers.serialize(
       object.registeredBy,
       specifiedType: const FullType(ExpenseAuthor),
-    );
-    yield r'scope';
-    yield serializers.serialize(
-      object.scope,
-      specifiedType: const FullType(ExpenseScopeEnum),
     );
   }
 
@@ -239,13 +228,6 @@ class _$ExpenseSerializer implements PrimitiveSerializer<Expense> {
           ) as ExpenseAuthor;
           result.registeredBy.replace(valueDes);
           break;
-        case r'scope':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType(ExpenseScopeEnum),
-          ) as ExpenseScopeEnum;
-          result.scope = valueDes;
-          break;
         default:
           unhandled.add(key);
           unhandled.add(value);
@@ -296,21 +278,5 @@ class ExpensePaymentMethodEnum extends EnumClass {
 
   static BuiltSet<ExpensePaymentMethodEnum> get values => _$expensePaymentMethodEnumValues;
   static ExpensePaymentMethodEnum valueOf(String name) => _$expensePaymentMethodEnumValueOf(name);
-}
-
-/// Despesa pessoal ou compartilhada com a conta do casal
-class ExpenseScopeEnum extends EnumClass {
-
-  @BuiltValueEnumConst(wireName: r'PERSONAL')
-  static const ExpenseScopeEnum PERSONAL = _$expenseScopeEnum_PERSONAL;
-  @BuiltValueEnumConst(wireName: r'SHARED')
-  static const ExpenseScopeEnum SHARED = _$expenseScopeEnum_SHARED;
-
-  static Serializer<ExpenseScopeEnum> get serializer => _$expenseScopeEnumSerializer;
-
-  const ExpenseScopeEnum._(String name): super(name);
-
-  static BuiltSet<ExpenseScopeEnum> get values => _$expenseScopeEnumValues;
-  static ExpenseScopeEnum valueOf(String name) => _$expenseScopeEnumValueOf(name);
 }
 

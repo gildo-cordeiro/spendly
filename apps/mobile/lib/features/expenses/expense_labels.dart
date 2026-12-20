@@ -12,8 +12,6 @@ const paymentMethodLabels = {
   'OTHER': 'Outros',
 };
 
-const scopeLabels = {'PERSONAL': 'Pessoal', 'SHARED': 'Compartilhada'};
-
 const _categoryIcons = <String, (IconData, String)>{
   'home': (Icons.home_outlined, 'Casa'),
   'shopping_cart': (Icons.shopping_cart_outlined, 'Carrinho de compras'),
@@ -78,9 +76,6 @@ IconData categoryIcon(String name) =>
     _categoryIcons[name]?.$1 ?? Icons.category_outlined;
 
 String categoryIconLabel(String name) => _categoryIcons[name]?.$2 ?? name;
-
-IconData scopeIcon(String scope) =>
-    scope == 'SHARED' ? Icons.group_outlined : Icons.person_outline;
 
 Date defaultExpenseDate(ReferenceMonth month, DateTime today) =>
     ReferenceMonth.fromDate(today) == month
