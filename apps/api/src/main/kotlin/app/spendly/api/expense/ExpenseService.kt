@@ -44,10 +44,6 @@ class ExpenseService(
             .map { MonthlyExpense(it, dueInMonth.getValue(it.id)) }
     }
 
-    /**
-     * Tarefas do dia: parcelas que vencem na data e despesas registradas nela. Uma despesa registrada no
-     * dia sem parcela vencendo nele vem com a 1ª parcela.
-     */
     @Transactional(readOnly = true)
     fun daily(userId: UUID, date: LocalDate): List<MonthlyExpense> {
         val dueOnDate = installments.findDueBetween(userId, date, date).associateBy { it.expenseId }

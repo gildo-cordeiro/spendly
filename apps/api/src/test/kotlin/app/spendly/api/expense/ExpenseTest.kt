@@ -349,19 +349,26 @@ class ExpenseTest(
             gildo,
             expense(casa, description = "Geladeira", amountCents = 60000, date = "2026-09-10", installmentCount = 6),
         ).id()
+        val sofa = create(
+            gildo,
+            expense(casa, description = "Sofá", amountCents = 30000, date = "2026-08-05", installmentCount = 3),
+        ).id()
         create(other, expense(categoryOf(other, "Moradia"), description = "Da outra", date = "2026-12-10"))
         registeredAt(mercado, "2026-12-09T12:00:00Z")
         registeredAt(luz, "2026-12-10T02:30:00Z")
         registeredAt(farmacia, "2026-12-11T02:30:00Z")
         registeredAt(geladeira, "2026-12-10T12:00:00Z")
+        registeredAt(sofa, "2026-12-10T15:00:00Z")
 
         daily(gildo, "2026-12-10").andExpect {
             status { isOk() }
-            jsonPath("$[*].expense.description") { value(contains("Mercado", "Farmácia", "Geladeira")) }
+            jsonPath("$[*].expense.description") { value(contains("Mercado", "Farmácia", "Geladeira", "Sofá")) }
             jsonPath("$[1].installment.number") { value(1) }
             jsonPath("$[1].installment.dueDate") { value("2026-11-30") }
             jsonPath("$[2].installment.number") { value(4) }
             jsonPath("$[2].installment.dueDate") { value("2026-12-10") }
+            jsonPath("$[3].installment.number") { value(1) }
+            jsonPath("$[3].installment.dueDate") { value("2026-08-05") }
         }
     }
 
@@ -377,6 +384,7 @@ class ExpenseTest(
     @Test
     fun `exige autenticacao`() {
         mvc.get("/v1/expenses?month=2026-12").andExpect { status { isUnauthorized() } }
+        mvc.get("/v1/expenses/daily?date=2026-12-10").andExpect { status { isUnauthorized() } }
     }
 
     private fun expense(
