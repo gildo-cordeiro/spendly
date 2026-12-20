@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendly/app/theme/spendly_theme.dart';
 import 'package:spendly/core/date/reference_month.dart';
 import 'package:spendly/core/expenses/expense_repository.dart';
+import 'package:spendly/features/mascot/companion.dart';
 import 'package:spendly/features/mascot/mascot_catalog.dart';
 import 'package:spendly/features/mascot/mascot_page.dart';
 import 'package:spendly/features/mascot/mood_card.dart';
@@ -116,6 +117,50 @@ void main() {
     });
   });
 
+  Finder asset(String name) => find.byWidgetPredicate(
+    (widget) =>
+        widget is Image &&
+        widget.image is AssetImage &&
+        (widget.image as AssetImage).assetName == name,
+  );
+
+  group('companheiro', () {
+    const companion = Companion(pose: 'moeda', couplePose: 'meta');
+
+    testWidgets('usa o mascote escolhido na pose pedida', (tester) async {
+      api.on(
+        preferences,
+        (_) => (
+          200,
+          {
+            'incomeTrackingEnabled': false,
+            'mascot': {'character': 'MAX', 'color': '#70C6A5'},
+          },
+        ),
+      );
+      await pump(tester, companion);
+
+      expect(asset('assets/mascots/max/mint/moeda.webp'), findsOneWidget);
+    });
+
+    testWidgets('com falha ao carregar usa a Penny lilás', (tester) async {
+      api.offline(preferences);
+      await pump(tester, companion);
+
+      expect(asset('assets/mascots/penny/lilac/moeda.webp'), findsOneWidget);
+    });
+
+    testWidgets('no perfil Casal mostra a dupla sem pedir a preferência', (
+      tester,
+    ) async {
+      repository.useProfile('COUPLE');
+      await pump(tester, companion);
+
+      expect(asset('assets/mascots/casal/meta.webp'), findsOneWidget);
+      expect(api.requestsTo(preferences), isEmpty);
+    });
+  });
+
   group('humor do mês', () {
     testWidgets('mostra o mascote escolhido na pose do humor', (tester) async {
       final semantics = tester.ensureSemantics();
@@ -144,6 +189,38 @@ void main() {
         findsOneWidget,
       );
       semantics.dispose();
+    });
+
+    testWidgets('sem mascote escolhido convida a escolher, e com escolha não', (
+      tester,
+    ) async {
+      api
+        ..on(preferences, (_) => (200, {'incomeTrackingEnabled': false}))
+        ..on(mood, (_) => (200, moodJson()));
+      await pump(tester, const MoodCard(month: ReferenceMonth(2026, 12)));
+
+      expect(find.text('Escolha seu companheiro Spendly!'), findsOneWidget);
+      expect(find.text('Escolher meu mascote'), findsOneWidget);
+    });
+
+    testWidgets('com mascote escolhido não mostra as boas-vindas', (
+      tester,
+    ) async {
+      api
+        ..on(
+          preferences,
+          (_) => (
+            200,
+            {
+              'incomeTrackingEnabled': false,
+              'mascot': {'character': 'MAX', 'color': '#70C6A5'},
+            },
+          ),
+        )
+        ..on(mood, (_) => (200, moodJson()));
+      await pump(tester, const MoodCard(month: ReferenceMonth(2026, 12)));
+
+      expect(find.text('Escolha seu companheiro Spendly!'), findsNothing);
     });
 
     testWidgets('some quando o humor não carrega', (tester) async {

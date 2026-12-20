@@ -4,7 +4,9 @@ import { RouterProvider, createMemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../api/apiFailure'
 import { AuthProvider } from '../../auth/AuthProvider'
+import { MascotGatewayContext } from '../../mascot/mascotGateway'
 import { signedInSession } from '../../test/fakeAuth'
+import { fakeMascotGateway } from '../../test/fakeMascot'
 import { GoalsPage } from './GoalsPage'
 import { type GoalsGateway, GoalsGatewayContext } from './goalsGateway'
 
@@ -52,9 +54,11 @@ function renderPage(gateway: GoalsGateway) {
   const router = createMemoryRouter([{ path: '/metas', element: <GoalsPage /> }], { initialEntries: ['/metas'] })
   render(
     <AuthProvider session={signedInSession()}>
-      <GoalsGatewayContext value={gateway}>
-        <RouterProvider router={router} />
-      </GoalsGatewayContext>
+      <MascotGatewayContext value={fakeMascotGateway()}>
+        <GoalsGatewayContext value={gateway}>
+          <RouterProvider router={router} />
+        </GoalsGatewayContext>
+      </MascotGatewayContext>
     </AuthProvider>,
   )
 }
@@ -70,7 +74,8 @@ describe('metas', () => {
 
   it('sem metas convida a criar a primeira', async () => {
     renderPage(fakeGateway({ list: vi.fn(async () => []) }))
-    expect(await screen.findByText('Nenhuma meta por aqui ainda. Crie a primeira.')).toBeTruthy()
+    expect(await screen.findByText('Nenhuma meta por aqui ainda. Que tal criar a primeira?')).toBeTruthy()
+    expect(screen.getByAltText('Seu mascote').getAttribute('src')).toBe('/mascots/penny/lilac/acenando.webp')
   })
 
   it('cria uma meta em centavos', async () => {

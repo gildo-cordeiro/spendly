@@ -7,6 +7,7 @@ import '../../core/date/reference_month.dart';
 import '../../core/expenses/expense_repository.dart';
 import 'mascot_catalog.dart';
 import 'mascot_image.dart';
+import 'mascot_page.dart';
 import 'mood_cubit.dart';
 
 /// Humor financeiro do mês com o mascote na pose correspondente. Se o humor
@@ -35,7 +36,7 @@ class _MoodView extends StatelessWidget {
     final state = context.watch<MoodCubit>().state;
     final mood = state.mood;
     if (mood == null) return const SizedBox.shrink();
-    final textTheme = Theme.of(context).textTheme;
+    final welcome = !state.couple && state.mascot == null;
     final shown = state.couple && mood.mood == MoodMoodEnum.SAD
         ? MoodMoodEnum.WORRIED
         : mood.mood;
@@ -55,6 +56,23 @@ class _MoodView extends StatelessWidget {
       );
       semanticLabel = 'Seu mascote, humor ${label.toLowerCase()}';
     }
+    return Column(
+      children: [
+        if (welcome) const _WelcomeCard(),
+        _moodCard(context, state, mood, label, asset, semanticLabel),
+      ],
+    );
+  }
+
+  Widget _moodCard(
+    BuildContext context,
+    MoodState state,
+    Mood mood,
+    String label,
+    String asset,
+    String semanticLabel,
+  ) {
+    final textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: SpendlySpacing.lg),
       child: SpendlyCard(
@@ -74,6 +92,54 @@ class _MoodView extends StatelessWidget {
                   const SizedBox(height: SpendlySpacing.sm),
                   for (final reason in mood.reasons)
                     Text(reason.message, style: textTheme.bodySmall),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WelcomeCard extends StatelessWidget {
+  const _WelcomeCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: SpendlySpacing.lg),
+      child: SpendlyCard(
+        title: 'Boas-vindas',
+        child: Row(
+          children: [
+            MascotImage(
+              asset: mascotAsset(
+                MascotPreferenceCharacterEnum.PENNY,
+                defaultMascotColorHex,
+                'acenando',
+              ),
+              semanticLabel: 'Penny acenando',
+            ),
+            const SizedBox(width: SpendlySpacing.lg),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Escolha seu companheiro Spendly!',
+                    style: textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: SpendlySpacing.xs),
+                  Text(
+                    'Penny ou Max, na cor que você quiser.',
+                    style: textTheme.bodySmall,
+                  ),
+                  TextButton(
+                    onPressed: () => MascotPage.open(context),
+                    child: const Text('Escolher meu mascote'),
+                  ),
                 ],
               ),
             ),
