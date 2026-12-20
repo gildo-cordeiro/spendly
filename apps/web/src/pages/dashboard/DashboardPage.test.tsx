@@ -152,6 +152,19 @@ describe('dashboard', () => {
     expect(text(rows[0])).toContain('excedeu R$ 150,00')
   })
 
+  it('mostra grupo perto do limite e o erro do plano com nova tentativa', async () => {
+    const near = plan({
+      groups: [
+        { budgetGroup: 'NEEDS', basisPoints: 5000, plannedCents: 250000, usedCents: 210000, remainingCents: 40000, usedBasisPoints: 8400, status: 'NEAR_LIMIT' },
+      ],
+    })
+    renderPage(fakeExpensesGateway({ monthlyPlan: vi.fn(async () => near) }))
+
+    const card = await screen.findByRole('region', { name: 'Atenção neste mês' })
+    expect(text(card)).toContain('perto do limite')
+    expect(text(card)).toContain('84%')
+  })
+
   it('mostra os totais, as categorias, o 50/30/20 e as próximas parcelas vindos da API', async () => {
     const { gateway } = renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => filledSummary) }))
 

@@ -1,24 +1,23 @@
-import type { InstallmentPurchase, MonthlySummary } from '@spendly/api-client'
+import type { InstallmentPurchase, MonthlyPlan, MonthlySummary } from '@spendly/api-client'
 import { AlertTriangle, ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 import { Card } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { toIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
-import { type ReferenceMonth, formatReferenceMonth } from '../../lib/referenceMonth'
-import { shareWidth } from '../../lib/share'
+import { formatReferenceMonth } from '../../lib/referenceMonth'
+import { formatUsage, shareWidth } from '../../lib/share'
 import { budgetGroupLabels } from '../categories/categoryAppearance'
 import { ErrorMessage } from '../ErrorMessage'
-import { useExpensesGateway } from '../expenses/expensesGateway'
-import { useApiResource } from '../expenses/useApiResource'
+import type { ApiResource } from '../expenses/useApiResource'
 
 const dueDate = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' })
 
 export function CommitmentsCard({ summary }: { summary: MonthlySummary }) {
   const [open, setOpen] = useState(false)
   const { nextMonthInstallments: installments, nextMonthRecurring: recurring } = summary
-  const monthName = formatReferenceMonth(summary.nextMonth as ReferenceMonth).toLocaleLowerCase('pt-BR')
-  const empty = summary.committedCents === 0
+  const monthName = formatReferenceMonth(summary.nextMonth).toLocaleLowerCase('pt-BR')
+  const empty = installments.purchases.length === 0 && recurring.items.length === 0
 
   return (
     <Card heading={`Compromissos de ${monthName}`}>
@@ -94,7 +93,7 @@ export function CommitmentsCard({ summary }: { summary: MonthlySummary }) {
 }
 
 function PurchaseRow({ purchase }: { purchase: InstallmentPurchase }) {
-  const progress = Math.round((purchase.paidCount / purchase.installmentCount) * 10000)
+  const progress = purchase.installmentCount > 0 ? Math.round((purchase.paidCount / purchase.installmentCount) * 10000) : 0
   return (
     <li className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-3">
@@ -125,9 +124,7 @@ function PurchaseRow({ purchase }: { purchase: InstallmentPurchase }) {
   )
 }
 
-export function AttentionCard({ month }: { month: ReferenceMonth }) {
-  const gateway = useExpensesGateway()
-  const plan = useApiResource(`attention-plan:${month}`, () => gateway.monthlyPlan(month))
+export function AttentionCard({ plan }: { plan: ApiResource<MonthlyPlan | null> }) {
   if (plan.failure) {
     return (
       <Card heading="Atenção neste mês">
@@ -150,7 +147,7 @@ export function AttentionCard({ month }: { month: ReferenceMonth }) {
                   {budgetGroupLabels[group.budgetGroup]}: {exceeded ? 'passou do planejado' : 'perto do limite'}
                 </span>
                 <span className="text-xs text-muted-foreground tabular-nums">
-                  {formatBrl(group.usedCents)} de {formatBrl(group.plannedCents)} · {`${Math.round(group.usedBasisPoints / 100)}%`}
+                  {formatBrl(group.usedCents)} de {formatBrl(group.plannedCents)} · {formatUsage(group.usedBasisPoints)}
                   {exceeded && ` · excedeu ${formatBrl(-group.remainingCents)}`}
                 </span>
               </span>

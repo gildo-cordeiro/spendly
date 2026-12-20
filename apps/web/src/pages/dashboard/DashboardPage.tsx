@@ -41,6 +41,7 @@ export function DashboardPage() {
   const profile = useActiveProfile()
   const [month] = useReferenceMonth()
   const summary = useApiResource(`summary:${month}`, () => gateway.monthlySummary(month))
+  const plan = useApiResource(`dashboard-plan:${month}`, () => gateway.monthlyPlan(month))
   const [lastData, setLastData] = useState<MonthlySummary>()
   if (summary.data && summary.data !== lastData) setLastData(summary.data)
   const data = summary.data ?? lastData
@@ -68,7 +69,7 @@ export function DashboardPage() {
           <Card heading={profile === 'COUPLE' ? 'Resumo do casal' : 'Resumo do mês'}>
             <MonthTotals totals={data} />
           </Card>
-          <AttentionCard month={month} />
+          <AttentionCard plan={plan} />
           {profile === 'COUPLE' && <RegistrantsCard registrants={data.byRegistrant} />}
           <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <CategoriesCard summary={data} />
@@ -80,7 +81,7 @@ export function DashboardPage() {
           </div>
           <HistoryCard month={month} />
           <div className="grid gap-6 lg:grid-cols-2">
-            <PlanTargetsCard month={month} />
+            <PlanTargetsCard plan={plan} />
             <PaymentMethodCard month={month} />
           </div>
         </div>
