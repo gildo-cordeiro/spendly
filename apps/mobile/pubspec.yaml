@@ -31,6 +31,19 @@ flutter:
   uses-material-design: true
   assets:
     - assets/brand/
+    - assets/mascots/casal/
+    - assets/mascots/penny/purple/
+    - assets/mascots/penny/lilac/
+    - assets/mascots/penny/blue/
+    - assets/mascots/penny/mint/
+    - assets/mascots/penny/soft-yellow/
+    - assets/mascots/penny/coral/
+    - assets/mascots/max/purple/
+    - assets/mascots/max/lilac/
+    - assets/mascots/max/blue/
+    - assets/mascots/max/mint/
+    - assets/mascots/max/soft-yellow/
+    - assets/mascots/max/coral/
   fonts:
     - family: Sora
       fonts:
