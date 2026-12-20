@@ -9,7 +9,7 @@ import 'forgot_password_cubit.dart';
 import 'reset_password_page.dart';
 import 'submission_state.dart';
 
-/// Devolve, ao fechar, o aviso para a tela de login quando a senha foi redefinida.
+/// Devolve, ao fechar, o aviso de senha redefinida quando o fluxo termina por aqui.
 class ForgotPasswordPage extends StatelessWidget {
   const ForgotPasswordPage({super.key});
 
