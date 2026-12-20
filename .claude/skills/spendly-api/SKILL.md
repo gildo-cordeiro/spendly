@@ -38,6 +38,11 @@ aplicação (casos de uso, transações), domínio (entidades, invariantes, regr
 infraestrutura (repositórios, Brevo). Regras financeiras nunca ficam em controller.
 Siga a organização que já existir no código antes de criar uma nova.
 
+Pacotes por feature e, dentro dela, por camada ([ADR 0019](../../../docs/adr/0019-pacotes-da-api-por-feature-e-camada.md)):
+`web` (controllers, DTOs, validações), `service`, `domain` (entidades, enums), `repository`;
+`auth` também tem `token` e `event`. Crie só os subpacotes que a feature usa. `config`, `error` e
+`email` ficam planos. Feature nova segue o mesmo molde, e testes ficam no pacote raiz da feature.
+
 ## Kotlin idiomático
 
 - `val` por padrão, tipos não anuláveis sempre que possível; nada de `!!` fora do mapeamento de

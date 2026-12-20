@@ -1,6 +1,6 @@
 package app.spendly.api.config
 
-import app.spendly.api.auth.TokenProperties
+import app.spendly.api.auth.token.TokenProperties
 import com.nimbusds.jose.jwk.source.ImmutableSecret
 import javax.crypto.SecretKey
 import javax.crypto.spec.SecretKeySpec

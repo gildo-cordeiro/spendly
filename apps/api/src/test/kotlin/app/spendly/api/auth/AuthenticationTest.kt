@@ -1,6 +1,7 @@
 package app.spendly.api.auth
 
 import app.spendly.api.TestcontainersConfig
+import app.spendly.api.auth.token.OpaqueTokens
 import java.time.Instant
 import java.util.UUID
 import org.assertj.core.api.Assertions.assertThat

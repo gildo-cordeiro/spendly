@@ -1,6 +1,7 @@
 package app.spendly.api.category
 
 import app.spendly.api.TestcontainersConfig
+import app.spendly.api.category.service.DEFAULT_CATEGORIES
 import java.util.UUID
 import org.assertj.core.api.Assertions.assertThat
 import org.hamcrest.Matchers.hasItems

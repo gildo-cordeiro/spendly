@@ -1,6 +1,7 @@
 package app.spendly.api.auth
 
 import app.spendly.api.TestcontainersConfig
+import app.spendly.api.auth.web.WEB_REFRESH_COOKIE
 import jakarta.servlet.http.Cookie
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
