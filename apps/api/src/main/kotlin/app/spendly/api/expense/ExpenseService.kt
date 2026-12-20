@@ -1,9 +1,11 @@
 package app.spendly.api.expense
 
 import app.spendly.api.category.CategoryRepository
+import app.spendly.api.config.UserTimeZone
 import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
 import java.time.Instant
+import java.time.LocalDate
 import java.time.YearMonth
 import java.util.UUID
 import org.springframework.data.domain.Sort
@@ -38,9 +40,28 @@ class ExpenseService(
             paymentMethod?.let(ExpenseFilters::paymentMethod),
             scope?.let(ExpenseFilters::scope),
         )
-        val newestFirst = Sort.by(Sort.Order.desc("date"), Sort.Order.desc("createdAt"))
-        return expenses.findAll(Specification.allOf(filters), newestFirst)
+        return expenses.findAll(Specification.allOf(filters), NEWEST_FIRST)
             .map { MonthlyExpense(it, dueInMonth.getValue(it.id)) }
+    }
+
+    /**
+     * Tarefas do dia: parcelas que vencem na data e despesas registradas nela. Uma despesa registrada no
+     * dia sem parcela vencendo nele vem com a 1ª parcela.
+     */
+    @Transactional(readOnly = true)
+    fun daily(userId: UUID, date: LocalDate): List<MonthlyExpense> {
+        val dueOnDate = installments.findDueBetween(userId, date, date).associateBy { it.expenseId }
+        val registeredIds = expenses.findIdsRegisteredBetween(
+            userId,
+            date.atStartOfDay(UserTimeZone.zone).toInstant(),
+            date.plusDays(1).atStartOfDay(UserTimeZone.zone).toInstant(),
+        )
+        val firstInstallments = installments.findByExpenseIdInAndNumber(registeredIds - dueOnDate.keys, 1)
+            .associateBy { it.expenseId }
+        val installmentOf = dueOnDate + firstInstallments
+        if (installmentOf.isEmpty()) return emptyList()
+        val filters = Specification.allOf(ExpenseFilters.registeredBy(userId), ExpenseFilters.ids(installmentOf.keys))
+        return expenses.findAll(filters, NEWEST_FIRST).map { MonthlyExpense(it, installmentOf.getValue(it.id)) }
     }
 
     @Transactional(readOnly = true)
@@ -117,5 +138,9 @@ class ExpenseService(
         if (installments.existsByExpenseIdAndPaidAtIsNotNull(expense.id)) {
             throw ApiException(ErrorCode.EXPENSE_HAS_PAID_INSTALLMENTS)
         }
+    }
+
+    private companion object {
+        val NEWEST_FIRST: Sort = Sort.by(Sort.Order.desc("date"), Sort.Order.desc("createdAt"))
     }
 }

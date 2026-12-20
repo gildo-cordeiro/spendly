@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
+import java.time.LocalDate
 import java.time.YearMonth
 import java.util.UUID
 import org.springframework.http.HttpStatus
@@ -46,6 +47,16 @@ internal class ExpenseController(
         @RequestParam(required = false) scope: ExpenseScope?,
     ): List<MonthlyExpenseResponse> =
         responses.ofMonth(expenses.list(jwt.userId, month, categoryId, paymentMethod, scope))
+
+    @GetMapping(path = ["/daily"], produces = [MediaType.APPLICATION_JSON_VALUE])
+    @Operation(
+        operationId = "listDailyExpenses",
+        summary = "Lista as tarefas do dia: parcelas que vencem na data e despesas registradas nela",
+        description = "Registro no dia é contado no fuso America/Fortaleza. Despesa registrada no dia sem parcela " +
+            "vencendo nele vem com a 1ª parcela. Da compra mais recente para a mais antiga.",
+    )
+    fun daily(@AuthenticationPrincipal jwt: Jwt, @RequestParam date: LocalDate): List<MonthlyExpenseResponse> =
+        responses.ofMonth(expenses.daily(jwt.userId, date))
 
     @PostMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
     @ResponseStatus(HttpStatus.CREATED)

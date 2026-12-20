@@ -9,7 +9,7 @@ import 'package:spendly/features/tasks/tasks_page.dart';
 
 import '../../support/fake_api.dart';
 
-const list = 'GET /v1/expenses';
+const list = 'GET /v1/expenses/daily';
 const categories = 'GET /v1/categories';
 const create = 'POST /v1/expenses';
 const expenseId = 'e0000000-0000-4000-8000-000000000001';
@@ -68,33 +68,6 @@ void main() {
     expect(find.text('Hoje, 10/12/2026'), findsOneWidget);
   });
 
-  testWidgets('não mostra o que vence e foi registrado em outro dia', (
-    tester,
-  ) async {
-    api.on(
-      list,
-      (_) => (
-        200,
-        [
-          monthlyExpenseJson(expenseJson()),
-          monthlyExpenseJson(
-            expenseJson(
-              id: 'e0000000-0000-4000-8000-000000000002',
-              description: 'Farmácia',
-              date: '2026-12-03',
-            )..['createdAt'] = DateTime.utc(2026, 12, 3, 12).toIso8601String(),
-          ),
-        ],
-      ),
-    );
-
-    await pumpTasks(tester);
-
-    expect(find.text('Mercado'), findsOneWidget);
-    expect(find.text('Farmácia'), findsNothing);
-    expect(api.requestsTo(list).single.queryParameters['month'], '2026-12');
-  });
-
   testWidgets('ao voltar do segundo plano num novo dia busca o novo dia', (
     tester,
   ) async {
@@ -116,41 +89,35 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
 
-    expect(api.requestsTo(list).map((r) => r.queryParameters['month']), [
-      '2026-12',
-      '2027-01',
+    expect(api.requestsTo(list).map((r) => r.queryParameters['date']), [
+      '2026-12-31',
+      '2027-01-01',
     ]);
     expect(find.textContaining('para hoje, 01/01/2027'), findsOneWidget);
   });
 
-  testWidgets('mostra também o que foi registrado hoje', (tester) async {
-    final registeredToday = expenseJson(
-      id: 'e0000000-0000-4000-8000-000000000003',
-      description: 'Conta de luz',
-      date: '2026-12-02',
-    )..['createdAt'] = DateTime(2026, 12, 10, 8).toUtc().toIso8601String();
-    final registeredBefore = expenseJson(
-      id: 'e0000000-0000-4000-8000-000000000004',
-      description: 'Farmácia',
-      date: '2026-12-03',
-    )..['createdAt'] = DateTime(2026, 12, 9, 22).toUtc().toIso8601String();
-    api.on(
-      list,
-      (_) => (
-        200,
-        [
-          monthlyExpenseJson(registeredToday),
-          monthlyExpenseJson(registeredBefore),
-        ],
-      ),
-    );
+  testWidgets(
+    'despesa registrada hoje que vence em outro dia mostra o motivo',
+    (tester) async {
+      api.on(
+        list,
+        (_) => (
+          200,
+          [
+            monthlyExpenseJson(
+              expenseJson(description: 'Conta de luz', date: '2026-11-30'),
+            ),
+          ],
+        ),
+      );
 
-    await pumpTasks(tester);
+      await pumpTasks(tester);
 
-    expect(find.text('Conta de luz'), findsOneWidget);
-    expect(find.text('Registrada hoje · vence 02/12/2026'), findsOneWidget);
-    expect(find.text('Farmácia'), findsNothing);
-  });
+      expect(find.text('Conta de luz'), findsOneWidget);
+      expect(find.text('Registrada hoje · vence 30/11/2026'), findsOneWidget);
+      expect(api.requestsTo(list).single.queryParameters['date'], '2026-12-10');
+    },
+  );
 
   testWidgets('sem despesas hoje mostra o estado vazio', (tester) async {
     api.on(list, (_) => (200, <Object>[]));

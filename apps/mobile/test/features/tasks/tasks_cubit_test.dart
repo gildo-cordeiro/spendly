@@ -7,7 +7,7 @@ import 'package:spendly_api/spendly_api.dart';
 
 import '../../support/fake_api.dart';
 
-const list = 'GET /v1/expenses';
+const list = 'GET /v1/expenses/daily';
 const expenseId = 'e0000000-0000-4000-8000-000000000001';
 const remove = 'DELETE /v1/expenses/$expenseId';
 final today = Date(2026, 12, 10);
@@ -24,20 +24,9 @@ void main() {
   });
 
   blocTest<TasksCubit, TasksState>(
-    'carrega só as parcelas que vencem hoje ou registradas hoje',
-    setUp: () => api.on(
-      list,
-      (_) => (
-        200,
-        [
-          monthlyExpenseJson(expenseJson()),
-          monthlyExpenseJson(
-            expenseJson(description: 'Farmácia', date: '2026-12-11')
-              ..['createdAt'] = DateTime.utc(2026, 12, 1, 12).toIso8601String(),
-          ),
-        ],
-      ),
-    ),
+    'pede à API as tarefas de hoje',
+    setUp: () =>
+        api.on(list, (_) => (200, [monthlyExpenseJson(expenseJson())])),
     build: () => TasksCubit(repository, morning),
     act: (cubit) => cubit.load(),
     expect: () => [
@@ -50,8 +39,10 @@ void main() {
             'Mercado',
           ),
     ],
-    verify: (_) =>
-        expect(api.requestsTo(list).single.queryParameters['month'], '2026-12'),
+    verify: (_) => expect(
+      api.requestsTo(list).single.queryParameters['date'],
+      '2026-12-10',
+    ),
   );
 
   blocTest<TasksCubit, TasksState>(

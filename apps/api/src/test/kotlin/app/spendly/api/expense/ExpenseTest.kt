@@ -340,6 +340,41 @@ class ExpenseTest(
     }
 
     @Test
+    fun `tarefas do dia trazem o que vence na data e o que foi registrado nela no fuso do usuario`() {
+        val casa = categoryOf(gildo, "Moradia")
+        val mercado = create(gildo, expense(casa, description = "Mercado", date = "2026-12-10")).id()
+        val luz = create(gildo, expense(casa, description = "Luz", date = "2026-11-30")).id()
+        val farmacia = create(gildo, expense(casa, description = "Farmácia", date = "2026-11-30")).id()
+        val geladeira = create(
+            gildo,
+            expense(casa, description = "Geladeira", amountCents = 60000, date = "2026-09-10", installmentCount = 6),
+        ).id()
+        create(other, expense(categoryOf(other, "Moradia"), description = "Da outra", date = "2026-12-10"))
+        registeredAt(mercado, "2026-12-09T12:00:00Z")
+        registeredAt(luz, "2026-12-10T02:30:00Z")
+        registeredAt(farmacia, "2026-12-11T02:30:00Z")
+        registeredAt(geladeira, "2026-12-10T12:00:00Z")
+
+        daily(gildo, "2026-12-10").andExpect {
+            status { isOk() }
+            jsonPath("$[*].expense.description") { value(contains("Mercado", "Farmácia", "Geladeira")) }
+            jsonPath("$[1].installment.number") { value(1) }
+            jsonPath("$[1].installment.dueDate") { value("2026-11-30") }
+            jsonPath("$[2].installment.number") { value(4) }
+            jsonPath("$[2].installment.dueDate") { value("2026-12-10") }
+        }
+    }
+
+    @Test
+    fun `tarefas do dia exigem a data`() {
+        mvc.get("/v1/expenses/daily") { with(asUser(gildo)) }.andExpect {
+            status { isBadRequest() }
+            jsonPath("$.errors[0].field") { value("date") }
+        }
+        daily(gildo, "2026-12-01").andExpect { jsonPath("$") { value(empty<Any>()) } }
+    }
+
+    @Test
     fun `exige autenticacao`() {
         mvc.get("/v1/expenses?month=2026-12").andExpect { status { isUnauthorized() } }
     }
@@ -369,6 +404,13 @@ class ExpenseTest(
 
     private fun list(user: UUID, query: String): ResultActionsDsl =
         mvc.get("/v1/expenses?$query") { with(asUser(user)) }
+
+    private fun daily(user: UUID, date: String): ResultActionsDsl =
+        mvc.get("/v1/expenses/daily?date=$date") { with(asUser(user)) }
+
+    private fun registeredAt(id: UUID, instant: String) {
+        jdbc.update("update expenses set created_at = ?::timestamptz where id = ?", instant, id)
+    }
 
     private fun create(user: UUID, body: String): ResultActionsDsl =
         mvc.post("/v1/expenses") {

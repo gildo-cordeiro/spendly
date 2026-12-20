@@ -59,6 +59,7 @@ void main() {
   setUp(() async {
     final api = FakeApi()
       ..on('GET /v1/expenses', (_) => (200, <Object>[]))
+      ..on('GET /v1/expenses/daily', (_) => (200, <Object>[]))
       ..on('GET /v1/categories', (_) => (200, [categoryJson()]))
       ..on('GET /v1/categories/spending', (_) => (200, <Object>[]))
       ..on(
