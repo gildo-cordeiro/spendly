@@ -43,8 +43,12 @@ class PlanningService(
 ) {
 
     @Transactional(readOnly = true)
-    fun indicators(owner: Ownership, month: YearMonth): PlanIndicators {
-        val plan = plans.findForMonth(owner, month) ?: throw ApiException(ErrorCode.NOT_FOUND)
+    fun indicators(owner: Ownership, month: YearMonth): PlanIndicators =
+        indicatorsOrNull(owner, month) ?: throw ApiException(ErrorCode.NOT_FOUND)
+
+    @Transactional(readOnly = true)
+    fun indicatorsOrNull(owner: Ownership, month: YearMonth): PlanIndicators? {
+        val plan = plans.findForMonth(owner, month) ?: return null
         val spent = summaries.summarize(owner, month).byBudgetGroup.associate { it.group to it.totalCents }
         return PlanIndicators(
             month = month,

@@ -6,6 +6,7 @@ export * from './CategoriesApi';
 export * from './ExpensesApi';
 export * from './HistoryApi';
 export * from './IncomesApi';
+export * from './MoodApi';
 export * from './PlansApi';
 export * from './SharedAccountApi';
 export * from './SummariesApi';

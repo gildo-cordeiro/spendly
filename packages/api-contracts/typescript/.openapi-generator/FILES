@@ -40,6 +40,10 @@ docs/MonthPoint.md
 docs/MonthlyExpense.md
 docs/MonthlyPlan.md
 docs/MonthlySummary.md
+docs/Mood.md
+docs/MoodApi.md
+docs/MoodCriteria.md
+docs/MoodReason.md
 docs/PasswordResetRequest.md
 docs/PaymentMethodShare.md
 docs/PlanRequest.md
@@ -69,6 +73,7 @@ src/apis/CategoriesApi.ts
 src/apis/ExpensesApi.ts
 src/apis/HistoryApi.ts
 src/apis/IncomesApi.ts
+src/apis/MoodApi.ts
 src/apis/PlansApi.ts
 src/apis/SharedAccountApi.ts
 src/apis/SummariesApi.ts
@@ -106,6 +111,9 @@ src/models/MonthPoint.ts
 src/models/MonthlyExpense.ts
 src/models/MonthlyPlan.ts
 src/models/MonthlySummary.ts
+src/models/Mood.ts
+src/models/MoodCriteria.ts
+src/models/MoodReason.ts
 src/models/PasswordResetRequest.ts
 src/models/PaymentMethodShare.ts
 src/models/PlanRequest.ts

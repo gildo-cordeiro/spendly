@@ -1,0 +1,22 @@
+package app.spendly.api.config
+
+import org.springframework.boot.context.properties.ConfigurationProperties
+import org.springframework.boot.context.properties.EnableConfigurationProperties
+import org.springframework.boot.context.properties.bind.DefaultValue
+import org.springframework.context.annotation.Configuration
+
+@ConfigurationProperties(prefix = "spendly.mood")
+class MoodProperties(
+    @DefaultValue("8000") val nearLimitBasisPoints: Int,
+    @DefaultValue("5000") val healthyBasisPoints: Int,
+) {
+    init {
+        require(healthyBasisPoints in 1 until nearLimitBasisPoints) {
+            "spendly.mood.healthy-basis-points precisa ser menor que near-limit-basis-points."
+        }
+    }
+}
+
+@Configuration
+@EnableConfigurationProperties(MoodProperties::class)
+internal class MoodConfig

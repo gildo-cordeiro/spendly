@@ -107,6 +107,7 @@ Class | Method | HTTP request | Description
 [*IncomesApi*](doc/IncomesApi.md) | [**getIncome**](doc/IncomesApi.md#getincome) | **GET** /v1/incomes/{id} | Devolve uma receita
 [*IncomesApi*](doc/IncomesApi.md) | [**listIncomes**](doc/IncomesApi.md#listincomes) | **GET** /v1/incomes | Lista as receitas do mês de referência, da mais recente para a mais antiga
 [*IncomesApi*](doc/IncomesApi.md) | [**updateIncome**](doc/IncomesApi.md#updateincome) | **PUT** /v1/incomes/{id} | Altera uma receita
+[*MoodApi*](doc/MoodApi.md) | [**getMood**](doc/MoodApi.md#getmood) | **GET** /v1/mood | Humor financeiro do mascote no mês, com os motivos
 [*PlansApi*](doc/PlansApi.md) | [**deleteMonthlyPlan**](doc/PlansApi.md#deletemonthlyplan) | **DELETE** /v1/plans/{month} | Remove o planejamento do mês
 [*PlansApi*](doc/PlansApi.md) | [**getMonthlyPlan**](doc/PlansApi.md#getmonthlyplan) | **GET** /v1/plans/{month} | Planejamento 50/30/20 do mês com os indicadores por grupo
 [*PlansApi*](doc/PlansApi.md) | [**repeatPreviousPlan**](doc/PlansApi.md#repeatpreviousplan) | **POST** /v1/plans/{month}/repeat-previous | Repete no mês a renda e os percentuais do planejamento mais recente anterior a ele
@@ -157,6 +158,9 @@ Class | Method | HTTP request | Description
  - [MonthlyExpense](doc/MonthlyExpense.md)
  - [MonthlyPlan](doc/MonthlyPlan.md)
  - [MonthlySummary](doc/MonthlySummary.md)
+ - [Mood](doc/Mood.md)
+ - [MoodCriteria](doc/MoodCriteria.md)
+ - [MoodReason](doc/MoodReason.md)
  - [PasswordResetRequest](doc/PasswordResetRequest.md)
  - [PaymentMethodShare](doc/PaymentMethodShare.md)
  - [PlanRequest](doc/PlanRequest.md)
