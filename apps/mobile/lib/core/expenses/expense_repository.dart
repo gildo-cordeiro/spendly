@@ -26,25 +26,22 @@ class ExpenseRepository {
     ReferenceMonth month, {
     String? categoryId,
     String? paymentMethod,
-    String? scope,
   }) async {
     final expenses = await _auth.authorized(
       (api, headers) => api.getExpensesApi().listExpenses(
         month: month.toApi(),
         categoryId: categoryId,
         paymentMethod: paymentMethod,
-        scope: scope,
         headers: headers,
       ),
     );
     return expenses.toList();
   }
 
-  Future<MonthlySummary> monthlySummary(ReferenceMonth month, {String? scope}) {
+  Future<MonthlySummary> monthlySummary(ReferenceMonth month) {
     return _auth.authorized(
       (api, headers) => api.getSummariesApi().getMonthlySummary(
         month: month.toApi(),
-        scope: scope,
         headers: headers,
       ),
     );

@@ -191,7 +191,7 @@ class PlanningTest(
             contentType = MediaType.APPLICATION_JSON
             content = """
                 {"description":"$description","amountCents":$amountCents,"categoryId":"$categoryId",
-                 "paymentMethod":"CREDIT","date":"$date","installmentCount":$installmentCount,"scope":"PERSONAL"}
+                 "paymentMethod":"CREDIT","date":"$date","installmentCount":$installmentCount}
             """
         }.andExpect { status { isCreated() } }
     }

@@ -3,7 +3,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { ApiError, failureMessages } from '../../api/apiFailure'
 import { Alert, Button, MoneyInput, Select, TextInput } from '../../components/ui'
 import { fromIsoDate, toIsoDate } from '../../lib/dates'
-import { isPaymentMethod, isScope, paymentMethodOptions, scopeOptions } from './expenseLabels'
+import { isPaymentMethod, paymentMethodOptions } from './expenseLabels'
 
 const maxDescription = 120
 const maxAmountCents = 100_000_000_000
@@ -24,7 +24,6 @@ const fieldNames = [
   'paymentMethod',
   'date',
   'installmentCount',
-  'scope',
 ] as const
 
 type FieldName = (typeof fieldNames)[number]
@@ -37,7 +36,6 @@ export function ExpenseForm({ categories, expense, defaultDate, onSubmit, onCanc
   const [paymentMethod, setPaymentMethod] = useState<string>(expense?.paymentMethod ?? '')
   const [date, setDate] = useState(expense ? toIsoDate(expense.date) : defaultDate)
   const [installmentCount, setInstallmentCount] = useState(String(expense?.installmentCount ?? 1))
-  const [scope, setScope] = useState<string>(expense?.scope ?? 'PERSONAL')
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string>()
   const [submitting, setSubmitting] = useState(false)
@@ -71,15 +69,13 @@ export function ExpenseForm({ categories, expense, defaultDate, onSubmit, onCanc
     if (!Number.isInteger(count) || count < 1 || count > maxInstallments) {
       found.installmentCount = `Use um número de 1 a ${maxInstallments}.`
     }
-    if (!isScope(scope)) found.scope = 'Escolha se é pessoal ou compartilhada.'
     setErrors(found)
     setFormError(undefined)
     if (
       Object.keys(found).length > 0 ||
       amountCents === null ||
       parsedDate === null ||
-      !isPaymentMethod(paymentMethod) ||
-      !isScope(scope)
+      !isPaymentMethod(paymentMethod)
     ) {
       return
     }
@@ -93,7 +89,6 @@ export function ExpenseForm({ categories, expense, defaultDate, onSubmit, onCanc
         paymentMethod,
         date: parsedDate,
         installmentCount: count,
-        scope,
       })
     } catch (error) {
       setSubmitting(false)
@@ -175,13 +170,6 @@ export function ExpenseForm({ categories, expense, defaultDate, onSubmit, onCanc
           error={errors.installmentCount}
           hint="1 para compra à vista. A 1ª parcela vence na data da compra."
           disabled={hasPaidInstallments}
-        />
-        <Select
-          label="Pessoal ou compartilhada"
-          options={scopeOptions}
-          value={scope}
-          onChange={(event) => setScope(event.target.value)}
-          error={errors.scope}
         />
       </div>
       <div className="flex flex-wrap justify-end gap-3 border-t border-border/70 pt-5">

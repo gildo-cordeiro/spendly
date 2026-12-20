@@ -121,18 +121,6 @@ class BudgetTest(
     }
 
     @Test
-    fun `orcamento vale sobre o total do mes mesmo com filtro de scope`() {
-        create(gildo, "Moradia", "Aluguel", 150000, "2026-12-05")
-        setBudget(gildo, "2026-12", 300000)
-
-        summary(gildo, "2026-12", "&scope=SHARED").andExpect {
-            jsonPath("$.totalCents") { value(0) }
-            jsonPath("$.budget.balanceCents") { value(150000) }
-            jsonPath("$.budget.usedBasisPoints") { value(5000) }
-        }
-    }
-
-    @Test
     fun `resumo sem gasto mostra saldo cheio e sem orcamento nao traz bloco`() {
         setBudget(gildo, "2026-12", 400000)
 
@@ -199,7 +187,7 @@ class BudgetTest(
             contentType = MediaType.APPLICATION_JSON
             content = """
                 {"description":"$description","amountCents":$amountCents,"categoryId":"$categoryId",
-                 "paymentMethod":"CREDIT","date":"$date","installmentCount":$installmentCount,"scope":"PERSONAL"}
+                 "paymentMethod":"CREDIT","date":"$date","installmentCount":$installmentCount}
             """
         }.andExpect { status { isCreated() } }
     }

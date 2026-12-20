@@ -19,8 +19,7 @@ final request = ExpenseRequest(
     ..categoryId = 'c0000000-0000-4000-8000-000000000001'
     ..paymentMethod = ExpenseRequestPaymentMethodEnum.CREDIT
     ..date = Date(2026, 12, 10)
-    ..installmentCount = 3
-    ..scope = ExpenseRequestScopeEnum.SHARED,
+    ..installmentCount = 3,
 );
 
 void main() {
@@ -65,7 +64,6 @@ void main() {
       'description': 'Mercado',
       'installmentCount': 3,
       'paymentMethod': 'CREDIT',
-      'scope': 'SHARED',
     }),
   );
 

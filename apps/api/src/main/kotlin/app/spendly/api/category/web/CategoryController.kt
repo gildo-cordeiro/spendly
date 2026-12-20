@@ -1,7 +1,8 @@
 package app.spendly.api.category.web
 
 import app.spendly.api.category.service.CategoryService
-import app.spendly.api.expense.domain.ExpenseScope
+import app.spendly.api.sharedaccount.domain.Profile
+import app.spendly.api.sharedaccount.service.ProfileResolver
 import app.spendly.api.user.web.userId
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
@@ -28,51 +29,65 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/categories")
 @Tag(name = "categories")
 @SecurityRequirement(name = "bearerAuth")
-internal class CategoryController(private val categories: CategoryService) {
+internal class CategoryController(
+    private val categories: CategoryService,
+    private val profiles: ProfileResolver,
+) {
 
     @GetMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
-    @Operation(operationId = "listCategories", summary = "Lista as categorias do usuário, em ordem alfabética")
+    @Operation(operationId = "listCategories", summary = "Lista as categorias do perfil ativo, em ordem alfabética")
     fun list(
         @AuthenticationPrincipal jwt: Jwt,
         @RequestParam(defaultValue = "false") includeArchived: Boolean,
-    ): List<CategoryResponse> = categories.list(jwt.userId, includeArchived).map(CategoryResponse::from)
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
+    ): List<CategoryResponse> =
+        categories.list(profiles.resolve(jwt.userId, profile), includeArchived).map(CategoryResponse::from)
 
     @PostMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(
         operationId = "createCategory",
         summary = "Cria uma categoria",
-        description = "O nome não pode repetir o de outra categoria ativa do usuário (CATEGORY_NAME_TAKEN).",
+        description = "O nome não pode repetir o de outra categoria ativa do mesmo perfil (CATEGORY_NAME_TAKEN).",
     )
-    fun create(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody request: CategoryRequest): CategoryResponse =
-        CategoryResponse.from(categories.create(jwt.userId, request.toDetails()))
+    fun create(
+        @AuthenticationPrincipal jwt: Jwt,
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
+        @Valid @RequestBody request: CategoryRequest,
+    ): CategoryResponse =
+        CategoryResponse.from(categories.create(profiles.resolve(jwt.userId, profile), request.toDetails()))
 
     @GetMapping(path = ["/spending"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
         operationId = "listCategorySpending",
         summary = "Total gasto por categoria no mês",
-        description = "Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. " +
-            "Soma as parcelas que vencem no mês. Sem scope, soma pessoais e compartilhadas.",
+        description = "Só categorias com despesas do perfil ativo no mês, da maior para a menor. " +
+            "Soma as parcelas que vencem no mês.",
     )
     fun spending(
         @AuthenticationPrincipal jwt: Jwt,
         @RequestParam month: YearMonth,
-        @RequestParam(required = false) scope: ExpenseScope?,
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
     ): List<CategorySpendingResponse> =
-        categories.spending(jwt.userId, month, scope).map(CategorySpendingResponse::from)
+        categories.spending(profiles.resolve(jwt.userId, profile), month).map(CategorySpendingResponse::from)
 
     @GetMapping(path = ["/{id}"], produces = [MediaType.APPLICATION_JSON_VALUE])
-    @Operation(operationId = "getCategory", summary = "Devolve uma categoria do usuário")
-    fun get(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID): CategoryResponse =
-        CategoryResponse.from(categories.get(jwt.userId, id))
+    @Operation(operationId = "getCategory", summary = "Devolve uma categoria do perfil ativo")
+    fun get(
+        @AuthenticationPrincipal jwt: Jwt,
+        @PathVariable id: UUID,
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
+    ): CategoryResponse = CategoryResponse.from(categories.get(profiles.resolve(jwt.userId, profile), id))
 
     @PutMapping(path = ["/{id}"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(operationId = "updateCategory", summary = "Altera nome, cor, ícone e grupo 50/30/20")
     fun update(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable id: UUID,
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
         @Valid @RequestBody request: CategoryRequest,
-    ): CategoryResponse = CategoryResponse.from(categories.update(jwt.userId, id, request.toDetails()))
+    ): CategoryResponse =
+        CategoryResponse.from(categories.update(profiles.resolve(jwt.userId, profile), id, request.toDetails()))
 
     @PostMapping(path = ["/{id}/archive"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
@@ -80,13 +95,19 @@ internal class CategoryController(private val categories: CategoryService) {
         summary = "Arquiva a categoria",
         description = "Some da lista padrão e de novas despesas, mas o histórico continua ligado a ela.",
     )
-    fun archive(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID): CategoryResponse =
-        CategoryResponse.from(categories.archive(jwt.userId, id))
+    fun archive(
+        @AuthenticationPrincipal jwt: Jwt,
+        @PathVariable id: UUID,
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
+    ): CategoryResponse = CategoryResponse.from(categories.archive(profiles.resolve(jwt.userId, profile), id))
 
     @PostMapping(path = ["/{id}/unarchive"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(operationId = "unarchiveCategory", summary = "Reativa uma categoria arquivada")
-    fun unarchive(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID): CategoryResponse =
-        CategoryResponse.from(categories.unarchive(jwt.userId, id))
+    fun unarchive(
+        @AuthenticationPrincipal jwt: Jwt,
+        @PathVariable id: UUID,
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
+    ): CategoryResponse = CategoryResponse.from(categories.unarchive(profiles.resolve(jwt.userId, profile), id))
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -100,7 +121,8 @@ internal class CategoryController(private val categories: CategoryService) {
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable id: UUID,
         @RequestParam(required = false) moveExpensesTo: UUID?,
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
     ) {
-        categories.delete(jwt.userId, id, moveExpensesTo)
+        categories.delete(profiles.resolve(jwt.userId, profile), id, moveExpensesTo)
     }
 }

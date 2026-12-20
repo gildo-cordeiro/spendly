@@ -76,13 +76,13 @@ class InvitationTest(
 
     @AfterEach
     fun clean() {
+        jdbc.update("delete from categories")
         jdbc.update("delete from shared_account_invitations")
         jdbc.update("delete from shared_account_members")
         jdbc.update("delete from shared_accounts")
         jdbc.update("delete from refresh_tokens")
         jdbc.update("delete from auth_sessions")
         jdbc.update("delete from email_verification_tokens")
-        jdbc.update("delete from categories")
         jdbc.update("delete from users")
         emails.sent.clear()
     }

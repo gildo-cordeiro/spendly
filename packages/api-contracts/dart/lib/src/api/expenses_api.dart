@@ -24,11 +24,12 @@ class ExpensesApi {
 
   const ExpensesApi(this._dio, this._serializers);
 
-  /// Registra uma despesa em nome do usuário logado
-  /// A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY). As parcelas são geradas na mesma operação.
+  /// Registra uma despesa no perfil ativo, em nome do usuário logado
+  /// A categoria precisa ser do mesmo perfil e estar ativa (INVALID_CATEGORY). As parcelas são geradas na mesma operação.
   ///
   /// Parameters:
   /// * [expenseRequest] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -40,6 +41,7 @@ class ExpensesApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<Expense>> createExpense({ 
     required ExpenseRequest expenseRequest,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -67,6 +69,10 @@ class ExpensesApi {
       validateStatus: validateStatus,
     );
 
+    final _queryParameters = <String, dynamic>{
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
+    };
+
     dynamic _bodyData;
 
     try {
@@ -78,6 +84,7 @@ class ExpensesApi {
          requestOptions: _options.compose(
           _dio.options,
           _path,
+          queryParameters: _queryParameters,
         ),
         type: DioExceptionType.unknown,
         error: error,
@@ -89,6 +96,7 @@ class ExpensesApi {
       _path,
       data: _bodyData,
       options: _options,
+      queryParameters: _queryParameters,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,
@@ -130,6 +138,7 @@ class ExpensesApi {
   ///
   /// Parameters:
   /// * [id] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -141,6 +150,7 @@ class ExpensesApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<void>> deleteExpense({ 
     required String id,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -167,9 +177,14 @@ class ExpensesApi {
       validateStatus: validateStatus,
     );
 
+    final _queryParameters = <String, dynamic>{
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
+    };
+
     final _response = await _dio.request<Object>(
       _path,
       options: _options,
+      queryParameters: _queryParameters,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,
@@ -183,6 +198,7 @@ class ExpensesApi {
   ///
   /// Parameters:
   /// * [id] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -194,6 +210,7 @@ class ExpensesApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<Expense>> getExpense({ 
     required String id,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -220,9 +237,14 @@ class ExpensesApi {
       validateStatus: validateStatus,
     );
 
+    final _queryParameters = <String, dynamic>{
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
+    };
+
     final _response = await _dio.request<Object>(
       _path,
       options: _options,
+      queryParameters: _queryParameters,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,
@@ -264,6 +286,7 @@ class ExpensesApi {
   ///
   /// Parameters:
   /// * [date] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -275,6 +298,7 @@ class ExpensesApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<BuiltList<MonthlyExpense>>> listDailyExpenses({ 
     required Date date,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -303,6 +327,7 @@ class ExpensesApi {
 
     final _queryParameters = <String, dynamic>{
       r'date': encodeQueryParameter(_serializers, date, const FullType(Date)),
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
     };
 
     final _response = await _dio.request<Object>(
@@ -346,13 +371,13 @@ class ExpensesApi {
   }
 
   /// Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
-  /// Despesas registradas pelo usuário. Cada item traz a parcela do mês; compra à vista entra no mês da compra.
+  /// Despesas do perfil ativo (pessoal ou casal). Cada item traz a parcela do mês; compra à vista entra no mês da compra.
   ///
   /// Parameters:
   /// * [month] 
   /// * [categoryId] 
   /// * [paymentMethod] 
-  /// * [scope] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -366,7 +391,7 @@ class ExpensesApi {
     required String month,
     String? categoryId,
     String? paymentMethod,
-    String? scope,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -397,7 +422,7 @@ class ExpensesApi {
       r'month': encodeQueryParameter(_serializers, month, const FullType(String)),
       if (categoryId != null) r'categoryId': encodeQueryParameter(_serializers, categoryId, const FullType(String)),
       if (paymentMethod != null) r'paymentMethod': encodeQueryParameter(_serializers, paymentMethod, const FullType(String)),
-      if (scope != null) r'scope': encodeQueryParameter(_serializers, scope, const FullType(String)),
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
     };
 
     final _response = await _dio.request<Object>(
@@ -446,6 +471,7 @@ class ExpensesApi {
   /// Parameters:
   /// * [id] 
   /// * [number] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -458,6 +484,7 @@ class ExpensesApi {
   Future<Response<Expense>> payInstallment({ 
     required String id,
     required int number,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -484,9 +511,14 @@ class ExpensesApi {
       validateStatus: validateStatus,
     );
 
+    final _queryParameters = <String, dynamic>{
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
+    };
+
     final _response = await _dio.request<Object>(
       _path,
       options: _options,
+      queryParameters: _queryParameters,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,
@@ -529,6 +561,7 @@ class ExpensesApi {
   /// Parameters:
   /// * [id] 
   /// * [number] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -541,6 +574,7 @@ class ExpensesApi {
   Future<Response<Expense>> unpayInstallment({ 
     required String id,
     required int number,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -567,9 +601,14 @@ class ExpensesApi {
       validateStatus: validateStatus,
     );
 
+    final _queryParameters = <String, dynamic>{
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
+    };
+
     final _response = await _dio.request<Object>(
       _path,
       options: _options,
+      queryParameters: _queryParameters,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,
@@ -612,6 +651,7 @@ class ExpensesApi {
   /// Parameters:
   /// * [id] 
   /// * [expenseRequest] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -624,6 +664,7 @@ class ExpensesApi {
   Future<Response<Expense>> updateExpense({ 
     required String id,
     required ExpenseRequest expenseRequest,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -651,6 +692,10 @@ class ExpensesApi {
       validateStatus: validateStatus,
     );
 
+    final _queryParameters = <String, dynamic>{
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
+    };
+
     dynamic _bodyData;
 
     try {
@@ -662,6 +707,7 @@ class ExpensesApi {
          requestOptions: _options.compose(
           _dio.options,
           _path,
+          queryParameters: _queryParameters,
         ),
         type: DioExceptionType.unknown,
         error: error,
@@ -673,6 +719,7 @@ class ExpensesApi {
       _path,
       data: _bodyData,
       options: _options,
+      queryParameters: _queryParameters,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,

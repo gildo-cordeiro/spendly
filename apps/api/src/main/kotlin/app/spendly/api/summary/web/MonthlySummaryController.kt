@@ -1,6 +1,7 @@
 package app.spendly.api.summary.web
 
-import app.spendly.api.expense.domain.ExpenseScope
+import app.spendly.api.sharedaccount.domain.Profile
+import app.spendly.api.sharedaccount.service.ProfileResolver
 import app.spendly.api.summary.service.MonthlySummaryService
 import app.spendly.api.user.web.userId
 import io.swagger.v3.oas.annotations.Operation
@@ -20,18 +21,23 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/summaries")
 @Tag(name = "summaries")
 @SecurityRequirement(name = "bearerAuth")
-internal class MonthlySummaryController(private val summaries: MonthlySummaryService) {
+internal class MonthlySummaryController(
+    private val summaries: MonthlySummaryService,
+    private val profiles: ProfileResolver,
+) {
 
     @GetMapping(path = ["/{month}"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
         operationId = "getMonthlySummary",
         summary = "Resumo do mês: total, pago e pendente, categorias, grupos 50/30/20 e próximas parcelas",
-        description = "Considera só as parcelas que vencem no mês, das despesas registradas pelo usuário. " +
-            "Serve para qualquer mês, passado ou futuro. Sem scope, soma pessoais e compartilhadas.",
+        description = "Considera só as parcelas que vencem no mês, das despesas do perfil ativo (pessoal ou casal). " +
+            "Serve para qualquer mês, passado ou futuro. Receita e orçamento só existem no perfil pessoal por " +
+            "enquanto, e vêm nulos no do casal.",
     )
     fun get(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable month: YearMonth,
-        @RequestParam(required = false) scope: ExpenseScope?,
-    ): MonthlySummaryResponse = MonthlySummaryResponse.from(summaries.summarize(jwt.userId, month, scope))
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
+    ): MonthlySummaryResponse =
+        MonthlySummaryResponse.from(summaries.summarize(profiles.resolve(jwt.userId, profile), month))
 }

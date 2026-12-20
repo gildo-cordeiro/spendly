@@ -54,10 +54,6 @@ class ExpenseDetailsSheet extends StatelessWidget {
                   expense.paymentMethod.name,
             ),
             _DetailRow('Data da compra', formatDate(expense.date)),
-            _DetailRow(
-              'Tipo',
-              scopeLabels[expense.scope.name] ?? expense.scope.name,
-            ),
             _DetailRow('Registrada por', expense.registeredBy.name),
             if (count > 1) ...[
               const SizedBox(height: SpendlySpacing.lg),

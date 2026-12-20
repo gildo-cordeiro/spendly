@@ -7,8 +7,8 @@ All URIs are relative to *http://localhost*
 | [**archiveCategory**](CategoriesApi.md#archivecategory) | **POST** /v1/categories/{id}/archive | Arquiva a categoria |
 | [**createCategory**](CategoriesApi.md#createcategory) | **POST** /v1/categories | Cria uma categoria |
 | [**deleteCategory**](CategoriesApi.md#deletecategory) | **DELETE** /v1/categories/{id} | Exclui a categoria |
-| [**getCategory**](CategoriesApi.md#getcategory) | **GET** /v1/categories/{id} | Devolve uma categoria do usuário |
-| [**listCategories**](CategoriesApi.md#listcategories) | **GET** /v1/categories | Lista as categorias do usuário, em ordem alfabética |
+| [**getCategory**](CategoriesApi.md#getcategory) | **GET** /v1/categories/{id} | Devolve uma categoria do perfil ativo |
+| [**listCategories**](CategoriesApi.md#listcategories) | **GET** /v1/categories | Lista as categorias do perfil ativo, em ordem alfabética |
 | [**listCategorySpending**](CategoriesApi.md#listcategoryspending) | **GET** /v1/categories/spending | Total gasto por categoria no mês |
 | [**unarchiveCategory**](CategoriesApi.md#unarchivecategory) | **POST** /v1/categories/{id}/unarchive | Reativa uma categoria arquivada |
 | [**updateCategory**](CategoriesApi.md#updatecategory) | **PUT** /v1/categories/{id} | Altera nome, cor, ícone e grupo 50/30/20 |
@@ -17,7 +17,7 @@ All URIs are relative to *http://localhost*
 
 ## archiveCategory
 
-> Category archiveCategory(id)
+> Category archiveCategory(id, profile)
 
 Arquiva a categoria
 
@@ -43,6 +43,8 @@ async function example() {
   const body = {
     // string
     id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies ArchiveCategoryRequest;
 
   try {
@@ -63,6 +65,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **id** | `string` |  | [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
@@ -89,11 +92,11 @@ example().catch(console.error);
 
 ## createCategory
 
-> Category createCategory(categoryRequest)
+> Category createCategory(categoryRequest, profile)
 
 Cria uma categoria
 
-O nome não pode repetir o de outra categoria ativa do usuário (CATEGORY_NAME_TAKEN).
+O nome não pode repetir o de outra categoria ativa do mesmo perfil (CATEGORY_NAME_TAKEN).
 
 ### Example
 
@@ -115,6 +118,8 @@ async function example() {
   const body = {
     // CategoryRequest
     categoryRequest: ...,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies CreateCategoryRequest;
 
   try {
@@ -135,6 +140,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **categoryRequest** | [CategoryRequest](CategoryRequest.md) |  | |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
@@ -161,7 +167,7 @@ example().catch(console.error);
 
 ## deleteCategory
 
-> deleteCategory(id, moveExpensesTo)
+> deleteCategory(id, moveExpensesTo, profile)
 
 Exclui a categoria
 
@@ -189,6 +195,8 @@ async function example() {
     id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
     // string (optional)
     moveExpensesTo: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies DeleteCategoryRequest;
 
   try {
@@ -210,6 +218,7 @@ example().catch(console.error);
 |------------- | ------------- | ------------- | -------------|
 | **id** | `string` |  | [Defaults to `undefined`] |
 | **moveExpensesTo** | `string` |  | [Optional] [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
@@ -236,9 +245,9 @@ example().catch(console.error);
 
 ## getCategory
 
-> Category getCategory(id)
+> Category getCategory(id, profile)
 
-Devolve uma categoria do usuário
+Devolve uma categoria do perfil ativo
 
 ### Example
 
@@ -260,6 +269,8 @@ async function example() {
   const body = {
     // string
     id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies GetCategoryRequest;
 
   try {
@@ -280,6 +291,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **id** | `string` |  | [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
@@ -306,9 +318,9 @@ example().catch(console.error);
 
 ## listCategories
 
-> Array&lt;Category&gt; listCategories(includeArchived)
+> Array&lt;Category&gt; listCategories(includeArchived, profile)
 
-Lista as categorias do usuário, em ordem alfabética
+Lista as categorias do perfil ativo, em ordem alfabética
 
 ### Example
 
@@ -330,6 +342,8 @@ async function example() {
   const body = {
     // boolean (optional)
     includeArchived: true,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies ListCategoriesRequest;
 
   try {
@@ -350,6 +364,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **includeArchived** | `boolean` |  | [Optional] [Defaults to `false`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
@@ -376,11 +391,11 @@ example().catch(console.error);
 
 ## listCategorySpending
 
-> Array&lt;CategorySpending&gt; listCategorySpending(month, scope)
+> Array&lt;CategorySpending&gt; listCategorySpending(month, profile)
 
 Total gasto por categoria no mês
 
-Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. Soma as parcelas que vencem no mês. Sem scope, soma pessoais e compartilhadas.
+Só categorias com despesas do perfil ativo no mês, da maior para a menor. Soma as parcelas que vencem no mês.
 
 ### Example
 
@@ -402,8 +417,8 @@ async function example() {
   const body = {
     // string
     month: 2026-12,
-    // 'PERSONAL' | 'SHARED' (optional)
-    scope: scope_example,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies ListCategorySpendingRequest;
 
   try {
@@ -424,7 +439,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **month** | `string` |  | [Defaults to `undefined`] |
-| **scope** | `PERSONAL`, `SHARED` |  | [Optional] [Defaults to `undefined`] [Enum: PERSONAL, SHARED] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
@@ -451,7 +466,7 @@ example().catch(console.error);
 
 ## unarchiveCategory
 
-> Category unarchiveCategory(id)
+> Category unarchiveCategory(id, profile)
 
 Reativa uma categoria arquivada
 
@@ -475,6 +490,8 @@ async function example() {
   const body = {
     // string
     id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies UnarchiveCategoryRequest;
 
   try {
@@ -495,6 +512,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **id** | `string` |  | [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
@@ -521,7 +539,7 @@ example().catch(console.error);
 
 ## updateCategory
 
-> Category updateCategory(id, categoryRequest)
+> Category updateCategory(id, categoryRequest, profile)
 
 Altera nome, cor, ícone e grupo 50/30/20
 
@@ -547,6 +565,8 @@ async function example() {
     id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
     // CategoryRequest
     categoryRequest: ...,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies UpdateCategoryRequest;
 
   try {
@@ -568,6 +588,7 @@ example().catch(console.error);
 |------------- | ------------- | ------------- | -------------|
 | **id** | `string` |  | [Defaults to `undefined`] |
 | **categoryRequest** | [CategoryRequest](CategoryRequest.md) |  | |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 

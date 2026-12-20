@@ -6,9 +6,9 @@ import app.spendly.api.category.domain.Category
 import app.spendly.api.category.repository.CategoryRepository
 import app.spendly.api.expense.domain.Expense
 import app.spendly.api.expense.domain.ExpenseInstallment
-import app.spendly.api.expense.domain.ExpenseScope
 import app.spendly.api.expense.repository.ExpenseInstallmentRepository
 import app.spendly.api.expense.repository.ExpenseRepository
+import app.spendly.api.sharedaccount.domain.Ownership
 import app.spendly.api.income.repository.IncomeRepository
 import app.spendly.api.user.repository.UserRepository
 import java.time.YearMonth
@@ -51,13 +51,11 @@ class MonthlySummaryService(
 ) {
 
     @Transactional(readOnly = true)
-    fun summarize(userId: UUID, month: YearMonth, scope: ExpenseScope?): MonthlySummary {
-        val scopes = scope?.let(::listOf) ?: ExpenseScope.entries
-        val due = installments.findDueBetween(userId, month.atDay(1), month.atEndOfMonth(), scopes)
+    fun summarize(owner: Ownership, month: YearMonth): MonthlySummary {
+        val due = installments.findDueBetween(owner, month.atDay(1), month.atEndOfMonth())
         val upcoming = installments.findUpcomingPending(
-            userId,
+            owner,
             month.atEndOfMonth(),
-            scopes,
             PageRequest.of(0, UPCOMING_LIMIT),
         )
         val expensesById = expenses.findAllById((due + upcoming).map { it.expenseId }.toSet()).associateBy { it.id }
@@ -86,14 +84,14 @@ class MonthlySummaryService(
             byCategory = byCategory,
             byBudgetGroup = byGroup,
             upcoming = upcoming.map { UpcomingInstallment(expensesById.getValue(it.expenseId), categoryOf(it), it) },
-            incomeCents = incomeCents(userId, month),
-            budget = budgetStatus(userId, month),
+            incomeCents = if (owner.personal) incomeCents(owner.userId, month) else null,
+            budget = if (owner.personal) budgetStatus(owner, month) else null,
         )
     }
 
-    private fun budgetStatus(userId: UUID, month: YearMonth): BudgetStatus? =
-        budgets.findByUserIdAndMonth(userId, month)?.let {
-            val spentCents = installments.findDueBetween(userId, month.atDay(1), month.atEndOfMonth(), ExpenseScope.entries)
+    private fun budgetStatus(owner: Ownership, month: YearMonth): BudgetStatus? =
+        budgets.findByUserIdAndMonth(owner.userId, month)?.let {
+            val spentCents = installments.findDueBetween(owner, month.atDay(1), month.atEndOfMonth())
                 .sumOf { installment -> installment.amountCents }
             BudgetStatus(
                 amountCents = it.amountCents,

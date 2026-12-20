@@ -6,6 +6,7 @@ import app.spendly.api.error.ErrorCode
 import app.spendly.api.planning.domain.MonthlyPlan
 import app.spendly.api.planning.domain.PlanDetails
 import app.spendly.api.planning.repository.MonthlyPlanRepository
+import app.spendly.api.sharedaccount.domain.Ownership
 import app.spendly.api.summary.service.MonthlySummaryService
 import java.time.Instant
 import java.time.YearMonth
@@ -44,7 +45,7 @@ class PlanningService(
     @Transactional(readOnly = true)
     fun indicators(userId: UUID, month: YearMonth): PlanIndicators {
         val plan = plans.findByUserIdAndMonth(userId, month) ?: throw ApiException(ErrorCode.NOT_FOUND)
-        val spent = summaries.summarize(userId, month, null).byBudgetGroup.associate { it.group to it.totalCents }
+        val spent = summaries.summarize(Ownership.personal(userId), month).byBudgetGroup.associate { it.group to it.totalCents }
         return PlanIndicators(
             month = month,
             plan = plan.details,

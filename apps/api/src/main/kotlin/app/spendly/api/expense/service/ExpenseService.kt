@@ -7,11 +7,11 @@ import app.spendly.api.error.ErrorCode
 import app.spendly.api.expense.domain.Expense
 import app.spendly.api.expense.domain.ExpenseDetails
 import app.spendly.api.expense.domain.ExpenseInstallment
-import app.spendly.api.expense.domain.ExpenseScope
 import app.spendly.api.expense.domain.PaymentMethod
 import app.spendly.api.expense.repository.ExpenseFilters
 import app.spendly.api.expense.repository.ExpenseInstallmentRepository
 import app.spendly.api.expense.repository.ExpenseRepository
+import app.spendly.api.sharedaccount.domain.Ownership
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -32,31 +32,29 @@ class ExpenseService(
 
     @Transactional(readOnly = true)
     fun list(
-        userId: UUID,
+        owner: Ownership,
         month: YearMonth,
         categoryId: UUID?,
         paymentMethod: PaymentMethod?,
-        scope: ExpenseScope?,
     ): List<MonthlyExpense> {
-        val dueInMonth = installments.findDueBetween(userId, month.atDay(1), month.atEndOfMonth())
+        val dueInMonth = installments.findDueBetween(owner, month.atDay(1), month.atEndOfMonth())
             .associateBy { it.expenseId }
         if (dueInMonth.isEmpty()) return emptyList()
         val filters = listOfNotNull(
-            ExpenseFilters.registeredBy(userId),
+            ExpenseFilters.ownedBy(owner),
             ExpenseFilters.ids(dueInMonth.keys),
             categoryId?.let(ExpenseFilters::category),
             paymentMethod?.let(ExpenseFilters::paymentMethod),
-            scope?.let(ExpenseFilters::scope),
         )
         return expenses.findAll(Specification.allOf(filters), NEWEST_FIRST)
             .map { MonthlyExpense(it, dueInMonth.getValue(it.id)) }
     }
 
     @Transactional(readOnly = true)
-    fun daily(userId: UUID, date: LocalDate): List<MonthlyExpense> {
-        val dueOnDate = installments.findDueBetween(userId, date, date).associateBy { it.expenseId }
+    fun daily(owner: Ownership, date: LocalDate): List<MonthlyExpense> {
+        val dueOnDate = installments.findDueBetween(owner, date, date).associateBy { it.expenseId }
         val registeredIds = expenses.findIdsRegisteredBetween(
-            userId,
+            owner,
             date.atStartOfDay(UserTimeZone.zone).toInstant(),
             date.plusDays(1).atStartOfDay(UserTimeZone.zone).toInstant(),
         )
@@ -64,26 +62,26 @@ class ExpenseService(
             .associateBy { it.expenseId }
         val installmentOf = dueOnDate + firstInstallments
         if (installmentOf.isEmpty()) return emptyList()
-        val filters = Specification.allOf(ExpenseFilters.registeredBy(userId), ExpenseFilters.ids(installmentOf.keys))
+        val filters = Specification.allOf(ExpenseFilters.ownedBy(owner), ExpenseFilters.ids(installmentOf.keys))
         return expenses.findAll(filters, NEWEST_FIRST).map { MonthlyExpense(it, installmentOf.getValue(it.id)) }
     }
 
     @Transactional(readOnly = true)
-    fun get(userId: UUID, id: UUID): Expense = find(userId, id)
+    fun get(owner: Ownership, id: UUID): Expense = find(owner, id)
 
     @Transactional
-    fun create(userId: UUID, details: ExpenseDetails): Expense {
-        ensureUsableCategory(userId, details.categoryId, current = null)
+    fun create(owner: Ownership, details: ExpenseDetails): Expense {
+        ensureUsableCategory(owner, details.categoryId, current = null)
         ensureInstallmentsCoverAmount(details)
-        val expense = expenses.save(Expense(userId, details, Instant.now()))
+        val expense = expenses.save(Expense(owner.userId, details, Instant.now(), owner.sharedAccountId))
         createInstallments(expense)
         return expense
     }
 
     @Transactional
-    fun update(userId: UUID, id: UUID, details: ExpenseDetails): Expense {
-        val expense = findForUpdate(userId, id)
-        ensureUsableCategory(userId, details.categoryId, current = expense.categoryId)
+    fun update(owner: Ownership, id: UUID, details: ExpenseDetails): Expense {
+        val expense = findForUpdate(owner, id)
+        ensureUsableCategory(owner, details.categoryId, current = expense.categoryId)
         ensureInstallmentsCoverAmount(details)
         val replanned = expense.amountCents != details.amountCents ||
             expense.date != details.date ||
@@ -99,16 +97,16 @@ class ExpenseService(
     }
 
     @Transactional
-    fun delete(userId: UUID, id: UUID) {
-        val expense = findForUpdate(userId, id)
+    fun delete(owner: Ownership, id: UUID) {
+        val expense = findForUpdate(owner, id)
         ensureNoPaidInstallment(expense)
         installments.deleteByExpenseId(expense.id)
         expenses.delete(expense)
     }
 
     @Transactional
-    fun markInstallment(userId: UUID, id: UUID, number: Int, paid: Boolean): Expense {
-        val expense = findForUpdate(userId, id)
+    fun markInstallment(owner: Ownership, id: UUID, number: Int, paid: Boolean): Expense {
+        val expense = findForUpdate(owner, id)
         val installment = installments.findByExpenseIdAndNumber(expense.id, number)
             ?: throw ApiException(ErrorCode.NOT_FOUND)
         if (paid) installment.markPaid(Instant.now()) else installment.markPending()
@@ -122,14 +120,14 @@ class ExpenseService(
         )
     }
 
-    private fun find(userId: UUID, id: UUID): Expense =
-        expenses.findByIdAndRegisteredBy(id, userId) ?: throw ApiException(ErrorCode.NOT_FOUND)
+    private fun find(owner: Ownership, id: UUID): Expense =
+        expenses.findOwned(id, owner) ?: throw ApiException(ErrorCode.NOT_FOUND)
 
-    private fun findForUpdate(userId: UUID, id: UUID): Expense =
-        expenses.findForUpdate(id, userId) ?: throw ApiException(ErrorCode.NOT_FOUND)
+    private fun findForUpdate(owner: Ownership, id: UUID): Expense =
+        expenses.findForUpdate(id, owner) ?: throw ApiException(ErrorCode.NOT_FOUND)
 
-    private fun ensureUsableCategory(userId: UUID, categoryId: UUID, current: UUID?) {
-        val category = categories.findByIdAndUserId(categoryId, userId)
+    private fun ensureUsableCategory(owner: Ownership, categoryId: UUID, current: UUID?) {
+        val category = categories.findOwned(categoryId, owner)
             ?: throw ApiException(ErrorCode.INVALID_CATEGORY)
         if (category.isArchived && category.id != current) throw ApiException(ErrorCode.INVALID_CATEGORY)
     }

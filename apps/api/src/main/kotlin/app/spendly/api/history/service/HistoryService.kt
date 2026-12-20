@@ -2,11 +2,11 @@ package app.spendly.api.history.service
 
 import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
-import app.spendly.api.expense.domain.ExpenseScope
 import app.spendly.api.expense.domain.PaymentMethod
 import app.spendly.api.expense.repository.ExpenseInstallmentRepository
 import app.spendly.api.expense.repository.ExpenseRepository
 import app.spendly.api.income.repository.IncomeRepository
+import app.spendly.api.sharedaccount.domain.Ownership
 import app.spendly.api.summary.service.BasisPoints
 import app.spendly.api.summary.service.CategoryShare
 import app.spendly.api.summary.service.MonthlySummaryService
@@ -47,14 +47,14 @@ class HistoryService(
 ) {
 
     @Transactional(readOnly = true)
-    fun series(userId: UUID, from: YearMonth, to: YearMonth): List<MonthPoint> {
+    fun series(owner: Ownership, from: YearMonth, to: YearMonth): List<MonthPoint> {
         if (from.isAfter(to) || ChronoUnit.MONTHS.between(from, to) >= MAX_HISTORY_MONTHS) {
             throw ApiException(ErrorCode.INVALID_PERIOD)
         }
-        val due = installments.findDueBetween(userId, from.atDay(1), to.atEndOfMonth()).groupBy { YearMonth.from(it.dueDate) }
-        val trackIncome = users.findByIdOrNull(userId)?.incomeTrackingEnabled == true
+        val due = installments.findDueBetween(owner, from.atDay(1), to.atEndOfMonth()).groupBy { YearMonth.from(it.dueDate) }
+        val trackIncome = owner.personal && users.findByIdOrNull(owner.userId)?.incomeTrackingEnabled == true
         val incomeByMonth = if (trackIncome) {
-            incomes.findBetween(userId, from, to).groupBy { it.referenceMonth }
+            incomes.findBetween(owner.userId, from, to).groupBy { it.referenceMonth }
                 .mapValues { (_, items) -> items.sumOf { it.amountCents } }
         } else {
             emptyMap()
@@ -74,10 +74,9 @@ class HistoryService(
     }
 
     @Transactional(readOnly = true)
-    fun distribution(userId: UUID, month: YearMonth, scope: ExpenseScope?): MonthDistribution {
-        val summary = summaries.summarize(userId, month, scope)
-        val scopes = scope?.let(::listOf) ?: ExpenseScope.entries
-        val due = installments.findDueBetween(userId, month.atDay(1), month.atEndOfMonth(), scopes)
+    fun distribution(owner: Ownership, month: YearMonth): MonthDistribution {
+        val summary = summaries.summarize(owner, month)
+        val due = installments.findDueBetween(owner, month.atDay(1), month.atEndOfMonth())
         val methodOf = expenses.findAllById(due.map { it.expenseId }.toSet()).associate { it.id to it.paymentMethod }
         val totals = PaymentMethod.entries.map { method ->
             due.filter { methodOf.getValue(it.expenseId) == method }.sumOf { it.amountCents }

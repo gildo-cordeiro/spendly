@@ -320,20 +320,6 @@ class _FilterBar extends StatelessWidget {
           ),
         ),
         _FilterChip(
-          label: 'Tipo',
-          value: scopeLabels[filters.scope],
-          onPressed: () => onPick<String>(
-            title: 'Pessoal ou compartilhada',
-            options: [
-              (null, 'Todas'),
-              for (final MapEntry(:key, :value) in scopeLabels.entries)
-                (key, value),
-            ],
-            selected: filters.scope,
-            onSelected: (scope) => onChanged(filters.withScope(scope)),
-          ),
-        ),
-        _FilterChip(
           label: 'Status',
           value: _statusLabels[filters.paymentStatus],
           onPressed: () => onPick<PaymentStatusFilter>(
@@ -409,7 +395,6 @@ class SheetRow extends StatelessWidget {
     final expense = item.expense;
     final installment = item.installment;
     final paid = installment.paid;
-    final scope = expense.scope.name;
     final secondary = textTheme.bodySmall?.copyWith(
       color: context.palette.textSecondary,
     );
@@ -462,15 +447,7 @@ class SheetRow extends StatelessWidget {
           ),
           Row(
             children: [
-              Icon(
-                scopeIcon(scope),
-                size: 16,
-                color: context.palette.textSecondary,
-              ),
-              const SizedBox(width: SpendlySpacing.xs),
-              Expanded(
-                child: Text(scopeLabels[scope] ?? scope, style: secondary),
-              ),
+              const Spacer(),
               TextButton.icon(
                 onPressed: updating ? null : onTogglePaid,
                 style: TextButton.styleFrom(

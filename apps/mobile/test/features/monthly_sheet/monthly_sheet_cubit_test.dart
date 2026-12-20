@@ -46,14 +46,13 @@ void main() {
   );
 
   blocTest<MonthlySheetCubit, MonthlySheetState>(
-    'filtros de categoria, pagamento e tipo vão para a API',
+    'filtros de categoria e pagamento vão para a API',
     setUp: () => api.on(list, (_) => (200, <Object>[])),
     build: () => MonthlySheetCubit(repository, december),
     act: (cubit) => cubit.applyFilters(
       const SheetFilters(
         categoryId: 'c0000000-0000-4000-8000-000000000001',
         paymentMethod: 'CREDIT',
-        scope: 'SHARED',
       ),
     ),
     verify: (_) {
@@ -61,9 +60,8 @@ void main() {
         'month': '2026-12',
         'categoryId': 'c0000000-0000-4000-8000-000000000001',
         'paymentMethod': 'CREDIT',
-        'scope': 'SHARED',
+        'profile': 'PERSONAL',
       });
-      expect(api.requestsTo(summary).single.queryParameters['scope'], 'SHARED');
     },
   );
 

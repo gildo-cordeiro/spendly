@@ -58,10 +58,6 @@ export interface Expense {
      *
      */
     registeredBy: ExpenseAuthor;
-    /**
-     * Despesa pessoal ou compartilhada com a conta do casal
-     */
-    scope: ExpenseScopeEnum;
 }
 /**
  * @export
@@ -74,14 +70,6 @@ export declare const ExpensePaymentMethodEnum: {
     readonly Other: "OTHER";
 };
 export type ExpensePaymentMethodEnum = typeof ExpensePaymentMethodEnum[keyof typeof ExpensePaymentMethodEnum];
-/**
- * @export
- */
-export declare const ExpenseScopeEnum: {
-    readonly Personal: "PERSONAL";
-    readonly Shared: "SHARED";
-};
-export type ExpenseScopeEnum = typeof ExpenseScopeEnum[keyof typeof ExpenseScopeEnum];
 /**
  * Check if a given object implements the Expense interface.
  */

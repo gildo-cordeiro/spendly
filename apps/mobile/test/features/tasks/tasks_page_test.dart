@@ -49,7 +49,6 @@ void main() {
       amountCents: 300000,
       installmentCount: 3,
       paymentMethod: 'CREDIT',
-      scope: 'SHARED',
       installments: [
         installmentJson(amountCents: 100000, dueDate: '2026-11-10'),
         installmentJson(number: 2, amountCents: 100000),
@@ -64,7 +63,6 @@ void main() {
     expect(find.text('R\$ 1.000,00'), findsOneWidget);
     expect(find.text('Parcela 2 de 3 · total R\$ 3.000,00'), findsOneWidget);
     expect(find.text('Alimentação · Crédito · 10/12/2026'), findsOneWidget);
-    expect(find.text('Compartilhada'), findsOneWidget);
     expect(find.text('Hoje, 10/12/2026'), findsOneWidget);
   });
 
@@ -204,7 +202,6 @@ void main() {
       'description': 'Mercado',
       'installmentCount': 1,
       'paymentMethod': 'PIX',
-      'scope': 'PERSONAL',
     });
     expect(find.text('Despesa salva.'), findsOneWidget);
     expect(find.text('Mercado'), findsOneWidget);

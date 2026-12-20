@@ -14,7 +14,7 @@ pagamento (#35), e o histórico financeiro não pode ser reescrito por mudanças
   inclusive meses vazios: despesas (parcelas que vencem no mês), parte paga, receitas e saldo. Receitas e saldo são
   `null` com o controle de receitas desligado.
 - `GET /v1/history/months/{mês}/distribution` devolve o total por forma de pagamento (as cinco, sempre presentes)
-  e por categoria, em pontos-base somando 10000, com filtro opcional de `scope`.
+  e por categoria, em pontos-base somando 10000, com o perfil ativo (`profile`).
 - Nada é gravado como snapshot: os números saem de despesas, parcelas e receitas, que já têm data própria. O que
   poderia mudar com a configuração fica guardado por mês (renda e percentuais em `monthly_plans`, ADR 0021;
   receitas pelo mês de referência, ADR 0018), então editar um mês não altera os outros.

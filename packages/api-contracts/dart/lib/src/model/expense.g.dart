@@ -43,32 +43,8 @@ final BuiltSet<ExpensePaymentMethodEnum> _$expensePaymentMethodEnumValues =
   _$expensePaymentMethodEnum_OTHER,
 ]);
 
-const ExpenseScopeEnum _$expenseScopeEnum_PERSONAL =
-    const ExpenseScopeEnum._('PERSONAL');
-const ExpenseScopeEnum _$expenseScopeEnum_SHARED =
-    const ExpenseScopeEnum._('SHARED');
-
-ExpenseScopeEnum _$expenseScopeEnumValueOf(String name) {
-  switch (name) {
-    case 'PERSONAL':
-      return _$expenseScopeEnum_PERSONAL;
-    case 'SHARED':
-      return _$expenseScopeEnum_SHARED;
-    default:
-      throw ArgumentError(name);
-  }
-}
-
-final BuiltSet<ExpenseScopeEnum> _$expenseScopeEnumValues =
-    BuiltSet<ExpenseScopeEnum>(const <ExpenseScopeEnum>[
-  _$expenseScopeEnum_PERSONAL,
-  _$expenseScopeEnum_SHARED,
-]);
-
 Serializer<ExpensePaymentMethodEnum> _$expensePaymentMethodEnumSerializer =
     _$ExpensePaymentMethodEnumSerializer();
-Serializer<ExpenseScopeEnum> _$expenseScopeEnumSerializer =
-    _$ExpenseScopeEnumSerializer();
 
 class _$ExpensePaymentMethodEnumSerializer
     implements PrimitiveSerializer<ExpensePaymentMethodEnum> {
@@ -105,34 +81,6 @@ class _$ExpensePaymentMethodEnumSerializer
           _fromWire[serialized] ?? (serialized is String ? serialized : ''));
 }
 
-class _$ExpenseScopeEnumSerializer
-    implements PrimitiveSerializer<ExpenseScopeEnum> {
-  static const Map<String, Object> _toWire = const <String, Object>{
-    'PERSONAL': 'PERSONAL',
-    'SHARED': 'SHARED',
-  };
-  static const Map<Object, String> _fromWire = const <Object, String>{
-    'PERSONAL': 'PERSONAL',
-    'SHARED': 'SHARED',
-  };
-
-  @override
-  final Iterable<Type> types = const <Type>[ExpenseScopeEnum];
-  @override
-  final String wireName = 'ExpenseScopeEnum';
-
-  @override
-  Object serialize(Serializers serializers, ExpenseScopeEnum object,
-          {FullType specifiedType = FullType.unspecified}) =>
-      _toWire[object.name] ?? object.name;
-
-  @override
-  ExpenseScopeEnum deserialize(Serializers serializers, Object serialized,
-          {FullType specifiedType = FullType.unspecified}) =>
-      ExpenseScopeEnum.valueOf(
-          _fromWire[serialized] ?? (serialized is String ? serialized : ''));
-}
-
 class _$Expense extends Expense {
   @override
   final int amountCents;
@@ -154,8 +102,6 @@ class _$Expense extends Expense {
   final ExpensePaymentMethodEnum paymentMethod;
   @override
   final ExpenseAuthor registeredBy;
-  @override
-  final ExpenseScopeEnum scope;
 
   factory _$Expense([void Function(ExpenseBuilder)? updates]) =>
       (ExpenseBuilder()..update(updates))._build();
@@ -170,8 +116,7 @@ class _$Expense extends Expense {
       required this.installmentCount,
       required this.installments,
       required this.paymentMethod,
-      required this.registeredBy,
-      required this.scope})
+      required this.registeredBy})
       : super._();
   @override
   Expense rebuild(void Function(ExpenseBuilder) updates) =>
@@ -193,8 +138,7 @@ class _$Expense extends Expense {
         installmentCount == other.installmentCount &&
         installments == other.installments &&
         paymentMethod == other.paymentMethod &&
-        registeredBy == other.registeredBy &&
-        scope == other.scope;
+        registeredBy == other.registeredBy;
   }
 
   @override
@@ -210,7 +154,6 @@ class _$Expense extends Expense {
     _$hash = $jc(_$hash, installments.hashCode);
     _$hash = $jc(_$hash, paymentMethod.hashCode);
     _$hash = $jc(_$hash, registeredBy.hashCode);
-    _$hash = $jc(_$hash, scope.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -227,8 +170,7 @@ class _$Expense extends Expense {
           ..add('installmentCount', installmentCount)
           ..add('installments', installments)
           ..add('paymentMethod', paymentMethod)
-          ..add('registeredBy', registeredBy)
-          ..add('scope', scope))
+          ..add('registeredBy', registeredBy))
         .toString();
   }
 }
@@ -282,10 +224,6 @@ class ExpenseBuilder implements Builder<Expense, ExpenseBuilder> {
   set registeredBy(ExpenseAuthorBuilder? registeredBy) =>
       _$this._registeredBy = registeredBy;
 
-  ExpenseScopeEnum? _scope;
-  ExpenseScopeEnum? get scope => _$this._scope;
-  set scope(ExpenseScopeEnum? scope) => _$this._scope = scope;
-
   ExpenseBuilder() {
     Expense._defaults(this);
   }
@@ -303,7 +241,6 @@ class ExpenseBuilder implements Builder<Expense, ExpenseBuilder> {
       _installments = $v.installments.toBuilder();
       _paymentMethod = $v.paymentMethod;
       _registeredBy = $v.registeredBy.toBuilder();
-      _scope = $v.scope;
       _$v = null;
     }
     return this;
@@ -343,8 +280,6 @@ class ExpenseBuilder implements Builder<Expense, ExpenseBuilder> {
             paymentMethod: BuiltValueNullFieldError.checkNotNull(
                 paymentMethod, r'Expense', 'paymentMethod'),
             registeredBy: registeredBy.build(),
-            scope: BuiltValueNullFieldError.checkNotNull(
-                scope, r'Expense', 'scope'),
           );
     } catch (_) {
       late String _$failedField;

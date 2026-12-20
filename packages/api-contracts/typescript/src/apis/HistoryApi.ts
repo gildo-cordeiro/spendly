@@ -37,7 +37,7 @@ export interface GetMonthDistributionRequest {
     /**
      * 
      */
-    scope?: GetMonthDistributionScopeEnum;
+    profile?: GetMonthDistributionProfileEnum;
 }
 
 export interface ListMonthlyHistoryRequest {
@@ -49,6 +49,10 @@ export interface ListMonthlyHistoryRequest {
      * 
      */
     to: string;
+    /**
+     * 
+     */
+    profile?: ListMonthlyHistoryProfileEnum;
 }
 
 /**
@@ -69,8 +73,8 @@ export class HistoryApi extends runtime.BaseAPI {
 
         const queryParameters: any = {};
 
-        if (requestParameters['scope'] != null) {
-            queryParameters['scope'] = requestParameters['scope'];
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -96,7 +100,7 @@ export class HistoryApi extends runtime.BaseAPI {
     }
 
     /**
-     * Considera só as parcelas que vencem no mês. Sem scope, soma pessoais e compartilhadas.
+     * Considera só as parcelas que vencem no mês, do perfil ativo.
      * Distribuição do mês por forma de pagamento e por categoria
      */
     async getMonthDistributionRaw(requestParameters: GetMonthDistributionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<MonthDistribution>> {
@@ -107,7 +111,7 @@ export class HistoryApi extends runtime.BaseAPI {
     }
 
     /**
-     * Considera só as parcelas que vencem no mês. Sem scope, soma pessoais e compartilhadas.
+     * Considera só as parcelas que vencem no mês, do perfil ativo.
      * Distribuição do mês por forma de pagamento e por categoria
      */
     async getMonthDistribution(requestParameters: GetMonthDistributionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MonthDistribution> {
@@ -143,6 +147,10 @@ export class HistoryApi extends runtime.BaseAPI {
             queryParameters['to'] = requestParameters['to'];
         }
 
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
+
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (this.configuration && this.configuration.accessToken) {
@@ -165,7 +173,7 @@ export class HistoryApi extends runtime.BaseAPI {
     }
 
     /**
-     * Um item por mês do intervalo, em ordem cronológica, inclusive meses sem movimento. Despesas são as parcelas que vencem no mês (pessoais e compartilhadas); receitas entram pelo mês de referência e só aparecem com o controle de receitas ligado. O intervalo tem no máximo 24 meses (INVALID_PERIOD).
+     * Um item por mês do intervalo, em ordem cronológica, inclusive meses sem movimento. Despesas são as parcelas que vencem no mês, do perfil ativo; receitas entram pelo mês de referência, só no perfil pessoal e com o controle de receitas ligado. O intervalo tem no máximo 24 meses (INVALID_PERIOD).
      * Série mensal de despesas, receitas e saldo para um intervalo de meses
      */
     async listMonthlyHistoryRaw(requestParameters: ListMonthlyHistoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<MonthPoint>>> {
@@ -176,7 +184,7 @@ export class HistoryApi extends runtime.BaseAPI {
     }
 
     /**
-     * Um item por mês do intervalo, em ordem cronológica, inclusive meses sem movimento. Despesas são as parcelas que vencem no mês (pessoais e compartilhadas); receitas entram pelo mês de referência e só aparecem com o controle de receitas ligado. O intervalo tem no máximo 24 meses (INVALID_PERIOD).
+     * Um item por mês do intervalo, em ordem cronológica, inclusive meses sem movimento. Despesas são as parcelas que vencem no mês, do perfil ativo; receitas entram pelo mês de referência, só no perfil pessoal e com o controle de receitas ligado. O intervalo tem no máximo 24 meses (INVALID_PERIOD).
      * Série mensal de despesas, receitas e saldo para um intervalo de meses
      */
     async listMonthlyHistory(requestParameters: ListMonthlyHistoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<MonthPoint>> {
@@ -189,8 +197,16 @@ export class HistoryApi extends runtime.BaseAPI {
 /**
  * @export
  */
-export const GetMonthDistributionScopeEnum = {
+export const GetMonthDistributionProfileEnum = {
     Personal: 'PERSONAL',
-    Shared: 'SHARED',
+    Couple: 'COUPLE',
 } as const;
-export type GetMonthDistributionScopeEnum = typeof GetMonthDistributionScopeEnum[keyof typeof GetMonthDistributionScopeEnum];
+export type GetMonthDistributionProfileEnum = typeof GetMonthDistributionProfileEnum[keyof typeof GetMonthDistributionProfileEnum];
+/**
+ * @export
+ */
+export const ListMonthlyHistoryProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type ListMonthlyHistoryProfileEnum = typeof ListMonthlyHistoryProfileEnum[keyof typeof ListMonthlyHistoryProfileEnum];

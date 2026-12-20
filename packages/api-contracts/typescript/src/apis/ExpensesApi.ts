@@ -39,6 +39,10 @@ export interface CreateExpenseRequest {
      * 
      */
     expenseRequest: ExpenseRequest;
+    /**
+     * 
+     */
+    profile?: CreateExpenseProfileEnum;
 }
 
 export interface DeleteExpenseRequest {
@@ -46,6 +50,10 @@ export interface DeleteExpenseRequest {
      * 
      */
     id: string;
+    /**
+     * 
+     */
+    profile?: DeleteExpenseProfileEnum;
 }
 
 export interface GetExpenseRequest {
@@ -53,6 +61,10 @@ export interface GetExpenseRequest {
      * 
      */
     id: string;
+    /**
+     * 
+     */
+    profile?: GetExpenseProfileEnum;
 }
 
 export interface ListDailyExpensesRequest {
@@ -60,6 +72,10 @@ export interface ListDailyExpensesRequest {
      * 
      */
     date: Date;
+    /**
+     * 
+     */
+    profile?: ListDailyExpensesProfileEnum;
 }
 
 export interface ListExpensesRequest {
@@ -78,7 +94,7 @@ export interface ListExpensesRequest {
     /**
      * 
      */
-    scope?: ListExpensesScopeEnum;
+    profile?: ListExpensesProfileEnum;
 }
 
 export interface PayInstallmentRequest {
@@ -90,6 +106,10 @@ export interface PayInstallmentRequest {
      * 
      */
     number: number;
+    /**
+     * 
+     */
+    profile?: PayInstallmentProfileEnum;
 }
 
 export interface UnpayInstallmentRequest {
@@ -101,6 +121,10 @@ export interface UnpayInstallmentRequest {
      * 
      */
     number: number;
+    /**
+     * 
+     */
+    profile?: UnpayInstallmentProfileEnum;
 }
 
 export interface UpdateExpenseRequest {
@@ -112,6 +136,10 @@ export interface UpdateExpenseRequest {
      * 
      */
     expenseRequest: ExpenseRequest;
+    /**
+     * 
+     */
+    profile?: UpdateExpenseProfileEnum;
 }
 
 /**
@@ -131,6 +159,10 @@ export class ExpensesApi extends runtime.BaseAPI {
         }
 
         const queryParameters: any = {};
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
@@ -157,8 +189,8 @@ export class ExpensesApi extends runtime.BaseAPI {
     }
 
     /**
-     * A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY). As parcelas são geradas na mesma operação.
-     * Registra uma despesa em nome do usuário logado
+     * A categoria precisa ser do mesmo perfil e estar ativa (INVALID_CATEGORY). As parcelas são geradas na mesma operação.
+     * Registra uma despesa no perfil ativo, em nome do usuário logado
      */
     async createExpenseRaw(requestParameters: CreateExpenseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Expense>> {
         const requestOptions = await this.createExpenseRequestOpts(requestParameters);
@@ -168,8 +200,8 @@ export class ExpensesApi extends runtime.BaseAPI {
     }
 
     /**
-     * A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY). As parcelas são geradas na mesma operação.
-     * Registra uma despesa em nome do usuário logado
+     * A categoria precisa ser do mesmo perfil e estar ativa (INVALID_CATEGORY). As parcelas são geradas na mesma operação.
+     * Registra uma despesa no perfil ativo, em nome do usuário logado
      */
     async createExpense(requestParameters: CreateExpenseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Expense> {
         const response = await this.createExpenseRaw(requestParameters, initOverrides);
@@ -188,6 +220,10 @@ export class ExpensesApi extends runtime.BaseAPI {
         }
 
         const queryParameters: any = {};
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
@@ -242,6 +278,10 @@ export class ExpensesApi extends runtime.BaseAPI {
         }
 
         const queryParameters: any = {};
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
@@ -298,6 +338,10 @@ export class ExpensesApi extends runtime.BaseAPI {
 
         if (requestParameters['date'] != null) {
             queryParameters['date'] = runtime.serializeDate(requestParameters['date'] as any);
+        }
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -366,8 +410,8 @@ export class ExpensesApi extends runtime.BaseAPI {
             queryParameters['paymentMethod'] = requestParameters['paymentMethod'];
         }
 
-        if (requestParameters['scope'] != null) {
-            queryParameters['scope'] = requestParameters['scope'];
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -392,7 +436,7 @@ export class ExpensesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Despesas registradas pelo usuário. Cada item traz a parcela do mês; compra à vista entra no mês da compra.
+     * Despesas do perfil ativo (pessoal ou casal). Cada item traz a parcela do mês; compra à vista entra no mês da compra.
      * Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
      */
     async listExpensesRaw(requestParameters: ListExpensesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<MonthlyExpense>>> {
@@ -403,7 +447,7 @@ export class ExpensesApi extends runtime.BaseAPI {
     }
 
     /**
-     * Despesas registradas pelo usuário. Cada item traz a parcela do mês; compra à vista entra no mês da compra.
+     * Despesas do perfil ativo (pessoal ou casal). Cada item traz a parcela do mês; compra à vista entra no mês da compra.
      * Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
      */
     async listExpenses(requestParameters: ListExpensesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<MonthlyExpense>> {
@@ -430,6 +474,10 @@ export class ExpensesApi extends runtime.BaseAPI {
         }
 
         const queryParameters: any = {};
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
@@ -492,6 +540,10 @@ export class ExpensesApi extends runtime.BaseAPI {
 
         const queryParameters: any = {};
 
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
+
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (this.configuration && this.configuration.accessToken) {
@@ -553,6 +605,10 @@ export class ExpensesApi extends runtime.BaseAPI {
 
         const queryParameters: any = {};
 
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
+
         const headerParameters: runtime.HTTPHeaders = {};
 
         headerParameters['Content-Type'] = 'application/json';
@@ -603,6 +659,38 @@ export class ExpensesApi extends runtime.BaseAPI {
 /**
  * @export
  */
+export const CreateExpenseProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type CreateExpenseProfileEnum = typeof CreateExpenseProfileEnum[keyof typeof CreateExpenseProfileEnum];
+/**
+ * @export
+ */
+export const DeleteExpenseProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type DeleteExpenseProfileEnum = typeof DeleteExpenseProfileEnum[keyof typeof DeleteExpenseProfileEnum];
+/**
+ * @export
+ */
+export const GetExpenseProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type GetExpenseProfileEnum = typeof GetExpenseProfileEnum[keyof typeof GetExpenseProfileEnum];
+/**
+ * @export
+ */
+export const ListDailyExpensesProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type ListDailyExpensesProfileEnum = typeof ListDailyExpensesProfileEnum[keyof typeof ListDailyExpensesProfileEnum];
+/**
+ * @export
+ */
 export const ListExpensesPaymentMethodEnum = {
     Credit: 'CREDIT',
     Debit: 'DEBIT',
@@ -614,8 +702,32 @@ export type ListExpensesPaymentMethodEnum = typeof ListExpensesPaymentMethodEnum
 /**
  * @export
  */
-export const ListExpensesScopeEnum = {
+export const ListExpensesProfileEnum = {
     Personal: 'PERSONAL',
-    Shared: 'SHARED',
+    Couple: 'COUPLE',
 } as const;
-export type ListExpensesScopeEnum = typeof ListExpensesScopeEnum[keyof typeof ListExpensesScopeEnum];
+export type ListExpensesProfileEnum = typeof ListExpensesProfileEnum[keyof typeof ListExpensesProfileEnum];
+/**
+ * @export
+ */
+export const PayInstallmentProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type PayInstallmentProfileEnum = typeof PayInstallmentProfileEnum[keyof typeof PayInstallmentProfileEnum];
+/**
+ * @export
+ */
+export const UnpayInstallmentProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type UnpayInstallmentProfileEnum = typeof UnpayInstallmentProfileEnum[keyof typeof UnpayInstallmentProfileEnum];
+/**
+ * @export
+ */
+export const UpdateExpenseProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type UpdateExpenseProfileEnum = typeof UpdateExpenseProfileEnum[keyof typeof UpdateExpenseProfileEnum];

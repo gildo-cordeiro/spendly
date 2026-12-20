@@ -36,8 +36,8 @@ export class HistoryApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('month', 'Required parameter "month" was null or undefined when calling getMonthDistribution().');
             }
             const queryParameters = {};
-            if (requestParameters['scope'] != null) {
-                queryParameters['scope'] = requestParameters['scope'];
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
             }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
@@ -58,7 +58,7 @@ export class HistoryApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Considera só as parcelas que vencem no mês. Sem scope, soma pessoais e compartilhadas.
+     * Considera só as parcelas que vencem no mês, do perfil ativo.
      * Distribuição do mês por forma de pagamento e por categoria
      */
     getMonthDistributionRaw(requestParameters, initOverrides) {
@@ -69,7 +69,7 @@ export class HistoryApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Considera só as parcelas que vencem no mês. Sem scope, soma pessoais e compartilhadas.
+     * Considera só as parcelas que vencem no mês, do perfil ativo.
      * Distribuição do mês por forma de pagamento e por categoria
      */
     getMonthDistribution(requestParameters, initOverrides) {
@@ -96,6 +96,9 @@ export class HistoryApi extends runtime.BaseAPI {
             if (requestParameters['to'] != null) {
                 queryParameters['to'] = requestParameters['to'];
             }
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
                 const token = this.configuration.accessToken;
@@ -114,7 +117,7 @@ export class HistoryApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Um item por mês do intervalo, em ordem cronológica, inclusive meses sem movimento. Despesas são as parcelas que vencem no mês (pessoais e compartilhadas); receitas entram pelo mês de referência e só aparecem com o controle de receitas ligado. O intervalo tem no máximo 24 meses (INVALID_PERIOD).
+     * Um item por mês do intervalo, em ordem cronológica, inclusive meses sem movimento. Despesas são as parcelas que vencem no mês, do perfil ativo; receitas entram pelo mês de referência, só no perfil pessoal e com o controle de receitas ligado. O intervalo tem no máximo 24 meses (INVALID_PERIOD).
      * Série mensal de despesas, receitas e saldo para um intervalo de meses
      */
     listMonthlyHistoryRaw(requestParameters, initOverrides) {
@@ -125,7 +128,7 @@ export class HistoryApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Um item por mês do intervalo, em ordem cronológica, inclusive meses sem movimento. Despesas são as parcelas que vencem no mês (pessoais e compartilhadas); receitas entram pelo mês de referência e só aparecem com o controle de receitas ligado. O intervalo tem no máximo 24 meses (INVALID_PERIOD).
+     * Um item por mês do intervalo, em ordem cronológica, inclusive meses sem movimento. Despesas são as parcelas que vencem no mês, do perfil ativo; receitas entram pelo mês de referência, só no perfil pessoal e com o controle de receitas ligado. O intervalo tem no máximo 24 meses (INVALID_PERIOD).
      * Série mensal de despesas, receitas e saldo para um intervalo de meses
      */
     listMonthlyHistory(requestParameters, initOverrides) {
@@ -138,7 +141,14 @@ export class HistoryApi extends runtime.BaseAPI {
 /**
  * @export
  */
-export const GetMonthDistributionScopeEnum = {
+export const GetMonthDistributionProfileEnum = {
     Personal: 'PERSONAL',
-    Shared: 'SHARED',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const ListMonthlyHistoryProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
 };

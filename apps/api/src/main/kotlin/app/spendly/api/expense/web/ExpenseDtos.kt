@@ -4,7 +4,6 @@ import app.spendly.api.category.web.CategoryResponse
 import app.spendly.api.expense.domain.Expense
 import app.spendly.api.expense.domain.ExpenseDetails
 import app.spendly.api.expense.domain.ExpenseInstallment
-import app.spendly.api.expense.domain.ExpenseScope
 import app.spendly.api.expense.domain.PaymentMethod
 import app.spendly.api.expense.service.MonthlyExpense
 import io.swagger.v3.oas.annotations.media.Schema
@@ -36,7 +35,6 @@ data class ExpenseRequest(
         example = "1",
     )
     val installmentCount: Int?,
-    @field:NotNull val scope: ExpenseScope?,
 ) {
     fun toDetails() = ExpenseDetails(
         description!!.trim(),
@@ -45,7 +43,6 @@ data class ExpenseRequest(
         paymentMethod!!,
         date!!,
         installmentCount!!,
-        scope!!,
     )
 }
 
@@ -61,7 +58,6 @@ data class ExpenseResponse(
     val paymentMethod: PaymentMethod,
     val date: LocalDate,
     val installmentCount: Int,
-    val scope: ExpenseScope,
     val registeredBy: ExpenseAuthorResponse,
     val createdAt: Instant,
     @field:Schema(description = "Parcelas em ordem; compra à vista tem uma só") val installments: List<InstallmentResponse>,

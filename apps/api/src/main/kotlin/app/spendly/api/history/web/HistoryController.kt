@@ -1,6 +1,7 @@
 package app.spendly.api.history.web
 
-import app.spendly.api.expense.domain.ExpenseScope
+import app.spendly.api.sharedaccount.domain.Profile
+import app.spendly.api.sharedaccount.service.ProfileResolver
 import app.spendly.api.history.service.HistoryService
 import app.spendly.api.user.web.userId
 import io.swagger.v3.oas.annotations.Operation
@@ -20,32 +21,38 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/history")
 @Tag(name = "history")
 @SecurityRequirement(name = "bearerAuth")
-internal class HistoryController(private val history: HistoryService) {
+internal class HistoryController(
+    private val history: HistoryService,
+    private val profiles: ProfileResolver,
+) {
 
     @GetMapping(path = ["/months"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
         operationId = "listMonthlyHistory",
         summary = "Série mensal de despesas, receitas e saldo para um intervalo de meses",
         description = "Um item por mês do intervalo, em ordem cronológica, inclusive meses sem movimento. " +
-            "Despesas são as parcelas que vencem no mês (pessoais e compartilhadas); receitas entram pelo mês de " +
-            "referência e só aparecem com o controle de receitas ligado. O intervalo tem no máximo 24 meses " +
+            "Despesas são as parcelas que vencem no mês, do perfil ativo; receitas entram pelo mês de " +
+            "referência, só no perfil pessoal e com o controle de receitas ligado. O intervalo tem no máximo 24 meses " +
             "(INVALID_PERIOD).",
     )
     fun months(
         @AuthenticationPrincipal jwt: Jwt,
         @RequestParam from: YearMonth,
         @RequestParam to: YearMonth,
-    ): List<MonthPointResponse> = history.series(jwt.userId, from, to).map(MonthPointResponse::from)
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
+    ): List<MonthPointResponse> =
+        history.series(profiles.resolve(jwt.userId, profile), from, to).map(MonthPointResponse::from)
 
     @GetMapping(path = ["/months/{month}/distribution"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
         operationId = "getMonthDistribution",
         summary = "Distribuição do mês por forma de pagamento e por categoria",
-        description = "Considera só as parcelas que vencem no mês. Sem scope, soma pessoais e compartilhadas.",
+        description = "Considera só as parcelas que vencem no mês, do perfil ativo.",
     )
     fun distribution(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable month: YearMonth,
-        @RequestParam(required = false) scope: ExpenseScope?,
-    ): MonthDistributionResponse = MonthDistributionResponse.from(history.distribution(jwt.userId, month, scope))
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
+    ): MonthDistributionResponse =
+        MonthDistributionResponse.from(history.distribution(profiles.resolve(jwt.userId, profile), month))
 }

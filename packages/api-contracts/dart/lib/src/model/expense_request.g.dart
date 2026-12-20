@@ -45,33 +45,9 @@ final BuiltSet<ExpenseRequestPaymentMethodEnum>
   _$expenseRequestPaymentMethodEnum_OTHER,
 ]);
 
-const ExpenseRequestScopeEnum _$expenseRequestScopeEnum_PERSONAL =
-    const ExpenseRequestScopeEnum._('PERSONAL');
-const ExpenseRequestScopeEnum _$expenseRequestScopeEnum_SHARED =
-    const ExpenseRequestScopeEnum._('SHARED');
-
-ExpenseRequestScopeEnum _$expenseRequestScopeEnumValueOf(String name) {
-  switch (name) {
-    case 'PERSONAL':
-      return _$expenseRequestScopeEnum_PERSONAL;
-    case 'SHARED':
-      return _$expenseRequestScopeEnum_SHARED;
-    default:
-      throw ArgumentError(name);
-  }
-}
-
-final BuiltSet<ExpenseRequestScopeEnum> _$expenseRequestScopeEnumValues =
-    BuiltSet<ExpenseRequestScopeEnum>(const <ExpenseRequestScopeEnum>[
-  _$expenseRequestScopeEnum_PERSONAL,
-  _$expenseRequestScopeEnum_SHARED,
-]);
-
 Serializer<ExpenseRequestPaymentMethodEnum>
     _$expenseRequestPaymentMethodEnumSerializer =
     _$ExpenseRequestPaymentMethodEnumSerializer();
-Serializer<ExpenseRequestScopeEnum> _$expenseRequestScopeEnumSerializer =
-    _$ExpenseRequestScopeEnumSerializer();
 
 class _$ExpenseRequestPaymentMethodEnumSerializer
     implements PrimitiveSerializer<ExpenseRequestPaymentMethodEnum> {
@@ -109,35 +85,6 @@ class _$ExpenseRequestPaymentMethodEnumSerializer
           _fromWire[serialized] ?? (serialized is String ? serialized : ''));
 }
 
-class _$ExpenseRequestScopeEnumSerializer
-    implements PrimitiveSerializer<ExpenseRequestScopeEnum> {
-  static const Map<String, Object> _toWire = const <String, Object>{
-    'PERSONAL': 'PERSONAL',
-    'SHARED': 'SHARED',
-  };
-  static const Map<Object, String> _fromWire = const <Object, String>{
-    'PERSONAL': 'PERSONAL',
-    'SHARED': 'SHARED',
-  };
-
-  @override
-  final Iterable<Type> types = const <Type>[ExpenseRequestScopeEnum];
-  @override
-  final String wireName = 'ExpenseRequestScopeEnum';
-
-  @override
-  Object serialize(Serializers serializers, ExpenseRequestScopeEnum object,
-          {FullType specifiedType = FullType.unspecified}) =>
-      _toWire[object.name] ?? object.name;
-
-  @override
-  ExpenseRequestScopeEnum deserialize(
-          Serializers serializers, Object serialized,
-          {FullType specifiedType = FullType.unspecified}) =>
-      ExpenseRequestScopeEnum.valueOf(
-          _fromWire[serialized] ?? (serialized is String ? serialized : ''));
-}
-
 class _$ExpenseRequest extends ExpenseRequest {
   @override
   final int amountCents;
@@ -151,8 +98,6 @@ class _$ExpenseRequest extends ExpenseRequest {
   final int installmentCount;
   @override
   final ExpenseRequestPaymentMethodEnum paymentMethod;
-  @override
-  final ExpenseRequestScopeEnum scope;
 
   factory _$ExpenseRequest([void Function(ExpenseRequestBuilder)? updates]) =>
       (ExpenseRequestBuilder()..update(updates))._build();
@@ -163,8 +108,7 @@ class _$ExpenseRequest extends ExpenseRequest {
       required this.date,
       required this.description,
       required this.installmentCount,
-      required this.paymentMethod,
-      required this.scope})
+      required this.paymentMethod})
       : super._();
   @override
   ExpenseRequest rebuild(void Function(ExpenseRequestBuilder) updates) =>
@@ -182,8 +126,7 @@ class _$ExpenseRequest extends ExpenseRequest {
         date == other.date &&
         description == other.description &&
         installmentCount == other.installmentCount &&
-        paymentMethod == other.paymentMethod &&
-        scope == other.scope;
+        paymentMethod == other.paymentMethod;
   }
 
   @override
@@ -195,7 +138,6 @@ class _$ExpenseRequest extends ExpenseRequest {
     _$hash = $jc(_$hash, description.hashCode);
     _$hash = $jc(_$hash, installmentCount.hashCode);
     _$hash = $jc(_$hash, paymentMethod.hashCode);
-    _$hash = $jc(_$hash, scope.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -208,8 +150,7 @@ class _$ExpenseRequest extends ExpenseRequest {
           ..add('date', date)
           ..add('description', description)
           ..add('installmentCount', installmentCount)
-          ..add('paymentMethod', paymentMethod)
-          ..add('scope', scope))
+          ..add('paymentMethod', paymentMethod))
         .toString();
   }
 }
@@ -244,10 +185,6 @@ class ExpenseRequestBuilder
   set paymentMethod(ExpenseRequestPaymentMethodEnum? paymentMethod) =>
       _$this._paymentMethod = paymentMethod;
 
-  ExpenseRequestScopeEnum? _scope;
-  ExpenseRequestScopeEnum? get scope => _$this._scope;
-  set scope(ExpenseRequestScopeEnum? scope) => _$this._scope = scope;
-
   ExpenseRequestBuilder() {
     ExpenseRequest._defaults(this);
   }
@@ -261,7 +198,6 @@ class ExpenseRequestBuilder
       _description = $v.description;
       _installmentCount = $v.installmentCount;
       _paymentMethod = $v.paymentMethod;
-      _scope = $v.scope;
       _$v = null;
     }
     return this;
@@ -295,8 +231,6 @@ class ExpenseRequestBuilder
               installmentCount, r'ExpenseRequest', 'installmentCount'),
           paymentMethod: BuiltValueNullFieldError.checkNotNull(
               paymentMethod, r'ExpenseRequest', 'paymentMethod'),
-          scope: BuiltValueNullFieldError.checkNotNull(
-              scope, r'ExpenseRequest', 'scope'),
         );
     replace(_$result);
     return _$result;

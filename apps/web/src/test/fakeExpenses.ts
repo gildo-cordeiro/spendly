@@ -24,7 +24,6 @@ export function expense(overrides: Partial<Expense> = {}): Expense {
     installmentCount: 1,
     installments: [{ number: 1, amountCents: 23450, dueDate: new Date(2026, 11, 5), paid: false }],
     registeredBy: { id: 'u-1', name: 'Gildo' },
-    scope: 'PERSONAL',
     createdAt: new Date(2026, 11, 5),
     ...overrides,
   }
@@ -50,7 +49,6 @@ export const tvInstallments = expense({
     { number: 3, amountCents: 100000, dueDate: new Date(2026, 11, 20), paid: false },
   ],
   registeredBy: { id: 'u-2', name: 'Ana' },
-  scope: 'SHARED',
 })
 
 export function summary(overrides: Partial<MonthlySummary> = {}): MonthlySummary {

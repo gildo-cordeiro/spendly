@@ -28,6 +28,7 @@ class CategoriesApi {
   ///
   /// Parameters:
   /// * [id] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -39,6 +40,7 @@ class CategoriesApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<Category>> archiveCategory({ 
     required String id,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -65,9 +67,14 @@ class CategoriesApi {
       validateStatus: validateStatus,
     );
 
+    final _queryParameters = <String, dynamic>{
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
+    };
+
     final _response = await _dio.request<Object>(
       _path,
       options: _options,
+      queryParameters: _queryParameters,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,
@@ -105,10 +112,11 @@ class CategoriesApi {
   }
 
   /// Cria uma categoria
-  /// O nome não pode repetir o de outra categoria ativa do usuário (CATEGORY_NAME_TAKEN).
+  /// O nome não pode repetir o de outra categoria ativa do mesmo perfil (CATEGORY_NAME_TAKEN).
   ///
   /// Parameters:
   /// * [categoryRequest] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -120,6 +128,7 @@ class CategoriesApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<Category>> createCategory({ 
     required CategoryRequest categoryRequest,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -147,6 +156,10 @@ class CategoriesApi {
       validateStatus: validateStatus,
     );
 
+    final _queryParameters = <String, dynamic>{
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
+    };
+
     dynamic _bodyData;
 
     try {
@@ -158,6 +171,7 @@ class CategoriesApi {
          requestOptions: _options.compose(
           _dio.options,
           _path,
+          queryParameters: _queryParameters,
         ),
         type: DioExceptionType.unknown,
         error: error,
@@ -169,6 +183,7 @@ class CategoriesApi {
       _path,
       data: _bodyData,
       options: _options,
+      queryParameters: _queryParameters,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,
@@ -211,6 +226,7 @@ class CategoriesApi {
   /// Parameters:
   /// * [id] 
   /// * [moveExpensesTo] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -223,6 +239,7 @@ class CategoriesApi {
   Future<Response<void>> deleteCategory({ 
     required String id,
     String? moveExpensesTo,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -251,6 +268,7 @@ class CategoriesApi {
 
     final _queryParameters = <String, dynamic>{
       if (moveExpensesTo != null) r'moveExpensesTo': encodeQueryParameter(_serializers, moveExpensesTo, const FullType(String)),
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
     };
 
     final _response = await _dio.request<Object>(
@@ -265,11 +283,12 @@ class CategoriesApi {
     return _response;
   }
 
-  /// Devolve uma categoria do usuário
+  /// Devolve uma categoria do perfil ativo
   /// 
   ///
   /// Parameters:
   /// * [id] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -281,6 +300,7 @@ class CategoriesApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<Category>> getCategory({ 
     required String id,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -307,9 +327,14 @@ class CategoriesApi {
       validateStatus: validateStatus,
     );
 
+    final _queryParameters = <String, dynamic>{
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
+    };
+
     final _response = await _dio.request<Object>(
       _path,
       options: _options,
+      queryParameters: _queryParameters,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,
@@ -346,11 +371,12 @@ class CategoriesApi {
     );
   }
 
-  /// Lista as categorias do usuário, em ordem alfabética
+  /// Lista as categorias do perfil ativo, em ordem alfabética
   /// 
   ///
   /// Parameters:
   /// * [includeArchived] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -362,6 +388,7 @@ class CategoriesApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<BuiltList<Category>>> listCategories({ 
     bool? includeArchived = false,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -390,6 +417,7 @@ class CategoriesApi {
 
     final _queryParameters = <String, dynamic>{
       if (includeArchived != null) r'includeArchived': encodeQueryParameter(_serializers, includeArchived, const FullType(bool)),
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
     };
 
     final _response = await _dio.request<Object>(
@@ -433,11 +461,11 @@ class CategoriesApi {
   }
 
   /// Total gasto por categoria no mês
-  /// Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. Soma as parcelas que vencem no mês. Sem scope, soma pessoais e compartilhadas.
+  /// Só categorias com despesas do perfil ativo no mês, da maior para a menor. Soma as parcelas que vencem no mês.
   ///
   /// Parameters:
   /// * [month] 
-  /// * [scope] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -449,7 +477,7 @@ class CategoriesApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<BuiltList<CategorySpending>>> listCategorySpending({ 
     required String month,
-    String? scope,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -478,7 +506,7 @@ class CategoriesApi {
 
     final _queryParameters = <String, dynamic>{
       r'month': encodeQueryParameter(_serializers, month, const FullType(String)),
-      if (scope != null) r'scope': encodeQueryParameter(_serializers, scope, const FullType(String)),
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
     };
 
     final _response = await _dio.request<Object>(
@@ -526,6 +554,7 @@ class CategoriesApi {
   ///
   /// Parameters:
   /// * [id] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -537,6 +566,7 @@ class CategoriesApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<Category>> unarchiveCategory({ 
     required String id,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -563,9 +593,14 @@ class CategoriesApi {
       validateStatus: validateStatus,
     );
 
+    final _queryParameters = <String, dynamic>{
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
+    };
+
     final _response = await _dio.request<Object>(
       _path,
       options: _options,
+      queryParameters: _queryParameters,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,
@@ -608,6 +643,7 @@ class CategoriesApi {
   /// Parameters:
   /// * [id] 
   /// * [categoryRequest] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -620,6 +656,7 @@ class CategoriesApi {
   Future<Response<Category>> updateCategory({ 
     required String id,
     required CategoryRequest categoryRequest,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -647,6 +684,10 @@ class CategoriesApi {
       validateStatus: validateStatus,
     );
 
+    final _queryParameters = <String, dynamic>{
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
+    };
+
     dynamic _bodyData;
 
     try {
@@ -658,6 +699,7 @@ class CategoriesApi {
          requestOptions: _options.compose(
           _dio.options,
           _path,
+          queryParameters: _queryParameters,
         ),
         type: DioExceptionType.unknown,
         error: error,
@@ -669,6 +711,7 @@ class CategoriesApi {
       _path,
       data: _bodyData,
       options: _options,
+      queryParameters: _queryParameters,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,

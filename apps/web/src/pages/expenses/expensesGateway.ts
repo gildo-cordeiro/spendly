@@ -10,7 +10,6 @@ import {
   type Expense,
   type ExpensePaymentMethodEnum,
   type ExpenseRequest,
-  type ExpenseScopeEnum,
   ExpensesApi,
   HistoryApi,
   type Income,
@@ -32,17 +31,15 @@ import { useAuthSession } from '../../auth/authContext'
 import type { AuthSession } from '../../auth/authSession'
 
 export type PaymentMethod = ExpensePaymentMethodEnum
-export type ExpenseScope = ExpenseScopeEnum
 
 export type ExpenseFilters = {
   categoryId?: string
   paymentMethod?: PaymentMethod
-  scope?: ExpenseScope
 }
 
 export type ExpensesGateway = {
   listExpenses(month: string, filters: ExpenseFilters): Promise<MonthlyExpense[]>
-  monthlySummary(month: string, scope: ExpenseScope | undefined): Promise<MonthlySummary>
+  monthlySummary(month: string): Promise<MonthlySummary>
   listCategories(includeArchived?: boolean): Promise<Category[]>
   categorySpending(month: string): Promise<CategorySpending[]>
   createCategory(request: CategoryRequest): Promise<Category>
@@ -56,7 +53,7 @@ export type ExpensesGateway = {
   payInstallment(id: string, number: number): Promise<Expense>
   unpayInstallment(id: string, number: number): Promise<Expense>
   monthlyHistory(from: string, to: string): Promise<MonthPoint[]>
-  monthDistribution(month: string, scope: ExpenseScope | undefined): Promise<MonthDistribution>
+  monthDistribution(month: string): Promise<MonthDistribution>
   monthlyPlan(month: string): Promise<MonthlyPlan | null>
   setMonthlyPlan(month: string, request: PlanRequest): Promise<MonthlyPlan>
   repeatPreviousPlan(month: string): Promise<MonthlyPlan>
@@ -101,8 +98,8 @@ export function apiExpensesGateway(session: AuthSession): ExpensesGateway {
     session.authorized((token) => call(new AccountApi(configuration(token))))
   return {
     listExpenses: (month, filters) => expenses((api) => api.listExpenses({ month, ...filters })),
-    monthlySummary: (month, scope) =>
-      session.authorized((token) => new SummariesApi(configuration(token)).getMonthlySummary({ month, scope })),
+    monthlySummary: (month) =>
+      session.authorized((token) => new SummariesApi(configuration(token)).getMonthlySummary({ month })),
     listCategories: (includeArchived) => categories((api) => api.listCategories({ includeArchived })),
     categorySpending: (month) => categories((api) => api.listCategorySpending({ month })),
     createCategory: (request) => categories((api) => api.createCategory({ categoryRequest: request })),
@@ -117,8 +114,8 @@ export function apiExpensesGateway(session: AuthSession): ExpensesGateway {
     unpayInstallment: (id, number) => expenses((api) => api.unpayInstallment({ id, number })),
     monthlyHistory: (from, to) =>
       session.authorized((token) => new HistoryApi(configuration(token)).listMonthlyHistory({ from, to })),
-    monthDistribution: (month, scope) =>
-      session.authorized((token) => new HistoryApi(configuration(token)).getMonthDistribution({ month, scope })),
+    monthDistribution: (month) =>
+      session.authorized((token) => new HistoryApi(configuration(token)).getMonthDistribution({ month })),
     monthlyPlan: (month) => orNotFound(plans((api) => api.getMonthlyPlan({ month }))),
     setMonthlyPlan: (month, request) => plans((api) => api.setMonthlyPlan({ month, planRequest: request })),
     repeatPreviousPlan: (month) => plans((api) => api.repeatPreviousPlan({ month })),

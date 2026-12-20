@@ -18,12 +18,20 @@ export interface ArchiveCategoryRequest {
      *
      */
     id: string;
+    /**
+     *
+     */
+    profile?: ArchiveCategoryProfileEnum;
 }
 export interface CreateCategoryRequest {
     /**
      *
      */
     categoryRequest: CategoryRequest;
+    /**
+     *
+     */
+    profile?: CreateCategoryProfileEnum;
 }
 export interface DeleteCategoryRequest {
     /**
@@ -34,18 +42,30 @@ export interface DeleteCategoryRequest {
      *
      */
     moveExpensesTo?: string;
+    /**
+     *
+     */
+    profile?: DeleteCategoryProfileEnum;
 }
 export interface GetCategoryRequest {
     /**
      *
      */
     id: string;
+    /**
+     *
+     */
+    profile?: GetCategoryProfileEnum;
 }
 export interface ListCategoriesRequest {
     /**
      *
      */
     includeArchived?: boolean;
+    /**
+     *
+     */
+    profile?: ListCategoriesProfileEnum;
 }
 export interface ListCategorySpendingRequest {
     /**
@@ -55,13 +75,17 @@ export interface ListCategorySpendingRequest {
     /**
      *
      */
-    scope?: ListCategorySpendingScopeEnum;
+    profile?: ListCategorySpendingProfileEnum;
 }
 export interface UnarchiveCategoryRequest {
     /**
      *
      */
     id: string;
+    /**
+     *
+     */
+    profile?: UnarchiveCategoryProfileEnum;
 }
 export interface UpdateCategoryRequest {
     /**
@@ -72,6 +96,10 @@ export interface UpdateCategoryRequest {
      *
      */
     categoryRequest: CategoryRequest;
+    /**
+     *
+     */
+    profile?: UpdateCategoryProfileEnum;
 }
 /**
  *
@@ -96,12 +124,12 @@ export declare class CategoriesApi extends runtime.BaseAPI {
      */
     createCategoryRequestOpts(requestParameters: CreateCategoryRequest): Promise<runtime.RequestOpts>;
     /**
-     * O nome não pode repetir o de outra categoria ativa do usuário (CATEGORY_NAME_TAKEN).
+     * O nome não pode repetir o de outra categoria ativa do mesmo perfil (CATEGORY_NAME_TAKEN).
      * Cria uma categoria
      */
     createCategoryRaw(requestParameters: CreateCategoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Category>>;
     /**
-     * O nome não pode repetir o de outra categoria ativa do usuário (CATEGORY_NAME_TAKEN).
+     * O nome não pode repetir o de outra categoria ativa do mesmo perfil (CATEGORY_NAME_TAKEN).
      * Cria uma categoria
      */
     createCategory(requestParameters: CreateCategoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Category>;
@@ -124,11 +152,11 @@ export declare class CategoriesApi extends runtime.BaseAPI {
      */
     getCategoryRequestOpts(requestParameters: GetCategoryRequest): Promise<runtime.RequestOpts>;
     /**
-     * Devolve uma categoria do usuário
+     * Devolve uma categoria do perfil ativo
      */
     getCategoryRaw(requestParameters: GetCategoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Category>>;
     /**
-     * Devolve uma categoria do usuário
+     * Devolve uma categoria do perfil ativo
      */
     getCategory(requestParameters: GetCategoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Category>;
     /**
@@ -136,11 +164,11 @@ export declare class CategoriesApi extends runtime.BaseAPI {
      */
     listCategoriesRequestOpts(requestParameters: ListCategoriesRequest): Promise<runtime.RequestOpts>;
     /**
-     * Lista as categorias do usuário, em ordem alfabética
+     * Lista as categorias do perfil ativo, em ordem alfabética
      */
     listCategoriesRaw(requestParameters: ListCategoriesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<Category>>>;
     /**
-     * Lista as categorias do usuário, em ordem alfabética
+     * Lista as categorias do perfil ativo, em ordem alfabética
      */
     listCategories(requestParameters?: ListCategoriesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Category>>;
     /**
@@ -148,12 +176,12 @@ export declare class CategoriesApi extends runtime.BaseAPI {
      */
     listCategorySpendingRequestOpts(requestParameters: ListCategorySpendingRequest): Promise<runtime.RequestOpts>;
     /**
-     * Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. Soma as parcelas que vencem no mês. Sem scope, soma pessoais e compartilhadas.
+     * Só categorias com despesas do perfil ativo no mês, da maior para a menor. Soma as parcelas que vencem no mês.
      * Total gasto por categoria no mês
      */
     listCategorySpendingRaw(requestParameters: ListCategorySpendingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<CategorySpending>>>;
     /**
-     * Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. Soma as parcelas que vencem no mês. Sem scope, soma pessoais e compartilhadas.
+     * Só categorias com despesas do perfil ativo no mês, da maior para a menor. Soma as parcelas que vencem no mês.
      * Total gasto por categoria no mês
      */
     listCategorySpending(requestParameters: ListCategorySpendingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<CategorySpending>>;
@@ -185,8 +213,64 @@ export declare class CategoriesApi extends runtime.BaseAPI {
 /**
  * @export
  */
-export declare const ListCategorySpendingScopeEnum: {
+export declare const ArchiveCategoryProfileEnum: {
     readonly Personal: "PERSONAL";
-    readonly Shared: "SHARED";
+    readonly Couple: "COUPLE";
 };
-export type ListCategorySpendingScopeEnum = typeof ListCategorySpendingScopeEnum[keyof typeof ListCategorySpendingScopeEnum];
+export type ArchiveCategoryProfileEnum = typeof ArchiveCategoryProfileEnum[keyof typeof ArchiveCategoryProfileEnum];
+/**
+ * @export
+ */
+export declare const CreateCategoryProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type CreateCategoryProfileEnum = typeof CreateCategoryProfileEnum[keyof typeof CreateCategoryProfileEnum];
+/**
+ * @export
+ */
+export declare const DeleteCategoryProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type DeleteCategoryProfileEnum = typeof DeleteCategoryProfileEnum[keyof typeof DeleteCategoryProfileEnum];
+/**
+ * @export
+ */
+export declare const GetCategoryProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type GetCategoryProfileEnum = typeof GetCategoryProfileEnum[keyof typeof GetCategoryProfileEnum];
+/**
+ * @export
+ */
+export declare const ListCategoriesProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type ListCategoriesProfileEnum = typeof ListCategoriesProfileEnum[keyof typeof ListCategoriesProfileEnum];
+/**
+ * @export
+ */
+export declare const ListCategorySpendingProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type ListCategorySpendingProfileEnum = typeof ListCategorySpendingProfileEnum[keyof typeof ListCategorySpendingProfileEnum];
+/**
+ * @export
+ */
+export declare const UnarchiveCategoryProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type UnarchiveCategoryProfileEnum = typeof UnarchiveCategoryProfileEnum[keyof typeof UnarchiveCategoryProfileEnum];
+/**
+ * @export
+ */
+export declare const UpdateCategoryProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type UpdateCategoryProfileEnum = typeof UpdateCategoryProfileEnum[keyof typeof UpdateCategoryProfileEnum];

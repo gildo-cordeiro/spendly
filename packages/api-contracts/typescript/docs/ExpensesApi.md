@@ -4,7 +4,7 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**createExpense**](ExpensesApi.md#createexpense) | **POST** /v1/expenses | Registra uma despesa em nome do usuário logado |
+| [**createExpense**](ExpensesApi.md#createexpense) | **POST** /v1/expenses | Registra uma despesa no perfil ativo, em nome do usuário logado |
 | [**deleteExpense**](ExpensesApi.md#deleteexpense) | **DELETE** /v1/expenses/{id} | Exclui uma despesa e suas parcelas |
 | [**getExpense**](ExpensesApi.md#getexpense) | **GET** /v1/expenses/{id} | Devolve uma despesa |
 | [**listDailyExpenses**](ExpensesApi.md#listdailyexpenses) | **GET** /v1/expenses/daily | Lista as tarefas do dia: parcelas que vencem na data e despesas registradas nela |
@@ -17,11 +17,11 @@ All URIs are relative to *http://localhost*
 
 ## createExpense
 
-> Expense createExpense(expenseRequest)
+> Expense createExpense(expenseRequest, profile)
 
-Registra uma despesa em nome do usuário logado
+Registra uma despesa no perfil ativo, em nome do usuário logado
 
-A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY). As parcelas são geradas na mesma operação.
+A categoria precisa ser do mesmo perfil e estar ativa (INVALID_CATEGORY). As parcelas são geradas na mesma operação.
 
 ### Example
 
@@ -43,6 +43,8 @@ async function example() {
   const body = {
     // ExpenseRequest
     expenseRequest: ...,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies CreateExpenseRequest;
 
   try {
@@ -63,6 +65,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **expenseRequest** | [ExpenseRequest](ExpenseRequest.md) |  | |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
@@ -89,7 +92,7 @@ example().catch(console.error);
 
 ## deleteExpense
 
-> deleteExpense(id)
+> deleteExpense(id, profile)
 
 Exclui uma despesa e suas parcelas
 
@@ -115,6 +118,8 @@ async function example() {
   const body = {
     // string
     id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies DeleteExpenseRequest;
 
   try {
@@ -135,6 +140,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **id** | `string` |  | [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
@@ -161,7 +167,7 @@ example().catch(console.error);
 
 ## getExpense
 
-> Expense getExpense(id)
+> Expense getExpense(id, profile)
 
 Devolve uma despesa
 
@@ -185,6 +191,8 @@ async function example() {
   const body = {
     // string
     id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies GetExpenseRequest;
 
   try {
@@ -205,6 +213,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **id** | `string` |  | [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
@@ -231,7 +240,7 @@ example().catch(console.error);
 
 ## listDailyExpenses
 
-> Array&lt;MonthlyExpense&gt; listDailyExpenses(date)
+> Array&lt;MonthlyExpense&gt; listDailyExpenses(date, profile)
 
 Lista as tarefas do dia: parcelas que vencem na data e despesas registradas nela
 
@@ -257,6 +266,8 @@ async function example() {
   const body = {
     // Date
     date: 2013-10-20,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies ListDailyExpensesRequest;
 
   try {
@@ -277,6 +288,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **date** | `Date` |  | [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
@@ -303,11 +315,11 @@ example().catch(console.error);
 
 ## listExpenses
 
-> Array&lt;MonthlyExpense&gt; listExpenses(month, categoryId, paymentMethod, scope)
+> Array&lt;MonthlyExpense&gt; listExpenses(month, categoryId, paymentMethod, profile)
 
 Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
 
-Despesas registradas pelo usuário. Cada item traz a parcela do mês; compra à vista entra no mês da compra.
+Despesas do perfil ativo (pessoal ou casal). Cada item traz a parcela do mês; compra à vista entra no mês da compra.
 
 ### Example
 
@@ -333,8 +345,8 @@ async function example() {
     categoryId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
     // 'CREDIT' | 'DEBIT' | 'PIX' | 'CASH' | 'OTHER' (optional)
     paymentMethod: paymentMethod_example,
-    // 'PERSONAL' | 'SHARED' (optional)
-    scope: scope_example,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies ListExpensesRequest;
 
   try {
@@ -357,7 +369,7 @@ example().catch(console.error);
 | **month** | `string` |  | [Defaults to `undefined`] |
 | **categoryId** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **paymentMethod** | `CREDIT`, `DEBIT`, `PIX`, `CASH`, `OTHER` |  | [Optional] [Defaults to `undefined`] [Enum: CREDIT, DEBIT, PIX, CASH, OTHER] |
-| **scope** | `PERSONAL`, `SHARED` |  | [Optional] [Defaults to `undefined`] [Enum: PERSONAL, SHARED] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
@@ -384,7 +396,7 @@ example().catch(console.error);
 
 ## payInstallment
 
-> Expense payInstallment(id, number)
+> Expense payInstallment(id, number, profile)
 
 Marca a parcela como paga
 
@@ -410,6 +422,8 @@ async function example() {
     id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
     // number
     number: 56,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies PayInstallmentRequest;
 
   try {
@@ -431,6 +445,7 @@ example().catch(console.error);
 |------------- | ------------- | ------------- | -------------|
 | **id** | `string` |  | [Defaults to `undefined`] |
 | **number** | `number` |  | [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
@@ -457,7 +472,7 @@ example().catch(console.error);
 
 ## unpayInstallment
 
-> Expense unpayInstallment(id, number)
+> Expense unpayInstallment(id, number, profile)
 
 Volta a parcela para pendente
 
@@ -483,6 +498,8 @@ async function example() {
     id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
     // number
     number: 56,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies UnpayInstallmentRequest;
 
   try {
@@ -504,6 +521,7 @@ example().catch(console.error);
 |------------- | ------------- | ------------- | -------------|
 | **id** | `string` |  | [Defaults to `undefined`] |
 | **number** | `number` |  | [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
@@ -530,7 +548,7 @@ example().catch(console.error);
 
 ## updateExpense
 
-> Expense updateExpense(id, expenseRequest)
+> Expense updateExpense(id, expenseRequest, profile)
 
 Altera uma despesa
 
@@ -558,6 +576,8 @@ async function example() {
     id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
     // ExpenseRequest
     expenseRequest: ...,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies UpdateExpenseRequest;
 
   try {
@@ -579,6 +599,7 @@ example().catch(console.error);
 |------------- | ------------- | ------------- | -------------|
 | **id** | `string` |  | [Defaults to `undefined`] |
 | **expenseRequest** | [ExpenseRequest](ExpenseRequest.md) |  | |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 

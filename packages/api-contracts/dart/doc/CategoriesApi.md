@@ -12,15 +12,15 @@ Method | HTTP request | Description
 [**archiveCategory**](CategoriesApi.md#archivecategory) | **POST** /v1/categories/{id}/archive | Arquiva a categoria
 [**createCategory**](CategoriesApi.md#createcategory) | **POST** /v1/categories | Cria uma categoria
 [**deleteCategory**](CategoriesApi.md#deletecategory) | **DELETE** /v1/categories/{id} | Exclui a categoria
-[**getCategory**](CategoriesApi.md#getcategory) | **GET** /v1/categories/{id} | Devolve uma categoria do usuário
-[**listCategories**](CategoriesApi.md#listcategories) | **GET** /v1/categories | Lista as categorias do usuário, em ordem alfabética
+[**getCategory**](CategoriesApi.md#getcategory) | **GET** /v1/categories/{id} | Devolve uma categoria do perfil ativo
+[**listCategories**](CategoriesApi.md#listcategories) | **GET** /v1/categories | Lista as categorias do perfil ativo, em ordem alfabética
 [**listCategorySpending**](CategoriesApi.md#listcategoryspending) | **GET** /v1/categories/spending | Total gasto por categoria no mês
 [**unarchiveCategory**](CategoriesApi.md#unarchivecategory) | **POST** /v1/categories/{id}/unarchive | Reativa uma categoria arquivada
 [**updateCategory**](CategoriesApi.md#updatecategory) | **PUT** /v1/categories/{id} | Altera nome, cor, ícone e grupo 50/30/20
 
 
 # **archiveCategory**
-> Category archiveCategory(id)
+> Category archiveCategory(id, profile)
 
 Arquiva a categoria
 
@@ -32,9 +32,10 @@ import 'package:spendly_api/api.dart';
 
 final api = SpendlyApi().getCategoriesApi();
 final String id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final String profile = profile_example; // String | 
 
 try {
-    final response = api.archiveCategory(id);
+    final response = api.archiveCategory(id, profile);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling CategoriesApi->archiveCategory: $e\n');
@@ -46,6 +47,7 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **id** | **String**|  | 
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
 
 ### Return type
 
@@ -63,11 +65,11 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **createCategory**
-> Category createCategory(categoryRequest)
+> Category createCategory(categoryRequest, profile)
 
 Cria uma categoria
 
-O nome não pode repetir o de outra categoria ativa do usuário (CATEGORY_NAME_TAKEN).
+O nome não pode repetir o de outra categoria ativa do mesmo perfil (CATEGORY_NAME_TAKEN).
 
 ### Example
 ```dart
@@ -75,9 +77,10 @@ import 'package:spendly_api/api.dart';
 
 final api = SpendlyApi().getCategoriesApi();
 final CategoryRequest categoryRequest = ; // CategoryRequest | 
+final String profile = profile_example; // String | 
 
 try {
-    final response = api.createCategory(categoryRequest);
+    final response = api.createCategory(categoryRequest, profile);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling CategoriesApi->createCategory: $e\n');
@@ -89,6 +92,7 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **categoryRequest** | [**CategoryRequest**](CategoryRequest.md)|  | 
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
 
 ### Return type
 
@@ -106,7 +110,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **deleteCategory**
-> deleteCategory(id, moveExpensesTo)
+> deleteCategory(id, moveExpensesTo, profile)
 
 Exclui a categoria
 
@@ -119,9 +123,10 @@ import 'package:spendly_api/api.dart';
 final api = SpendlyApi().getCategoriesApi();
 final String id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
 final String moveExpensesTo = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final String profile = profile_example; // String | 
 
 try {
-    api.deleteCategory(id, moveExpensesTo);
+    api.deleteCategory(id, moveExpensesTo, profile);
 } on DioException catch (e) {
     print('Exception when calling CategoriesApi->deleteCategory: $e\n');
 }
@@ -133,6 +138,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **id** | **String**|  | 
  **moveExpensesTo** | **String**|  | [optional] 
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
 
 ### Return type
 
@@ -150,9 +156,9 @@ void (empty response body)
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **getCategory**
-> Category getCategory(id)
+> Category getCategory(id, profile)
 
-Devolve uma categoria do usuário
+Devolve uma categoria do perfil ativo
 
 ### Example
 ```dart
@@ -160,9 +166,10 @@ import 'package:spendly_api/api.dart';
 
 final api = SpendlyApi().getCategoriesApi();
 final String id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final String profile = profile_example; // String | 
 
 try {
-    final response = api.getCategory(id);
+    final response = api.getCategory(id, profile);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling CategoriesApi->getCategory: $e\n');
@@ -174,6 +181,7 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **id** | **String**|  | 
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
 
 ### Return type
 
@@ -191,9 +199,9 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **listCategories**
-> BuiltList<Category> listCategories(includeArchived)
+> BuiltList<Category> listCategories(includeArchived, profile)
 
-Lista as categorias do usuário, em ordem alfabética
+Lista as categorias do perfil ativo, em ordem alfabética
 
 ### Example
 ```dart
@@ -201,9 +209,10 @@ import 'package:spendly_api/api.dart';
 
 final api = SpendlyApi().getCategoriesApi();
 final bool includeArchived = true; // bool | 
+final String profile = profile_example; // String | 
 
 try {
-    final response = api.listCategories(includeArchived);
+    final response = api.listCategories(includeArchived, profile);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling CategoriesApi->listCategories: $e\n');
@@ -215,6 +224,7 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **includeArchived** | **bool**|  | [optional] [default to false]
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
 
 ### Return type
 
@@ -232,11 +242,11 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **listCategorySpending**
-> BuiltList<CategorySpending> listCategorySpending(month, scope)
+> BuiltList<CategorySpending> listCategorySpending(month, profile)
 
 Total gasto por categoria no mês
 
-Só categorias com despesas registradas pelo usuário no mês, da maior para a menor. Soma as parcelas que vencem no mês. Sem scope, soma pessoais e compartilhadas.
+Só categorias com despesas do perfil ativo no mês, da maior para a menor. Soma as parcelas que vencem no mês.
 
 ### Example
 ```dart
@@ -244,10 +254,10 @@ import 'package:spendly_api/api.dart';
 
 final api = SpendlyApi().getCategoriesApi();
 final String month = 2026-12; // String | 
-final String scope = scope_example; // String | 
+final String profile = profile_example; // String | 
 
 try {
-    final response = api.listCategorySpending(month, scope);
+    final response = api.listCategorySpending(month, profile);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling CategoriesApi->listCategorySpending: $e\n');
@@ -259,7 +269,7 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **month** | **String**|  | 
- **scope** | **String**|  | [optional] 
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
 
 ### Return type
 
@@ -277,7 +287,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **unarchiveCategory**
-> Category unarchiveCategory(id)
+> Category unarchiveCategory(id, profile)
 
 Reativa uma categoria arquivada
 
@@ -287,9 +297,10 @@ import 'package:spendly_api/api.dart';
 
 final api = SpendlyApi().getCategoriesApi();
 final String id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final String profile = profile_example; // String | 
 
 try {
-    final response = api.unarchiveCategory(id);
+    final response = api.unarchiveCategory(id, profile);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling CategoriesApi->unarchiveCategory: $e\n');
@@ -301,6 +312,7 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **id** | **String**|  | 
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
 
 ### Return type
 
@@ -318,7 +330,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **updateCategory**
-> Category updateCategory(id, categoryRequest)
+> Category updateCategory(id, categoryRequest, profile)
 
 Altera nome, cor, ícone e grupo 50/30/20
 
@@ -329,9 +341,10 @@ import 'package:spendly_api/api.dart';
 final api = SpendlyApi().getCategoriesApi();
 final String id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
 final CategoryRequest categoryRequest = ; // CategoryRequest | 
+final String profile = profile_example; // String | 
 
 try {
-    final response = api.updateCategory(id, categoryRequest);
+    final response = api.updateCategory(id, categoryRequest, profile);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling CategoriesApi->updateCategory: $e\n');
@@ -344,6 +357,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **id** | **String**|  | 
  **categoryRequest** | [**CategoryRequest**](CategoryRequest.md)|  | 
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
 
 ### Return type
 

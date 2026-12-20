@@ -508,6 +508,16 @@ paths:
         schema:
           type: boolean
           default: false
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
       responses:
         "200":
           content:
@@ -525,12 +535,24 @@ paths:
           description: Erro em Problem Details (RFC 9457)
       security:
       - bearerAuth: []
-      summary: "Lista as categorias do usuário, em ordem alfabética"
+      summary: "Lista as categorias do perfil ativo, em ordem alfabética"
       tags:
       - categories
     post:
-      description: O nome não pode repetir o de outra categoria ativa do usuário (CATEGORY_NAME_TAKEN).
+      description: O nome não pode repetir o de outra categoria ativa do mesmo perfil
+        (CATEGORY_NAME_TAKEN).
       operationId: createCategory
+      parameters:
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
       requestBody:
         content:
           application/json:
@@ -557,9 +579,8 @@ paths:
       - categories
   /v1/categories/spending:
     get:
-      description: "Só categorias com despesas registradas pelo usuário no mês, da\
-        \ maior para a menor. Soma as parcelas que vencem no mês. Sem scope, soma\
-        \ pessoais e compartilhadas."
+      description: "Só categorias com despesas do perfil ativo no mês, da maior para\
+        \ a menor. Soma as parcelas que vencem no mês."
       operationId: listCategorySpending
       parameters:
       - in: query
@@ -570,14 +591,15 @@ paths:
           example: 2026-12
           pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
       - in: query
-        name: scope
+        name: profile
         required: false
         schema:
           type: string
-          description: Despesa pessoal ou compartilhada com a conta do casal
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
           enum:
           - PERSONAL
-          - SHARED
+          - COUPLE
       responses:
         "200":
           content:
@@ -617,6 +639,16 @@ paths:
         schema:
           type: string
           format: uuid
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
       responses:
         "204":
           description: No Content
@@ -640,6 +672,16 @@ paths:
         schema:
           type: string
           format: uuid
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
       responses:
         "200":
           content:
@@ -655,7 +697,7 @@ paths:
           description: Erro em Problem Details (RFC 9457)
       security:
       - bearerAuth: []
-      summary: Devolve uma categoria do usuário
+      summary: Devolve uma categoria do perfil ativo
       tags:
       - categories
     put:
@@ -667,6 +709,16 @@ paths:
         schema:
           type: string
           format: uuid
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
       requestBody:
         content:
           application/json:
@@ -703,6 +755,16 @@ paths:
         schema:
           type: string
           format: uuid
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
       responses:
         "200":
           content:
@@ -731,6 +793,16 @@ paths:
         schema:
           type: string
           format: uuid
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
       responses:
         "200":
           content:
@@ -751,8 +823,8 @@ paths:
       - categories
   /v1/expenses:
     get:
-      description: Despesas registradas pelo usuário. Cada item traz a parcela do
-        mês; compra à vista entra no mês da compra.
+      description: Despesas do perfil ativo (pessoal ou casal). Cada item traz a parcela
+        do mês; compra à vista entra no mês da compra.
       operationId: listExpenses
       parameters:
       - in: query
@@ -781,14 +853,15 @@ paths:
           - CASH
           - OTHER
       - in: query
-        name: scope
+        name: profile
         required: false
         schema:
           type: string
-          description: Despesa pessoal ou compartilhada com a conta do casal
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
           enum:
           - PERSONAL
-          - SHARED
+          - COUPLE
       responses:
         "200":
           content:
@@ -811,9 +884,20 @@ paths:
       tags:
       - expenses
     post:
-      description: A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY).
+      description: A categoria precisa ser do mesmo perfil e estar ativa (INVALID_CATEGORY).
         As parcelas são geradas na mesma operação.
       operationId: createExpense
+      parameters:
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
       requestBody:
         content:
           application/json:
@@ -835,7 +919,7 @@ paths:
           description: Erro em Problem Details (RFC 9457)
       security:
       - bearerAuth: []
-      summary: Registra uma despesa em nome do usuário logado
+      summary: "Registra uma despesa no perfil ativo, em nome do usuário logado"
       tags:
       - expenses
   /v1/expenses/daily:
@@ -851,6 +935,16 @@ paths:
         schema:
           type: string
           format: date
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
       responses:
         "200":
           content:
@@ -884,6 +978,16 @@ paths:
         schema:
           type: string
           format: uuid
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
       responses:
         "204":
           description: No Content
@@ -907,6 +1011,16 @@ paths:
         schema:
           type: string
           format: uuid
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
       responses:
         "200":
           content:
@@ -937,6 +1051,16 @@ paths:
         schema:
           type: string
           format: uuid
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
       requestBody:
         content:
           application/json:
@@ -977,6 +1101,16 @@ paths:
         schema:
           type: integer
           format: int32
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
       responses:
         "200":
           content:
@@ -1011,6 +1145,16 @@ paths:
         schema:
           type: integer
           format: int32
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
       responses:
         "200":
           content:
@@ -1032,9 +1176,9 @@ paths:
   /v1/history/months:
     get:
       description: "Um item por mês do intervalo, em ordem cronológica, inclusive\
-        \ meses sem movimento. Despesas são as parcelas que vencem no mês (pessoais\
-        \ e compartilhadas); receitas entram pelo mês de referência e só aparecem\
-        \ com o controle de receitas ligado. O intervalo tem no máximo 24 meses (INVALID_PERIOD)."
+        \ meses sem movimento. Despesas são as parcelas que vencem no mês, do perfil\
+        \ ativo; receitas entram pelo mês de referência, só no perfil pessoal e com\
+        \ o controle de receitas ligado. O intervalo tem no máximo 24 meses (INVALID_PERIOD)."
       operationId: listMonthlyHistory
       parameters:
       - in: query
@@ -1051,6 +1195,16 @@ paths:
           type: string
           example: 2026-12
           pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
       responses:
         "200":
           content:
@@ -1073,8 +1227,7 @@ paths:
       - history
   /v1/history/months/{month}/distribution:
     get:
-      description: "Considera só as parcelas que vencem no mês. Sem scope, soma pessoais\
-        \ e compartilhadas."
+      description: "Considera só as parcelas que vencem no mês, do perfil ativo."
       operationId: getMonthDistribution
       parameters:
       - in: path
@@ -1085,14 +1238,15 @@ paths:
           example: 2026-12
           pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
       - in: query
-        name: scope
+        name: profile
         required: false
         schema:
           type: string
-          description: Despesa pessoal ou compartilhada com a conta do casal
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
           enum:
           - PERSONAL
-          - SHARED
+          - COUPLE
       responses:
         "200":
           content:
@@ -1607,9 +1761,10 @@ paths:
       - shared-account
   /v1/summaries/{month}:
     get:
-      description: "Considera só as parcelas que vencem no mês, das despesas registradas\
-        \ pelo usuário. Serve para qualquer mês, passado ou futuro. Sem scope, soma\
-        \ pessoais e compartilhadas."
+      description: "Considera só as parcelas que vencem no mês, das despesas do perfil\
+        \ ativo (pessoal ou casal). Serve para qualquer mês, passado ou futuro. Receita\
+        \ e orçamento só existem no perfil pessoal por enquanto, e vêm nulos no do\
+        \ casal."
       operationId: getMonthlySummary
       parameters:
       - in: path
@@ -1620,14 +1775,15 @@ paths:
           example: 2026-12
           pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
       - in: query
-        name: scope
+        name: profile
         required: false
         schema:
           type: string
-          description: Despesa pessoal ou compartilhada com a conta do casal
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
           enum:
           - PERSONAL
-          - SHARED
+          - COUPLE
       responses:
         "200":
           content:
@@ -1961,12 +2117,6 @@ components:
           - OTHER
         registeredBy:
           $ref: "#/components/schemas/ExpenseAuthor"
-        scope:
-          type: string
-          description: Despesa pessoal ou compartilhada com a conta do casal
-          enum:
-          - PERSONAL
-          - SHARED
       required:
       - amountCents
       - category
@@ -1978,7 +2128,6 @@ components:
       - installments
       - paymentMethod
       - registeredBy
-      - scope
     ExpenseAuthor:
       type: object
       description: Quem registrou a despesa
@@ -2030,12 +2179,6 @@ components:
           - PIX
           - CASH
           - OTHER
-        scope:
-          type: string
-          description: Despesa pessoal ou compartilhada com a conta do casal
-          enum:
-          - PERSONAL
-          - SHARED
       required:
       - amountCents
       - categoryId
@@ -2043,7 +2186,6 @@ components:
       - description
       - installmentCount
       - paymentMethod
-      - scope
     FieldViolation:
       type: object
       properties:
@@ -2341,8 +2483,8 @@ components:
           type: "null"
           $ref: "#/components/schemas/BudgetStatus"
           description: "Orçamento do mês com saldo e percentual usado, sobre o total\
-            \ do mês (pessoais e compartilhadas, mesmo com scope); nulo quando o mê\
-            s não tem orçamento"
+            \ do mês do perfil; nulo quando o mês não tem orçamento (e no perfil do\
+            \ casal, por enquanto)"
         byBudgetGroup:
           type: array
           description: "Os quatro grupos do 50/30/20, sempre presentes"

@@ -83,14 +83,13 @@ class MonthlySummaryTest(
     }
 
     @Test
-    fun `filtra pessoais e compartilhadas e nao mistura usuarios`() {
-        create(gildo, "Moradia", "Aluguel", 150000, "2026-12-05", scope = "SHARED")
+    fun `nao mistura usuarios`() {
+        create(gildo, "Moradia", "Aluguel", 150000, "2026-12-05")
         create(gildo, "Lazer", "Cinema", 5000, "2026-12-20")
         create(other, "Lazer", "Parcelado da outra", 30000, "2026-12-01", installmentCount = 3)
 
-        summary(gildo, "2026-12", "&scope=SHARED").andExpect { jsonPath("$.totalCents") { value(150000) } }
-        summary(gildo, "2026-12", "&scope=PERSONAL").andExpect {
-            jsonPath("$.totalCents") { value(5000) }
+        summary(gildo, "2026-12").andExpect {
+            jsonPath("$.totalCents") { value(155000) }
             jsonPath("$.upcomingInstallments") { value(empty<Any>()) }
         }
     }
@@ -167,7 +166,6 @@ class MonthlySummaryTest(
         amountCents: Long,
         date: String,
         installmentCount: Int = 1,
-        scope: String = "PERSONAL",
     ): UUID {
         val categoryId = jdbc.queryForObject<UUID>(
             "select id from categories where user_id = ? and name = ?",
@@ -179,7 +177,7 @@ class MonthlySummaryTest(
             contentType = MediaType.APPLICATION_JSON
             content = """
                 {"description":"$description","amountCents":$amountCents,"categoryId":"$categoryId",
-                 "paymentMethod":"CREDIT","date":"$date","installmentCount":$installmentCount,"scope":"$scope"}
+                 "paymentMethod":"CREDIT","date":"$date","installmentCount":$installmentCount}
             """
         }.andExpect { status { isCreated() } }.andReturn().response.contentAsString
         return UUID.fromString(json.readTree(body)["id"].asString())

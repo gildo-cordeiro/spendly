@@ -18,24 +18,40 @@ export interface CreateExpenseRequest {
      *
      */
     expenseRequest: ExpenseRequest;
+    /**
+     *
+     */
+    profile?: CreateExpenseProfileEnum;
 }
 export interface DeleteExpenseRequest {
     /**
      *
      */
     id: string;
+    /**
+     *
+     */
+    profile?: DeleteExpenseProfileEnum;
 }
 export interface GetExpenseRequest {
     /**
      *
      */
     id: string;
+    /**
+     *
+     */
+    profile?: GetExpenseProfileEnum;
 }
 export interface ListDailyExpensesRequest {
     /**
      *
      */
     date: Date;
+    /**
+     *
+     */
+    profile?: ListDailyExpensesProfileEnum;
 }
 export interface ListExpensesRequest {
     /**
@@ -53,7 +69,7 @@ export interface ListExpensesRequest {
     /**
      *
      */
-    scope?: ListExpensesScopeEnum;
+    profile?: ListExpensesProfileEnum;
 }
 export interface PayInstallmentRequest {
     /**
@@ -64,6 +80,10 @@ export interface PayInstallmentRequest {
      *
      */
     number: number;
+    /**
+     *
+     */
+    profile?: PayInstallmentProfileEnum;
 }
 export interface UnpayInstallmentRequest {
     /**
@@ -74,6 +94,10 @@ export interface UnpayInstallmentRequest {
      *
      */
     number: number;
+    /**
+     *
+     */
+    profile?: UnpayInstallmentProfileEnum;
 }
 export interface UpdateExpenseRequest {
     /**
@@ -84,6 +108,10 @@ export interface UpdateExpenseRequest {
      *
      */
     expenseRequest: ExpenseRequest;
+    /**
+     *
+     */
+    profile?: UpdateExpenseProfileEnum;
 }
 /**
  *
@@ -94,13 +122,13 @@ export declare class ExpensesApi extends runtime.BaseAPI {
      */
     createExpenseRequestOpts(requestParameters: CreateExpenseRequest): Promise<runtime.RequestOpts>;
     /**
-     * A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY). As parcelas são geradas na mesma operação.
-     * Registra uma despesa em nome do usuário logado
+     * A categoria precisa ser do mesmo perfil e estar ativa (INVALID_CATEGORY). As parcelas são geradas na mesma operação.
+     * Registra uma despesa no perfil ativo, em nome do usuário logado
      */
     createExpenseRaw(requestParameters: CreateExpenseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Expense>>;
     /**
-     * A categoria precisa ser do usuário e estar ativa (INVALID_CATEGORY). As parcelas são geradas na mesma operação.
-     * Registra uma despesa em nome do usuário logado
+     * A categoria precisa ser do mesmo perfil e estar ativa (INVALID_CATEGORY). As parcelas são geradas na mesma operação.
+     * Registra uma despesa no perfil ativo, em nome do usuário logado
      */
     createExpense(requestParameters: CreateExpenseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Expense>;
     /**
@@ -148,12 +176,12 @@ export declare class ExpensesApi extends runtime.BaseAPI {
      */
     listExpensesRequestOpts(requestParameters: ListExpensesRequest): Promise<runtime.RequestOpts>;
     /**
-     * Despesas registradas pelo usuário. Cada item traz a parcela do mês; compra à vista entra no mês da compra.
+     * Despesas do perfil ativo (pessoal ou casal). Cada item traz a parcela do mês; compra à vista entra no mês da compra.
      * Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
      */
     listExpensesRaw(requestParameters: ListExpensesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<MonthlyExpense>>>;
     /**
-     * Despesas registradas pelo usuário. Cada item traz a parcela do mês; compra à vista entra no mês da compra.
+     * Despesas do perfil ativo (pessoal ou casal). Cada item traz a parcela do mês; compra à vista entra no mês da compra.
      * Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
      */
     listExpenses(requestParameters: ListExpensesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<MonthlyExpense>>;
@@ -199,6 +227,38 @@ export declare class ExpensesApi extends runtime.BaseAPI {
 /**
  * @export
  */
+export declare const CreateExpenseProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type CreateExpenseProfileEnum = typeof CreateExpenseProfileEnum[keyof typeof CreateExpenseProfileEnum];
+/**
+ * @export
+ */
+export declare const DeleteExpenseProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type DeleteExpenseProfileEnum = typeof DeleteExpenseProfileEnum[keyof typeof DeleteExpenseProfileEnum];
+/**
+ * @export
+ */
+export declare const GetExpenseProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type GetExpenseProfileEnum = typeof GetExpenseProfileEnum[keyof typeof GetExpenseProfileEnum];
+/**
+ * @export
+ */
+export declare const ListDailyExpensesProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type ListDailyExpensesProfileEnum = typeof ListDailyExpensesProfileEnum[keyof typeof ListDailyExpensesProfileEnum];
+/**
+ * @export
+ */
 export declare const ListExpensesPaymentMethodEnum: {
     readonly Credit: "CREDIT";
     readonly Debit: "DEBIT";
@@ -210,8 +270,32 @@ export type ListExpensesPaymentMethodEnum = typeof ListExpensesPaymentMethodEnum
 /**
  * @export
  */
-export declare const ListExpensesScopeEnum: {
+export declare const ListExpensesProfileEnum: {
     readonly Personal: "PERSONAL";
-    readonly Shared: "SHARED";
+    readonly Couple: "COUPLE";
 };
-export type ListExpensesScopeEnum = typeof ListExpensesScopeEnum[keyof typeof ListExpensesScopeEnum];
+export type ListExpensesProfileEnum = typeof ListExpensesProfileEnum[keyof typeof ListExpensesProfileEnum];
+/**
+ * @export
+ */
+export declare const PayInstallmentProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type PayInstallmentProfileEnum = typeof PayInstallmentProfileEnum[keyof typeof PayInstallmentProfileEnum];
+/**
+ * @export
+ */
+export declare const UnpayInstallmentProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type UnpayInstallmentProfileEnum = typeof UnpayInstallmentProfileEnum[keyof typeof UnpayInstallmentProfileEnum];
+/**
+ * @export
+ */
+export declare const UpdateExpenseProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type UpdateExpenseProfileEnum = typeof UpdateExpenseProfileEnum[keyof typeof UpdateExpenseProfileEnum];

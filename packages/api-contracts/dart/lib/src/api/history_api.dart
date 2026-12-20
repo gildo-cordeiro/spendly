@@ -23,11 +23,11 @@ class HistoryApi {
   const HistoryApi(this._dio, this._serializers);
 
   /// Distribuição do mês por forma de pagamento e por categoria
-  /// Considera só as parcelas que vencem no mês. Sem scope, soma pessoais e compartilhadas.
+  /// Considera só as parcelas que vencem no mês, do perfil ativo.
   ///
   /// Parameters:
   /// * [month] 
-  /// * [scope] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -39,7 +39,7 @@ class HistoryApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<MonthDistribution>> getMonthDistribution({ 
     required String month,
-    String? scope,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -67,7 +67,7 @@ class HistoryApi {
     );
 
     final _queryParameters = <String, dynamic>{
-      if (scope != null) r'scope': encodeQueryParameter(_serializers, scope, const FullType(String)),
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
     };
 
     final _response = await _dio.request<Object>(
@@ -111,11 +111,12 @@ class HistoryApi {
   }
 
   /// Série mensal de despesas, receitas e saldo para um intervalo de meses
-  /// Um item por mês do intervalo, em ordem cronológica, inclusive meses sem movimento. Despesas são as parcelas que vencem no mês (pessoais e compartilhadas); receitas entram pelo mês de referência e só aparecem com o controle de receitas ligado. O intervalo tem no máximo 24 meses (INVALID_PERIOD).
+  /// Um item por mês do intervalo, em ordem cronológica, inclusive meses sem movimento. Despesas são as parcelas que vencem no mês, do perfil ativo; receitas entram pelo mês de referência, só no perfil pessoal e com o controle de receitas ligado. O intervalo tem no máximo 24 meses (INVALID_PERIOD).
   ///
   /// Parameters:
   /// * [from] 
   /// * [to] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -128,6 +129,7 @@ class HistoryApi {
   Future<Response<BuiltList<MonthPoint>>> listMonthlyHistory({ 
     required String from,
     required String to,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -157,6 +159,7 @@ class HistoryApi {
     final _queryParameters = <String, dynamic>{
       r'from': encodeQueryParameter(_serializers, from, const FullType(String)),
       r'to': encodeQueryParameter(_serializers, to, const FullType(String)),
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
     };
 
     final _response = await _dio.request<Object>(

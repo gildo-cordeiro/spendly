@@ -63,7 +63,6 @@ class ExpenseTest(
             jsonPath("$.paymentMethod") { value("PIX") }
             jsonPath("$.date") { value("2026-12-10") }
             jsonPath("$.installmentCount") { value(1) }
-            jsonPath("$.scope") { value("PERSONAL") }
             jsonPath("$.registeredBy.id") { value(gildo.toString()) }
             jsonPath("$.registeredBy.name") { value("Gildo") }
         }
@@ -80,13 +79,11 @@ class ExpenseTest(
                 amountCents = 60000,
                 paymentMethod = "CREDIT",
                 installmentCount = 6,
-                scope = "SHARED",
             ),
         ).andExpect {
             status { isCreated() }
             jsonPath("$.amountCents") { value(60000) }
             jsonPath("$.installmentCount") { value(6) }
-            jsonPath("$.scope") { value("SHARED") }
         }
     }
 
@@ -120,16 +117,6 @@ class ExpenseTest(
         list(gildo, "month=2026-12&categoryId=$lazer&paymentMethod=PIX").andExpect {
             jsonPath("$[*].expense.description") { value(contains("Show")) }
         }
-    }
-
-    @Test
-    fun `filtra pessoais e compartilhadas`() {
-        val moradia = categoryOf(gildo, "Moradia")
-        create(gildo, expense(moradia, description = "Aluguel", scope = "SHARED"))
-        create(gildo, expense(moradia, description = "Celular", scope = "PERSONAL"))
-
-        list(gildo, "month=2026-12&scope=SHARED").andExpect { jsonPath("$[*].expense.description") { value(contains("Aluguel")) } }
-        list(gildo, "month=2026-12&scope=PERSONAL").andExpect { jsonPath("$[*].expense.description") { value(contains("Celular")) } }
     }
 
     @Test
@@ -217,7 +204,7 @@ class ExpenseTest(
         ).andExpect {
             status { isBadRequest() }
             jsonPath("$.code") { value("VALIDATION_FAILED") }
-            jsonPath("$.errors[*].field") { value(hasItems("description", "amountCents", "installmentCount", "scope")) }
+            jsonPath("$.errors[*].field") { value(hasItems("description", "amountCents", "installmentCount")) }
         }
         create(gildo, expense(categoryOf(gildo, "Lazer"), paymentMethod = "BOLETO")).andExpect {
             status { isBadRequest() }
@@ -277,15 +264,14 @@ class ExpenseTest(
     @Test
     fun `mudar a data leva a parcela para o novo mes, com os filtros valendo nos meses seguintes`() {
         val moradia = categoryOf(gildo, "Moradia")
-        val id = create(gildo, expense(moradia, amountCents = 20000, date = "2026-12-10", installmentCount = 2, scope = "SHARED"))
+        val id = create(gildo, expense(moradia, amountCents = 20000, date = "2026-12-10", installmentCount = 2))
             .id()
 
-        list(gildo, "month=2027-01&categoryId=$moradia&scope=SHARED").andExpect {
+        list(gildo, "month=2027-01&categoryId=$moradia").andExpect {
             jsonPath("$[0].installment.number") { value(2) }
         }
-        list(gildo, "month=2027-01&scope=PERSONAL").andExpect { jsonPath("$") { value(empty<Any>()) } }
 
-        update(gildo, id, expense(moradia, amountCents = 20000, date = "2027-02-10", installmentCount = 2, scope = "SHARED"))
+        update(gildo, id, expense(moradia, amountCents = 20000, date = "2027-02-10", installmentCount = 2))
         list(gildo, "month=2026-12").andExpect { jsonPath("$") { value(empty<Any>()) } }
         list(gildo, "month=2027-03").andExpect { jsonPath("$[0].installment.number") { value(2) } }
         mvc.get("/v1/categories/spending?month=2027-02") { with(asUser(gildo)) }
@@ -394,10 +380,9 @@ class ExpenseTest(
         paymentMethod: String = "PIX",
         date: String = "2026-12-10",
         installmentCount: Int = 1,
-        scope: String = "PERSONAL",
     ) = """
         {"description":"$description","amountCents":$amountCents,"categoryId":"$categoryId",
-         "paymentMethod":"$paymentMethod","date":"$date","installmentCount":$installmentCount,"scope":"$scope"}
+         "paymentMethod":"$paymentMethod","date":"$date","installmentCount":$installmentCount}
     """
 
     private fun register(name: String, email: String): UUID {

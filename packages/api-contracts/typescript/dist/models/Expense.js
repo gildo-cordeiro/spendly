@@ -13,7 +13,7 @@
  * Do not edit the class manually.
  */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ExpenseScopeEnum = exports.ExpensePaymentMethodEnum = void 0;
+exports.ExpensePaymentMethodEnum = void 0;
 exports.instanceOfExpense = instanceOfExpense;
 exports.ExpenseFromJSON = ExpenseFromJSON;
 exports.ExpenseFromJSONTyped = ExpenseFromJSONTyped;
@@ -32,13 +32,6 @@ exports.ExpensePaymentMethodEnum = {
     Pix: 'PIX',
     Cash: 'CASH',
     Other: 'OTHER',
-};
-/**
- * @export
- */
-exports.ExpenseScopeEnum = {
-    Personal: 'PERSONAL',
-    Shared: 'SHARED',
 };
 /**
  * Check if a given object implements the Expense interface.
@@ -64,8 +57,6 @@ function instanceOfExpense(value) {
         return false;
     if (!('registeredBy' in value) || value['registeredBy'] === undefined)
         return false;
-    if (!('scope' in value) || value['scope'] === undefined)
-        return false;
     return true;
 }
 function ExpenseFromJSON(json) {
@@ -86,7 +77,6 @@ function ExpenseFromJSONTyped(json, ignoreDiscriminator) {
         'installments': (json['installments'].map(Installment_1.InstallmentFromJSON)),
         'paymentMethod': json['paymentMethod'],
         'registeredBy': (0, ExpenseAuthor_1.ExpenseAuthorFromJSON)(json['registeredBy']),
-        'scope': json['scope'],
     };
 }
 function ExpenseToJSON(json) {
@@ -107,6 +97,5 @@ function ExpenseToJSONTyped(value, ignoreDiscriminator = false) {
         'installments': (value['installments'].map(Installment_1.InstallmentToJSON)),
         'paymentMethod': value['paymentMethod'],
         'registeredBy': (0, ExpenseAuthor_1.ExpenseAuthorToJSON)(value['registeredBy']),
-        'scope': value['scope'],
     };
 }

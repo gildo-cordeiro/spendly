@@ -12,23 +12,14 @@ import '../auth/safe_emit.dart';
 enum PaymentStatusFilter { paid, pending }
 
 final class SheetFilters extends Equatable {
-  const SheetFilters({
-    this.categoryId,
-    this.paymentMethod,
-    this.scope,
-    this.paymentStatus,
-  });
+  const SheetFilters({this.categoryId, this.paymentMethod, this.paymentStatus});
 
   final String? categoryId;
   final String? paymentMethod;
-  final String? scope;
   final PaymentStatusFilter? paymentStatus;
 
   bool get any =>
-      categoryId != null ||
-      paymentMethod != null ||
-      scope != null ||
-      paymentStatus != null;
+      categoryId != null || paymentMethod != null || paymentStatus != null;
 
   bool get narrowsSummary =>
       categoryId != null || paymentMethod != null || paymentStatus != null;
@@ -36,33 +27,23 @@ final class SheetFilters extends Equatable {
   SheetFilters withCategory(String? value) => SheetFilters(
     categoryId: value,
     paymentMethod: paymentMethod,
-    scope: scope,
     paymentStatus: paymentStatus,
   );
 
   SheetFilters withPaymentMethod(String? value) => SheetFilters(
     categoryId: categoryId,
     paymentMethod: value,
-    scope: scope,
-    paymentStatus: paymentStatus,
-  );
-
-  SheetFilters withScope(String? value) => SheetFilters(
-    categoryId: categoryId,
-    paymentMethod: paymentMethod,
-    scope: value,
     paymentStatus: paymentStatus,
   );
 
   SheetFilters withPaymentStatus(PaymentStatusFilter? value) => SheetFilters(
     categoryId: categoryId,
     paymentMethod: paymentMethod,
-    scope: scope,
     paymentStatus: value,
   );
 
   @override
-  List<Object?> get props => [categoryId, paymentMethod, scope, paymentStatus];
+  List<Object?> get props => [categoryId, paymentMethod, paymentStatus];
 }
 
 enum SheetStatus { loading, loaded, failed }
@@ -147,8 +128,7 @@ class MonthlySheetCubit extends Cubit<MonthlySheetState>
 
   Future<void> applyFilters(SheetFilters filters) {
     if (filters.categoryId == state.filters.categoryId &&
-        filters.paymentMethod == state.filters.paymentMethod &&
-        filters.scope == state.filters.scope) {
+        filters.paymentMethod == state.filters.paymentMethod) {
       safeEmit(
         MonthlySheetState(
           month: state.month,
@@ -204,9 +184,7 @@ class MonthlySheetCubit extends Cubit<MonthlySheetState>
         month: month,
         filters: filters,
         expenses: sameMonth ? state.expenses : const [],
-        summary: sameMonth && filters.scope == state.filters.scope
-            ? state.summary
-            : null,
+        summary: sameMonth ? state.summary : null,
         categories: state.categories,
         updating: state.updating,
       ),
@@ -217,10 +195,9 @@ class MonthlySheetCubit extends Cubit<MonthlySheetState>
           month,
           categoryId: filters.categoryId,
           paymentMethod: filters.paymentMethod,
-          scope: filters.scope,
         ),
       ),
-      _attempt(() => _repository.monthlySummary(month, scope: filters.scope)),
+      _attempt(() => _repository.monthlySummary(month)),
       state.categories.isEmpty
           ? _attempt(_repository.listCategories)
           : Future.value((state.categories, null)),
