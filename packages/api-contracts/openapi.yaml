@@ -2511,6 +2511,39 @@ components:
       required:
       - email
       - password
+    MascotPreference:
+      type: object
+      properties:
+        character:
+          type: string
+          description: Personagem escolhido
+          enum:
+          - PENNY
+          - MAX
+        color:
+          type: string
+          description: "Cor da pelagem, em HEX"
+          example: "#7058C8"
+      required:
+      - character
+      - color
+    MascotPreferenceRequest:
+      type: object
+      properties:
+        character:
+          type: string
+          enum:
+          - PENNY
+          - MAX
+        color:
+          type: string
+          description: "Uma das cores oficiais: #7058C8, #A99AE8, #5487CC, #70C6A5,\
+            \ #F4C56E ou #EF858C"
+          minLength: 1
+          pattern: "^#[0-9A-Fa-f]{6}$"
+      required:
+      - character
+      - color
     MonthDistribution:
       type: object
       properties:
@@ -2754,15 +2787,19 @@ components:
         incomeTrackingEnabled:
           type: boolean
           description: "Quando ligado, o resumo mensal traz as receitas do mês"
+        mascot:
+          $ref: "#/components/schemas/MascotPreference"
+          description: Mascote do usuário; ausente até a primeira escolha
       required:
       - incomeTrackingEnabled
     PreferencesRequest:
       type: object
+      description: Altera só os campos enviados; ao menos um é obrigatório
       properties:
         incomeTrackingEnabled:
           type: boolean
-      required:
-      - incomeTrackingEnabled
+        mascot:
+          $ref: "#/components/schemas/MascotPreferenceRequest"
     RefreshTokenRequest:
       type: object
       properties:

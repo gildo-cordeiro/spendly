@@ -39,6 +39,8 @@ import 'package:spendly_api/src/model/invitation_preview.dart';
 import 'package:spendly_api/src/model/invitation_request.dart';
 import 'package:spendly_api/src/model/invitation_token_request.dart';
 import 'package:spendly_api/src/model/login_request.dart';
+import 'package:spendly_api/src/model/mascot_preference.dart';
+import 'package:spendly_api/src/model/mascot_preference_request.dart';
 import 'package:spendly_api/src/model/month_distribution.dart';
 import 'package:spendly_api/src/model/month_point.dart';
 import 'package:spendly_api/src/model/monthly_expense.dart';
@@ -90,6 +92,8 @@ part 'serializers.g.dart';
   InvitationRequest,
   InvitationTokenRequest,
   LoginRequest,
+  MascotPreference,
+  MascotPreferenceRequest,
   MonthDistribution,
   MonthPoint,
   MonthlyExpense,

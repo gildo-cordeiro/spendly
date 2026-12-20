@@ -135,6 +135,8 @@ All URIs are relative to *http://localhost*
 - [InvitationRequest](docs/InvitationRequest.md)
 - [InvitationTokenRequest](docs/InvitationTokenRequest.md)
 - [LoginRequest](docs/LoginRequest.md)
+- [MascotPreference](docs/MascotPreference.md)
+- [MascotPreferenceRequest](docs/MascotPreferenceRequest.md)
 - [MonthDistribution](docs/MonthDistribution.md)
 - [MonthPoint](docs/MonthPoint.md)
 - [MonthlyExpense](docs/MonthlyExpense.md)

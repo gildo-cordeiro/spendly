@@ -47,6 +47,8 @@ export 'package:spendly_api/src/model/invitation_preview.dart';
 export 'package:spendly_api/src/model/invitation_request.dart';
 export 'package:spendly_api/src/model/invitation_token_request.dart';
 export 'package:spendly_api/src/model/login_request.dart';
+export 'package:spendly_api/src/model/mascot_preference.dart';
+export 'package:spendly_api/src/model/mascot_preference_request.dart';
 export 'package:spendly_api/src/model/month_distribution.dart';
 export 'package:spendly_api/src/model/month_point.dart';
 export 'package:spendly_api/src/model/monthly_expense.dart';

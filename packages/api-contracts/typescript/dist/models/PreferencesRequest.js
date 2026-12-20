@@ -18,12 +18,11 @@ exports.PreferencesRequestFromJSON = PreferencesRequestFromJSON;
 exports.PreferencesRequestFromJSONTyped = PreferencesRequestFromJSONTyped;
 exports.PreferencesRequestToJSON = PreferencesRequestToJSON;
 exports.PreferencesRequestToJSONTyped = PreferencesRequestToJSONTyped;
+const MascotPreferenceRequest_1 = require("./MascotPreferenceRequest");
 /**
  * Check if a given object implements the PreferencesRequest interface.
  */
 function instanceOfPreferencesRequest(value) {
-    if (!('incomeTrackingEnabled' in value) || value['incomeTrackingEnabled'] === undefined)
-        return false;
     return true;
 }
 function PreferencesRequestFromJSON(json) {
@@ -34,7 +33,8 @@ function PreferencesRequestFromJSONTyped(json, ignoreDiscriminator) {
         return json;
     }
     return {
-        'incomeTrackingEnabled': json['incomeTrackingEnabled'],
+        'incomeTrackingEnabled': json['incomeTrackingEnabled'] == null ? undefined : json['incomeTrackingEnabled'],
+        'mascot': json['mascot'] == null ? undefined : (0, MascotPreferenceRequest_1.MascotPreferenceRequestFromJSON)(json['mascot']),
     };
 }
 function PreferencesRequestToJSON(json) {
@@ -46,5 +46,6 @@ function PreferencesRequestToJSONTyped(value, ignoreDiscriminator = false) {
     }
     return {
         'incomeTrackingEnabled': value['incomeTrackingEnabled'],
+        'mascot': (0, MascotPreferenceRequest_1.MascotPreferenceRequestToJSON)(value['mascot']),
     };
 }

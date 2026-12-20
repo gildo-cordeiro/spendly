@@ -18,6 +18,7 @@ exports.PreferencesFromJSON = PreferencesFromJSON;
 exports.PreferencesFromJSONTyped = PreferencesFromJSONTyped;
 exports.PreferencesToJSON = PreferencesToJSON;
 exports.PreferencesToJSONTyped = PreferencesToJSONTyped;
+const MascotPreference_1 = require("./MascotPreference");
 /**
  * Check if a given object implements the Preferences interface.
  */
@@ -35,6 +36,7 @@ function PreferencesFromJSONTyped(json, ignoreDiscriminator) {
     }
     return {
         'incomeTrackingEnabled': json['incomeTrackingEnabled'],
+        'mascot': json['mascot'] == null ? undefined : (0, MascotPreference_1.MascotPreferenceFromJSON)(json['mascot']),
     };
 }
 function PreferencesToJSON(json) {
@@ -46,5 +48,6 @@ function PreferencesToJSONTyped(value, ignoreDiscriminator = false) {
     }
     return {
         'incomeTrackingEnabled': value['incomeTrackingEnabled'],
+        'mascot': (0, MascotPreference_1.MascotPreferenceToJSON)(value['mascot']),
     };
 }

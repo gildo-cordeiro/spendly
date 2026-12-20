@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:spendly_api/src/model/mascot_preference.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -12,11 +13,16 @@ part 'preferences.g.dart';
 ///
 /// Properties:
 /// * [incomeTrackingEnabled] - Quando ligado, o resumo mensal traz as receitas do mês
+/// * [mascot] - Mascote do usuário; ausente até a primeira escolha
 @BuiltValue()
 abstract class Preferences implements Built<Preferences, PreferencesBuilder> {
   /// Quando ligado, o resumo mensal traz as receitas do mês
   @BuiltValueField(wireName: r'incomeTrackingEnabled')
   bool get incomeTrackingEnabled;
+
+  /// Mascote do usuário; ausente até a primeira escolha
+  @BuiltValueField(wireName: r'mascot')
+  MascotPreference? get mascot;
 
   Preferences._();
 
@@ -46,6 +52,13 @@ class _$PreferencesSerializer implements PrimitiveSerializer<Preferences> {
       object.incomeTrackingEnabled,
       specifiedType: const FullType(bool),
     );
+    if (object.mascot != null) {
+      yield r'mascot';
+      yield serializers.serialize(
+        object.mascot,
+        specifiedType: const FullType(MascotPreference),
+      );
+    }
   }
 
   @override
@@ -75,6 +88,14 @@ class _$PreferencesSerializer implements PrimitiveSerializer<Preferences> {
             specifiedType: const FullType(bool),
           ) as bool;
           result.incomeTrackingEnabled = valueDes;
+          break;
+        case r'mascot':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(MascotPreference),
+          ) as MascotPreference?;
+          if (valueDes == null) continue;
+          result.mascot.replace(valueDes);
           break;
         default:
           unhandled.add(key);

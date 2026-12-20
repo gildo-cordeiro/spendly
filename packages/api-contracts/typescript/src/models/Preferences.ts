@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime';
+import type { MascotPreference } from './MascotPreference';
+import {
+    MascotPreferenceFromJSON,
+    MascotPreferenceFromJSONTyped,
+    MascotPreferenceToJSON,
+    MascotPreferenceToJSONTyped,
+} from './MascotPreference';
+
 /**
  * 
  * @export
@@ -23,6 +31,10 @@ export interface Preferences {
      * Quando ligado, o resumo mensal traz as receitas do mês
      */
     incomeTrackingEnabled: boolean;
+    /**
+     * Mascote do usuário; ausente até a primeira escolha
+     */
+    mascot?: MascotPreference;
 }
 
 /**
@@ -44,6 +56,7 @@ export function PreferencesFromJSONTyped(json: any, ignoreDiscriminator: boolean
     return {
         
         'incomeTrackingEnabled': json['incomeTrackingEnabled'],
+        'mascot': json['mascot'] == null ? undefined : MascotPreferenceFromJSON(json['mascot']),
     };
 }
 
@@ -59,6 +72,7 @@ export function PreferencesToJSONTyped(value?: Preferences | null, ignoreDiscrim
     return {
         
         'incomeTrackingEnabled': value['incomeTrackingEnabled'],
+        'mascot': MascotPreferenceToJSON(value['mascot']),
     };
 }
 

@@ -41,6 +41,8 @@ __exportStar(require("./InvitationPreview"), exports);
 __exportStar(require("./InvitationRequest"), exports);
 __exportStar(require("./InvitationTokenRequest"), exports);
 __exportStar(require("./LoginRequest"), exports);
+__exportStar(require("./MascotPreference"), exports);
+__exportStar(require("./MascotPreferenceRequest"), exports);
 __exportStar(require("./MonthDistribution"), exports);
 __exportStar(require("./MonthPoint"), exports);
 __exportStar(require("./MonthlyExpense"), exports);
