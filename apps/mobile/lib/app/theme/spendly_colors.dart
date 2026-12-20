@@ -12,7 +12,7 @@ abstract final class SpendlyColors {
   static const surface = Color(0xFFFFFFFF);
 
   static const textPrimary = Color(0xFF20243A);
-  static const textSecondary = Color(0xFF727B91);
+  static const textSecondary = Color(0xFF646D84);
 
   static const border = Color(0xFFE9EAF0);
 
