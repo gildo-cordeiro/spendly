@@ -56,6 +56,10 @@ import {
  */
 export interface MonthlySummary {
     /**
+     * Receitas do mês menos o total de despesas do mês, em centavos, sem somar meses anteriores; negativo quando as despesas passam das receitas; nulo quando o controle de receitas está desligado
+     */
+    availableBalanceCents?: number | null;
+    /**
      * Orçamento do mês com saldo e percentual usado, sobre o total do mês do perfil; nulo quando o mês não tem orçamento (pessoal ou do casal, conforme o perfil)
      */
     budget?: BudgetStatus;
@@ -132,6 +136,7 @@ export function MonthlySummaryFromJSONTyped(json: any, ignoreDiscriminator: bool
     }
     return {
         
+        'availableBalanceCents': json['availableBalanceCents'] === undefined ? undefined : json['availableBalanceCents'] === null ? null : json['availableBalanceCents'],
         'budget': json['budget'] == null ? undefined : BudgetStatusFromJSON(json['budget']),
         'byBudgetGroup': ((json['byBudgetGroup'] as Array<any>).map(BudgetGroupShareFromJSON)),
         'byCategory': ((json['byCategory'] as Array<any>).map(CategoryShareFromJSON)),
@@ -158,6 +163,7 @@ export function MonthlySummaryToJSONTyped(value?: MonthlySummary | null, ignoreD
 
     return {
         
+        'availableBalanceCents': value['availableBalanceCents'],
         'budget': BudgetStatusToJSON(value['budget']),
         'byBudgetGroup': ((value['byBudgetGroup'] as Array<any>).map(BudgetGroupShareToJSON)),
         'byCategory': ((value['byCategory'] as Array<any>).map(CategoryShareToJSON)),

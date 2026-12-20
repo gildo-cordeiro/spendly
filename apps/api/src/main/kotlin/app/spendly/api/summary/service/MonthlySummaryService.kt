@@ -30,6 +30,7 @@ data class MonthlySummary(
     val upcoming: List<UpcomingInstallment>,
     val byRegistrant: List<RegistrantShare>,
     val incomeCents: Long?,
+    val availableBalanceCents: Long?,
     val budget: BudgetStatus?,
 )
 
@@ -81,6 +82,7 @@ class MonthlySummaryService(
             BudgetGroupShare(group, sum, share)
         }
         val byRegistrant = registrantShares(due, expensesById)
+        val income = incomeCents(owner, month)
         return MonthlySummary(
             month = month,
             totalCents = total,
@@ -89,7 +91,8 @@ class MonthlySummaryService(
             byBudgetGroup = byGroup,
             upcoming = upcoming.map { UpcomingInstallment(expensesById.getValue(it.expenseId), categoryOf(it), it) },
             byRegistrant = byRegistrant,
-            incomeCents = incomeCents(owner, month),
+            incomeCents = income,
+            availableBalanceCents = income?.minus(total),
             budget = budgetStatus(owner, month),
         )
     }

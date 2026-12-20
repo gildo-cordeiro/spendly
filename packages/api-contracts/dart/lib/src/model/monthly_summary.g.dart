@@ -8,6 +8,8 @@ part of 'monthly_summary.dart';
 
 class _$MonthlySummary extends MonthlySummary {
   @override
+  final int? availableBalanceCents;
+  @override
   final BudgetStatus? budget;
   @override
   final BuiltList<BudgetGroupShare> byBudgetGroup;
@@ -36,7 +38,8 @@ class _$MonthlySummary extends MonthlySummary {
       (MonthlySummaryBuilder()..update(updates))._build();
 
   _$MonthlySummary._(
-      {this.budget,
+      {this.availableBalanceCents,
+      this.budget,
       required this.byBudgetGroup,
       required this.byCategory,
       required this.byRegistrant,
@@ -60,6 +63,7 @@ class _$MonthlySummary extends MonthlySummary {
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
     return other is MonthlySummary &&
+        availableBalanceCents == other.availableBalanceCents &&
         budget == other.budget &&
         byBudgetGroup == other.byBudgetGroup &&
         byCategory == other.byCategory &&
@@ -77,6 +81,7 @@ class _$MonthlySummary extends MonthlySummary {
   @override
   int get hashCode {
     var _$hash = 0;
+    _$hash = $jc(_$hash, availableBalanceCents.hashCode);
     _$hash = $jc(_$hash, budget.hashCode);
     _$hash = $jc(_$hash, byBudgetGroup.hashCode);
     _$hash = $jc(_$hash, byCategory.hashCode);
@@ -96,6 +101,7 @@ class _$MonthlySummary extends MonthlySummary {
   @override
   String toString() {
     return (newBuiltValueToStringHelper(r'MonthlySummary')
+          ..add('availableBalanceCents', availableBalanceCents)
           ..add('budget', budget)
           ..add('byBudgetGroup', byBudgetGroup)
           ..add('byCategory', byCategory)
@@ -115,6 +121,11 @@ class _$MonthlySummary extends MonthlySummary {
 class MonthlySummaryBuilder
     implements Builder<MonthlySummary, MonthlySummaryBuilder> {
   _$MonthlySummary? _$v;
+
+  int? _availableBalanceCents;
+  int? get availableBalanceCents => _$this._availableBalanceCents;
+  set availableBalanceCents(int? availableBalanceCents) =>
+      _$this._availableBalanceCents = availableBalanceCents;
 
   BudgetStatusBuilder? _budget;
   BudgetStatusBuilder get budget => _$this._budget ??= BudgetStatusBuilder();
@@ -181,6 +192,7 @@ class MonthlySummaryBuilder
   MonthlySummaryBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
+      _availableBalanceCents = $v.availableBalanceCents;
       _budget = $v.budget?.toBuilder();
       _byBudgetGroup = $v.byBudgetGroup.toBuilder();
       _byCategory = $v.byCategory.toBuilder();
@@ -216,6 +228,7 @@ class MonthlySummaryBuilder
     try {
       _$result = _$v ??
           _$MonthlySummary._(
+            availableBalanceCents: availableBalanceCents,
             budget: _budget?.build(),
             byBudgetGroup: byBudgetGroup.build(),
             byCategory: byCategory.build(),

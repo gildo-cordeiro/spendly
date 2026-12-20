@@ -3142,6 +3142,14 @@ components:
     MonthlySummary:
       type: object
       properties:
+        availableBalanceCents:
+          type:
+          - integer
+          - "null"
+          format: int64
+          description: "Receitas do mês menos o total de despesas do mês, em centavos,\
+            \ sem somar meses anteriores; negativo quando as despesas passam das receitas;\
+            \ nulo quando o controle de receitas está desligado"
         budget:
           type: "null"
           $ref: "#/components/schemas/BudgetStatus"

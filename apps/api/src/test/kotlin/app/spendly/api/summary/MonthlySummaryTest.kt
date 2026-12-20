@@ -19,6 +19,7 @@ import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.ResultActionsDsl
 import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.post
+import org.springframework.test.web.servlet.put
 import tools.jackson.databind.ObjectMapper
 
 @SpringBootTest
@@ -38,6 +39,7 @@ class MonthlySummaryTest(
         jdbc.update("delete from refresh_tokens")
         jdbc.update("delete from auth_sessions")
         jdbc.update("delete from email_verification_tokens")
+        jdbc.update("delete from incomes")
         jdbc.update("delete from expense_installments")
         jdbc.update("delete from expenses")
         jdbc.update("delete from categories")
@@ -145,6 +147,28 @@ class MonthlySummaryTest(
             jsonPath("$.byBudgetGroup[*].shareBasisPoints") { value(contains(0, 0, 0, 0)) }
             jsonPath("$.upcomingInstallments") { value(empty<Any>()) }
         }
+    }
+
+    @Test
+    fun `saldo disponivel e receita do mes menos despesas do mes, podendo ficar negativo`() {
+        create(gildo, "Moradia", "Aluguel", 150000, "2026-12-05")
+        summary(gildo, "2026-12").andExpect { jsonPath("$.availableBalanceCents") { value(org.hamcrest.Matchers.nullValue()) } }
+
+        mvc.put("/v1/account/preferences") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"incomeTrackingEnabled": true}"""
+        }.andExpect { status { isOk() } }
+        mvc.post("/v1/incomes") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"description": "Salário", "amountCents": 400000, "date": "2026-12-05"}"""
+        }.andExpect { status { isCreated() } }
+
+        summary(gildo, "2026-12").andExpect { jsonPath("$.availableBalanceCents") { value(250000) } }
+        create(gildo, "Lazer", "Viagem", 300000, "2026-12-20")
+        summary(gildo, "2026-12").andExpect { jsonPath("$.availableBalanceCents") { value(-50000) } }
+        summary(gildo, "2027-01").andExpect { jsonPath("$.availableBalanceCents") { value(0) } }
     }
 
     @Test

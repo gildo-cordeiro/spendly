@@ -36,6 +36,12 @@ data class MonthlySummaryResponse(
     )
     val incomeCents: Long?,
     @field:Schema(
+        description = "Receitas do mês menos o total de despesas do mês, em centavos, sem somar meses anteriores; " +
+            "negativo quando as despesas passam das receitas; nulo quando o controle de receitas está desligado",
+        nullable = true,
+    )
+    val availableBalanceCents: Long?,
+    @field:Schema(
         description = "Orçamento do mês com saldo e percentual usado, sobre o total do mês do perfil; " +
             "nulo quando o mês não tem orçamento (pessoal ou do casal, conforme o perfil)",
         nullable = true,
@@ -71,6 +77,7 @@ data class MonthlySummaryResponse(
                 RegistrantShareResponse(it.userId, it.name, it.totalCents, it.shareBasisPoints)
             },
             incomeCents = summary.incomeCents,
+            availableBalanceCents = summary.availableBalanceCents,
             budget = summary.budget?.let {
                 BudgetStatusResponse(it.amountCents, it.balanceCents, it.usedBasisPoints)
             },
