@@ -2954,6 +2954,48 @@ components:
       - dueDate
       - number
       - paid
+    InstallmentPurchase:
+      type: object
+      properties:
+        amountCents:
+          type: integer
+          format: int64
+          description: "Valor da parcela que vence no mês seguinte, em centavos"
+        category:
+          $ref: "#/components/schemas/Category"
+        description:
+          type: string
+        dueDate:
+          type: string
+          format: date
+        expenseId:
+          type: string
+          format: uuid
+        installmentCount:
+          type: integer
+          format: int32
+        nextNumber:
+          type: integer
+          format: int32
+          description: Número da parcela que vence no mês seguinte
+        paidCount:
+          type: integer
+          format: int32
+          description: Parcelas já pagas da compra
+        remainingCount:
+          type: integer
+          format: int32
+          description: Parcelas que restam depois da que vence no mês seguinte
+      required:
+      - amountCents
+      - category
+      - description
+      - dueDate
+      - expenseId
+      - installmentCount
+      - nextNumber
+      - paidCount
+      - remainingCount
     InvitationPreview:
       type: object
       properties:
@@ -3179,6 +3221,10 @@ components:
           type: string
           example: 2026-12
           pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+        nextMonthInstallments:
+          $ref: "#/components/schemas/NextMonthInstallments"
+          description: Parcelas pendentes de compras parceladas que vencem no mês
+            seguinte ao do resumo
         paidCents:
           type: integer
           format: int64
@@ -3207,6 +3253,7 @@ components:
       - byRegistrant
       - month
       - nextMonth
+      - nextMonthInstallments
       - paidCents
       - pendingCents
       - previousMonth
@@ -3285,6 +3332,21 @@ components:
       required:
       - code
       - message
+    NextMonthInstallments:
+      type: object
+      properties:
+        purchases:
+          type: array
+          items:
+            $ref: "#/components/schemas/InstallmentPurchase"
+        totalCents:
+          type: integer
+          format: int64
+          description: "Soma das parcelas pendentes que vencem no mês seguinte, em\
+            \ centavos"
+      required:
+      - purchases
+      - totalCents
     PasswordResetRequest:
       type: object
       properties:

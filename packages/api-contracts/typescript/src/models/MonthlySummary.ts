@@ -34,6 +34,13 @@ import {
     UpcomingInstallmentToJSON,
     UpcomingInstallmentToJSONTyped,
 } from './UpcomingInstallment';
+import type { NextMonthInstallments } from './NextMonthInstallments';
+import {
+    NextMonthInstallmentsFromJSON,
+    NextMonthInstallmentsFromJSONTyped,
+    NextMonthInstallmentsToJSON,
+    NextMonthInstallmentsToJSONTyped,
+} from './NextMonthInstallments';
 import type { RegistrantShare } from './RegistrantShare';
 import {
     RegistrantShareFromJSON,
@@ -84,6 +91,10 @@ export interface MonthlySummary {
      */
     nextMonth: string;
     /**
+     * Parcelas pendentes de compras parceladas que vencem no mês seguinte ao do resumo
+     */
+    nextMonthInstallments: NextMonthInstallments;
+    /**
      * Parte do total já marcada como paga, em centavos
      */
     paidCents: number;
@@ -114,6 +125,7 @@ export function instanceOfMonthlySummary(value: object): value is MonthlySummary
     if (!('byRegistrant' in value) || value['byRegistrant'] === undefined) return false;
     if (!('month' in value) || value['month'] === undefined) return false;
     if (!('nextMonth' in value) || value['nextMonth'] === undefined) return false;
+    if (!('nextMonthInstallments' in value) || value['nextMonthInstallments'] === undefined) return false;
     if (!('paidCents' in value) || value['paidCents'] === undefined) return false;
     if (!('pendingCents' in value) || value['pendingCents'] === undefined) return false;
     if (!('previousMonth' in value) || value['previousMonth'] === undefined) return false;
@@ -139,6 +151,7 @@ export function MonthlySummaryFromJSONTyped(json: any, ignoreDiscriminator: bool
         'incomeCents': json['incomeCents'] === undefined ? undefined : json['incomeCents'] === null ? null : json['incomeCents'],
         'month': json['month'],
         'nextMonth': json['nextMonth'],
+        'nextMonthInstallments': NextMonthInstallmentsFromJSON(json['nextMonthInstallments']),
         'paidCents': json['paidCents'],
         'pendingCents': json['pendingCents'],
         'previousMonth': json['previousMonth'],
@@ -165,6 +178,7 @@ export function MonthlySummaryToJSONTyped(value?: MonthlySummary | null, ignoreD
         'incomeCents': value['incomeCents'],
         'month': value['month'],
         'nextMonth': value['nextMonth'],
+        'nextMonthInstallments': NextMonthInstallmentsToJSON(value['nextMonthInstallments']),
         'paidCents': value['paidCents'],
         'pendingCents': value['pendingCents'],
         'previousMonth': value['previousMonth'],

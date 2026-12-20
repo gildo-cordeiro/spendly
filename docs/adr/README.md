@@ -57,3 +57,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0029](0029-humor-financeiro.md) | Humor financeiro (4 estados) calculado na API, por perfil | Aceita |
 | [0030](0030-metas-financeiras.md) | Metas financeiras com aportes manuais, por perfil | Aceita |
 | [0031](0031-mascotes-em-imagens-3d.md) | Mascotes em imagens 3D recortadas, com cor por ajuste de tom | Aceita |
+| [0032](0032-compromissos-do-proximo-mes.md) | Compromissos do próximo mês (parcelas pendentes) no resumo | Aceita |

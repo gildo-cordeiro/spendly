@@ -21,6 +21,7 @@ exports.MonthlySummaryToJSONTyped = MonthlySummaryToJSONTyped;
 const BudgetStatus_1 = require("./BudgetStatus");
 const CategoryShare_1 = require("./CategoryShare");
 const UpcomingInstallment_1 = require("./UpcomingInstallment");
+const NextMonthInstallments_1 = require("./NextMonthInstallments");
 const RegistrantShare_1 = require("./RegistrantShare");
 const BudgetGroupShare_1 = require("./BudgetGroupShare");
 /**
@@ -36,6 +37,8 @@ function instanceOfMonthlySummary(value) {
     if (!('month' in value) || value['month'] === undefined)
         return false;
     if (!('nextMonth' in value) || value['nextMonth'] === undefined)
+        return false;
+    if (!('nextMonthInstallments' in value) || value['nextMonthInstallments'] === undefined)
         return false;
     if (!('paidCents' in value) || value['paidCents'] === undefined)
         return false;
@@ -64,6 +67,7 @@ function MonthlySummaryFromJSONTyped(json, ignoreDiscriminator) {
         'incomeCents': json['incomeCents'] === undefined ? undefined : json['incomeCents'] === null ? null : json['incomeCents'],
         'month': json['month'],
         'nextMonth': json['nextMonth'],
+        'nextMonthInstallments': (0, NextMonthInstallments_1.NextMonthInstallmentsFromJSON)(json['nextMonthInstallments']),
         'paidCents': json['paidCents'],
         'pendingCents': json['pendingCents'],
         'previousMonth': json['previousMonth'],
@@ -86,6 +90,7 @@ function MonthlySummaryToJSONTyped(value, ignoreDiscriminator = false) {
         'incomeCents': value['incomeCents'],
         'month': value['month'],
         'nextMonth': value['nextMonth'],
+        'nextMonthInstallments': (0, NextMonthInstallments_1.NextMonthInstallmentsToJSON)(value['nextMonthInstallments']),
         'paidCents': value['paidCents'],
         'pendingCents': value['pendingCents'],
         'previousMonth': value['previousMonth'],

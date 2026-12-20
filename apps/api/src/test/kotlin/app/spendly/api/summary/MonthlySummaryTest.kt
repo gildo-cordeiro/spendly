@@ -137,6 +137,30 @@ class MonthlySummaryTest(
     }
 
     @Test
+    fun `compromissos do proximo mes somam so parcelas pendentes de compras parceladas`() {
+        val celular = create(gildo, "Compras pessoais", "Celular", 30000, "2026-10-10", installmentCount = 4)
+        val tv = create(gildo, "Compras pessoais", "TV", 20000, "2026-11-15", installmentCount = 2)
+        create(gildo, "Moradia", "Aluguel de dezembro", 150000, "2026-12-05")
+        mvc.post("/v1/expenses/$celular/installments/1/pay") { with(asUser(gildo)) }
+        mvc.post("/v1/expenses/$celular/installments/2/pay") { with(asUser(gildo)) }
+        mvc.post("/v1/expenses/$tv/installments/2/pay") { with(asUser(gildo)) }
+
+        summary(gildo, "2026-11").andExpect {
+            jsonPath("$.nextMonthInstallments.totalCents") { value(7500) }
+            jsonPath("$.nextMonthInstallments.purchases.length()") { value(1) }
+            jsonPath("$.nextMonthInstallments.purchases[0].description") { value("Celular") }
+            jsonPath("$.nextMonthInstallments.purchases[0].nextNumber") { value(3) }
+            jsonPath("$.nextMonthInstallments.purchases[0].paidCount") { value(2) }
+            jsonPath("$.nextMonthInstallments.purchases[0].installmentCount") { value(4) }
+            jsonPath("$.nextMonthInstallments.purchases[0].remainingCount") { value(1) }
+        }
+        summary(gildo, "2027-05").andExpect {
+            jsonPath("$.nextMonthInstallments.totalCents") { value(0) }
+            jsonPath("$.nextMonthInstallments.purchases") { value(empty<Any>()) }
+        }
+    }
+
+    @Test
     fun `mes sem despesas e meses passados respondem resumo vazio`() {
         summary(gildo, "2020-02").andExpect {
             status { isOk() }

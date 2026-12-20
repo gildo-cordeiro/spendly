@@ -13,6 +13,7 @@ Name | Type
 `incomeCents` | number
 `month` | string
 `nextMonth` | string
+`nextMonthInstallments` | [NextMonthInstallments](NextMonthInstallments.md)
 `paidCents` | number
 `pendingCents` | number
 `previousMonth` | string
@@ -33,6 +34,7 @@ const example = {
   "incomeCents": null,
   "month": 2026-12,
   "nextMonth": 2026-12,
+  "nextMonthInstallments": null,
   "paidCents": null,
   "pendingCents": null,
   "previousMonth": 2026-12,

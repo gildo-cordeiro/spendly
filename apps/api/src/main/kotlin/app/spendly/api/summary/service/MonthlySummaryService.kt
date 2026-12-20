@@ -31,6 +31,16 @@ data class MonthlySummary(
     val byRegistrant: List<RegistrantShare>,
     val incomeCents: Long?,
     val budget: BudgetStatus?,
+    val nextMonthInstallments: NextMonthInstallments,
+)
+
+data class NextMonthInstallments(val totalCents: Long, val purchases: List<InstallmentPurchase>)
+
+data class InstallmentPurchase(
+    val expense: Expense,
+    val category: Category,
+    val installment: ExpenseInstallment,
+    val paidCount: Int,
 )
 
 data class BudgetStatus(val amountCents: Long, val balanceCents: Long, val usedBasisPoints: Long)
@@ -91,6 +101,31 @@ class MonthlySummaryService(
             byRegistrant = byRegistrant,
             incomeCents = incomeCents(owner, month),
             budget = budgetStatus(owner, month),
+            nextMonthInstallments = nextMonthInstallments(owner, month.plusMonths(1)),
+        )
+    }
+
+    private fun nextMonthInstallments(owner: Ownership, nextMonth: YearMonth): NextMonthInstallments {
+        val pending = installments.findDueBetween(owner, nextMonth.atDay(1), nextMonth.atEndOfMonth())
+            .filter { !it.isPaid }
+        val expensesById = expenses.findAllById(pending.map { it.expenseId }.toSet())
+            .filter { it.installmentCount > 1 }
+            .associateBy { it.id }
+        val purchases = pending.filter { it.expenseId in expensesById }
+        val categoriesById = categories.findAllById(expensesById.values.map { it.categoryId }.toSet())
+            .associateBy { it.id }
+        val paidCounts = installments.findByExpenseIdInOrderByNumber(expensesById.keys)
+            .filter { it.isPaid }
+            .groupingBy { it.expenseId }
+            .eachCount()
+        return NextMonthInstallments(
+            totalCents = purchases.sumOf { it.amountCents },
+            purchases = purchases
+                .map {
+                    val expense = expensesById.getValue(it.expenseId)
+                    InstallmentPurchase(expense, categoriesById.getValue(expense.categoryId), it, paidCounts[it.expenseId] ?: 0)
+                }
+                .sortedWith(compareBy({ it.installment.dueDate }, { it.expense.description.lowercase() })),
         )
     }
 

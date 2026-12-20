@@ -12,6 +12,7 @@
 import type { BudgetStatus } from './BudgetStatus';
 import type { CategoryShare } from './CategoryShare';
 import type { UpcomingInstallment } from './UpcomingInstallment';
+import type { NextMonthInstallments } from './NextMonthInstallments';
 import type { RegistrantShare } from './RegistrantShare';
 import type { BudgetGroupShare } from './BudgetGroupShare';
 /**
@@ -48,6 +49,10 @@ export interface MonthlySummary {
      *
      */
     nextMonth: string;
+    /**
+     * Parcelas pendentes de compras parceladas que vencem no mês seguinte ao do resumo
+     */
+    nextMonthInstallments: NextMonthInstallments;
     /**
      * Parte do total já marcada como paga, em centavos
      */

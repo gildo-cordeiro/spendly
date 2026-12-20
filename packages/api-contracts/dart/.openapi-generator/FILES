@@ -36,6 +36,7 @@ doc/Income.md
 doc/IncomeRequest.md
 doc/IncomesApi.md
 doc/Installment.md
+doc/InstallmentPurchase.md
 doc/InvitationPreview.md
 doc/InvitationRequest.md
 doc/InvitationTokenRequest.md
@@ -51,6 +52,7 @@ doc/Mood.md
 doc/MoodApi.md
 doc/MoodCriteria.md
 doc/MoodReason.md
+doc/NextMonthInstallments.md
 doc/PasswordResetRequest.md
 doc/PaymentMethodShare.md
 doc/PlanRequest.md
@@ -120,6 +122,7 @@ lib/src/model/group_indicator.dart
 lib/src/model/income.dart
 lib/src/model/income_request.dart
 lib/src/model/installment.dart
+lib/src/model/installment_purchase.dart
 lib/src/model/invitation_preview.dart
 lib/src/model/invitation_request.dart
 lib/src/model/invitation_token_request.dart
@@ -134,6 +137,7 @@ lib/src/model/monthly_summary.dart
 lib/src/model/mood.dart
 lib/src/model/mood_criteria.dart
 lib/src/model/mood_reason.dart
+lib/src/model/next_month_installments.dart
 lib/src/model/password_reset_request.dart
 lib/src/model/payment_method_share.dart
 lib/src/model/plan_request.dart

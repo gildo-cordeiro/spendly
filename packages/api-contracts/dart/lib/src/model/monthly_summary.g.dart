@@ -22,6 +22,8 @@ class _$MonthlySummary extends MonthlySummary {
   @override
   final String nextMonth;
   @override
+  final NextMonthInstallments nextMonthInstallments;
+  @override
   final int paidCents;
   @override
   final int pendingCents;
@@ -43,6 +45,7 @@ class _$MonthlySummary extends MonthlySummary {
       this.incomeCents,
       required this.month,
       required this.nextMonth,
+      required this.nextMonthInstallments,
       required this.paidCents,
       required this.pendingCents,
       required this.previousMonth,
@@ -67,6 +70,7 @@ class _$MonthlySummary extends MonthlySummary {
         incomeCents == other.incomeCents &&
         month == other.month &&
         nextMonth == other.nextMonth &&
+        nextMonthInstallments == other.nextMonthInstallments &&
         paidCents == other.paidCents &&
         pendingCents == other.pendingCents &&
         previousMonth == other.previousMonth &&
@@ -84,6 +88,7 @@ class _$MonthlySummary extends MonthlySummary {
     _$hash = $jc(_$hash, incomeCents.hashCode);
     _$hash = $jc(_$hash, month.hashCode);
     _$hash = $jc(_$hash, nextMonth.hashCode);
+    _$hash = $jc(_$hash, nextMonthInstallments.hashCode);
     _$hash = $jc(_$hash, paidCents.hashCode);
     _$hash = $jc(_$hash, pendingCents.hashCode);
     _$hash = $jc(_$hash, previousMonth.hashCode);
@@ -103,6 +108,7 @@ class _$MonthlySummary extends MonthlySummary {
           ..add('incomeCents', incomeCents)
           ..add('month', month)
           ..add('nextMonth', nextMonth)
+          ..add('nextMonthInstallments', nextMonthInstallments)
           ..add('paidCents', paidCents)
           ..add('pendingCents', pendingCents)
           ..add('previousMonth', previousMonth)
@@ -150,6 +156,13 @@ class MonthlySummaryBuilder
   String? get nextMonth => _$this._nextMonth;
   set nextMonth(String? nextMonth) => _$this._nextMonth = nextMonth;
 
+  NextMonthInstallmentsBuilder? _nextMonthInstallments;
+  NextMonthInstallmentsBuilder get nextMonthInstallments =>
+      _$this._nextMonthInstallments ??= NextMonthInstallmentsBuilder();
+  set nextMonthInstallments(
+          NextMonthInstallmentsBuilder? nextMonthInstallments) =>
+      _$this._nextMonthInstallments = nextMonthInstallments;
+
   int? _paidCents;
   int? get paidCents => _$this._paidCents;
   set paidCents(int? paidCents) => _$this._paidCents = paidCents;
@@ -188,6 +201,7 @@ class MonthlySummaryBuilder
       _incomeCents = $v.incomeCents;
       _month = $v.month;
       _nextMonth = $v.nextMonth;
+      _nextMonthInstallments = $v.nextMonthInstallments.toBuilder();
       _paidCents = $v.paidCents;
       _pendingCents = $v.pendingCents;
       _previousMonth = $v.previousMonth;
@@ -225,6 +239,7 @@ class MonthlySummaryBuilder
                 month, r'MonthlySummary', 'month'),
             nextMonth: BuiltValueNullFieldError.checkNotNull(
                 nextMonth, r'MonthlySummary', 'nextMonth'),
+            nextMonthInstallments: nextMonthInstallments.build(),
             paidCents: BuiltValueNullFieldError.checkNotNull(
                 paidCents, r'MonthlySummary', 'paidCents'),
             pendingCents: BuiltValueNullFieldError.checkNotNull(
@@ -246,6 +261,9 @@ class MonthlySummaryBuilder
         byCategory.build();
         _$failedField = 'byRegistrant';
         byRegistrant.build();
+
+        _$failedField = 'nextMonthInstallments';
+        nextMonthInstallments.build();
 
         _$failedField = 'upcomingInstallments';
         upcomingInstallments.build();
