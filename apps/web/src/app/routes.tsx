@@ -4,6 +4,7 @@ import { AuthLayout } from '../pages/auth/AuthLayout'
 import { LoginPage } from '../pages/auth/LoginPage'
 import { RegisterPage } from '../pages/auth/RegisterPage'
 import { VerifyEmailPage } from '../pages/auth/VerifyEmailPage'
+import { DashboardPage } from '../pages/dashboard/DashboardPage'
 import { ExpensesPage } from '../pages/expenses/ExpensesPage'
 import { PlaceholderPage } from '../pages/PlaceholderPage'
 import { AppLayout } from './AppLayout'
@@ -21,7 +22,7 @@ export const routes: RouteObject[] = [
     children: [
       {
         index: true,
-        element: <PlaceholderPage title="Dashboard" description="O resumo do mês, gráficos e indicadores do 50/30/20 vão aparecer aqui." />,
+        element: <DashboardPage />,
       },
       {
         path: 'planilha',
