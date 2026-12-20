@@ -8,9 +8,12 @@ import app.spendly.api.expense.domain.Expense
 import app.spendly.api.expense.domain.ExpenseInstallment
 import app.spendly.api.expense.repository.ExpenseInstallmentRepository
 import app.spendly.api.expense.repository.ExpenseRepository
+import app.spendly.api.recurring.domain.RecurringExpense
+import app.spendly.api.recurring.repository.RecurringExpenseRepository
 import app.spendly.api.sharedaccount.domain.Ownership
 import app.spendly.api.income.repository.IncomeRepository
 import app.spendly.api.user.repository.UserRepository
+import java.time.LocalDate
 import java.time.YearMonth
 import java.util.UUID
 import org.springframework.data.domain.PageRequest
@@ -33,7 +36,14 @@ data class MonthlySummary(
     val availableBalanceCents: Long?,
     val budget: BudgetStatus?,
     val nextMonthInstallments: NextMonthInstallments,
-)
+    val nextMonthRecurring: NextMonthRecurring,
+) {
+    val committedCents: Long get() = nextMonthInstallments.totalCents + nextMonthRecurring.totalCents
+}
+
+data class NextMonthRecurring(val totalCents: Long, val items: List<RecurringCommitment>)
+
+data class RecurringCommitment(val expense: RecurringExpense, val category: Category, val dueDate: LocalDate)
 
 data class NextMonthInstallments(val totalCents: Long, val purchases: List<InstallmentPurchase>)
 
@@ -61,6 +71,7 @@ class MonthlySummaryService(
     private val categories: CategoryRepository,
     private val incomes: IncomeRepository,
     private val budgets: BudgetRepository,
+    private val recurring: RecurringExpenseRepository,
     private val users: UserRepository,
 ) {
 
@@ -105,6 +116,16 @@ class MonthlySummaryService(
             availableBalanceCents = income?.minus(total),
             budget = budgetStatus(owner, month),
             nextMonthInstallments = nextMonthInstallments(owner, month.plusMonths(1)),
+            nextMonthRecurring = nextMonthRecurring(owner, month.plusMonths(1)),
+        )
+    }
+
+    private fun nextMonthRecurring(owner: Ownership, nextMonth: YearMonth): NextMonthRecurring {
+        val active = recurring.findOfOwner(owner, includeInactive = false)
+        val categoriesById = categories.findAllById(active.map { it.categoryId }.toSet()).associateBy { it.id }
+        return NextMonthRecurring(
+            totalCents = active.sumOf { it.amountCents },
+            items = active.map { RecurringCommitment(it, categoriesById.getValue(it.categoryId), it.dueDateIn(nextMonth)) },
         )
     }
 

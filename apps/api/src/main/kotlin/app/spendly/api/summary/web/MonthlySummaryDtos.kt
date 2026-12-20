@@ -49,6 +49,10 @@ data class MonthlySummaryResponse(
     val budget: BudgetStatusResponse?,
     @field:Schema(description = "Parcelas pendentes de compras parceladas que vencem no mês seguinte ao do resumo")
     val nextMonthInstallments: NextMonthInstallmentsResponse,
+    @field:Schema(description = "Despesas fixas ativas previstas para o mês seguinte, pelo valor integral")
+    val nextMonthRecurring: NextMonthRecurringResponse,
+    @field:Schema(description = "Parcelas pendentes mais despesas fixas do mês seguinte, em centavos; é previsão, não saldo")
+    val committedCents: Long,
 ) {
     companion object {
         fun from(summary: MonthlySummary) = MonthlySummaryResponse(
@@ -99,6 +103,19 @@ data class MonthlySummaryResponse(
                     )
                 },
             ),
+            nextMonthRecurring = NextMonthRecurringResponse(
+                totalCents = summary.nextMonthRecurring.totalCents,
+                items = summary.nextMonthRecurring.items.map {
+                    RecurringCommitmentResponse(
+                        id = it.expense.id,
+                        description = it.expense.description,
+                        category = CategoryResponse.from(it.category),
+                        amountCents = it.expense.amountCents,
+                        dueDate = it.dueDate,
+                    )
+                },
+            ),
+            committedCents = summary.committedCents,
         )
     }
 }
@@ -162,4 +179,19 @@ data class InstallmentPurchaseResponse(
     val installmentCount: Int,
     @field:Schema(description = "Parcelas já pagas da compra") val paidCount: Int,
     @field:Schema(description = "Parcelas que restam depois da que vence no mês seguinte") val remainingCount: Int,
+)
+
+@Schema(name = "NextMonthRecurring")
+data class NextMonthRecurringResponse(
+    @field:Schema(description = "Soma das despesas fixas ativas previstas para o mês seguinte, em centavos") val totalCents: Long,
+    val items: List<RecurringCommitmentResponse>,
+)
+
+@Schema(name = "RecurringCommitment")
+data class RecurringCommitmentResponse(
+    val id: UUID,
+    val description: String,
+    val category: CategoryResponse,
+    @field:Schema(description = "Valor previsto, em centavos") val amountCents: Long,
+    val dueDate: LocalDate,
 )
