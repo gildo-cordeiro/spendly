@@ -13,25 +13,23 @@ import '../expenses/expense_labels.dart';
 import 'tasks_cubit.dart';
 
 class TasksPage extends StatelessWidget {
-  const TasksPage({required this.month, this.now = DateTime.now, super.key});
+  const TasksPage({this.now = DateTime.now, super.key});
 
-  final ReferenceMonth month;
   final DateTime Function() now;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) =>
-          TasksCubit(context.read<ExpenseRepository>(), month)..load(),
-      child: TasksView(month: month, now: now),
+          TasksCubit(context.read<ExpenseRepository>(), now)..load(),
+      child: TasksView(now: now),
     );
   }
 }
 
 class TasksView extends StatefulWidget {
-  const TasksView({required this.month, required this.now, super.key});
+  const TasksView({required this.now, super.key});
 
-  final ReferenceMonth month;
   final DateTime Function() now;
 
   @override
@@ -39,18 +37,26 @@ class TasksView extends StatefulWidget {
 }
 
 class _TasksViewState extends State<TasksView> with ExpenseActions {
+  late final AppLifecycleListener _lifecycle;
+
   @override
-  ReferenceMonth get actionsMonth => widget.month;
+  ReferenceMonth get actionsMonth => ReferenceMonth.fromDate(widget.now());
 
   @override
   DateTime actionsNow() => widget.now();
 
   @override
-  void didUpdateWidget(TasksView oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.month != widget.month) {
-      context.read<TasksCubit>().load(widget.month);
-    }
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: context.read<TasksCubit>().refreshIfDayChanged,
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
   }
 
   @override
@@ -97,7 +103,7 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
               TasksStatus.loaded => EmptyState(
                 icon: Icons.receipt_long_outlined,
                 message:
-                    'Nenhuma despesa em ${state.month.label}. '
+                    'Nenhuma despesa para hoje, ${formatDate(state.day)}. '
                     'Toque em Nova despesa para registrar.',
               ),
             },
@@ -113,6 +119,13 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
         SpendlySpacing.xxl * 3,
       ),
       children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: SpendlySpacing.md),
+          child: Text(
+            'Hoje, ${formatDate(state.day)}',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
         if (state.status == TasksStatus.loading)
           const Padding(
             padding: EdgeInsets.only(bottom: SpendlySpacing.md),

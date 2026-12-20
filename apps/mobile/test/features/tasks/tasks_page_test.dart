@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendly/app/theme/spendly_theme.dart';
-import 'package:spendly/core/date/reference_month.dart';
 import 'package:spendly/core/expenses/expense_repository.dart';
 import 'package:spendly/features/expenses/category_picker.dart';
 import 'package:spendly/features/tasks/tasks_page.dart';
@@ -32,10 +31,7 @@ void main() {
         value: repository,
         child: MaterialApp(
           theme: SpendlyTheme.light(),
-          home: TasksPage(
-            month: const ReferenceMonth(2026, 12),
-            now: () => DateTime(2026, 12, 14, 9),
-          ),
+          home: TasksPage(now: () => DateTime(2026, 12, 10, 9)),
         ),
       ),
     );
@@ -44,7 +40,7 @@ void main() {
 
   Finder field(String label) => find.widgetWithText(TextFormField, label);
 
-  testWidgets('lista a parcela do mês com total, tipo e forma de pagamento', (
+  testWidgets('lista a parcela de hoje com total, tipo e forma de pagamento', (
     tester,
   ) async {
     final expense = expenseJson(
@@ -54,9 +50,9 @@ void main() {
       paymentMethod: 'CREDIT',
       scope: 'SHARED',
       installments: [
-        installmentJson(amountCents: 100000),
-        installmentJson(number: 2, amountCents: 100000, dueDate: '2027-01-10'),
-        installmentJson(number: 3, amountCents: 100000, dueDate: '2027-02-10'),
+        installmentJson(amountCents: 100000, dueDate: '2026-11-10'),
+        installmentJson(number: 2, amountCents: 100000),
+        installmentJson(number: 3, amountCents: 100000, dueDate: '2027-01-10'),
       ],
     );
     api.on(list, (_) => (200, [monthlyExpenseJson(expense, installment: 2)]));
@@ -68,15 +64,41 @@ void main() {
     expect(find.text('Parcela 2 de 3 · total R\$ 3.000,00'), findsOneWidget);
     expect(find.text('Alimentação · Crédito · 10/12/2026'), findsOneWidget);
     expect(find.text('Compartilhada'), findsOneWidget);
+    expect(find.text('Hoje, 10/12/2026'), findsOneWidget);
   });
 
-  testWidgets('sem despesas mostra o estado vazio', (tester) async {
+  testWidgets('mostra só as parcelas que vencem hoje', (tester) async {
+    api.on(
+      list,
+      (_) => (
+        200,
+        [
+          monthlyExpenseJson(expenseJson()),
+          monthlyExpenseJson(
+            expenseJson(
+              id: 'e0000000-0000-4000-8000-000000000002',
+              description: 'Farmácia',
+              date: '2026-12-03',
+            ),
+          ),
+        ],
+      ),
+    );
+
+    await pumpTasks(tester);
+
+    expect(find.text('Mercado'), findsOneWidget);
+    expect(find.text('Farmácia'), findsNothing);
+    expect(api.requestsTo(list).single.queryParameters['month'], '2026-12');
+  });
+
+  testWidgets('sem despesas hoje mostra o estado vazio', (tester) async {
     api.on(list, (_) => (200, <Object>[]));
 
     await pumpTasks(tester);
 
     expect(
-      find.textContaining('Nenhuma despesa em Dezembro de 2026'),
+      find.textContaining('Nenhuma despesa para hoje, 10/12/2026'),
       findsOneWidget,
     );
   });
@@ -124,7 +146,7 @@ void main() {
 
     await tester.tap(find.text('Nova despesa'));
     await tester.pumpAndSettle();
-    expect(find.text('14/12/2026'), findsOneWidget);
+    expect(find.text('10/12/2026'), findsWidgets);
 
     await tester.enterText(field('Descrição'), 'Mercado');
     await tester.enterText(field('Valor total'), '12990');
@@ -145,7 +167,7 @@ void main() {
     expect(body, {
       'amountCents': 12990,
       'categoryId': 'c0000000-0000-4000-8000-000000000001',
-      'date': '2026-12-14',
+      'date': '2026-12-10',
       'description': 'Mercado',
       'installmentCount': 1,
       'paymentMethod': 'PIX',
