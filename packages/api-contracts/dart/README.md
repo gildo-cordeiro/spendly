@@ -162,6 +162,7 @@ Class | Method | HTTP request | Description
  - [PreferencesRequest](doc/PreferencesRequest.md)
  - [RefreshTokenRequest](doc/RefreshTokenRequest.md)
  - [RegisterRequest](doc/RegisterRequest.md)
+ - [RegistrantShare](doc/RegistrantShare.md)
  - [ResendVerificationRequest](doc/ResendVerificationRequest.md)
  - [Session](doc/Session.md)
  - [SharedAccount](doc/SharedAccount.md)

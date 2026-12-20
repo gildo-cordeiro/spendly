@@ -120,6 +120,12 @@ class CoupleProfileTest(
             }
             mvc.get("/v1/summaries/2026-12?profile=COUPLE") { with(asUser(user)) }.andExpect {
                 jsonPath("$.totalCents") { value(180000) }
+                jsonPath("$.byRegistrant.length()") { value(2) }
+                jsonPath("$.byRegistrant[0].name") { value("Gildo") }
+                jsonPath("$.byRegistrant[0].totalCents") { value(150000) }
+                jsonPath("$.byRegistrant[0].shareBasisPoints") { value(8333) }
+                jsonPath("$.byRegistrant[1].name") { value("Parceira") }
+                jsonPath("$.byRegistrant[1].shareBasisPoints") { value(1667) }
             }
         }
         mvc.get("/v1/expenses?month=2026-12") { with(asUser(gildo)) }.andExpect {

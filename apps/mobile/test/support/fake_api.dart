@@ -263,6 +263,7 @@ Map<String, Object?> summaryJson({
   'byBudgetGroup': <Object>[],
   'byCategory': byCategory,
   'upcomingInstallments': upcomingInstallments,
+  'byRegistrant': const <Object>[],
   'incomeCents': incomeCents,
   'budget': budget,
 };

@@ -12,6 +12,7 @@
 import type { BudgetStatus } from './BudgetStatus';
 import type { CategoryShare } from './CategoryShare';
 import type { UpcomingInstallment } from './UpcomingInstallment';
+import type { RegistrantShare } from './RegistrantShare';
 import type { BudgetGroupShare } from './BudgetGroupShare';
 /**
  *
@@ -20,7 +21,7 @@ import type { BudgetGroupShare } from './BudgetGroupShare';
  */
 export interface MonthlySummary {
     /**
-     * Orçamento do mês com saldo e percentual usado, sobre o total do mês do perfil; nulo quando o mês não tem orçamento (e no perfil do casal, por enquanto)
+     * Orçamento do mês com saldo e percentual usado, sobre o total do mês do perfil; nulo quando o mês não tem orçamento (pessoal ou do casal, conforme o perfil)
      */
     budget?: BudgetStatus;
     /**
@@ -31,6 +32,10 @@ export interface MonthlySummary {
      * Categorias com gasto no mês, da maior para a menor
      */
     byCategory: Array<CategoryShare>;
+    /**
+     * Quanto cada pessoa registrou no mês, da maior para a menor; cada despesa conta uma vez
+     */
+    byRegistrant: Array<RegistrantShare>;
     /**
      * Soma das receitas cujo mês de referência é o do resumo, em centavos; nulo quando o controle de receitas está desligado
      */

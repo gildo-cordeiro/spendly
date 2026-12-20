@@ -37,6 +37,7 @@ export * from './Preferences';
 export * from './PreferencesRequest';
 export * from './RefreshTokenRequest';
 export * from './RegisterRequest';
+export * from './RegistrantShare';
 export * from './ResendVerificationRequest';
 export * from './Session';
 export * from './SharedAccount';

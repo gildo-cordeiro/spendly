@@ -14,6 +14,7 @@
 import { BudgetStatusFromJSON, BudgetStatusToJSON, } from './BudgetStatus';
 import { CategoryShareFromJSON, CategoryShareToJSON, } from './CategoryShare';
 import { UpcomingInstallmentFromJSON, UpcomingInstallmentToJSON, } from './UpcomingInstallment';
+import { RegistrantShareFromJSON, RegistrantShareToJSON, } from './RegistrantShare';
 import { BudgetGroupShareFromJSON, BudgetGroupShareToJSON, } from './BudgetGroupShare';
 /**
  * Check if a given object implements the MonthlySummary interface.
@@ -22,6 +23,8 @@ export function instanceOfMonthlySummary(value) {
     if (!('byBudgetGroup' in value) || value['byBudgetGroup'] === undefined)
         return false;
     if (!('byCategory' in value) || value['byCategory'] === undefined)
+        return false;
+    if (!('byRegistrant' in value) || value['byRegistrant'] === undefined)
         return false;
     if (!('month' in value) || value['month'] === undefined)
         return false;
@@ -50,6 +53,7 @@ export function MonthlySummaryFromJSONTyped(json, ignoreDiscriminator) {
         'budget': json['budget'] == null ? undefined : BudgetStatusFromJSON(json['budget']),
         'byBudgetGroup': (json['byBudgetGroup'].map(BudgetGroupShareFromJSON)),
         'byCategory': (json['byCategory'].map(CategoryShareFromJSON)),
+        'byRegistrant': (json['byRegistrant'].map(RegistrantShareFromJSON)),
         'incomeCents': json['incomeCents'] === undefined ? undefined : json['incomeCents'] === null ? null : json['incomeCents'],
         'month': json['month'],
         'nextMonth': json['nextMonth'],
@@ -71,6 +75,7 @@ export function MonthlySummaryToJSONTyped(value, ignoreDiscriminator = false) {
         'budget': BudgetStatusToJSON(value['budget']),
         'byBudgetGroup': (value['byBudgetGroup'].map(BudgetGroupShareToJSON)),
         'byCategory': (value['byCategory'].map(CategoryShareToJSON)),
+        'byRegistrant': (value['byRegistrant'].map(RegistrantShareToJSON)),
         'incomeCents': value['incomeCents'],
         'month': value['month'],
         'nextMonth': value['nextMonth'],

@@ -47,6 +47,7 @@ doc/Preferences.md
 doc/PreferencesRequest.md
 doc/RefreshTokenRequest.md
 doc/RegisterRequest.md
+doc/RegistrantShare.md
 doc/ResendVerificationRequest.md
 doc/Session.md
 doc/SharedAccount.md
@@ -116,6 +117,7 @@ lib/src/model/preferences.dart
 lib/src/model/preferences_request.dart
 lib/src/model/refresh_token_request.dart
 lib/src/model/register_request.dart
+lib/src/model/registrant_share.dart
 lib/src/model/resend_verification_request.dart
 lib/src/model/session.dart
 lib/src/model/shared_account.dart

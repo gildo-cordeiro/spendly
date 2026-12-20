@@ -51,6 +51,7 @@ import 'package:spendly_api/src/model/preferences.dart';
 import 'package:spendly_api/src/model/preferences_request.dart';
 import 'package:spendly_api/src/model/refresh_token_request.dart';
 import 'package:spendly_api/src/model/register_request.dart';
+import 'package:spendly_api/src/model/registrant_share.dart';
 import 'package:spendly_api/src/model/resend_verification_request.dart';
 import 'package:spendly_api/src/model/session.dart';
 import 'package:spendly_api/src/model/shared_account.dart';
@@ -101,6 +102,7 @@ part 'serializers.g.dart';
   PreferencesRequest,
   RefreshTokenRequest,
   RegisterRequest,
+  RegistrantShare,
   ResendVerificationRequest,
   Session,
   SharedAccount,
@@ -135,6 +137,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Installment)]),
         () => ListBuilder<Installment>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(RegistrantShare)]),
+        () => ListBuilder<RegistrantShare>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Session)]),

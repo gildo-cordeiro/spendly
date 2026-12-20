@@ -44,6 +44,8 @@ no resumo conjunto.
   `/plans` aceitam `profile`, cada conta tem um orçamento e um planejamento por mês (V14 acrescenta
   `monthly_plans.shared_account_id` e os índices únicos parciais) e qualquer integrante os altera. A receita do
   resumo e do histórico aparece quando quem consulta ativou o acompanhamento de receitas na sua conta.
+- O resumo mensal traz `byRegistrant` (#134): quanto cada pessoa registrou no mês e sua participação em pontos-base,
+  calculado na API; cada despesa conta uma vez.
 
 ## Alternativas consideradas
 

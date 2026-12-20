@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:spendly_api/src/model/registrant_share.dart';
 import 'package:spendly_api/src/model/budget_status.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:spendly_api/src/model/upcoming_installment.dart';
@@ -16,9 +17,10 @@ part 'monthly_summary.g.dart';
 /// MonthlySummary
 ///
 /// Properties:
-/// * [budget] - Orçamento do mês com saldo e percentual usado, sobre o total do mês do perfil; nulo quando o mês não tem orçamento (e no perfil do casal, por enquanto)
+/// * [budget] - Orçamento do mês com saldo e percentual usado, sobre o total do mês do perfil; nulo quando o mês não tem orçamento (pessoal ou do casal, conforme o perfil)
 /// * [byBudgetGroup] - Os quatro grupos do 50/30/20, sempre presentes
 /// * [byCategory] - Categorias com gasto no mês, da maior para a menor
+/// * [byRegistrant] - Quanto cada pessoa registrou no mês, da maior para a menor; cada despesa conta uma vez
 /// * [incomeCents] - Soma das receitas cujo mês de referência é o do resumo, em centavos; nulo quando o controle de receitas está desligado
 /// * [month] 
 /// * [nextMonth] 
@@ -29,7 +31,7 @@ part 'monthly_summary.g.dart';
 /// * [upcomingInstallments] - Até 10 parcelas pendentes de compras parceladas que vencem depois do mês
 @BuiltValue()
 abstract class MonthlySummary implements Built<MonthlySummary, MonthlySummaryBuilder> {
-  /// Orçamento do mês com saldo e percentual usado, sobre o total do mês do perfil; nulo quando o mês não tem orçamento (e no perfil do casal, por enquanto)
+  /// Orçamento do mês com saldo e percentual usado, sobre o total do mês do perfil; nulo quando o mês não tem orçamento (pessoal ou do casal, conforme o perfil)
   @BuiltValueField(wireName: r'budget')
   BudgetStatus? get budget;
 
@@ -40,6 +42,10 @@ abstract class MonthlySummary implements Built<MonthlySummary, MonthlySummaryBui
   /// Categorias com gasto no mês, da maior para a menor
   @BuiltValueField(wireName: r'byCategory')
   BuiltList<CategoryShare> get byCategory;
+
+  /// Quanto cada pessoa registrou no mês, da maior para a menor; cada despesa conta uma vez
+  @BuiltValueField(wireName: r'byRegistrant')
+  BuiltList<RegistrantShare> get byRegistrant;
 
   /// Soma das receitas cujo mês de referência é o do resumo, em centavos; nulo quando o controle de receitas está desligado
   @BuiltValueField(wireName: r'incomeCents')
@@ -109,6 +115,11 @@ class _$MonthlySummarySerializer implements PrimitiveSerializer<MonthlySummary> 
     yield serializers.serialize(
       object.byCategory,
       specifiedType: const FullType(BuiltList, [FullType(CategoryShare)]),
+    );
+    yield r'byRegistrant';
+    yield serializers.serialize(
+      object.byRegistrant,
+      specifiedType: const FullType(BuiltList, [FullType(RegistrantShare)]),
     );
     if (object.incomeCents != null) {
       yield r'incomeCents';
@@ -196,6 +207,13 @@ class _$MonthlySummarySerializer implements PrimitiveSerializer<MonthlySummary> 
             specifiedType: const FullType(BuiltList, [FullType(CategoryShare)]),
           ) as BuiltList<CategoryShare>;
           result.byCategory.replace(valueDes);
+          break;
+        case r'byRegistrant':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(BuiltList, [FullType(RegistrantShare)]),
+          ) as BuiltList<RegistrantShare>;
+          result.byRegistrant.replace(valueDes);
           break;
         case r'incomeCents':
           final valueDes = serializers.deserialize(

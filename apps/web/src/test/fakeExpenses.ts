@@ -62,6 +62,7 @@ export function summary(overrides: Partial<MonthlySummary> = {}): MonthlySummary
     byBudgetGroup: [],
     byCategory: [],
     upcomingInstallments: [],
+    byRegistrant: [],
     ...overrides,
   }
 }
