@@ -34,6 +34,10 @@ void main() {
         value: repository,
         child: MaterialApp(
           theme: SpendlyTheme.light(),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: child!,
+          ),
           home: Scaffold(body: home),
         ),
       ),

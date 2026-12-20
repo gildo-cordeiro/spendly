@@ -36,14 +36,16 @@ class _MoodView extends StatelessWidget {
     final mood = state.mood;
     if (mood == null) return const SizedBox.shrink();
     final textTheme = Theme.of(context).textTheme;
-    final label = moodLabel(mood.mood);
+    final shown = state.couple && mood.mood == MoodMoodEnum.SAD
+        ? MoodMoodEnum.WORRIED
+        : mood.mood;
+    final label = moodLabel(shown);
     final String asset;
     final String semanticLabel;
     if (state.couple) {
       final couple = couplePose(mood.mood);
       asset = coupleAsset(couple);
-      semanticLabel =
-          'Penny e Max, humor ${moodLabel(mood.mood == MoodMoodEnum.SAD ? MoodMoodEnum.WORRIED : mood.mood).toLowerCase()}';
+      semanticLabel = 'Penny e Max, humor ${label.toLowerCase()}';
     } else {
       final mascot = state.mascot;
       asset = mascotAsset(

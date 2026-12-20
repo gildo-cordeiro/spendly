@@ -26,6 +26,7 @@ class _MascotPageState extends State<MascotPage> {
   var _character = MascotPreferenceCharacterEnum.PENNY;
   var _color = defaultMascotColorHex;
   var _saving = false;
+  var _loadFailed = false;
   String? _error;
 
   @override
@@ -37,6 +38,7 @@ class _MascotPageState extends State<MascotPage> {
   Future<void> _load() async {
     setState(() {
       _loading = true;
+      _loadFailed = false;
       _error = null;
     });
     try {
@@ -52,6 +54,7 @@ class _MascotPageState extends State<MascotPage> {
       if (mounted) {
         setState(() {
           _loading = false;
+          _loadFailed = true;
           _error = failure.message;
         });
       }
@@ -152,7 +155,7 @@ class _MascotPageState extends State<MascotPage> {
             label: 'Salvar mascote',
             loading: _saving,
             expand: true,
-            onPressed: _changed && !_loading ? _save : null,
+            onPressed: _changed && !_loading && !_loadFailed ? _save : null,
           ),
         ],
       ),

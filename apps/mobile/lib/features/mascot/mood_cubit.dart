@@ -42,7 +42,7 @@ class MoodCubit extends Cubit<MoodState> with SafeEmit<MoodState> {
     try {
       final results = await Future.wait<Object?>([
         _repository.mood(month),
-        if (!couple) _repository.mascot().catchError((_) => null),
+        if (!couple) _repository.mascot(),
       ]);
       if (request == _request) {
         safeEmit(
