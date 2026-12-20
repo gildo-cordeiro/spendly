@@ -38,3 +38,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0010](0010-api-em-kotlin-com-gradle.md) | Escrever a API em Kotlin, com Gradle, dentro de apps/ | Aceita |
 | [0011](0011-sessao-da-web-com-cookie-e-proxy.md) | Sessão da web com refresh token em cookie HttpOnly e proxy no Cloudflare Pages | Aceita |
 | [0012](0012-estado-e-sessao-do-app-mobile.md) | Usar Cubit (flutter_bloc) para estado e DI e guardar a sessão do app no Keystore | Aceita |
+| [0013](0013-estilo-da-web-com-tailwind-e-shadcn.md) | Estilizar a web com Tailwind CSS e componentes no padrão shadcn/ui | Aceita |

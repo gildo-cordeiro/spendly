@@ -1,6 +1,7 @@
+import { Sparkles } from 'lucide-react'
 import { useEffect } from 'react'
 import { Card } from '../components/ui'
-import styles from './PlaceholderPage.module.css'
+import { PageHeader } from './PageHeader'
 
 type PlaceholderPageProps = {
   title: string
@@ -14,10 +15,16 @@ export function PlaceholderPage({ title, description }: PlaceholderPageProps) {
   }, [title])
 
   return (
-    <div className={styles.page}>
-      <h1 className={styles.title}>{title}</h1>
-      <Card>
-        <p className={styles.description}>{description}</p>
+    <div className="flex flex-col gap-6">
+      <PageHeader title={title} />
+      <Card className="flex items-start gap-4 p-6">
+        <span
+          className="grid size-11 shrink-0 place-items-center rounded-xl bg-linear-to-br from-primary/15 to-accent/25 text-primary"
+          aria-hidden="true"
+        >
+          <Sparkles className="size-5" />
+        </span>
+        <p className="pt-2.5 text-muted-foreground">{description}</p>
       </Card>
     </div>
   )

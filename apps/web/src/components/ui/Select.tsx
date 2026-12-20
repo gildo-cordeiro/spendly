@@ -1,4 +1,6 @@
+import { ChevronDown } from 'lucide-react'
 import { type SelectHTMLAttributes, useId } from 'react'
+import { cn } from '../../lib/cn'
 import { Field } from './Field'
 import { describedBy, fieldInputClass } from './fieldParts'
 
@@ -15,11 +17,22 @@ type SelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, 'id'> & {
 export function Select({ label, options, placeholder, error, hint, className, ...rest }: SelectProps) {
   const id = useId()
   return (
-    <Field id={id} label={label} error={error} hint={hint}>
+    <Field
+      id={id}
+      label={label}
+      error={error}
+      hint={hint}
+      suffix={
+        <ChevronDown
+          className="pointer-events-none absolute right-3.5 size-4 text-muted-foreground"
+          aria-hidden="true"
+        />
+      }
+    >
       <select
         {...rest}
         id={id}
-        className={[fieldInputClass, className].filter(Boolean).join(' ')}
+        className={cn(fieldInputClass, '-mr-3.5 cursor-pointer appearance-none pr-10', className)}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, error, hint)}
       >

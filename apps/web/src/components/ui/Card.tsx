@@ -1,24 +1,25 @@
 import { type HTMLAttributes, useId } from 'react'
-import styles from './Card.module.css'
+import { cn } from '../../lib/cn'
 
 type CardProps = HTMLAttributes<HTMLElement> & {
   heading?: string
 }
 
-/** Cartão branco com borda suave, sem sombra. Com `heading`, vira uma seção rotulada. */
+const cardClass = 'rounded-2xl border border-border/70 bg-card p-5 text-card-foreground shadow-card'
+
+/** Cartão branco com borda suave e sombra leve. Com `heading`, vira uma seção rotulada. */
 export function Card({ heading, className, children, ...rest }: CardProps) {
   const headingId = useId()
-  const classes = [styles.card, className].filter(Boolean).join(' ')
   if (!heading) {
     return (
-      <div {...rest} className={classes}>
+      <div {...rest} className={cn(cardClass, className)}>
         {children}
       </div>
     )
   }
   return (
-    <section {...rest} className={classes} aria-labelledby={headingId}>
-      <h2 id={headingId} className={styles.title}>
+    <section {...rest} className={cn(cardClass, className)} aria-labelledby={headingId}>
+      <h2 id={headingId} className="mb-4 text-base font-semibold tracking-tight">
         {heading}
       </h2>
       {children}

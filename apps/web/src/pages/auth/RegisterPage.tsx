@@ -5,8 +5,7 @@ import { ApiError, failureMessages } from '../../api/apiFailure'
 import { useAuthSession } from '../../auth/authContext'
 import type { RegistrationData } from '../../auth/authGateway'
 import { loginPath } from '../../auth/redirect'
-import { Button, Card, TextInput } from '../../components/ui'
-import styles from './authForm.module.css'
+import { Alert, Button, Card, TextInput } from '../../components/ui'
 import { useDocumentTitle } from './useDocumentTitle'
 
 type FieldName = keyof RegistrationData
@@ -67,22 +66,18 @@ export function RegisterPage() {
   }
 
   return (
-    <Card>
-      <form className={styles.form} onSubmit={handleSubmit}>
-        <h1 className={styles.title}>Criar conta</h1>
+    <Card className="p-6 shadow-float sm:p-8">
+      <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
+        <div className="flex flex-col gap-1.5">
+          <h1 className="text-2xl font-bold tracking-tight">Criar conta</h1>
+          <p className="text-sm text-muted-foreground">Comece a organizar suas finanças em menos de um minuto.</p>
+        </div>
         {formError && (
-          <p className={styles.alert} role="alert">
+          <Alert tone="error" role="alert">
             {formError}
-          </p>
+          </Alert>
         )}
-        <TextInput
-          label="Nome"
-          name="name"
-          autoComplete="name"
-          required
-          maxLength={100}
-          error={fieldErrors.name}
-        />
+        <TextInput label="Nome" name="name" autoComplete="name" required maxLength={100} error={fieldErrors.name} />
         <TextInput
           label="E-mail"
           name="email"
@@ -106,9 +101,12 @@ export function RegisterPage() {
         <Button type="submit" loading={submitting} fullWidth>
           Criar conta
         </Button>
-        <p className={styles.footer}>
+        <p className="text-center text-sm text-muted-foreground">
           Já tem conta?{' '}
-          <Link className={styles.link} to="/entrar">
+          <Link
+            className="font-semibold text-primary-strong underline-offset-4 transition-colors hover:text-foreground hover:underline"
+            to="/entrar"
+          >
             Entrar
           </Link>
         </p>

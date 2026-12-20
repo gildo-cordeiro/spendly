@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import styles from './CategoryChip.module.css'
+import { cn } from '../../lib/cn'
 
 type CategoryChipProps = {
   label: string
@@ -13,7 +13,11 @@ export function CategoryChip({ label, selected = false, onToggle, icon }: Catego
   return (
     <button
       type="button"
-      className={[styles.chip, selected && styles.selected].filter(Boolean).join(' ')}
+      className={cn(
+        'inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-sm',
+        'transition-all duration-200 outline-none hover:border-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+        selected && 'border-accent bg-secondary font-semibold text-foreground shadow-xs',
+      )}
       aria-pressed={selected}
       onClick={() => onToggle?.(!selected)}
     >
