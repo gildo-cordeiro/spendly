@@ -174,6 +174,56 @@ class ExpensesApi extends runtime.BaseAPI {
         });
     }
     /**
+     * Creates request options for listDailyExpenses without sending the request
+     */
+    listDailyExpensesRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['date'] == null) {
+                throw new runtime.RequiredError('date', 'Required parameter "date" was null or undefined when calling listDailyExpenses().');
+            }
+            const queryParameters = {};
+            if (requestParameters['date'] != null) {
+                queryParameters['date'] = runtime.serializeDate(requestParameters['date']);
+            }
+            const headerParameters = {};
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/expenses/daily`;
+            return {
+                path: urlPath,
+                method: 'GET',
+                headers: headerParameters,
+                query: queryParameters,
+            };
+        });
+    }
+    /**
+     * Registro no dia é contado no fuso America/Fortaleza. Despesa registrada no dia sem parcela vencendo nele vem com a 1ª parcela. Da compra mais recente para a mais antiga.
+     * Lista as tarefas do dia: parcelas que vencem na data e despesas registradas nela
+     */
+    listDailyExpensesRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.listDailyExpensesRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(MonthlyExpense_1.MonthlyExpenseFromJSON));
+        });
+    }
+    /**
+     * Registro no dia é contado no fuso America/Fortaleza. Despesa registrada no dia sem parcela vencendo nele vem com a 1ª parcela. Da compra mais recente para a mais antiga.
+     * Lista as tarefas do dia: parcelas que vencem na data e despesas registradas nela
+     */
+    listDailyExpenses(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.listDailyExpensesRaw(requestParameters, initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
      * Creates request options for listExpenses without sending the request
      */
     listExpensesRequestOpts(requestParameters) {

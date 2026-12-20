@@ -21,6 +21,9 @@ interface ExpenseRepository : JpaRepository<Expense, UUID>, JpaSpecificationExec
 
     fun existsByCategoryId(categoryId: UUID): Boolean
 
+    @Query("select e.id from Expense e where e.registeredBy = :registeredBy and e.createdAt >= :from and e.createdAt < :until")
+    fun findIdsRegisteredBetween(registeredBy: UUID, from: Instant, until: Instant): Set<UUID>
+
     @Modifying
     @Query("update Expense e set e.categoryId = :to, e.updatedAt = :now where e.categoryId = :from")
     fun moveCategory(from: UUID, to: UUID, now: Instant): Int

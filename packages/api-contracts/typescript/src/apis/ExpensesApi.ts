@@ -55,6 +55,13 @@ export interface GetExpenseRequest {
     id: string;
 }
 
+export interface ListDailyExpensesRequest {
+    /**
+     * 
+     */
+    date: Date;
+}
+
 export interface ListExpensesRequest {
     /**
      * 
@@ -273,6 +280,64 @@ export class ExpensesApi extends runtime.BaseAPI {
      */
     async getExpense(requestParameters: GetExpenseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Expense> {
         const response = await this.getExpenseRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for listDailyExpenses without sending the request
+     */
+    async listDailyExpensesRequestOpts(requestParameters: ListDailyExpensesRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['date'] == null) {
+            throw new runtime.RequiredError(
+                'date',
+                'Required parameter "date" was null or undefined when calling listDailyExpenses().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['date'] != null) {
+            queryParameters['date'] = runtime.serializeDate(requestParameters['date'] as any);
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/expenses/daily`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Registro no dia é contado no fuso America/Fortaleza. Despesa registrada no dia sem parcela vencendo nele vem com a 1ª parcela. Da compra mais recente para a mais antiga.
+     * Lista as tarefas do dia: parcelas que vencem na data e despesas registradas nela
+     */
+    async listDailyExpensesRaw(requestParameters: ListDailyExpensesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<MonthlyExpense>>> {
+        const requestOptions = await this.listDailyExpensesRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(MonthlyExpenseFromJSON));
+    }
+
+    /**
+     * Registro no dia é contado no fuso America/Fortaleza. Despesa registrada no dia sem parcela vencendo nele vem com a 1ª parcela. Da compra mais recente para a mais antiga.
+     * Lista as tarefas do dia: parcelas que vencem na data e despesas registradas nela
+     */
+    async listDailyExpenses(requestParameters: ListDailyExpensesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<MonthlyExpense>> {
+        const response = await this.listDailyExpensesRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

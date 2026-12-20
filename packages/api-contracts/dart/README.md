@@ -87,6 +87,7 @@ Class | Method | HTTP request | Description
 [*ExpensesApi*](doc/ExpensesApi.md) | [**createExpense**](doc/ExpensesApi.md#createexpense) | **POST** /v1/expenses | Registra uma despesa em nome do usuário logado
 [*ExpensesApi*](doc/ExpensesApi.md) | [**deleteExpense**](doc/ExpensesApi.md#deleteexpense) | **DELETE** /v1/expenses/{id} | Exclui uma despesa e suas parcelas
 [*ExpensesApi*](doc/ExpensesApi.md) | [**getExpense**](doc/ExpensesApi.md#getexpense) | **GET** /v1/expenses/{id} | Devolve uma despesa
+[*ExpensesApi*](doc/ExpensesApi.md) | [**listDailyExpenses**](doc/ExpensesApi.md#listdailyexpenses) | **GET** /v1/expenses/daily | Lista as tarefas do dia: parcelas que vencem na data e despesas registradas nela
 [*ExpensesApi*](doc/ExpensesApi.md) | [**listExpenses**](doc/ExpensesApi.md#listexpenses) | **GET** /v1/expenses | Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
 [*ExpensesApi*](doc/ExpensesApi.md) | [**payInstallment**](doc/ExpensesApi.md#payinstallment) | **POST** /v1/expenses/{id}/installments/{number}/pay | Marca a parcela como paga
 [*ExpensesApi*](doc/ExpensesApi.md) | [**unpayInstallment**](doc/ExpensesApi.md#unpayinstallment) | **POST** /v1/expenses/{id}/installments/{number}/unpay | Volta a parcela para pendente

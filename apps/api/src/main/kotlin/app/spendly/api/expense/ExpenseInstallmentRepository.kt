@@ -14,6 +14,8 @@ interface ExpenseInstallmentRepository : JpaRepository<ExpenseInstallment, UUID>
 
     fun findByExpenseIdAndNumber(expenseId: UUID, number: Int): ExpenseInstallment?
 
+    fun findByExpenseIdInAndNumber(expenseIds: Collection<UUID>, number: Int): List<ExpenseInstallment>
+
     fun existsByExpenseIdAndPaidAtIsNotNull(expenseId: UUID): Boolean
 
     fun deleteByExpenseId(expenseId: UUID)

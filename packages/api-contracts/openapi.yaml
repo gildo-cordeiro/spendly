@@ -627,6 +627,40 @@ paths:
       summary: Registra uma despesa em nome do usuário logado
       tags:
       - expenses
+  /v1/expenses/daily:
+    get:
+      description: Registro no dia é contado no fuso America/Fortaleza. Despesa registrada
+        no dia sem parcela vencendo nele vem com a 1ª parcela. Da compra mais recente
+        para a mais antiga.
+      operationId: listDailyExpenses
+      parameters:
+      - in: query
+        name: date
+        required: true
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MonthlyExpense"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: "Lista as tarefas do dia: parcelas que vencem na data e despesas registradas\
+        \ nela"
+      tags:
+      - expenses
   /v1/expenses/{id}:
     delete:
       description: "Com parcela paga, responde EXPENSE_HAS_PAID_INSTALLMENTS para\

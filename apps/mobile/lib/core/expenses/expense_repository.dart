@@ -13,6 +13,14 @@ class ExpenseRepository {
 
   Stream<void> get changes => _changes.stream;
 
+  Future<List<MonthlyExpense>> listDay(Date date) async {
+    final expenses = await _auth.authorized(
+      (api, headers) =>
+          api.getExpensesApi().listDailyExpenses(date: date, headers: headers),
+    );
+    return expenses.toList();
+  }
+
   Future<List<MonthlyExpense>> listMonth(
     ReferenceMonth month, {
     String? categoryId,
