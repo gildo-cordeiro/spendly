@@ -22,6 +22,8 @@ exports.MoodCriteriaToJSONTyped = MoodCriteriaToJSONTyped;
  * Check if a given object implements the MoodCriteria interface.
  */
 function instanceOfMoodCriteria(value) {
+    if (!('goalToleranceBasisPoints' in value) || value['goalToleranceBasisPoints'] === undefined)
+        return false;
     if (!('healthyBasisPoints' in value) || value['healthyBasisPoints'] === undefined)
         return false;
     if (!('nearLimitBasisPoints' in value) || value['nearLimitBasisPoints'] === undefined)
@@ -36,6 +38,7 @@ function MoodCriteriaFromJSONTyped(json, ignoreDiscriminator) {
         return json;
     }
     return {
+        'goalToleranceBasisPoints': json['goalToleranceBasisPoints'],
         'healthyBasisPoints': json['healthyBasisPoints'],
         'nearLimitBasisPoints': json['nearLimitBasisPoints'],
     };
@@ -48,6 +51,7 @@ function MoodCriteriaToJSONTyped(value, ignoreDiscriminator = false) {
         return value;
     }
     return {
+        'goalToleranceBasisPoints': value['goalToleranceBasisPoints'],
         'healthyBasisPoints': value['healthyBasisPoints'],
         'nearLimitBasisPoints': value['nearLimitBasisPoints'],
     };

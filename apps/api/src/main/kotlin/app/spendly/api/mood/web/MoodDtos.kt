@@ -12,7 +12,7 @@ import java.time.YearMonth
 data class MoodReasonResponse(
     val code: MoodReasonCode,
     @field:Schema(description = "Explicação curta, pronta para exibir") val message: String,
-    @field:Schema(description = "Percentual usado em pontos-base (10000 = 100%), quando se aplica", nullable = true)
+    @field:Schema(description = "Percentual usado em pontos-base (10000 = 100%), quando se aplica; nos motivos de meta é o menor progresso das metas afetadas", nullable = true)
     val usedBasisPoints: Long?,
 )
 
@@ -20,6 +20,8 @@ data class MoodReasonResponse(
 data class MoodCriteriaResponse(
     @field:Schema(description = "A partir daqui o humor vira preocupado") val nearLimitBasisPoints: Int,
     @field:Schema(description = "Até aqui, com tudo em dia, o humor é muito feliz") val healthyBasisPoints: Int,
+    @field:Schema(description = "Quanto uma meta pode ficar abaixo do ritmo esperado até o prazo antes de preocupar")
+    val goalToleranceBasisPoints: Int,
 )
 
 @Schema(name = "Mood")
@@ -37,7 +39,11 @@ data class MoodResponse(
             mood = assessment.mood,
             message = messageOf(assessment.mood, profile),
             reasons = assessment.reasons.map(::reasonOf),
-            criteria = MoodCriteriaResponse(assessment.nearLimitBasisPoints, assessment.healthyBasisPoints),
+            criteria = MoodCriteriaResponse(
+                assessment.nearLimitBasisPoints,
+                assessment.healthyBasisPoints,
+                assessment.goalToleranceBasisPoints,
+            ),
         )
 
         private fun messageOf(mood: Mood, profile: Profile): String = when (profile) {
@@ -66,6 +72,8 @@ data class MoodResponse(
                 MoodReasonCode.PLAN_GROUP_EXCEEDED -> "Um grupo do 50/30/20 foi ultrapassado."
                 MoodReasonCode.INCOME_NEAR_LIMIT -> "Os gastos estão perto do total de receitas do mês."
                 MoodReasonCode.INCOME_EXCEEDED -> "Os gastos passaram do total de receitas do mês."
+                MoodReasonCode.GOAL_BEHIND_SCHEDULE -> "Uma meta está abaixo do ritmo esperado até o prazo."
+                MoodReasonCode.GOAL_OVERDUE -> "Uma meta passou do prazo sem ser alcançada."
             },
             usedBasisPoints = reason.usedBasisPoints,
         )

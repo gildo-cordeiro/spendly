@@ -3255,6 +3255,11 @@ components:
       type: object
       description: "Limites usados na avaliação, em pontos-base do que foi planejado"
       properties:
+        goalToleranceBasisPoints:
+          type: integer
+          format: int32
+          description: Quanto uma meta pode ficar abaixo do ritmo esperado até o prazo
+            antes de preocupar
         healthyBasisPoints:
           type: integer
           format: int32
@@ -3264,6 +3269,7 @@ components:
           format: int32
           description: A partir daqui o humor vira preocupado
       required:
+      - goalToleranceBasisPoints
       - healthyBasisPoints
       - nearLimitBasisPoints
     MoodReason:
@@ -3280,6 +3286,8 @@ components:
           - PLAN_GROUP_EXCEEDED
           - INCOME_NEAR_LIMIT
           - INCOME_EXCEEDED
+          - GOAL_BEHIND_SCHEDULE
+          - GOAL_OVERDUE
         message:
           type: string
           description: "Explicação curta, pronta para exibir"
@@ -3289,7 +3297,7 @@ components:
           - "null"
           format: int64
           description: "Percentual usado em pontos-base (10000 = 100%), quando se\
-            \ aplica"
+            \ aplica; nos motivos de meta é o menor progresso das metas afetadas"
       required:
       - code
       - message

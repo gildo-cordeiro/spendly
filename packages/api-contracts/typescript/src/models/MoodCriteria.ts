@@ -20,6 +20,10 @@ import { mapValues } from '../runtime';
  */
 export interface MoodCriteria {
     /**
+     * Quanto uma meta pode ficar abaixo do ritmo esperado até o prazo antes de preocupar
+     */
+    goalToleranceBasisPoints: number;
+    /**
      * Até aqui, com tudo em dia, o humor é muito feliz
      */
     healthyBasisPoints: number;
@@ -33,6 +37,7 @@ export interface MoodCriteria {
  * Check if a given object implements the MoodCriteria interface.
  */
 export function instanceOfMoodCriteria(value: object): value is MoodCriteria {
+    if (!('goalToleranceBasisPoints' in value) || value['goalToleranceBasisPoints'] === undefined) return false;
     if (!('healthyBasisPoints' in value) || value['healthyBasisPoints'] === undefined) return false;
     if (!('nearLimitBasisPoints' in value) || value['nearLimitBasisPoints'] === undefined) return false;
     return true;
@@ -48,6 +53,7 @@ export function MoodCriteriaFromJSONTyped(json: any, ignoreDiscriminator: boolea
     }
     return {
         
+        'goalToleranceBasisPoints': json['goalToleranceBasisPoints'],
         'healthyBasisPoints': json['healthyBasisPoints'],
         'nearLimitBasisPoints': json['nearLimitBasisPoints'],
     };
@@ -64,6 +70,7 @@ export function MoodCriteriaToJSONTyped(value?: MoodCriteria | null, ignoreDiscr
 
     return {
         
+        'goalToleranceBasisPoints': value['goalToleranceBasisPoints'],
         'healthyBasisPoints': value['healthyBasisPoints'],
         'nearLimitBasisPoints': value['nearLimitBasisPoints'],
     };

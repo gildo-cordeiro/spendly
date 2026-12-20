@@ -439,5 +439,9 @@ Map<String, Object?> moodJson({
       'usedBasisPoints': 4000,
     },
   ],
-  'criteria': {'nearLimitBasisPoints': 8000, 'healthyBasisPoints': 5000},
+  'criteria': {
+    'nearLimitBasisPoints': 8000,
+    'healthyBasisPoints': 5000,
+    'goalToleranceBasisPoints': 2000,
+  },
 };

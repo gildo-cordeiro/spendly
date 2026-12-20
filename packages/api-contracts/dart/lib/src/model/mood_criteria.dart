@@ -11,10 +11,15 @@ part 'mood_criteria.g.dart';
 /// Limites usados na avaliação, em pontos-base do que foi planejado
 ///
 /// Properties:
+/// * [goalToleranceBasisPoints] - Quanto uma meta pode ficar abaixo do ritmo esperado até o prazo antes de preocupar
 /// * [healthyBasisPoints] - Até aqui, com tudo em dia, o humor é muito feliz
 /// * [nearLimitBasisPoints] - A partir daqui o humor vira preocupado
 @BuiltValue()
 abstract class MoodCriteria implements Built<MoodCriteria, MoodCriteriaBuilder> {
+  /// Quanto uma meta pode ficar abaixo do ritmo esperado até o prazo antes de preocupar
+  @BuiltValueField(wireName: r'goalToleranceBasisPoints')
+  int get goalToleranceBasisPoints;
+
   /// Até aqui, com tudo em dia, o humor é muito feliz
   @BuiltValueField(wireName: r'healthyBasisPoints')
   int get healthyBasisPoints;
@@ -46,6 +51,11 @@ class _$MoodCriteriaSerializer implements PrimitiveSerializer<MoodCriteria> {
     MoodCriteria object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
+    yield r'goalToleranceBasisPoints';
+    yield serializers.serialize(
+      object.goalToleranceBasisPoints,
+      specifiedType: const FullType(int),
+    );
     yield r'healthyBasisPoints';
     yield serializers.serialize(
       object.healthyBasisPoints,
@@ -79,6 +89,13 @@ class _$MoodCriteriaSerializer implements PrimitiveSerializer<MoodCriteria> {
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
+        case r'goalToleranceBasisPoints':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.goalToleranceBasisPoints = valueDes;
+          break;
         case r'healthyBasisPoints':
           final valueDes = serializers.deserialize(
             value,

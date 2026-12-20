@@ -7,6 +7,7 @@ Limites usados na avaliação, em pontos-base do que foi planejado
 
 Name | Type
 ------------ | -------------
+`goalToleranceBasisPoints` | number
 `healthyBasisPoints` | number
 `nearLimitBasisPoints` | number
 
@@ -17,6 +18,7 @@ import type { MoodCriteria } from '@spendly/api-client'
 
 // TODO: Update the object below with actual values
 const example = {
+  "goalToleranceBasisPoints": null,
   "healthyBasisPoints": null,
   "nearLimitBasisPoints": null,
 } satisfies MoodCriteria

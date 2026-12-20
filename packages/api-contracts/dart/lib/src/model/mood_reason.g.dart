@@ -22,6 +22,10 @@ const MoodReasonCodeEnum _$moodReasonCodeEnum_INCOME_NEAR_LIMIT =
     const MoodReasonCodeEnum._('INCOME_NEAR_LIMIT');
 const MoodReasonCodeEnum _$moodReasonCodeEnum_INCOME_EXCEEDED =
     const MoodReasonCodeEnum._('INCOME_EXCEEDED');
+const MoodReasonCodeEnum _$moodReasonCodeEnum_GOAL_BEHIND_SCHEDULE =
+    const MoodReasonCodeEnum._('GOAL_BEHIND_SCHEDULE');
+const MoodReasonCodeEnum _$moodReasonCodeEnum_GOAL_OVERDUE =
+    const MoodReasonCodeEnum._('GOAL_OVERDUE');
 
 MoodReasonCodeEnum _$moodReasonCodeEnumValueOf(String name) {
   switch (name) {
@@ -41,6 +45,10 @@ MoodReasonCodeEnum _$moodReasonCodeEnumValueOf(String name) {
       return _$moodReasonCodeEnum_INCOME_NEAR_LIMIT;
     case 'INCOME_EXCEEDED':
       return _$moodReasonCodeEnum_INCOME_EXCEEDED;
+    case 'GOAL_BEHIND_SCHEDULE':
+      return _$moodReasonCodeEnum_GOAL_BEHIND_SCHEDULE;
+    case 'GOAL_OVERDUE':
+      return _$moodReasonCodeEnum_GOAL_OVERDUE;
     default:
       throw ArgumentError(name);
   }
@@ -56,6 +64,8 @@ final BuiltSet<MoodReasonCodeEnum> _$moodReasonCodeEnumValues =
   _$moodReasonCodeEnum_PLAN_GROUP_EXCEEDED,
   _$moodReasonCodeEnum_INCOME_NEAR_LIMIT,
   _$moodReasonCodeEnum_INCOME_EXCEEDED,
+  _$moodReasonCodeEnum_GOAL_BEHIND_SCHEDULE,
+  _$moodReasonCodeEnum_GOAL_OVERDUE,
 ]);
 
 Serializer<MoodReasonCodeEnum> _$moodReasonCodeEnumSerializer =
@@ -72,6 +82,8 @@ class _$MoodReasonCodeEnumSerializer
     'PLAN_GROUP_EXCEEDED': 'PLAN_GROUP_EXCEEDED',
     'INCOME_NEAR_LIMIT': 'INCOME_NEAR_LIMIT',
     'INCOME_EXCEEDED': 'INCOME_EXCEEDED',
+    'GOAL_BEHIND_SCHEDULE': 'GOAL_BEHIND_SCHEDULE',
+    'GOAL_OVERDUE': 'GOAL_OVERDUE',
   };
   static const Map<Object, String> _fromWire = const <Object, String>{
     'NO_DATA': 'NO_DATA',
@@ -82,6 +94,8 @@ class _$MoodReasonCodeEnumSerializer
     'PLAN_GROUP_EXCEEDED': 'PLAN_GROUP_EXCEEDED',
     'INCOME_NEAR_LIMIT': 'INCOME_NEAR_LIMIT',
     'INCOME_EXCEEDED': 'INCOME_EXCEEDED',
+    'GOAL_BEHIND_SCHEDULE': 'GOAL_BEHIND_SCHEDULE',
+    'GOAL_OVERDUE': 'GOAL_OVERDUE',
   };
 
   @override
