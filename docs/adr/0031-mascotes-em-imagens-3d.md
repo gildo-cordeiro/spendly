@@ -18,7 +18,7 @@ transparência ou em pranchas com várias poses.
 - As origens (PNG) ficam fora do repositório. `cutout_sheet.py` recorta poses de pranchas como
   solução provisória; ao chegarem poses isoladas em alta, basta regerar com `build.py`.
 - O humor financeiro escolhe a pose: `VERY_HAPPY` usa `comemorando`, `CALM` usa `tranquilo`,
-  `WORRIED` usa `preocupado` e `SAD` usa `triste`. `feliz` serve à escolha do mascote.
+  `WORRIED` usa `preocupado` e `SAD` usa `triste`. `feliz` serve à escolha do mascote. Poses de apoio (#159): `moeda` no topo das metas, `acenando` nas boas-vindas e na lista de metas vazia; no casal, `meta` e `planejando`. O convite "Escolha seu companheiro Spendly!" aparece no Resumo enquanto a pessoa não escolheu o mascote.
 - Animação: leve, no mascote inteiro (respirar e balançar), desligada com `prefers-reduced-motion`
   e com a configuração de acessibilidade do sistema. Partes (olhos, rabo) ficam para quando houver
   camadas.

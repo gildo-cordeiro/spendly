@@ -4,6 +4,7 @@ import 'package:spendly_api/spendly_api.dart';
 
 import '../../app/ui/ui.dart';
 import '../../core/expenses/expense_repository.dart';
+import '../mascot/companion.dart';
 import 'goal_form_page.dart';
 import 'goal_page.dart';
 import 'goal_progress.dart';
@@ -85,10 +86,30 @@ class GoalsView extends StatelessWidget {
                   ],
                 ),
               ),
-            if (state.goals != null && active.isEmpty)
+            if (state.goals != null && active.isEmpty) ...[
+              const Center(
+                child: Companion(
+                  key: ValueKey('companion'),
+                  pose: 'acenando',
+                  couplePose: 'planejando',
+                ),
+              ),
               const EmptyState(
                 icon: Icons.savings_outlined,
-                message: 'Nenhuma meta ainda. Crie a primeira.',
+                message: 'Nenhuma meta ainda. Que tal criar a primeira?',
+              ),
+            ],
+            if (active.isNotEmpty)
+              const Padding(
+                padding: EdgeInsets.only(bottom: SpendlySpacing.md),
+                child: Center(
+                  child: Companion(
+                    key: ValueKey('companion'),
+                    pose: 'moeda',
+                    couplePose: 'meta',
+                    height: 96,
+                  ),
+                ),
               ),
             for (final goal in active) _GoalCard(goal: goal),
             if (archived.isNotEmpty) ...[

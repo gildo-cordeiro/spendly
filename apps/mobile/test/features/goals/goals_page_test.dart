@@ -44,6 +44,10 @@ void main() {
         value: repository,
         child: MaterialApp(
           theme: SpendlyTheme.light(),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: child!,
+          ),
           home: const GoalsPage(),
         ),
       ),
@@ -71,7 +75,10 @@ void main() {
     api.on(list, (_) => (200, <Object?>[]));
     await pumpPage(tester);
 
-    expect(find.text('Nenhuma meta ainda. Crie a primeira.'), findsOneWidget);
+    expect(
+      find.text('Nenhuma meta ainda. Que tal criar a primeira?'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('cria uma meta em centavos e recarrega a lista', (tester) async {

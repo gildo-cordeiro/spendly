@@ -20,7 +20,7 @@ python build.py --sources poses-provisorias/ poses-alta/ --out dist/
 Pastas dadas depois sobrescrevem as anteriores: ao chegar uma pose em alta resolução
 (`penny-feliz.png`, `max-triste.png`...), basta pô-la em `poses-alta/` e gerar de novo.
 
-Poses usadas nos apps: `feliz`, `tranquilo`, `preocupado`, `triste` (humores), `comemorando` e `moeda`.
+Poses usadas nos apps: `feliz`, `tranquilo`, `preocupado`, `triste` (humores), `comemorando`, `moeda` e `acenando` (metas, telas vazias e boas-vindas); do casal, `feliz`, `tranquilo`, `preocupado`, `comemorando`, `meta` e `planejando`.
 Cor original: Penny `lilac`, Max `blue`. Limite de 320 px no maior lado; a imagem é recortada pela área visível antes de redimensionar.
 
 Situação atual: todas as poses vêm das imagens em alta resolução, exceto `penny-preocupado`, `moeda`
