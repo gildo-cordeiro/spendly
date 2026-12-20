@@ -13,6 +13,7 @@
  */
 import { BudgetStatusFromJSON, BudgetStatusToJSON, } from './BudgetStatus';
 import { CategoryShareFromJSON, CategoryShareToJSON, } from './CategoryShare';
+import { NextMonthRecurringFromJSON, NextMonthRecurringToJSON, } from './NextMonthRecurring';
 import { UpcomingInstallmentFromJSON, UpcomingInstallmentToJSON, } from './UpcomingInstallment';
 import { NextMonthInstallmentsFromJSON, NextMonthInstallmentsToJSON, } from './NextMonthInstallments';
 import { RegistrantShareFromJSON, RegistrantShareToJSON, } from './RegistrantShare';
@@ -27,11 +28,15 @@ export function instanceOfMonthlySummary(value) {
         return false;
     if (!('byRegistrant' in value) || value['byRegistrant'] === undefined)
         return false;
+    if (!('committedCents' in value) || value['committedCents'] === undefined)
+        return false;
     if (!('month' in value) || value['month'] === undefined)
         return false;
     if (!('nextMonth' in value) || value['nextMonth'] === undefined)
         return false;
     if (!('nextMonthInstallments' in value) || value['nextMonthInstallments'] === undefined)
+        return false;
+    if (!('nextMonthRecurring' in value) || value['nextMonthRecurring'] === undefined)
         return false;
     if (!('paidCents' in value) || value['paidCents'] === undefined)
         return false;
@@ -58,10 +63,12 @@ export function MonthlySummaryFromJSONTyped(json, ignoreDiscriminator) {
         'byBudgetGroup': (json['byBudgetGroup'].map(BudgetGroupShareFromJSON)),
         'byCategory': (json['byCategory'].map(CategoryShareFromJSON)),
         'byRegistrant': (json['byRegistrant'].map(RegistrantShareFromJSON)),
+        'committedCents': json['committedCents'],
         'incomeCents': json['incomeCents'] === undefined ? undefined : json['incomeCents'] === null ? null : json['incomeCents'],
         'month': json['month'],
         'nextMonth': json['nextMonth'],
         'nextMonthInstallments': NextMonthInstallmentsFromJSON(json['nextMonthInstallments']),
+        'nextMonthRecurring': NextMonthRecurringFromJSON(json['nextMonthRecurring']),
         'paidCents': json['paidCents'],
         'pendingCents': json['pendingCents'],
         'previousMonth': json['previousMonth'],
@@ -82,10 +89,12 @@ export function MonthlySummaryToJSONTyped(value, ignoreDiscriminator = false) {
         'byBudgetGroup': (value['byBudgetGroup'].map(BudgetGroupShareToJSON)),
         'byCategory': (value['byCategory'].map(CategoryShareToJSON)),
         'byRegistrant': (value['byRegistrant'].map(RegistrantShareToJSON)),
+        'committedCents': value['committedCents'],
         'incomeCents': value['incomeCents'],
         'month': value['month'],
         'nextMonth': value['nextMonth'],
         'nextMonthInstallments': NextMonthInstallmentsToJSON(value['nextMonthInstallments']),
+        'nextMonthRecurring': NextMonthRecurringToJSON(value['nextMonthRecurring']),
         'paidCents': value['paidCents'],
         'pendingCents': value['pendingCents'],
         'previousMonth': value['previousMonth'],

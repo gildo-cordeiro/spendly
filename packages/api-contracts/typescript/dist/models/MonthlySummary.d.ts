@@ -11,6 +11,7 @@
  */
 import type { BudgetStatus } from './BudgetStatus';
 import type { CategoryShare } from './CategoryShare';
+import type { NextMonthRecurring } from './NextMonthRecurring';
 import type { UpcomingInstallment } from './UpcomingInstallment';
 import type { NextMonthInstallments } from './NextMonthInstallments';
 import type { RegistrantShare } from './RegistrantShare';
@@ -42,6 +43,10 @@ export interface MonthlySummary {
      */
     byRegistrant: Array<RegistrantShare>;
     /**
+     * Parcelas pendentes mais despesas fixas do mês seguinte, em centavos; é previsão, não saldo
+     */
+    committedCents: number;
+    /**
      * Soma das receitas cujo mês de referência é o do resumo, em centavos; nulo quando o controle de receitas está desligado
      */
     incomeCents?: number | null;
@@ -57,6 +62,10 @@ export interface MonthlySummary {
      * Parcelas pendentes de compras parceladas que vencem no mês seguinte ao do resumo
      */
     nextMonthInstallments: NextMonthInstallments;
+    /**
+     * Despesas fixas ativas previstas para o mês seguinte, pelo valor integral
+     */
+    nextMonthRecurring: NextMonthRecurring;
     /**
      * Parte do total já marcada como paga, em centavos
      */

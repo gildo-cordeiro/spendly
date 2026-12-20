@@ -18,6 +18,8 @@ class _$MonthlySummary extends MonthlySummary {
   @override
   final BuiltList<RegistrantShare> byRegistrant;
   @override
+  final int committedCents;
+  @override
   final int? incomeCents;
   @override
   final String month;
@@ -25,6 +27,8 @@ class _$MonthlySummary extends MonthlySummary {
   final String nextMonth;
   @override
   final NextMonthInstallments nextMonthInstallments;
+  @override
+  final NextMonthRecurring nextMonthRecurring;
   @override
   final int paidCents;
   @override
@@ -45,10 +49,12 @@ class _$MonthlySummary extends MonthlySummary {
       required this.byBudgetGroup,
       required this.byCategory,
       required this.byRegistrant,
+      required this.committedCents,
       this.incomeCents,
       required this.month,
       required this.nextMonth,
       required this.nextMonthInstallments,
+      required this.nextMonthRecurring,
       required this.paidCents,
       required this.pendingCents,
       required this.previousMonth,
@@ -71,10 +77,12 @@ class _$MonthlySummary extends MonthlySummary {
         byBudgetGroup == other.byBudgetGroup &&
         byCategory == other.byCategory &&
         byRegistrant == other.byRegistrant &&
+        committedCents == other.committedCents &&
         incomeCents == other.incomeCents &&
         month == other.month &&
         nextMonth == other.nextMonth &&
         nextMonthInstallments == other.nextMonthInstallments &&
+        nextMonthRecurring == other.nextMonthRecurring &&
         paidCents == other.paidCents &&
         pendingCents == other.pendingCents &&
         previousMonth == other.previousMonth &&
@@ -90,10 +98,12 @@ class _$MonthlySummary extends MonthlySummary {
     _$hash = $jc(_$hash, byBudgetGroup.hashCode);
     _$hash = $jc(_$hash, byCategory.hashCode);
     _$hash = $jc(_$hash, byRegistrant.hashCode);
+    _$hash = $jc(_$hash, committedCents.hashCode);
     _$hash = $jc(_$hash, incomeCents.hashCode);
     _$hash = $jc(_$hash, month.hashCode);
     _$hash = $jc(_$hash, nextMonth.hashCode);
     _$hash = $jc(_$hash, nextMonthInstallments.hashCode);
+    _$hash = $jc(_$hash, nextMonthRecurring.hashCode);
     _$hash = $jc(_$hash, paidCents.hashCode);
     _$hash = $jc(_$hash, pendingCents.hashCode);
     _$hash = $jc(_$hash, previousMonth.hashCode);
@@ -111,10 +121,12 @@ class _$MonthlySummary extends MonthlySummary {
           ..add('byBudgetGroup', byBudgetGroup)
           ..add('byCategory', byCategory)
           ..add('byRegistrant', byRegistrant)
+          ..add('committedCents', committedCents)
           ..add('incomeCents', incomeCents)
           ..add('month', month)
           ..add('nextMonth', nextMonth)
           ..add('nextMonthInstallments', nextMonthInstallments)
+          ..add('nextMonthRecurring', nextMonthRecurring)
           ..add('paidCents', paidCents)
           ..add('pendingCents', pendingCents)
           ..add('previousMonth', previousMonth)
@@ -155,6 +167,11 @@ class MonthlySummaryBuilder
   set byRegistrant(ListBuilder<RegistrantShare>? byRegistrant) =>
       _$this._byRegistrant = byRegistrant;
 
+  int? _committedCents;
+  int? get committedCents => _$this._committedCents;
+  set committedCents(int? committedCents) =>
+      _$this._committedCents = committedCents;
+
   int? _incomeCents;
   int? get incomeCents => _$this._incomeCents;
   set incomeCents(int? incomeCents) => _$this._incomeCents = incomeCents;
@@ -173,6 +190,12 @@ class MonthlySummaryBuilder
   set nextMonthInstallments(
           NextMonthInstallmentsBuilder? nextMonthInstallments) =>
       _$this._nextMonthInstallments = nextMonthInstallments;
+
+  NextMonthRecurringBuilder? _nextMonthRecurring;
+  NextMonthRecurringBuilder get nextMonthRecurring =>
+      _$this._nextMonthRecurring ??= NextMonthRecurringBuilder();
+  set nextMonthRecurring(NextMonthRecurringBuilder? nextMonthRecurring) =>
+      _$this._nextMonthRecurring = nextMonthRecurring;
 
   int? _paidCents;
   int? get paidCents => _$this._paidCents;
@@ -210,10 +233,12 @@ class MonthlySummaryBuilder
       _byBudgetGroup = $v.byBudgetGroup.toBuilder();
       _byCategory = $v.byCategory.toBuilder();
       _byRegistrant = $v.byRegistrant.toBuilder();
+      _committedCents = $v.committedCents;
       _incomeCents = $v.incomeCents;
       _month = $v.month;
       _nextMonth = $v.nextMonth;
       _nextMonthInstallments = $v.nextMonthInstallments.toBuilder();
+      _nextMonthRecurring = $v.nextMonthRecurring.toBuilder();
       _paidCents = $v.paidCents;
       _pendingCents = $v.pendingCents;
       _previousMonth = $v.previousMonth;
@@ -247,12 +272,15 @@ class MonthlySummaryBuilder
             byBudgetGroup: byBudgetGroup.build(),
             byCategory: byCategory.build(),
             byRegistrant: byRegistrant.build(),
+            committedCents: BuiltValueNullFieldError.checkNotNull(
+                committedCents, r'MonthlySummary', 'committedCents'),
             incomeCents: incomeCents,
             month: BuiltValueNullFieldError.checkNotNull(
                 month, r'MonthlySummary', 'month'),
             nextMonth: BuiltValueNullFieldError.checkNotNull(
                 nextMonth, r'MonthlySummary', 'nextMonth'),
             nextMonthInstallments: nextMonthInstallments.build(),
+            nextMonthRecurring: nextMonthRecurring.build(),
             paidCents: BuiltValueNullFieldError.checkNotNull(
                 paidCents, r'MonthlySummary', 'paidCents'),
             pendingCents: BuiltValueNullFieldError.checkNotNull(
@@ -277,6 +305,8 @@ class MonthlySummaryBuilder
 
         _$failedField = 'nextMonthInstallments';
         nextMonthInstallments.build();
+        _$failedField = 'nextMonthRecurring';
+        nextMonthRecurring.build();
 
         _$failedField = 'upcomingInstallments';
         upcomingInstallments.build();

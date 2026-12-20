@@ -56,11 +56,15 @@ import 'package:spendly_api/src/model/mood.dart';
 import 'package:spendly_api/src/model/mood_criteria.dart';
 import 'package:spendly_api/src/model/mood_reason.dart';
 import 'package:spendly_api/src/model/next_month_installments.dart';
+import 'package:spendly_api/src/model/next_month_recurring.dart';
 import 'package:spendly_api/src/model/password_reset_request.dart';
 import 'package:spendly_api/src/model/payment_method_share.dart';
 import 'package:spendly_api/src/model/plan_request.dart';
 import 'package:spendly_api/src/model/preferences.dart';
 import 'package:spendly_api/src/model/preferences_request.dart';
+import 'package:spendly_api/src/model/recurring_commitment.dart';
+import 'package:spendly_api/src/model/recurring_expense.dart';
+import 'package:spendly_api/src/model/recurring_expense_request.dart';
 import 'package:spendly_api/src/model/refresh_token_request.dart';
 import 'package:spendly_api/src/model/register_request.dart';
 import 'package:spendly_api/src/model/registrant_share.dart';
@@ -119,11 +123,15 @@ part 'serializers.g.dart';
   MoodCriteria,
   MoodReason,
   NextMonthInstallments,
+  NextMonthRecurring,
   PasswordResetRequest,
   PaymentMethodShare,
   PlanRequest,
   Preferences,
   PreferencesRequest,
+  RecurringCommitment,
+  RecurringExpense,
+  RecurringExpenseRequest,
   RefreshTokenRequest,
   RegisterRequest,
   RegistrantShare,
@@ -203,8 +211,16 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<Goal>(),
       )
       ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(RecurringCommitment)]),
+        () => ListBuilder<RecurringCommitment>(),
+      )
+      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(CategoryShare)]),
         () => ListBuilder<CategoryShare>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(RecurringExpense)]),
+        () => ListBuilder<RecurringExpense>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(BudgetGroupShare)]),

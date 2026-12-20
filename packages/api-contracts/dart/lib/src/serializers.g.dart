@@ -62,12 +62,16 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(MoodReason.serializer)
       ..add(MoodReasonCodeEnum.serializer)
       ..add(NextMonthInstallments.serializer)
+      ..add(NextMonthRecurring.serializer)
       ..add(PasswordResetRequest.serializer)
       ..add(PaymentMethodShare.serializer)
       ..add(PaymentMethodSharePaymentMethodEnum.serializer)
       ..add(PlanRequest.serializer)
       ..add(Preferences.serializer)
       ..add(PreferencesRequest.serializer)
+      ..add(RecurringCommitment.serializer)
+      ..add(RecurringExpense.serializer)
+      ..add(RecurringExpenseRequest.serializer)
       ..add(RefreshTokenRequest.serializer)
       ..add(RegisterRequest.serializer)
       ..add(RegistrantShare.serializer)
@@ -120,6 +124,10 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(MoodReason)]),
           () => ListBuilder<MoodReason>())
+      ..addBuilderFactory(
+          const FullType(
+              BuiltList, const [const FullType(RecurringCommitment)]),
+          () => ListBuilder<RecurringCommitment>())
       ..addBuilderFactory(
           const FullType(
               BuiltList, const [const FullType(SharedAccountMember)]),

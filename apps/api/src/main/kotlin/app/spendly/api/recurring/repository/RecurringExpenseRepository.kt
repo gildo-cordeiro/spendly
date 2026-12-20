@@ -1,0 +1,23 @@
+package app.spendly.api.recurring.repository
+
+import app.spendly.api.recurring.domain.RecurringExpense
+import app.spendly.api.sharedaccount.domain.Ownership
+import java.util.UUID
+import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Query
+
+internal const val RECURRING_OWNED =
+    "((:#{#owner.personal} = true and r.sharedAccountId is null and r.userId = :#{#owner.userId}) " +
+        "or r.sharedAccountId = :#{#owner.accountKey})"
+
+interface RecurringExpenseRepository : JpaRepository<RecurringExpense, UUID> {
+
+    @Query("select r from RecurringExpense r where r.id = :id and $RECURRING_OWNED")
+    fun findOwned(id: UUID, owner: Ownership): RecurringExpense?
+
+    @Query(
+        "select r from RecurringExpense r where $RECURRING_OWNED and (:includeInactive = true or r.active = true) " +
+            "order by r.dayOfMonth, lower(r.description)",
+    )
+    fun findOfOwner(owner: Ownership, includeInactive: Boolean): List<RecurringExpense>
+}

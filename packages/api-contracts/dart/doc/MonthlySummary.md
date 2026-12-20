@@ -13,10 +13,12 @@ Name | Type | Description | Notes
 **byBudgetGroup** | [**BuiltList&lt;BudgetGroupShare&gt;**](BudgetGroupShare.md) | Os quatro grupos do 50/30/20, sempre presentes | 
 **byCategory** | [**BuiltList&lt;CategoryShare&gt;**](CategoryShare.md) | Categorias com gasto no mês, da maior para a menor | 
 **byRegistrant** | [**BuiltList&lt;RegistrantShare&gt;**](RegistrantShare.md) | Quanto cada pessoa registrou no mês, da maior para a menor; cada despesa conta uma vez | 
+**committedCents** | **int** | Parcelas pendentes mais despesas fixas do mês seguinte, em centavos; é previsão, não saldo | 
 **incomeCents** | **int** | Soma das receitas cujo mês de referência é o do resumo, em centavos; nulo quando o controle de receitas está desligado | [optional] 
 **month** | **String** |  | 
 **nextMonth** | **String** |  | 
 **nextMonthInstallments** | [**NextMonthInstallments**](NextMonthInstallments.md) | Parcelas pendentes de compras parceladas que vencem no mês seguinte ao do resumo | 
+**nextMonthRecurring** | [**NextMonthRecurring**](NextMonthRecurring.md) | Despesas fixas ativas previstas para o mês seguinte, pelo valor integral | 
 **paidCents** | **int** | Parte do total já marcada como paga, em centavos | 
 **pendingCents** | **int** | Parte do total ainda pendente, em centavos | 
 **previousMonth** | **String** |  | 
