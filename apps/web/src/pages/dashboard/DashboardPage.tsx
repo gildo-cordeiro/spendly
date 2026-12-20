@@ -21,6 +21,7 @@ import { PageHeader } from '../PageHeader'
 import { MonthTotals, MonthTotalsSkeleton } from '../summary/MonthTotals'
 import { PaymentMethodCard, PlanTargetsCard } from './DistributionCards'
 import { HistoryCard } from './HistoryCard'
+import { MoodCard } from './MoodCard'
 
 const budgetGroupTones: Record<BudgetGroup, string> = {
   NEEDS: 'bg-primary',
@@ -62,6 +63,7 @@ export function DashboardPage() {
           className={cn('flex flex-col gap-6 transition-opacity duration-300', summary.loading && 'opacity-60')}
           aria-busy={summary.loading || undefined}
         >
+          <MoodCard month={month} />
           <Card heading={profile === 'COUPLE' ? 'Resumo do casal' : 'Resumo do mês'}>
             <MonthTotals totals={data} />
           </Card>

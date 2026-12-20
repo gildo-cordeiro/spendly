@@ -4,7 +4,9 @@ import { describe, expect, it, vi } from 'vitest'
 import { AuthProvider } from '../auth/AuthProvider'
 import { currentReferenceMonth, formatReferenceMonth } from '../lib/referenceMonth'
 import { ExpensesGatewayContext } from '../pages/expenses/expensesGateway'
+import { MascotGatewayContext } from '../mascot/mascotGateway'
 import { signedInSession } from '../test/fakeAuth'
+import { fakeMascotGateway } from '../test/fakeMascot'
 import { fakeExpensesGateway } from '../test/fakeExpenses'
 import { fakeSharedAccountGateway } from '../test/fakeSharedAccount'
 import { SharedAccountGatewayContext } from '../pages/sharedAccount/sharedAccountGateway'
@@ -16,9 +18,11 @@ async function renderAt(path: string, sharedAccount = fakeSharedAccountGateway()
   render(
     <AuthProvider session={signedInSession()}>
       <SharedAccountGatewayContext value={sharedAccount}>
-        <ExpensesGatewayContext value={fakeExpensesGateway()}>
-          <RouterProvider router={router} />
-        </ExpensesGatewayContext>
+        <MascotGatewayContext value={fakeMascotGateway()}>
+          <ExpensesGatewayContext value={fakeExpensesGateway()}>
+            <RouterProvider router={router} />
+          </ExpensesGatewayContext>
+        </MascotGatewayContext>
       </SharedAccountGatewayContext>
     </AuthProvider>,
   )

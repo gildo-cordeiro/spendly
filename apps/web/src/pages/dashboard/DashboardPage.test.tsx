@@ -7,6 +7,8 @@ import { signedInSession } from '../../test/fakeAuth'
 import { distribution, fakeExpensesGateway, food, monthPoint, plan, summary, transport } from '../../test/fakeExpenses'
 import { ProfileContext } from '../../profile/profileContext'
 import { coupleAccount } from '../../test/fakeSharedAccount'
+import { fakeMascotGateway } from '../../test/fakeMascot'
+import { MascotGatewayContext } from '../../mascot/mascotGateway'
 import { ExpensesGatewayContext } from '../expenses/expensesGateway'
 import { DashboardPage } from './DashboardPage'
 
@@ -44,9 +46,11 @@ function renderPage(gateway = fakeExpensesGateway(), path = '/?mes=2026-12') {
   )
   render(
     <AuthProvider session={signedInSession()}>
-      <ExpensesGatewayContext value={gateway}>
+      <MascotGatewayContext value={fakeMascotGateway()}>
+        <ExpensesGatewayContext value={gateway}>
         <RouterProvider router={router} />
       </ExpensesGatewayContext>
+      </MascotGatewayContext>
     </AuthProvider>,
   )
   return { gateway, router }

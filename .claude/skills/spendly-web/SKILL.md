@@ -53,6 +53,12 @@ API. O front só exibe, ordena, filtra e valida formato.
 - `src/pages/goals`: lista de metas do perfil ativo com progresso, nova meta, aportes manuais e arquivamento.
   Usa o `GoalsGateway` próprio (`goalsGateway.ts`); progresso, restante e status vêm da API.
 
+## Mascote (#139, #140)
+
+- `src/mascot`: catálogo (personagem, cor e pose → `/mascots/<personagem>/<cor>/<pose>.webp`, imagens em `public/mascots`
+  geradas por `packages/mascots-3d`), `MascotImage` (respira devagar, desligado com reduced motion) e `mascotGateway`.
+- Escolha em Configurações (`pages/settings`); o `MoodCard` do dashboard mostra o humor vindo de `GET /v1/mood`.
+
 ## Telas (spec, seção 5)
 
 - Dashboard: resumo do mês, gráficos mensais, indicadores 50/30/20 (planejado, realizado,
