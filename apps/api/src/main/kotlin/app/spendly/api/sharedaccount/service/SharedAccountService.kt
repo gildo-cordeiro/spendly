@@ -4,7 +4,6 @@ import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
 import app.spendly.api.sharedaccount.domain.SharedAccount
 import app.spendly.api.sharedaccount.domain.SharedAccountMember
-import app.spendly.api.sharedaccount.domain.SharedAccountRole
 import app.spendly.api.sharedaccount.repository.SharedAccountMemberRepository
 import app.spendly.api.sharedaccount.repository.SharedAccountRepository
 import app.spendly.api.user.domain.User
@@ -39,7 +38,7 @@ class SharedAccountService(
         val now = Instant.now()
         val account = accounts.save(SharedAccount(name, userId, now))
         try {
-            members.saveAndFlush(SharedAccountMember(account.id, userId, SharedAccountRole.ADMIN, now))
+            members.saveAndFlush(SharedAccountMember(account.id, userId, now))
         } catch (_: DataIntegrityViolationException) {
             throw ApiException(ErrorCode.ALREADY_IN_SHARED_ACCOUNT)
         }

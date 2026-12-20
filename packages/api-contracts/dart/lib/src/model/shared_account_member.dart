@@ -3,7 +3,6 @@
 //
 
 // ignore_for_file: unused_element
-import 'package:built_collection/built_collection.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -14,7 +13,6 @@ part 'shared_account_member.g.dart';
 /// Properties:
 /// * [joinedAt] 
 /// * [name] 
-/// * [role] 
 /// * [userId] 
 @BuiltValue()
 abstract class SharedAccountMember implements Built<SharedAccountMember, SharedAccountMemberBuilder> {
@@ -23,10 +21,6 @@ abstract class SharedAccountMember implements Built<SharedAccountMember, SharedA
 
   @BuiltValueField(wireName: r'name')
   String get name;
-
-  @BuiltValueField(wireName: r'role')
-  SharedAccountMemberRoleEnum get role;
-  // enum roleEnum {  ADMIN,  MEMBER,  };
 
   @BuiltValueField(wireName: r'userId')
   String get userId;
@@ -63,11 +57,6 @@ class _$SharedAccountMemberSerializer implements PrimitiveSerializer<SharedAccou
     yield serializers.serialize(
       object.name,
       specifiedType: const FullType(String),
-    );
-    yield r'role';
-    yield serializers.serialize(
-      object.role,
-      specifiedType: const FullType(SharedAccountMemberRoleEnum),
     );
     yield r'userId';
     yield serializers.serialize(
@@ -111,13 +100,6 @@ class _$SharedAccountMemberSerializer implements PrimitiveSerializer<SharedAccou
           ) as String;
           result.name = valueDes;
           break;
-        case r'role':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType(SharedAccountMemberRoleEnum),
-          ) as SharedAccountMemberRoleEnum;
-          result.role = valueDes;
-          break;
         case r'userId':
           final valueDes = serializers.deserialize(
             value,
@@ -154,19 +136,4 @@ class _$SharedAccountMemberSerializer implements PrimitiveSerializer<SharedAccou
   }
 }
 
-
-class SharedAccountMemberRoleEnum extends EnumClass {
-
-  @BuiltValueEnumConst(wireName: r'ADMIN')
-  static const SharedAccountMemberRoleEnum ADMIN = _$sharedAccountMemberRoleEnum_ADMIN;
-  @BuiltValueEnumConst(wireName: r'MEMBER')
-  static const SharedAccountMemberRoleEnum MEMBER = _$sharedAccountMemberRoleEnum_MEMBER;
-
-  static Serializer<SharedAccountMemberRoleEnum> get serializer => _$sharedAccountMemberRoleEnumSerializer;
-
-  const SharedAccountMemberRoleEnum._(String name): super(name);
-
-  static BuiltSet<SharedAccountMemberRoleEnum> get values => _$sharedAccountMemberRoleEnumValues;
-  static SharedAccountMemberRoleEnum valueOf(String name) => _$sharedAccountMemberRoleEnumValueOf(name);
-}
 

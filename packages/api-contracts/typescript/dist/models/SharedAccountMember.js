@@ -13,7 +13,6 @@
  * Do not edit the class manually.
  */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SharedAccountMemberRoleEnum = void 0;
 exports.instanceOfSharedAccountMember = instanceOfSharedAccountMember;
 exports.SharedAccountMemberFromJSON = SharedAccountMemberFromJSON;
 exports.SharedAccountMemberFromJSONTyped = SharedAccountMemberFromJSONTyped;
@@ -21,21 +20,12 @@ exports.SharedAccountMemberToJSON = SharedAccountMemberToJSON;
 exports.SharedAccountMemberToJSONTyped = SharedAccountMemberToJSONTyped;
 const runtime_1 = require("../runtime");
 /**
- * @export
- */
-exports.SharedAccountMemberRoleEnum = {
-    Admin: 'ADMIN',
-    Member: 'MEMBER',
-};
-/**
  * Check if a given object implements the SharedAccountMember interface.
  */
 function instanceOfSharedAccountMember(value) {
     if (!('joinedAt' in value) || value['joinedAt'] === undefined)
         return false;
     if (!('name' in value) || value['name'] === undefined)
-        return false;
-    if (!('role' in value) || value['role'] === undefined)
         return false;
     if (!('userId' in value) || value['userId'] === undefined)
         return false;
@@ -51,7 +41,6 @@ function SharedAccountMemberFromJSONTyped(json, ignoreDiscriminator) {
     return {
         'joinedAt': (json['joinedAt'] == null ? json['joinedAt'] : (0, runtime_1.parseDateTime)(json['joinedAt'])),
         'name': json['name'],
-        'role': json['role'],
         'userId': json['userId'],
     };
 }
@@ -65,7 +54,6 @@ function SharedAccountMemberToJSONTyped(value, ignoreDiscriminator = false) {
     return {
         'joinedAt': value['joinedAt'] == null ? value['joinedAt'] : (0, runtime_1.serializeDateTime)(value['joinedAt']),
         'name': value['name'],
-        'role': value['role'],
         'userId': value['userId'],
     };
 }

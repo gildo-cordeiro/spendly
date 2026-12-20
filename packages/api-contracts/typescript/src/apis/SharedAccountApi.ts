@@ -80,7 +80,7 @@ export class SharedAccountApi extends runtime.BaseAPI {
 
     /**
      * Cada usuário participa de no máximo uma conta. Se já participa, responde ALREADY_IN_SHARED_ACCOUNT.
-     * Cria a conta compartilhada; quem cria vira administrador
+     * Cria a conta compartilhada
      */
     async createSharedAccountRaw(requestParameters: CreateSharedAccountRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SharedAccount>> {
         const requestOptions = await this.createSharedAccountRequestOpts(requestParameters);
@@ -91,7 +91,7 @@ export class SharedAccountApi extends runtime.BaseAPI {
 
     /**
      * Cada usuário participa de no máximo uma conta. Se já participa, responde ALREADY_IN_SHARED_ACCOUNT.
-     * Cria a conta compartilhada; quem cria vira administrador
+     * Cria a conta compartilhada
      */
     async createSharedAccount(requestParameters: CreateSharedAccountRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SharedAccount> {
         const response = await this.createSharedAccountRaw(requestParameters, initOverrides);

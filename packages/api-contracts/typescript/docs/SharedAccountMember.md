@@ -8,7 +8,6 @@ Name | Type
 ------------ | -------------
 `joinedAt` | Date
 `name` | string
-`role` | string
 `userId` | string
 
 ## Example
@@ -20,7 +19,6 @@ import type { SharedAccountMember } from '@spendly/api-client'
 const example = {
   "joinedAt": null,
   "name": null,
-  "role": null,
   "userId": null,
 } satisfies SharedAccountMember
 

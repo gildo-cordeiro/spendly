@@ -6,69 +6,11 @@ part of 'shared_account_member.dart';
 // BuiltValueGenerator
 // **************************************************************************
 
-const SharedAccountMemberRoleEnum _$sharedAccountMemberRoleEnum_ADMIN =
-    const SharedAccountMemberRoleEnum._('ADMIN');
-const SharedAccountMemberRoleEnum _$sharedAccountMemberRoleEnum_MEMBER =
-    const SharedAccountMemberRoleEnum._('MEMBER');
-
-SharedAccountMemberRoleEnum _$sharedAccountMemberRoleEnumValueOf(String name) {
-  switch (name) {
-    case 'ADMIN':
-      return _$sharedAccountMemberRoleEnum_ADMIN;
-    case 'MEMBER':
-      return _$sharedAccountMemberRoleEnum_MEMBER;
-    default:
-      throw ArgumentError(name);
-  }
-}
-
-final BuiltSet<SharedAccountMemberRoleEnum>
-    _$sharedAccountMemberRoleEnumValues =
-    BuiltSet<SharedAccountMemberRoleEnum>(const <SharedAccountMemberRoleEnum>[
-  _$sharedAccountMemberRoleEnum_ADMIN,
-  _$sharedAccountMemberRoleEnum_MEMBER,
-]);
-
-Serializer<SharedAccountMemberRoleEnum>
-    _$sharedAccountMemberRoleEnumSerializer =
-    _$SharedAccountMemberRoleEnumSerializer();
-
-class _$SharedAccountMemberRoleEnumSerializer
-    implements PrimitiveSerializer<SharedAccountMemberRoleEnum> {
-  static const Map<String, Object> _toWire = const <String, Object>{
-    'ADMIN': 'ADMIN',
-    'MEMBER': 'MEMBER',
-  };
-  static const Map<Object, String> _fromWire = const <Object, String>{
-    'ADMIN': 'ADMIN',
-    'MEMBER': 'MEMBER',
-  };
-
-  @override
-  final Iterable<Type> types = const <Type>[SharedAccountMemberRoleEnum];
-  @override
-  final String wireName = 'SharedAccountMemberRoleEnum';
-
-  @override
-  Object serialize(Serializers serializers, SharedAccountMemberRoleEnum object,
-          {FullType specifiedType = FullType.unspecified}) =>
-      _toWire[object.name] ?? object.name;
-
-  @override
-  SharedAccountMemberRoleEnum deserialize(
-          Serializers serializers, Object serialized,
-          {FullType specifiedType = FullType.unspecified}) =>
-      SharedAccountMemberRoleEnum.valueOf(
-          _fromWire[serialized] ?? (serialized is String ? serialized : ''));
-}
-
 class _$SharedAccountMember extends SharedAccountMember {
   @override
   final DateTime joinedAt;
   @override
   final String name;
-  @override
-  final SharedAccountMemberRoleEnum role;
   @override
   final String userId;
 
@@ -77,10 +19,7 @@ class _$SharedAccountMember extends SharedAccountMember {
       (SharedAccountMemberBuilder()..update(updates))._build();
 
   _$SharedAccountMember._(
-      {required this.joinedAt,
-      required this.name,
-      required this.role,
-      required this.userId})
+      {required this.joinedAt, required this.name, required this.userId})
       : super._();
   @override
   SharedAccountMember rebuild(
@@ -97,7 +36,6 @@ class _$SharedAccountMember extends SharedAccountMember {
     return other is SharedAccountMember &&
         joinedAt == other.joinedAt &&
         name == other.name &&
-        role == other.role &&
         userId == other.userId;
   }
 
@@ -106,7 +44,6 @@ class _$SharedAccountMember extends SharedAccountMember {
     var _$hash = 0;
     _$hash = $jc(_$hash, joinedAt.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
-    _$hash = $jc(_$hash, role.hashCode);
     _$hash = $jc(_$hash, userId.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -117,7 +54,6 @@ class _$SharedAccountMember extends SharedAccountMember {
     return (newBuiltValueToStringHelper(r'SharedAccountMember')
           ..add('joinedAt', joinedAt)
           ..add('name', name)
-          ..add('role', role)
           ..add('userId', userId))
         .toString();
   }
@@ -135,10 +71,6 @@ class SharedAccountMemberBuilder
   String? get name => _$this._name;
   set name(String? name) => _$this._name = name;
 
-  SharedAccountMemberRoleEnum? _role;
-  SharedAccountMemberRoleEnum? get role => _$this._role;
-  set role(SharedAccountMemberRoleEnum? role) => _$this._role = role;
-
   String? _userId;
   String? get userId => _$this._userId;
   set userId(String? userId) => _$this._userId = userId;
@@ -152,7 +84,6 @@ class SharedAccountMemberBuilder
     if ($v != null) {
       _joinedAt = $v.joinedAt;
       _name = $v.name;
-      _role = $v.role;
       _userId = $v.userId;
       _$v = null;
     }
@@ -179,8 +110,6 @@ class SharedAccountMemberBuilder
               joinedAt, r'SharedAccountMember', 'joinedAt'),
           name: BuiltValueNullFieldError.checkNotNull(
               name, r'SharedAccountMember', 'name'),
-          role: BuiltValueNullFieldError.checkNotNull(
-              role, r'SharedAccountMember', 'role'),
           userId: BuiltValueNullFieldError.checkNotNull(
               userId, r'SharedAccountMember', 'userId'),
         );

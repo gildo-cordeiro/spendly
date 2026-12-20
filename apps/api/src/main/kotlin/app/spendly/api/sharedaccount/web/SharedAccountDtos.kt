@@ -1,6 +1,5 @@
 package app.spendly.api.sharedaccount.web
 
-import app.spendly.api.sharedaccount.domain.SharedAccountRole
 import app.spendly.api.sharedaccount.service.SharedAccountMemberView
 import app.spendly.api.sharedaccount.service.SharedAccountView
 import io.swagger.v3.oas.annotations.media.Schema
@@ -19,12 +18,11 @@ data class SharedAccountRequest(
 data class SharedAccountMemberResponse(
     val userId: UUID,
     val name: String,
-    val role: SharedAccountRole,
     val joinedAt: Instant,
 ) {
     companion object {
         fun from(view: SharedAccountMemberView) =
-            SharedAccountMemberResponse(view.user.id, view.user.name, view.member.role, view.member.joinedAt)
+            SharedAccountMemberResponse(view.user.id, view.user.name, view.member.joinedAt)
     }
 }
 

@@ -28,12 +28,12 @@ export declare class SharedAccountApi extends runtime.BaseAPI {
     createSharedAccountRequestOpts(requestParameters: CreateSharedAccountRequest): Promise<runtime.RequestOpts>;
     /**
      * Cada usuário participa de no máximo uma conta. Se já participa, responde ALREADY_IN_SHARED_ACCOUNT.
-     * Cria a conta compartilhada; quem cria vira administrador
+     * Cria a conta compartilhada
      */
     createSharedAccountRaw(requestParameters: CreateSharedAccountRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SharedAccount>>;
     /**
      * Cada usuário participa de no máximo uma conta. Se já participa, responde ALREADY_IN_SHARED_ACCOUNT.
-     * Cria a conta compartilhada; quem cria vira administrador
+     * Cria a conta compartilhada
      */
     createSharedAccount(requestParameters: CreateSharedAccountRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SharedAccount>;
     /**

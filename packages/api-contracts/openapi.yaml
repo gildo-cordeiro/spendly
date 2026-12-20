@@ -1424,7 +1424,7 @@ paths:
           description: Erro em Problem Details (RFC 9457)
       security:
       - bearerAuth: []
-      summary: Cria a conta compartilhada; quem cria vira administrador
+      summary: Cria a conta compartilhada
       tags:
       - shared-account
   /v1/summaries/{month}:
@@ -2356,18 +2356,12 @@ components:
           format: date-time
         name:
           type: string
-        role:
-          type: string
-          enum:
-          - ADMIN
-          - MEMBER
         userId:
           type: string
           format: uuid
       required:
       - joinedAt
       - name
-      - role
       - userId
     SharedAccountRequest:
       type: object

@@ -30,23 +30,8 @@ export interface SharedAccountMember {
     /**
      * 
      */
-    role: SharedAccountMemberRoleEnum;
-    /**
-     * 
-     */
     userId: string;
 }
-
-
-/**
- * @export
- */
-export const SharedAccountMemberRoleEnum = {
-    Admin: 'ADMIN',
-    Member: 'MEMBER',
-} as const;
-export type SharedAccountMemberRoleEnum = typeof SharedAccountMemberRoleEnum[keyof typeof SharedAccountMemberRoleEnum];
-
 
 /**
  * Check if a given object implements the SharedAccountMember interface.
@@ -54,7 +39,6 @@ export type SharedAccountMemberRoleEnum = typeof SharedAccountMemberRoleEnum[key
 export function instanceOfSharedAccountMember(value: object): value is SharedAccountMember {
     if (!('joinedAt' in value) || value['joinedAt'] === undefined) return false;
     if (!('name' in value) || value['name'] === undefined) return false;
-    if (!('role' in value) || value['role'] === undefined) return false;
     if (!('userId' in value) || value['userId'] === undefined) return false;
     return true;
 }
@@ -71,7 +55,6 @@ export function SharedAccountMemberFromJSONTyped(json: any, ignoreDiscriminator:
         
         'joinedAt': (json['joinedAt'] == null ? json['joinedAt'] : parseDateTime(json['joinedAt'])),
         'name': json['name'],
-        'role': json['role'],
         'userId': json['userId'],
     };
 }
@@ -89,7 +72,6 @@ export function SharedAccountMemberToJSONTyped(value?: SharedAccountMember | nul
         
         'joinedAt': value['joinedAt'] == null ? value['joinedAt'] : serializeDateTime(value['joinedAt']),
         'name': value['name'],
-        'role': value['role'],
         'userId': value['userId'],
     };
 }

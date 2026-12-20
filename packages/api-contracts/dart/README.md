@@ -111,7 +111,7 @@ Class | Method | HTTP request | Description
 [*PlansApi*](doc/PlansApi.md) | [**getMonthlyPlan**](doc/PlansApi.md#getmonthlyplan) | **GET** /v1/plans/{month} | Planejamento 50/30/20 do mês com os indicadores por grupo
 [*PlansApi*](doc/PlansApi.md) | [**repeatPreviousPlan**](doc/PlansApi.md#repeatpreviousplan) | **POST** /v1/plans/{month}/repeat-previous | Repete no mês a renda e os percentuais do planejamento mais recente anterior a ele
 [*PlansApi*](doc/PlansApi.md) | [**setMonthlyPlan**](doc/PlansApi.md#setmonthlyplan) | **PUT** /v1/plans/{month} | Define a renda e os percentuais do mês
-[*SharedAccountApi*](doc/SharedAccountApi.md) | [**createSharedAccount**](doc/SharedAccountApi.md#createsharedaccount) | **POST** /v1/shared-account | Cria a conta compartilhada; quem cria vira administrador
+[*SharedAccountApi*](doc/SharedAccountApi.md) | [**createSharedAccount**](doc/SharedAccountApi.md#createsharedaccount) | **POST** /v1/shared-account | Cria a conta compartilhada
 [*SharedAccountApi*](doc/SharedAccountApi.md) | [**getSharedAccount**](doc/SharedAccountApi.md#getsharedaccount) | **GET** /v1/shared-account | Devolve a conta compartilhada do usuário logado
 [*SummariesApi*](doc/SummariesApi.md) | [**getMonthlySummary**](doc/SummariesApi.md#getmonthlysummary) | **GET** /v1/summaries/{month} | Resumo do mês: total, pago e pendente, categorias, grupos 50/30/20 e próximas parcelas
 

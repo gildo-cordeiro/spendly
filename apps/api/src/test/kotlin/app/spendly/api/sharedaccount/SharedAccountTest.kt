@@ -58,14 +58,13 @@ class SharedAccountTest(
     }
 
     @Test
-    fun `quem cria a conta compartilhada vira administrador`() {
+    fun `quem cria a conta compartilhada entra como integrante`() {
         create(gildo, "Casa").andExpect {
             status { isCreated() }
             jsonPath("$.name") { value("Casa") }
             jsonPath("$.members.length()") { value(1) }
             jsonPath("$.members[0].userId") { value(gildo.toString()) }
             jsonPath("$.members[0].name") { value("Gildo") }
-            jsonPath("$.members[0].role") { value("ADMIN") }
         }
         mvc.get("/v1/shared-account") { with(asUser(gildo)) }.andExpect {
             status { isOk() }

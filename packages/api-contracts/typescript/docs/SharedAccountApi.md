@@ -4,7 +4,7 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**createSharedAccount**](SharedAccountApi.md#createsharedaccount) | **POST** /v1/shared-account | Cria a conta compartilhada; quem cria vira administrador |
+| [**createSharedAccount**](SharedAccountApi.md#createsharedaccount) | **POST** /v1/shared-account | Cria a conta compartilhada |
 | [**getSharedAccount**](SharedAccountApi.md#getsharedaccount) | **GET** /v1/shared-account | Devolve a conta compartilhada do usuário logado |
 
 
@@ -13,7 +13,7 @@ All URIs are relative to *http://localhost*
 
 > SharedAccount createSharedAccount(sharedAccountRequest)
 
-Cria a conta compartilhada; quem cria vira administrador
+Cria a conta compartilhada
 
 Cada usuário participa de no máximo uma conta. Se já participa, responde ALREADY_IN_SHARED_ACCOUNT.
 

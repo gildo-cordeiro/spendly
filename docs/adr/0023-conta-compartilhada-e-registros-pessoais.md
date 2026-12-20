@@ -11,9 +11,11 @@ no resumo conjunto.
 
 ## Decisão (Gildo, 2026-12-20)
 
-- `shared_accounts` guarda a conta; `shared_account_members` guarda os integrantes e o papel (`ADMIN` ou
-  `MEMBER`). Quem cria a conta vira `ADMIN`. Um índice único em `user_id` limita cada usuário a uma conta
-  (`ALREADY_IN_SHARED_ACCOUNT`).
+- `shared_accounts` guarda a conta; `shared_account_members` guarda os integrantes. Não há papéis: são um casal,
+  então os dois integrantes têm as mesmas permissões (Gildo, 2026-12-20). Um índice único em `user_id` limita cada
+  usuário a uma conta (`ALREADY_IN_SHARED_ACCOUNT`).
+- Qualquer integrante pode desfazer o vínculo quando quiser; isso entra na #42, junto com a decisão do que acontece
+  com os registros compartilhados.
 - `categories`, `expenses`, `incomes` e `budgets` ganham `shared_account_id` opcional: nulo é pessoal, preenchido
   é da conta compartilhada. O usuário que registrou continua gravado (`user_id`/`registered_by`), então todo
   registro tem um responsável.

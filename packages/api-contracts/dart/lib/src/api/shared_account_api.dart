@@ -20,7 +20,7 @@ class SharedAccountApi {
 
   const SharedAccountApi(this._dio, this._serializers);
 
-  /// Cria a conta compartilhada; quem cria vira administrador
+  /// Cria a conta compartilhada
   /// Cada usuário participa de no máximo uma conta. Se já participa, responde ALREADY_IN_SHARED_ACCOUNT.
   ///
   /// Parameters:

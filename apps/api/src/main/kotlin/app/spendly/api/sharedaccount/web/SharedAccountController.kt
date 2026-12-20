@@ -36,7 +36,7 @@ internal class SharedAccountController(private val sharedAccounts: SharedAccount
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(
         operationId = "createSharedAccount",
-        summary = "Cria a conta compartilhada; quem cria vira administrador",
+        summary = "Cria a conta compartilhada",
         description = "Cada usuário participa de no máximo uma conta. Se já participa, responde ALREADY_IN_SHARED_ACCOUNT.",
     )
     fun create(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody request: SharedAccountRequest): SharedAccountResponse =

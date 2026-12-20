@@ -26,20 +26,8 @@ export interface SharedAccountMember {
     /**
      *
      */
-    role: SharedAccountMemberRoleEnum;
-    /**
-     *
-     */
     userId: string;
 }
-/**
- * @export
- */
-export declare const SharedAccountMemberRoleEnum: {
-    readonly Admin: "ADMIN";
-    readonly Member: "MEMBER";
-};
-export type SharedAccountMemberRoleEnum = typeof SharedAccountMemberRoleEnum[keyof typeof SharedAccountMemberRoleEnum];
 /**
  * Check if a given object implements the SharedAccountMember interface.
  */

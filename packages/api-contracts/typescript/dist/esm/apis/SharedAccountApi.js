@@ -57,7 +57,7 @@ export class SharedAccountApi extends runtime.BaseAPI {
     }
     /**
      * Cada usuário participa de no máximo uma conta. Se já participa, responde ALREADY_IN_SHARED_ACCOUNT.
-     * Cria a conta compartilhada; quem cria vira administrador
+     * Cria a conta compartilhada
      */
     createSharedAccountRaw(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -68,7 +68,7 @@ export class SharedAccountApi extends runtime.BaseAPI {
     }
     /**
      * Cada usuário participa de no máximo uma conta. Se já participa, responde ALREADY_IN_SHARED_ACCOUNT.
-     * Cria a conta compartilhada; quem cria vira administrador
+     * Cria a conta compartilhada
      */
     createSharedAccount(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {

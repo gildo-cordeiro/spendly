@@ -9,9 +9,7 @@ create table shared_account_members (
   id uuid primary key,
   shared_account_id uuid not null references shared_accounts (id),
   user_id uuid not null references users (id),
-  role varchar(10) not null,
   joined_at timestamptz not null,
-  constraint shared_account_members_role_known check (role in ('ADMIN', 'MEMBER')),
   constraint shared_account_members_account_user_key unique (shared_account_id, user_id)
 );
 
