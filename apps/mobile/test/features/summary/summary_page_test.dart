@@ -69,6 +69,13 @@ void main() {
       find.bySemanticsLabel('Lazer: R\$ 129,90, 30,22% do total'),
       findsOneWidget,
     );
+    expect(
+      find.bySemanticsLabel(
+        'Geladeira, Parcela 3 de 3, Alimentação, vence 10/01/2027, '
+        'R\$ 1.000,00',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Geladeira'), findsOneWidget);
     expect(
       find.text('Parcela 3 de 3 · Alimentação · vence 10/01/2027'),
@@ -101,6 +108,34 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.requestsTo(summary).last.queryParameters['scope'], 'SHARED');
+    expect(
+      find.text('Nenhuma despesa compartilhada em Dezembro de 2026.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('mostra o carregamento antes da resposta', (tester) async {
+    api.on(summary, (_) async {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      return (200, summaryJson());
+    });
+
+    await tester.pumpWidget(
+      RepositoryProvider.value(
+        value: repository,
+        child: MaterialApp(
+          theme: SpendlyTheme.light(),
+          home: const SummaryPage(month: ReferenceMonth(2026, 12)),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.bySemanticsLabel('Carregando resumo'), findsOneWidget);
+    expect(find.text('Total gasto no mês'), findsNothing);
+
+    await tester.pumpAndSettle(const Duration(milliseconds: 50));
+    expect(find.text('Total gasto no mês'), findsOneWidget);
   });
 
   testWidgets('sem rede mostra o erro e tenta de novo', (tester) async {

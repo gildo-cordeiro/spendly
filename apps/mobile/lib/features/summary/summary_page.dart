@@ -101,7 +101,11 @@ class _SummaryViewState extends State<SummaryView> with ExpenseActions {
             if (summary != null) ...[
               _TotalsCard(summary: summary),
               const SizedBox(height: SpendlySpacing.lg),
-              _CategoriesCard(summary: summary, month: state.month),
+              _CategoriesCard(
+                summary: summary,
+                month: state.month,
+                scope: state.scope,
+              ),
               const SizedBox(height: SpendlySpacing.lg),
               _UpcomingCard(summary: summary),
             ],
@@ -201,29 +205,40 @@ class _Amount extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: textTheme.bodySmall?.copyWith(
-            color: SpendlyColors.textSecondary,
+    final amount = formatBrl(cents);
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: textTheme.bodySmall?.copyWith(
+              color: SpendlyColors.textSecondary,
+            ),
           ),
-        ),
-        Text(
-          formatBrl(cents),
-          style: textTheme.titleMedium?.copyWith(color: color),
-        ),
-      ],
+          Text(amount, style: textTheme.titleMedium?.copyWith(color: color)),
+        ],
+      ),
     );
   }
 }
 
 class _CategoriesCard extends StatelessWidget {
-  const _CategoriesCard({required this.summary, required this.month});
+  const _CategoriesCard({
+    required this.summary,
+    required this.month,
+    required this.scope,
+  });
 
   final MonthlySummary summary;
   final ReferenceMonth month;
+  final String? scope;
+
+  String get _emptyMessage => switch (scope) {
+    'PERSONAL' => 'Nenhuma despesa pessoal em ${month.label}.',
+    'SHARED' => 'Nenhuma despesa compartilhada em ${month.label}.',
+    _ => 'Nenhuma despesa em ${month.label}.',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -232,7 +247,7 @@ class _CategoriesCard extends StatelessWidget {
       title: 'Por categoria',
       child: shares.isEmpty
           ? Text(
-              'Nenhuma despesa em ${month.label}.',
+              _emptyMessage,
               style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: SpendlyColors.textSecondary),
             )
@@ -359,36 +374,41 @@ class _UpcomingRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: SpendlySpacing.sm),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.description,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.bodyLarge,
-                ),
-                Text(
-                  [
-                    'Parcela ${item.number} de ${item.installmentCount}',
-                    item.category.name,
-                    'vence ${formatDate(item.dueDate)}',
-                  ].join(' · '),
-                  style: textTheme.bodySmall?.copyWith(
-                    color: SpendlyColors.textSecondary,
+    final amount = formatBrl(item.amountCents);
+    final installment = 'Parcela ${item.number} de ${item.installmentCount}';
+    final due = 'vence ${formatDate(item.dueDate)}';
+    return Semantics(
+      label:
+          '${item.description}, $installment, ${item.category.name}, '
+          '$due, $amount',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: SpendlySpacing.sm),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.description,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodyLarge,
                   ),
-                ),
-              ],
+                  Text(
+                    [installment, item.category.name, due].join(' · '),
+                    style: textTheme.bodySmall?.copyWith(
+                      color: SpendlyColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: SpendlySpacing.sm),
-          Text(formatBrl(item.amountCents), style: textTheme.titleSmall),
-        ],
+            const SizedBox(width: SpendlySpacing.sm),
+            Text(amount, style: textTheme.titleSmall),
+          ],
+        ),
       ),
     );
   }
