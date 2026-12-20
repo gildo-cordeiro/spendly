@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendly/app/theme/spendly_theme.dart';
 import 'package:spendly/core/expenses/expense_repository.dart';
 import 'package:spendly/features/expenses/category_picker.dart';
+import 'package:spendly/features/expenses/expense_form_page.dart';
 import 'package:spendly/features/tasks/tasks_page.dart';
 
 import '../../support/fake_api.dart';
@@ -92,6 +93,34 @@ void main() {
     expect(api.requestsTo(list).single.queryParameters['month'], '2026-12');
   });
 
+  testWidgets('ao voltar do segundo plano num novo dia busca o novo dia', (
+    tester,
+  ) async {
+    var now = DateTime(2026, 12, 31, 23, 50);
+    api.on(list, (_) => (200, <Object>[]));
+    await tester.pumpWidget(
+      RepositoryProvider.value(
+        value: repository,
+        child: MaterialApp(
+          theme: SpendlyTheme.light(),
+          home: TasksPage(now: () => now),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    now = DateTime(2027, 1, 1, 8);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+
+    expect(api.requestsTo(list).map((r) => r.queryParameters['month']), [
+      '2026-12',
+      '2027-01',
+    ]);
+    expect(find.textContaining('para hoje, 01/01/2027'), findsOneWidget);
+  });
+
   testWidgets('sem despesas hoje mostra o estado vazio', (tester) async {
     api.on(list, (_) => (200, <Object>[]));
 
@@ -146,7 +175,13 @@ void main() {
 
     await tester.tap(find.text('Nova despesa'));
     await tester.pumpAndSettle();
-    expect(find.text('10/12/2026'), findsWidgets);
+    expect(
+      find.descendant(
+        of: find.byType(ExpenseFormPage),
+        matching: find.text('10/12/2026'),
+      ),
+      findsOneWidget,
+    );
 
     await tester.enterText(field('Descrição'), 'Mercado');
     await tester.enterText(field('Valor total'), '12990');

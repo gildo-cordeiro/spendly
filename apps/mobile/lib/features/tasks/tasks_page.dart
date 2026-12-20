@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendly_api/spendly_api.dart';
@@ -38,6 +40,7 @@ class TasksView extends StatefulWidget {
 
 class _TasksViewState extends State<TasksView> with ExpenseActions {
   late final AppLifecycleListener _lifecycle;
+  Timer? _midnight;
 
   @override
   ReferenceMonth get actionsMonth => ReferenceMonth.fromDate(widget.now());
@@ -51,10 +54,24 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
     _lifecycle = AppLifecycleListener(
       onResume: context.read<TasksCubit>().refreshIfDayChanged,
     );
+    _scheduleMidnightRefresh();
+  }
+
+  void _scheduleMidnightRefresh() {
+    final now = widget.now();
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    _midnight = Timer(
+      tomorrow.difference(now) + const Duration(seconds: 1),
+      () {
+        context.read<TasksCubit>().refreshIfDayChanged();
+        _scheduleMidnightRefresh();
+      },
+    );
   }
 
   @override
   void dispose() {
+    _midnight?.cancel();
     _lifecycle.dispose();
     super.dispose();
   }
