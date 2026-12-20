@@ -16,6 +16,9 @@ abstract final class AuthValidators {
   static String? currentPassword(String? value) =>
       (value ?? '').isEmpty ? 'Informe sua senha.' : null;
 
+  static String? resetLinkOrCode(String? value) =>
+      (value ?? '').trim().isEmpty ? 'Cole o link ou código do e-mail.' : null;
+
   static String? newPassword(String? value) {
     final length = (value ?? '').length;
     if (length < 8) {

@@ -71,6 +71,60 @@ void main() {
     expect(api.requests, isEmpty);
   });
 
+  testWidgets('esqueci minha senha: pede o link, redefine e volta ao login', (
+    tester,
+  ) async {
+    api
+      ..on('POST /v1/auth/password-reset/request', (_) => (202, null))
+      ..on('POST /v1/auth/password-reset/confirm', (_) => (204, null));
+    await pumpApp(tester);
+
+    await tester.tap(find.text('Esqueci minha senha'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('E-mail'), 'gildo@example.com');
+    await tester.tap(find.widgetWithText(FilledButton, 'Enviar link'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Se houver uma conta'), findsOneWidget);
+
+    await tester.tap(find.text('Já tenho o link ou código'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      field('Link ou código do e-mail'),
+      'https://spendly.example/redefinir-senha?token=abc',
+    );
+    await tester.enterText(field('Nova senha'), 'nova-senha-1');
+    await tester.tap(find.widgetWithText(FilledButton, 'Redefinir senha'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Senha redefinida. Entre com a nova senha.'),
+      findsOneWidget,
+    );
+    expect(find.widgetWithText(FilledButton, 'Entrar'), findsOneWidget);
+  });
+
+  testWidgets('redefinir senha valida o formato antes de enviar', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.text('Esqueci minha senha'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Já tenho o link ou código'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Nova senha'), 'curta');
+    await tester.tap(find.widgetWithText(FilledButton, 'Redefinir senha'));
+    await tester.pump();
+
+    expect(find.text('Cole o link ou código do e-mail.'), findsOneWidget);
+    expect(
+      find.text('A senha precisa ter pelo menos 8 caracteres.'),
+      findsOneWidget,
+    );
+    expect(api.requests, isEmpty);
+  });
+
   testWidgets('entra, vê o aviso de e-mail e sai', (tester) async {
     api.on(
       login,

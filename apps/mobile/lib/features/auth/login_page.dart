@@ -6,6 +6,7 @@ import '../../app/ui/ui.dart';
 import '../../core/auth/auth_repository.dart';
 import 'auth_layout.dart';
 import 'auth_validators.dart';
+import 'forgot_password_page.dart';
 import 'login_cubit.dart';
 import 'register_page.dart';
 import 'submission_state.dart';
@@ -52,9 +53,14 @@ class _LoginViewState extends State<LoginView> {
     );
   }
 
-  Future<void> _openRegister() async {
+  Future<void> _openRegister() => _openForNotice(const RegisterPage());
+
+  Future<void> _openForgotPassword() =>
+      _openForNotice(const ForgotPasswordPage());
+
+  Future<void> _openForNotice(Widget page) async {
     final notice = await Navigator.of(context)
-        .push<String>(MaterialPageRoute(builder: (_) => const RegisterPage()));
+        .push<String>(MaterialPageRoute(builder: (_) => page));
     if (notice == null || !mounted) {
       return;
     }
@@ -105,6 +111,10 @@ class _LoginViewState extends State<LoginView> {
                 expand: true,
               ),
               const SizedBox(height: SpendlySpacing.md),
+              TextButton(
+                onPressed: enabled ? _openForgotPassword : null,
+                child: const Text('Esqueci minha senha'),
+              ),
               TextButton(
                 onPressed: enabled ? _openRegister : null,
                 child: const Text('Não tem conta? Criar conta'),

@@ -97,6 +97,29 @@ class AuthRepository {
     );
   }
 
+  Future<void> requestPasswordReset(String email) {
+    return _apiClient.call(
+      (api) => api.getAuthApi().requestPasswordReset(
+        passwordResetRequest: PasswordResetRequest((b) => b..email = email),
+      ),
+    );
+  }
+
+  Future<void> confirmPasswordReset({
+    required String token,
+    required String newPassword,
+  }) {
+    return _apiClient.call(
+      (api) => api.getAuthApi().confirmPasswordReset(
+        confirmPasswordResetRequest: ConfirmPasswordResetRequest(
+          (b) => b
+            ..token = token
+            ..newPassword = newPassword,
+        ),
+      ),
+    );
+  }
+
   Future<User> reloadAccount() async {
     final generation = _generation;
     final user = await authorized(

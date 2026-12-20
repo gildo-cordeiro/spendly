@@ -2,6 +2,9 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendly/core/auth/auth_repository.dart';
 import 'package:spendly/features/auth/email_verification_cubit.dart';
+import 'package:spendly/features/auth/forgot_password_cubit.dart';
+import 'package:spendly/features/auth/reset_password_cubit.dart';
+import 'package:spendly/features/auth/reset_token.dart';
 import 'package:spendly/features/auth/login_cubit.dart';
 import 'package:spendly/features/auth/register_cubit.dart';
 import 'package:spendly/features/auth/session_cubit.dart';
@@ -14,6 +17,8 @@ const register = 'POST /v1/auth/register';
 const refresh = 'POST /v1/auth/refresh';
 const resend = 'POST /v1/auth/email-verification/resend';
 const account = 'GET /v1/account';
+const resetRequest = 'POST /v1/auth/password-reset/request';
+const resetConfirm = 'POST /v1/auth/password-reset/confirm';
 
 void main() {
   late FakeApi api;
@@ -175,6 +180,85 @@ void main() {
         const SubmissionState.submitting(),
         const SubmissionState.succeeded(RegisterCubit.accountCreatedNotice),
       ],
+    );
+  });
+
+  group('ForgotPasswordCubit', () {
+    blocTest<ForgotPasswordCubit, SubmissionState>(
+      'pede o link e mostra o aviso neutro',
+      setUp: () => api.on(resetRequest, (_) => (202, null)),
+      build: () => ForgotPasswordCubit(repository),
+      act: (cubit) => cubit.submit('gildo@example.com'),
+      expect: () => [
+        const SubmissionState.submitting(),
+        const SubmissionState.succeeded(ForgotPasswordCubit.requestedNotice),
+      ],
+      verify: (_) => expect(api.requestsTo(resetRequest).single.data, {
+        'email': 'gildo@example.com',
+      }),
+    );
+
+    blocTest<ForgotPasswordCubit, SubmissionState>(
+      'sem rede mostra o erro',
+      setUp: () => api.offline(resetRequest),
+      build: () => ForgotPasswordCubit(repository),
+      act: (cubit) => cubit.submit('gildo@example.com'),
+      expect: () => [
+        const SubmissionState.submitting(),
+        isA<SubmissionState>().having(
+          (s) => s.status,
+          'status',
+          SubmissionStatus.failed,
+        ),
+      ],
+    );
+  });
+
+  group('ResetPasswordCubit', () {
+    blocTest<ResetPasswordCubit, SubmissionState>(
+      'redefine a senha com o token extraído do link',
+      setUp: () => api.on(resetConfirm, (_) => (204, null)),
+      build: () => ResetPasswordCubit(repository),
+      act: (cubit) => cubit.submit(
+        linkOrCode: ' https://spendly.example/redefinir-senha?token=abc123 ',
+        newPassword: 'nova-senha-1',
+      ),
+      expect: () => [
+        const SubmissionState.submitting(),
+        const SubmissionState.succeeded(ResetPasswordCubit.resetNotice),
+      ],
+      verify: (_) => expect(api.requestsTo(resetConfirm).single.data, {
+        'token': 'abc123',
+        'newPassword': 'nova-senha-1',
+      }),
+    );
+
+    blocTest<ResetPasswordCubit, SubmissionState>(
+      'token inválido mostra a mensagem da API',
+      setUp: () => api.on(
+        resetConfirm,
+        (_) => (400, problem(400, 'INVALID_PASSWORD_RESET_TOKEN')),
+      ),
+      build: () => ResetPasswordCubit(repository),
+      act: (cubit) => cubit.submit(linkOrCode: 'velho', newPassword: 'x' * 8),
+      expect: () => [
+        const SubmissionState.submitting(),
+        isA<SubmissionState>()
+            .having((s) => s.status, 'status', SubmissionStatus.failed)
+            .having((s) => s.message, 'message', isNotEmpty),
+      ],
+    );
+  });
+
+  group('extractResetToken', () {
+    test('aceita só o código', () => expect(extractResetToken(' abc '), 'abc'));
+
+    test(
+      'ignora link sem token',
+      () => expect(
+        extractResetToken('https://x.example/redefinir-senha'),
+        'https://x.example/redefinir-senha',
+      ),
     );
   });
 
