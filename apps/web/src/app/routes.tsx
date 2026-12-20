@@ -10,6 +10,7 @@ import { CategoriesPage } from '../pages/categories/CategoriesPage'
 import { DashboardPage } from '../pages/dashboard/DashboardPage'
 import { ExpensesPage } from '../pages/expenses/ExpensesPage'
 import { PlaceholderPage } from '../pages/PlaceholderPage'
+import { PlanningPage } from '../pages/planning/PlanningPage'
 import { AppLayout } from './AppLayout'
 import { RouteError } from './RouteError'
 
@@ -37,7 +38,7 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'planejamento',
-        element: <PlaceholderPage title="Planejamento" description="Receitas, orçamento mensal e a configuração do 50/30/20 vão ficar aqui." />,
+        element: <PlanningPage />,
       },
       {
         path: 'conta-compartilhada',

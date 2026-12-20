@@ -1,4 +1,7 @@
 import {
+  AccountApi,
+  type Budget,
+  BudgetsApi,
   type Category,
   type CategoryRequest,
   type CategorySpending,
@@ -9,12 +12,19 @@ import {
   type ExpenseRequest,
   type ExpenseScopeEnum,
   ExpensesApi,
+  type Income,
+  type IncomeRequest,
+  IncomesApi,
   type MonthlyExpense,
+  type MonthlyPlan,
   type MonthlySummary,
+  type PlanRequest,
+  PlansApi,
   SummariesApi,
 } from '@spendly/api-client'
 import { createContext, use, useMemo } from 'react'
 import { apiBasePath } from '../../api/apiClient'
+import { ApiError } from '../../api/apiFailure'
 import { useAuthSession } from '../../auth/authContext'
 import type { AuthSession } from '../../auth/authSession'
 
@@ -42,6 +52,29 @@ export type ExpensesGateway = {
   deleteExpense(id: string): Promise<void>
   payInstallment(id: string, number: number): Promise<Expense>
   unpayInstallment(id: string, number: number): Promise<Expense>
+  monthlyPlan(month: string): Promise<MonthlyPlan | null>
+  setMonthlyPlan(month: string, request: PlanRequest): Promise<MonthlyPlan>
+  repeatPreviousPlan(month: string): Promise<MonthlyPlan>
+  deleteMonthlyPlan(month: string): Promise<void>
+  budget(month: string): Promise<Budget | null>
+  setBudget(month: string, amountCents: number): Promise<Budget>
+  repeatPreviousBudget(month: string): Promise<Budget>
+  deleteBudget(month: string): Promise<void>
+  incomeTrackingEnabled(): Promise<boolean>
+  setIncomeTracking(enabled: boolean): Promise<boolean>
+  listIncomes(month: string): Promise<Income[]>
+  createIncome(request: IncomeRequest): Promise<Income>
+  updateIncome(id: string, request: IncomeRequest): Promise<Income>
+  deleteIncome(id: string): Promise<void>
+}
+
+async function orNotFound<T>(request: Promise<T>): Promise<T | null> {
+  try {
+    return await request
+  } catch (error) {
+    if (error instanceof ApiError && error.failure.kind === 'request' && error.failure.code === 'NOT_FOUND') return null
+    throw error
+  }
 }
 
 function configuration(accessToken: string) {
@@ -53,6 +86,14 @@ export function apiExpensesGateway(session: AuthSession): ExpensesGateway {
     session.authorized((token) => call(new ExpensesApi(configuration(token))))
   const categories = <T>(call: (api: CategoriesApi) => Promise<T>) =>
     session.authorized((token) => call(new CategoriesApi(configuration(token))))
+  const plans = <T>(call: (api: PlansApi) => Promise<T>) =>
+    session.authorized((token) => call(new PlansApi(configuration(token))))
+  const budgets = <T>(call: (api: BudgetsApi) => Promise<T>) =>
+    session.authorized((token) => call(new BudgetsApi(configuration(token))))
+  const incomes = <T>(call: (api: IncomesApi) => Promise<T>) =>
+    session.authorized((token) => call(new IncomesApi(configuration(token))))
+  const account = <T>(call: (api: AccountApi) => Promise<T>) =>
+    session.authorized((token) => call(new AccountApi(configuration(token))))
   return {
     listExpenses: (month, filters) => expenses((api) => api.listExpenses({ month, ...filters })),
     monthlySummary: (month, scope) =>
@@ -69,6 +110,23 @@ export function apiExpensesGateway(session: AuthSession): ExpensesGateway {
     deleteExpense: (id) => expenses((api) => api.deleteExpense({ id })),
     payInstallment: (id, number) => expenses((api) => api.payInstallment({ id, number })),
     unpayInstallment: (id, number) => expenses((api) => api.unpayInstallment({ id, number })),
+    monthlyPlan: (month) => orNotFound(plans((api) => api.getMonthlyPlan({ month }))),
+    setMonthlyPlan: (month, request) => plans((api) => api.setMonthlyPlan({ month, planRequest: request })),
+    repeatPreviousPlan: (month) => plans((api) => api.repeatPreviousPlan({ month })),
+    deleteMonthlyPlan: (month) => plans((api) => api.deleteMonthlyPlan({ month })),
+    budget: (month) => orNotFound(budgets((api) => api.getBudget({ month }))),
+    setBudget: (month, amountCents) =>
+      budgets((api) => api.setBudget({ month, budgetRequest: { amountCents } })),
+    repeatPreviousBudget: (month) => budgets((api) => api.repeatPreviousBudget({ month })),
+    deleteBudget: (month) => budgets((api) => api.deleteBudget({ month })),
+    incomeTrackingEnabled: async () => (await account((api) => api.getPreferences())).incomeTrackingEnabled,
+    setIncomeTracking: async (enabled) =>
+      (await account((api) => api.updatePreferences({ preferencesRequest: { incomeTrackingEnabled: enabled } })))
+        .incomeTrackingEnabled,
+    listIncomes: (month) => incomes((api) => api.listIncomes({ month })),
+    createIncome: (request) => incomes((api) => api.createIncome({ incomeRequest: request })),
+    updateIncome: (id, request) => incomes((api) => api.updateIncome({ id, incomeRequest: request })),
+    deleteIncome: (id) => incomes((api) => api.deleteIncome({ id })),
   }
 }
 

@@ -41,6 +41,13 @@ API. O front só exibe, ordena, filtra e valida formato.
 - Validar no formulário que os percentuais do 50/30/20 somam 100% é ok; quem decide é a API.
 - Não invente valor ausente: distinga zero de "sem dados" ou "não configurado".
 
+## Planejamento (#37)
+
+- `src/pages/planning`: orçamento, renda + percentuais 50/30/20, receitas (só com o controle ligado)
+  e grupo de cada categoria. Tudo passa pelo `ExpensesGateway`; ações usam `PlanningActions.run`,
+  que recarrega e devolve `false` em erro (formulários só fecham no sucesso).
+- Percentuais digitados viram pontos-base em `lib/percent.ts`; `formatUsage` mostra uso acima de 100%.
+
 ## Telas (spec, seção 5)
 
 - Dashboard: resumo do mês, gráficos mensais, indicadores 50/30/20 (planejado, realizado,

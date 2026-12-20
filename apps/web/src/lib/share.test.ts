@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatShare, shareWidth } from './share'
+import { formatShare, formatUsage, shareWidth, usageWidth } from './share'
 
 describe('formatShare', () => {
   it('formata pontos-base como percentual sem zeros sobrando', () => {
@@ -22,5 +22,23 @@ describe('shareWidth', () => {
     expect(shareWidth(2500)).toBe('25%')
     expect(shareWidth(1)).toBe('0.01%')
     expect(shareWidth(12000)).toBe('0%')
+  })
+})
+
+describe('formatUsage', () => {
+  it('aceita uso acima de 100% e rejeita valores inválidos', () => {
+    expect(formatUsage(4125)).toBe('41,25%')
+    expect(formatUsage(15000)).toBe('150%')
+    expect(formatUsage(0)).toBe('0%')
+    expect(formatUsage(-1)).toBe('—')
+    expect(formatUsage(1.5)).toBe('—')
+  })
+})
+
+describe('usageWidth', () => {
+  it('limita a barra a 100%', () => {
+    expect(usageWidth(4125)).toBe('41.25%')
+    expect(usageWidth(15000)).toBe('100%')
+    expect(usageWidth(-5)).toBe('0%')
   })
 })
