@@ -12,6 +12,7 @@ import '../expenses/expense_actions.dart';
 import '../expenses/expense_labels.dart';
 import '../mascot/mood_card.dart';
 import '../planning/planning_page.dart';
+import 'commitments_card.dart';
 import 'summary_cubit.dart';
 
 class SummaryPage extends StatelessWidget {
@@ -102,6 +103,7 @@ class _SummaryViewState extends State<SummaryView> with ExpenseActions {
               MoodCard(month: state.month),
               _TotalsCard(summary: summary),
               const SizedBox(height: SpendlySpacing.lg),
+              AttentionCard(plan: state.plan),
               if (context.read<ExpenseRepository>().profile == 'COUPLE') ...[
                 _RegistrantsCard(registrants: summary.byRegistrant.toList()),
                 const SizedBox(height: SpendlySpacing.lg),
@@ -117,6 +119,8 @@ class _SummaryViewState extends State<SummaryView> with ExpenseActions {
               ),
               const SizedBox(height: SpendlySpacing.lg),
               _CategoriesCard(summary: summary, month: state.month),
+              const SizedBox(height: SpendlySpacing.lg),
+              CommitmentsCard(summary: summary),
               const SizedBox(height: SpendlySpacing.lg),
               _UpcomingCard(summary: summary),
             ],
