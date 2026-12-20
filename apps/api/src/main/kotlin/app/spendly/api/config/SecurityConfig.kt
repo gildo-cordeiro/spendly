@@ -30,6 +30,7 @@ import org.springframework.web.servlet.HandlerExceptionResolver
 private val PUBLIC_AUTH_ROUTES = listOf(
     "/v1/auth/register",
     "/v1/auth/email-verification/*",
+    "/v1/auth/password-reset/*",
     "/v1/auth/login",
     "/v1/auth/refresh",
     "/v1/auth/logout",

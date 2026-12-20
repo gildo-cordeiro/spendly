@@ -22,6 +22,7 @@ import 'package:spendly_api/src/model/category_request.dart';
 import 'package:spendly_api/src/model/category_share.dart';
 import 'package:spendly_api/src/model/category_spending.dart';
 import 'package:spendly_api/src/model/confirm_email_request.dart';
+import 'package:spendly_api/src/model/confirm_password_reset_request.dart';
 import 'package:spendly_api/src/model/error_code.dart';
 import 'package:spendly_api/src/model/expense.dart';
 import 'package:spendly_api/src/model/expense_author.dart';
@@ -31,6 +32,7 @@ import 'package:spendly_api/src/model/installment.dart';
 import 'package:spendly_api/src/model/login_request.dart';
 import 'package:spendly_api/src/model/monthly_expense.dart';
 import 'package:spendly_api/src/model/monthly_summary.dart';
+import 'package:spendly_api/src/model/password_reset_request.dart';
 import 'package:spendly_api/src/model/refresh_token_request.dart';
 import 'package:spendly_api/src/model/register_request.dart';
 import 'package:spendly_api/src/model/resend_verification_request.dart';
@@ -50,6 +52,7 @@ part 'serializers.g.dart';
   CategoryShare,
   CategorySpending,
   ConfirmEmailRequest,
+  ConfirmPasswordResetRequest,
   ErrorCode,
   Expense,
   ExpenseAuthor,
@@ -59,6 +62,7 @@ part 'serializers.g.dart';
   LoginRequest,
   MonthlyExpense,
   MonthlySummary,
+  PasswordResetRequest,
   RefreshTokenRequest,
   RegisterRequest,
   ResendVerificationRequest,

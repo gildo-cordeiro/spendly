@@ -119,6 +119,51 @@ paths:
       summary: Encerra a sessão do dispositivo dono do refresh token
       tags:
       - auth
+  /v1/auth/password-reset/confirm:
+    post:
+      description: O token vale uma vez. A troca encerra todas as sessões do usuário.
+      operationId: confirmPasswordReset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConfirmPasswordResetRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      summary: Troca a senha com o token recebido por e-mail
+      tags:
+      - auth
+  /v1/auth/password-reset/request:
+    post:
+      description: "Responde 202 exista ou não a conta, para não revelar quem está\
+        \ cadastrado."
+      operationId: requestPasswordReset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PasswordResetRequest"
+        required: true
+      responses:
+        "202":
+          description: Accepted
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      summary: Envia por e-mail o link para criar uma nova senha
+      tags:
+      - auth
   /v1/auth/refresh:
     post:
       description: Cada refresh token vale uma vez. Reusar um já trocado encerra a
@@ -1040,6 +1085,21 @@ components:
           minLength: 0
       required:
       - token
+    ConfirmPasswordResetRequest:
+      type: object
+      properties:
+        newPassword:
+          type: string
+          format: password
+          maxLength: 72
+          minLength: 8
+        token:
+          type: string
+          maxLength: 100
+          minLength: 0
+      required:
+      - newPassword
+      - token
     ErrorCode:
       type: string
       enum:
@@ -1060,6 +1120,7 @@ components:
       - INVALID_CATEGORY
       - INVALID_INSTALLMENTS
       - EXPENSE_HAS_PAID_INSTALLMENTS
+      - INVALID_PASSWORD_RESET_TOKEN
       - INVALID_VERIFICATION_TOKEN
       - INVALID_CREDENTIALS
       - INVALID_REFRESH_TOKEN
@@ -1301,6 +1362,16 @@ components:
       - previousMonth
       - totalCents
       - upcomingInstallments
+    PasswordResetRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          minLength: 0
+      required:
+      - email
     RefreshTokenRequest:
       type: object
       properties:

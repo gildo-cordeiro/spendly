@@ -86,6 +86,10 @@ e-mail (`?token=...`). Sem ela, vale `https://spendly-web-cgr.pages.dev/verifica
 `local`, `http://localhost:5173/verificar-email`). Sem `BREVO_API_KEY` o e-mail não é enviado:
 em `local` o corpo (com o link) vai para o log.
 
+`PASSWORD_RESET_URL` também é opcional: página da web do link de recuperação de senha
+(`?token=...`). Sem ela, vale `https://spendly-web-cgr.pages.dev/redefinir-senha` (em `local`,
+`http://localhost:5173/redefinir-senha`).
+
 ## Serviços
 
 - **Google Cloud**: passo a passo em [docs/infra/google-cloud.md](infra/google-cloud.md).

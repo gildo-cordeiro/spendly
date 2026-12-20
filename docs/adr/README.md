@@ -42,3 +42,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0014](0014-modo-escuro-do-app-mobile.md) | Modo escuro do app com paleta por tema e preferência no aparelho | Aceita |
 | [0015](0015-envio-de-email-pelo-brevo.md) | Enviar e-mails pela API transacional do Brevo, com log como alternativa | Aceita |
 | [0016](0016-identidade-visual-logo.md) | Logo e ícone do app (S duplo com cifrão) | Aceita |
+| [0017](0017-recuperacao-de-senha-por-e-mail.md) | Recuperação de senha por e-mail com token de uso único | Aceita |

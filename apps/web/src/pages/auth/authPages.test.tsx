@@ -212,3 +212,66 @@ describe('confirmação de e-mail', () => {
     expect(gateway.confirmEmail).not.toHaveBeenCalled()
   })
 })
+
+describe('esqueci minha senha', () => {
+  it('pede o link e responde igual exista a conta ou não', async () => {
+    const gateway = fakeGateway()
+    renderAt('/entrar', testSession(gateway))
+    fireEvent.click(await screen.findByRole('link', { name: 'Esqueci minha senha' }))
+    await screen.findByRole('heading', { level: 1, name: 'Esqueci minha senha' })
+
+    fill('E-mail', 'gildo@example.com')
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar link' }))
+
+    expect(await screen.findByText(/Se houver uma conta com esse e-mail/)).toBeTruthy()
+    expect(gateway.requestPasswordReset).toHaveBeenCalledWith('gildo@example.com')
+  })
+
+  it('mostra o erro quando o servidor falha', async () => {
+    const requestPasswordReset = vi.fn(async () => Promise.reject(problem(503, {})))
+    renderAt('/esqueci-minha-senha', testSession(fakeGateway({ requestPasswordReset })))
+    await screen.findByRole('heading', { level: 1, name: 'Esqueci minha senha' })
+
+    fill('E-mail', 'gildo@example.com')
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar link' }))
+
+    await screen.findByRole('alert')
+  })
+})
+
+describe('redefinir senha', () => {
+  it('troca a senha e manda para o login com aviso', async () => {
+    const gateway = fakeGateway()
+    const router = renderAt('/redefinir-senha?token=abc', testSession(gateway))
+    await screen.findByRole('heading', { level: 1, name: 'Redefinir senha' })
+
+    fill('Nova senha', 'nova-senha-456')
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar nova senha' }))
+
+    expect(await screen.findByText('Senha alterada. Entre com a nova senha.')).toBeTruthy()
+    expect(router.state.location.pathname).toBe('/entrar')
+    expect(gateway.confirmPasswordReset).toHaveBeenCalledWith('abc', 'nova-senha-456')
+  })
+
+  it('link vencido oferece pedir outro', async () => {
+    const confirmPasswordReset = vi.fn(async () =>
+      Promise.reject(problem(400, { code: 'INVALID_PASSWORD_RESET_TOKEN', detail: 'O link expirou.' })),
+    )
+    renderAt('/redefinir-senha?token=velho', testSession(fakeGateway({ confirmPasswordReset })))
+    await screen.findByRole('heading', { level: 1, name: 'Redefinir senha' })
+
+    fill('Nova senha', 'nova-senha-456')
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar nova senha' }))
+
+    expect(await screen.findByText('O link expirou.')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Pedir um novo link' })).toBeTruthy()
+  })
+
+  it('sem token no link, avisa e oferece pedir outro', async () => {
+    const gateway = fakeGateway()
+    renderAt('/redefinir-senha', testSession(gateway))
+
+    expect(await screen.findByText(/link de redefinição está incompleto/)).toBeTruthy()
+    expect(gateway.confirmPasswordReset).not.toHaveBeenCalled()
+  })
+})

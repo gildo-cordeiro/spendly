@@ -58,6 +58,11 @@ enum class ErrorCode(val status: HttpStatus, val title: String, val defaultDetai
         "Esta despesa já tem parcelas pagas. Marque-as como pendentes antes de mudar valor, data ou parcelas, " +
             "ou de excluir.",
     ),
+    INVALID_PASSWORD_RESET_TOKEN(
+        HttpStatus.BAD_REQUEST,
+        "Link de redefinição inválido",
+        "O link de redefinição de senha é inválido, expirou ou já foi usado. Peça um novo.",
+    ),
     INVALID_VERIFICATION_TOKEN(
         HttpStatus.BAD_REQUEST,
         "Link de verificação inválido",

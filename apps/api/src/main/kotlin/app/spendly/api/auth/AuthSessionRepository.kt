@@ -5,6 +5,7 @@ import java.time.Instant
 import java.util.UUID
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Lock
+import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 
 internal interface AuthSessionRepository : JpaRepository<AuthSession, UUID> {
@@ -21,6 +22,10 @@ internal interface AuthSessionRepository : JpaRepository<AuthSession, UUID> {
         """,
     )
     fun findActiveByUserId(userId: UUID, activeSince: Instant): List<AuthSession>
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update AuthSession s set s.revokedAt = :now where s.userId = :userId and s.revokedAt is null")
+    fun revokeAllByUserId(userId: UUID, now: Instant): Int
 
     fun findByIdAndUserId(id: UUID, userId: UUID): AuthSession?
 }

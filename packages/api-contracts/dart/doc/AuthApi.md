@@ -10,11 +10,13 @@ All URIs are relative to *http://localhost*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**confirmEmail**](AuthApi.md#confirmemail) | **POST** /v1/auth/email-verification/confirm | Confirma o e-mail com o token recebido
+[**confirmPasswordReset**](AuthApi.md#confirmpasswordreset) | **POST** /v1/auth/password-reset/confirm | Troca a senha com o token recebido por e-mail
 [**listSessions**](AuthApi.md#listsessions) | **GET** /v1/auth/sessions | Lista as sessões ativas do usuário
 [**login**](AuthApi.md#login) | **POST** /v1/auth/login | Entra com e-mail e senha e abre uma sessão para o dispositivo
 [**logout**](AuthApi.md#logout) | **POST** /v1/auth/logout | Encerra a sessão do dispositivo dono do refresh token
 [**refreshTokens**](AuthApi.md#refreshtokens) | **POST** /v1/auth/refresh | Troca o refresh token por um par novo
 [**register**](AuthApi.md#register) | **POST** /v1/auth/register | Cria a conta e envia o e-mail de verificação
+[**requestPasswordReset**](AuthApi.md#requestpasswordreset) | **POST** /v1/auth/password-reset/request | Envia por e-mail o link para criar uma nova senha
 [**resendVerificationEmail**](AuthApi.md#resendverificationemail) | **POST** /v1/auth/email-verification/resend | Reenvia o e-mail de verificação
 [**revokeSession**](AuthApi.md#revokesession) | **DELETE** /v1/auth/sessions/{sessionId} | Encerra uma sessão do usuário
 
@@ -43,6 +45,48 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **confirmEmailRequest** | [**ConfirmEmailRequest**](ConfirmEmailRequest.md)|  | 
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **confirmPasswordReset**
+> confirmPasswordReset(confirmPasswordResetRequest)
+
+Troca a senha com o token recebido por e-mail
+
+O token vale uma vez. A troca encerra todas as sessões do usuário.
+
+### Example
+```dart
+import 'package:spendly_api/api.dart';
+
+final api = SpendlyApi().getAuthApi();
+final ConfirmPasswordResetRequest confirmPasswordResetRequest = ; // ConfirmPasswordResetRequest | 
+
+try {
+    api.confirmPasswordReset(confirmPasswordResetRequest);
+} on DioException catch (e) {
+    print('Exception when calling AuthApi->confirmPasswordReset: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **confirmPasswordResetRequest** | [**ConfirmPasswordResetRequest**](ConfirmPasswordResetRequest.md)|  | 
 
 ### Return type
 
@@ -260,6 +304,48 @@ No authorization required
 
  - **Content-Type**: application/json
  - **Accept**: application/json, application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **requestPasswordReset**
+> requestPasswordReset(passwordResetRequest)
+
+Envia por e-mail o link para criar uma nova senha
+
+Responde 202 exista ou não a conta, para não revelar quem está cadastrado.
+
+### Example
+```dart
+import 'package:spendly_api/api.dart';
+
+final api = SpendlyApi().getAuthApi();
+final PasswordResetRequest passwordResetRequest = ; // PasswordResetRequest | 
+
+try {
+    api.requestPasswordReset(passwordResetRequest);
+} on DioException catch (e) {
+    print('Exception when calling AuthApi->requestPasswordReset: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **passwordResetRequest** | [**PasswordResetRequest**](PasswordResetRequest.md)|  | 
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/problem+json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

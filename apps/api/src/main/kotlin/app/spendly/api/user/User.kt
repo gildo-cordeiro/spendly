@@ -46,6 +46,11 @@ class User(
     val isEmailVerified: Boolean
         get() = emailVerifiedAt != null
 
+    fun changePasswordHash(newHash: String, now: Instant) {
+        passwordHash = newHash
+        updatedAt = now
+    }
+
     fun markEmailVerified(now: Instant) {
         if (emailVerifiedAt == null) {
             emailVerifiedAt = now
