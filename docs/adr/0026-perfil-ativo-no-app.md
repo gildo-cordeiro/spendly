@@ -26,7 +26,7 @@ entre os dois, aceitar convites e sair da conta compartilhada (#45), sem espalha
 ## Consequências
 
 Toda tela nova que fala com a API herda o perfil ativo. O recorte "quem registrou" vem de `byRegistrant` no resumo
-(#134) e aparece só no perfil Casal.
+(#134) e aparece só no perfil Casal, no app (`SummaryPage`) e na web. O `HomeShell` remonta as abas ao trocar de perfil, então o card nunca mostra dados do outro perfil.
 
 ## Web (#46)
 

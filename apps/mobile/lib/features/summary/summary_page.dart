@@ -100,6 +100,10 @@ class _SummaryViewState extends State<SummaryView> with ExpenseActions {
             if (summary != null) ...[
               _TotalsCard(summary: summary),
               const SizedBox(height: SpendlySpacing.lg),
+              if (context.read<ExpenseRepository>().profile == 'COUPLE') ...[
+                _RegistrantsCard(registrants: summary.byRegistrant.toList()),
+                const SizedBox(height: SpendlySpacing.lg),
+              ],
               if (summary.budget != null) ...[
                 _BudgetCard(budget: summary.budget!),
                 const SizedBox(height: SpendlySpacing.lg),
@@ -393,6 +397,97 @@ class _Amount extends StatelessWidget {
           ),
           Text(amount, style: textTheme.titleMedium?.copyWith(color: color)),
         ],
+      ),
+    );
+  }
+}
+
+class _RegistrantsCard extends StatelessWidget {
+  const _RegistrantsCard({required this.registrants});
+
+  final List<RegistrantShare> registrants;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return SpendlyCard(
+      title: 'Quem registrou',
+      child: registrants.isEmpty
+          ? Text(
+              'Nenhuma despesa do casal neste mês.',
+              style: textTheme.bodyMedium?.copyWith(
+                color: context.palette.textSecondary,
+              ),
+            )
+          : Column(
+              children: [
+                for (final registrant in registrants)
+                  _RegistrantRow(registrant: registrant),
+              ],
+            ),
+    );
+  }
+}
+
+class _RegistrantRow extends StatelessWidget {
+  const _RegistrantRow({required this.registrant});
+
+  final RegistrantShare registrant;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final amount = formatBrl(registrant.totalCents);
+    final percent = formatShare(registrant.shareBasisPoints);
+    return Semantics(
+      label: '${registrant.name}: $amount, $percent do total',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: SpendlySpacing.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    registrant.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodyLarge,
+                  ),
+                ),
+                const SizedBox(width: SpendlySpacing.sm),
+                Text(amount, style: textTheme.titleSmall),
+              ],
+            ),
+            const SizedBox(height: SpendlySpacing.xs),
+            Row(
+              children: [
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(
+                      SpendlySpacing.radiusPill,
+                    ),
+                    child: LinearProgressIndicator(
+                      value: registrant.shareBasisPoints / 10000,
+                      minHeight: 6,
+                      color: context.palette.primary,
+                      backgroundColor: context.palette.border,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: SpendlySpacing.sm),
+                Text(
+                  percent,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: context.palette.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
