@@ -46,6 +46,10 @@ doc/RefreshTokenRequest.md
 doc/RegisterRequest.md
 doc/ResendVerificationRequest.md
 doc/Session.md
+doc/SharedAccount.md
+doc/SharedAccountApi.md
+doc/SharedAccountMember.md
+doc/SharedAccountRequest.md
 doc/SummariesApi.md
 doc/UpcomingInstallment.md
 doc/User.md
@@ -61,6 +65,7 @@ lib/src/api/expenses_api.dart
 lib/src/api/history_api.dart
 lib/src/api/incomes_api.dart
 lib/src/api/plans_api.dart
+lib/src/api/shared_account_api.dart
 lib/src/api/summaries_api.dart
 lib/src/api_util.dart
 lib/src/auth/api_key_auth.dart
@@ -106,6 +111,9 @@ lib/src/model/refresh_token_request.dart
 lib/src/model/register_request.dart
 lib/src/model/resend_verification_request.dart
 lib/src/model/session.dart
+lib/src/model/shared_account.dart
+lib/src/model/shared_account_member.dart
+lib/src/model/shared_account_request.dart
 lib/src/model/upcoming_installment.dart
 lib/src/model/user.dart
 lib/src/model/web_auth_tokens.dart

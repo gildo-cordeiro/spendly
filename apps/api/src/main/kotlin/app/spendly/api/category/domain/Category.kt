@@ -15,6 +15,7 @@ class Category(
     userId: UUID,
     details: CategoryDetails,
     now: Instant,
+    sharedAccountId: UUID? = null,
 ) {
     @Column(name = "user_id", nullable = false, updatable = false)
     var userId: UUID = userId
@@ -35,6 +36,10 @@ class Category(
     @Enumerated(EnumType.STRING)
     @Column(name = "budget_group", nullable = false)
     var budgetGroup: BudgetGroup = details.budgetGroup
+        protected set
+
+    @Column(name = "shared_account_id", updatable = false)
+    var sharedAccountId: UUID? = sharedAccountId
         protected set
 
     @Id

@@ -45,6 +45,10 @@ docs/RefreshTokenRequest.md
 docs/RegisterRequest.md
 docs/ResendVerificationRequest.md
 docs/Session.md
+docs/SharedAccount.md
+docs/SharedAccountApi.md
+docs/SharedAccountMember.md
+docs/SharedAccountRequest.md
 docs/SummariesApi.md
 docs/UpcomingInstallment.md
 docs/User.md
@@ -59,6 +63,7 @@ src/apis/ExpensesApi.ts
 src/apis/HistoryApi.ts
 src/apis/IncomesApi.ts
 src/apis/PlansApi.ts
+src/apis/SharedAccountApi.ts
 src/apis/SummariesApi.ts
 src/apis/index.ts
 src/index.ts
@@ -98,6 +103,9 @@ src/models/RefreshTokenRequest.ts
 src/models/RegisterRequest.ts
 src/models/ResendVerificationRequest.ts
 src/models/Session.ts
+src/models/SharedAccount.ts
+src/models/SharedAccountMember.ts
+src/models/SharedAccountRequest.ts
 src/models/UpcomingInstallment.ts
 src/models/User.ts
 src/models/WebAuthTokens.ts

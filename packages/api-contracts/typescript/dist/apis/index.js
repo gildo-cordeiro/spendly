@@ -25,4 +25,5 @@ __exportStar(require("./ExpensesApi"), exports);
 __exportStar(require("./HistoryApi"), exports);
 __exportStar(require("./IncomesApi"), exports);
 __exportStar(require("./PlansApi"), exports);
+__exportStar(require("./SharedAccountApi"), exports);
 __exportStar(require("./SummariesApi"), exports);

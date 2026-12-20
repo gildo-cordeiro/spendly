@@ -17,6 +17,7 @@ class Budget(
     month: YearMonth,
     amountCents: Long,
     now: Instant,
+    sharedAccountId: UUID? = null,
 ) {
     @Column(name = "user_id", nullable = false, updatable = false)
     var userId: UUID = userId
@@ -29,6 +30,10 @@ class Budget(
 
     @Column(name = "amount_cents", nullable = false)
     var amountCents: Long = amountCents
+        protected set
+
+    @Column(name = "shared_account_id", updatable = false)
+    var sharedAccountId: UUID? = sharedAccountId
         protected set
 
     @Id

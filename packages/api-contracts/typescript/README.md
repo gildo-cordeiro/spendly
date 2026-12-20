@@ -96,6 +96,8 @@ All URIs are relative to *http://localhost*
 *PlansApi* | [**getMonthlyPlan**](docs/PlansApi.md#getmonthlyplan) | **GET** /v1/plans/{month} | Planejamento 50/30/20 do mês com os indicadores por grupo
 *PlansApi* | [**repeatPreviousPlan**](docs/PlansApi.md#repeatpreviousplan) | **POST** /v1/plans/{month}/repeat-previous | Repete no mês a renda e os percentuais do planejamento mais recente anterior a ele
 *PlansApi* | [**setMonthlyPlan**](docs/PlansApi.md#setmonthlyplan) | **PUT** /v1/plans/{month} | Define a renda e os percentuais do mês
+*SharedAccountApi* | [**createSharedAccount**](docs/SharedAccountApi.md#createsharedaccount) | **POST** /v1/shared-account | Cria a conta compartilhada
+*SharedAccountApi* | [**getSharedAccount**](docs/SharedAccountApi.md#getsharedaccount) | **GET** /v1/shared-account | Devolve a conta compartilhada do usuário logado
 *SummariesApi* | [**getMonthlySummary**](docs/SummariesApi.md#getmonthlysummary) | **GET** /v1/summaries/{month} | Resumo do mês: total, pago e pendente, categorias, grupos 50/30/20 e próximas parcelas
 
 
@@ -137,6 +139,9 @@ All URIs are relative to *http://localhost*
 - [RegisterRequest](docs/RegisterRequest.md)
 - [ResendVerificationRequest](docs/ResendVerificationRequest.md)
 - [Session](docs/Session.md)
+- [SharedAccount](docs/SharedAccount.md)
+- [SharedAccountMember](docs/SharedAccountMember.md)
+- [SharedAccountRequest](docs/SharedAccountRequest.md)
 - [UpcomingInstallment](docs/UpcomingInstallment.md)
 - [User](docs/User.md)
 - [WebAuthTokens](docs/WebAuthTokens.md)

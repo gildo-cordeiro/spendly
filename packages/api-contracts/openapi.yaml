@@ -1376,6 +1376,57 @@ paths:
         anterior a ele
       tags:
       - plans
+  /v1/shared-account:
+    get:
+      description: Responde NOT_FOUND quando o usuário não participa de nenhuma conta
+        compartilhada.
+      operationId: getSharedAccount
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SharedAccount"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Devolve a conta compartilhada do usuário logado
+      tags:
+      - shared-account
+    post:
+      description: "Cada usuário participa de no máximo uma conta. Se já participa,\
+        \ responde ALREADY_IN_SHARED_ACCOUNT."
+      operationId: createSharedAccount
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SharedAccountRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SharedAccount"
+          description: Created
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Cria a conta compartilhada
+      tags:
+      - shared-account
   /v1/summaries/{month}:
     get:
       description: "Considera só as parcelas que vencem no mês, das despesas registradas\
@@ -1684,6 +1735,7 @@ components:
       - INVALID_PERCENTAGES
       - NO_PREVIOUS_PLAN
       - INVALID_PERIOD
+      - ALREADY_IN_SHARED_ACCOUNT
       - INVALID_PASSWORD_RESET_TOKEN
       - INVALID_VERIFICATION_TOKEN
       - INVALID_CREDENTIALS
@@ -2276,6 +2328,52 @@ components:
       - current
       - id
       - lastUsedAt
+    SharedAccount:
+      type: object
+      properties:
+        createdAt:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/SharedAccountMember"
+        name:
+          type: string
+      required:
+      - createdAt
+      - id
+      - members
+      - name
+    SharedAccountMember:
+      type: object
+      properties:
+        joinedAt:
+          type: string
+          format: date-time
+        name:
+          type: string
+        userId:
+          type: string
+          format: uuid
+      required:
+      - joinedAt
+      - name
+      - userId
+    SharedAccountRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Nome da conta compartilhada
+          example: Casa
+          maxLength: 60
+          minLength: 0
+      required:
+      - name
     UpcomingInstallment:
       type: object
       properties:

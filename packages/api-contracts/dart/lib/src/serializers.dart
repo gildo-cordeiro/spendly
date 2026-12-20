@@ -50,6 +50,9 @@ import 'package:spendly_api/src/model/refresh_token_request.dart';
 import 'package:spendly_api/src/model/register_request.dart';
 import 'package:spendly_api/src/model/resend_verification_request.dart';
 import 'package:spendly_api/src/model/session.dart';
+import 'package:spendly_api/src/model/shared_account.dart';
+import 'package:spendly_api/src/model/shared_account_member.dart';
+import 'package:spendly_api/src/model/shared_account_request.dart';
 import 'package:spendly_api/src/model/upcoming_installment.dart';
 import 'package:spendly_api/src/model/user.dart';
 import 'package:spendly_api/src/model/web_auth_tokens.dart';
@@ -93,6 +96,9 @@ part 'serializers.g.dart';
   RegisterRequest,
   ResendVerificationRequest,
   Session,
+  SharedAccount,
+  SharedAccountMember,
+  SharedAccountRequest,
   UpcomingInstallment,
   User,
   WebAuthTokens,
@@ -149,6 +155,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(CategorySpending)]),
         () => ListBuilder<CategorySpending>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(SharedAccountMember)]),
+        () => ListBuilder<SharedAccountMember>(),
       )
       ..add(const OneOfSerializer())
       ..add(const AnyOfSerializer())

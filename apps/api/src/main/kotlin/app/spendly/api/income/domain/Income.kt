@@ -17,6 +17,7 @@ class Income(
     userId: UUID,
     details: IncomeDetails,
     now: Instant,
+    sharedAccountId: UUID? = null,
 ) {
     @Column(name = "user_id", nullable = false, updatable = false)
     var userId: UUID = userId
@@ -37,6 +38,10 @@ class Income(
     @Convert(converter = YearMonthConverter::class)
     @Column(name = "reference_month", nullable = false)
     var referenceMonth: YearMonth = details.referenceMonth
+        protected set
+
+    @Column(name = "shared_account_id", updatable = false)
+    var sharedAccountId: UUID? = sharedAccountId
         protected set
 
     @Id

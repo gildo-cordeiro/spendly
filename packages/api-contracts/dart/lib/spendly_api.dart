@@ -19,6 +19,7 @@ export 'package:spendly_api/src/api/expenses_api.dart';
 export 'package:spendly_api/src/api/history_api.dart';
 export 'package:spendly_api/src/api/incomes_api.dart';
 export 'package:spendly_api/src/api/plans_api.dart';
+export 'package:spendly_api/src/api/shared_account_api.dart';
 export 'package:spendly_api/src/api/summaries_api.dart';
 
 export 'package:spendly_api/src/model/api_problem.dart';
@@ -57,6 +58,9 @@ export 'package:spendly_api/src/model/refresh_token_request.dart';
 export 'package:spendly_api/src/model/register_request.dart';
 export 'package:spendly_api/src/model/resend_verification_request.dart';
 export 'package:spendly_api/src/model/session.dart';
+export 'package:spendly_api/src/model/shared_account.dart';
+export 'package:spendly_api/src/model/shared_account_member.dart';
+export 'package:spendly_api/src/model/shared_account_request.dart';
 export 'package:spendly_api/src/model/upcoming_installment.dart';
 export 'package:spendly_api/src/model/user.dart';
 export 'package:spendly_api/src/model/web_auth_tokens.dart';
