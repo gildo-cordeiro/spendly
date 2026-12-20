@@ -51,6 +51,8 @@ class ErrorCode extends EnumClass {
   static const ErrorCode INVALID_PERCENTAGES = _$INVALID_PERCENTAGES;
   @BuiltValueEnumConst(wireName: r'NO_PREVIOUS_PLAN')
   static const ErrorCode NO_PREVIOUS_PLAN = _$NO_PREVIOUS_PLAN;
+  @BuiltValueEnumConst(wireName: r'INVALID_PERIOD')
+  static const ErrorCode INVALID_PERIOD = _$INVALID_PERIOD;
   @BuiltValueEnumConst(wireName: r'INVALID_PASSWORD_RESET_TOKEN')
   static const ErrorCode INVALID_PASSWORD_RESET_TOKEN = _$INVALID_PASSWORD_RESET_TOKEN;
   @BuiltValueEnumConst(wireName: r'INVALID_VERIFICATION_TOKEN')

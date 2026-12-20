@@ -100,6 +100,8 @@ Class | Method | HTTP request | Description
 [*ExpensesApi*](doc/ExpensesApi.md) | [**payInstallment**](doc/ExpensesApi.md#payinstallment) | **POST** /v1/expenses/{id}/installments/{number}/pay | Marca a parcela como paga
 [*ExpensesApi*](doc/ExpensesApi.md) | [**unpayInstallment**](doc/ExpensesApi.md#unpayinstallment) | **POST** /v1/expenses/{id}/installments/{number}/unpay | Volta a parcela para pendente
 [*ExpensesApi*](doc/ExpensesApi.md) | [**updateExpense**](doc/ExpensesApi.md#updateexpense) | **PUT** /v1/expenses/{id} | Altera uma despesa
+[*HistoryApi*](doc/HistoryApi.md) | [**getMonthDistribution**](doc/HistoryApi.md#getmonthdistribution) | **GET** /v1/history/months/{month}/distribution | Distribuição do mês por forma de pagamento e por categoria
+[*HistoryApi*](doc/HistoryApi.md) | [**listMonthlyHistory**](doc/HistoryApi.md#listmonthlyhistory) | **GET** /v1/history/months | Série mensal de despesas, receitas e saldo para um intervalo de meses
 [*IncomesApi*](doc/IncomesApi.md) | [**createIncome**](doc/IncomesApi.md#createincome) | **POST** /v1/incomes | Registra uma receita do usuário logado
 [*IncomesApi*](doc/IncomesApi.md) | [**deleteIncome**](doc/IncomesApi.md#deleteincome) | **DELETE** /v1/incomes/{id} | Exclui uma receita
 [*IncomesApi*](doc/IncomesApi.md) | [**getIncome**](doc/IncomesApi.md#getincome) | **GET** /v1/incomes/{id} | Devolve uma receita
@@ -136,10 +138,13 @@ Class | Method | HTTP request | Description
  - [IncomeRequest](doc/IncomeRequest.md)
  - [Installment](doc/Installment.md)
  - [LoginRequest](doc/LoginRequest.md)
+ - [MonthDistribution](doc/MonthDistribution.md)
+ - [MonthPoint](doc/MonthPoint.md)
  - [MonthlyExpense](doc/MonthlyExpense.md)
  - [MonthlyPlan](doc/MonthlyPlan.md)
  - [MonthlySummary](doc/MonthlySummary.md)
  - [PasswordResetRequest](doc/PasswordResetRequest.md)
+ - [PaymentMethodShare](doc/PaymentMethodShare.md)
  - [PlanRequest](doc/PlanRequest.md)
  - [Preferences](doc/Preferences.md)
  - [PreferencesRequest](doc/PreferencesRequest.md)

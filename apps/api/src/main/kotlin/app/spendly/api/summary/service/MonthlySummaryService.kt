@@ -70,13 +70,13 @@ class MonthlySummaryService(
         val categoryTotals = due.groupBy(::categoryOf)
             .map { (category, items) -> category to items.sumOf { it.amountCents } }
             .sortedWith(compareByDescending<Pair<Category, Long>> { it.second }.thenBy { it.first.name.lowercase() })
-        val byCategory = categoryTotals.zip(basisPoints(categoryTotals.map { it.second })) { (category, sum), share ->
+        val byCategory = categoryTotals.zip(BasisPoints.distribute(categoryTotals.map { it.second })) { (category, sum), share ->
             CategoryShare(category, sum, share)
         }
         val groupTotals = BudgetGroup.entries.map { group ->
             categoryTotals.filter { it.first.budgetGroup == group }.sumOf { it.second }
         }
-        val byGroup = BudgetGroup.entries.zip(groupTotals).zip(basisPoints(groupTotals)) { (group, sum), share ->
+        val byGroup = BudgetGroup.entries.zip(groupTotals).zip(BasisPoints.distribute(groupTotals)) { (group, sum), share ->
             BudgetGroupShare(group, sum, share)
         }
         return MonthlySummary(
@@ -105,18 +105,5 @@ class MonthlySummaryService(
     private fun incomeCents(userId: UUID, month: YearMonth): Long? {
         val enabled = users.findByIdOrNull(userId)?.incomeTrackingEnabled == true
         return if (enabled) incomes.totalOfMonth(userId, month) else null
-    }
-
-    // Maior resto: arredonda para baixo e distribui os pontos que faltam pelos maiores restos, para somar 100%.
-    private fun basisPoints(parts: List<Long>): List<Int> {
-        val total = parts.sum()
-        if (total == 0L) return parts.map { 0 }
-        val floors = parts.map { it * FULL_SHARE_BASIS_POINTS / total }
-        val missing = (FULL_SHARE_BASIS_POINTS - floors.sum()).toInt()
-        val bumped = parts.indices
-            .sortedByDescending { (parts[it] * FULL_SHARE_BASIS_POINTS) % total }
-            .take(missing)
-            .toSet()
-        return floors.mapIndexed { index, floor -> floor.toInt() + if (index in bumped) 1 else 0 }
     }
 }

@@ -44,6 +44,7 @@ exports.ErrorCode = {
     NoPreviousBudget: 'NO_PREVIOUS_BUDGET',
     InvalidPercentages: 'INVALID_PERCENTAGES',
     NoPreviousPlan: 'NO_PREVIOUS_PLAN',
+    InvalidPeriod: 'INVALID_PERIOD',
     InvalidPasswordResetToken: 'INVALID_PASSWORD_RESET_TOKEN',
     InvalidVerificationToken: 'INVALID_VERIFICATION_TOKEN',
     InvalidCredentials: 'INVALID_CREDENTIALS',

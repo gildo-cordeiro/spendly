@@ -1029,6 +1029,88 @@ paths:
       summary: Volta a parcela para pendente
       tags:
       - expenses
+  /v1/history/months:
+    get:
+      description: "Um item por mês do intervalo, em ordem cronológica, inclusive\
+        \ meses sem movimento. Despesas são as parcelas que vencem no mês (pessoais\
+        \ e compartilhadas); receitas entram pelo mês de referência e só aparecem\
+        \ com o controle de receitas ligado. O intervalo tem no máximo 24 meses (INVALID_PERIOD)."
+      operationId: listMonthlyHistory
+      parameters:
+      - in: query
+        name: from
+        required: true
+        schema:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+      - in: query
+        name: to
+        required: true
+        schema:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MonthPoint"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: "Série mensal de despesas, receitas e saldo para um intervalo de meses"
+      tags:
+      - history
+  /v1/history/months/{month}/distribution:
+    get:
+      description: "Considera só as parcelas que vencem no mês. Sem scope, soma pessoais\
+        \ e compartilhadas."
+      operationId: getMonthDistribution
+      parameters:
+      - in: path
+        name: month
+        required: true
+        schema:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+      - in: query
+        name: scope
+        required: false
+        schema:
+          type: string
+          description: Despesa pessoal ou compartilhada com a conta do casal
+          enum:
+          - PERSONAL
+          - SHARED
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonthDistribution"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Distribuição do mês por forma de pagamento e por categoria
+      tags:
+      - history
   /v1/incomes:
     get:
       operationId: listIncomes
@@ -1601,6 +1683,7 @@ components:
       - NO_PREVIOUS_BUDGET
       - INVALID_PERCENTAGES
       - NO_PREVIOUS_PLAN
+      - INVALID_PERIOD
       - INVALID_PASSWORD_RESET_TOKEN
       - INVALID_VERIFICATION_TOKEN
       - INVALID_CREDENTIALS
@@ -1886,6 +1969,65 @@ components:
       required:
       - email
       - password
+    MonthDistribution:
+      type: object
+      properties:
+        byCategory:
+          type: array
+          description: "Categorias com gasto no mês, da maior para a menor"
+          items:
+            $ref: "#/components/schemas/CategoryShare"
+        byPaymentMethod:
+          type: array
+          description: "As cinco formas de pagamento, sempre presentes"
+          items:
+            $ref: "#/components/schemas/PaymentMethodShare"
+        month:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+        totalCents:
+          type: integer
+          format: int64
+          description: "Soma das parcelas que vencem no mês, em centavos"
+      required:
+      - byCategory
+      - byPaymentMethod
+      - month
+      - totalCents
+    MonthPoint:
+      type: object
+      properties:
+        balanceCents:
+          type:
+          - integer
+          - "null"
+          format: int64
+          description: "Receitas menos despesas do mês, em centavos; nulo com o controle\
+            \ desligado"
+        expensesCents:
+          type: integer
+          format: int64
+          description: "Soma das parcelas que vencem no mês, em centavos"
+        incomeCents:
+          type:
+          - integer
+          - "null"
+          format: int64
+          description: "Receitas com mês de referência igual ao mês, em centavos;\
+            \ nulo com o controle de receitas desligado"
+        month:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+        paidCents:
+          type: integer
+          format: int64
+          description: "Parte das despesas do mês já marcada como paga, em centavos"
+      required:
+      - expensesCents
+      - month
+      - paidCents
     MonthlyExpense:
       type: object
       description: Despesa com a parcela que vence no mês consultado
@@ -1999,6 +2141,30 @@ components:
           minLength: 0
       required:
       - email
+    PaymentMethodShare:
+      type: object
+      properties:
+        paymentMethod:
+          type: string
+          description: "Forma de pagamento: crédito, débito, PIX, dinheiro ou outros"
+          enum:
+          - CREDIT
+          - DEBIT
+          - PIX
+          - CASH
+          - OTHER
+        shareBasisPoints:
+          type: integer
+          format: int32
+          description: Participação no total do mês em pontos-base (10000 = 100%);
+            a lista soma 10000
+        totalCents:
+          type: integer
+          format: int64
+      required:
+      - paymentMethod
+      - shareBasisPoints
+      - totalCents
     PlanRequest:
       type: object
       properties:

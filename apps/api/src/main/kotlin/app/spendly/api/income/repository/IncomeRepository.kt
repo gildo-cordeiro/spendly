@@ -15,4 +15,7 @@ interface IncomeRepository : JpaRepository<Income, UUID> {
 
     @Query("select coalesce(sum(i.amountCents), 0) from Income i where i.userId = :userId and i.referenceMonth = :month")
     fun totalOfMonth(userId: UUID, month: YearMonth): Long
+
+    @Query("select i from Income i where i.userId = :userId and i.referenceMonth between :from and :to")
+    fun findBetween(userId: UUID, from: YearMonth, to: YearMonth): List<Income>
 }
