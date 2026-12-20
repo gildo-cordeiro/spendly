@@ -46,6 +46,9 @@ import 'package:spendly_api/src/model/month_point.dart';
 import 'package:spendly_api/src/model/monthly_expense.dart';
 import 'package:spendly_api/src/model/monthly_plan.dart';
 import 'package:spendly_api/src/model/monthly_summary.dart';
+import 'package:spendly_api/src/model/mood.dart';
+import 'package:spendly_api/src/model/mood_criteria.dart';
+import 'package:spendly_api/src/model/mood_reason.dart';
 import 'package:spendly_api/src/model/password_reset_request.dart';
 import 'package:spendly_api/src/model/payment_method_share.dart';
 import 'package:spendly_api/src/model/plan_request.dart';
@@ -99,6 +102,9 @@ part 'serializers.g.dart';
   MonthlyExpense,
   MonthlyPlan,
   MonthlySummary,
+  Mood,
+  MoodCriteria,
+  MoodReason,
   PasswordResetRequest,
   PaymentMethodShare,
   PlanRequest,
@@ -145,6 +151,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(RegistrantShare)]),
         () => ListBuilder<RegistrantShare>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(MoodReason)]),
+        () => ListBuilder<MoodReason>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Session)]),

@@ -1498,6 +1498,49 @@ paths:
       summary: Altera uma receita
       tags:
       - incomes
+  /v1/mood:
+    get:
+      description: "Calculado só com os dados do perfil pedido: o humor pessoal nã\
+        o considera os registros do casal e o do casal não considera os pessoais.\
+        \ Usa orçamento, plano 50/30/20, receitas (se o controle estiver ligado);\
+        \ os limites vêm em `criteria`."
+      operationId: getMood
+      parameters:
+      - in: query
+        name: month
+        required: true
+        schema:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Mood"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: "Humor financeiro do mascote no mês, com os motivos"
+      tags:
+      - mood
   /v1/plans/{month}:
     delete:
       operationId: deleteMonthlyPlan
@@ -2713,6 +2756,79 @@ components:
       - previousMonth
       - totalCents
       - upcomingInstallments
+    Mood:
+      type: object
+      properties:
+        criteria:
+          $ref: "#/components/schemas/MoodCriteria"
+        message:
+          type: string
+          description: "Mensagem acolhedora do mascote, no tom do perfil (pessoal\
+            \ ou do casal)"
+        month:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+        mood:
+          type: string
+          enum:
+          - VERY_HAPPY
+          - CALM
+          - WORRIED
+          - SAD
+        reasons:
+          type: array
+          description: Por que o humor é este; sempre ao menos um item
+          items:
+            $ref: "#/components/schemas/MoodReason"
+      required:
+      - criteria
+      - message
+      - month
+      - mood
+      - reasons
+    MoodCriteria:
+      type: object
+      description: "Limites usados na avaliação, em pontos-base do que foi planejado"
+      properties:
+        healthyBasisPoints:
+          type: integer
+          format: int32
+          description: "Até aqui, com tudo em dia, o humor é muito feliz"
+        nearLimitBasisPoints:
+          type: integer
+          format: int32
+          description: A partir daqui o humor vira preocupado
+      required:
+      - healthyBasisPoints
+      - nearLimitBasisPoints
+    MoodReason:
+      type: object
+      properties:
+        code:
+          type: string
+          enum:
+          - NO_DATA
+          - ON_TRACK
+          - BUDGET_NEAR_LIMIT
+          - BUDGET_EXCEEDED
+          - PLAN_GROUP_NEAR_LIMIT
+          - PLAN_GROUP_EXCEEDED
+          - INCOME_NEAR_LIMIT
+          - INCOME_EXCEEDED
+        message:
+          type: string
+          description: "Explicação curta, pronta para exibir"
+        usedBasisPoints:
+          type:
+          - integer
+          - "null"
+          format: int64
+          description: "Percentual usado em pontos-base (10000 = 100%), quando se\
+            \ aplica"
+      required:
+      - code
+      - message
     PasswordResetRequest:
       type: object
       properties:

@@ -92,6 +92,7 @@ All URIs are relative to *http://localhost*
 *IncomesApi* | [**getIncome**](docs/IncomesApi.md#getincome) | **GET** /v1/incomes/{id} | Devolve uma receita
 *IncomesApi* | [**listIncomes**](docs/IncomesApi.md#listincomes) | **GET** /v1/incomes | Lista as receitas do mês de referência, da mais recente para a mais antiga
 *IncomesApi* | [**updateIncome**](docs/IncomesApi.md#updateincome) | **PUT** /v1/incomes/{id} | Altera uma receita
+*MoodApi* | [**getMood**](docs/MoodApi.md#getmood) | **GET** /v1/mood | Humor financeiro do mascote no mês, com os motivos
 *PlansApi* | [**deleteMonthlyPlan**](docs/PlansApi.md#deletemonthlyplan) | **DELETE** /v1/plans/{month} | Remove o planejamento do mês
 *PlansApi* | [**getMonthlyPlan**](docs/PlansApi.md#getmonthlyplan) | **GET** /v1/plans/{month} | Planejamento 50/30/20 do mês com os indicadores por grupo
 *PlansApi* | [**repeatPreviousPlan**](docs/PlansApi.md#repeatpreviousplan) | **POST** /v1/plans/{month}/repeat-previous | Repete no mês a renda e os percentuais do planejamento mais recente anterior a ele
@@ -142,6 +143,9 @@ All URIs are relative to *http://localhost*
 - [MonthlyExpense](docs/MonthlyExpense.md)
 - [MonthlyPlan](docs/MonthlyPlan.md)
 - [MonthlySummary](docs/MonthlySummary.md)
+- [Mood](docs/Mood.md)
+- [MoodCriteria](docs/MoodCriteria.md)
+- [MoodReason](docs/MoodReason.md)
 - [PasswordResetRequest](docs/PasswordResetRequest.md)
 - [PaymentMethodShare](docs/PaymentMethodShare.md)
 - [PlanRequest](docs/PlanRequest.md)

@@ -41,6 +41,10 @@ doc/MonthPoint.md
 doc/MonthlyExpense.md
 doc/MonthlyPlan.md
 doc/MonthlySummary.md
+doc/Mood.md
+doc/MoodApi.md
+doc/MoodCriteria.md
+doc/MoodReason.md
 doc/PasswordResetRequest.md
 doc/PaymentMethodShare.md
 doc/PlanRequest.md
@@ -71,6 +75,7 @@ lib/src/api/categories_api.dart
 lib/src/api/expenses_api.dart
 lib/src/api/history_api.dart
 lib/src/api/incomes_api.dart
+lib/src/api/mood_api.dart
 lib/src/api/plans_api.dart
 lib/src/api/shared_account_api.dart
 lib/src/api/summaries_api.dart
@@ -114,6 +119,9 @@ lib/src/model/month_point.dart
 lib/src/model/monthly_expense.dart
 lib/src/model/monthly_plan.dart
 lib/src/model/monthly_summary.dart
+lib/src/model/mood.dart
+lib/src/model/mood_criteria.dart
+lib/src/model/mood_reason.dart
 lib/src/model/password_reset_request.dart
 lib/src/model/payment_method_share.dart
 lib/src/model/plan_request.dart
