@@ -401,7 +401,7 @@ class _ColorField extends StatelessWidget {
             label: name,
             selected: hex == value,
             onTap: onChanged == null ? null : () => onChanged!(hex),
-            color: categoryColor(hex),
+            color: categoryColor(context, hex),
           ),
       ],
     );
@@ -423,7 +423,7 @@ class _IconField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = categoryColor(color);
+    final tint = categoryColor(context, color);
     final names = [
       ...categoryIconNames,
       if (!categoryIconNames.contains(value)) value,

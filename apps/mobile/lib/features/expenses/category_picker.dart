@@ -319,7 +319,7 @@ class CategoryBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = categoryColor(color);
+    final tint = categoryColor(context, color);
     return AnimatedContainer(
       duration: SpendlyMotion.short,
       curve: SpendlyMotion.curve,

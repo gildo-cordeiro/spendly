@@ -20,8 +20,11 @@ bastaria: textos secundários, bordas e superfícies continuariam claros.
   Widgets usam `context.palette`; `SpendlyColors` fica para o tema e para valores fixos de marca.
 - **Aparência escolhida pelo usuário**: Automático (segue o sistema), Claro ou Escuro, na folha
   da conta. A `ThemeModeCubit` guarda a escolha com `shared_preferences` (gratuito, sem serviço
-  externo) e o `main` lê o valor antes do `runApp`, para o app não abrir piscando no tema errado.
-  O padrão é Automático.
+  externo) e o `main` lê o valor antes do `runApp`, para o primeiro quadro do Flutter já sair no
+  tema certo. O padrão é Automático.
+- A janela nativa de abertura do Android usa o fundo do Spendly claro ou escuro conforme o
+  sistema (`res/values*/colors.xml`, mesmos valores dos tokens). Quem escolhe Escuro com o sistema
+  claro ainda vê um instante de fundo claro, porque o Android abre antes de o app ler a escolha.
 
 ## Alternativas consideradas
 
@@ -35,5 +38,5 @@ bastaria: textos secundários, bordas e superfícies continuariam claros.
 ## Consequências
 
 - Cor nova em tela entra na `SpendlyPalette` (com valor claro e escuro), não como token fixo.
-- Cores de categoria vêm da API e são as mesmas nos dois temas.
+- Cores de categoria vêm da API; no escuro, `categoryColor` as clareia só para desenhar.
 - A web não tem modo escuro; se ganhar, os tokens escuros devem ser os mesmos.

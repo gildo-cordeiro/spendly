@@ -13,6 +13,10 @@ class ThemeModeCubit extends Cubit<ThemeMode> {
   Future<void> select(ThemeMode mode) async {
     if (mode == state) return;
     emit(mode);
-    await _store.write(mode);
+    try {
+      await _store.write(mode);
+    } on Exception {
+      return;
+    }
   }
 }
