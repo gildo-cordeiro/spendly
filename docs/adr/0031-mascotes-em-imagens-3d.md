@@ -27,6 +27,6 @@ transparência ou em pranchas com várias poses.
 
 - Cerca de 1,3 MB de imagens em cada app; poses novas aumentam esse total.
 - O recorte provisório das pranchas tem bordas e vãos imperfeitos, e a cor do Max deixa
-  alguns fios escuros no rabo; resolve com as poses em alta resolução.
+  alguns fios escuros no rabo; resolve com as poses em alta resolução (já trocadas para a maioria; falta `penny-preocupado`).
 - Trocar de personagem ou de cor não exige nova versão da API: a escolha já está nas preferências
   ([ADR 0028](0028-mascote-nas-preferencias.md)).
