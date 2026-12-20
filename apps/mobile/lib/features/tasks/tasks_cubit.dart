@@ -13,28 +13,31 @@ enum TasksStatus { loading, loaded, failed }
 
 final class TasksState extends Equatable {
   const TasksState({
-    required this.month,
+    required this.day,
     this.status = TasksStatus.loading,
     this.expenses = const [],
     this.message,
   });
 
-  final ReferenceMonth month;
+  final Date day;
   final TasksStatus status;
   final List<MonthlyExpense> expenses;
   final String? message;
 
   @override
-  List<Object?> get props => [month, status, expenses, message];
+  List<Object?> get props => [day, status, expenses, message];
 }
 
+/// Tarefas do dia: as parcelas que vencem hoje. A 1ª parcela vence na data da
+/// compra, então o que foi registrado hoje também aparece.
 class TasksCubit extends Cubit<TasksState> with SafeEmit<TasksState> {
-  TasksCubit(this._repository, ReferenceMonth month)
-    : super(TasksState(month: month)) {
+  TasksCubit(this._repository, this._now)
+    : super(TasksState(day: _now().toDate())) {
     _changes = _repository.changes.listen((_) => load());
   }
 
   final ExpenseRepository _repository;
+  final DateTime Function() _now;
   late final StreamSubscription<void> _changes;
 
   @override
@@ -43,26 +46,35 @@ class TasksCubit extends Cubit<TasksState> with SafeEmit<TasksState> {
     return super.close();
   }
 
-  Future<void> load([ReferenceMonth? month]) async {
-    final target = month ?? state.month;
-    final kept = target == state.month ? state.expenses : <MonthlyExpense>[];
-    safeEmit(TasksState(month: target, expenses: kept));
+  Future<void> refreshIfDayChanged() async {
+    if (_now().toDate() != state.day) await load();
+  }
+
+  Future<void> load() async {
+    final day = _now().toDate();
+    final kept = day == state.day ? state.expenses : <MonthlyExpense>[];
+    safeEmit(TasksState(day: day, expenses: kept));
     try {
-      final expenses = await _repository.listMonth(target);
-      if (state.month == target) {
+      final month = await _repository.listMonth(
+        ReferenceMonth(day.year, day.month),
+      );
+      if (state.day == day) {
         safeEmit(
           TasksState(
-            month: target,
+            day: day,
             status: TasksStatus.loaded,
-            expenses: expenses,
+            expenses: [
+              for (final item in month)
+                if (item.installment.dueDate == day) item,
+            ],
           ),
         );
       }
     } on ApiFailure catch (failure) {
-      if (state.month == target) {
+      if (state.day == day) {
         safeEmit(
           TasksState(
-            month: target,
+            day: day,
             status: TasksStatus.failed,
             expenses: kept,
             message: failure.message,

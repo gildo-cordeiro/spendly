@@ -1,7 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendly/core/api/api_failure.dart';
-import 'package:spendly/core/date/reference_month.dart';
 import 'package:spendly/core/expenses/expense_repository.dart';
 import 'package:spendly/features/tasks/tasks_cubit.dart';
 import 'package:spendly_api/spendly_api.dart';
@@ -11,7 +10,9 @@ import '../../support/fake_api.dart';
 const list = 'GET /v1/expenses';
 const expenseId = 'e0000000-0000-4000-8000-000000000001';
 const remove = 'DELETE /v1/expenses/$expenseId';
-const december = ReferenceMonth(2026, 12);
+final today = Date(2026, 12, 10);
+
+DateTime morning() => DateTime(2026, 12, 10, 9);
 
 void main() {
   late FakeApi api;
@@ -23,13 +24,23 @@ void main() {
   });
 
   blocTest<TasksCubit, TasksState>(
-    'carrega as despesas do mês pedido',
-    setUp: () =>
-        api.on(list, (_) => (200, [monthlyExpenseJson(expenseJson())])),
-    build: () => TasksCubit(repository, december),
+    'carrega só as parcelas que vencem hoje',
+    setUp: () => api.on(
+      list,
+      (_) => (
+        200,
+        [
+          monthlyExpenseJson(expenseJson()),
+          monthlyExpenseJson(
+            expenseJson(description: 'Farmácia', date: '2026-12-11'),
+          ),
+        ],
+      ),
+    ),
+    build: () => TasksCubit(repository, morning),
     act: (cubit) => cubit.load(),
     expect: () => [
-      const TasksState(month: december),
+      TasksState(day: today),
       isA<TasksState>()
           .having((s) => s.status, 'status', TasksStatus.loaded)
           .having(
@@ -45,38 +56,57 @@ void main() {
   blocTest<TasksCubit, TasksState>(
     'sem rede mostra o erro',
     setUp: () => api.offline(list),
-    build: () => TasksCubit(repository, december),
+    build: () => TasksCubit(repository, morning),
     act: (cubit) => cubit.load(),
     expect: () => [
-      const TasksState(month: december),
+      TasksState(day: today),
       TasksState(
-        month: december,
+        day: today,
         status: TasksStatus.failed,
         message: const NetworkFailure().message,
       ),
     ],
   );
 
-  blocTest<TasksCubit, TasksState>(
-    'ao trocar de mês busca o novo mês sem mostrar a lista anterior',
-    setUp: () => api.on(list, (_) => (200, <Object>[])),
-    build: () => TasksCubit(repository, december),
-    seed: () => TasksState(
-      month: december,
-      status: TasksStatus.loaded,
-      expenses: [
-        standardSerializers.deserializeWith(
-          MonthlyExpense.serializer,
-          monthlyExpenseJson(expenseJson()),
-        )!,
+  group('na virada do dia', () {
+    var now = morning();
+
+    blocTest<TasksCubit, TasksState>(
+      'busca o novo dia sem mostrar a lista anterior',
+      setUp: () {
+        now = morning();
+        api.on(list, (_) => (200, <Object>[]));
+      },
+      build: () => TasksCubit(repository, () => now),
+      seed: () => TasksState(
+        day: today,
+        status: TasksStatus.loaded,
+        expenses: [
+          standardSerializers.deserializeWith(
+            MonthlyExpense.serializer,
+            monthlyExpenseJson(expenseJson()),
+          )!,
+        ],
+      ),
+      act: (cubit) {
+        now = DateTime(2026, 12, 11, 0, 5);
+        return cubit.refreshIfDayChanged();
+      },
+      expect: () => [
+        TasksState(day: Date(2026, 12, 11)),
+        TasksState(day: Date(2026, 12, 11), status: TasksStatus.loaded),
       ],
-    ),
-    act: (cubit) => cubit.load(december.next),
-    expect: () => [
-      TasksState(month: december.next),
-      TasksState(month: december.next, status: TasksStatus.loaded),
-    ],
-  );
+    );
+
+    blocTest<TasksCubit, TasksState>(
+      'no mesmo dia não busca de novo',
+      build: () => TasksCubit(repository, morning),
+      seed: () => TasksState(day: today, status: TasksStatus.loaded),
+      act: (cubit) => cubit.refreshIfDayChanged(),
+      expect: () => <TasksState>[],
+      verify: (_) => expect(api.requestsTo(list), isEmpty),
+    );
+  });
 
   blocTest<TasksCubit, TasksState>(
     'recarrega quando uma despesa é excluída',
@@ -84,12 +114,12 @@ void main() {
       api.on(remove, (_) => (204, null));
       api.on(list, (_) => (200, <Object>[]));
     },
-    build: () => TasksCubit(repository, december),
+    build: () => TasksCubit(repository, morning),
     act: (_) => repository.delete(expenseId),
     wait: const Duration(milliseconds: 50),
     expect: () => [
-      const TasksState(month: december),
-      const TasksState(month: december, status: TasksStatus.loaded),
+      TasksState(day: today),
+      TasksState(day: today, status: TasksStatus.loaded),
     ],
   );
 }

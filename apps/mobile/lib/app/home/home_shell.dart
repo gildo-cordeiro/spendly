@@ -17,6 +17,7 @@ enum HomeDestination {
     'Lista de tarefas',
     Icons.checklist_outlined,
     Icons.checklist,
+    usesMonth: false,
   ),
   summary(
     'Resumo',
@@ -31,12 +32,19 @@ enum HomeDestination {
     Icons.table_chart,
   );
 
-  const HomeDestination(this.label, this.title, this.icon, this.selectedIcon);
+  const HomeDestination(
+    this.label,
+    this.title,
+    this.icon,
+    this.selectedIcon, {
+    this.usesMonth = true,
+  });
 
   final String label;
   final String title;
   final IconData icon;
   final IconData selectedIcon;
+  final bool usesMonth;
 }
 
 class HomeShell extends StatefulWidget {
@@ -85,11 +93,12 @@ class _HomeShellState extends State<HomeShell> {
           ],
         ),
         actions: [
-          MonthPicker(
-            value: _month,
-            compact: true,
-            onChanged: (month) => setState(() => _month = month),
-          ),
+          if (_destination.usesMonth)
+            MonthPicker(
+              value: _month,
+              compact: true,
+              onChanged: (month) => setState(() => _month = month),
+            ),
           const SizedBox(width: SpendlySpacing.xs),
         ],
       ),
@@ -100,7 +109,7 @@ class _HomeShellState extends State<HomeShell> {
             child: _FadeIndexedStack(
               index: _destination.index,
               children: [
-                TasksPage(month: _month),
+                const TasksPage(),
                 SummaryPage(month: _month),
                 MonthlySheetPage(month: _month),
               ],
