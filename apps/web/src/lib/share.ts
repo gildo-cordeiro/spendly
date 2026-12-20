@@ -17,3 +17,17 @@ export function formatShare(basisPoints: number): string {
 export function shareWidth(basisPoints: number): string {
   return isValidShare(basisPoints) ? `${basisPoints / 100}%` : '0%'
 }
+
+/** Parte usada de um limite em pontos-base; passa de 100% quando estoura: 11000 vira "110%". */
+export function formatUsage(basisPoints: number): string {
+  if (!Number.isSafeInteger(basisPoints) || basisPoints < 0) return '—'
+  const whole = Math.trunc(basisPoints / 100)
+  const fraction = (basisPoints % 100).toString().padStart(2, '0').replace(/0+$/, '')
+  return fraction === '' ? `${whole}%` : `${whole},${fraction}%`
+}
+
+/** Largura da barra de uso, limitada a 100% da trilha. */
+export function usageWidth(basisPoints: number): string {
+  if (!Number.isSafeInteger(basisPoints) || basisPoints < 0) return '0%'
+  return `${Math.min(basisPoints, fullShare) / 100}%`
+}

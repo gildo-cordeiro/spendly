@@ -1,4 +1,4 @@
-import type { Category, Expense, MonthlyExpense, MonthlySummary } from '@spendly/api-client'
+import type { Budget, Category, Expense, Income, MonthlyExpense, MonthlyPlan, MonthlySummary } from '@spendly/api-client'
 import { vi } from 'vitest'
 import type { ExpensesGateway } from '../pages/expenses/expensesGateway'
 
@@ -68,6 +68,31 @@ export function summary(overrides: Partial<MonthlySummary> = {}): MonthlySummary
   }
 }
 
+export const budget2026: Budget = { month: '2026-12', amountCents: 400000 }
+
+export const salary: Income = {
+  id: 'i-1',
+  description: 'Salário',
+  amountCents: 500000,
+  date: new Date(2026, 11, 5),
+  referenceMonth: '2026-12',
+  createdAt: new Date(2026, 11, 5),
+}
+
+export function plan(overrides: Partial<MonthlyPlan> = {}): MonthlyPlan {
+  return {
+    month: '2026-12',
+    incomeCents: 500000,
+    unclassifiedCents: 0,
+    groups: [
+      { budgetGroup: 'NEEDS', basisPoints: 5000, plannedCents: 250000, usedCents: 100000, remainingCents: 150000, usedBasisPoints: 4000, status: 'ON_TRACK' },
+      { budgetGroup: 'WANTS', basisPoints: 3000, plannedCents: 150000, usedCents: 165000, remainingCents: -15000, usedBasisPoints: 11000, status: 'EXCEEDED' },
+      { budgetGroup: 'SAVINGS', basisPoints: 2000, plannedCents: 100000, usedCents: 0, remainingCents: 100000, usedBasisPoints: 0, status: 'ON_TRACK' },
+    ],
+    ...overrides,
+  }
+}
+
 export function fakeExpensesGateway(overrides: Partial<ExpensesGateway> = {}) {
   return {
     listExpenses: vi.fn<ExpensesGateway['listExpenses']>(async () => [monthly(expense()), monthly(tvInstallments, 3)]),
@@ -84,6 +109,20 @@ export function fakeExpensesGateway(overrides: Partial<ExpensesGateway> = {}) {
     deleteExpense: vi.fn<ExpensesGateway['deleteExpense']>(async () => undefined),
     payInstallment: vi.fn<ExpensesGateway['payInstallment']>(async () => expense()),
     unpayInstallment: vi.fn<ExpensesGateway['unpayInstallment']>(async () => expense()),
+    monthlyPlan: vi.fn<ExpensesGateway['monthlyPlan']>(async () => null),
+    setMonthlyPlan: vi.fn<ExpensesGateway['setMonthlyPlan']>(async () => plan()),
+    repeatPreviousPlan: vi.fn<ExpensesGateway['repeatPreviousPlan']>(async () => plan()),
+    deleteMonthlyPlan: vi.fn<ExpensesGateway['deleteMonthlyPlan']>(async () => undefined),
+    budget: vi.fn<ExpensesGateway['budget']>(async () => null),
+    setBudget: vi.fn<ExpensesGateway['setBudget']>(async (month, amountCents) => ({ month, amountCents })),
+    repeatPreviousBudget: vi.fn<ExpensesGateway['repeatPreviousBudget']>(async () => budget2026),
+    deleteBudget: vi.fn<ExpensesGateway['deleteBudget']>(async () => undefined),
+    incomeTrackingEnabled: vi.fn<ExpensesGateway['incomeTrackingEnabled']>(async () => false),
+    setIncomeTracking: vi.fn<ExpensesGateway['setIncomeTracking']>(async (enabled) => enabled),
+    listIncomes: vi.fn<ExpensesGateway['listIncomes']>(async () => []),
+    createIncome: vi.fn<ExpensesGateway['createIncome']>(async () => salary),
+    updateIncome: vi.fn<ExpensesGateway['updateIncome']>(async () => salary),
+    deleteIncome: vi.fn<ExpensesGateway['deleteIncome']>(async () => undefined),
     ...overrides,
   }
 }
