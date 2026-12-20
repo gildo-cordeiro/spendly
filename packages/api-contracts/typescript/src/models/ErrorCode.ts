@@ -35,6 +35,7 @@ export const ErrorCode = {
     InvalidCategory: 'INVALID_CATEGORY',
     InvalidInstallments: 'INVALID_INSTALLMENTS',
     ExpenseHasPaidInstallments: 'EXPENSE_HAS_PAID_INSTALLMENTS',
+    NoPreviousBudget: 'NO_PREVIOUS_BUDGET',
     InvalidPasswordResetToken: 'INVALID_PASSWORD_RESET_TOKEN',
     InvalidVerificationToken: 'INVALID_VERIFICATION_TOKEN',
     InvalidCredentials: 'INVALID_CREDENTIALS',

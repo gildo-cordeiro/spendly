@@ -3,6 +3,7 @@
 export * from './AccountApi';
 export * from './AuthApi';
 export * from './AuthWebApi';
+export * from './BudgetsApi';
 export * from './CategoriesApi';
 export * from './ExpensesApi';
 export * from './IncomesApi';

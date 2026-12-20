@@ -1,5 +1,6 @@
 package app.spendly.api.summary.service
 
+import app.spendly.api.budget.repository.BudgetRepository
 import app.spendly.api.category.domain.BudgetGroup
 import app.spendly.api.category.domain.Category
 import app.spendly.api.category.repository.CategoryRepository
@@ -28,7 +29,10 @@ data class MonthlySummary(
     val byBudgetGroup: List<BudgetGroupShare>,
     val upcoming: List<UpcomingInstallment>,
     val incomeCents: Long?,
+    val budget: BudgetStatus?,
 )
+
+data class BudgetStatus(val amountCents: Long, val balanceCents: Long, val usedBasisPoints: Long)
 
 data class CategoryShare(val category: Category, val totalCents: Long, val shareBasisPoints: Int)
 
@@ -42,6 +46,7 @@ class MonthlySummaryService(
     private val expenses: ExpenseRepository,
     private val categories: CategoryRepository,
     private val incomes: IncomeRepository,
+    private val budgets: BudgetRepository,
     private val users: UserRepository,
 ) {
 
@@ -82,8 +87,20 @@ class MonthlySummaryService(
             byBudgetGroup = byGroup,
             upcoming = upcoming.map { UpcomingInstallment(expensesById.getValue(it.expenseId), categoryOf(it), it) },
             incomeCents = incomeCents(userId, month),
+            budget = budgetStatus(userId, month),
         )
     }
+
+    private fun budgetStatus(userId: UUID, month: YearMonth): BudgetStatus? =
+        budgets.findByUserIdAndMonth(userId, month)?.let {
+            val spentCents = installments.findDueBetween(userId, month.atDay(1), month.atEndOfMonth(), ExpenseScope.entries)
+                .sumOf { installment -> installment.amountCents }
+            BudgetStatus(
+                amountCents = it.amountCents,
+                balanceCents = it.amountCents - spentCents,
+                usedBasisPoints = spentCents * FULL_SHARE_BASIS_POINTS / it.amountCents,
+            )
+        }
 
     private fun incomeCents(userId: UUID, month: YearMonth): Long? {
         val enabled = users.findByIdOrNull(userId)?.incomeTrackingEnabled == true

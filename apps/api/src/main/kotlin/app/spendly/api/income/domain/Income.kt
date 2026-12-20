@@ -1,9 +1,8 @@
 package app.spendly.api.income.domain
 
-import jakarta.persistence.AttributeConverter
+import app.spendly.api.config.YearMonthConverter
 import jakarta.persistence.Column
 import jakarta.persistence.Convert
-import jakarta.persistence.Converter
 import jakarta.persistence.Entity
 import jakarta.persistence.Id
 import jakarta.persistence.Table
@@ -35,7 +34,7 @@ class Income(
     var date: LocalDate = details.date
         protected set
 
-    @Convert(converter = ReferenceMonthConverter::class)
+    @Convert(converter = YearMonthConverter::class)
     @Column(name = "reference_month", nullable = false)
     var referenceMonth: YearMonth = details.referenceMonth
         protected set
@@ -67,10 +66,3 @@ data class IncomeDetails(
     val date: LocalDate,
     val referenceMonth: YearMonth,
 )
-
-@Converter
-class ReferenceMonthConverter : AttributeConverter<YearMonth, LocalDate> {
-    override fun convertToDatabaseColumn(attribute: YearMonth?): LocalDate? = attribute?.atDay(1)
-
-    override fun convertToEntityAttribute(dbData: LocalDate?): YearMonth? = dbData?.let(YearMonth::from)
-}

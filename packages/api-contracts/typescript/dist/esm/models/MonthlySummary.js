@@ -11,6 +11,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { BudgetStatusFromJSON, BudgetStatusToJSON, } from './BudgetStatus';
 import { CategoryShareFromJSON, CategoryShareToJSON, } from './CategoryShare';
 import { UpcomingInstallmentFromJSON, UpcomingInstallmentToJSON, } from './UpcomingInstallment';
 import { BudgetGroupShareFromJSON, BudgetGroupShareToJSON, } from './BudgetGroupShare';
@@ -46,6 +47,7 @@ export function MonthlySummaryFromJSONTyped(json, ignoreDiscriminator) {
         return json;
     }
     return {
+        'budget': json['budget'] == null ? undefined : BudgetStatusFromJSON(json['budget']),
         'byBudgetGroup': (json['byBudgetGroup'].map(BudgetGroupShareFromJSON)),
         'byCategory': (json['byCategory'].map(CategoryShareFromJSON)),
         'incomeCents': json['incomeCents'] === undefined ? undefined : json['incomeCents'] === null ? null : json['incomeCents'],
@@ -66,6 +68,7 @@ export function MonthlySummaryToJSONTyped(value, ignoreDiscriminator = false) {
         return value;
     }
     return {
+        'budget': BudgetStatusToJSON(value['budget']),
         'byBudgetGroup': (value['byBudgetGroup'].map(BudgetGroupShareToJSON)),
         'byCategory': (value['byCategory'].map(CategoryShareToJSON)),
         'incomeCents': value['incomeCents'],

@@ -16,7 +16,10 @@ import 'package:spendly_api/src/model/date.dart';
 
 import 'package:spendly_api/src/model/api_problem.dart';
 import 'package:spendly_api/src/model/auth_tokens.dart';
+import 'package:spendly_api/src/model/budget.dart';
 import 'package:spendly_api/src/model/budget_group_share.dart';
+import 'package:spendly_api/src/model/budget_request.dart';
+import 'package:spendly_api/src/model/budget_status.dart';
 import 'package:spendly_api/src/model/category.dart';
 import 'package:spendly_api/src/model/category_request.dart';
 import 'package:spendly_api/src/model/category_share.dart';
@@ -50,7 +53,10 @@ part 'serializers.g.dart';
 @SerializersFor([
   ApiProblem,
   AuthTokens,
+  Budget,
   BudgetGroupShare,
+  BudgetRequest,
+  BudgetStatus,
   Category,
   CategoryRequest,
   CategoryShare,

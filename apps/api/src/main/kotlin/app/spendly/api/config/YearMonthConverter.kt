@@ -1,0 +1,13 @@
+package app.spendly.api.config
+
+import jakarta.persistence.AttributeConverter
+import jakarta.persistence.Converter
+import java.time.LocalDate
+import java.time.YearMonth
+
+@Converter
+class YearMonthConverter : AttributeConverter<YearMonth, LocalDate> {
+    override fun convertToDatabaseColumn(attribute: YearMonth?): LocalDate? = attribute?.atDay(1)
+
+    override fun convertToEntityAttribute(dbData: LocalDate?): YearMonth? = dbData?.let(YearMonth::from)
+}

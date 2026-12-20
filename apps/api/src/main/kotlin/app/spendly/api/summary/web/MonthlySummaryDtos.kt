@@ -33,6 +33,12 @@ data class MonthlySummaryResponse(
         nullable = true,
     )
     val incomeCents: Long?,
+    @field:Schema(
+        description = "Orçamento do mês com saldo e percentual usado, sobre o total do mês (pessoais e " +
+            "compartilhadas, mesmo com scope); nulo quando o mês não tem orçamento",
+        nullable = true,
+    )
+    val budget: BudgetStatusResponse?,
 ) {
     companion object {
         fun from(summary: MonthlySummary) = MonthlySummaryResponse(
@@ -60,6 +66,9 @@ data class MonthlySummaryResponse(
                 )
             },
             incomeCents = summary.incomeCents,
+            budget = summary.budget?.let {
+                BudgetStatusResponse(it.amountCents, it.balanceCents, it.usedBasisPoints)
+            },
         )
     }
 }
@@ -87,4 +96,13 @@ data class UpcomingInstallmentResponse(
     val installmentCount: Int,
     @field:Schema(description = "Valor da parcela em centavos") val amountCents: Long,
     val dueDate: LocalDate,
+)
+
+@Schema(name = "BudgetStatus")
+data class BudgetStatusResponse(
+    @field:Schema(description = "Orçamento do mês em centavos") val amountCents: Long,
+    @field:Schema(description = "Orçamento menos o total do mês, em centavos; negativo quando estourou")
+    val balanceCents: Long,
+    @field:Schema(description = "Parte do orçamento usada em pontos-base (10000 = 100%); passa de 10000 se estourou")
+    val usedBasisPoints: Long,
 )

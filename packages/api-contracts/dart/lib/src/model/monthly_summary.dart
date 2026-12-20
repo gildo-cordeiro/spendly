@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:spendly_api/src/model/budget_status.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:spendly_api/src/model/upcoming_installment.dart';
 import 'package:spendly_api/src/model/budget_group_share.dart';
@@ -15,6 +16,7 @@ part 'monthly_summary.g.dart';
 /// MonthlySummary
 ///
 /// Properties:
+/// * [budget] - Orçamento do mês com saldo e percentual usado, sobre o total do mês (pessoais e compartilhadas, mesmo com scope); nulo quando o mês não tem orçamento
 /// * [byBudgetGroup] - Os quatro grupos do 50/30/20, sempre presentes
 /// * [byCategory] - Categorias com gasto no mês, da maior para a menor
 /// * [incomeCents] - Soma das receitas cujo mês de referência é o do resumo, em centavos; nulo quando o controle de receitas está desligado
@@ -27,6 +29,10 @@ part 'monthly_summary.g.dart';
 /// * [upcomingInstallments] - Até 10 parcelas pendentes de compras parceladas que vencem depois do mês
 @BuiltValue()
 abstract class MonthlySummary implements Built<MonthlySummary, MonthlySummaryBuilder> {
+  /// Orçamento do mês com saldo e percentual usado, sobre o total do mês (pessoais e compartilhadas, mesmo com scope); nulo quando o mês não tem orçamento
+  @BuiltValueField(wireName: r'budget')
+  BudgetStatus? get budget;
+
   /// Os quatro grupos do 50/30/20, sempre presentes
   @BuiltValueField(wireName: r'byBudgetGroup')
   BuiltList<BudgetGroupShare> get byBudgetGroup;
@@ -87,6 +93,13 @@ class _$MonthlySummarySerializer implements PrimitiveSerializer<MonthlySummary> 
     MonthlySummary object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
+    if (object.budget != null) {
+      yield r'budget';
+      yield serializers.serialize(
+        object.budget,
+        specifiedType: const FullType(BudgetStatus),
+      );
+    }
     yield r'byBudgetGroup';
     yield serializers.serialize(
       object.byBudgetGroup,
@@ -162,6 +175,14 @@ class _$MonthlySummarySerializer implements PrimitiveSerializer<MonthlySummary> 
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
+        case r'budget':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(BudgetStatus),
+          ) as BudgetStatus?;
+          if (valueDes == null) continue;
+          result.budget.replace(valueDes);
+          break;
         case r'byBudgetGroup':
           final valueDes = serializers.deserialize(
             value,

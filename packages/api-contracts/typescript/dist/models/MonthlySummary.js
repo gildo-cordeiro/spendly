@@ -18,6 +18,7 @@ exports.MonthlySummaryFromJSON = MonthlySummaryFromJSON;
 exports.MonthlySummaryFromJSONTyped = MonthlySummaryFromJSONTyped;
 exports.MonthlySummaryToJSON = MonthlySummaryToJSON;
 exports.MonthlySummaryToJSONTyped = MonthlySummaryToJSONTyped;
+const BudgetStatus_1 = require("./BudgetStatus");
 const CategoryShare_1 = require("./CategoryShare");
 const UpcomingInstallment_1 = require("./UpcomingInstallment");
 const BudgetGroupShare_1 = require("./BudgetGroupShare");
@@ -53,6 +54,7 @@ function MonthlySummaryFromJSONTyped(json, ignoreDiscriminator) {
         return json;
     }
     return {
+        'budget': json['budget'] == null ? undefined : (0, BudgetStatus_1.BudgetStatusFromJSON)(json['budget']),
         'byBudgetGroup': (json['byBudgetGroup'].map(BudgetGroupShare_1.BudgetGroupShareFromJSON)),
         'byCategory': (json['byCategory'].map(CategoryShare_1.CategoryShareFromJSON)),
         'incomeCents': json['incomeCents'] === undefined ? undefined : json['incomeCents'] === null ? null : json['incomeCents'],
@@ -73,6 +75,7 @@ function MonthlySummaryToJSONTyped(value, ignoreDiscriminator = false) {
         return value;
     }
     return {
+        'budget': (0, BudgetStatus_1.BudgetStatusToJSON)(value['budget']),
         'byBudgetGroup': (value['byBudgetGroup'].map(BudgetGroupShare_1.BudgetGroupShareToJSON)),
         'byCategory': (value['byCategory'].map(CategoryShare_1.CategoryShareToJSON)),
         'incomeCents': value['incomeCents'],

@@ -8,6 +8,8 @@ part of 'monthly_summary.dart';
 
 class _$MonthlySummary extends MonthlySummary {
   @override
+  final BudgetStatus? budget;
+  @override
   final BuiltList<BudgetGroupShare> byBudgetGroup;
   @override
   final BuiltList<CategoryShare> byCategory;
@@ -32,7 +34,8 @@ class _$MonthlySummary extends MonthlySummary {
       (MonthlySummaryBuilder()..update(updates))._build();
 
   _$MonthlySummary._(
-      {required this.byBudgetGroup,
+      {this.budget,
+      required this.byBudgetGroup,
       required this.byCategory,
       this.incomeCents,
       required this.month,
@@ -54,6 +57,7 @@ class _$MonthlySummary extends MonthlySummary {
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
     return other is MonthlySummary &&
+        budget == other.budget &&
         byBudgetGroup == other.byBudgetGroup &&
         byCategory == other.byCategory &&
         incomeCents == other.incomeCents &&
@@ -69,6 +73,7 @@ class _$MonthlySummary extends MonthlySummary {
   @override
   int get hashCode {
     var _$hash = 0;
+    _$hash = $jc(_$hash, budget.hashCode);
     _$hash = $jc(_$hash, byBudgetGroup.hashCode);
     _$hash = $jc(_$hash, byCategory.hashCode);
     _$hash = $jc(_$hash, incomeCents.hashCode);
@@ -86,6 +91,7 @@ class _$MonthlySummary extends MonthlySummary {
   @override
   String toString() {
     return (newBuiltValueToStringHelper(r'MonthlySummary')
+          ..add('budget', budget)
           ..add('byBudgetGroup', byBudgetGroup)
           ..add('byCategory', byCategory)
           ..add('incomeCents', incomeCents)
@@ -103,6 +109,10 @@ class _$MonthlySummary extends MonthlySummary {
 class MonthlySummaryBuilder
     implements Builder<MonthlySummary, MonthlySummaryBuilder> {
   _$MonthlySummary? _$v;
+
+  BudgetStatusBuilder? _budget;
+  BudgetStatusBuilder get budget => _$this._budget ??= BudgetStatusBuilder();
+  set budget(BudgetStatusBuilder? budget) => _$this._budget = budget;
 
   ListBuilder<BudgetGroupShare>? _byBudgetGroup;
   ListBuilder<BudgetGroupShare> get byBudgetGroup =>
@@ -159,6 +169,7 @@ class MonthlySummaryBuilder
   MonthlySummaryBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
+      _budget = $v.budget?.toBuilder();
       _byBudgetGroup = $v.byBudgetGroup.toBuilder();
       _byCategory = $v.byCategory.toBuilder();
       _incomeCents = $v.incomeCents;
@@ -192,6 +203,7 @@ class MonthlySummaryBuilder
     try {
       _$result = _$v ??
           _$MonthlySummary._(
+            budget: _budget?.build(),
             byBudgetGroup: byBudgetGroup.build(),
             byCategory: byCategory.build(),
             incomeCents: incomeCents,
@@ -212,6 +224,8 @@ class MonthlySummaryBuilder
     } catch (_) {
       late String _$failedField;
       try {
+        _$failedField = 'budget';
+        _budget?.build();
         _$failedField = 'byBudgetGroup';
         byBudgetGroup.build();
         _$failedField = 'byCategory';

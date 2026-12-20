@@ -379,6 +379,125 @@ paths:
         novo e um cookie novo
       tags:
       - auth-web
+  /v1/budgets/{month}:
+    delete:
+      operationId: deleteBudget
+      parameters:
+      - in: path
+        name: month
+        required: true
+        schema:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Remove o orçamento do mês
+      tags:
+      - budgets
+    get:
+      description: Responde NOT_FOUND quando o mês não tem orçamento.
+      operationId: getBudget
+      parameters:
+      - in: path
+        name: month
+        required: true
+        schema:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Budget"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Devolve o orçamento configurado para o mês
+      tags:
+      - budgets
+    put:
+      operationId: setBudget
+      parameters:
+      - in: path
+        name: month
+        required: true
+        schema:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BudgetRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Budget"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Define ou altera o orçamento do mês
+      tags:
+      - budgets
+  /v1/budgets/{month}/repeat-previous:
+    post:
+      description: "Substitui o orçamento do mês, se houver. Sem orçamento anterior,\
+        \ responde NO_PREVIOUS_BUDGET."
+      operationId: repeatPreviousBudget
+      parameters:
+      - in: path
+        name: month
+        required: true
+        schema:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Budget"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Repete no mês o valor do orçamento mais recente anterior a ele
+      tags:
+      - budgets
   /v1/categories:
     get:
       operationId: listCategories
@@ -1149,6 +1268,20 @@ components:
       - refreshTokenExpiresAt
       - tokenType
       - user
+    Budget:
+      type: object
+      properties:
+        amountCents:
+          type: integer
+          format: int64
+          description: Orçamento do mês em centavos
+        month:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+      required:
+      - amountCents
+      - month
     BudgetGroupShare:
       type: object
       properties:
@@ -1173,6 +1306,39 @@ components:
       - budgetGroup
       - shareBasisPoints
       - totalCents
+    BudgetRequest:
+      type: object
+      properties:
+        amountCents:
+          type: integer
+          format: int64
+          description: Orçamento do mês em centavos
+          example: 400000
+          exclusiveMinimum: 0
+          maximum: 100000000000
+      required:
+      - amountCents
+    BudgetStatus:
+      type: object
+      properties:
+        amountCents:
+          type: integer
+          format: int64
+          description: Orçamento do mês em centavos
+        balanceCents:
+          type: integer
+          format: int64
+          description: "Orçamento menos o total do mês, em centavos; negativo quando\
+            \ estourou"
+        usedBasisPoints:
+          type: integer
+          format: int64
+          description: Parte do orçamento usada em pontos-base (10000 = 100%); passa
+            de 10000 se estourou
+      required:
+      - amountCents
+      - balanceCents
+      - usedBasisPoints
     Category:
       type: object
       properties:
@@ -1309,6 +1475,7 @@ components:
       - INVALID_CATEGORY
       - INVALID_INSTALLMENTS
       - EXPENSE_HAS_PAID_INSTALLMENTS
+      - NO_PREVIOUS_BUDGET
       - INVALID_PASSWORD_RESET_TOKEN
       - INVALID_VERIFICATION_TOKEN
       - INVALID_CREDENTIALS
@@ -1558,6 +1725,12 @@ components:
     MonthlySummary:
       type: object
       properties:
+        budget:
+          type: "null"
+          $ref: "#/components/schemas/BudgetStatus"
+          description: "Orçamento do mês com saldo e percentual usado, sobre o total\
+            \ do mês (pessoais e compartilhadas, mesmo com scope); nulo quando o mê\
+            s não tem orçamento"
         byBudgetGroup:
           type: array
           description: "Os quatro grupos do 50/30/20, sempre presentes"

@@ -6,6 +6,7 @@
 
 Name | Type
 ------------ | -------------
+`budget` | [BudgetStatus](BudgetStatus.md)
 `byBudgetGroup` | [Array&lt;BudgetGroupShare&gt;](BudgetGroupShare.md)
 `byCategory` | [Array&lt;CategoryShare&gt;](CategoryShare.md)
 `incomeCents` | number
@@ -24,6 +25,7 @@ import type { MonthlySummary } from '@spendly/api-client'
 
 // TODO: Update the object below with actual values
 const example = {
+  "budget": null,
   "byBudgetGroup": null,
   "byCategory": null,
   "incomeCents": null,
