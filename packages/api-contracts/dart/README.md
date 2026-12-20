@@ -80,6 +80,10 @@ Class | Method | HTTP request | Description
 [*AuthWebApi*](doc/AuthWebApi.md) | [**webLogin**](doc/AuthWebApi.md#weblogin) | **POST** /v1/auth/web/login | Login da web: devolve o access token e grava o refresh token no cookie spendly_refresh
 [*AuthWebApi*](doc/AuthWebApi.md) | [**webLogout**](doc/AuthWebApi.md#weblogout) | **POST** /v1/auth/web/logout | Encerra a sessão do cookie spendly_refresh e apaga o cookie
 [*AuthWebApi*](doc/AuthWebApi.md) | [**webRefresh**](doc/AuthWebApi.md#webrefresh) | **POST** /v1/auth/web/refresh | Troca o refresh token do cookie spendly_refresh por um access token novo e um cookie novo
+[*BudgetsApi*](doc/BudgetsApi.md) | [**deleteBudget**](doc/BudgetsApi.md#deletebudget) | **DELETE** /v1/budgets/{month} | Remove o orçamento do mês
+[*BudgetsApi*](doc/BudgetsApi.md) | [**getBudget**](doc/BudgetsApi.md#getbudget) | **GET** /v1/budgets/{month} | Devolve o orçamento configurado para o mês
+[*BudgetsApi*](doc/BudgetsApi.md) | [**repeatPreviousBudget**](doc/BudgetsApi.md#repeatpreviousbudget) | **POST** /v1/budgets/{month}/repeat-previous | Repete no mês o valor do orçamento mais recente anterior a ele
+[*BudgetsApi*](doc/BudgetsApi.md) | [**setBudget**](doc/BudgetsApi.md#setbudget) | **PUT** /v1/budgets/{month} | Define ou altera o orçamento do mês
 [*CategoriesApi*](doc/CategoriesApi.md) | [**archiveCategory**](doc/CategoriesApi.md#archivecategory) | **POST** /v1/categories/{id}/archive | Arquiva a categoria
 [*CategoriesApi*](doc/CategoriesApi.md) | [**createCategory**](doc/CategoriesApi.md#createcategory) | **POST** /v1/categories | Cria uma categoria
 [*CategoriesApi*](doc/CategoriesApi.md) | [**deleteCategory**](doc/CategoriesApi.md#deletecategory) | **DELETE** /v1/categories/{id} | Exclui a categoria
@@ -108,7 +112,10 @@ Class | Method | HTTP request | Description
 
  - [ApiProblem](doc/ApiProblem.md)
  - [AuthTokens](doc/AuthTokens.md)
+ - [Budget](doc/Budget.md)
  - [BudgetGroupShare](doc/BudgetGroupShare.md)
+ - [BudgetRequest](doc/BudgetRequest.md)
+ - [BudgetStatus](doc/BudgetStatus.md)
  - [Category](doc/Category.md)
  - [CategoryRequest](doc/CategoryRequest.md)
  - [CategoryShare](doc/CategoryShare.md)

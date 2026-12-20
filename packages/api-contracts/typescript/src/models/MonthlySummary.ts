@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
+import type { BudgetStatus } from './BudgetStatus';
+import {
+    BudgetStatusFromJSON,
+    BudgetStatusFromJSONTyped,
+    BudgetStatusToJSON,
+    BudgetStatusToJSONTyped,
+} from './BudgetStatus';
 import type { CategoryShare } from './CategoryShare';
 import {
     CategoryShareFromJSON,
@@ -41,6 +48,10 @@ import {
  * @interface MonthlySummary
  */
 export interface MonthlySummary {
+    /**
+     * Orçamento do mês com saldo e percentual usado, sobre o total do mês (pessoais e compartilhadas, mesmo com scope); nulo quando o mês não tem orçamento
+     */
+    budget?: BudgetStatus;
     /**
      * Os quatro grupos do 50/30/20, sempre presentes
      */
@@ -109,6 +120,7 @@ export function MonthlySummaryFromJSONTyped(json: any, ignoreDiscriminator: bool
     }
     return {
         
+        'budget': json['budget'] == null ? undefined : BudgetStatusFromJSON(json['budget']),
         'byBudgetGroup': ((json['byBudgetGroup'] as Array<any>).map(BudgetGroupShareFromJSON)),
         'byCategory': ((json['byCategory'] as Array<any>).map(CategoryShareFromJSON)),
         'incomeCents': json['incomeCents'] === undefined ? undefined : json['incomeCents'] === null ? null : json['incomeCents'],
@@ -133,6 +145,7 @@ export function MonthlySummaryToJSONTyped(value?: MonthlySummary | null, ignoreD
 
     return {
         
+        'budget': BudgetStatusToJSON(value['budget']),
         'byBudgetGroup': ((value['byBudgetGroup'] as Array<any>).map(BudgetGroupShareToJSON)),
         'byCategory': ((value['byCategory'] as Array<any>).map(CategoryShareToJSON)),
         'incomeCents': value['incomeCents'],

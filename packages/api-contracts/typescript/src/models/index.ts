@@ -2,7 +2,10 @@
 /* eslint-disable */
 export * from './ApiProblem';
 export * from './AuthTokens';
+export * from './Budget';
 export * from './BudgetGroupShare';
+export * from './BudgetRequest';
+export * from './BudgetStatus';
 export * from './Category';
 export * from './CategoryRequest';
 export * from './CategoryShare';

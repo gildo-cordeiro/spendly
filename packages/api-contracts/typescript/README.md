@@ -65,6 +65,10 @@ All URIs are relative to *http://localhost*
 *AuthWebApi* | [**webLogin**](docs/AuthWebApi.md#weblogin) | **POST** /v1/auth/web/login | Login da web: devolve o access token e grava o refresh token no cookie spendly_refresh
 *AuthWebApi* | [**webLogout**](docs/AuthWebApi.md#weblogout) | **POST** /v1/auth/web/logout | Encerra a sessão do cookie spendly_refresh e apaga o cookie
 *AuthWebApi* | [**webRefresh**](docs/AuthWebApi.md#webrefresh) | **POST** /v1/auth/web/refresh | Troca o refresh token do cookie spendly_refresh por um access token novo e um cookie novo
+*BudgetsApi* | [**deleteBudget**](docs/BudgetsApi.md#deletebudget) | **DELETE** /v1/budgets/{month} | Remove o orçamento do mês
+*BudgetsApi* | [**getBudget**](docs/BudgetsApi.md#getbudget) | **GET** /v1/budgets/{month} | Devolve o orçamento configurado para o mês
+*BudgetsApi* | [**repeatPreviousBudget**](docs/BudgetsApi.md#repeatpreviousbudget) | **POST** /v1/budgets/{month}/repeat-previous | Repete no mês o valor do orçamento mais recente anterior a ele
+*BudgetsApi* | [**setBudget**](docs/BudgetsApi.md#setbudget) | **PUT** /v1/budgets/{month} | Define ou altera o orçamento do mês
 *CategoriesApi* | [**archiveCategory**](docs/CategoriesApi.md#archivecategory) | **POST** /v1/categories/{id}/archive | Arquiva a categoria
 *CategoriesApi* | [**createCategory**](docs/CategoriesApi.md#createcategory) | **POST** /v1/categories | Cria uma categoria
 *CategoriesApi* | [**deleteCategory**](docs/CategoriesApi.md#deletecategory) | **DELETE** /v1/categories/{id} | Exclui a categoria
@@ -93,7 +97,10 @@ All URIs are relative to *http://localhost*
 
 - [ApiProblem](docs/ApiProblem.md)
 - [AuthTokens](docs/AuthTokens.md)
+- [Budget](docs/Budget.md)
 - [BudgetGroupShare](docs/BudgetGroupShare.md)
+- [BudgetRequest](docs/BudgetRequest.md)
+- [BudgetStatus](docs/BudgetStatus.md)
 - [Category](docs/Category.md)
 - [CategoryRequest](docs/CategoryRequest.md)
 - [CategoryShare](docs/CategoryShare.md)

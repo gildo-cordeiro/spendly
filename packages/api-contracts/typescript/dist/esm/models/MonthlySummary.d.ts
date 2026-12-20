@@ -9,6 +9,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import type { BudgetStatus } from './BudgetStatus';
 import type { CategoryShare } from './CategoryShare';
 import type { UpcomingInstallment } from './UpcomingInstallment';
 import type { BudgetGroupShare } from './BudgetGroupShare';
@@ -18,6 +19,10 @@ import type { BudgetGroupShare } from './BudgetGroupShare';
  * @interface MonthlySummary
  */
 export interface MonthlySummary {
+    /**
+     * Orçamento do mês com saldo e percentual usado, sobre o total do mês (pessoais e compartilhadas, mesmo com scope); nulo quando o mês não tem orçamento
+     */
+    budget?: BudgetStatus;
     /**
      * Os quatro grupos do 50/30/20, sempre presentes
      */
