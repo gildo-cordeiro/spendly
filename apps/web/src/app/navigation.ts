@@ -1,4 +1,4 @@
-import { LayoutDashboard, type LucideIcon, PiggyBank, Settings, TableProperties, Tags, Target, Users } from 'lucide-react'
+import { LayoutDashboard, type LucideIcon, PiggyBank, Repeat, Settings, TableProperties, Tags, Target, Users } from 'lucide-react'
 
 export type NavItem = { path: string; label: string; icon: LucideIcon }
 
@@ -8,6 +8,7 @@ export const navItems: NavItem[] = [
   { path: '/categorias', label: 'Categorias', icon: Tags },
   { path: '/planejamento', label: 'Planejamento', icon: Target },
   { path: '/metas', label: 'Metas', icon: PiggyBank },
+  { path: '/despesas-fixas', label: 'Despesas fixas', icon: Repeat },
   { path: '/conta-compartilhada', label: 'Conta compartilhada', icon: Users },
   { path: '/configuracoes', label: 'Configurações', icon: Settings },
 ]
