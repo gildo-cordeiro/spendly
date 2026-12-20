@@ -27,6 +27,13 @@ import {
     CategoryShareToJSON,
     CategoryShareToJSONTyped,
 } from './CategoryShare';
+import type { NextMonthRecurring } from './NextMonthRecurring';
+import {
+    NextMonthRecurringFromJSON,
+    NextMonthRecurringFromJSONTyped,
+    NextMonthRecurringToJSON,
+    NextMonthRecurringToJSONTyped,
+} from './NextMonthRecurring';
 import type { UpcomingInstallment } from './UpcomingInstallment';
 import {
     UpcomingInstallmentFromJSON,
@@ -83,6 +90,10 @@ export interface MonthlySummary {
      */
     byRegistrant: Array<RegistrantShare>;
     /**
+     * Parcelas pendentes mais despesas fixas do mês seguinte, em centavos; é previsão, não saldo
+     */
+    committedCents: number;
+    /**
      * Soma das receitas cujo mês de referência é o do resumo, em centavos; nulo quando o controle de receitas está desligado
      */
     incomeCents?: number | null;
@@ -98,6 +109,10 @@ export interface MonthlySummary {
      * Parcelas pendentes de compras parceladas que vencem no mês seguinte ao do resumo
      */
     nextMonthInstallments: NextMonthInstallments;
+    /**
+     * Despesas fixas ativas previstas para o mês seguinte, pelo valor integral
+     */
+    nextMonthRecurring: NextMonthRecurring;
     /**
      * Parte do total já marcada como paga, em centavos
      */
@@ -127,9 +142,11 @@ export function instanceOfMonthlySummary(value: object): value is MonthlySummary
     if (!('byBudgetGroup' in value) || value['byBudgetGroup'] === undefined) return false;
     if (!('byCategory' in value) || value['byCategory'] === undefined) return false;
     if (!('byRegistrant' in value) || value['byRegistrant'] === undefined) return false;
+    if (!('committedCents' in value) || value['committedCents'] === undefined) return false;
     if (!('month' in value) || value['month'] === undefined) return false;
     if (!('nextMonth' in value) || value['nextMonth'] === undefined) return false;
     if (!('nextMonthInstallments' in value) || value['nextMonthInstallments'] === undefined) return false;
+    if (!('nextMonthRecurring' in value) || value['nextMonthRecurring'] === undefined) return false;
     if (!('paidCents' in value) || value['paidCents'] === undefined) return false;
     if (!('pendingCents' in value) || value['pendingCents'] === undefined) return false;
     if (!('previousMonth' in value) || value['previousMonth'] === undefined) return false;
@@ -153,10 +170,12 @@ export function MonthlySummaryFromJSONTyped(json: any, ignoreDiscriminator: bool
         'byBudgetGroup': ((json['byBudgetGroup'] as Array<any>).map(BudgetGroupShareFromJSON)),
         'byCategory': ((json['byCategory'] as Array<any>).map(CategoryShareFromJSON)),
         'byRegistrant': ((json['byRegistrant'] as Array<any>).map(RegistrantShareFromJSON)),
+        'committedCents': json['committedCents'],
         'incomeCents': json['incomeCents'] === undefined ? undefined : json['incomeCents'] === null ? null : json['incomeCents'],
         'month': json['month'],
         'nextMonth': json['nextMonth'],
         'nextMonthInstallments': NextMonthInstallmentsFromJSON(json['nextMonthInstallments']),
+        'nextMonthRecurring': NextMonthRecurringFromJSON(json['nextMonthRecurring']),
         'paidCents': json['paidCents'],
         'pendingCents': json['pendingCents'],
         'previousMonth': json['previousMonth'],
@@ -181,10 +200,12 @@ export function MonthlySummaryToJSONTyped(value?: MonthlySummary | null, ignoreD
         'byBudgetGroup': ((value['byBudgetGroup'] as Array<any>).map(BudgetGroupShareToJSON)),
         'byCategory': ((value['byCategory'] as Array<any>).map(CategoryShareToJSON)),
         'byRegistrant': ((value['byRegistrant'] as Array<any>).map(RegistrantShareToJSON)),
+        'committedCents': value['committedCents'],
         'incomeCents': value['incomeCents'],
         'month': value['month'],
         'nextMonth': value['nextMonth'],
         'nextMonthInstallments': NextMonthInstallmentsToJSON(value['nextMonthInstallments']),
+        'nextMonthRecurring': NextMonthRecurringToJSON(value['nextMonthRecurring']),
         'paidCents': value['paidCents'],
         'pendingCents': value['pendingCents'],
         'previousMonth': value['previousMonth'],

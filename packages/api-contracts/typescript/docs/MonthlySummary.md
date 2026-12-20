@@ -11,10 +11,12 @@ Name | Type
 `byBudgetGroup` | [Array&lt;BudgetGroupShare&gt;](BudgetGroupShare.md)
 `byCategory` | [Array&lt;CategoryShare&gt;](CategoryShare.md)
 `byRegistrant` | [Array&lt;RegistrantShare&gt;](RegistrantShare.md)
+`committedCents` | number
 `incomeCents` | number
 `month` | string
 `nextMonth` | string
 `nextMonthInstallments` | [NextMonthInstallments](NextMonthInstallments.md)
+`nextMonthRecurring` | [NextMonthRecurring](NextMonthRecurring.md)
 `paidCents` | number
 `pendingCents` | number
 `previousMonth` | string
@@ -33,10 +35,12 @@ const example = {
   "byBudgetGroup": null,
   "byCategory": null,
   "byRegistrant": null,
+  "committedCents": null,
   "incomeCents": null,
   "month": 2026-12,
   "nextMonth": 2026-12,
   "nextMonthInstallments": null,
+  "nextMonthRecurring": null,
   "paidCents": null,
   "pendingCents": null,
   "previousMonth": 2026-12,

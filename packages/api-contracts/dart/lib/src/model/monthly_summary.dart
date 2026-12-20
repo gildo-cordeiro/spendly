@@ -10,6 +10,7 @@ import 'package:spendly_api/src/model/next_month_installments.dart';
 import 'package:spendly_api/src/model/upcoming_installment.dart';
 import 'package:spendly_api/src/model/budget_group_share.dart';
 import 'package:spendly_api/src/model/category_share.dart';
+import 'package:spendly_api/src/model/next_month_recurring.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -23,10 +24,12 @@ part 'monthly_summary.g.dart';
 /// * [byBudgetGroup] - Os quatro grupos do 50/30/20, sempre presentes
 /// * [byCategory] - Categorias com gasto no mês, da maior para a menor
 /// * [byRegistrant] - Quanto cada pessoa registrou no mês, da maior para a menor; cada despesa conta uma vez
+/// * [committedCents] - Parcelas pendentes mais despesas fixas do mês seguinte, em centavos; é previsão, não saldo
 /// * [incomeCents] - Soma das receitas cujo mês de referência é o do resumo, em centavos; nulo quando o controle de receitas está desligado
 /// * [month] 
 /// * [nextMonth] 
 /// * [nextMonthInstallments] - Parcelas pendentes de compras parceladas que vencem no mês seguinte ao do resumo
+/// * [nextMonthRecurring] - Despesas fixas ativas previstas para o mês seguinte, pelo valor integral
 /// * [paidCents] - Parte do total já marcada como paga, em centavos
 /// * [pendingCents] - Parte do total ainda pendente, em centavos
 /// * [previousMonth] 
@@ -54,6 +57,10 @@ abstract class MonthlySummary implements Built<MonthlySummary, MonthlySummaryBui
   @BuiltValueField(wireName: r'byRegistrant')
   BuiltList<RegistrantShare> get byRegistrant;
 
+  /// Parcelas pendentes mais despesas fixas do mês seguinte, em centavos; é previsão, não saldo
+  @BuiltValueField(wireName: r'committedCents')
+  int get committedCents;
+
   /// Soma das receitas cujo mês de referência é o do resumo, em centavos; nulo quando o controle de receitas está desligado
   @BuiltValueField(wireName: r'incomeCents')
   int? get incomeCents;
@@ -67,6 +74,10 @@ abstract class MonthlySummary implements Built<MonthlySummary, MonthlySummaryBui
   /// Parcelas pendentes de compras parceladas que vencem no mês seguinte ao do resumo
   @BuiltValueField(wireName: r'nextMonthInstallments')
   NextMonthInstallments get nextMonthInstallments;
+
+  /// Despesas fixas ativas previstas para o mês seguinte, pelo valor integral
+  @BuiltValueField(wireName: r'nextMonthRecurring')
+  NextMonthRecurring get nextMonthRecurring;
 
   /// Parte do total já marcada como paga, em centavos
   @BuiltValueField(wireName: r'paidCents')
@@ -139,6 +150,11 @@ class _$MonthlySummarySerializer implements PrimitiveSerializer<MonthlySummary> 
       object.byRegistrant,
       specifiedType: const FullType(BuiltList, [FullType(RegistrantShare)]),
     );
+    yield r'committedCents';
+    yield serializers.serialize(
+      object.committedCents,
+      specifiedType: const FullType(int),
+    );
     if (object.incomeCents != null) {
       yield r'incomeCents';
       yield serializers.serialize(
@@ -160,6 +176,11 @@ class _$MonthlySummarySerializer implements PrimitiveSerializer<MonthlySummary> 
     yield serializers.serialize(
       object.nextMonthInstallments,
       specifiedType: const FullType(NextMonthInstallments),
+    );
+    yield r'nextMonthRecurring';
+    yield serializers.serialize(
+      object.nextMonthRecurring,
+      specifiedType: const FullType(NextMonthRecurring),
     );
     yield r'paidCents';
     yield serializers.serialize(
@@ -246,6 +267,13 @@ class _$MonthlySummarySerializer implements PrimitiveSerializer<MonthlySummary> 
           ) as BuiltList<RegistrantShare>;
           result.byRegistrant.replace(valueDes);
           break;
+        case r'committedCents':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.committedCents = valueDes;
+          break;
         case r'incomeCents':
           final valueDes = serializers.deserialize(
             value,
@@ -274,6 +302,13 @@ class _$MonthlySummarySerializer implements PrimitiveSerializer<MonthlySummary> 
             specifiedType: const FullType(NextMonthInstallments),
           ) as NextMonthInstallments;
           result.nextMonthInstallments.replace(valueDes);
+          break;
+        case r'nextMonthRecurring':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(NextMonthRecurring),
+          ) as NextMonthRecurring;
+          result.nextMonthRecurring.replace(valueDes);
           break;
         case r'paidCents':
           final valueDes = serializers.deserialize(
