@@ -192,6 +192,8 @@ Map<String, Object?> summaryJson({
   int totalCents = 42990,
   int paidCents = 30000,
   int pendingCents = 12990,
+  List<Map<String, Object?>> byCategory = const [],
+  List<Map<String, Object?>> upcomingInstallments = const [],
 }) => {
   'month': month,
   'previousMonth': '2026-11',
@@ -200,6 +202,34 @@ Map<String, Object?> summaryJson({
   'paidCents': paidCents,
   'pendingCents': pendingCents,
   'byBudgetGroup': <Object>[],
-  'byCategory': <Object>[],
-  'upcomingInstallments': <Object>[],
+  'byCategory': byCategory,
+  'upcomingInstallments': upcomingInstallments,
+};
+
+Map<String, Object?> categoryShareJson({
+  Map<String, Object?>? category,
+  int totalCents = 12990,
+  int shareBasisPoints = 3022,
+}) => {
+  'category': category ?? categoryJson(),
+  'totalCents': totalCents,
+  'shareBasisPoints': shareBasisPoints,
+};
+
+Map<String, Object?> upcomingInstallmentJson({
+  String expenseId = 'e0000000-0000-4000-8000-000000000001',
+  String description = 'Geladeira',
+  int number = 3,
+  int installmentCount = 3,
+  int amountCents = 100000,
+  String dueDate = '2027-01-10',
+  Map<String, Object?>? category,
+}) => {
+  'expenseId': expenseId,
+  'description': description,
+  'number': number,
+  'installmentCount': installmentCount,
+  'amountCents': amountCents,
+  'dueDate': dueDate,
+  'category': category ?? categoryJson(),
 };
