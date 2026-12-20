@@ -8,5 +8,7 @@ interface SharedAccountMemberRepository : JpaRepository<SharedAccountMember, UUI
 
     fun findByUserId(userId: UUID): SharedAccountMember?
 
+    fun countBySharedAccountId(sharedAccountId: UUID): Long
+
     fun findBySharedAccountIdOrderByJoinedAt(sharedAccountId: UUID): List<SharedAccountMember>
 }

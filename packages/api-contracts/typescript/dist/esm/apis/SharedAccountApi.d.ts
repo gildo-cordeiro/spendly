@@ -10,18 +10,78 @@
  * Do not edit the class manually.
  */
 import * as runtime from '../runtime';
+import { type InvitationPreview } from '../models/InvitationPreview';
+import { type InvitationRequest } from '../models/InvitationRequest';
+import { type InvitationTokenRequest } from '../models/InvitationTokenRequest';
 import { type SharedAccount } from '../models/SharedAccount';
+import { type SharedAccountInvitation } from '../models/SharedAccountInvitation';
 import { type SharedAccountRequest } from '../models/SharedAccountRequest';
+export interface AcceptSharedAccountInvitationRequest {
+    /**
+     *
+     */
+    invitationTokenRequest: InvitationTokenRequest;
+}
+export interface CancelSharedAccountInvitationRequest {
+    /**
+     *
+     */
+    id: string;
+}
 export interface CreateSharedAccountRequest {
     /**
      *
      */
     sharedAccountRequest: SharedAccountRequest;
 }
+export interface DeclineSharedAccountInvitationRequest {
+    /**
+     *
+     */
+    invitationTokenRequest: InvitationTokenRequest;
+}
+export interface InspectSharedAccountInvitationRequest {
+    /**
+     *
+     */
+    invitationTokenRequest: InvitationTokenRequest;
+}
+export interface InviteToSharedAccountRequest {
+    /**
+     *
+     */
+    invitationRequest: InvitationRequest;
+}
 /**
  *
  */
 export declare class SharedAccountApi extends runtime.BaseAPI {
+    /**
+     * Creates request options for acceptSharedAccountInvitation without sending the request
+     */
+    acceptSharedAccountInvitationRequestOpts(requestParameters: AcceptSharedAccountInvitationRequest): Promise<runtime.RequestOpts>;
+    /**
+     * Exige login com o e-mail convidado. Respostas: INVALID_INVITATION, ALREADY_IN_SHARED_ACCOUNT e SHARED_ACCOUNT_FULL.
+     * Aceita o convite e entra na conta compartilhada
+     */
+    acceptSharedAccountInvitationRaw(requestParameters: AcceptSharedAccountInvitationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SharedAccount>>;
+    /**
+     * Exige login com o e-mail convidado. Respostas: INVALID_INVITATION, ALREADY_IN_SHARED_ACCOUNT e SHARED_ACCOUNT_FULL.
+     * Aceita o convite e entra na conta compartilhada
+     */
+    acceptSharedAccountInvitation(requestParameters: AcceptSharedAccountInvitationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SharedAccount>;
+    /**
+     * Creates request options for cancelSharedAccountInvitation without sending the request
+     */
+    cancelSharedAccountInvitationRequestOpts(requestParameters: CancelSharedAccountInvitationRequest): Promise<runtime.RequestOpts>;
+    /**
+     * Cancela um convite pendente
+     */
+    cancelSharedAccountInvitationRaw(requestParameters: CancelSharedAccountInvitationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
+    /**
+     * Cancela um convite pendente
+     */
+    cancelSharedAccountInvitation(requestParameters: CancelSharedAccountInvitationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
     /**
      * Creates request options for createSharedAccount without sending the request
      */
@@ -37,6 +97,18 @@ export declare class SharedAccountApi extends runtime.BaseAPI {
      */
     createSharedAccount(requestParameters: CreateSharedAccountRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SharedAccount>;
     /**
+     * Creates request options for declineSharedAccountInvitation without sending the request
+     */
+    declineSharedAccountInvitationRequestOpts(requestParameters: DeclineSharedAccountInvitationRequest): Promise<runtime.RequestOpts>;
+    /**
+     * Recusa o convite
+     */
+    declineSharedAccountInvitationRaw(requestParameters: DeclineSharedAccountInvitationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
+    /**
+     * Recusa o convite
+     */
+    declineSharedAccountInvitation(requestParameters: DeclineSharedAccountInvitationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
+    /**
      * Creates request options for getSharedAccount without sending the request
      */
     getSharedAccountRequestOpts(): Promise<runtime.RequestOpts>;
@@ -50,4 +122,44 @@ export declare class SharedAccountApi extends runtime.BaseAPI {
      * Devolve a conta compartilhada do usuário logado
      */
     getSharedAccount(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SharedAccount>;
+    /**
+     * Creates request options for inspectSharedAccountInvitation without sending the request
+     */
+    inspectSharedAccountInvitationRequestOpts(requestParameters: InspectSharedAccountInvitationRequest): Promise<runtime.RequestOpts>;
+    /**
+     * Só funciona para quem está logado com o e-mail convidado; senão, INVALID_INVITATION.
+     * Mostra quem convidou e para qual conta, antes de aceitar
+     */
+    inspectSharedAccountInvitationRaw(requestParameters: InspectSharedAccountInvitationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<InvitationPreview>>;
+    /**
+     * Só funciona para quem está logado com o e-mail convidado; senão, INVALID_INVITATION.
+     * Mostra quem convidou e para qual conta, antes de aceitar
+     */
+    inspectSharedAccountInvitation(requestParameters: InspectSharedAccountInvitationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<InvitationPreview>;
+    /**
+     * Creates request options for inviteToSharedAccount without sending the request
+     */
+    inviteToSharedAccountRequestOpts(requestParameters: InviteToSharedAccountRequest): Promise<runtime.RequestOpts>;
+    /**
+     * A resposta é a mesma exista ou não conta com o e-mail. Um novo convite cancela o pendente. Respostas: SHARED_ACCOUNT_FULL (já são duas pessoas) e INVITATION_TOO_SOON.
+     * Convida uma pessoa por e-mail para a conta compartilhada
+     */
+    inviteToSharedAccountRaw(requestParameters: InviteToSharedAccountRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SharedAccountInvitation>>;
+    /**
+     * A resposta é a mesma exista ou não conta com o e-mail. Um novo convite cancela o pendente. Respostas: SHARED_ACCOUNT_FULL (já são duas pessoas) e INVITATION_TOO_SOON.
+     * Convida uma pessoa por e-mail para a conta compartilhada
+     */
+    inviteToSharedAccount(requestParameters: InviteToSharedAccountRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SharedAccountInvitation>;
+    /**
+     * Creates request options for listSharedAccountInvitations without sending the request
+     */
+    listSharedAccountInvitationsRequestOpts(): Promise<runtime.RequestOpts>;
+    /**
+     * Lista os convites pendentes da conta
+     */
+    listSharedAccountInvitationsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<SharedAccountInvitation>>>;
+    /**
+     * Lista os convites pendentes da conta
+     */
+    listSharedAccountInvitations(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<SharedAccountInvitation>>;
 }

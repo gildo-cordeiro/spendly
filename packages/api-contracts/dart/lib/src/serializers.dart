@@ -35,6 +35,9 @@ import 'package:spendly_api/src/model/group_indicator.dart';
 import 'package:spendly_api/src/model/income.dart';
 import 'package:spendly_api/src/model/income_request.dart';
 import 'package:spendly_api/src/model/installment.dart';
+import 'package:spendly_api/src/model/invitation_preview.dart';
+import 'package:spendly_api/src/model/invitation_request.dart';
+import 'package:spendly_api/src/model/invitation_token_request.dart';
 import 'package:spendly_api/src/model/login_request.dart';
 import 'package:spendly_api/src/model/month_distribution.dart';
 import 'package:spendly_api/src/model/month_point.dart';
@@ -51,6 +54,7 @@ import 'package:spendly_api/src/model/register_request.dart';
 import 'package:spendly_api/src/model/resend_verification_request.dart';
 import 'package:spendly_api/src/model/session.dart';
 import 'package:spendly_api/src/model/shared_account.dart';
+import 'package:spendly_api/src/model/shared_account_invitation.dart';
 import 'package:spendly_api/src/model/shared_account_member.dart';
 import 'package:spendly_api/src/model/shared_account_request.dart';
 import 'package:spendly_api/src/model/upcoming_installment.dart';
@@ -81,6 +85,9 @@ part 'serializers.g.dart';
   Income,
   IncomeRequest,
   Installment,
+  InvitationPreview,
+  InvitationRequest,
+  InvitationTokenRequest,
   LoginRequest,
   MonthDistribution,
   MonthPoint,
@@ -97,6 +104,7 @@ part 'serializers.g.dart';
   ResendVerificationRequest,
   Session,
   SharedAccount,
+  SharedAccountInvitation,
   SharedAccountMember,
   SharedAccountRequest,
   UpcomingInstallment,
@@ -111,6 +119,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(FieldViolation)]),
         () => ListBuilder<FieldViolation>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(SharedAccountInvitation)]),
+        () => ListBuilder<SharedAccountInvitation>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(UpcomingInstallment)]),

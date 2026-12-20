@@ -90,6 +90,9 @@ em `local` o corpo (com o link) vai para o log.
 (`?token=...`). Sem ela, vale `https://spendly-web-cgr.pages.dev/redefinir-senha` (em `local`,
 `http://localhost:5173/redefinir-senha`).
 
+`INVITATION_URL` também é opcional: página da web do convite da conta compartilhada (`?token=...`). Sem
+ela, vale `https://spendly-web-cgr.pages.dev/convite` (em `local`, `http://localhost:5173/convite`).
+
 ## Serviços
 
 - **Google Cloud**: passo a passo em [docs/infra/google-cloud.md](infra/google-cloud.md).

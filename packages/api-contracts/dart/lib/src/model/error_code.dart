@@ -55,6 +55,12 @@ class ErrorCode extends EnumClass {
   static const ErrorCode INVALID_PERIOD = _$INVALID_PERIOD;
   @BuiltValueEnumConst(wireName: r'ALREADY_IN_SHARED_ACCOUNT')
   static const ErrorCode ALREADY_IN_SHARED_ACCOUNT = _$ALREADY_IN_SHARED_ACCOUNT;
+  @BuiltValueEnumConst(wireName: r'SHARED_ACCOUNT_FULL')
+  static const ErrorCode SHARED_ACCOUNT_FULL = _$SHARED_ACCOUNT_FULL;
+  @BuiltValueEnumConst(wireName: r'INVITATION_TOO_SOON')
+  static const ErrorCode INVITATION_TOO_SOON = _$INVITATION_TOO_SOON;
+  @BuiltValueEnumConst(wireName: r'INVALID_INVITATION')
+  static const ErrorCode INVALID_INVITATION = _$INVALID_INVITATION;
   @BuiltValueEnumConst(wireName: r'INVALID_PASSWORD_RESET_TOKEN')
   static const ErrorCode INVALID_PASSWORD_RESET_TOKEN = _$INVALID_PASSWORD_RESET_TOKEN;
   @BuiltValueEnumConst(wireName: r'INVALID_VERIFICATION_TOKEN')

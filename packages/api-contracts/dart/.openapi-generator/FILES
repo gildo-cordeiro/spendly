@@ -30,6 +30,9 @@ doc/Income.md
 doc/IncomeRequest.md
 doc/IncomesApi.md
 doc/Installment.md
+doc/InvitationPreview.md
+doc/InvitationRequest.md
+doc/InvitationTokenRequest.md
 doc/LoginRequest.md
 doc/MonthDistribution.md
 doc/MonthPoint.md
@@ -48,6 +51,7 @@ doc/ResendVerificationRequest.md
 doc/Session.md
 doc/SharedAccount.md
 doc/SharedAccountApi.md
+doc/SharedAccountInvitation.md
 doc/SharedAccountMember.md
 doc/SharedAccountRequest.md
 doc/SummariesApi.md
@@ -96,6 +100,9 @@ lib/src/model/group_indicator.dart
 lib/src/model/income.dart
 lib/src/model/income_request.dart
 lib/src/model/installment.dart
+lib/src/model/invitation_preview.dart
+lib/src/model/invitation_request.dart
+lib/src/model/invitation_token_request.dart
 lib/src/model/login_request.dart
 lib/src/model/month_distribution.dart
 lib/src/model/month_point.dart
@@ -112,6 +119,7 @@ lib/src/model/register_request.dart
 lib/src/model/resend_verification_request.dart
 lib/src/model/session.dart
 lib/src/model/shared_account.dart
+lib/src/model/shared_account_invitation.dart
 lib/src/model/shared_account_member.dart
 lib/src/model/shared_account_request.dart
 lib/src/model/upcoming_installment.dart
