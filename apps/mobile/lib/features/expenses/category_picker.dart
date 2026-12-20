@@ -51,6 +51,7 @@ class CategoryPickerField extends StatelessWidget {
             'Categoria, ${selected?.name ?? 'nenhuma escolhida'}',
             ?error,
           ].join('. '),
+          onTap: open,
           excludeSemantics: true,
           child: InkWell(
             onTap: open,
@@ -215,6 +216,7 @@ class CategoryTile extends StatelessWidget {
       selected: selected,
       inMutuallyExclusiveGroup: true,
       label: _displayName(category),
+      onTap: onTap,
       excludeSemantics: true,
       child: AnimatedContainer(
         duration: SpendlyMotion.short,

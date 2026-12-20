@@ -40,6 +40,7 @@ class ChoicePill extends StatelessWidget {
       inMutuallyExclusiveGroup: true,
       enabled: enabled,
       label: label,
+      onTap: onSelected,
       excludeSemantics: true,
       child: AnimatedContainer(
         duration: SpendlyMotion.short,
