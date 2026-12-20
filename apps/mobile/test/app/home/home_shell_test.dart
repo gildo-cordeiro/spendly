@@ -108,6 +108,15 @@ void main() {
     expect(appBarTitle('Resumo'), findsOneWidget);
   });
 
+  testWidgets('em Tarefas esconde o seletor de mês', (tester) async {
+    await tester.pumpShell();
+    expect(find.byTooltip('Próximo mês'), findsOneWidget);
+
+    await tester.tapTab('Tarefas');
+    expect(find.byTooltip('Próximo mês'), findsNothing);
+    expect(find.textContaining('Nenhuma despesa para hoje'), findsOneWidget);
+  });
+
   testWidgets('leva o mês escolhido para as telas', (tester) async {
     await tester.pumpShell();
 

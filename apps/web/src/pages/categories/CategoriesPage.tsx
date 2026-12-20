@@ -1,0 +1,386 @@
+import type { Category, CategoryRequest, CategorySpending } from '@spendly/api-client'
+import { Archive, ArchiveArrowUp, ChevronDown, Pencil, Plus, Trash2 } from 'lucide-react'
+import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from 'react'
+import type { ApiFailure } from '../../api/apiFailure'
+import { useReferenceMonth } from '../../app/useReferenceMonth'
+import { Alert, Button, Card } from '../../components/ui'
+import { cn } from '../../lib/cn'
+import { formatBrl } from '../../lib/money'
+import { formatReferenceMonth } from '../../lib/referenceMonth'
+import { useDocumentTitle } from '../auth/useDocumentTitle'
+import { ErrorMessage } from '../ErrorMessage'
+import { useExpensesGateway } from '../expenses/expensesGateway'
+import { toFailure, useApiResource } from '../expenses/useApiResource'
+import { PageHeader } from '../PageHeader'
+import { CategoryBadge } from './CategoryBadge'
+import { CategoryForm } from './CategoryForm'
+import { budgetGroupLabels, budgetGroups } from './categoryAppearance'
+import { DeleteCategoryDialog } from './DeleteCategoryDialog'
+
+type Editing = { mode: 'create' } | { mode: 'edit'; category: Category }
+
+type Spending = { totals: Map<string, number> } | { failure: ApiFailure } | undefined
+
+const collator = new Intl.Collator('pt-BR', { sensitivity: 'base' })
+
+export function CategoriesPage() {
+  useDocumentTitle('Categorias')
+  const gateway = useExpensesGateway()
+  const [month] = useReferenceMonth()
+  const [editing, setEditing] = useState<Editing>()
+  const [deleting, setDeleting] = useState<Category>()
+  const [notice, setNotice] = useState<string>()
+  const [actionError, setActionError] = useState<string>()
+  const [busyCategory, setBusyCategory] = useState<string>()
+  const [focusRequest, setFocusRequest] = useState(0)
+  const returnFocus = useRef<HTMLElement | null>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => {
+    if (focusRequest === 0) return
+    const target = returnFocus.current
+    if (target?.isConnected) target.focus()
+    else headingRef.current?.focus()
+  }, [focusRequest])
+
+  const categories = useApiResource('categories:all', () => gateway.listCategories(true))
+  const spendingResource = useApiResource(`category-spending:${month}`, () => gateway.categorySpending(month))
+  const spending: Spending = spendingResource.data
+    ? { totals: totalsById(spendingResource.data) }
+    : spendingResource.failure
+      ? { failure: spendingResource.failure }
+      : undefined
+
+  const sorted = [...(categories.data ?? [])].sort((a, b) => collator.compare(a.name, b.name))
+  const active = sorted.filter((category) => !category.archived)
+  const archived = sorted.filter((category) => category.archived)
+
+  function startAction(target: HTMLElement) {
+    returnFocus.current = target
+    setNotice(undefined)
+    setActionError(undefined)
+  }
+
+  function restoreFocus() {
+    setFocusRequest((current) => current + 1)
+  }
+
+  function refresh(message: string) {
+    setNotice(message)
+    setActionError(undefined)
+    categories.reload()
+    spendingResource.reload()
+  }
+
+  async function save(request: CategoryRequest) {
+    if (editing?.mode === 'edit') {
+      await gateway.updateCategory(editing.category.id, request)
+      setEditing(undefined)
+      restoreFocus()
+      refresh(`Categoria ${request.name} atualizada.`)
+    } else {
+      await gateway.createCategory(request)
+      setEditing(undefined)
+      returnFocus.current = null
+      restoreFocus()
+      refresh(`Categoria ${request.name} criada.`)
+    }
+  }
+
+  function closeEditingOf(category: Category) {
+    if (editing?.mode === 'edit' && editing.category.id === category.id) setEditing(undefined)
+  }
+
+  async function setArchived(category: Category, archive: boolean) {
+    setBusyCategory(category.id)
+    try {
+      if (archive) {
+        await gateway.archiveCategory(category.id)
+        closeEditingOf(category)
+        refresh(`Categoria ${category.name} arquivada. As despesas dela continuam no histórico.`)
+      } else {
+        await gateway.unarchiveCategory(category.id)
+        refresh(`Categoria ${category.name} reativada.`)
+      }
+      returnFocus.current = null
+      restoreFocus()
+    } catch (error) {
+      setActionError(toFailure(error).message)
+      restoreFocus()
+    } finally {
+      setBusyCategory(undefined)
+    }
+  }
+
+  function closeDeleting() {
+    setDeleting(undefined)
+    restoreFocus()
+  }
+
+  function rowActions(category: Category) {
+    const busy = busyCategory === category.id
+    return (
+      <div className="flex shrink-0 justify-end gap-1">
+        {!category.archived && (
+          <IconButton
+            label={`Editar ${category.name}`}
+            title="Editar"
+            onClick={(event) => {
+              startAction(event.currentTarget)
+              setEditing({ mode: 'edit', category })
+            }}
+          >
+            <Pencil />
+          </IconButton>
+        )}
+        <IconButton
+          label={category.archived ? `Reativar ${category.name}` : `Arquivar ${category.name}`}
+          title={category.archived ? 'Reativar' : 'Arquivar'}
+          disabled={busy}
+          onClick={(event) => {
+            startAction(event.currentTarget)
+            void setArchived(category, !category.archived)
+          }}
+        >
+          {category.archived ? <ArchiveArrowUp /> : <Archive />}
+        </IconButton>
+        <IconButton
+          label={`Excluir ${category.name}`}
+          title="Excluir"
+          destructive
+          disabled={busy}
+          onClick={(event) => {
+            startAction(event.currentTarget)
+            setDeleting(category)
+          }}
+        >
+          <Trash2 />
+        </IconButton>
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Categorias"
+        titleRef={headingRef}
+        eyebrow={formatReferenceMonth(month)}
+        description="Organize suas categorias no 50/30/20 e veja quanto cada uma somou no mês."
+        actions={
+          <Button
+            icon={<Plus aria-hidden="true" />}
+            onClick={(event) => {
+              startAction(event.currentTarget)
+              setEditing({ mode: 'create' })
+            }}
+          >
+            Nova categoria
+          </Button>
+        }
+      />
+
+      <div role="status" className="empty:sr-only">
+        {notice && <Alert tone="success">{notice}</Alert>}
+      </div>
+      <div role="alert" className="empty:sr-only">
+        {actionError && <Alert tone="error">{actionError}</Alert>}
+      </div>
+
+      {editing && (
+        <Card className="animate-in border-accent/40 p-6 duration-300 fade-in slide-in-from-top-2">
+          <CategoryForm
+            key={editing.mode === 'edit' ? editing.category.id : 'new'}
+            category={editing.mode === 'edit' ? editing.category : undefined}
+            onSubmit={save}
+            onCancel={() => {
+              setEditing(undefined)
+              restoreFocus()
+            }}
+          />
+        </Card>
+      )}
+
+      {deleting && (
+        <DeleteCategoryDialog
+          key={deleting.id}
+          category={deleting}
+          destinations={active.filter((category) => category.id !== deleting.id)}
+          onCancel={closeDeleting}
+          onArchive={async () => {
+            await gateway.archiveCategory(deleting.id)
+            closeEditingOf(deleting)
+            returnFocus.current = null
+            closeDeleting()
+            refresh(`Categoria ${deleting.name} arquivada. As despesas dela continuam no histórico.`)
+          }}
+          onDelete={async (moveExpensesTo) => {
+            await gateway.deleteCategory(deleting.id, moveExpensesTo)
+            closeEditingOf(deleting)
+            returnFocus.current = null
+            closeDeleting()
+            const target = active.find((category) => category.id === moveExpensesTo)
+            refresh(
+              target
+                ? `Despesas movidas para ${target.name} e categoria ${deleting.name} excluída.`
+                : `Categoria ${deleting.name} excluída.`,
+            )
+          }}
+        />
+      )}
+
+      {spending && 'failure' in spending && (
+        <Card>
+          <ErrorMessage failure={spending.failure} onRetry={spendingResource.reload} />
+        </Card>
+      )}
+
+      {categories.failure ? (
+        <Card>
+          <ErrorMessage failure={categories.failure} onRetry={categories.reload} />
+        </Card>
+      ) : categories.data === undefined ? (
+        <CategoriesSkeleton />
+      ) : (
+        <div
+          className={cn('flex flex-col gap-6 transition-opacity duration-300', categories.loading && 'opacity-60')}
+          aria-busy={categories.loading || undefined}
+        >
+          <div className="grid gap-6 lg:grid-cols-2">
+            {budgetGroups.map((group) => {
+              const items = active.filter((category) => category.budgetGroup === group)
+              return (
+                <Card key={group} heading={budgetGroupLabels[group]}>
+                  {items.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">Nenhuma categoria neste grupo.</p>
+                  ) : (
+                    <CategoryList>
+                      {items.map((category) => (
+                        <CategoryRow
+                          key={category.id}
+                          category={category}
+                          spending={spending}
+                          actions={rowActions(category)}
+                        />
+                      ))}
+                    </CategoryList>
+                  )}
+                </Card>
+              )
+            })}
+          </div>
+
+          {archived.length > 0 && (
+            <Card className="p-0">
+              <details className="group">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl p-5 font-semibold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                  Arquivadas ({archived.length})
+                  <ChevronDown
+                    className="size-5 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <div className="px-5 pb-5">
+                  <p className="mb-3 text-sm text-muted-foreground">
+                    Categorias arquivadas não aparecem no cadastro de despesas, mas o histórico continua nelas.
+                  </p>
+                  <CategoryList>
+                    {archived.map((category) => (
+                      <CategoryRow
+                        key={category.id}
+                        category={category}
+                        spending={spending}
+                        actions={rowActions(category)}
+                      />
+                    ))}
+                  </CategoryList>
+                </div>
+              </details>
+            </Card>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function totalsById(items: CategorySpending[]): Map<string, number> {
+  return new Map(items.map((item) => [item.category.id, item.totalCents]))
+}
+
+function CategoryList({ children }: { children: ReactNode }) {
+  return <ul className="-mx-2 flex flex-col">{children}</ul>
+}
+
+type CategoryRowProps = {
+  category: Category
+  spending: Spending
+  actions: ReactNode
+}
+
+function CategoryRow({ category, spending, actions }: CategoryRowProps) {
+  return (
+    <li className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors duration-200 hover:bg-secondary/50">
+      <CategoryBadge icon={category.icon} color={category.color} className={cn(category.archived && 'opacity-60')} />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate font-medium">{category.name}</span>
+        <SpendingText categoryId={category.id} spending={spending} />
+      </span>
+      {actions}
+    </li>
+  )
+}
+
+function SpendingText({ categoryId, spending }: { categoryId: string; spending: Spending }) {
+  if (spending === undefined) {
+    return <span className="mt-1 h-3.5 w-28 animate-pulse rounded bg-muted" aria-hidden="true" />
+  }
+  if ('failure' in spending) {
+    return <span className="text-xs text-muted-foreground">Gasto indisponível</span>
+  }
+  const total = spending.totals.get(categoryId)
+  return (
+    <span className="text-xs text-muted-foreground tabular-nums">
+      {total === undefined || total === 0 ? 'Sem gastos no mês' : `${formatBrl(total)} no mês`}
+    </span>
+  )
+}
+
+type IconButtonProps = {
+  label: string
+  title: string
+  destructive?: boolean
+  disabled?: boolean
+  onClick: (event: MouseEvent<HTMLButtonElement>) => void
+  children: ReactNode
+}
+
+function IconButton({ label, title, destructive = false, disabled, onClick, children }: IconButtonProps) {
+  return (
+    <button
+      type="button"
+      className={cn(
+        'inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none transition-all duration-200 max-sm:size-11 [&_svg]:size-4',
+        'hover:bg-secondary hover:text-primary active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-wait disabled:opacity-60',
+        destructive && 'hover:bg-destructive-soft hover:text-destructive-text',
+      )}
+      aria-label={label}
+      title={title}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {children}
+    </button>
+  )
+}
+
+function CategoriesSkeleton() {
+  return (
+    <div className="grid gap-6 lg:grid-cols-2" role="status">
+      <span className="sr-only">Carregando categorias…</span>
+      {budgetGroups.map((group) => (
+        <div key={group} className="h-48 animate-pulse rounded-2xl bg-muted" aria-hidden="true" />
+      ))}
+    </div>
+  )
+}

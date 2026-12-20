@@ -1,6 +1,6 @@
-import type { BudgetGroupShare, Category, CategoryShare, MonthlySummary, UpcomingInstallment } from '@spendly/api-client'
+import type { Category, CategoryShare, MonthlySummary, UpcomingInstallment } from '@spendly/api-client'
 import { ArrowRight, CalendarClock, PieChart, Receipt, TableProperties } from 'lucide-react'
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { monthParam, useReferenceMonth } from '../../app/useReferenceMonth'
@@ -12,26 +12,18 @@ import { formatBrl } from '../../lib/money'
 import { type ReferenceMonth, formatReferenceMonth } from '../../lib/referenceMonth'
 import { formatShare, shareWidth } from '../../lib/share'
 import { useDocumentTitle } from '../auth/useDocumentTitle'
+import { type BudgetGroup, budgetGroupLabels, categoryBackground, hasCategoryColor } from '../categories/categoryAppearance'
 import { ErrorMessage } from '../ErrorMessage'
 import { type ExpenseScope, useExpensesGateway } from '../expenses/expensesGateway'
 import { useApiResource } from '../expenses/useApiResource'
 import { PageHeader } from '../PageHeader'
 import { MonthTotals, MonthTotalsSkeleton } from '../summary/MonthTotals'
 
-type BudgetGroup = BudgetGroupShare['budgetGroup']
-
 const scopeChoices: { value: ExpenseScope | undefined; label: string }[] = [
   { value: undefined, label: 'Tudo' },
   { value: 'PERSONAL', label: 'Pessoais' },
   { value: 'SHARED', label: 'Compartilhadas' },
 ]
-
-const budgetGroupLabels: Record<BudgetGroup, string> = {
-  NEEDS: 'Necessidades',
-  WANTS: 'Desejos',
-  SAVINGS: 'Poupança e investimentos',
-  UNCLASSIFIED: 'Sem classificação',
-}
 
 const budgetGroupTones: Record<BudgetGroup, string> = {
   NEEDS: 'bg-primary',
@@ -40,7 +32,6 @@ const budgetGroupTones: Record<BudgetGroup, string> = {
   UNCLASSIFIED: 'bg-muted-foreground/40',
 }
 
-const hexColor = /^#[0-9a-f]{6}$/i
 const dueDay = new Intl.DateTimeFormat('pt-BR', { day: '2-digit' })
 const dueMonth = new Intl.DateTimeFormat('pt-BR', { month: 'short' })
 const dueFull = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long' })
@@ -170,9 +161,9 @@ function CategoryRow({ share }: { share: CategoryShare }) {
         <div
           className={cn(
             'h-full rounded-full transition-[width] duration-500 ease-out',
-            !hexColor.test(category.color) && 'bg-linear-to-r from-primary to-accent',
+            !hasCategoryColor(category.color) && 'bg-linear-to-r from-primary to-accent',
           )}
-          style={{ width: shareWidth(share.shareBasisPoints), ...categoryBackground(category) }}
+          style={{ width: shareWidth(share.shareBasisPoints), ...categoryBackground(category.color) }}
         />
       </div>
     </li>
@@ -184,16 +175,12 @@ function CategoryDot({ category }: { category: Category }) {
     <span
       className={cn(
         'size-3 shrink-0 rounded-full ring-2 ring-card',
-        !hexColor.test(category.color) && 'bg-linear-to-br from-primary to-accent',
+        !hasCategoryColor(category.color) && 'bg-linear-to-br from-primary to-accent',
       )}
-      style={categoryBackground(category)}
+      style={categoryBackground(category.color)}
       aria-hidden="true"
     />
   )
-}
-
-function categoryBackground(category: Category): CSSProperties | undefined {
-  return hexColor.test(category.color) ? { backgroundColor: category.color } : undefined
 }
 
 function BudgetGroupsCard({ summary }: { summary: MonthlySummary }) {
