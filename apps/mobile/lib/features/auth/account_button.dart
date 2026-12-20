@@ -4,10 +4,16 @@ import 'package:spendly_api/spendly_api.dart';
 import '../../app/ui/ui.dart';
 
 class AccountButton extends StatelessWidget {
-  const AccountButton({required this.user, required this.onSignOut, super.key});
+  const AccountButton({
+    required this.user,
+    required this.onSignOut,
+    required this.onOpenCategories,
+    super.key,
+  });
 
   final User user;
   final VoidCallback onSignOut;
+  final VoidCallback onOpenCategories;
 
   String get _initial {
     final name = user.name.trim();
@@ -40,7 +46,18 @@ class AccountButton extends StatelessWidget {
                     color: SpendlyColors.textSecondary,
                   ),
                 ),
-                const SizedBox(height: SpendlySpacing.xl),
+                const SizedBox(height: SpendlySpacing.lg),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.category_outlined),
+                  title: const Text('Categorias'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    onOpenCategories();
+                  },
+                ),
+                const SizedBox(height: SpendlySpacing.lg),
                 SpendlyButton.secondary(
                   label: 'Sair',
                   icon: Icons.logout,

@@ -55,6 +55,8 @@ void main() {
   setUp(() async {
     final api = FakeApi()
       ..on('GET /v1/expenses', (_) => (200, <Object>[]))
+      ..on('GET /v1/categories', (_) => (200, [categoryJson()]))
+      ..on('GET /v1/categories/spending', (_) => (200, <Object>[]))
       ..on(
         'GET /v1/summaries/2026-12',
         (_) => (200, summaryJson(totalCents: 0, paidCents: 0, pendingCents: 0)),
@@ -133,6 +135,22 @@ void main() {
     await tester.tap(find.text('Sair'));
     await tester.pumpAndSettle();
     expect(signedOut, isTrue);
+  });
+
+  testWidgets('abre as categorias pela conta, no mês escolhido', (
+    tester,
+  ) async {
+    await tester.pumpShell();
+    await tester.tap(find.byTooltip('Próximo mês'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Conta de Gildo Cordeiro'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Categorias'));
+    await tester.pumpAndSettle();
+
+    expect(appBarTitle('Categorias'), findsOneWidget);
+    expect(find.text('Gasto em Janeiro de 2027'), findsOneWidget);
   });
 
   testWidgets('não estoura o layout numa tela de 320dp', (tester) async {

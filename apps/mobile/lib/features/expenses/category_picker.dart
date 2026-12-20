@@ -97,11 +97,13 @@ class CategoryPickerSheet extends StatelessWidget {
   const CategoryPickerSheet({
     required this.categories,
     required this.value,
+    this.title = 'Escolha a categoria',
     super.key,
   });
 
   final List<Category> categories;
   final String? value;
+  final String title;
 
   @override
   Widget build(BuildContext context) {
@@ -140,7 +142,7 @@ class CategoryPickerSheet extends StatelessWidget {
             sliver: SliverToBoxAdapter(
               child: Semantics(
                 header: true,
-                child: Text('Escolha a categoria', style: textTheme.titleLarge),
+                child: Text(title, style: textTheme.titleLarge),
               ),
             ),
           ),
@@ -298,16 +300,36 @@ class CategoryAvatar extends StatelessWidget {
   final double size;
 
   @override
+  Widget build(BuildContext context) =>
+      CategoryBadge(color: category.color, icon: category.icon, size: size);
+}
+
+/// Ícone da categoria num círculo com a cor dela, a partir dos valores que a API guarda.
+class CategoryBadge extends StatelessWidget {
+  const CategoryBadge({
+    required this.color,
+    required this.icon,
+    required this.size,
+    super.key,
+  });
+
+  final String color;
+  final String icon;
+  final double size;
+
+  @override
   Widget build(BuildContext context) {
-    final color = categoryColor(category.color);
-    return Container(
+    final tint = categoryColor(color);
+    return AnimatedContainer(
+      duration: SpendlyMotion.short,
+      curve: SpendlyMotion.curve,
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
+        color: tint.withValues(alpha: 0.14),
         shape: BoxShape.circle,
       ),
-      child: Icon(categoryIcon(category.icon), size: size * 0.55, color: color),
+      child: Icon(categoryIcon(icon), size: size * 0.55, color: tint),
     );
   }
 }

@@ -128,13 +128,14 @@ Map<String, Object?> categoryJson({
   String id = 'c0000000-0000-4000-8000-000000000001',
   String name = 'Alimentação',
   String icon = 'shopping_cart',
+  String budgetGroup = 'NEEDS',
   bool archived = false,
 }) => {
   'id': id,
   'name': name,
   'color': '#2E9E6B',
   'icon': icon,
-  'budgetGroup': 'NEEDS',
+  'budgetGroup': budgetGroup,
   'archived': archived,
 };
 
@@ -233,3 +234,8 @@ Map<String, Object?> upcomingInstallmentJson({
   'dueDate': dueDate,
   'category': category ?? categoryJson(),
 };
+
+Map<String, Object?> categorySpendingJson({
+  Map<String, Object?>? category,
+  int totalCents = 12990,
+}) => {'category': category ?? categoryJson(), 'totalCents': totalCents};
