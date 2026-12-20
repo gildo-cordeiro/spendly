@@ -51,11 +51,13 @@ All URIs are relative to *http://localhost*
 | ----- | ------ | ------------ | -------------
 *AccountApi* | [**getAccount**](docs/AccountApi.md#getaccount) | **GET** /v1/account | Devolve o usuário logado
 *AuthApi* | [**confirmEmail**](docs/AuthApi.md#confirmemailoperation) | **POST** /v1/auth/email-verification/confirm | Confirma o e-mail com o token recebido
+*AuthApi* | [**confirmPasswordReset**](docs/AuthApi.md#confirmpasswordresetoperation) | **POST** /v1/auth/password-reset/confirm | Troca a senha com o token recebido por e-mail
 *AuthApi* | [**listSessions**](docs/AuthApi.md#listsessions) | **GET** /v1/auth/sessions | Lista as sessões ativas do usuário
 *AuthApi* | [**login**](docs/AuthApi.md#loginoperation) | **POST** /v1/auth/login | Entra com e-mail e senha e abre uma sessão para o dispositivo
 *AuthApi* | [**logout**](docs/AuthApi.md#logout) | **POST** /v1/auth/logout | Encerra a sessão do dispositivo dono do refresh token
 *AuthApi* | [**refreshTokens**](docs/AuthApi.md#refreshtokens) | **POST** /v1/auth/refresh | Troca o refresh token por um par novo
 *AuthApi* | [**register**](docs/AuthApi.md#registeroperation) | **POST** /v1/auth/register | Cria a conta e envia o e-mail de verificação
+*AuthApi* | [**requestPasswordReset**](docs/AuthApi.md#requestpasswordreset) | **POST** /v1/auth/password-reset/request | Envia por e-mail o link para criar uma nova senha
 *AuthApi* | [**resendVerificationEmail**](docs/AuthApi.md#resendverificationemail) | **POST** /v1/auth/email-verification/resend | Reenvia o e-mail de verificação
 *AuthApi* | [**revokeSession**](docs/AuthApi.md#revokesession) | **DELETE** /v1/auth/sessions/{sessionId} | Encerra uma sessão do usuário
 *AuthWebApi* | [**webLogin**](docs/AuthWebApi.md#weblogin) | **POST** /v1/auth/web/login | Login da web: devolve o access token e grava o refresh token no cookie spendly_refresh
@@ -90,6 +92,7 @@ All URIs are relative to *http://localhost*
 - [CategoryShare](docs/CategoryShare.md)
 - [CategorySpending](docs/CategorySpending.md)
 - [ConfirmEmailRequest](docs/ConfirmEmailRequest.md)
+- [ConfirmPasswordResetRequest](docs/ConfirmPasswordResetRequest.md)
 - [ErrorCode](docs/ErrorCode.md)
 - [Expense](docs/Expense.md)
 - [ExpenseAuthor](docs/ExpenseAuthor.md)
@@ -99,6 +102,7 @@ All URIs are relative to *http://localhost*
 - [LoginRequest](docs/LoginRequest.md)
 - [MonthlyExpense](docs/MonthlyExpense.md)
 - [MonthlySummary](docs/MonthlySummary.md)
+- [PasswordResetRequest](docs/PasswordResetRequest.md)
 - [RefreshTokenRequest](docs/RefreshTokenRequest.md)
 - [RegisterRequest](docs/RegisterRequest.md)
 - [ResendVerificationRequest](docs/ResendVerificationRequest.md)

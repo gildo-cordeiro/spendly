@@ -13,6 +13,7 @@ doc/CategoryRequest.md
 doc/CategoryShare.md
 doc/CategorySpending.md
 doc/ConfirmEmailRequest.md
+doc/ConfirmPasswordResetRequest.md
 doc/ErrorCode.md
 doc/Expense.md
 doc/ExpenseAuthor.md
@@ -23,6 +24,7 @@ doc/Installment.md
 doc/LoginRequest.md
 doc/MonthlyExpense.md
 doc/MonthlySummary.md
+doc/PasswordResetRequest.md
 doc/RefreshTokenRequest.md
 doc/RegisterRequest.md
 doc/ResendVerificationRequest.md
@@ -54,6 +56,7 @@ lib/src/model/category_request.dart
 lib/src/model/category_share.dart
 lib/src/model/category_spending.dart
 lib/src/model/confirm_email_request.dart
+lib/src/model/confirm_password_reset_request.dart
 lib/src/model/date.dart
 lib/src/model/error_code.dart
 lib/src/model/expense.dart
@@ -64,6 +67,7 @@ lib/src/model/installment.dart
 lib/src/model/login_request.dart
 lib/src/model/monthly_expense.dart
 lib/src/model/monthly_summary.dart
+lib/src/model/password_reset_request.dart
 lib/src/model/refresh_token_request.dart
 lib/src/model/register_request.dart
 lib/src/model/resend_verification_request.dart

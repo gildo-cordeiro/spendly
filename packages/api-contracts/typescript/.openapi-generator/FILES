@@ -12,6 +12,7 @@ docs/CategoryRequest.md
 docs/CategoryShare.md
 docs/CategorySpending.md
 docs/ConfirmEmailRequest.md
+docs/ConfirmPasswordResetRequest.md
 docs/ErrorCode.md
 docs/Expense.md
 docs/ExpenseAuthor.md
@@ -22,6 +23,7 @@ docs/Installment.md
 docs/LoginRequest.md
 docs/MonthlyExpense.md
 docs/MonthlySummary.md
+docs/PasswordResetRequest.md
 docs/RefreshTokenRequest.md
 docs/RegisterRequest.md
 docs/ResendVerificationRequest.md
@@ -47,6 +49,7 @@ src/models/CategoryRequest.ts
 src/models/CategoryShare.ts
 src/models/CategorySpending.ts
 src/models/ConfirmEmailRequest.ts
+src/models/ConfirmPasswordResetRequest.ts
 src/models/ErrorCode.ts
 src/models/Expense.ts
 src/models/ExpenseAuthor.ts
@@ -56,6 +59,7 @@ src/models/Installment.ts
 src/models/LoginRequest.ts
 src/models/MonthlyExpense.ts
 src/models/MonthlySummary.ts
+src/models/PasswordResetRequest.ts
 src/models/RefreshTokenRequest.ts
 src/models/RegisterRequest.ts
 src/models/ResendVerificationRequest.ts

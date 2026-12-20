@@ -26,7 +26,9 @@ exports.AuthApi = void 0;
 const runtime = require("../runtime");
 const AuthTokens_1 = require("../models/AuthTokens");
 const ConfirmEmailRequest_1 = require("../models/ConfirmEmailRequest");
+const ConfirmPasswordResetRequest_1 = require("../models/ConfirmPasswordResetRequest");
 const LoginRequest_1 = require("../models/LoginRequest");
+const PasswordResetRequest_1 = require("../models/PasswordResetRequest");
 const RefreshTokenRequest_1 = require("../models/RefreshTokenRequest");
 const RegisterRequest_1 = require("../models/RegisterRequest");
 const ResendVerificationRequest_1 = require("../models/ResendVerificationRequest");
@@ -73,6 +75,47 @@ class AuthApi extends runtime.BaseAPI {
     confirmEmail(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
             yield this.confirmEmailRaw(requestParameters, initOverrides);
+        });
+    }
+    /**
+     * Creates request options for confirmPasswordReset without sending the request
+     */
+    confirmPasswordResetRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['confirmPasswordResetRequest'] == null) {
+                throw new runtime.RequiredError('confirmPasswordResetRequest', 'Required parameter "confirmPasswordResetRequest" was null or undefined when calling confirmPasswordReset().');
+            }
+            const queryParameters = {};
+            const headerParameters = {};
+            headerParameters['Content-Type'] = 'application/json';
+            let urlPath = `/v1/auth/password-reset/confirm`;
+            return {
+                path: urlPath,
+                method: 'POST',
+                headers: headerParameters,
+                query: queryParameters,
+                body: (0, ConfirmPasswordResetRequest_1.ConfirmPasswordResetRequestToJSON)(requestParameters['confirmPasswordResetRequest']),
+            };
+        });
+    }
+    /**
+     * O token vale uma vez. A troca encerra todas as sessões do usuário.
+     * Troca a senha com o token recebido por e-mail
+     */
+    confirmPasswordResetRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.confirmPasswordResetRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.VoidApiResponse(response);
+        });
+    }
+    /**
+     * O token vale uma vez. A troca encerra todas as sessões do usuário.
+     * Troca a senha com o token recebido por e-mail
+     */
+    confirmPasswordReset(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            yield this.confirmPasswordResetRaw(requestParameters, initOverrides);
         });
     }
     /**
@@ -278,6 +321,47 @@ class AuthApi extends runtime.BaseAPI {
         return __awaiter(this, void 0, void 0, function* () {
             const response = yield this.registerRaw(requestParameters, initOverrides);
             return yield response.value();
+        });
+    }
+    /**
+     * Creates request options for requestPasswordReset without sending the request
+     */
+    requestPasswordResetRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['passwordResetRequest'] == null) {
+                throw new runtime.RequiredError('passwordResetRequest', 'Required parameter "passwordResetRequest" was null or undefined when calling requestPasswordReset().');
+            }
+            const queryParameters = {};
+            const headerParameters = {};
+            headerParameters['Content-Type'] = 'application/json';
+            let urlPath = `/v1/auth/password-reset/request`;
+            return {
+                path: urlPath,
+                method: 'POST',
+                headers: headerParameters,
+                query: queryParameters,
+                body: (0, PasswordResetRequest_1.PasswordResetRequestToJSON)(requestParameters['passwordResetRequest']),
+            };
+        });
+    }
+    /**
+     * Responde 202 exista ou não a conta, para não revelar quem está cadastrado.
+     * Envia por e-mail o link para criar uma nova senha
+     */
+    requestPasswordResetRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.requestPasswordResetRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.VoidApiResponse(response);
+        });
+    }
+    /**
+     * Responde 202 exista ou não a conta, para não revelar quem está cadastrado.
+     * Envia por e-mail o link para criar uma nova senha
+     */
+    requestPasswordReset(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            yield this.requestPasswordResetRaw(requestParameters, initOverrides);
         });
     }
     /**

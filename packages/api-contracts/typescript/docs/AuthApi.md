@@ -5,11 +5,13 @@ All URIs are relative to *http://localhost*
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
 | [**confirmEmail**](AuthApi.md#confirmemailoperation) | **POST** /v1/auth/email-verification/confirm | Confirma o e-mail com o token recebido |
+| [**confirmPasswordReset**](AuthApi.md#confirmpasswordresetoperation) | **POST** /v1/auth/password-reset/confirm | Troca a senha com o token recebido por e-mail |
 | [**listSessions**](AuthApi.md#listsessions) | **GET** /v1/auth/sessions | Lista as sessões ativas do usuário |
 | [**login**](AuthApi.md#loginoperation) | **POST** /v1/auth/login | Entra com e-mail e senha e abre uma sessão para o dispositivo |
 | [**logout**](AuthApi.md#logout) | **POST** /v1/auth/logout | Encerra a sessão do dispositivo dono do refresh token |
 | [**refreshTokens**](AuthApi.md#refreshtokens) | **POST** /v1/auth/refresh | Troca o refresh token por um par novo |
 | [**register**](AuthApi.md#registeroperation) | **POST** /v1/auth/register | Cria a conta e envia o e-mail de verificação |
+| [**requestPasswordReset**](AuthApi.md#requestpasswordreset) | **POST** /v1/auth/password-reset/request | Envia por e-mail o link para criar uma nova senha |
 | [**resendVerificationEmail**](AuthApi.md#resendverificationemail) | **POST** /v1/auth/email-verification/resend | Reenvia o e-mail de verificação |
 | [**revokeSession**](AuthApi.md#revokesession) | **DELETE** /v1/auth/sessions/{sessionId} | Encerra uma sessão do usuário |
 
@@ -57,6 +59,74 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **confirmEmailRequest** | [ConfirmEmailRequest](ConfirmEmailRequest.md) |  | |
+
+### Return type
+
+`void` (Empty response body)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/problem+json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **204** | No Content |  -  |
+| **0** | Erro em Problem Details (RFC 9457) |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## confirmPasswordReset
+
+> confirmPasswordReset(confirmPasswordResetRequest)
+
+Troca a senha com o token recebido por e-mail
+
+O token vale uma vez. A troca encerra todas as sessões do usuário.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  AuthApi,
+} from '@spendly/api-client';
+import type { ConfirmPasswordResetOperationRequest } from '@spendly/api-client';
+
+async function example() {
+  console.log("🚀 Testing @spendly/api-client SDK...");
+  const api = new AuthApi();
+
+  const body = {
+    // ConfirmPasswordResetRequest
+    confirmPasswordResetRequest: ...,
+  } satisfies ConfirmPasswordResetOperationRequest;
+
+  try {
+    const data = await api.confirmPasswordReset(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **confirmPasswordResetRequest** | [ConfirmPasswordResetRequest](ConfirmPasswordResetRequest.md) |  | |
 
 ### Return type
 
@@ -406,6 +476,74 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **201** | Created |  -  |
+| **0** | Erro em Problem Details (RFC 9457) |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## requestPasswordReset
+
+> requestPasswordReset(passwordResetRequest)
+
+Envia por e-mail o link para criar uma nova senha
+
+Responde 202 exista ou não a conta, para não revelar quem está cadastrado.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  AuthApi,
+} from '@spendly/api-client';
+import type { RequestPasswordResetRequest } from '@spendly/api-client';
+
+async function example() {
+  console.log("🚀 Testing @spendly/api-client SDK...");
+  const api = new AuthApi();
+
+  const body = {
+    // PasswordResetRequest
+    passwordResetRequest: ...,
+  } satisfies RequestPasswordResetRequest;
+
+  try {
+    const data = await api.requestPasswordReset(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **passwordResetRequest** | [PasswordResetRequest](PasswordResetRequest.md) |  | |
+
+### Return type
+
+`void` (Empty response body)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/problem+json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **202** | Accepted |  -  |
 | **0** | Erro em Problem Details (RFC 9457) |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)

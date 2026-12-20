@@ -24,6 +24,16 @@ data class ConfirmEmailRequest(@field:NotBlank @field:Size(max = 100) val token:
 
 data class ResendVerificationRequest(@field:NotBlank @field:Email @field:Size(max = 254) val email: String?)
 
+data class PasswordResetRequest(@field:NotBlank @field:Email @field:Size(max = 254) val email: String?)
+
+data class ConfirmPasswordResetRequest(
+    @field:NotBlank @field:Size(max = 100) val token: String?,
+    @field:NotNull @field:Password @field:Schema(format = "password", minLength = 8, maxLength = 72)
+    val newPassword: String?,
+) {
+    override fun toString() = "ConfirmPasswordResetRequest[]"
+}
+
 data class LoginRequest(
     @field:NotBlank @field:Size(max = 254) val email: String?,
     @field:NotBlank @field:Size(max = 200) @field:Schema(format = "password") val password: String?,

@@ -29,10 +29,20 @@ import {
     ConfirmEmailRequestToJSON,
 } from '../models/ConfirmEmailRequest';
 import {
+    type ConfirmPasswordResetRequest,
+    ConfirmPasswordResetRequestFromJSON,
+    ConfirmPasswordResetRequestToJSON,
+} from '../models/ConfirmPasswordResetRequest';
+import {
     type LoginRequest,
     LoginRequestFromJSON,
     LoginRequestToJSON,
 } from '../models/LoginRequest';
+import {
+    type PasswordResetRequest,
+    PasswordResetRequestFromJSON,
+    PasswordResetRequestToJSON,
+} from '../models/PasswordResetRequest';
 import {
     type RefreshTokenRequest,
     RefreshTokenRequestFromJSON,
@@ -66,6 +76,13 @@ export interface ConfirmEmailOperationRequest {
     confirmEmailRequest: ConfirmEmailRequest;
 }
 
+export interface ConfirmPasswordResetOperationRequest {
+    /**
+     * 
+     */
+    confirmPasswordResetRequest: ConfirmPasswordResetRequest;
+}
+
 export interface LoginOperationRequest {
     /**
      * 
@@ -92,6 +109,13 @@ export interface RegisterOperationRequest {
      * 
      */
     registerRequest: RegisterRequest;
+}
+
+export interface RequestPasswordResetRequest {
+    /**
+     * 
+     */
+    passwordResetRequest: PasswordResetRequest;
 }
 
 export interface ResendVerificationEmailRequest {
@@ -157,6 +181,54 @@ export class AuthApi extends runtime.BaseAPI {
      */
     async confirmEmail(requestParameters: ConfirmEmailOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.confirmEmailRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Creates request options for confirmPasswordReset without sending the request
+     */
+    async confirmPasswordResetRequestOpts(requestParameters: ConfirmPasswordResetOperationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['confirmPasswordResetRequest'] == null) {
+            throw new runtime.RequiredError(
+                'confirmPasswordResetRequest',
+                'Required parameter "confirmPasswordResetRequest" was null or undefined when calling confirmPasswordReset().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/v1/auth/password-reset/confirm`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: ConfirmPasswordResetRequestToJSON(requestParameters['confirmPasswordResetRequest']),
+        };
+    }
+
+    /**
+     * O token vale uma vez. A troca encerra todas as sessões do usuário.
+     * Troca a senha com o token recebido por e-mail
+     */
+    async confirmPasswordResetRaw(requestParameters: ConfirmPasswordResetOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.confirmPasswordResetRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * O token vale uma vez. A troca encerra todas as sessões do usuário.
+     * Troca a senha com o token recebido por e-mail
+     */
+    async confirmPasswordReset(requestParameters: ConfirmPasswordResetOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.confirmPasswordResetRaw(requestParameters, initOverrides);
     }
 
     /**
@@ -393,6 +465,54 @@ export class AuthApi extends runtime.BaseAPI {
     async register(requestParameters: RegisterOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<User> {
         const response = await this.registerRaw(requestParameters, initOverrides);
         return await response.value();
+    }
+
+    /**
+     * Creates request options for requestPasswordReset without sending the request
+     */
+    async requestPasswordResetRequestOpts(requestParameters: RequestPasswordResetRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['passwordResetRequest'] == null) {
+            throw new runtime.RequiredError(
+                'passwordResetRequest',
+                'Required parameter "passwordResetRequest" was null or undefined when calling requestPasswordReset().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/v1/auth/password-reset/request`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: PasswordResetRequestToJSON(requestParameters['passwordResetRequest']),
+        };
+    }
+
+    /**
+     * Responde 202 exista ou não a conta, para não revelar quem está cadastrado.
+     * Envia por e-mail o link para criar uma nova senha
+     */
+    async requestPasswordResetRaw(requestParameters: RequestPasswordResetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.requestPasswordResetRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Responde 202 exista ou não a conta, para não revelar quem está cadastrado.
+     * Envia por e-mail o link para criar uma nova senha
+     */
+    async requestPasswordReset(requestParameters: RequestPasswordResetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.requestPasswordResetRaw(requestParameters, initOverrides);
     }
 
     /**

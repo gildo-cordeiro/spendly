@@ -66,11 +66,13 @@ Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 [*AccountApi*](doc/AccountApi.md) | [**getAccount**](doc/AccountApi.md#getaccount) | **GET** /v1/account | Devolve o usuário logado
 [*AuthApi*](doc/AuthApi.md) | [**confirmEmail**](doc/AuthApi.md#confirmemail) | **POST** /v1/auth/email-verification/confirm | Confirma o e-mail com o token recebido
+[*AuthApi*](doc/AuthApi.md) | [**confirmPasswordReset**](doc/AuthApi.md#confirmpasswordreset) | **POST** /v1/auth/password-reset/confirm | Troca a senha com o token recebido por e-mail
 [*AuthApi*](doc/AuthApi.md) | [**listSessions**](doc/AuthApi.md#listsessions) | **GET** /v1/auth/sessions | Lista as sessões ativas do usuário
 [*AuthApi*](doc/AuthApi.md) | [**login**](doc/AuthApi.md#login) | **POST** /v1/auth/login | Entra com e-mail e senha e abre uma sessão para o dispositivo
 [*AuthApi*](doc/AuthApi.md) | [**logout**](doc/AuthApi.md#logout) | **POST** /v1/auth/logout | Encerra a sessão do dispositivo dono do refresh token
 [*AuthApi*](doc/AuthApi.md) | [**refreshTokens**](doc/AuthApi.md#refreshtokens) | **POST** /v1/auth/refresh | Troca o refresh token por um par novo
 [*AuthApi*](doc/AuthApi.md) | [**register**](doc/AuthApi.md#register) | **POST** /v1/auth/register | Cria a conta e envia o e-mail de verificação
+[*AuthApi*](doc/AuthApi.md) | [**requestPasswordReset**](doc/AuthApi.md#requestpasswordreset) | **POST** /v1/auth/password-reset/request | Envia por e-mail o link para criar uma nova senha
 [*AuthApi*](doc/AuthApi.md) | [**resendVerificationEmail**](doc/AuthApi.md#resendverificationemail) | **POST** /v1/auth/email-verification/resend | Reenvia o e-mail de verificação
 [*AuthApi*](doc/AuthApi.md) | [**revokeSession**](doc/AuthApi.md#revokesession) | **DELETE** /v1/auth/sessions/{sessionId} | Encerra uma sessão do usuário
 [*AuthWebApi*](doc/AuthWebApi.md) | [**webLogin**](doc/AuthWebApi.md#weblogin) | **POST** /v1/auth/web/login | Login da web: devolve o access token e grava o refresh token no cookie spendly_refresh
@@ -105,6 +107,7 @@ Class | Method | HTTP request | Description
  - [CategoryShare](doc/CategoryShare.md)
  - [CategorySpending](doc/CategorySpending.md)
  - [ConfirmEmailRequest](doc/ConfirmEmailRequest.md)
+ - [ConfirmPasswordResetRequest](doc/ConfirmPasswordResetRequest.md)
  - [ErrorCode](doc/ErrorCode.md)
  - [Expense](doc/Expense.md)
  - [ExpenseAuthor](doc/ExpenseAuthor.md)
@@ -114,6 +117,7 @@ Class | Method | HTTP request | Description
  - [LoginRequest](doc/LoginRequest.md)
  - [MonthlyExpense](doc/MonthlyExpense.md)
  - [MonthlySummary](doc/MonthlySummary.md)
+ - [PasswordResetRequest](doc/PasswordResetRequest.md)
  - [RefreshTokenRequest](doc/RefreshTokenRequest.md)
  - [RegisterRequest](doc/RegisterRequest.md)
  - [ResendVerificationRequest](doc/ResendVerificationRequest.md)

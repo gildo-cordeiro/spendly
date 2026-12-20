@@ -45,6 +45,8 @@ class ErrorCode extends EnumClass {
   static const ErrorCode INVALID_INSTALLMENTS = _$INVALID_INSTALLMENTS;
   @BuiltValueEnumConst(wireName: r'EXPENSE_HAS_PAID_INSTALLMENTS')
   static const ErrorCode EXPENSE_HAS_PAID_INSTALLMENTS = _$EXPENSE_HAS_PAID_INSTALLMENTS;
+  @BuiltValueEnumConst(wireName: r'INVALID_PASSWORD_RESET_TOKEN')
+  static const ErrorCode INVALID_PASSWORD_RESET_TOKEN = _$INVALID_PASSWORD_RESET_TOKEN;
   @BuiltValueEnumConst(wireName: r'INVALID_VERIFICATION_TOKEN')
   static const ErrorCode INVALID_VERIFICATION_TOKEN = _$INVALID_VERIFICATION_TOKEN;
   @BuiltValueEnumConst(wireName: r'INVALID_CREDENTIALS')

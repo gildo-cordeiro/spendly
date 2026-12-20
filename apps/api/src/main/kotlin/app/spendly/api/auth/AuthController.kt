@@ -26,6 +26,7 @@ internal class AuthController(
     private val registration: RegistrationService,
     private val emailVerification: EmailVerificationService,
     private val authentication: AuthenticationService,
+    private val passwordReset: PasswordResetService,
 ) {
 
     @PostMapping(path = ["/register"], produces = [MediaType.APPLICATION_JSON_VALUE])
@@ -50,6 +51,28 @@ internal class AuthController(
     )
     fun resendVerificationEmail(@Valid @RequestBody request: ResendVerificationRequest) {
         emailVerification.resend(request.email!!)
+    }
+
+    @PostMapping("/password-reset/request")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @Operation(
+        operationId = "requestPasswordReset",
+        summary = "Envia por e-mail o link para criar uma nova senha",
+        description = "Responde 202 exista ou não a conta, para não revelar quem está cadastrado.",
+    )
+    fun requestPasswordReset(@Valid @RequestBody request: PasswordResetRequest) {
+        passwordReset.request(request.email!!)
+    }
+
+    @PostMapping("/password-reset/confirm")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(
+        operationId = "confirmPasswordReset",
+        summary = "Troca a senha com o token recebido por e-mail",
+        description = "O token vale uma vez. A troca encerra todas as sessões do usuário.",
+    )
+    fun confirmPasswordReset(@Valid @RequestBody request: ConfirmPasswordResetRequest) {
+        passwordReset.confirm(request.token!!, request.newPassword!!)
     }
 
     @PostMapping(path = ["/login"], produces = [MediaType.APPLICATION_JSON_VALUE])

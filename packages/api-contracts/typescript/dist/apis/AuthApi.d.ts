@@ -12,7 +12,9 @@
 import * as runtime from '../runtime';
 import { type AuthTokens } from '../models/AuthTokens';
 import { type ConfirmEmailRequest } from '../models/ConfirmEmailRequest';
+import { type ConfirmPasswordResetRequest } from '../models/ConfirmPasswordResetRequest';
 import { type LoginRequest } from '../models/LoginRequest';
+import { type PasswordResetRequest } from '../models/PasswordResetRequest';
 import { type RefreshTokenRequest } from '../models/RefreshTokenRequest';
 import { type RegisterRequest } from '../models/RegisterRequest';
 import { type ResendVerificationRequest } from '../models/ResendVerificationRequest';
@@ -23,6 +25,12 @@ export interface ConfirmEmailOperationRequest {
      *
      */
     confirmEmailRequest: ConfirmEmailRequest;
+}
+export interface ConfirmPasswordResetOperationRequest {
+    /**
+     *
+     */
+    confirmPasswordResetRequest: ConfirmPasswordResetRequest;
 }
 export interface LoginOperationRequest {
     /**
@@ -47,6 +55,12 @@ export interface RegisterOperationRequest {
      *
      */
     registerRequest: RegisterRequest;
+}
+export interface RequestPasswordResetRequest {
+    /**
+     *
+     */
+    passwordResetRequest: PasswordResetRequest;
 }
 export interface ResendVerificationEmailRequest {
     /**
@@ -76,6 +90,20 @@ export declare class AuthApi extends runtime.BaseAPI {
      * Confirma o e-mail com o token recebido
      */
     confirmEmail(requestParameters: ConfirmEmailOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
+    /**
+     * Creates request options for confirmPasswordReset without sending the request
+     */
+    confirmPasswordResetRequestOpts(requestParameters: ConfirmPasswordResetOperationRequest): Promise<runtime.RequestOpts>;
+    /**
+     * O token vale uma vez. A troca encerra todas as sessões do usuário.
+     * Troca a senha com o token recebido por e-mail
+     */
+    confirmPasswordResetRaw(requestParameters: ConfirmPasswordResetOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
+    /**
+     * O token vale uma vez. A troca encerra todas as sessões do usuário.
+     * Troca a senha com o token recebido por e-mail
+     */
+    confirmPasswordReset(requestParameters: ConfirmPasswordResetOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
     /**
      * Creates request options for listSessions without sending the request
      */
@@ -140,6 +168,20 @@ export declare class AuthApi extends runtime.BaseAPI {
      * Cria a conta e envia o e-mail de verificação
      */
     register(requestParameters: RegisterOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<User>;
+    /**
+     * Creates request options for requestPasswordReset without sending the request
+     */
+    requestPasswordResetRequestOpts(requestParameters: RequestPasswordResetRequest): Promise<runtime.RequestOpts>;
+    /**
+     * Responde 202 exista ou não a conta, para não revelar quem está cadastrado.
+     * Envia por e-mail o link para criar uma nova senha
+     */
+    requestPasswordResetRaw(requestParameters: RequestPasswordResetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
+    /**
+     * Responde 202 exista ou não a conta, para não revelar quem está cadastrado.
+     * Envia por e-mail o link para criar uma nova senha
+     */
+    requestPasswordReset(requestParameters: RequestPasswordResetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
     /**
      * Creates request options for resendVerificationEmail without sending the request
      */
