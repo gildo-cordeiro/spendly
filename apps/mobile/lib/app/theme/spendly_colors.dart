@@ -21,6 +21,16 @@ abstract final class SpendlyColors {
   static const danger = Color(0xFFD95C65);
 }
 
+/// Cores oficiais do mascote (ADR 0028); o HEX é o valor aceito pela API.
+abstract final class SpendlyMascotColors {
+  static const purple = Color(0xFF7058C8);
+  static const lilac = Color(0xFFA99AE8);
+  static const blue = Color(0xFF5487CC);
+  static const mint = Color(0xFF70C6A5);
+  static const softYellow = Color(0xFFF4C56E);
+  static const coral = Color(0xFFEF858C);
+}
+
 /// Tokens do modo escuro: a mesma marca clareada para manter contraste AA sobre
 /// fundos escuros.
 abstract final class SpendlyDarkColors {

@@ -295,6 +295,30 @@ class ExpenseRepository {
     return preferences.incomeTrackingEnabled;
   }
 
+  Future<MascotPreference?> mascot() async {
+    final preferences = await _auth.authorized(
+      (api, headers) => api.getAccountApi().getPreferences(headers: headers),
+    );
+    return preferences.mascot;
+  }
+
+  Future<void> setMascot(MascotPreferenceRequest mascot) => _changing(
+    _auth.authorized(
+      (api, headers) => api.getAccountApi().updatePreferences(
+        preferencesRequest: PreferencesRequest((b) => b.mascot.replace(mascot)),
+        headers: headers,
+      ),
+    ),
+  );
+
+  Future<Mood> mood(ReferenceMonth month) => _auth.authorized(
+    (api, headers) => api.getMoodApi().getMood(
+      month: month.toApi(),
+      profile: _profile,
+      headers: headers,
+    ),
+  );
+
   Future<List<Income>> listIncomes(ReferenceMonth month) async {
     final incomes = await _auth.authorized(
       (api, headers) => api.getIncomesApi().listIncomes(

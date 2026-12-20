@@ -11,6 +11,7 @@ class AccountButton extends StatelessWidget {
     required this.onSignOut,
     required this.onOpenCategories,
     required this.onOpenGoals,
+    required this.onOpenMascot,
     required this.onOpenReminders,
     required this.onOpenSharedAccount,
     super.key,
@@ -20,6 +21,7 @@ class AccountButton extends StatelessWidget {
   final VoidCallback onSignOut;
   final VoidCallback onOpenCategories;
   final VoidCallback onOpenGoals;
+  final VoidCallback onOpenMascot;
   final VoidCallback onOpenReminders;
   final VoidCallback onOpenSharedAccount;
 
@@ -73,6 +75,16 @@ class AccountButton extends StatelessWidget {
                   onTap: () {
                     Navigator.of(sheetContext).pop();
                     onOpenGoals();
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.pets_outlined),
+                  title: const Text('Meu mascote'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    onOpenMascot();
                   },
                 ),
                 ListTile(
