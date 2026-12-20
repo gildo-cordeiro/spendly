@@ -139,7 +139,7 @@ describe('planejamento', () => {
       fakeExpensesGateway({
         incomeTrackingEnabled: vi.fn(async () => true),
         createIncome: vi.fn(async () => {
-          throw new ApiError({ kind: 'request', message: 'Receita inválida.', code: 'VALIDATION_ERROR' })
+          throw new ApiError({ kind: 'request', message: 'Receita inválida.', code: 'VALIDATION_FAILED' })
         }),
       }),
     )
