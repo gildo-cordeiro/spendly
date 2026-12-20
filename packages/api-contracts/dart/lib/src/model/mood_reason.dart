@@ -14,18 +14,18 @@ part 'mood_reason.g.dart';
 /// Properties:
 /// * [code] 
 /// * [message] - Explicação curta, pronta para exibir
-/// * [usedBasisPoints] - Percentual usado em pontos-base (10000 = 100%), quando se aplica
+/// * [usedBasisPoints] - Percentual usado em pontos-base (10000 = 100%), quando se aplica; nos motivos de meta é o menor progresso das metas afetadas
 @BuiltValue()
 abstract class MoodReason implements Built<MoodReason, MoodReasonBuilder> {
   @BuiltValueField(wireName: r'code')
   MoodReasonCodeEnum get code;
-  // enum codeEnum {  NO_DATA,  ON_TRACK,  BUDGET_NEAR_LIMIT,  BUDGET_EXCEEDED,  PLAN_GROUP_NEAR_LIMIT,  PLAN_GROUP_EXCEEDED,  INCOME_NEAR_LIMIT,  INCOME_EXCEEDED,  };
+  // enum codeEnum {  NO_DATA,  ON_TRACK,  BUDGET_NEAR_LIMIT,  BUDGET_EXCEEDED,  PLAN_GROUP_NEAR_LIMIT,  PLAN_GROUP_EXCEEDED,  INCOME_NEAR_LIMIT,  INCOME_EXCEEDED,  GOAL_BEHIND_SCHEDULE,  GOAL_OVERDUE,  };
 
   /// Explicação curta, pronta para exibir
   @BuiltValueField(wireName: r'message')
   String get message;
 
-  /// Percentual usado em pontos-base (10000 = 100%), quando se aplica
+  /// Percentual usado em pontos-base (10000 = 100%), quando se aplica; nos motivos de meta é o menor progresso das metas afetadas
   @BuiltValueField(wireName: r'usedBasisPoints')
   int? get usedBasisPoints;
 
@@ -162,6 +162,10 @@ class MoodReasonCodeEnum extends EnumClass {
   static const MoodReasonCodeEnum INCOME_NEAR_LIMIT = _$moodReasonCodeEnum_INCOME_NEAR_LIMIT;
   @BuiltValueEnumConst(wireName: r'INCOME_EXCEEDED')
   static const MoodReasonCodeEnum INCOME_EXCEEDED = _$moodReasonCodeEnum_INCOME_EXCEEDED;
+  @BuiltValueEnumConst(wireName: r'GOAL_BEHIND_SCHEDULE')
+  static const MoodReasonCodeEnum GOAL_BEHIND_SCHEDULE = _$moodReasonCodeEnum_GOAL_BEHIND_SCHEDULE;
+  @BuiltValueEnumConst(wireName: r'GOAL_OVERDUE')
+  static const MoodReasonCodeEnum GOAL_OVERDUE = _$moodReasonCodeEnum_GOAL_OVERDUE;
 
   static Serializer<MoodReasonCodeEnum> get serializer => _$moodReasonCodeEnumSerializer;
 

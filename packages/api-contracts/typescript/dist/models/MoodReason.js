@@ -31,6 +31,8 @@ exports.MoodReasonCodeEnum = {
     PlanGroupExceeded: 'PLAN_GROUP_EXCEEDED',
     IncomeNearLimit: 'INCOME_NEAR_LIMIT',
     IncomeExceeded: 'INCOME_EXCEEDED',
+    GoalBehindSchedule: 'GOAL_BEHIND_SCHEDULE',
+    GoalOverdue: 'GOAL_OVERDUE',
 };
 /**
  * Check if a given object implements the MoodReason interface.

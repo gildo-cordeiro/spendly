@@ -26,6 +26,21 @@ pede critérios transparentes, que não dependam só do saldo nem oscilem por pe
 - O humor é por mês, calculado sob demanda, sem snapshots: não há oscilação diária além da que os
   próprios gastos causam.
 
+## Metas no humor (#160)
+
+- Só valem para o mês corrente (as metas descrevem o agora; um mês passado não muda por causa delas) e
+  só as metas do perfil pedido, ativas, com prazo e ainda não alcançadas. Meta sem prazo, arquivada ou
+  alcançada não pesa.
+- Meta com prazo vencido e não alcançada é "comprometida": `GOAL_OVERDUE`, humor `SAD`.
+- Meta no prazo mas com progresso abaixo do ritmo linear (tempo decorrido desde a criação até o
+  prazo) menos a tolerância é `GOAL_BEHIND_SCHEDULE`, humor `WORRIED`. A tolerância (padrão 20%) é
+  configurável (`spendly.mood.goal-tolerance-basis-points`) e aparece em `criteria`.
+- Meta em dia conta como sinal saudável (0% usado), então ter só metas em dia dá `VERY_HAPPY`.
+- A saída de `GOAL_OVERDUE` é alcançar, arquivar ou ajustar o prazo da meta; não há janela de esquecimento.
+- Meta em dia é sinal suficiente para `VERY_HAPPY` mesmo sem orçamento, plano ou receitas (o doc lista
+  "metas em dia" como condição de muito feliz). Sem metas elegíveis e sem os outros sinais, segue `CALM`.
+- Cada código aparece uma vez em `reasons`, com o menor progresso entre as metas afetadas.
+
 ## Consequências
 
 - No perfil Casal, o controle de receitas segue a preferência de quem consulta (como no resumo e no
@@ -33,7 +48,7 @@ pede critérios transparentes, que não dependam só do saldo nem oscilem por pe
 - Despesas sem classificação 50/30/20 não entram no humor; só os três grupos do plano.
 - Sem orçamento nem plano do casal, o humor do casal fica `CALM`.
 
-- Metas (#142) e parcelas vencidas ainda não entram. Parcelas vencidas ficaram de fora porque
-  despesas já feitas nascem sem pagamento marcado e acenderiam o alerta para todos; fica para
-  quando houver uma regra de "compromisso pendente".
-- O humor depende do usuário ter orçamento, plano ou receitas; sem eles, é sempre `CALM`.
+- Parcelas vencidas ainda não entram. Ficaram de fora porque despesas já feitas nascem sem
+  pagamento marcado e acenderiam o alerta para todos; fica para quando houver uma regra de
+  "compromisso pendente".
+- O humor depende do usuário ter orçamento, plano, receitas ou metas com prazo; sem eles, é sempre `CALM`.

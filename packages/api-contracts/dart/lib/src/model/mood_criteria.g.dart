@@ -8,6 +8,8 @@ part of 'mood_criteria.dart';
 
 class _$MoodCriteria extends MoodCriteria {
   @override
+  final int goalToleranceBasisPoints;
+  @override
   final int healthyBasisPoints;
   @override
   final int nearLimitBasisPoints;
@@ -16,7 +18,9 @@ class _$MoodCriteria extends MoodCriteria {
       (MoodCriteriaBuilder()..update(updates))._build();
 
   _$MoodCriteria._(
-      {required this.healthyBasisPoints, required this.nearLimitBasisPoints})
+      {required this.goalToleranceBasisPoints,
+      required this.healthyBasisPoints,
+      required this.nearLimitBasisPoints})
       : super._();
   @override
   MoodCriteria rebuild(void Function(MoodCriteriaBuilder) updates) =>
@@ -29,6 +33,7 @@ class _$MoodCriteria extends MoodCriteria {
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
     return other is MoodCriteria &&
+        goalToleranceBasisPoints == other.goalToleranceBasisPoints &&
         healthyBasisPoints == other.healthyBasisPoints &&
         nearLimitBasisPoints == other.nearLimitBasisPoints;
   }
@@ -36,6 +41,7 @@ class _$MoodCriteria extends MoodCriteria {
   @override
   int get hashCode {
     var _$hash = 0;
+    _$hash = $jc(_$hash, goalToleranceBasisPoints.hashCode);
     _$hash = $jc(_$hash, healthyBasisPoints.hashCode);
     _$hash = $jc(_$hash, nearLimitBasisPoints.hashCode);
     _$hash = $jf(_$hash);
@@ -45,6 +51,7 @@ class _$MoodCriteria extends MoodCriteria {
   @override
   String toString() {
     return (newBuiltValueToStringHelper(r'MoodCriteria')
+          ..add('goalToleranceBasisPoints', goalToleranceBasisPoints)
           ..add('healthyBasisPoints', healthyBasisPoints)
           ..add('nearLimitBasisPoints', nearLimitBasisPoints))
         .toString();
@@ -54,6 +61,11 @@ class _$MoodCriteria extends MoodCriteria {
 class MoodCriteriaBuilder
     implements Builder<MoodCriteria, MoodCriteriaBuilder> {
   _$MoodCriteria? _$v;
+
+  int? _goalToleranceBasisPoints;
+  int? get goalToleranceBasisPoints => _$this._goalToleranceBasisPoints;
+  set goalToleranceBasisPoints(int? goalToleranceBasisPoints) =>
+      _$this._goalToleranceBasisPoints = goalToleranceBasisPoints;
 
   int? _healthyBasisPoints;
   int? get healthyBasisPoints => _$this._healthyBasisPoints;
@@ -72,6 +84,7 @@ class MoodCriteriaBuilder
   MoodCriteriaBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
+      _goalToleranceBasisPoints = $v.goalToleranceBasisPoints;
       _healthyBasisPoints = $v.healthyBasisPoints;
       _nearLimitBasisPoints = $v.nearLimitBasisPoints;
       _$v = null;
@@ -95,6 +108,10 @@ class MoodCriteriaBuilder
   _$MoodCriteria _build() {
     final _$result = _$v ??
         _$MoodCriteria._(
+          goalToleranceBasisPoints: BuiltValueNullFieldError.checkNotNull(
+              goalToleranceBasisPoints,
+              r'MoodCriteria',
+              'goalToleranceBasisPoints'),
           healthyBasisPoints: BuiltValueNullFieldError.checkNotNull(
               healthyBasisPoints, r'MoodCriteria', 'healthyBasisPoints'),
           nearLimitBasisPoints: BuiltValueNullFieldError.checkNotNull(

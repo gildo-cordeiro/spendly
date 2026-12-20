@@ -24,7 +24,7 @@ export interface MoodReason {
      */
     message: string;
     /**
-     * Percentual usado em pontos-base (10000 = 100%), quando se aplica
+     * Percentual usado em pontos-base (10000 = 100%), quando se aplica; nos motivos de meta é o menor progresso das metas afetadas
      */
     usedBasisPoints?: number | null;
 }
@@ -40,6 +40,8 @@ export declare const MoodReasonCodeEnum: {
     readonly PlanGroupExceeded: "PLAN_GROUP_EXCEEDED";
     readonly IncomeNearLimit: "INCOME_NEAR_LIMIT";
     readonly IncomeExceeded: "INCOME_EXCEEDED";
+    readonly GoalBehindSchedule: "GOAL_BEHIND_SCHEDULE";
+    readonly GoalOverdue: "GOAL_OVERDUE";
 };
 export type MoodReasonCodeEnum = typeof MoodReasonCodeEnum[keyof typeof MoodReasonCodeEnum];
 /**

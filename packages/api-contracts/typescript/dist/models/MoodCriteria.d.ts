@@ -16,6 +16,10 @@
  */
 export interface MoodCriteria {
     /**
+     * Quanto uma meta pode ficar abaixo do ritmo esperado até o prazo antes de preocupar
+     */
+    goalToleranceBasisPoints: number;
+    /**
      * Até aqui, com tudo em dia, o humor é muito feliz
      */
     healthyBasisPoints: number;

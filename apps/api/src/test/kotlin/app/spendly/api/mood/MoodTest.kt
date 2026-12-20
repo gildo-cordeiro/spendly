@@ -1,6 +1,11 @@
 package app.spendly.api.mood
 
 import app.spendly.api.TestcontainersConfig
+import app.spendly.api.config.UserTimeZone
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 import org.hamcrest.Matchers.contains
 import org.junit.jupiter.api.AfterEach
@@ -44,7 +49,7 @@ class MoodTest(
     @AfterEach
     fun clean() {
         listOf(
-            "expense_installments", "expenses", "budgets", "incomes", "monthly_plans", "categories",
+            "goal_contributions", "goals", "expense_installments", "expenses", "budgets", "incomes", "monthly_plans", "categories",
             "shared_account_invitations", "shared_account_members", "shared_accounts",
             "refresh_tokens", "auth_sessions", "email_verification_tokens", "users",
         ).forEach { jdbc.update("delete from $it") }
@@ -151,6 +156,70 @@ class MoodTest(
             jsonPath("$.message") { value("Nosso planejamento está funcionando!") }
         }
         mood(parceira, "2026-12").andExpect { jsonPath("$.mood") { value("CALM") } }
+    }
+
+    @Test
+    fun `metas no ritmo deixam muito feliz, atrasadas preocupam e vencidas deixam tristinho`() {
+        val today = LocalDate.now(UserTimeZone.zone)
+        val thisMonth = YearMonth.from(today).toString()
+
+        goal(gildo, "Viagem", 100000, today.plusDays(100), createdDaysAgo = 100, savedCents = 60000)
+        mood(gildo, thisMonth).andExpect {
+            jsonPath("$.mood") { value("VERY_HAPPY") }
+            jsonPath("$.criteria.goalToleranceBasisPoints") { value(2000) }
+        }
+
+        goal(gildo, "Reserva", 100000, today.plusDays(100), createdDaysAgo = 100, savedCents = 10000)
+        mood(gildo, thisMonth).andExpect {
+            jsonPath("$.mood") { value("WORRIED") }
+            jsonPath("$.reasons[0].code") { value("GOAL_BEHIND_SCHEDULE") }
+            jsonPath("$.reasons[0].usedBasisPoints") { value(1000) }
+        }
+
+        goal(gildo, "Curso", 100000, today.minusDays(1), createdDaysAgo = 30, savedCents = 0)
+        mood(gildo, thisMonth).andExpect {
+            jsonPath("$.mood") { value("SAD") }
+            jsonPath("$.reasons[*].code") { value(contains("GOAL_OVERDUE", "GOAL_BEHIND_SCHEDULE")) }
+        }
+    }
+
+    @Test
+    fun `meta alcancada, sem prazo ou arquivada nao pesa, e meses passados ignoram metas`() {
+        val today = LocalDate.now(UserTimeZone.zone)
+        val thisMonth = YearMonth.from(today).toString()
+
+        goal(gildo, "Feita", 100000, today.minusDays(5), createdDaysAgo = 60, savedCents = 100000)
+        goal(gildo, "Sem prazo", 100000, null, createdDaysAgo = 60, savedCents = 0)
+        goal(gildo, "Arquivada", 100000, today.minusDays(5), createdDaysAgo = 60, savedCents = 0, archived = true)
+        mood(gildo, thisMonth).andExpect {
+            jsonPath("$.mood") { value("CALM") }
+            jsonPath("$.reasons[0].code") { value("NO_DATA") }
+        }
+
+        goal(gildo, "Vencida", 100000, today.minusDays(1), createdDaysAgo = 60, savedCents = 0)
+        mood(gildo, YearMonth.from(today).minusMonths(1).toString()).andExpect { jsonPath("$.mood") { value("CALM") } }
+    }
+
+    @Test
+    fun `metas do casal so entram no humor do casal`() {
+        val accountId = UUID.fromString(
+            json.readTree(
+                mvc.post("/v1/shared-account") {
+                    with(asUser(gildo))
+                    contentType = MediaType.APPLICATION_JSON
+                    content = """{"name": "Casa"}"""
+                }.andReturn().response.contentAsString,
+            )["id"].asString(),
+        )
+        val today = LocalDate.now(UserTimeZone.zone)
+        val thisMonth = YearMonth.from(today).toString()
+        goal(gildo, "Casa nova", 100000, today.minusDays(1), createdDaysAgo = 60, savedCents = 0, sharedAccountId = accountId)
+
+        mood(gildo, thisMonth).andExpect { jsonPath("$.mood") { value("CALM") } }
+        mood(gildo, thisMonth, "COUPLE").andExpect {
+            jsonPath("$.mood") { value("SAD") }
+            jsonPath("$.reasons[0].code") { value("GOAL_OVERDUE") }
+        }
     }
 
     @Test
@@ -283,6 +352,33 @@ class MoodTest(
         mvc.get("/v1/mood?month=2026-12").andExpect { status { isUnauthorized() } }
         mvc.get("/v1/mood?month=dezembro") { with(asUser(gildo)) }.andExpect { status { isBadRequest() } }
         mvc.get("/v1/mood") { with(asUser(gildo)) }.andExpect { status { isBadRequest() } }
+    }
+
+    private fun goal(
+        user: UUID,
+        name: String,
+        targetCents: Long,
+        deadline: LocalDate?,
+        createdDaysAgo: Long,
+        savedCents: Long,
+        archived: Boolean = false,
+        sharedAccountId: UUID? = null,
+    ) {
+        val id = UUID.randomUUID()
+        val created = Instant.now().minus(createdDaysAgo, ChronoUnit.DAYS)
+        jdbc.update(
+            "insert into goals (id, user_id, shared_account_id, name, target_cents, deadline, archived_at, created_at, updated_at) " +
+                "values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            id, user, sharedAccountId, name, targetCents, deadline,
+            if (archived) java.sql.Timestamp.from(created) else null,
+            java.sql.Timestamp.from(created), java.sql.Timestamp.from(created),
+        )
+        if (savedCents > 0) {
+            jdbc.update(
+                "insert into goal_contributions (id, goal_id, registered_by, amount_cents, contribution_date, created_at) values (?, ?, ?, ?, ?, ?)",
+                UUID.randomUUID(), id, user, savedCents, LocalDate.now(UserTimeZone.zone), java.sql.Timestamp.from(created),
+            )
+        }
     }
 
     private fun mood(user: UUID, month: String, profile: String = "PERSONAL"): ResultActionsDsl =
