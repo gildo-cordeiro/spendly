@@ -1,5 +1,6 @@
 export '../theme/spendly_colors.dart';
 export '../theme/spendly_motion.dart';
+export '../theme/spendly_palette.dart';
 export '../theme/spendly_spacing.dart';
 export 'choice_pill.dart';
 export 'empty_state.dart';

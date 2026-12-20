@@ -20,3 +20,25 @@ abstract final class SpendlyColors {
   static const warning = Color(0xFFD99A36);
   static const danger = Color(0xFFD95C65);
 }
+
+/// Tokens do modo escuro: a mesma marca clareada para manter contraste AA sobre
+/// fundos escuros.
+abstract final class SpendlyDarkColors {
+  static const primary = Color(0xFF8FA8F0);
+  static const onPrimary = Color(0xFF10141F);
+  static const secondary = Color(0xFFBBAAF0);
+  static const accentSurface = Color(0xFF2B2948);
+  static const onAccentSurface = Color(0xFFDCD3FA);
+
+  static const background = Color(0xFF10141F);
+  static const surface = Color(0xFF1A2030);
+
+  static const textPrimary = Color(0xFFE7EAF3);
+  static const textSecondary = Color(0xFFA3ABBF);
+
+  static const border = Color(0xFF2E3648);
+
+  static const success = Color(0xFF5CCB9F);
+  static const warning = Color(0xFFE9B567);
+  static const danger = Color(0xFFF08A92);
+}

@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendly/app/theme/spendly_colors.dart';
+import 'package:spendly/app/theme/spendly_palette.dart';
 import 'package:spendly/app/theme/spendly_theme.dart';
 import 'package:spendly/core/date/reference_month.dart';
 import 'package:spendly/core/expenses/expense_repository.dart';
@@ -23,12 +25,12 @@ void main() {
     repository = ExpenseRepository(await signedInRepository(api));
   });
 
-  Future<void> pumpSummary(WidgetTester tester) async {
+  Future<void> pumpSummary(WidgetTester tester, {ThemeData? theme}) async {
     await tester.pumpWidget(
       RepositoryProvider.value(
         value: repository,
         child: MaterialApp(
-          theme: SpendlyTheme.light(),
+          theme: theme ?? SpendlyTheme.light(),
           home: SummaryPage(
             month: const ReferenceMonth(2026, 12),
             now: () => DateTime(2026, 12, 14, 9),
@@ -38,6 +40,22 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('no modo escuro usa a paleta escura', (tester) async {
+    api.on(summary, (_) => (200, summaryJson()));
+
+    await pumpSummary(tester, theme: SpendlyTheme.dark());
+
+    expect(tester.takeException(), isNull);
+    final context = tester.element(find.text('Total gasto no mês'));
+    expect(Theme.of(context).brightness, Brightness.dark);
+    expect(context.palette, SpendlyPalette.dark);
+    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+    expect(
+      scaffold.backgroundColor ?? Theme.of(context).scaffoldBackgroundColor,
+      SpendlyDarkColors.background,
+    );
+  });
 
   testWidgets('mostra totais, categorias e próximas parcelas da API', (
     tester,

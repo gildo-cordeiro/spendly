@@ -98,7 +98,7 @@ class CategoriesView extends StatelessWidget {
             Text(
               'Gasto em ${state.month.label}',
               style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: SpendlyColors.textSecondary),
+                  ?.copyWith(color: context.palette.textSecondary),
             ),
             const SizedBox(height: SpendlySpacing.sm),
             if (state.status == CategoriesStatus.loading)
@@ -198,13 +198,13 @@ class _GroupHeader extends StatelessWidget {
         child: Row(
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 16, color: SpendlyColors.textSecondary),
+              Icon(icon, size: 16, color: context.palette.textSecondary),
               const SizedBox(width: SpendlySpacing.sm),
             ],
             Text(
               label.toUpperCase(),
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: SpendlyColors.textSecondary,
+                color: context.palette.textSecondary,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.8,
               ),
@@ -252,7 +252,7 @@ class _CategoryRow extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: category.archived
               ? textTheme.bodyLarge?.copyWith(
-                  color: SpendlyColors.textSecondary,
+                  color: context.palette.textSecondary,
                 )
               : null,
         ),
@@ -262,7 +262,7 @@ class _CategoryRow extends StatelessWidget {
                 amount,
                 style: spent == null
                     ? textTheme.bodySmall?.copyWith(
-                        color: SpendlyColors.textSecondary,
+                        color: context.palette.textSecondary,
                       )
                     : textTheme.titleSmall,
               ),

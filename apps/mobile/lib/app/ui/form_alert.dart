@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/spendly_colors.dart';
+import '../theme/spendly_palette.dart';
 import '../theme/spendly_spacing.dart';
 
 class FormAlert extends StatelessWidget {
@@ -15,14 +15,14 @@ class FormAlert extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(SpendlySpacing.md),
         decoration: BoxDecoration(
-          color: SpendlyColors.surface,
+          color: context.palette.surface,
           borderRadius: BorderRadius.circular(SpendlySpacing.radiusSm),
-          border: Border.all(color: SpendlyColors.danger),
+          border: Border.all(color: context.palette.danger),
         ),
         child: Text(
           message,
           style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(color: SpendlyColors.textPrimary),
+              ?.copyWith(color: context.palette.textPrimary),
         ),
       ),
     );
