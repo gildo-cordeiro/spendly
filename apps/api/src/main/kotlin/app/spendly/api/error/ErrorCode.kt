@@ -73,6 +73,11 @@ enum class ErrorCode(val status: HttpStatus, val title: String, val defaultDetai
         "Sem planejamento anterior",
         "Não há planejamento de um mês anterior para repetir.",
     ),
+    INVALID_PERIOD(
+        HttpStatus.BAD_REQUEST,
+        "Período inválido",
+        "O mês inicial não pode ser depois do final, e o período tem no máximo 24 meses.",
+    ),
     INVALID_PASSWORD_RESET_TOKEN(
         HttpStatus.BAD_REQUEST,
         "Link de redefinição inválido",

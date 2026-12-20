@@ -36,10 +36,13 @@ import 'package:spendly_api/src/model/income.dart';
 import 'package:spendly_api/src/model/income_request.dart';
 import 'package:spendly_api/src/model/installment.dart';
 import 'package:spendly_api/src/model/login_request.dart';
+import 'package:spendly_api/src/model/month_distribution.dart';
+import 'package:spendly_api/src/model/month_point.dart';
 import 'package:spendly_api/src/model/monthly_expense.dart';
 import 'package:spendly_api/src/model/monthly_plan.dart';
 import 'package:spendly_api/src/model/monthly_summary.dart';
 import 'package:spendly_api/src/model/password_reset_request.dart';
+import 'package:spendly_api/src/model/payment_method_share.dart';
 import 'package:spendly_api/src/model/plan_request.dart';
 import 'package:spendly_api/src/model/preferences.dart';
 import 'package:spendly_api/src/model/preferences_request.dart';
@@ -76,10 +79,13 @@ part 'serializers.g.dart';
   IncomeRequest,
   Installment,
   LoginRequest,
+  MonthDistribution,
+  MonthPoint,
   MonthlyExpense,
   MonthlyPlan,
   MonthlySummary,
   PasswordResetRequest,
+  PaymentMethodShare,
   PlanRequest,
   Preferences,
   PreferencesRequest,
@@ -105,6 +111,10 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<UpcomingInstallment>(),
       )
       ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(PaymentMethodShare)]),
+        () => ListBuilder<PaymentMethodShare>(),
+      )
+      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Installment)]),
         () => ListBuilder<Installment>(),
       )
@@ -117,6 +127,18 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<Income>(),
       )
       ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(MonthlyExpense)]),
+        () => ListBuilder<MonthlyExpense>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(Category)]),
+        () => ListBuilder<Category>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(MonthPoint)]),
+        () => ListBuilder<MonthPoint>(),
+      )
+      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(CategoryShare)]),
         () => ListBuilder<CategoryShare>(),
       )
@@ -127,14 +149,6 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(CategorySpending)]),
         () => ListBuilder<CategorySpending>(),
-      )
-      ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(MonthlyExpense)]),
-        () => ListBuilder<MonthlyExpense>(),
-      )
-      ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(Category)]),
-        () => ListBuilder<Category>(),
       )
       ..add(const OneOfSerializer())
       ..add(const AnyOfSerializer())

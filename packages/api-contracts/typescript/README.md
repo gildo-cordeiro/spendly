@@ -85,6 +85,8 @@ All URIs are relative to *http://localhost*
 *ExpensesApi* | [**payInstallment**](docs/ExpensesApi.md#payinstallment) | **POST** /v1/expenses/{id}/installments/{number}/pay | Marca a parcela como paga
 *ExpensesApi* | [**unpayInstallment**](docs/ExpensesApi.md#unpayinstallment) | **POST** /v1/expenses/{id}/installments/{number}/unpay | Volta a parcela para pendente
 *ExpensesApi* | [**updateExpense**](docs/ExpensesApi.md#updateexpense) | **PUT** /v1/expenses/{id} | Altera uma despesa
+*HistoryApi* | [**getMonthDistribution**](docs/HistoryApi.md#getmonthdistribution) | **GET** /v1/history/months/{month}/distribution | Distribuição do mês por forma de pagamento e por categoria
+*HistoryApi* | [**listMonthlyHistory**](docs/HistoryApi.md#listmonthlyhistory) | **GET** /v1/history/months | Série mensal de despesas, receitas e saldo para um intervalo de meses
 *IncomesApi* | [**createIncome**](docs/IncomesApi.md#createincome) | **POST** /v1/incomes | Registra uma receita do usuário logado
 *IncomesApi* | [**deleteIncome**](docs/IncomesApi.md#deleteincome) | **DELETE** /v1/incomes/{id} | Exclui uma receita
 *IncomesApi* | [**getIncome**](docs/IncomesApi.md#getincome) | **GET** /v1/incomes/{id} | Devolve uma receita
@@ -121,10 +123,13 @@ All URIs are relative to *http://localhost*
 - [IncomeRequest](docs/IncomeRequest.md)
 - [Installment](docs/Installment.md)
 - [LoginRequest](docs/LoginRequest.md)
+- [MonthDistribution](docs/MonthDistribution.md)
+- [MonthPoint](docs/MonthPoint.md)
 - [MonthlyExpense](docs/MonthlyExpense.md)
 - [MonthlyPlan](docs/MonthlyPlan.md)
 - [MonthlySummary](docs/MonthlySummary.md)
 - [PasswordResetRequest](docs/PasswordResetRequest.md)
+- [PaymentMethodShare](docs/PaymentMethodShare.md)
 - [PlanRequest](docs/PlanRequest.md)
 - [Preferences](docs/Preferences.md)
 - [PreferencesRequest](docs/PreferencesRequest.md)

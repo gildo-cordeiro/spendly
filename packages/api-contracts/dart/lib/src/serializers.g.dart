@@ -39,10 +39,14 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(IncomeRequest.serializer)
       ..add(Installment.serializer)
       ..add(LoginRequest.serializer)
+      ..add(MonthDistribution.serializer)
+      ..add(MonthPoint.serializer)
       ..add(MonthlyExpense.serializer)
       ..add(MonthlyPlan.serializer)
       ..add(MonthlySummary.serializer)
       ..add(PasswordResetRequest.serializer)
+      ..add(PaymentMethodShare.serializer)
+      ..add(PaymentMethodSharePaymentMethodEnum.serializer)
       ..add(PlanRequest.serializer)
       ..add(Preferences.serializer)
       ..add(PreferencesRequest.serializer)
@@ -64,6 +68,12 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(
               BuiltList, const [const FullType(UpcomingInstallment)]),
           () => ListBuilder<UpcomingInstallment>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(CategoryShare)]),
+          () => ListBuilder<CategoryShare>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(PaymentMethodShare)]),
+          () => ListBuilder<PaymentMethodShare>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(FieldViolation)]),
           () => ListBuilder<FieldViolation>())
