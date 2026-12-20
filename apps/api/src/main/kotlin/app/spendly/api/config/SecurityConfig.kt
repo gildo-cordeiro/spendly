@@ -1,7 +1,7 @@
 package app.spendly.api.config
 
-import app.spendly.api.auth.AuthProperties
-import app.spendly.api.auth.WebRefreshCookie
+import app.spendly.api.auth.token.AuthProperties
+import app.spendly.api.auth.web.WebRefreshCookie
 import jakarta.servlet.http.HttpServletResponse
 import java.time.Duration
 import org.springframework.beans.factory.annotation.Qualifier

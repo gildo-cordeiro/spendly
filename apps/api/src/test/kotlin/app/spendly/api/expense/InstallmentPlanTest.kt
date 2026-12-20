@@ -1,5 +1,7 @@
 package app.spendly.api.expense
 
+import app.spendly.api.expense.service.InstallmentPlan
+import app.spendly.api.expense.service.PlannedInstallment
 import java.time.LocalDate
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy

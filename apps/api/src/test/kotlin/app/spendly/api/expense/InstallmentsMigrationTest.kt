@@ -1,6 +1,8 @@
 package app.spendly.api.expense
 
 import app.spendly.api.TestcontainersConfig
+import app.spendly.api.expense.service.InstallmentPlan
+import app.spendly.api.expense.service.PlannedInstallment
 import java.time.LocalDate
 import java.util.UUID
 import javax.sql.DataSource

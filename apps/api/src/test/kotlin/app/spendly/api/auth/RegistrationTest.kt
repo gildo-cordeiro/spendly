@@ -1,6 +1,7 @@
 package app.spendly.api.auth
 
 import app.spendly.api.TestcontainersConfig
+import app.spendly.api.auth.token.OpaqueTokens
 import app.spendly.api.email.EmailMessage
 import app.spendly.api.email.EmailSender
 import org.assertj.core.api.Assertions.assertThat

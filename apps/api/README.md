@@ -17,3 +17,7 @@ docker compose up -d      # Postgres local
 Configuração só por variáveis de ambiente: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`,
 `DB_POOL_SIZE`, `PORT`, `CORS_ALLOWED_ORIGINS`. Perfis `local` (padrão), `test` e `prod`
 (usado pela imagem Docker); detalhes em [docs/deploy.md](../../docs/deploy.md#ambientes-da-api). Migrações em `src/main/resources/db/migration` (Flyway).
+
+## Estrutura de pacotes
+
+Um pacote por feature em `src/main/kotlin/app/spendly/api`, com subpacotes por camada (`web`, `service`, `domain`, `repository`; `auth` também `token` e `event`). `config`, `error` e `email` ficam planos. Detalhes no [ADR 0019](../../docs/adr/0019-pacotes-da-api-por-feature-e-camada.md).

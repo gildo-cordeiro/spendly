@@ -1,5 +1,6 @@
 package app.spendly.api.auth
 
+import app.spendly.api.auth.token.TokenProperties
 import java.time.Duration
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy

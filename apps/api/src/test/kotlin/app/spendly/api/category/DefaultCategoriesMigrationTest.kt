@@ -1,6 +1,9 @@
 package app.spendly.api.category
 
 import app.spendly.api.TestcontainersConfig
+import app.spendly.api.category.domain.BudgetGroup
+import app.spendly.api.category.domain.CategoryDetails
+import app.spendly.api.category.service.DEFAULT_CATEGORIES
 import java.util.UUID
 import javax.sql.DataSource
 import org.assertj.core.api.Assertions.assertThat
