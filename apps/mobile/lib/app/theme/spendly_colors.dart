@@ -1,6 +1,6 @@
 import 'package:flutter/painting.dart';
 
-/// Tokens de cor do Spendly (fonte: documento Upgrade, identidade 2.0).
+/// Tokens de cor do Spendly (identidade 2.0, ADR 0027).
 /// Mantenha em sincronia com `apps/web/src/index.css`.
 abstract final class SpendlyColors {
   static const primary = Color(0xFF7058C8);

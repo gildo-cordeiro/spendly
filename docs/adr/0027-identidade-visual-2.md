@@ -36,5 +36,6 @@ logo (issue #135) e escolheu o `logo.jpg` do Drive como logo oficial. Isto subst
 - O logo é raster (não há vetor original); o favicon usa PNG/ICO. Se o Gildo tiver o vetor,
   trocar os arquivos sem mexer no código.
 - O degradê perde detalhe em tamanhos muito pequenos; o favicon usa o mesmo desenho.
+- `index.html` leva `theme-color` com o hex do roxo (HTML estático não lê token): manter em sincronia com `--brand-purple`.
 - Cores de categoria (dados do usuário) não mudam.
 - A versão horizontal do logo (símbolo + "spendly") é o `BrandMark`, composto em código.
