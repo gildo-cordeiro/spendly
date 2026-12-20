@@ -222,7 +222,7 @@ describe('planilha de despesas', () => {
     fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
 
     expect(await screen.findByText('Despesa atualizada.')).toBeTruthy()
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Editar Televisão' }))
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Editar Televisão' })))
     expect(gateway.updateExpense).toHaveBeenCalledWith(tvInstallments.id, {
       description: 'TV da sala',
       amountCents: 300000,
@@ -252,7 +252,7 @@ describe('planilha de despesas', () => {
 
     expect(await screen.findByText('Despesa excluída.')).toBeTruthy()
     expect(gateway.deleteExpense).toHaveBeenCalledWith('e-1')
-    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Planilha' }))
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Planilha' })))
   })
 
   it('mostra o motivo quando a API recusa a exclusão', async () => {
@@ -270,7 +270,7 @@ describe('planilha de despesas', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Excluir despesa' }))
 
     expect(await screen.findByText('Despesa com parcelas pagas não pode ser excluída.')).toBeTruthy()
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Excluir Televisão' }))
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Excluir Televisão' })))
   })
 
   it('marca a parcela do mês como paga e recarrega os totais', async () => {
