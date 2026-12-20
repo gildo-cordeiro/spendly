@@ -2,8 +2,8 @@ import type { MascotPreference, Mood } from '@spendly/api-client'
 
 export type MascotCharacter = MascotPreference['character']
 export type MascotColorHex = MascotPreference['color']
-export type MascotPose = 'feliz' | 'tranquilo' | 'preocupado' | 'triste' | 'comemorando'
-export type CouplePose = 'feliz' | 'tranquilo' | 'preocupado' | 'comemorando'
+export type MascotPose = 'feliz' | 'tranquilo' | 'preocupado' | 'triste' | 'comemorando' | 'moeda' | 'acenando'
+export type CouplePose = 'feliz' | 'tranquilo' | 'preocupado' | 'comemorando' | 'meta' | 'planejando'
 
 export const characters: { value: MascotCharacter; label: string; description: string }[] = [
   { value: 'PENNY', label: 'Penny', description: 'A gata lilás, carinhosa e atenta.' },

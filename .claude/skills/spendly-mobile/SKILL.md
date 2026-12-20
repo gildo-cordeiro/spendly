@@ -60,7 +60,7 @@ As chamadas de metas ficam no `ExpenseRepository`, que já segue o perfil ativo;
 
 `lib/features/mascot`: catálogo (personagem, cor e pose → `assets/mascots/<personagem>/<cor>/<pose>.webp`, geradas por
 `packages/mascots-3d`), `MascotImage` (respira devagar; parado com `disableAnimations`), tela de escolha (menu da conta) e
-`MoodCard` no Resumo. O humor vem de `GET /v1/mood`; sem humor o cartão some. No perfil Casal aparecem os dois mascotes.
+`MoodCard` no Resumo. O humor vem de `GET /v1/mood`; sem humor o cartão some. No perfil Casal aparecem os dois mascotes. `Companion` mostra o mascote em pose de apoio (metas, telas vazias) e o `MoodCard` convida a escolher o mascote enquanto não há escolha.
 
 ## Integração com a API
 

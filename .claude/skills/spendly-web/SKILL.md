@@ -56,7 +56,7 @@ API. O front só exibe, ordena, filtra e valida formato.
 ## Mascote (#139, #140)
 
 - `src/mascot`: catálogo (personagem, cor e pose → `/mascots/<personagem>/<cor>/<pose>.webp`, imagens em `public/mascots`
-  geradas por `packages/mascots-3d`), `MascotImage` (respira devagar, desligado com reduced motion) e `mascotGateway`.
+  geradas por `packages/mascots-3d`), `MascotImage` (respira devagar, desligado com reduced motion) `mascotGateway` e `Companion` (mascote em pose de apoio: metas e telas vazias; no Casal mostra a dupla).
 - Escolha em Configurações (`pages/settings`); o `MoodCard` do dashboard mostra o humor vindo de `GET /v1/mood`.
 
 ## Telas (spec, seção 5)

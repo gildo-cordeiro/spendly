@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { Alert, Button, Card } from '../../components/ui'
+import { Companion } from '../../mascot/Companion'
 import { useDocumentTitle } from '../auth/useDocumentTitle'
 import { ErrorMessage } from '../ErrorMessage'
 import { toFailure, useApiResource } from '../expenses/useApiResource'
@@ -61,7 +62,12 @@ export function GoalsPage() {
   } else if (!goals) {
     content = <p className="text-sm text-muted-foreground">Carregando metas…</p>
   } else if (goals.length === 0) {
-    content = <p className="text-sm text-muted-foreground">Nenhuma meta por aqui ainda. Crie a primeira.</p>
+    content = (
+      <Card className="flex flex-col items-center gap-3 py-8 text-center">
+        <Companion pose="acenando" couplePose="planejando" className="h-36 w-40" />
+        <p className="text-sm text-muted-foreground">Nenhuma meta por aqui ainda. Que tal criar a primeira?</p>
+      </Card>
+    )
   } else {
     content = (
       <ul className="grid gap-6 desk:grid-cols-2" aria-busy={resource.loading || undefined}>
@@ -85,6 +91,12 @@ export function GoalsPage() {
           </Button>
         }
       />
+      {goals && goals.length > 0 && (
+        <div className="flex items-center gap-4">
+          <Companion pose="moeda" couplePose="meta" className="h-24 w-28 shrink-0" decorative />
+          <p className="text-sm text-muted-foreground">Cada aporte deixa a meta mais perto.</p>
+        </div>
+      )}
       {notice && (
         <Alert tone={notice.tone} role={notice.tone === 'error' ? 'alert' : 'status'}>
           {notice.text}

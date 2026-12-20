@@ -46,6 +46,30 @@ describe('humor do mês', () => {
     expect(image.getAttribute('src')).toBe('/mascots/max/mint/preocupado.webp')
   })
 
+  it('sem mascote escolhido convida a escolher, e com mascote escolhido não', async () => {
+    renderCard()
+    expect(await screen.findByText('Escolha seu companheiro Spendly!')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Escolher meu mascote' }).getAttribute('href')).toBe('/configuracoes')
+  })
+
+  it('com mascote escolhido não mostra as boas-vindas', async () => {
+    renderCard(fakeMascotGateway({ mascot: vi.fn(async () => maxMint) }))
+    await screen.findByText('Tudo sob controle.')
+    expect(screen.queryByText('Escolha seu companheiro Spendly!')).toBeNull()
+  })
+
+  it('falha ao ler a preferência não mostra as boas-vindas', async () => {
+    renderCard(fakeMascotGateway({ mascot: vi.fn(async () => Promise.reject(new Error('fora do ar'))) }))
+    await screen.findByText('Tudo sob controle.')
+    expect(screen.queryByText('Escolha seu companheiro Spendly!')).toBeNull()
+  })
+
+  it('no perfil Casal não mostra as boas-vindas', async () => {
+    renderCard(fakeMascotGateway(), 'COUPLE')
+    await screen.findByText('Tudo sob controle.')
+    expect(screen.queryByText('Escolha seu companheiro Spendly!')).toBeNull()
+  })
+
   it('sem escolha usa a Penny lilás', async () => {
     renderCard()
     const image = await screen.findByRole('img', { name: 'Seu mascote, humor tranquilo' })
