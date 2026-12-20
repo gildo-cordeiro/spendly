@@ -42,12 +42,28 @@ abstract final class SpendlyTheme {
 
     return ThemeData(
       brightness: brightness,
+      fontFamily: 'Inter',
       colorScheme: colorScheme,
       extensions: [p],
       scaffoldBackgroundColor: p.background,
       textTheme: TextTheme(
-        headlineLarge: TextStyle(color: p.primary, fontWeight: FontWeight.w700),
+        headlineLarge: TextStyle(
+          fontFamily: 'Sora',
+          color: p.primary,
+          fontWeight: FontWeight.w700,
+        ),
+        headlineMedium: TextStyle(
+          fontFamily: 'Sora',
+          color: p.textPrimary,
+          fontWeight: FontWeight.w700,
+        ),
+        titleLarge: TextStyle(
+          fontFamily: 'Sora',
+          color: p.textPrimary,
+          fontWeight: FontWeight.w600,
+        ),
         titleMedium: TextStyle(
+          fontFamily: 'Sora',
           color: p.textPrimary,
           fontWeight: FontWeight.w600,
         ),

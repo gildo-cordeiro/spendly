@@ -56,6 +56,7 @@ implementadas (ver [processo](adr/README.md)).
 
 ## Identidade visual
 
-Tokens de cor definidos na spec, espelhados em `apps/web/src/index.css` e
-`apps/mobile/lib/app/theme/spendly_colors.dart`. Azul principal `#5275D8`,
-lilás `#A995E8`, texto `#202A44`, fundo `#F5F7FB`.
+Identidade 2.0 (ADR 0027), com tokens espelhados em `apps/web/src/index.css` e
+`apps/mobile/lib/app/theme/spendly_colors.dart`. Roxo principal `#7058C8`, lilás `#A99AE8`,
+azul `#5487CC`, texto `#20243A`, lavanda `#E9E5F8`, fundo `#F5F6FA`. Títulos em Sora, interface
+em Inter. O logo é o S em fita com degradê roxo, azul e turquesa; o degradê fica só no logo.

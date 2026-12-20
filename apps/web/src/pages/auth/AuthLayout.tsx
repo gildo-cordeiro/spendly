@@ -23,14 +23,14 @@ export function AuthLayout() {
           className="pointer-events-none absolute -bottom-32 -left-16 size-96 rounded-full bg-foreground/15 blur-3xl"
           aria-hidden="true"
         />
-        <span className="relative inline-flex items-center gap-2.5 text-lg font-bold tracking-tight">
+        <span className="relative inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight">
           <span
-            className="grid size-9 place-items-center rounded-xl bg-card/20 ring-1 ring-card/30 backdrop-blur"
+            className="grid size-9 place-items-center rounded-xl bg-card shadow-card"
             aria-hidden="true"
           >
-            <BrandIcon tile={false} className="size-6" />
+            <BrandIcon className="size-6" />
           </span>
-          Spendly
+          spendly
         </span>
         <div className="relative flex max-w-md flex-col gap-6">
           <p className="text-4xl leading-tight font-bold tracking-tight text-balance">
