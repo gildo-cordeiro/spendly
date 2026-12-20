@@ -4,6 +4,7 @@ export * from './AuthWebApi';
 export * from './BudgetsApi';
 export * from './CategoriesApi';
 export * from './ExpensesApi';
+export * from './GoalsApi';
 export * from './HistoryApi';
 export * from './IncomesApi';
 export * from './MoodApi';

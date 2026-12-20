@@ -22,6 +22,7 @@ __exportStar(require("./AuthWebApi"), exports);
 __exportStar(require("./BudgetsApi"), exports);
 __exportStar(require("./CategoriesApi"), exports);
 __exportStar(require("./ExpensesApi"), exports);
+__exportStar(require("./GoalsApi"), exports);
 __exportStar(require("./HistoryApi"), exports);
 __exportStar(require("./IncomesApi"), exports);
 __exportStar(require("./MoodApi"), exports);

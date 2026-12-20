@@ -26,11 +26,16 @@ import 'package:spendly_api/src/model/category_share.dart';
 import 'package:spendly_api/src/model/category_spending.dart';
 import 'package:spendly_api/src/model/confirm_email_request.dart';
 import 'package:spendly_api/src/model/confirm_password_reset_request.dart';
+import 'package:spendly_api/src/model/contribution_request.dart';
 import 'package:spendly_api/src/model/error_code.dart';
 import 'package:spendly_api/src/model/expense.dart';
 import 'package:spendly_api/src/model/expense_author.dart';
 import 'package:spendly_api/src/model/expense_request.dart';
 import 'package:spendly_api/src/model/field_violation.dart';
+import 'package:spendly_api/src/model/goal.dart';
+import 'package:spendly_api/src/model/goal_contribution.dart';
+import 'package:spendly_api/src/model/goal_detail.dart';
+import 'package:spendly_api/src/model/goal_request.dart';
 import 'package:spendly_api/src/model/group_indicator.dart';
 import 'package:spendly_api/src/model/income.dart';
 import 'package:spendly_api/src/model/income_request.dart';
@@ -82,11 +87,16 @@ part 'serializers.g.dart';
   CategorySpending,
   ConfirmEmailRequest,
   ConfirmPasswordResetRequest,
+  ContributionRequest,
   ErrorCode,
   Expense,
   ExpenseAuthor,
   ExpenseRequest,
   FieldViolation,
+  Goal,
+  GoalContribution,
+  GoalDetail,
+  GoalRequest,
   GroupIndicator,
   Income,
   IncomeRequest,
@@ -175,6 +185,14 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(MonthPoint)]),
         () => ListBuilder<MonthPoint>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(GoalContribution)]),
+        () => ListBuilder<GoalContribution>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(Goal)]),
+        () => ListBuilder<Goal>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(CategoryShare)]),

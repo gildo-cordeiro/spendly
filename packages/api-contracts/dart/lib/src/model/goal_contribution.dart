@@ -1,0 +1,189 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+
+// ignore_for_file: unused_element
+import 'package:spendly_api/src/model/date.dart';
+import 'package:built_value/built_value.dart';
+import 'package:built_value/serializer.dart';
+
+part 'goal_contribution.g.dart';
+
+/// GoalContribution
+///
+/// Properties:
+/// * [amountCents] - Valor do aporte em centavos
+/// * [createdAt] 
+/// * [date] 
+/// * [id] 
+/// * [registeredBy] 
+/// * [registeredByName] 
+@BuiltValue()
+abstract class GoalContribution implements Built<GoalContribution, GoalContributionBuilder> {
+  /// Valor do aporte em centavos
+  @BuiltValueField(wireName: r'amountCents')
+  int get amountCents;
+
+  @BuiltValueField(wireName: r'createdAt')
+  DateTime get createdAt;
+
+  @BuiltValueField(wireName: r'date')
+  Date get date;
+
+  @BuiltValueField(wireName: r'id')
+  String get id;
+
+  @BuiltValueField(wireName: r'registeredBy')
+  String get registeredBy;
+
+  @BuiltValueField(wireName: r'registeredByName')
+  String get registeredByName;
+
+  GoalContribution._();
+
+  factory GoalContribution([void updates(GoalContributionBuilder b)]) = _$GoalContribution;
+
+  @BuiltValueHook(initializeBuilder: true)
+  static void _defaults(GoalContributionBuilder b) => b;
+
+  @BuiltValueSerializer(custom: true)
+  static Serializer<GoalContribution> get serializer => _$GoalContributionSerializer();
+}
+
+class _$GoalContributionSerializer implements PrimitiveSerializer<GoalContribution> {
+  @override
+  final Iterable<Type> types = const [GoalContribution, _$GoalContribution];
+
+  @override
+  final String wireName = r'GoalContribution';
+
+  Iterable<Object?> _serializeProperties(
+    Serializers serializers,
+    GoalContribution object, {
+    FullType specifiedType = FullType.unspecified,
+  }) sync* {
+    yield r'amountCents';
+    yield serializers.serialize(
+      object.amountCents,
+      specifiedType: const FullType(int),
+    );
+    yield r'createdAt';
+    yield serializers.serialize(
+      object.createdAt,
+      specifiedType: const FullType(DateTime),
+    );
+    yield r'date';
+    yield serializers.serialize(
+      object.date,
+      specifiedType: const FullType(Date),
+    );
+    yield r'id';
+    yield serializers.serialize(
+      object.id,
+      specifiedType: const FullType(String),
+    );
+    yield r'registeredBy';
+    yield serializers.serialize(
+      object.registeredBy,
+      specifiedType: const FullType(String),
+    );
+    yield r'registeredByName';
+    yield serializers.serialize(
+      object.registeredByName,
+      specifiedType: const FullType(String),
+    );
+  }
+
+  @override
+  Object serialize(
+    Serializers serializers,
+    GoalContribution object, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    return _serializeProperties(serializers, object, specifiedType: specifiedType).toList();
+  }
+
+  void _deserializeProperties(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+    required List<Object?> serializedList,
+    required GoalContributionBuilder result,
+    required List<Object?> unhandled,
+  }) {
+    for (var i = 0; i < serializedList.length; i += 2) {
+      final key = serializedList[i] as String;
+      final value = serializedList[i + 1];
+      switch (key) {
+        case r'amountCents':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.amountCents = valueDes;
+          break;
+        case r'createdAt':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(DateTime),
+          ) as DateTime;
+          result.createdAt = valueDes;
+          break;
+        case r'date':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(Date),
+          ) as Date;
+          result.date = valueDes;
+          break;
+        case r'id':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.id = valueDes;
+          break;
+        case r'registeredBy':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.registeredBy = valueDes;
+          break;
+        case r'registeredByName':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.registeredByName = valueDes;
+          break;
+        default:
+          unhandled.add(key);
+          unhandled.add(value);
+          break;
+      }
+    }
+  }
+
+  @override
+  GoalContribution deserialize(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = GoalContributionBuilder();
+    final serializedList = (serialized as Iterable<Object?>).toList();
+    final unhandled = <Object?>[];
+    _deserializeProperties(
+      serializers,
+      serialized,
+      specifiedType: specifiedType,
+      serializedList: serializedList,
+      unhandled: unhandled,
+      result: result,
+    );
+    return result.build();
+  }
+}
+
+

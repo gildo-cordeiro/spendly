@@ -100,6 +100,14 @@ Class | Method | HTTP request | Description
 [*ExpensesApi*](doc/ExpensesApi.md) | [**payInstallment**](doc/ExpensesApi.md#payinstallment) | **POST** /v1/expenses/{id}/installments/{number}/pay | Marca a parcela como paga
 [*ExpensesApi*](doc/ExpensesApi.md) | [**unpayInstallment**](doc/ExpensesApi.md#unpayinstallment) | **POST** /v1/expenses/{id}/installments/{number}/unpay | Volta a parcela para pendente
 [*ExpensesApi*](doc/ExpensesApi.md) | [**updateExpense**](doc/ExpensesApi.md#updateexpense) | **PUT** /v1/expenses/{id} | Altera uma despesa
+[*GoalsApi*](doc/GoalsApi.md) | [**archiveGoal**](doc/GoalsApi.md#archivegoal) | **POST** /v1/goals/{id}/archive | Arquiva a meta, preservando o histórico de aportes
+[*GoalsApi*](doc/GoalsApi.md) | [**createGoal**](doc/GoalsApi.md#creategoal) | **POST** /v1/goals | Cria uma meta no perfil ativo
+[*GoalsApi*](doc/GoalsApi.md) | [**createGoalContribution**](doc/GoalsApi.md#creategoalcontribution) | **POST** /v1/goals/{id}/contributions | Registra um aporte manual na meta
+[*GoalsApi*](doc/GoalsApi.md) | [**deleteGoalContribution**](doc/GoalsApi.md#deletegoalcontribution) | **DELETE** /v1/goals/{id}/contributions/{contributionId} | Remove um aporte registrado por engano
+[*GoalsApi*](doc/GoalsApi.md) | [**getGoal**](doc/GoalsApi.md#getgoal) | **GET** /v1/goals/{id} | Devolve uma meta com seus aportes
+[*GoalsApi*](doc/GoalsApi.md) | [**listGoals**](doc/GoalsApi.md#listgoals) | **GET** /v1/goals | Lista as metas do perfil ativo, da mais recente para a mais antiga
+[*GoalsApi*](doc/GoalsApi.md) | [**unarchiveGoal**](doc/GoalsApi.md#unarchivegoal) | **POST** /v1/goals/{id}/unarchive | Reativa uma meta arquivada
+[*GoalsApi*](doc/GoalsApi.md) | [**updateGoal**](doc/GoalsApi.md#updategoal) | **PUT** /v1/goals/{id} | Altera nome, valor e prazo da meta
 [*HistoryApi*](doc/HistoryApi.md) | [**getMonthDistribution**](doc/HistoryApi.md#getmonthdistribution) | **GET** /v1/history/months/{month}/distribution | Distribuição do mês por forma de pagamento e por categoria
 [*HistoryApi*](doc/HistoryApi.md) | [**listMonthlyHistory**](doc/HistoryApi.md#listmonthlyhistory) | **GET** /v1/history/months | Série mensal de despesas, receitas e saldo para um intervalo de meses
 [*IncomesApi*](doc/IncomesApi.md) | [**createIncome**](doc/IncomesApi.md#createincome) | **POST** /v1/incomes | Registra uma receita do usuário logado
@@ -138,11 +146,16 @@ Class | Method | HTTP request | Description
  - [CategorySpending](doc/CategorySpending.md)
  - [ConfirmEmailRequest](doc/ConfirmEmailRequest.md)
  - [ConfirmPasswordResetRequest](doc/ConfirmPasswordResetRequest.md)
+ - [ContributionRequest](doc/ContributionRequest.md)
  - [ErrorCode](doc/ErrorCode.md)
  - [Expense](doc/Expense.md)
  - [ExpenseAuthor](doc/ExpenseAuthor.md)
  - [ExpenseRequest](doc/ExpenseRequest.md)
  - [FieldViolation](doc/FieldViolation.md)
+ - [Goal](doc/Goal.md)
+ - [GoalContribution](doc/GoalContribution.md)
+ - [GoalDetail](doc/GoalDetail.md)
+ - [GoalRequest](doc/GoalRequest.md)
  - [GroupIndicator](doc/GroupIndicator.md)
  - [Income](doc/Income.md)
  - [IncomeRequest](doc/IncomeRequest.md)

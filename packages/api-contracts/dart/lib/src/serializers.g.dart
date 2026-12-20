@@ -23,6 +23,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(CategorySpending.serializer)
       ..add(ConfirmEmailRequest.serializer)
       ..add(ConfirmPasswordResetRequest.serializer)
+      ..add(ContributionRequest.serializer)
       ..add(ErrorCode.serializer)
       ..add(Expense.serializer)
       ..add(ExpenseAuthor.serializer)
@@ -30,6 +31,11 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ExpenseRequest.serializer)
       ..add(ExpenseRequestPaymentMethodEnum.serializer)
       ..add(FieldViolation.serializer)
+      ..add(Goal.serializer)
+      ..add(GoalContribution.serializer)
+      ..add(GoalDetail.serializer)
+      ..add(GoalRequest.serializer)
+      ..add(GoalStatusEnum.serializer)
       ..add(GroupIndicator.serializer)
       ..add(GroupIndicatorBudgetGroupEnum.serializer)
       ..add(GroupIndicatorStatusEnum.serializer)
@@ -96,6 +102,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(FieldViolation)]),
           () => ListBuilder<FieldViolation>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(GoalContribution)]),
+          () => ListBuilder<GoalContribution>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(GroupIndicator)]),
           () => ListBuilder<GroupIndicator>())

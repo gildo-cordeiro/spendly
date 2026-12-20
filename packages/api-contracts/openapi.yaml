@@ -1213,6 +1213,330 @@ paths:
       summary: Volta a parcela para pendente
       tags:
       - expenses
+  /v1/goals:
+    get:
+      description: Por padrão sem as arquivadas. O progresso vem da soma dos aportes
+        manuais.
+      operationId: listGoals
+      parameters:
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      - in: query
+        name: includeArchived
+        required: false
+        schema:
+          type: boolean
+          default: false
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Goal"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: "Lista as metas do perfil ativo, da mais recente para a mais antiga"
+      tags:
+      - goals
+    post:
+      operationId: createGoal
+      parameters:
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GoalRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GoalDetail"
+          description: Created
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Cria uma meta no perfil ativo
+      tags:
+      - goals
+  /v1/goals/{id}:
+    get:
+      operationId: getGoal
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GoalDetail"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Devolve uma meta com seus aportes
+      tags:
+      - goals
+    put:
+      operationId: updateGoal
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GoalRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GoalDetail"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: "Altera nome, valor e prazo da meta"
+      tags:
+      - goals
+  /v1/goals/{id}/archive:
+    post:
+      operationId: archiveGoal
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GoalDetail"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: "Arquiva a meta, preservando o histórico de aportes"
+      tags:
+      - goals
+  /v1/goals/{id}/contributions:
+    post:
+      operationId: createGoalContribution
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContributionRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GoalDetail"
+          description: Created
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Registra um aporte manual na meta
+      tags:
+      - goals
+  /v1/goals/{id}/contributions/{contributionId}:
+    delete:
+      operationId: deleteGoalContribution
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: contributionId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GoalDetail"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Remove um aporte registrado por engano
+      tags:
+      - goals
+  /v1/goals/{id}/unarchive:
+    post:
+      operationId: unarchiveGoal
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GoalDetail"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Reativa uma meta arquivada
+      tags:
+      - goals
   /v1/history/months:
     get:
       description: "Um item por mês do intervalo, em ordem cronológica, inclusive\
@@ -2219,6 +2543,23 @@ components:
       required:
       - newPassword
       - token
+    ContributionRequest:
+      type: object
+      properties:
+        amountCents:
+          type: integer
+          format: int64
+          description: Valor do aporte em centavos
+          example: 50000
+          exclusiveMinimum: 0
+          maximum: 100000000000
+        date:
+          type: string
+          format: date
+          description: Data do aporte
+      required:
+      - amountCents
+      - date
     ErrorCode:
       type: string
       enum:
@@ -2245,6 +2586,7 @@ components:
       - INVALID_PERIOD
       - ALREADY_IN_SHARED_ACCOUNT
       - SHARED_ACCOUNT_FULL
+      - GOAL_ARCHIVED
       - INVITATION_TOO_SOON
       - INVALID_INVITATION
       - INVALID_PASSWORD_RESET_TOKEN
@@ -2370,6 +2712,120 @@ components:
           type: string
       required:
       - message
+    Goal:
+      type: object
+      properties:
+        archived:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        deadline:
+          type:
+          - string
+          - "null"
+          format: date
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        progressBasisPoints:
+          type: integer
+          format: int64
+          description: "Progresso em pontos-base (10000 = 100%), limitado a 10000"
+        remainingCents:
+          type: integer
+          format: int64
+          description: "Quanto falta para a meta, em centavos (0 quando atingida)"
+        savedCents:
+          type: integer
+          format: int64
+          description: "Soma dos aportes, em centavos"
+        status:
+          type: string
+          enum:
+          - IN_PROGRESS
+          - ACHIEVED
+          - OVERDUE
+        targetCents:
+          type: integer
+          format: int64
+          description: Valor da meta em centavos
+      required:
+      - archived
+      - createdAt
+      - id
+      - name
+      - progressBasisPoints
+      - remainingCents
+      - savedCents
+      - status
+      - targetCents
+    GoalContribution:
+      type: object
+      properties:
+        amountCents:
+          type: integer
+          format: int64
+          description: Valor do aporte em centavos
+        createdAt:
+          type: string
+          format: date-time
+        date:
+          type: string
+          format: date
+        id:
+          type: string
+          format: uuid
+        registeredBy:
+          type: string
+          format: uuid
+        registeredByName:
+          type: string
+      required:
+      - amountCents
+      - createdAt
+      - date
+      - id
+      - registeredBy
+      - registeredByName
+    GoalDetail:
+      type: object
+      properties:
+        contributions:
+          type: array
+          description: "Aportes, do mais recente para o mais antigo"
+          items:
+            $ref: "#/components/schemas/GoalContribution"
+        goal:
+          $ref: "#/components/schemas/Goal"
+      required:
+      - contributions
+      - goal
+    GoalRequest:
+      type: object
+      properties:
+        deadline:
+          type:
+          - string
+          - "null"
+          format: date
+          description: Prazo opcional
+        name:
+          type: string
+          maxLength: 80
+          minLength: 0
+        targetCents:
+          type: integer
+          format: int64
+          description: Valor da meta em centavos
+          example: 1000000
+          exclusiveMinimum: 0
+          maximum: 100000000000
+      required:
+      - name
+      - targetCents
     GroupIndicator:
       type: object
       properties:
