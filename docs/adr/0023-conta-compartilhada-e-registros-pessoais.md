@@ -14,8 +14,12 @@ no resumo conjunto.
 - `shared_accounts` guarda a conta; `shared_account_members` guarda os integrantes. Não há papéis: são um casal,
   então os dois integrantes têm as mesmas permissões (Gildo, 2026-12-20). Um índice único em `user_id` limita cada
   usuário a uma conta (`ALREADY_IN_SHARED_ACCOUNT`).
-- Qualquer integrante pode desfazer o vínculo quando quiser; isso entra na #42, junto com a decisão do que acontece
-  com os registros compartilhados.
+- Perfis (Gildo, 2026-12-20): cada pessoa tem o perfil pessoal e, se estiver numa conta, o perfil do casal. O cliente
+  alterna entre eles e tudo o que registra vai para o perfil ativo; por isso o campo `expenses.scope` será
+  aposentado na #43.
+- Qualquer integrante pode desfazer o vínculo quando quiser (#42). Quem sai perde o acesso ao perfil do casal e
+  mantém o pessoal intacto; os registros do casal, inclusive os que a pessoa registrou, ficam com quem permanece,
+  que pode convidar outra pessoa. Assim o histórico financeiro é preservado.
 - `categories`, `expenses`, `incomes` e `budgets` ganham `shared_account_id` opcional: nulo é pessoal, preenchido
   é da conta compartilhada. O usuário que registrou continua gravado (`user_id`/`registered_by`), então todo
   registro tem um responsável.
@@ -24,7 +28,7 @@ no resumo conjunto.
   coexistirem.
 - Endpoints: `POST /v1/shared-account` cria a conta e `GET /v1/shared-account` devolve a do usuário logado
   (`NOT_FOUND` sem conta). Convites (#41), permissões (#42), resumo conjunto (#43) e auditoria (#44) vêm depois.
-- `expenses.scope` (`PERSONAL`/`SHARED`) segue como está até o resumo conjunto (#43) ligar o escopo à conta.
+- `expenses.scope` (`PERSONAL`/`SHARED`) segue como está até a #43, que o aposenta em favor do perfil ativo.
 
 - Nenhum endpoint grava `shared_account_id` ainda. Quando as issues #42 e #43 passarem a gravá-lo, as consultas
   pessoais existentes ganham o filtro `shared_account_id is null`, para o compartilhado não aparecer nem somar
