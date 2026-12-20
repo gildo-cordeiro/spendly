@@ -1,6 +1,7 @@
-import { CalendarClock, PieChart, Users, Wallet } from 'lucide-react'
+import { CalendarClock, PieChart, Users } from 'lucide-react'
 import { Outlet } from 'react-router'
 import { BackgroundGlow } from '../../components/brand/BackgroundGlow'
+import { BrandIcon } from '../../components/brand/BrandIcon'
 import { BrandMark } from '../../components/brand/BrandMark'
 
 const highlights = [
@@ -27,7 +28,7 @@ export function AuthLayout() {
             className="grid size-9 place-items-center rounded-xl bg-card/20 ring-1 ring-card/30 backdrop-blur"
             aria-hidden="true"
           >
-            <Wallet className="size-[18px]" />
+            <BrandIcon tile={false} className="size-6" />
           </span>
           Spendly
         </span>

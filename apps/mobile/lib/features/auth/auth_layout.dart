@@ -21,6 +21,8 @@ class AuthLayout extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  const Center(child: SpendlyLogo(size: 64)),
+                  const SizedBox(height: SpendlySpacing.sm),
                   ExcludeSemantics(
                     child: Text(
                       'Spendly',
