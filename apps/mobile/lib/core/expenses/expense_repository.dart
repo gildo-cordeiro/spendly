@@ -350,6 +350,84 @@ class ExpenseRepository {
     }
   }
 
+  Future<List<Goal>> listGoals({bool includeArchived = false}) async {
+    final goals = await _auth.authorized(
+      (api, headers) => api.getGoalsApi().listGoals(
+        includeArchived: includeArchived,
+        profile: _profile,
+        headers: headers,
+      ),
+    );
+    return goals.toList();
+  }
+
+  Future<GoalDetail> getGoal(String id) => _auth.authorized(
+    (api, headers) =>
+        api.getGoalsApi().getGoal(id: id, profile: _profile, headers: headers),
+  );
+
+  Future<GoalDetail> createGoal(GoalRequest request) => _changing(
+    _auth.authorized(
+      (api, headers) => api.getGoalsApi().createGoal(
+        goalRequest: request,
+        profile: _profile,
+        headers: headers,
+      ),
+    ),
+  );
+
+  Future<GoalDetail> updateGoal(String id, GoalRequest request) => _changing(
+    _auth.authorized(
+      (api, headers) => api.getGoalsApi().updateGoal(
+        id: id,
+        goalRequest: request,
+        profile: _profile,
+        headers: headers,
+      ),
+    ),
+  );
+
+  Future<GoalDetail> setGoalArchived(String id, {required bool archived}) =>
+      _changing(
+        _auth.authorized(
+          (api, headers) => archived
+              ? api.getGoalsApi().archiveGoal(
+                  id: id,
+                  profile: _profile,
+                  headers: headers,
+                )
+              : api.getGoalsApi().unarchiveGoal(
+                  id: id,
+                  profile: _profile,
+                  headers: headers,
+                ),
+        ),
+      );
+
+  Future<GoalDetail> contributeToGoal(String id, ContributionRequest request) =>
+      _changing(
+        _auth.authorized(
+          (api, headers) => api.getGoalsApi().createGoalContribution(
+            id: id,
+            contributionRequest: request,
+            profile: _profile,
+            headers: headers,
+          ),
+        ),
+      );
+
+  Future<GoalDetail> removeGoalContribution(String id, String contributionId) =>
+      _changing(
+        _auth.authorized(
+          (api, headers) => api.getGoalsApi().deleteGoalContribution(
+            id: id,
+            contributionId: contributionId,
+            profile: _profile,
+            headers: headers,
+          ),
+        ),
+      );
+
   Future<T> _changing<T>(Future<T> request) async {
     final result = await request;
     if (!_changes.isClosed) {

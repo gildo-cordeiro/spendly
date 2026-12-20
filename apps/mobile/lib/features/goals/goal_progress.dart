@@ -1,0 +1,51 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:spendly_api/spendly_api.dart';
+
+import '../../app/theme/spendly_spacing.dart';
+import '../../core/format/date_format.dart';
+import '../../core/format/money_format.dart';
+import 'goal_labels.dart';
+
+class GoalProgress extends StatelessWidget {
+  const GoalProgress({required this.goal, super.key});
+
+  final Goal goal;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final percent = goalPercent(goal);
+    final deadline = goal.deadline;
+    final status = goalStatusLabel(goal);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          deadline == null ? status : '$status · prazo ${formatDate(deadline)}',
+          style: textTheme.bodySmall,
+        ),
+        const SizedBox(height: SpendlySpacing.sm),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: LinearProgressIndicator(
+            value: percent / 100,
+            minHeight: 10,
+            semanticsLabel: 'Progresso de ${goal.name}',
+            semanticsValue: '$percent%',
+          ),
+        ),
+        const SizedBox(height: SpendlySpacing.sm),
+        Text(
+          '${formatBrl(goal.savedCents)} de ${formatBrl(goal.targetCents)} '
+          '($percent%)',
+          style: textTheme.titleSmall,
+        ),
+        if (goal.status != GoalStatusEnum.ACHIEVED)
+          Text(
+            'Faltam ${formatBrl(goal.remainingCents)}',
+            style: textTheme.bodySmall,
+          ),
+      ],
+    );
+  }
+}

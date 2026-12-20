@@ -7,6 +7,7 @@ import '../../core/date/reference_month.dart';
 import '../../features/auth/account_button.dart';
 import '../../features/auth/email_verification_banner.dart';
 import '../../features/categories/categories_page.dart';
+import '../../features/goals/goals_page.dart';
 import '../../features/monthly_sheet/monthly_sheet_page.dart';
 import '../../features/reminders/reminders_page.dart';
 import '../../features/shared_account/accept_invitation_page.dart';
@@ -127,6 +128,7 @@ class _HomeShellState extends State<HomeShell> {
             user: user,
             onSignOut: widget.onSignOut,
             onOpenCategories: () => CategoriesPage.open(context, month: _month),
+            onOpenGoals: () => GoalsPage.open(context),
             onOpenReminders: () => RemindersPage.open(context),
             onOpenSharedAccount: _openSharedAccount,
           ),
