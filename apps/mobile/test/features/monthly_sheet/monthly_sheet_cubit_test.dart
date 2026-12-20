@@ -60,6 +60,7 @@ void main() {
         'month': '2026-12',
         'categoryId': 'c0000000-0000-4000-8000-000000000001',
         'paymentMethod': 'CREDIT',
+        'profile': 'PERSONAL',
       });
     },
   );
