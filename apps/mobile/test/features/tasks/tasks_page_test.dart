@@ -68,7 +68,9 @@ void main() {
     expect(find.text('Hoje, 10/12/2026'), findsOneWidget);
   });
 
-  testWidgets('mostra só as parcelas que vencem hoje', (tester) async {
+  testWidgets('não mostra o que vence e foi registrado em outro dia', (
+    tester,
+  ) async {
     api.on(
       list,
       (_) => (
@@ -146,6 +148,7 @@ void main() {
     await pumpTasks(tester);
 
     expect(find.text('Conta de luz'), findsOneWidget);
+    expect(find.text('Registrada hoje · vence 02/12/2026'), findsOneWidget);
     expect(find.text('Farmácia'), findsNothing);
   });
 
