@@ -5,7 +5,10 @@ import 'package:spendly/app/home/home_shell.dart';
 import 'package:spendly/app/theme/spendly_theme.dart';
 import 'package:spendly/app/theme/theme_mode_cubit.dart';
 import 'package:spendly/core/date/reference_month.dart';
+import 'package:spendly/core/auth/auth_repository.dart';
 import 'package:spendly/core/expenses/expense_repository.dart';
+import 'package:spendly/core/shared_account/shared_account_repository.dart';
+import 'package:spendly/features/shared_account/profile_cubit.dart';
 import 'package:spendly_api/spendly_api.dart';
 
 import '../../support/fake_api.dart';
@@ -19,14 +22,22 @@ final verifiedUser = User(
 );
 
 late ExpenseRepository expenses;
+late AuthRepository auth;
+late FakeApi api;
 
 extension on WidgetTester {
   Future<void> pumpShell({VoidCallback? onSignOut}) async {
     await pumpWidget(
       RepositoryProvider.value(
         value: expenses,
-        child: BlocProvider(
-          create: (_) => ThemeModeCubit(MemoryThemeModeStore()),
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (_) => ThemeModeCubit(MemoryThemeModeStore())),
+            BlocProvider(
+              create: (_) =>
+                  ProfileCubit(SharedAccountRepository(auth), expenses)..load(),
+            ),
+          ],
           child: MaterialApp(
             theme: SpendlyTheme.light(),
             home: HomeShell(
@@ -57,7 +68,7 @@ Finder appBarTitle(String title) =>
 
 void main() {
   setUp(() async {
-    final api = FakeApi()
+    api = FakeApi()
       ..on('GET /v1/expenses', (_) => (200, <Object>[]))
       ..on('GET /v1/expenses/daily', (_) => (200, <Object>[]))
       ..on('GET /v1/categories', (_) => (200, [categoryJson()]))
@@ -78,7 +89,8 @@ void main() {
           ),
         ),
       );
-    expenses = ExpenseRepository(await signedInRepository(api));
+    auth = await signedInRepository(api);
+    expenses = ExpenseRepository(auth);
   });
 
   testWidgets('tem três abas na ordem da spec, com Resumo selecionado', (
@@ -179,5 +191,55 @@ void main() {
       await tester.tapTab(destination.label);
       expect(tester.takeException(), isNull);
     }
+  });
+
+  testWidgets('Casal sem conta mostra o convite e não troca o perfil da API', (
+    tester,
+  ) async {
+    await tester.pumpShell();
+
+    await tester.tap(find.text('Casal'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Crie o perfil do casal'), findsOneWidget);
+    expect(find.text('Convidar por e-mail'), findsOneWidget);
+    expect(find.text('Tenho um convite'), findsOneWidget);
+    expect(expenses.profile, 'PERSONAL');
+  });
+
+  testWidgets('Casal com conta manda profile=COUPLE nas consultas', (
+    tester,
+  ) async {
+    api.on(
+      'GET /v1/shared-account',
+      (_) => (
+        200,
+        {
+          'id': 'a0000000-0000-4000-8000-000000000001',
+          'name': 'Casa',
+          'createdAt': '2026-12-20T10:00:00Z',
+          'members': [
+            {
+              'userId': '6f1c9a52-1d2b-4b7e-9f1e-0a6c2c1d3e4f',
+              'name': 'Gildo Cordeiro',
+              'joinedAt': '2026-12-20T10:00:00Z',
+            },
+          ],
+        },
+      ),
+    );
+    await tester.pumpShell();
+
+    await tester.tap(find.text('Casal'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Crie o perfil do casal'), findsNothing);
+    expect(expenses.profile, 'COUPLE');
+    expect(
+      api
+          .requestsTo('GET /v1/summaries/2026-12')
+          .any((request) => request.queryParameters['profile'] == 'COUPLE'),
+      isTrue,
+    );
   });
 }

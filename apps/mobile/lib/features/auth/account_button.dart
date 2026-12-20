@@ -11,6 +11,7 @@ class AccountButton extends StatelessWidget {
     required this.onSignOut,
     required this.onOpenCategories,
     required this.onOpenReminders,
+    required this.onOpenSharedAccount,
     super.key,
   });
 
@@ -18,6 +19,7 @@ class AccountButton extends StatelessWidget {
   final VoidCallback onSignOut;
   final VoidCallback onOpenCategories;
   final VoidCallback onOpenReminders;
+  final VoidCallback onOpenSharedAccount;
 
   String get _initial {
     final name = user.name.trim();
@@ -69,6 +71,16 @@ class AccountButton extends StatelessWidget {
                   onTap: () {
                     Navigator.of(sheetContext).pop();
                     onOpenReminders();
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.favorite_border),
+                  title: const Text('Conta compartilhada'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    onOpenSharedAccount();
                   },
                 ),
                 const SizedBox(height: SpendlySpacing.md),
