@@ -31,6 +31,12 @@ export interface GetExpenseRequest {
      */
     id: string;
 }
+export interface ListDailyExpensesRequest {
+    /**
+     *
+     */
+    date: Date;
+}
 export interface ListExpensesRequest {
     /**
      *
@@ -123,6 +129,20 @@ export declare class ExpensesApi extends runtime.BaseAPI {
      * Devolve uma despesa
      */
     getExpense(requestParameters: GetExpenseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Expense>;
+    /**
+     * Creates request options for listDailyExpenses without sending the request
+     */
+    listDailyExpensesRequestOpts(requestParameters: ListDailyExpensesRequest): Promise<runtime.RequestOpts>;
+    /**
+     * Registro no dia é contado no fuso America/Fortaleza. Despesa registrada no dia sem parcela vencendo nele vem com a 1ª parcela. Da compra mais recente para a mais antiga.
+     * Lista as tarefas do dia: parcelas que vencem na data e despesas registradas nela
+     */
+    listDailyExpensesRaw(requestParameters: ListDailyExpensesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<MonthlyExpense>>>;
+    /**
+     * Registro no dia é contado no fuso America/Fortaleza. Despesa registrada no dia sem parcela vencendo nele vem com a 1ª parcela. Da compra mais recente para a mais antiga.
+     * Lista as tarefas do dia: parcelas que vencem na data e despesas registradas nela
+     */
+    listDailyExpenses(requestParameters: ListDailyExpensesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<MonthlyExpense>>;
     /**
      * Creates request options for listExpenses without sending the request
      */
