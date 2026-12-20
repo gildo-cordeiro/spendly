@@ -10,6 +10,10 @@ import '../../support/fake_api.dart';
 
 const summary = 'GET /v1/summaries/2026-12';
 
+Finder semanticsLabel(String label) => find.byWidgetPredicate(
+  (widget) => widget is Semantics && widget.properties.label == label,
+);
+
 void main() {
   late FakeApi api;
   late ExpenseRepository repository;
@@ -66,11 +70,11 @@ void main() {
     expect(find.text('R\$ 129,90'), findsNWidgets(2));
     expect(find.text('69,78%'), findsOneWidget);
     expect(
-      find.bySemanticsLabel('Lazer: R\$ 129,90, 30,22% do total'),
+      semanticsLabel('Lazer: R\$ 129,90, 30,22% do total'),
       findsOneWidget,
     );
     expect(
-      find.bySemanticsLabel(
+      semanticsLabel(
         'Geladeira, Parcela 3 de 3, Alimentação, vence 10/01/2027, '
         'R\$ 1.000,00',
       ),
