@@ -8,6 +8,9 @@ import 'package:spendly/core/api/api_client.dart';
 import 'package:spendly/core/auth/auth_repository.dart';
 import 'package:spendly/core/auth/refresh_token_store.dart';
 import 'package:spendly/core/preferences/theme_mode_store.dart';
+import 'package:spendly/core/reminders/reminder_scheduler.dart';
+import 'package:spendly/core/reminders/reminder_settings.dart';
+import 'package:spendly/core/reminders/reminder_store.dart';
 
 typedef FakeReply = FutureOr<(int, Object?)> Function(RequestOptions request);
 
@@ -80,6 +83,47 @@ class MemoryThemeModeStore implements ThemeModeStore {
 
   @override
   Future<void> write(ThemeMode mode) async => this.mode = mode;
+}
+
+class MemoryReminderStore implements ReminderStore {
+  MemoryReminderStore([this.settings = const ReminderSettings()]);
+
+  ReminderSettings settings;
+
+  @override
+  Future<ReminderSettings> read() async => settings;
+
+  @override
+  Future<void> write(ReminderSettings settings) async =>
+      this.settings = settings;
+}
+
+class FakeReminderScheduler implements ReminderScheduler {
+  FakeReminderScheduler({this.permitted = true, this.launched = false});
+
+  bool permitted;
+  bool launched;
+  final scheduled = <ReminderSettings>[];
+  final tapController = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get taps => tapController.stream;
+
+  @override
+  Future<bool> launchedByReminder() async => launched;
+
+  @override
+  Future<bool> hasPermission() async => permitted;
+
+  @override
+  Future<bool> requestPermission() async => permitted;
+
+  @override
+  Future<void> schedule(ReminderSettings settings) async =>
+      scheduled.add(settings);
+
+  @override
+  Future<void> cancel() async {}
 }
 
 ApiClient fakeClient(FakeApi api) => ApiClient.withDio(
