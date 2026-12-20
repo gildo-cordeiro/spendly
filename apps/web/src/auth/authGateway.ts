@@ -18,6 +18,8 @@ export type RegistrationData = {
 export type AuthGateway = {
   register(data: RegistrationData): Promise<User>
   confirmEmail(token: string): Promise<void>
+  requestPasswordReset(email: string): Promise<void>
+  confirmPasswordReset(token: string, newPassword: string): Promise<void>
   login(email: string, password: string): Promise<WebAuthTokens>
   refresh(): Promise<WebAuthTokens>
   logout(): Promise<void>
@@ -29,6 +31,10 @@ const deviceName = 'Navegador'
 export const apiAuthGateway: AuthGateway = {
   register: (data) => new AuthApi(apiConfiguration).register({ registerRequest: data }),
   confirmEmail: (token) => new AuthApi(apiConfiguration).confirmEmail({ confirmEmailRequest: { token } }),
+  requestPasswordReset: (email) =>
+    new AuthApi(apiConfiguration).requestPasswordReset({ passwordResetRequest: { email } }),
+  confirmPasswordReset: (token, newPassword) =>
+    new AuthApi(apiConfiguration).confirmPasswordReset({ confirmPasswordResetRequest: { token, newPassword } }),
   login: (email, password) =>
     new AuthWebApi(apiConfiguration).webLogin({ loginRequest: { email, password, deviceName } }),
   refresh: () => new AuthWebApi(apiConfiguration).webRefresh(),

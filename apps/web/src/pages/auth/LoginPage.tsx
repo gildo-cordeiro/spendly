@@ -52,6 +52,12 @@ export function LoginPage() {
           required
           maxLength={200}
         />
+        <Link
+          className="self-end text-sm font-semibold text-primary-strong underline-offset-4 transition-colors hover:text-foreground hover:underline"
+          to="/esqueci-minha-senha"
+        >
+          Esqueci minha senha
+        </Link>
         <Button type="submit" loading={submitting} fullWidth>
           Entrar
         </Button>

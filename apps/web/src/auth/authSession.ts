@@ -66,6 +66,14 @@ export class AuthSession {
     await callApi(() => this.gateway.confirmEmail(token))
   }
 
+  async requestPasswordReset(email: string): Promise<void> {
+    await callApi(() => this.gateway.requestPasswordReset(email))
+  }
+
+  async confirmPasswordReset(token: string, newPassword: string): Promise<void> {
+    await callApi(() => this.gateway.confirmPasswordReset(token, newPassword))
+  }
+
   async account(): Promise<User> {
     return this.authorized((accessToken) => this.gateway.account(accessToken))
   }

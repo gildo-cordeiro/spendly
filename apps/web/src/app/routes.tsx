@@ -2,7 +2,9 @@ import type { RouteObject } from 'react-router'
 import { GuestOnly, RequireAuth } from '../auth/routeGuards'
 import { AuthLayout } from '../pages/auth/AuthLayout'
 import { LoginPage } from '../pages/auth/LoginPage'
+import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage'
 import { RegisterPage } from '../pages/auth/RegisterPage'
+import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage'
 import { VerifyEmailPage } from '../pages/auth/VerifyEmailPage'
 import { CategoriesPage } from '../pages/categories/CategoriesPage'
 import { DashboardPage } from '../pages/dashboard/DashboardPage'
@@ -71,6 +73,15 @@ export const routes: RouteObject[] = [
           </GuestOnly>
         ),
       },
+      {
+        path: 'esqueci-minha-senha',
+        element: (
+          <GuestOnly>
+            <ForgotPasswordPage />
+          </GuestOnly>
+        ),
+      },
+      { path: 'redefinir-senha', element: <ResetPasswordPage /> },
       { path: 'verificar-email', element: <VerifyEmailPage /> },
     ],
   },
