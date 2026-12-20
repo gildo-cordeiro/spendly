@@ -85,6 +85,14 @@ All URIs are relative to *http://localhost*
 *ExpensesApi* | [**payInstallment**](docs/ExpensesApi.md#payinstallment) | **POST** /v1/expenses/{id}/installments/{number}/pay | Marca a parcela como paga
 *ExpensesApi* | [**unpayInstallment**](docs/ExpensesApi.md#unpayinstallment) | **POST** /v1/expenses/{id}/installments/{number}/unpay | Volta a parcela para pendente
 *ExpensesApi* | [**updateExpense**](docs/ExpensesApi.md#updateexpense) | **PUT** /v1/expenses/{id} | Altera uma despesa
+*GoalsApi* | [**archiveGoal**](docs/GoalsApi.md#archivegoal) | **POST** /v1/goals/{id}/archive | Arquiva a meta, preservando o histórico de aportes
+*GoalsApi* | [**createGoal**](docs/GoalsApi.md#creategoal) | **POST** /v1/goals | Cria uma meta no perfil ativo
+*GoalsApi* | [**createGoalContribution**](docs/GoalsApi.md#creategoalcontribution) | **POST** /v1/goals/{id}/contributions | Registra um aporte manual na meta
+*GoalsApi* | [**deleteGoalContribution**](docs/GoalsApi.md#deletegoalcontribution) | **DELETE** /v1/goals/{id}/contributions/{contributionId} | Remove um aporte registrado por engano
+*GoalsApi* | [**getGoal**](docs/GoalsApi.md#getgoal) | **GET** /v1/goals/{id} | Devolve uma meta com seus aportes
+*GoalsApi* | [**listGoals**](docs/GoalsApi.md#listgoals) | **GET** /v1/goals | Lista as metas do perfil ativo, da mais recente para a mais antiga
+*GoalsApi* | [**unarchiveGoal**](docs/GoalsApi.md#unarchivegoal) | **POST** /v1/goals/{id}/unarchive | Reativa uma meta arquivada
+*GoalsApi* | [**updateGoal**](docs/GoalsApi.md#updategoal) | **PUT** /v1/goals/{id} | Altera nome, valor e prazo da meta
 *HistoryApi* | [**getMonthDistribution**](docs/HistoryApi.md#getmonthdistribution) | **GET** /v1/history/months/{month}/distribution | Distribuição do mês por forma de pagamento e por categoria
 *HistoryApi* | [**listMonthlyHistory**](docs/HistoryApi.md#listmonthlyhistory) | **GET** /v1/history/months | Série mensal de despesas, receitas e saldo para um intervalo de meses
 *IncomesApi* | [**createIncome**](docs/IncomesApi.md#createincome) | **POST** /v1/incomes | Registra uma receita do usuário logado
@@ -123,11 +131,16 @@ All URIs are relative to *http://localhost*
 - [CategorySpending](docs/CategorySpending.md)
 - [ConfirmEmailRequest](docs/ConfirmEmailRequest.md)
 - [ConfirmPasswordResetRequest](docs/ConfirmPasswordResetRequest.md)
+- [ContributionRequest](docs/ContributionRequest.md)
 - [ErrorCode](docs/ErrorCode.md)
 - [Expense](docs/Expense.md)
 - [ExpenseAuthor](docs/ExpenseAuthor.md)
 - [ExpenseRequest](docs/ExpenseRequest.md)
 - [FieldViolation](docs/FieldViolation.md)
+- [Goal](docs/Goal.md)
+- [GoalContribution](docs/GoalContribution.md)
+- [GoalDetail](docs/GoalDetail.md)
+- [GoalRequest](docs/GoalRequest.md)
 - [GroupIndicator](docs/GroupIndicator.md)
 - [Income](docs/Income.md)
 - [IncomeRequest](docs/IncomeRequest.md)

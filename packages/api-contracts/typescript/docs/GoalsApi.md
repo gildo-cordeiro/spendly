@@ -1,0 +1,611 @@
+# GoalsApi
+
+All URIs are relative to *http://localhost*
+
+| Method | HTTP request | Description |
+|------------- | ------------- | -------------|
+| [**archiveGoal**](GoalsApi.md#archivegoal) | **POST** /v1/goals/{id}/archive | Arquiva a meta, preservando o histórico de aportes |
+| [**createGoal**](GoalsApi.md#creategoal) | **POST** /v1/goals | Cria uma meta no perfil ativo |
+| [**createGoalContribution**](GoalsApi.md#creategoalcontribution) | **POST** /v1/goals/{id}/contributions | Registra um aporte manual na meta |
+| [**deleteGoalContribution**](GoalsApi.md#deletegoalcontribution) | **DELETE** /v1/goals/{id}/contributions/{contributionId} | Remove um aporte registrado por engano |
+| [**getGoal**](GoalsApi.md#getgoal) | **GET** /v1/goals/{id} | Devolve uma meta com seus aportes |
+| [**listGoals**](GoalsApi.md#listgoals) | **GET** /v1/goals | Lista as metas do perfil ativo, da mais recente para a mais antiga |
+| [**unarchiveGoal**](GoalsApi.md#unarchivegoal) | **POST** /v1/goals/{id}/unarchive | Reativa uma meta arquivada |
+| [**updateGoal**](GoalsApi.md#updategoal) | **PUT** /v1/goals/{id} | Altera nome, valor e prazo da meta |
+
+
+
+## archiveGoal
+
+> GoalDetail archiveGoal(id, profile)
+
+Arquiva a meta, preservando o histórico de aportes
+
+### Example
+
+```ts
+import {
+  Configuration,
+  GoalsApi,
+} from '@spendly/api-client';
+import type { ArchiveGoalRequest } from '@spendly/api-client';
+
+async function example() {
+  console.log("🚀 Testing @spendly/api-client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearerAuth
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new GoalsApi(config);
+
+  const body = {
+    // string
+    id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
+  } satisfies ArchiveGoalRequest;
+
+  try {
+    const data = await api.archiveGoal(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
+
+### Return type
+
+[**GoalDetail**](GoalDetail.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+| **0** | Erro em Problem Details (RFC 9457) |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## createGoal
+
+> GoalDetail createGoal(goalRequest, profile)
+
+Cria uma meta no perfil ativo
+
+### Example
+
+```ts
+import {
+  Configuration,
+  GoalsApi,
+} from '@spendly/api-client';
+import type { CreateGoalRequest } from '@spendly/api-client';
+
+async function example() {
+  console.log("🚀 Testing @spendly/api-client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearerAuth
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new GoalsApi(config);
+
+  const body = {
+    // GoalRequest
+    goalRequest: ...,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
+  } satisfies CreateGoalRequest;
+
+  try {
+    const data = await api.createGoal(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **goalRequest** | [GoalRequest](GoalRequest.md) |  | |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
+
+### Return type
+
+[**GoalDetail**](GoalDetail.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **201** | Created |  -  |
+| **0** | Erro em Problem Details (RFC 9457) |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## createGoalContribution
+
+> GoalDetail createGoalContribution(id, contributionRequest, profile)
+
+Registra um aporte manual na meta
+
+### Example
+
+```ts
+import {
+  Configuration,
+  GoalsApi,
+} from '@spendly/api-client';
+import type { CreateGoalContributionRequest } from '@spendly/api-client';
+
+async function example() {
+  console.log("🚀 Testing @spendly/api-client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearerAuth
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new GoalsApi(config);
+
+  const body = {
+    // string
+    id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // ContributionRequest
+    contributionRequest: ...,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
+  } satisfies CreateGoalContributionRequest;
+
+  try {
+    const data = await api.createGoalContribution(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **contributionRequest** | [ContributionRequest](ContributionRequest.md) |  | |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
+
+### Return type
+
+[**GoalDetail**](GoalDetail.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **201** | Created |  -  |
+| **0** | Erro em Problem Details (RFC 9457) |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## deleteGoalContribution
+
+> GoalDetail deleteGoalContribution(id, contributionId, profile)
+
+Remove um aporte registrado por engano
+
+### Example
+
+```ts
+import {
+  Configuration,
+  GoalsApi,
+} from '@spendly/api-client';
+import type { DeleteGoalContributionRequest } from '@spendly/api-client';
+
+async function example() {
+  console.log("🚀 Testing @spendly/api-client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearerAuth
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new GoalsApi(config);
+
+  const body = {
+    // string
+    id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // string
+    contributionId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
+  } satisfies DeleteGoalContributionRequest;
+
+  try {
+    const data = await api.deleteGoalContribution(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **contributionId** | `string` |  | [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
+
+### Return type
+
+[**GoalDetail**](GoalDetail.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `*/*`, `application/problem+json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+| **0** | Erro em Problem Details (RFC 9457) |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## getGoal
+
+> GoalDetail getGoal(id, profile)
+
+Devolve uma meta com seus aportes
+
+### Example
+
+```ts
+import {
+  Configuration,
+  GoalsApi,
+} from '@spendly/api-client';
+import type { GetGoalRequest } from '@spendly/api-client';
+
+async function example() {
+  console.log("🚀 Testing @spendly/api-client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearerAuth
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new GoalsApi(config);
+
+  const body = {
+    // string
+    id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
+  } satisfies GetGoalRequest;
+
+  try {
+    const data = await api.getGoal(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
+
+### Return type
+
+[**GoalDetail**](GoalDetail.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+| **0** | Erro em Problem Details (RFC 9457) |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## listGoals
+
+> Array&lt;Goal&gt; listGoals(profile, includeArchived)
+
+Lista as metas do perfil ativo, da mais recente para a mais antiga
+
+Por padrão sem as arquivadas. O progresso vem da soma dos aportes manuais.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  GoalsApi,
+} from '@spendly/api-client';
+import type { ListGoalsRequest } from '@spendly/api-client';
+
+async function example() {
+  console.log("🚀 Testing @spendly/api-client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearerAuth
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new GoalsApi(config);
+
+  const body = {
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
+    // boolean (optional)
+    includeArchived: true,
+  } satisfies ListGoalsRequest;
+
+  try {
+    const data = await api.listGoals(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
+| **includeArchived** | `boolean` |  | [Optional] [Defaults to `false`] |
+
+### Return type
+
+[**Array&lt;Goal&gt;**](Goal.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+| **0** | Erro em Problem Details (RFC 9457) |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## unarchiveGoal
+
+> GoalDetail unarchiveGoal(id, profile)
+
+Reativa uma meta arquivada
+
+### Example
+
+```ts
+import {
+  Configuration,
+  GoalsApi,
+} from '@spendly/api-client';
+import type { UnarchiveGoalRequest } from '@spendly/api-client';
+
+async function example() {
+  console.log("🚀 Testing @spendly/api-client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearerAuth
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new GoalsApi(config);
+
+  const body = {
+    // string
+    id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
+  } satisfies UnarchiveGoalRequest;
+
+  try {
+    const data = await api.unarchiveGoal(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
+
+### Return type
+
+[**GoalDetail**](GoalDetail.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+| **0** | Erro em Problem Details (RFC 9457) |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## updateGoal
+
+> GoalDetail updateGoal(id, goalRequest, profile)
+
+Altera nome, valor e prazo da meta
+
+### Example
+
+```ts
+import {
+  Configuration,
+  GoalsApi,
+} from '@spendly/api-client';
+import type { UpdateGoalRequest } from '@spendly/api-client';
+
+async function example() {
+  console.log("🚀 Testing @spendly/api-client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearerAuth
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new GoalsApi(config);
+
+  const body = {
+    // string
+    id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // GoalRequest
+    goalRequest: ...,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
+  } satisfies UpdateGoalRequest;
+
+  try {
+    const data = await api.updateGoal(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **goalRequest** | [GoalRequest](GoalRequest.md) |  | |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
+
+### Return type
+
+[**GoalDetail**](GoalDetail.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+| **0** | Erro em Problem Details (RFC 9457) |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+

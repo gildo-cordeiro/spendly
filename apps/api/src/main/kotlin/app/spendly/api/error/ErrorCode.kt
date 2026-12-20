@@ -88,6 +88,11 @@ enum class ErrorCode(val status: HttpStatus, val title: String, val defaultDetai
         "Conta compartilhada completa",
         "A conta compartilhada já tem as duas pessoas.",
     ),
+    GOAL_ARCHIVED(
+        HttpStatus.CONFLICT,
+        "Meta arquivada",
+        "Esta meta está arquivada. Reative-a para registrar aportes.",
+    ),
     INVITATION_TOO_SOON(
         HttpStatus.TOO_MANY_REQUESTS,
         "Convite enviado há pouco",

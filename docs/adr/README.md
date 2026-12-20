@@ -55,3 +55,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0027](0027-identidade-visual-2.md) | Identidade visual 2.0: roxo, Sora e Inter, novo logo | Aceita |
 | [0028](0028-mascote-nas-preferencias.md) | Mascote (personagem e cor) guardado nas preferências do usuário | Aceita |
 | [0029](0029-humor-financeiro.md) | Humor financeiro (4 estados) calculado na API, por perfil | Aceita |
+| [0030](0030-metas-financeiras.md) | Metas financeiras com aportes manuais, por perfil | Aceita |
