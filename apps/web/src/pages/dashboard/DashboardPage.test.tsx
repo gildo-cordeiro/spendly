@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../api/apiFailure'
 import { AuthProvider } from '../../auth/AuthProvider'
 import { signedInSession } from '../../test/fakeAuth'
-import { fakeExpensesGateway, food, summary, transport } from '../../test/fakeExpenses'
+import { distribution, fakeExpensesGateway, food, monthPoint, plan, summary, transport } from '../../test/fakeExpenses'
 import { ExpensesGatewayContext } from '../expenses/expensesGateway'
 import { DashboardPage } from './DashboardPage'
 
@@ -148,6 +148,63 @@ describe('dashboard', () => {
     await router.navigate('/?mes=2027-03')
 
     await waitFor(() => expect(gateway.monthlySummary).toHaveBeenLastCalledWith('2027-03', undefined))
-    expect(screen.getByText('Março de 2027')).toBeTruthy()
+    expect(screen.getAllByText('Março de 2027').length).toBeGreaterThan(0)
+  })
+
+  it('mostra receitas x despesas, comparação e histórico com valores vindos da API', async () => {
+    const points = [
+      monthPoint({ month: '2026-11', expensesCents: 80000, paidCents: 80000, incomeCents: 450000, balanceCents: 370000 }),
+      monthPoint({ month: '2026-12' }),
+    ]
+    const { gateway } = renderPage(fakeExpensesGateway({ monthlyHistory: vi.fn(async () => points) }))
+    const card = await screen.findByRole('region', { name: 'Receitas e despesas' })
+    await waitFor(() => expect(gateway.monthlyHistory).toHaveBeenCalledWith('2026-07', '2026-12'))
+    expect(within(card).getByRole('img').getAttribute('aria-label')).toMatch(/receitas R\$\s5\.000,00/)
+    const comparison = await within(card).findByRole('region', { name: 'Comparação com o mês anterior' })
+    expect(within(comparison).getByText('R$ 800,00')).toBeTruthy()
+    expect(within(card).getByRole('table', { name: 'Histórico financeiro por mês' })).toBeTruthy()
+
+    fireEvent.change(within(card).getByLabelText('Período'), { target: { value: '12' } })
+    await waitFor(() => expect(gateway.monthlyHistory).toHaveBeenLastCalledWith('2026-01', '2026-12'))
+  })
+
+  it('sem receitas no histórico esconde a série e as colunas de receita', async () => {
+    const points = [monthPoint({ incomeCents: null, balanceCents: null })]
+    renderPage(fakeExpensesGateway({ monthlyHistory: vi.fn(async () => points) }))
+    const card = await screen.findByRole('region', { name: 'Receitas e despesas' })
+    await within(card).findByRole('table', { name: 'Histórico financeiro por mês' }, { timeout: 2000 })
+    expect(within(card).queryByText('Receitas')).toBeNull()
+    expect(within(card).queryByText('Saldo')).toBeNull()
+  })
+
+  it('mostra despesas por forma de pagamento respeitando o escopo', async () => {
+    const { gateway } = renderPage(fakeExpensesGateway({ monthDistribution: vi.fn(async () => distribution()) }))
+    const card = await screen.findByRole('region', { name: 'Despesas por forma de pagamento' })
+    expect(await within(card).findByText('R$ 900,00')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Pessoais' }))
+    await waitFor(() => expect(gateway.monthDistribution).toHaveBeenLastCalledWith('2026-12', 'PERSONAL'))
+  })
+
+  it('mostra as metas do 50/30/20 e convida a definir a renda quando não há plano', async () => {
+    renderPage(fakeExpensesGateway({ monthlyPlan: vi.fn(async () => plan()) }))
+    const card = await screen.findByRole('region', { name: 'Metas do 50/30/20' })
+    expect(await within(card).findByRole('list', { name: 'Indicadores do 50/30/20' })).toBeTruthy()
+  })
+
+  it('sem plano orienta a definir a renda', async () => {
+    renderPage()
+    expect(await screen.findByText(/Defina a renda do mês em Planejamento/)).toBeTruthy()
+  })
+
+  it('erro no histórico não derruba o resto do dashboard', async () => {
+    renderPage(
+      fakeExpensesGateway({
+        monthlyHistory: vi.fn(async () => {
+          throw new ApiError({ kind: 'network', message: 'Sem conexão com o histórico.' })
+        }),
+      }),
+    )
+    expect(await screen.findByText(/Sem conexão com o histórico/)).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'Resumo do mês' })).toBeTruthy()
   })
 })
