@@ -1,0 +1,88 @@
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:spendly_api/spendly_api.dart';
+
+import '../../core/api/api_failure.dart';
+import '../../core/expenses/expense_repository.dart';
+import '../auth/safe_emit.dart';
+
+final class GoalDetailState extends Equatable {
+  const GoalDetailState({
+    this.detail,
+    this.loading = true,
+    this.busy = false,
+    this.message,
+    this.notice,
+  });
+
+  final GoalDetail? detail;
+  final bool loading;
+  final bool busy;
+  final String? message;
+  final String? notice;
+
+  @override
+  List<Object?> get props => [detail, loading, busy, message, notice];
+}
+
+class GoalDetailCubit extends Cubit<GoalDetailState>
+    with SafeEmit<GoalDetailState> {
+  GoalDetailCubit(this._repository, this.goalId)
+    : super(const GoalDetailState());
+
+  final ExpenseRepository _repository;
+  final String goalId;
+
+  Future<void> load() async {
+    safeEmit(GoalDetailState(detail: state.detail));
+    try {
+      final detail = await _repository.getGoal(goalId);
+      safeEmit(GoalDetailState(detail: detail, loading: false));
+    } on ApiFailure catch (failure) {
+      safeEmit(
+        GoalDetailState(
+          detail: state.detail,
+          loading: false,
+          message: failure.message,
+        ),
+      );
+    }
+  }
+
+  Future<bool> contribute(int amountCents, Date date) => _run(
+    () => _repository.contributeToGoal(
+      goalId,
+      ContributionRequest(
+        (b) => b
+          ..amountCents = amountCents
+          ..date = date,
+      ),
+    ),
+    'Aporte registrado.',
+  );
+
+  Future<bool> removeContribution(String contributionId) => _run(
+    () => _repository.removeGoalContribution(goalId, contributionId),
+    'Aporte removido.',
+  );
+
+  Future<bool> setArchived({required bool archived}) => _run(
+    () => _repository.setGoalArchived(goalId, archived: archived),
+    archived ? 'Meta arquivada.' : 'Meta reativada.',
+  );
+
+  Future<bool> _run(Future<GoalDetail> Function() action, String notice) async {
+    final kept = state.detail;
+    safeEmit(GoalDetailState(detail: kept, loading: false, busy: true));
+    try {
+      final detail = await action();
+      safeEmit(GoalDetailState(detail: detail, loading: false, notice: notice));
+      return true;
+    } on ApiFailure catch (failure) {
+      safeEmit(
+        GoalDetailState(detail: kept, loading: false, message: failure.message),
+      );
+      return false;
+    }
+  }
+}

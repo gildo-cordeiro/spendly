@@ -379,3 +379,46 @@ Map<String, Object?> incomeJson({
   'referenceMonth': referenceMonth,
   'createdAt': '2026-12-05T10:00:00Z',
 };
+
+Map<String, Object?> goalJson({
+  String id = 'a0000000-0000-4000-8000-000000000001',
+  String name = 'Viagem',
+  int targetCents = 100000,
+  int savedCents = 25000,
+  int progressBasisPoints = 2500,
+  String status = 'IN_PROGRESS',
+  String? deadline,
+  bool archived = false,
+}) => {
+  'id': id,
+  'name': name,
+  'targetCents': targetCents,
+  'deadline': deadline,
+  'savedCents': savedCents,
+  'remainingCents': targetCents > savedCents ? targetCents - savedCents : 0,
+  'progressBasisPoints': progressBasisPoints,
+  'status': status,
+  'archived': archived,
+  'createdAt': '2026-12-01T10:00:00Z',
+};
+
+Map<String, Object?> goalDetailJson({
+  Map<String, Object?>? goal,
+  List<Map<String, Object?>>? contributions,
+}) => {
+  'goal': goal ?? goalJson(),
+  'contributions': contributions ?? [contributionJson()],
+};
+
+Map<String, Object?> contributionJson({
+  String id = 'b0000000-0000-4000-8000-000000000001',
+  int amountCents = 25000,
+  String date = '2026-12-02',
+}) => {
+  'id': id,
+  'amountCents': amountCents,
+  'date': date,
+  'registeredBy': '6f1c9a52-1d2b-4b7e-9f1e-0a6c2c1d3e4f',
+  'registeredByName': 'Gildo Cordeiro',
+  'createdAt': '2026-12-02T10:00:00Z',
+};

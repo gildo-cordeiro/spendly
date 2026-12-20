@@ -51,6 +51,11 @@ O Resumo mostra orçamento, receitas (se o controle estiver ligado) e os indicad
 vindo da API; a tela Planejamento (aberta pelo Resumo) edita orçamento, renda, percentuais e receitas.
 Formulário de despesa compacto. Trate carregamento, vazio, erro, rede lenta/offline e sucesso.
 
+## Metas (#142)
+
+Tela Metas aberta pelo menu da conta: `lib/features/goals` (lista, detalhe com aportes manuais, formulário).
+As chamadas de metas ficam no `ExpenseRepository`, que já segue o perfil ativo; progresso e status vêm da API.
+
 ## Integração com a API
 
 - Use o cliente Dart gerado em `packages/api-contracts/dart` (gerado por `generate.sh`; se ainda

@@ -1,0 +1,191 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spendly_api/spendly_api.dart';
+
+import '../../app/ui/ui.dart';
+import '../../core/expenses/expense_repository.dart';
+import '../../core/format/date_format.dart';
+import '../../core/format/money_format.dart';
+import 'goal_detail_cubit.dart';
+import 'goal_form_page.dart';
+import 'goal_progress.dart';
+
+class GoalPage extends StatelessWidget {
+  const GoalPage({required this.goal, super.key});
+
+  final Goal goal;
+
+  static Future<void> open(BuildContext context, {required Goal goal}) {
+    return Navigator.of(context)
+        .push<void>(MaterialPageRoute(builder: (_) => GoalPage(goal: goal)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) =>
+          GoalDetailCubit(context.read<ExpenseRepository>(), goal.id)..load(),
+      child: const GoalView(),
+    );
+  }
+}
+
+class GoalView extends StatefulWidget {
+  const GoalView({super.key});
+
+  @override
+  State<GoalView> createState() => _GoalViewState();
+}
+
+class _GoalViewState extends State<GoalView> {
+  int? _cents;
+  Date _date = DateTime.now().toDate();
+  var _fieldKey = 0;
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _date.toDateTime(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100, 12, 31),
+      helpText: 'Data do aporte',
+    );
+    if (picked != null && mounted) {
+      setState(() => _date = picked.toDate());
+    }
+  }
+
+  Future<void> _contribute() async {
+    final cents = _cents;
+    if (cents == null || cents <= 0) return;
+    final saved = await context.read<GoalDetailCubit>().contribute(
+      cents,
+      _date,
+    );
+    if (saved && mounted) {
+      setState(() {
+        _cents = null;
+        _date = DateTime.now().toDate();
+        _fieldKey++;
+      });
+    }
+  }
+
+  Future<void> _edit(Goal goal) async {
+    final cubit = context.read<GoalDetailCubit>();
+    final message = await GoalFormPage.open(context, goal: goal);
+    if (message != null) {
+      await cubit.load();
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(message)));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<GoalDetailCubit>();
+    final state = context.watch<GoalDetailCubit>().state;
+    final detail = state.detail;
+    final goal = detail?.goal;
+    return BlocListener<GoalDetailCubit, GoalDetailState>(
+      listenWhen: (previous, current) =>
+          current.notice != null && current.notice != previous.notice,
+      listener: (context, state) => ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(state.notice!))),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(goal?.name ?? 'Meta'),
+          actions: [
+            if (goal != null) ...[
+              IconButton(
+                tooltip: 'Editar meta',
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: state.busy ? null : () => _edit(goal),
+              ),
+              IconButton(
+                tooltip: goal.archived ? 'Reativar meta' : 'Arquivar meta',
+                icon: Icon(
+                  goal.archived
+                      ? Icons.unarchive_outlined
+                      : Icons.archive_outlined,
+                ),
+                onPressed: state.busy
+                    ? null
+                    : () => cubit.setArchived(archived: !goal.archived),
+              ),
+            ],
+          ],
+        ),
+        body: RefreshIndicator(
+          onRefresh: cubit.load,
+          child: ListView(
+            padding: const EdgeInsets.all(SpendlySpacing.lg),
+            children: [
+              if (state.loading)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: SpendlySpacing.md),
+                  child: LinearProgressIndicator(
+                    semanticsLabel: 'Carregando meta',
+                  ),
+                ),
+              if (state.message != null) ...[
+                FormAlert(state.message!),
+                const SizedBox(height: SpendlySpacing.md),
+              ],
+              if (goal != null && detail != null) ...[
+                SpendlyCard(child: GoalProgress(goal: goal)),
+                const SizedBox(height: SpendlySpacing.lg),
+                if (!goal.archived) ...[
+                  MoneyField(
+                    key: ValueKey(_fieldKey),
+                    label: 'Valor do aporte',
+                    onChanged: (cents) => setState(() => _cents = cents),
+                  ),
+                  const SizedBox(height: SpendlySpacing.sm),
+                  OutlinedButton.icon(
+                    onPressed: _pickDate,
+                    icon: const Icon(Icons.event_outlined),
+                    label: Text('Data: ${formatDate(_date)}'),
+                  ),
+                  const SizedBox(height: SpendlySpacing.md),
+                  SpendlyButton(
+                    label: 'Registrar aporte',
+                    loading: state.busy,
+                    expand: true,
+                    onPressed: (_cents ?? 0) > 0 ? _contribute : null,
+                  ),
+                  const SizedBox(height: SpendlySpacing.xl),
+                ],
+                Text('Aportes', style: Theme.of(context).textTheme.titleSmall),
+                const SizedBox(height: SpendlySpacing.sm),
+                if (detail.contributions.isEmpty)
+                  const Text('Nenhum aporte ainda.')
+                else
+                  for (final item in detail.contributions)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(formatBrl(item.amountCents)),
+                      subtitle: Text(
+                        '${formatDate(item.date)} · ${item.registeredByName}',
+                      ),
+                      trailing: IconButton(
+                        tooltip:
+                            'Remover aporte de ${formatBrl(item.amountCents)}',
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: state.busy
+                            ? null
+                            : () => cubit.removeContribution(item.id),
+                      ),
+                    ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
