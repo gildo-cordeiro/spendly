@@ -63,6 +63,16 @@ enum class ErrorCode(val status: HttpStatus, val title: String, val defaultDetai
         "Sem orçamento anterior",
         "Não há orçamento de um mês anterior para repetir.",
     ),
+    INVALID_PERCENTAGES(
+        HttpStatus.BAD_REQUEST,
+        "Percentuais inválidos",
+        "Informe os três percentuais (necessidades, desejos e poupança) somando 100%.",
+    ),
+    NO_PREVIOUS_PLAN(
+        HttpStatus.CONFLICT,
+        "Sem planejamento anterior",
+        "Não há planejamento de um mês anterior para repetir.",
+    ),
     INVALID_PASSWORD_RESET_TOKEN(
         HttpStatus.BAD_REQUEST,
         "Link de redefinição inválido",

@@ -46,3 +46,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0018](0018-receitas-por-mes-de-referencia.md) | Registrar receitas por mês de referência com controle opcional | Aceita |
 | [0019](0019-pacotes-da-api-por-feature-e-camada.md) | Organizar os pacotes da API por feature e, dentro dela, por camada | Aceita |
 | [0020](0020-orcamento-mensal.md) | Orçamento mensal por usuário sobre o total do mês | Aceita |
+| [0021](0021-planejamento-50-30-20-por-mes.md) | Planejamento 50/30/20 guardado por mês | Aceita |

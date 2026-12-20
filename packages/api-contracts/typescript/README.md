@@ -90,6 +90,10 @@ All URIs are relative to *http://localhost*
 *IncomesApi* | [**getIncome**](docs/IncomesApi.md#getincome) | **GET** /v1/incomes/{id} | Devolve uma receita
 *IncomesApi* | [**listIncomes**](docs/IncomesApi.md#listincomes) | **GET** /v1/incomes | Lista as receitas do mês de referência, da mais recente para a mais antiga
 *IncomesApi* | [**updateIncome**](docs/IncomesApi.md#updateincome) | **PUT** /v1/incomes/{id} | Altera uma receita
+*PlansApi* | [**deleteMonthlyPlan**](docs/PlansApi.md#deletemonthlyplan) | **DELETE** /v1/plans/{month} | Remove o planejamento do mês
+*PlansApi* | [**getMonthlyPlan**](docs/PlansApi.md#getmonthlyplan) | **GET** /v1/plans/{month} | Planejamento 50/30/20 do mês com os indicadores por grupo
+*PlansApi* | [**repeatPreviousPlan**](docs/PlansApi.md#repeatpreviousplan) | **POST** /v1/plans/{month}/repeat-previous | Repete no mês a renda e os percentuais do planejamento mais recente anterior a ele
+*PlansApi* | [**setMonthlyPlan**](docs/PlansApi.md#setmonthlyplan) | **PUT** /v1/plans/{month} | Define a renda e os percentuais do mês
 *SummariesApi* | [**getMonthlySummary**](docs/SummariesApi.md#getmonthlysummary) | **GET** /v1/summaries/{month} | Resumo do mês: total, pago e pendente, categorias, grupos 50/30/20 e próximas parcelas
 
 
@@ -112,13 +116,16 @@ All URIs are relative to *http://localhost*
 - [ExpenseAuthor](docs/ExpenseAuthor.md)
 - [ExpenseRequest](docs/ExpenseRequest.md)
 - [FieldViolation](docs/FieldViolation.md)
+- [GroupIndicator](docs/GroupIndicator.md)
 - [Income](docs/Income.md)
 - [IncomeRequest](docs/IncomeRequest.md)
 - [Installment](docs/Installment.md)
 - [LoginRequest](docs/LoginRequest.md)
 - [MonthlyExpense](docs/MonthlyExpense.md)
+- [MonthlyPlan](docs/MonthlyPlan.md)
 - [MonthlySummary](docs/MonthlySummary.md)
 - [PasswordResetRequest](docs/PasswordResetRequest.md)
+- [PlanRequest](docs/PlanRequest.md)
 - [Preferences](docs/Preferences.md)
 - [PreferencesRequest](docs/PreferencesRequest.md)
 - [RefreshTokenRequest](docs/RefreshTokenRequest.md)

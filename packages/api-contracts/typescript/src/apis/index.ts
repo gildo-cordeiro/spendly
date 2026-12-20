@@ -7,4 +7,5 @@ export * from './BudgetsApi';
 export * from './CategoriesApi';
 export * from './ExpensesApi';
 export * from './IncomesApi';
+export * from './PlansApi';
 export * from './SummariesApi';

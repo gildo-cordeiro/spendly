@@ -1171,6 +1171,129 @@ paths:
       summary: Altera uma receita
       tags:
       - incomes
+  /v1/plans/{month}:
+    delete:
+      operationId: deleteMonthlyPlan
+      parameters:
+      - in: path
+        name: month
+        required: true
+        schema:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Remove o planejamento do mês
+      tags:
+      - plans
+    get:
+      description: Usa a renda e os percentuais guardados para o mês e só as parcelas
+        que vencem nele. Responde NOT_FOUND quando o mês não tem planejamento.
+      operationId: getMonthlyPlan
+      parameters:
+      - in: path
+        name: month
+        required: true
+        schema:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonthlyPlan"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Planejamento 50/30/20 do mês com os indicadores por grupo
+      tags:
+      - plans
+    put:
+      description: "Sem percentuais, vale 50/30/20. Os três juntos precisam somar\
+        \ 100% (INVALID_PERCENTAGES). Cada mês guarda a própria configuração, entã\
+        o mudar um mês não altera os anteriores."
+      operationId: setMonthlyPlan
+      parameters:
+      - in: path
+        name: month
+        required: true
+        schema:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlanRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonthlyPlan"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Define a renda e os percentuais do mês
+      tags:
+      - plans
+  /v1/plans/{month}/repeat-previous:
+    post:
+      description: "Sem planejamento anterior, responde NO_PREVIOUS_PLAN."
+      operationId: repeatPreviousPlan
+      parameters:
+      - in: path
+        name: month
+        required: true
+        schema:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonthlyPlan"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Repete no mês a renda e os percentuais do planejamento mais recente
+        anterior a ele
+      tags:
+      - plans
   /v1/summaries/{month}:
     get:
       description: "Considera só as parcelas que vencem no mês, das despesas registradas\
@@ -1476,6 +1599,8 @@ components:
       - INVALID_INSTALLMENTS
       - EXPENSE_HAS_PAID_INSTALLMENTS
       - NO_PREVIOUS_BUDGET
+      - INVALID_PERCENTAGES
+      - NO_PREVIOUS_PLAN
       - INVALID_PASSWORD_RESET_TOKEN
       - INVALID_VERIFICATION_TOKEN
       - INVALID_CREDENTIALS
@@ -1613,6 +1738,56 @@ components:
           type: string
       required:
       - message
+    GroupIndicator:
+      type: object
+      properties:
+        basisPoints:
+          type: integer
+          format: int32
+          description: Percentual do grupo em pontos-base (10000 = 100%)
+        budgetGroup:
+          type: string
+          description: "Grupo do método 50/30/20: necessidades, desejos, poupança\
+            \ ou ainda sem classificação"
+          enum:
+          - NEEDS
+          - WANTS
+          - SAVINGS
+          - UNCLASSIFIED
+        plannedCents:
+          type: integer
+          format: int64
+          description: Valor planejado em centavos; o resto da divisão fica nas necessidades
+        remainingCents:
+          type: integer
+          format: int64
+          description: Planejado menos usado em centavos; negativo quando estourou
+        status:
+          type: string
+          description: "ON_TRACK até 80% usado, NEAR_LIMIT de 80% a 100%, EXCEEDED\
+            \ acima do planejado"
+          enum:
+          - ON_TRACK
+          - NEAR_LIMIT
+          - EXCEEDED
+        usedBasisPoints:
+          type: integer
+          format: int64
+          description: Parte do planejado usada em pontos-base (10000 = 100%); 0 se
+            o planejado é zero
+        usedCents:
+          type: integer
+          format: int64
+          description: "Gasto do grupo no mês em centavos, só parcelas que vencem\
+            \ no mês"
+      required:
+      - basisPoints
+      - budgetGroup
+      - plannedCents
+      - remainingCents
+      - status
+      - usedBasisPoints
+      - usedCents
     Income:
       type: object
       properties:
@@ -1722,6 +1897,32 @@ components:
       required:
       - expense
       - installment
+    MonthlyPlan:
+      type: object
+      properties:
+        groups:
+          type: array
+          description: "Necessidades, desejos e poupança, nesta ordem"
+          items:
+            $ref: "#/components/schemas/GroupIndicator"
+        incomeCents:
+          type: integer
+          format: int64
+          description: Renda do mês em centavos
+        month:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+        unclassifiedCents:
+          type: integer
+          format: int64
+          description: "Gasto em categorias sem classificação, fora dos três grupos,\
+            \ em centavos"
+      required:
+      - groups
+      - incomeCents
+      - month
+      - unclassifiedCents
     MonthlySummary:
       type: object
       properties:
@@ -1798,6 +1999,40 @@ components:
           minLength: 0
       required:
       - email
+    PlanRequest:
+      type: object
+      properties:
+        incomeCents:
+          type: integer
+          format: int64
+          description: Renda do mês em centavos
+          example: 500000
+          exclusiveMinimum: 0
+          maximum: 100000000000
+        needsBasisPoints:
+          type: integer
+          format: int32
+          description: Necessidades em pontos-base (10000 = 100%); sem os três percentuais
+            vale 50/30/20
+          example: 5000
+          maximum: 10000
+          minimum: 0
+        savingsBasisPoints:
+          type: integer
+          format: int32
+          description: Poupança em pontos-base (10000 = 100%)
+          example: 2000
+          maximum: 10000
+          minimum: 0
+        wantsBasisPoints:
+          type: integer
+          format: int32
+          description: Desejos em pontos-base (10000 = 100%)
+          example: 3000
+          maximum: 10000
+          minimum: 0
+      required:
+      - incomeCents
     Preferences:
       type: object
       properties:
