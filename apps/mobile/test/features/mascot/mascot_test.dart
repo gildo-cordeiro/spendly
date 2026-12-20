@@ -118,6 +118,7 @@ void main() {
 
   group('humor do mês', () {
     testWidgets('mostra o mascote escolhido na pose do humor', (tester) async {
+      final semantics = tester.ensureSemantics();
       api
         ..on(
           preferences,
@@ -142,6 +143,7 @@ void main() {
         find.bySemanticsLabel('Seu mascote, humor preocupado'),
         findsOneWidget,
       );
+      semantics.dispose();
     });
 
     testWidgets('some quando o humor não carrega', (tester) async {
@@ -155,6 +157,7 @@ void main() {
     testWidgets(
       'no perfil Casal mostra os dois mascotes sem pedir a preferência',
       (tester) async {
+        final semantics = tester.ensureSemantics();
         repository.useProfile('COUPLE');
         api.on(
           mood,
@@ -168,6 +171,7 @@ void main() {
           findsOneWidget,
         );
         expect(api.requestsTo(preferences), isEmpty);
+        semantics.dispose();
       },
     );
   });
