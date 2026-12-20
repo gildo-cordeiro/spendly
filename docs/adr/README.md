@@ -40,3 +40,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0012](0012-estado-e-sessao-do-app-mobile.md) | Usar Cubit (flutter_bloc) para estado e DI e guardar a sessão do app no Keystore | Aceita |
 | [0013](0013-estilo-da-web-com-tailwind-e-shadcn.md) | Estilizar a web com Tailwind CSS e componentes no padrão shadcn/ui | Aceita |
 | [0014](0014-modo-escuro-do-app-mobile.md) | Modo escuro do app com paleta por tema e preferência no aparelho | Aceita |
+| [0015](0015-envio-de-email-pelo-brevo.md) | Enviar e-mails pela API transacional do Brevo, com log como alternativa | Aceita |
