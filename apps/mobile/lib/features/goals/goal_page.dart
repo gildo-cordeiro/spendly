@@ -71,6 +71,44 @@ class _GoalViewState extends State<GoalView> {
     }
   }
 
+  Future<void> _toggleArchived(Goal goal) async {
+    final changed = await context.read<GoalDetailCubit>().setArchived(
+      archived: !goal.archived,
+    );
+    if (changed && mounted) {
+      setState(() {
+        _cents = null;
+        _fieldKey++;
+      });
+    }
+  }
+
+  Future<void> _confirmRemoval(GoalContribution item) async {
+    final cubit = context.read<GoalDetailCubit>();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Remover aporte?'),
+        content: Text(
+          'O aporte de ${formatBrl(item.amountCents)} sai do progresso da meta.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Remover'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await cubit.removeContribution(item.id);
+    }
+  }
+
   Future<void> _edit(Goal goal) async {
     final cubit = context.read<GoalDetailCubit>();
     final message = await GoalFormPage.open(context, goal: goal);
@@ -113,9 +151,7 @@ class _GoalViewState extends State<GoalView> {
                       ? Icons.unarchive_outlined
                       : Icons.archive_outlined,
                 ),
-                onPressed: state.busy
-                    ? null
-                    : () => cubit.setArchived(archived: !goal.archived),
+                onPressed: state.busy ? null : () => _toggleArchived(goal),
               ),
             ],
           ],
@@ -178,7 +214,7 @@ class _GoalViewState extends State<GoalView> {
                         icon: const Icon(Icons.delete_outline),
                         onPressed: state.busy
                             ? null
-                            : () => cubit.removeContribution(item.id),
+                            : () => _confirmRemoval(item),
                       ),
                     ),
               ],

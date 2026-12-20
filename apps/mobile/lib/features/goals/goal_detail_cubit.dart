@@ -32,20 +32,27 @@ class GoalDetailCubit extends Cubit<GoalDetailState>
 
   final ExpenseRepository _repository;
   final String goalId;
+  var _request = 0;
 
   Future<void> load() async {
-    safeEmit(GoalDetailState(detail: state.detail));
+    final request = ++_request;
+    final kept = state.detail;
+    safeEmit(GoalDetailState(detail: kept));
     try {
       final detail = await _repository.getGoal(goalId);
-      safeEmit(GoalDetailState(detail: detail, loading: false));
+      if (request == _request) {
+        safeEmit(GoalDetailState(detail: detail, loading: false));
+      }
     } on ApiFailure catch (failure) {
-      safeEmit(
-        GoalDetailState(
-          detail: state.detail,
-          loading: false,
-          message: failure.message,
-        ),
-      );
+      if (request == _request) {
+        safeEmit(
+          GoalDetailState(
+            detail: kept,
+            loading: false,
+            message: failure.message,
+          ),
+        );
+      }
     }
   }
 
@@ -72,7 +79,9 @@ class GoalDetailCubit extends Cubit<GoalDetailState>
   );
 
   Future<bool> _run(Future<GoalDetail> Function() action, String notice) async {
+    if (state.busy) return false;
     final kept = state.detail;
+    _request++;
     safeEmit(GoalDetailState(detail: kept, loading: false, busy: true));
     try {
       final detail = await action();

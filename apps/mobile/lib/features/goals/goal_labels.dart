@@ -6,7 +6,7 @@ String goalStatusLabel(Goal goal) {
     GoalStatusEnum.IN_PROGRESS => 'Em andamento',
     GoalStatusEnum.ACHIEVED => 'Meta atingida',
     GoalStatusEnum.OVERDUE => 'Prazo vencido',
-    _ => '',
+    _ => 'Em andamento',
   };
 }
 

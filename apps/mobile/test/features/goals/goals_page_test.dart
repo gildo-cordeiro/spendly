@@ -126,6 +126,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Remover aporte de R\$ 250,00'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Remover'));
+    await tester.pumpAndSettle();
 
     expect(find.text('Nenhum aporte ainda.'), findsOneWidget);
   });
