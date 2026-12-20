@@ -28,3 +28,7 @@ opacos já têm formato definido (ADR 0008).
 
 - O limite por IP (#73) também deve cobrir o pedido de recuperação.
 - Tokens vencidos ficam na tabela até uma limpeza periódica (junto da #74).
+- O envio é síncrono no listener pós-commit (como a verificação de e-mail), então o pedido demora
+  mais quando a conta existe e dá para enumerar contas pelo tempo de resposta. Torná-lo
+  assíncrono, nos dois fluxos, fica para junto do limite por IP (#73).
+- A troca de senha não marca o e-mail como verificado.

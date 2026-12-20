@@ -39,7 +39,7 @@ internal class PasswordResetEmailListener(
         try {
             emailSender.send(message)
         } catch (e: RuntimeException) {
-            log.warn("Falha ao enviar o e-mail de recuperação de senha", e)
+            log.warn("Falha ao enviar o e-mail de recuperação de senha: {}", e::class.simpleName)
         }
     }
 }
