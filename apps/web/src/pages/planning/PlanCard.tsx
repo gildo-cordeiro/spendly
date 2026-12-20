@@ -90,7 +90,7 @@ export function PlanCard({ month, plan, actions }: PlanCardProps) {
   )
 }
 
-function Indicators({ plan }: { plan: MonthlyPlan }) {
+export function Indicators({ plan }: { plan: MonthlyPlan }) {
   return (
     <div className="flex flex-col gap-4" role="list" aria-label="Indicadores do 50/30/20">
       {plan.groups.map((group) => {

@@ -18,6 +18,8 @@ import { type ExpenseScope, useExpensesGateway } from '../expenses/expensesGatew
 import { useApiResource } from '../expenses/useApiResource'
 import { PageHeader } from '../PageHeader'
 import { MonthTotals, MonthTotalsSkeleton } from '../summary/MonthTotals'
+import { PaymentMethodCard, PlanTargetsCard } from './DistributionCards'
+import { HistoryCard } from './HistoryCard'
 
 const scopeChoices: { value: ExpenseScope | undefined; label: string }[] = [
   { value: undefined, label: 'Tudo' },
@@ -75,6 +77,11 @@ export function DashboardPage() {
               <BudgetGroupsCard summary={data} />
               <UpcomingCard installments={data.upcomingInstallments} />
             </div>
+          </div>
+          <HistoryCard month={month} />
+          <div className="grid gap-6 lg:grid-cols-2">
+            <PlanTargetsCard month={month} />
+            <PaymentMethodCard month={month} scope={scope} />
           </div>
         </div>
       )}

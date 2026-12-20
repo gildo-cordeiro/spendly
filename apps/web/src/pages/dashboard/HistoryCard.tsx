@@ -1,0 +1,175 @@
+import type { MonthPoint } from '@spendly/api-client'
+import { LineChart } from 'lucide-react'
+import { useState } from 'react'
+import { Card, Select } from '../../components/ui'
+import { cn } from '../../lib/cn'
+import { formatBrl } from '../../lib/money'
+import { addMonths, formatReferenceMonth, type ReferenceMonth } from '../../lib/referenceMonth'
+import { ErrorMessage } from '../ErrorMessage'
+import { useExpensesGateway } from '../expenses/expensesGateway'
+import { useApiResource } from '../expenses/useApiResource'
+
+const periods = [
+  { value: '3', label: 'Últimos 3 meses' },
+  { value: '6', label: 'Últimos 6 meses' },
+  { value: '12', label: 'Últimos 12 meses' },
+]
+
+const shortMonth = new Intl.DateTimeFormat('pt-BR', { month: 'short', year: '2-digit', timeZone: 'UTC' })
+
+function shortLabel(month: string) {
+  const [year, value] = month.split('-').map(Number)
+  return shortMonth.format(new Date(Date.UTC(year, value - 1, 1))).replace('.', '')
+}
+
+function heightOf(cents: number, highest: number) {
+  return highest > 0 ? `${Math.max((cents / highest) * 100, cents > 0 ? 2 : 0)}%` : '0%'
+}
+
+export function HistoryCard({ month }: { month: ReferenceMonth }) {
+  const gateway = useExpensesGateway()
+  const [period, setPeriod] = useState('6')
+  const from = addMonths(month, -(Number(period) - 1))
+  const history = useApiResource(`history:${from}:${month}`, () => gateway.monthlyHistory(from, month))
+  const points = history.data
+
+  return (
+    <Card heading="Receitas e despesas">
+      <div className="flex flex-col gap-5" aria-busy={history.loading || undefined}>
+        <p className="text-sm text-muted-foreground">Inclui despesas pessoais e compartilhadas; o filtro acima não se aplica a este card.</p>
+        <Select label="Período" options={periods} value={period} onChange={(event) => setPeriod(event.target.value)} />
+        {history.failure ? (
+          <ErrorMessage failure={history.failure} onRetry={history.reload} />
+        ) : !points ? (
+          <div className="h-56 animate-pulse rounded-2xl bg-muted" role="status" aria-label="Carregando histórico" />
+        ) : points.length === 0 ? (
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <LineChart className="size-4" aria-hidden="true" />
+            Sem histórico no período.
+          </p>
+        ) : (
+          <HistoryContent points={points} selected={month} />
+        )}
+      </div>
+    </Card>
+  )
+}
+
+function HistoryContent({ points, selected }: { points: MonthPoint[]; selected: string }) {
+  const hasIncome = points.some((point) => point.incomeCents != null)
+  const highest = Math.max(...points.map((point) => Math.max(point.expensesCents, point.incomeCents ?? 0)))
+  const current = points.find((point) => point.month === selected)
+  const previous = points.find((point) => point.month === addMonths(selected, -1))
+
+  return (
+    <>
+      <ul className="flex flex-wrap gap-4 text-sm" aria-label="Legenda">
+        <LegendItem tone="bg-primary" label="Despesas" />
+        {hasIncome && <LegendItem tone="bg-accent" label="Receitas" />}
+      </ul>
+      <div className="flex h-48 items-end gap-2 border-b border-border/70" role="img" aria-label={chartDescription(points, hasIncome, selected)}>
+        {points.map((point) => (
+          <div key={point.month} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-1">
+            <div className="flex flex-1 items-end justify-center gap-1">
+              <div
+                className={cn('w-full max-w-6 rounded-t-md bg-primary transition-[height] duration-500', point.month === selected && 'ring-2 ring-ring ring-offset-1')}
+                style={{ height: heightOf(point.expensesCents, highest) }}
+              />
+              {hasIncome && (
+                <div
+                  className="w-full max-w-6 rounded-t-md bg-accent transition-[height] duration-500"
+                  style={{ height: heightOf(point.incomeCents ?? 0, highest) }}
+                />
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="flex gap-2 text-center text-xs text-muted-foreground" aria-hidden="true">
+        {points.map((point) => (
+          <span key={point.month} className={cn('min-w-0 flex-1 truncate', point.month === selected && 'font-semibold text-foreground')}>
+            {shortLabel(point.month)}
+          </span>
+        ))}
+      </div>
+
+      {current && previous && <Comparison current={current} previous={previous} hasIncome={hasIncome} />}
+
+      <details className="group rounded-xl border border-border/70 px-4 py-3">
+        <summary className="cursor-pointer text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          Consultar histórico mês a mês
+        </summary>
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full text-sm tabular-nums">
+            <caption className="sr-only">Histórico financeiro por mês</caption>
+            <thead>
+              <tr className="text-left text-muted-foreground">
+                <th scope="col" className="py-1.5 pr-3 font-medium">Mês</th>
+                <th scope="col" className="py-1.5 pr-3 text-right font-medium">Despesas</th>
+                <th scope="col" className="py-1.5 pr-3 text-right font-medium">Pago</th>
+                {hasIncome && <th scope="col" className="py-1.5 pr-3 text-right font-medium">Receitas</th>}
+                {hasIncome && <th scope="col" className="py-1.5 text-right font-medium">Saldo</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {[...points].reverse().map((point) => (
+                <tr key={point.month} className="border-t border-border/60">
+                  <th scope="row" className="py-1.5 pr-3 text-left font-medium">{formatReferenceMonth(point.month)}</th>
+                  <td className="py-1.5 pr-3 text-right">{formatBrl(point.expensesCents)}</td>
+                  <td className="py-1.5 pr-3 text-right">{formatBrl(point.paidCents)}</td>
+                  {hasIncome && <td className="py-1.5 pr-3 text-right">{money(point.incomeCents)}</td>}
+                  {hasIncome && <td className="py-1.5 text-right">{money(point.balanceCents)}</td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </>
+  )
+}
+
+function money(cents: number | null | undefined) {
+  return cents == null ? '—' : formatBrl(cents)
+}
+
+function chartDescription(points: MonthPoint[], hasIncome: boolean, selected: string) {
+  const items = points.map(
+    (point) =>
+      `${formatReferenceMonth(point.month)}${point.month === selected ? ' (mês selecionado)' : ''}: despesas ${formatBrl(point.expensesCents)}${hasIncome ? `, receitas ${money(point.incomeCents)}` : ''}`,
+  )
+  return `Gráfico de barras por mês. ${items.join('; ')}.`
+}
+
+function LegendItem({ tone, label }: { tone: string; label: string }) {
+  return (
+    <li className="flex items-center gap-2">
+      <span className={cn('size-3 rounded-sm', tone)} aria-hidden="true" />
+      {label}
+    </li>
+  )
+}
+
+function Comparison({ current, previous, hasIncome }: { current: MonthPoint; previous: MonthPoint; hasIncome: boolean }) {
+  return (
+    <section aria-label="Comparação com o mês anterior" className="grid gap-3 sm:grid-cols-2">
+      <ComparisonColumn title={formatReferenceMonth(current.month)} point={current} hasIncome={hasIncome} />
+      <ComparisonColumn title={formatReferenceMonth(previous.month)} point={previous} hasIncome={hasIncome} />
+    </section>
+  )
+}
+
+function ComparisonColumn({ title, point, hasIncome }: { title: string; point: MonthPoint; hasIncome: boolean }) {
+  return (
+    <dl className="rounded-xl bg-secondary/60 p-3 text-sm">
+      <dt className="font-semibold">{title}</dt>
+      <dd className="mt-1 flex justify-between tabular-nums"><span className="text-muted-foreground">Despesas</span>{formatBrl(point.expensesCents)}</dd>
+      {hasIncome && (
+        <>
+          <dd className="flex justify-between tabular-nums"><span className="text-muted-foreground">Receitas</span>{money(point.incomeCents)}</dd>
+          <dd className="flex justify-between tabular-nums"><span className="text-muted-foreground">Saldo</span>{money(point.balanceCents)}</dd>
+        </>
+      )}
+    </dl>
+  )
+}

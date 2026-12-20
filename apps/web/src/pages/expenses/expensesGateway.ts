@@ -12,9 +12,12 @@ import {
   type ExpenseRequest,
   type ExpenseScopeEnum,
   ExpensesApi,
+  HistoryApi,
   type Income,
   type IncomeRequest,
   IncomesApi,
+  type MonthDistribution,
+  type MonthPoint,
   type MonthlyExpense,
   type MonthlyPlan,
   type MonthlySummary,
@@ -52,6 +55,8 @@ export type ExpensesGateway = {
   deleteExpense(id: string): Promise<void>
   payInstallment(id: string, number: number): Promise<Expense>
   unpayInstallment(id: string, number: number): Promise<Expense>
+  monthlyHistory(from: string, to: string): Promise<MonthPoint[]>
+  monthDistribution(month: string, scope: ExpenseScope | undefined): Promise<MonthDistribution>
   monthlyPlan(month: string): Promise<MonthlyPlan | null>
   setMonthlyPlan(month: string, request: PlanRequest): Promise<MonthlyPlan>
   repeatPreviousPlan(month: string): Promise<MonthlyPlan>
@@ -110,6 +115,10 @@ export function apiExpensesGateway(session: AuthSession): ExpensesGateway {
     deleteExpense: (id) => expenses((api) => api.deleteExpense({ id })),
     payInstallment: (id, number) => expenses((api) => api.payInstallment({ id, number })),
     unpayInstallment: (id, number) => expenses((api) => api.unpayInstallment({ id, number })),
+    monthlyHistory: (from, to) =>
+      session.authorized((token) => new HistoryApi(configuration(token)).listMonthlyHistory({ from, to })),
+    monthDistribution: (month, scope) =>
+      session.authorized((token) => new HistoryApi(configuration(token)).getMonthDistribution({ month, scope })),
     monthlyPlan: (month) => orNotFound(plans((api) => api.getMonthlyPlan({ month }))),
     setMonthlyPlan: (month, request) => plans((api) => api.setMonthlyPlan({ month, planRequest: request })),
     repeatPreviousPlan: (month) => plans((api) => api.repeatPreviousPlan({ month })),
