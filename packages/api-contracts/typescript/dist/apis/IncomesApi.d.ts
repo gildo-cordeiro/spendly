@@ -17,24 +17,40 @@ export interface CreateIncomeRequest {
      *
      */
     incomeRequest: IncomeRequest;
+    /**
+     *
+     */
+    profile?: CreateIncomeProfileEnum;
 }
 export interface DeleteIncomeRequest {
     /**
      *
      */
     id: string;
+    /**
+     *
+     */
+    profile?: DeleteIncomeProfileEnum;
 }
 export interface GetIncomeRequest {
     /**
      *
      */
     id: string;
+    /**
+     *
+     */
+    profile?: GetIncomeProfileEnum;
 }
 export interface ListIncomesRequest {
     /**
      *
      */
     month: string;
+    /**
+     *
+     */
+    profile?: ListIncomesProfileEnum;
 }
 export interface UpdateIncomeRequest {
     /**
@@ -45,6 +61,10 @@ export interface UpdateIncomeRequest {
      *
      */
     incomeRequest: IncomeRequest;
+    /**
+     *
+     */
+    profile?: UpdateIncomeProfileEnum;
 }
 /**
  *
@@ -111,3 +131,43 @@ export declare class IncomesApi extends runtime.BaseAPI {
      */
     updateIncome(requestParameters: UpdateIncomeRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Income>;
 }
+/**
+ * @export
+ */
+export declare const CreateIncomeProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type CreateIncomeProfileEnum = typeof CreateIncomeProfileEnum[keyof typeof CreateIncomeProfileEnum];
+/**
+ * @export
+ */
+export declare const DeleteIncomeProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type DeleteIncomeProfileEnum = typeof DeleteIncomeProfileEnum[keyof typeof DeleteIncomeProfileEnum];
+/**
+ * @export
+ */
+export declare const GetIncomeProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type GetIncomeProfileEnum = typeof GetIncomeProfileEnum[keyof typeof GetIncomeProfileEnum];
+/**
+ * @export
+ */
+export declare const ListIncomesProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type ListIncomesProfileEnum = typeof ListIncomesProfileEnum[keyof typeof ListIncomesProfileEnum];
+/**
+ * @export
+ */
+export declare const UpdateIncomeProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type UpdateIncomeProfileEnum = typeof UpdateIncomeProfileEnum[keyof typeof UpdateIncomeProfileEnum];

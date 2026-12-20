@@ -12,7 +12,6 @@ import app.spendly.api.sharedaccount.domain.Ownership
 import app.spendly.api.income.repository.IncomeRepository
 import app.spendly.api.user.repository.UserRepository
 import java.time.YearMonth
-import java.util.UUID
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
@@ -84,13 +83,13 @@ class MonthlySummaryService(
             byCategory = byCategory,
             byBudgetGroup = byGroup,
             upcoming = upcoming.map { UpcomingInstallment(expensesById.getValue(it.expenseId), categoryOf(it), it) },
-            incomeCents = if (owner.personal) incomeCents(owner.userId, month) else null,
-            budget = if (owner.personal) budgetStatus(owner, month) else null,
+            incomeCents = incomeCents(owner, month),
+            budget = budgetStatus(owner, month),
         )
     }
 
     private fun budgetStatus(owner: Ownership, month: YearMonth): BudgetStatus? =
-        budgets.findByUserIdAndMonth(owner.userId, month)?.let {
+        budgets.findForMonth(owner, month)?.let {
             val spentCents = installments.findDueBetween(owner, month.atDay(1), month.atEndOfMonth())
                 .sumOf { installment -> installment.amountCents }
             BudgetStatus(
@@ -100,8 +99,8 @@ class MonthlySummaryService(
             )
         }
 
-    private fun incomeCents(userId: UUID, month: YearMonth): Long? {
-        val enabled = users.findByIdOrNull(userId)?.incomeTrackingEnabled == true
-        return if (enabled) incomes.totalOfMonth(userId, month) else null
+    private fun incomeCents(owner: Ownership, month: YearMonth): Long? {
+        val enabled = users.findByIdOrNull(owner.userId)?.incomeTrackingEnabled == true
+        return if (enabled) incomes.totalOfMonth(owner, month) else null
     }
 }

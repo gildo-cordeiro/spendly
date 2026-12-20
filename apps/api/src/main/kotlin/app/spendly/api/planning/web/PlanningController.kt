@@ -1,6 +1,8 @@
 package app.spendly.api.planning.web
 
 import app.spendly.api.planning.service.PlanningService
+import app.spendly.api.sharedaccount.domain.Profile
+import app.spendly.api.sharedaccount.service.ProfileResolver
 import app.spendly.api.user.web.userId
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
@@ -25,7 +28,7 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/plans")
 @Tag(name = "plans")
 @SecurityRequirement(name = "bearerAuth")
-internal class PlanningController(private val planning: PlanningService) {
+internal class PlanningController(private val planning: PlanningService, private val profiles: ProfileResolver) {
 
     @GetMapping(path = ["/{month}"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
@@ -34,8 +37,12 @@ internal class PlanningController(private val planning: PlanningService) {
         description = "Usa a renda e os percentuais guardados para o mês e só as parcelas que vencem nele. " +
             "Responde NOT_FOUND quando o mês não tem planejamento.",
     )
-    fun get(@AuthenticationPrincipal jwt: Jwt, @PathVariable month: YearMonth): MonthlyPlanResponse =
-        MonthlyPlanResponse.from(planning.indicators(jwt.userId, month))
+    fun get(
+        @AuthenticationPrincipal jwt: Jwt,
+        @PathVariable month: YearMonth,
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
+    ): MonthlyPlanResponse =
+        MonthlyPlanResponse.from(planning.indicators(profiles.resolve(jwt.userId, profile), month))
 
     @PutMapping(path = ["/{month}"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
@@ -48,7 +55,8 @@ internal class PlanningController(private val planning: PlanningService) {
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable month: YearMonth,
         @Valid @RequestBody request: PlanRequest,
-    ): MonthlyPlanResponse = MonthlyPlanResponse.from(planning.set(jwt.userId, month, request.toDetails()))
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
+    ): MonthlyPlanResponse = MonthlyPlanResponse.from(planning.set(profiles.resolve(jwt.userId, profile), month, request.toDetails()))
 
     @PostMapping(path = ["/{month}/repeat-previous"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
@@ -56,13 +64,21 @@ internal class PlanningController(private val planning: PlanningService) {
         summary = "Repete no mês a renda e os percentuais do planejamento mais recente anterior a ele",
         description = "Sem planejamento anterior, responde NO_PREVIOUS_PLAN.",
     )
-    fun repeatPrevious(@AuthenticationPrincipal jwt: Jwt, @PathVariable month: YearMonth): MonthlyPlanResponse =
-        MonthlyPlanResponse.from(planning.repeatPrevious(jwt.userId, month))
+    fun repeatPrevious(
+        @AuthenticationPrincipal jwt: Jwt,
+        @PathVariable month: YearMonth,
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
+    ): MonthlyPlanResponse =
+        MonthlyPlanResponse.from(planning.repeatPrevious(profiles.resolve(jwt.userId, profile), month))
 
     @DeleteMapping("/{month}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(operationId = "deleteMonthlyPlan", summary = "Remove o planejamento do mês")
-    fun delete(@AuthenticationPrincipal jwt: Jwt, @PathVariable month: YearMonth) {
-        planning.remove(jwt.userId, month)
+    fun delete(
+        @AuthenticationPrincipal jwt: Jwt,
+        @PathVariable month: YearMonth,
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
+    ) {
+        planning.remove(profiles.resolve(jwt.userId, profile), month)
     }
 }

@@ -40,8 +40,10 @@ no resumo conjunto.
   a que atribuí-las.
 - Mudança incompatível: `scope` sai de `Expense`/`ExpenseRequest` e os clientes passam a enviar `profile`; app e web
   deixam de oferecer o filtro Tudo/Pessoais/Compartilhadas até o seletor Pessoal / Casal (#45, #46).
-- Receita, orçamento e planejamento 50/30/20 seguem só no perfil pessoal; no do casal `incomeCents` e `budget`
-  vêm nulos. O suporte do casal a eles vem na sequência da #43.
+- Receita, orçamento e planejamento 50/30/20 também seguem o perfil (#43): os endpoints `/incomes`, `/budgets` e
+  `/plans` aceitam `profile`, cada conta tem um orçamento e um planejamento por mês (V14 acrescenta
+  `monthly_plans.shared_account_id` e os índices únicos parciais) e qualquer integrante os altera. A receita do
+  resumo e do histórico aparece quando quem consulta ativou o acompanhamento de receitas na sua conta.
 
 ## Alternativas consideradas
 

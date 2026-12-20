@@ -22,7 +22,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.IncomesApi = void 0;
+exports.UpdateIncomeProfileEnum = exports.ListIncomesProfileEnum = exports.GetIncomeProfileEnum = exports.DeleteIncomeProfileEnum = exports.CreateIncomeProfileEnum = exports.IncomesApi = void 0;
 const runtime = require("../runtime");
 const Income_1 = require("../models/Income");
 const IncomeRequest_1 = require("../models/IncomeRequest");
@@ -39,6 +39,9 @@ class IncomesApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('incomeRequest', 'Required parameter "incomeRequest" was null or undefined when calling createIncome().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             headerParameters['Content-Type'] = 'application/json';
             if (this.configuration && this.configuration.accessToken) {
@@ -86,6 +89,9 @@ class IncomesApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('id', 'Required parameter "id" was null or undefined when calling deleteIncome().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
                 const token = this.configuration.accessToken;
@@ -131,6 +137,9 @@ class IncomesApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('id', 'Required parameter "id" was null or undefined when calling getIncome().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
                 const token = this.configuration.accessToken;
@@ -180,6 +189,9 @@ class IncomesApi extends runtime.BaseAPI {
             if (requestParameters['month'] != null) {
                 queryParameters['month'] = requestParameters['month'];
             }
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
                 const token = this.configuration.accessToken;
@@ -228,6 +240,9 @@ class IncomesApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('incomeRequest', 'Required parameter "incomeRequest" was null or undefined when calling updateIncome().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             headerParameters['Content-Type'] = 'application/json';
             if (this.configuration && this.configuration.accessToken) {
@@ -269,3 +284,38 @@ class IncomesApi extends runtime.BaseAPI {
     }
 }
 exports.IncomesApi = IncomesApi;
+/**
+ * @export
+ */
+exports.CreateIncomeProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+exports.DeleteIncomeProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+exports.GetIncomeProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+exports.ListIncomesProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+exports.UpdateIncomeProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};

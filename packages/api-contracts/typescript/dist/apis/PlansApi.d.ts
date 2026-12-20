@@ -17,18 +17,30 @@ export interface DeleteMonthlyPlanRequest {
      *
      */
     month: string;
+    /**
+     *
+     */
+    profile?: DeleteMonthlyPlanProfileEnum;
 }
 export interface GetMonthlyPlanRequest {
     /**
      *
      */
     month: string;
+    /**
+     *
+     */
+    profile?: GetMonthlyPlanProfileEnum;
 }
 export interface RepeatPreviousPlanRequest {
     /**
      *
      */
     month: string;
+    /**
+     *
+     */
+    profile?: RepeatPreviousPlanProfileEnum;
 }
 export interface SetMonthlyPlanRequest {
     /**
@@ -39,6 +51,10 @@ export interface SetMonthlyPlanRequest {
      *
      */
     planRequest: PlanRequest;
+    /**
+     *
+     */
+    profile?: SetMonthlyPlanProfileEnum;
 }
 /**
  *
@@ -99,3 +115,35 @@ export declare class PlansApi extends runtime.BaseAPI {
      */
     setMonthlyPlan(requestParameters: SetMonthlyPlanRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MonthlyPlan>;
 }
+/**
+ * @export
+ */
+export declare const DeleteMonthlyPlanProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type DeleteMonthlyPlanProfileEnum = typeof DeleteMonthlyPlanProfileEnum[keyof typeof DeleteMonthlyPlanProfileEnum];
+/**
+ * @export
+ */
+export declare const GetMonthlyPlanProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type GetMonthlyPlanProfileEnum = typeof GetMonthlyPlanProfileEnum[keyof typeof GetMonthlyPlanProfileEnum];
+/**
+ * @export
+ */
+export declare const RepeatPreviousPlanProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type RepeatPreviousPlanProfileEnum = typeof RepeatPreviousPlanProfileEnum[keyof typeof RepeatPreviousPlanProfileEnum];
+/**
+ * @export
+ */
+export declare const SetMonthlyPlanProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type SetMonthlyPlanProfileEnum = typeof SetMonthlyPlanProfileEnum[keyof typeof SetMonthlyPlanProfileEnum];

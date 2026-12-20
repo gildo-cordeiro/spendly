@@ -14,7 +14,7 @@ All URIs are relative to *http://localhost*
 
 ## createIncome
 
-> Income createIncome(incomeRequest)
+> Income createIncome(incomeRequest, profile)
 
 Registra uma receita do usuário logado
 
@@ -38,6 +38,8 @@ async function example() {
   const body = {
     // IncomeRequest
     incomeRequest: ...,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies CreateIncomeRequest;
 
   try {
@@ -58,6 +60,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **incomeRequest** | [IncomeRequest](IncomeRequest.md) |  | |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
@@ -84,7 +87,7 @@ example().catch(console.error);
 
 ## deleteIncome
 
-> deleteIncome(id)
+> deleteIncome(id, profile)
 
 Exclui uma receita
 
@@ -108,6 +111,8 @@ async function example() {
   const body = {
     // string
     id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies DeleteIncomeRequest;
 
   try {
@@ -128,6 +133,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **id** | `string` |  | [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
@@ -154,7 +160,7 @@ example().catch(console.error);
 
 ## getIncome
 
-> Income getIncome(id)
+> Income getIncome(id, profile)
 
 Devolve uma receita
 
@@ -178,6 +184,8 @@ async function example() {
   const body = {
     // string
     id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies GetIncomeRequest;
 
   try {
@@ -198,6 +206,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **id** | `string` |  | [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
@@ -224,7 +233,7 @@ example().catch(console.error);
 
 ## listIncomes
 
-> Array&lt;Income&gt; listIncomes(month)
+> Array&lt;Income&gt; listIncomes(month, profile)
 
 Lista as receitas do mês de referência, da mais recente para a mais antiga
 
@@ -248,6 +257,8 @@ async function example() {
   const body = {
     // string
     month: 2026-12,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies ListIncomesRequest;
 
   try {
@@ -268,6 +279,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **month** | `string` |  | [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
@@ -294,7 +306,7 @@ example().catch(console.error);
 
 ## updateIncome
 
-> Income updateIncome(id, incomeRequest)
+> Income updateIncome(id, incomeRequest, profile)
 
 Altera uma receita
 
@@ -320,6 +332,8 @@ async function example() {
     id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
     // IncomeRequest
     incomeRequest: ...,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies UpdateIncomeRequest;
 
   try {
@@ -341,6 +355,7 @@ example().catch(console.error);
 |------------- | ------------- | ------------- | -------------|
 | **id** | `string` |  | [Defaults to `undefined`] |
 | **incomeRequest** | [IncomeRequest](IncomeRequest.md) |  | |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 

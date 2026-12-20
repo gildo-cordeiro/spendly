@@ -13,7 +13,7 @@ All URIs are relative to *http://localhost*
 
 ## deleteBudget
 
-> deleteBudget(month)
+> deleteBudget(month, profile)
 
 Remove o orçamento do mês
 
@@ -37,6 +37,8 @@ async function example() {
   const body = {
     // string
     month: 2026-12,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies DeleteBudgetRequest;
 
   try {
@@ -57,6 +59,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **month** | `string` |  | [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
@@ -83,7 +86,7 @@ example().catch(console.error);
 
 ## getBudget
 
-> Budget getBudget(month)
+> Budget getBudget(month, profile)
 
 Devolve o orçamento configurado para o mês
 
@@ -109,6 +112,8 @@ async function example() {
   const body = {
     // string
     month: 2026-12,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies GetBudgetRequest;
 
   try {
@@ -129,6 +134,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **month** | `string` |  | [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
@@ -155,7 +161,7 @@ example().catch(console.error);
 
 ## repeatPreviousBudget
 
-> Budget repeatPreviousBudget(month)
+> Budget repeatPreviousBudget(month, profile)
 
 Repete no mês o valor do orçamento mais recente anterior a ele
 
@@ -181,6 +187,8 @@ async function example() {
   const body = {
     // string
     month: 2026-12,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies RepeatPreviousBudgetRequest;
 
   try {
@@ -201,6 +209,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **month** | `string` |  | [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
@@ -227,7 +236,7 @@ example().catch(console.error);
 
 ## setBudget
 
-> Budget setBudget(month, budgetRequest)
+> Budget setBudget(month, budgetRequest, profile)
 
 Define ou altera o orçamento do mês
 
@@ -253,6 +262,8 @@ async function example() {
     month: 2026-12,
     // BudgetRequest
     budgetRequest: ...,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies SetBudgetRequest;
 
   try {
@@ -274,6 +285,7 @@ example().catch(console.error);
 |------------- | ------------- | ------------- | -------------|
 | **month** | `string` |  | [Defaults to `undefined`] |
 | **budgetRequest** | [BudgetRequest](BudgetRequest.md) |  | |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 

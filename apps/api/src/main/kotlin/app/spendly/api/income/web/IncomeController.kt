@@ -1,6 +1,8 @@
 package app.spendly.api.income.web
 
 import app.spendly.api.income.service.IncomeService
+import app.spendly.api.sharedaccount.domain.Profile
+import app.spendly.api.sharedaccount.service.ProfileResolver
 import app.spendly.api.user.web.userId
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
@@ -27,26 +29,35 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/incomes")
 @Tag(name = "incomes")
 @SecurityRequirement(name = "bearerAuth")
-internal class IncomeController(private val incomes: IncomeService) {
+internal class IncomeController(private val incomes: IncomeService, private val profiles: ProfileResolver) {
 
     @GetMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
         operationId = "listIncomes",
         summary = "Lista as receitas do mês de referência, da mais recente para a mais antiga",
     )
-    fun list(@AuthenticationPrincipal jwt: Jwt, @RequestParam month: YearMonth): List<IncomeResponse> =
-        incomes.list(jwt.userId, month).map(IncomeResponse::from)
+    fun list(@AuthenticationPrincipal jwt: Jwt,
+        @RequestParam month: YearMonth,
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
+    ): List<IncomeResponse> =
+        incomes.list(profiles.resolve(jwt.userId, profile), month).map(IncomeResponse::from)
 
     @PostMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(operationId = "createIncome", summary = "Registra uma receita do usuário logado")
-    fun create(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody request: IncomeRequest): IncomeResponse =
-        IncomeResponse.from(incomes.create(jwt.userId, request.toDetails()))
+    fun create(@AuthenticationPrincipal jwt: Jwt,
+        @Valid @RequestBody request: IncomeRequest,
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
+    ): IncomeResponse =
+        IncomeResponse.from(incomes.create(profiles.resolve(jwt.userId, profile), request.toDetails()))
 
     @GetMapping(path = ["/{id}"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(operationId = "getIncome", summary = "Devolve uma receita")
-    fun get(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID): IncomeResponse =
-        IncomeResponse.from(incomes.get(jwt.userId, id))
+    fun get(@AuthenticationPrincipal jwt: Jwt,
+        @PathVariable id: UUID,
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
+    ): IncomeResponse =
+        IncomeResponse.from(incomes.get(profiles.resolve(jwt.userId, profile), id))
 
     @PutMapping(path = ["/{id}"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(operationId = "updateIncome", summary = "Altera uma receita")
@@ -54,12 +65,16 @@ internal class IncomeController(private val incomes: IncomeService) {
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable id: UUID,
         @Valid @RequestBody request: IncomeRequest,
-    ): IncomeResponse = IncomeResponse.from(incomes.update(jwt.userId, id, request.toDetails()))
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
+    ): IncomeResponse = IncomeResponse.from(incomes.update(profiles.resolve(jwt.userId, profile), id, request.toDetails()))
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(operationId = "deleteIncome", summary = "Exclui uma receita")
-    fun delete(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID) {
-        incomes.delete(jwt.userId, id)
+    fun delete(@AuthenticationPrincipal jwt: Jwt,
+        @PathVariable id: UUID,
+        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
+    ) {
+        incomes.delete(profiles.resolve(jwt.userId, profile), id)
     }
 }

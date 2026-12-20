@@ -22,7 +22,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.PlansApi = void 0;
+exports.SetMonthlyPlanProfileEnum = exports.RepeatPreviousPlanProfileEnum = exports.GetMonthlyPlanProfileEnum = exports.DeleteMonthlyPlanProfileEnum = exports.PlansApi = void 0;
 const runtime = require("../runtime");
 const MonthlyPlan_1 = require("../models/MonthlyPlan");
 const PlanRequest_1 = require("../models/PlanRequest");
@@ -39,6 +39,9 @@ class PlansApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('month', 'Required parameter "month" was null or undefined when calling deleteMonthlyPlan().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
                 const token = this.configuration.accessToken;
@@ -84,6 +87,9 @@ class PlansApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('month', 'Required parameter "month" was null or undefined when calling getMonthlyPlan().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
                 const token = this.configuration.accessToken;
@@ -132,6 +138,9 @@ class PlansApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('month', 'Required parameter "month" was null or undefined when calling repeatPreviousPlan().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
                 const token = this.configuration.accessToken;
@@ -183,6 +192,9 @@ class PlansApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('planRequest', 'Required parameter "planRequest" was null or undefined when calling setMonthlyPlan().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             headerParameters['Content-Type'] = 'application/json';
             if (this.configuration && this.configuration.accessToken) {
@@ -226,3 +238,31 @@ class PlansApi extends runtime.BaseAPI {
     }
 }
 exports.PlansApi = PlansApi;
+/**
+ * @export
+ */
+exports.DeleteMonthlyPlanProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+exports.GetMonthlyPlanProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+exports.RepeatPreviousPlanProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+exports.SetMonthlyPlanProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};

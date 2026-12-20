@@ -13,7 +13,7 @@ All URIs are relative to *http://localhost*
 
 ## deleteMonthlyPlan
 
-> deleteMonthlyPlan(month)
+> deleteMonthlyPlan(month, profile)
 
 Remove o planejamento do mês
 
@@ -37,6 +37,8 @@ async function example() {
   const body = {
     // string
     month: 2026-12,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies DeleteMonthlyPlanRequest;
 
   try {
@@ -57,6 +59,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **month** | `string` |  | [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
@@ -83,7 +86,7 @@ example().catch(console.error);
 
 ## getMonthlyPlan
 
-> MonthlyPlan getMonthlyPlan(month)
+> MonthlyPlan getMonthlyPlan(month, profile)
 
 Planejamento 50/30/20 do mês com os indicadores por grupo
 
@@ -109,6 +112,8 @@ async function example() {
   const body = {
     // string
     month: 2026-12,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies GetMonthlyPlanRequest;
 
   try {
@@ -129,6 +134,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **month** | `string` |  | [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
@@ -155,7 +161,7 @@ example().catch(console.error);
 
 ## repeatPreviousPlan
 
-> MonthlyPlan repeatPreviousPlan(month)
+> MonthlyPlan repeatPreviousPlan(month, profile)
 
 Repete no mês a renda e os percentuais do planejamento mais recente anterior a ele
 
@@ -181,6 +187,8 @@ async function example() {
   const body = {
     // string
     month: 2026-12,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies RepeatPreviousPlanRequest;
 
   try {
@@ -201,6 +209,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **month** | `string` |  | [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
@@ -227,7 +236,7 @@ example().catch(console.error);
 
 ## setMonthlyPlan
 
-> MonthlyPlan setMonthlyPlan(month, planRequest)
+> MonthlyPlan setMonthlyPlan(month, planRequest, profile)
 
 Define a renda e os percentuais do mês
 
@@ -255,6 +264,8 @@ async function example() {
     month: 2026-12,
     // PlanRequest
     planRequest: ...,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies SetMonthlyPlanRequest;
 
   try {
@@ -276,6 +287,7 @@ example().catch(console.error);
 |------------- | ------------- | ------------- | -------------|
 | **month** | `string` |  | [Defaults to `undefined`] |
 | **planRequest** | [PlanRequest](PlanRequest.md) |  | |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
