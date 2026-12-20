@@ -60,7 +60,7 @@ void main() {
   );
 
   blocTest<CategoryFormCubit, CategoryFormState>(
-    'mostra o nome repetido como erro do campo',
+    'mostra o nome repetido no campo Nome',
     setUp: () => api.on(
       create,
       (_) => (
@@ -72,13 +72,12 @@ void main() {
     act: (cubit) => cubit.save(request),
     skip: 1,
     expect: () => [
-      isA<CategoryFormState>()
-          .having((s) => s.submission.status, 'status', SubmissionStatus.failed)
-          .having(
-            (s) => s.submission.message,
-            'mensagem',
-            'Já existe uma categoria ativa.',
-          ),
+      const CategoryFormState(
+        submission: SubmissionState(
+          status: SubmissionStatus.failed,
+          fieldErrors: {'name': 'Já existe uma categoria ativa.'},
+        ),
+      ),
     ],
   );
 

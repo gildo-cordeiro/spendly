@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -178,5 +180,78 @@ void main() {
 
     expect(api.requestsTo(archive), hasLength(1));
     expect(find.text('Categoria arquivada.'), findsOneWidget);
+  });
+
+  testWidgets('sem o gasto do mês, não mostra "Sem gastos"', (tester) async {
+    await pumpPage(tester);
+    api.offline(spending);
+
+    await tester.tap(find.byTooltip('Próximo mês'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Sem conexão'), findsOneWidget);
+    expect(find.text('Sem gastos'), findsNothing);
+    expect(semanticsLabel('Alimentação, Gasto indisponível'), findsOneWidget);
+  });
+
+  testWidgets('edita mantendo cor e ícone fora da lista e reativa', (
+    tester,
+  ) async {
+    const archivedId = 'c0000000-0000-4000-8000-000000000003';
+    api
+      ..on(
+        list,
+        (_) => (
+          200,
+          [
+            {
+              ...categoryJson(
+                id: archivedId,
+                name: 'Antiga',
+                icon: 'rocket_launch',
+                archived: true,
+              ),
+              'color': '#123456',
+            },
+          ],
+        ),
+      )
+      ..on(
+        'POST /v1/categories/$archivedId/unarchive',
+        (_) => (200, categoryJson(id: archivedId, name: 'Antiga')),
+      );
+    await pumpPage(tester);
+
+    await tester.tap(find.text('Arquivadas (1)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Antiga'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Editar categoria'), findsOneWidget);
+    expect(
+      tester
+          .getSemantics(semanticsLabel('Cor atual'))
+          .flagsCollection
+          .isSelected,
+      Tristate.isTrue,
+    );
+    expect(semanticsLabel('rocket_launch'), findsOneWidget);
+    expect(
+      tester
+          .getSemantics(semanticsLabel('Necessidades'))
+          .flagsCollection
+          .isSelected,
+      Tristate.isTrue,
+    );
+
+    await tester.ensureVisible(find.text('Reativar categoria'));
+    await tester.tap(find.text('Reativar categoria'));
+    await tester.pumpAndSettle();
+
+    expect(
+      api.requestsTo('POST /v1/categories/$archivedId/unarchive'),
+      hasLength(1),
+    );
+    expect(find.text('Categoria reativada.'), findsOneWidget);
   });
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -126,6 +128,7 @@ class _CategoryFormViewState extends State<CategoryFormView> {
       builder: (_) =>
           _InUseSheet(category: current, canMove: targets.isNotEmpty),
     );
+    cubit.dismissInUse();
     if (!mounted || choice == null) {
       return;
     }
@@ -160,7 +163,7 @@ class _CategoryFormViewState extends State<CategoryFormView> {
         if (state.submission.status == SubmissionStatus.succeeded) {
           Navigator.of(context).pop(state.submission.message);
         } else if (state.inUse) {
-          _resolveInUse();
+          unawaited(_resolveInUse());
         }
       },
       builder: (context, state) {
@@ -392,17 +395,11 @@ class _ColorField extends StatelessWidget {
       errorText: errorText,
       children: [
         for (final MapEntry(key: hex, value: name) in options.entries)
-          _Swatch(
+          _Swatch.color(
             label: name,
             selected: hex == value,
             onTap: onChanged == null ? null : () => onChanged!(hex),
-            fill: categoryColor(hex),
-            border: categoryColor(hex),
-            child: const Icon(
-              Icons.check,
-              color: SpendlyColors.surface,
-              size: 20,
-            ),
+            color: categoryColor(hex),
           ),
       ],
     );
@@ -434,42 +431,74 @@ class _IconField extends StatelessWidget {
       errorText: errorText,
       children: [
         for (final name in names)
-          _Swatch(
+          _Swatch.icon(
             label: categoryIconLabel(name),
             selected: name == value,
             onTap: onChanged == null ? null : () => onChanged!(name),
-            fill: tint.withValues(alpha: 0.14),
-            border: tint,
-            child: Icon(categoryIcon(name), color: tint, size: 22),
+            color: tint,
+            icon: categoryIcon(name),
           ),
       ],
     );
   }
 }
 
-/// Opção redonda de escolha única (cor ou ícone). Só a selecionada mostra o conteúdo
-/// destacado e a borda.
+/// Opção redonda de escolha única. A de cor é preenchida e, selecionada, ganha um anel escuro
+/// afastado do círculo; a de ícone ganha fundo e borda na cor da categoria.
 class _Swatch extends StatelessWidget {
-  const _Swatch({
+  const _Swatch.color({
     required this.label,
     required this.selected,
     required this.onTap,
-    required this.fill,
-    required this.border,
-    required this.child,
+    required this.color,
+  }) : icon = null;
+
+  const _Swatch.icon({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    required this.color,
+    required IconData this.icon,
   });
 
   final String label;
   final bool selected;
   final VoidCallback? onTap;
-  final Color fill;
-  final Color border;
-  final Widget child;
+  final Color color;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
     const size = SpendlySpacing.minTouchTarget;
-    final isColor = fill.a == 1;
+    final icon = this.icon;
+    final BoxDecoration decoration;
+    final Widget content;
+    if (icon == null) {
+      decoration = BoxDecoration(
+        shape: BoxShape.circle,
+        color: SpendlyColors.surface,
+        border: Border.all(
+          color: selected ? SpendlyColors.textPrimary : SpendlyColors.surface,
+          width: 2,
+        ),
+      );
+      content = AnimatedContainer(
+        duration: SpendlyMotion.short,
+        curve: SpendlyMotion.curve,
+        margin: EdgeInsets.all(selected ? 4 : 2),
+        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      );
+    } else {
+      decoration = BoxDecoration(
+        shape: BoxShape.circle,
+        color: selected ? color.withValues(alpha: 0.14) : SpendlyColors.surface,
+        border: Border.all(
+          color: selected ? color : SpendlyColors.border,
+          width: selected ? 2 : 1,
+        ),
+      );
+      content = Center(child: Icon(icon, color: color, size: 22));
+    }
     return Semantics(
       button: true,
       selected: selected,
@@ -486,34 +515,13 @@ class _Swatch extends StatelessWidget {
           curve: SpendlyMotion.curve,
           width: size,
           height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: isColor || selected ? fill : SpendlyColors.surface,
-            border: Border.all(
-              color: selected ? border : SpendlyColors.border,
-              width: selected ? 3 : 1,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: border.withValues(alpha: selected ? 0.3 : 0),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
+          decoration: decoration,
           child: Material(
             type: MaterialType.transparency,
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: onTap,
-              child: Center(
-                child: AnimatedScale(
-                  scale: isColor && !selected ? 0 : 1,
-                  duration: SpendlyMotion.short,
-                  curve: SpendlyMotion.curve,
-                  child: child,
-                ),
-              ),
+              child: content,
             ),
           ),
         ),

@@ -55,6 +55,8 @@ class CategoryFormCubit extends Cubit<CategoryFormState>
         : 'Despesas movidas e categoria excluída.',
   );
 
+  void dismissInUse() => safeEmit(const CategoryFormState());
+
   Future<void> _run(Future<Object?> Function() request, String done) async {
     if (state.submission.submitting) {
       return;
@@ -64,13 +66,20 @@ class CategoryFormCubit extends Cubit<CategoryFormState>
       await request();
       safeEmit(CategoryFormState(submission: SubmissionState.succeeded(done)));
     } on ApiFailure catch (failure) {
-      safeEmit(
-        failure is RequestFailure && failure.code == ErrorCode.CATEGORY_IN_USE
-            ? const CategoryFormState(inUse: true)
-            : CategoryFormState(
-                submission: SubmissionState.failedWith(failure, fields: fields),
-              ),
-      );
+      safeEmit(switch (failure) {
+        RequestFailure(code: ErrorCode.CATEGORY_IN_USE) =>
+          const CategoryFormState(inUse: true),
+        RequestFailure(code: ErrorCode.CATEGORY_NAME_TAKEN, :final message) =>
+          CategoryFormState(
+            submission: SubmissionState(
+              status: SubmissionStatus.failed,
+              fieldErrors: {'name': message},
+            ),
+          ),
+        _ => CategoryFormState(
+          submission: SubmissionState.failedWith(failure, fields: fields),
+        ),
+      });
     }
   }
 }

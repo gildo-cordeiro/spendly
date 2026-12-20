@@ -139,7 +139,7 @@ class CategoriesView extends StatelessWidget {
                     for (final category in items)
                       _CategoryRow(
                         category: category,
-                        spentCents: state.spentCents[category.id],
+                        spending: state.spentCents,
                         onTap: () => _openForm(context, category),
                       ),
                   ],
@@ -159,7 +159,7 @@ class CategoriesView extends StatelessWidget {
                     for (final category in archived)
                       _CategoryRow(
                         category: category,
-                        spentCents: state.spentCents[category.id],
+                        spending: state.spentCents,
                         onTap: () => _openForm(context, category),
                       ),
                   ],
@@ -219,19 +219,24 @@ class _GroupHeader extends StatelessWidget {
 class _CategoryRow extends StatelessWidget {
   const _CategoryRow({
     required this.category,
-    required this.spentCents,
+    required this.spending,
     required this.onTap,
   });
 
   final Category category;
-  final int? spentCents;
+  final Map<String, int>? spending;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final spent = spentCents;
-    final amount = spent == null ? 'Sem gastos' : formatBrl(spent);
+    final spending = this.spending;
+    final spent = spending?[category.id];
+    final amount = switch ((spending, spent)) {
+      (null, _) => 'Gasto indisponível',
+      (_, null) => 'Sem gastos',
+      (_, final cents?) => formatBrl(cents),
+    };
     return Semantics(
       button: true,
       label: '${category.name}, $amount',
@@ -251,14 +256,16 @@ class _CategoryRow extends StatelessWidget {
                 )
               : null,
         ),
-        trailing: Text(
-          amount,
-          style: spent == null
-              ? textTheme.bodySmall?.copyWith(
-                  color: SpendlyColors.textSecondary,
-                )
-              : textTheme.titleSmall,
-        ),
+        trailing: spending == null
+            ? null
+            : Text(
+                amount,
+                style: spent == null
+                    ? textTheme.bodySmall?.copyWith(
+                        color: SpendlyColors.textSecondary,
+                      )
+                    : textTheme.titleSmall,
+              ),
       ),
     );
   }

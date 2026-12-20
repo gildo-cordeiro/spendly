@@ -16,7 +16,7 @@ final class CategoriesState extends Equatable {
     required this.month,
     this.status = CategoriesStatus.loading,
     this.categories,
-    this.spentCents = const {},
+    this.spentCents,
     this.message,
   });
 
@@ -25,7 +25,8 @@ final class CategoriesState extends Equatable {
   final List<Category>? categories;
 
   /// Total gasto no mês por id de categoria; categoria sem despesa no mês fica de fora.
-  final Map<String, int> spentCents;
+  /// Nulo enquanto o mês não carregou, para não confundir "sem dados" com "sem gastos".
+  final Map<String, int>? spentCents;
   final String? message;
 
   List<Category> get active => [
@@ -62,7 +63,7 @@ class CategoriesCubit extends Cubit<CategoriesState>
       CategoriesState(
         month: target,
         categories: kept,
-        spentCents: keptSpending ?? const {},
+        spentCents: keptSpending,
       ),
     );
     final categoriesRequest = _repository.listCategories(includeArchived: true);
@@ -90,7 +91,7 @@ class CategoriesCubit extends Cubit<CategoriesState>
             month: target,
             status: CategoriesStatus.failed,
             categories: kept,
-            spentCents: keptSpending ?? const {},
+            spentCents: keptSpending,
             message: failure.message,
           ),
         );
