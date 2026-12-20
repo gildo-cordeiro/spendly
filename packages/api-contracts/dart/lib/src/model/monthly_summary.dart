@@ -17,6 +17,7 @@ part 'monthly_summary.g.dart';
 /// MonthlySummary
 ///
 /// Properties:
+/// * [availableBalanceCents] - Receitas do mês menos o total de despesas do mês, em centavos, sem somar meses anteriores; negativo quando as despesas passam das receitas; nulo quando o controle de receitas está desligado
 /// * [budget] - Orçamento do mês com saldo e percentual usado, sobre o total do mês do perfil; nulo quando o mês não tem orçamento (pessoal ou do casal, conforme o perfil)
 /// * [byBudgetGroup] - Os quatro grupos do 50/30/20, sempre presentes
 /// * [byCategory] - Categorias com gasto no mês, da maior para a menor
@@ -31,6 +32,10 @@ part 'monthly_summary.g.dart';
 /// * [upcomingInstallments] - Até 10 parcelas pendentes de compras parceladas que vencem depois do mês
 @BuiltValue()
 abstract class MonthlySummary implements Built<MonthlySummary, MonthlySummaryBuilder> {
+  /// Receitas do mês menos o total de despesas do mês, em centavos, sem somar meses anteriores; negativo quando as despesas passam das receitas; nulo quando o controle de receitas está desligado
+  @BuiltValueField(wireName: r'availableBalanceCents')
+  int? get availableBalanceCents;
+
   /// Orçamento do mês com saldo e percentual usado, sobre o total do mês do perfil; nulo quando o mês não tem orçamento (pessoal ou do casal, conforme o perfil)
   @BuiltValueField(wireName: r'budget')
   BudgetStatus? get budget;
@@ -99,6 +104,13 @@ class _$MonthlySummarySerializer implements PrimitiveSerializer<MonthlySummary> 
     MonthlySummary object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
+    if (object.availableBalanceCents != null) {
+      yield r'availableBalanceCents';
+      yield serializers.serialize(
+        object.availableBalanceCents,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
     if (object.budget != null) {
       yield r'budget';
       yield serializers.serialize(
@@ -186,6 +198,14 @@ class _$MonthlySummarySerializer implements PrimitiveSerializer<MonthlySummary> 
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
+        case r'availableBalanceCents':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.availableBalanceCents = valueDes;
+          break;
         case r'budget':
           final valueDes = serializers.deserialize(
             value,

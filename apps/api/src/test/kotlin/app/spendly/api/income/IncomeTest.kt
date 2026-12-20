@@ -185,11 +185,20 @@ class IncomeTest(
             status { isOk() }
             jsonPath("$.incomeTrackingEnabled") { value(true) }
         }
-        summary(gildo, "2026-12").andExpect { jsonPath("$.incomeCents") { value(580000) } }
-        summary(gildo, "2027-02").andExpect { jsonPath("$.incomeCents") { value(0) } }
+        summary(gildo, "2026-12").andExpect {
+            jsonPath("$.incomeCents") { value(580000) }
+            jsonPath("$.availableBalanceCents") { value(580000) }
+        }
+        summary(gildo, "2027-02").andExpect {
+            jsonPath("$.incomeCents") { value(0) }
+            jsonPath("$.availableBalanceCents") { value(0) }
+        }
 
         setIncomeTracking(gildo, false)
-        summary(gildo, "2026-12").andExpect { jsonPath("$.incomeCents") { value(nullValue()) } }
+        summary(gildo, "2026-12").andExpect {
+            jsonPath("$.incomeCents") { value(nullValue()) }
+            jsonPath("$.availableBalanceCents") { value(nullValue()) }
+        }
         mvc.get("/v1/account/preferences") { with(asUser(gildo)) }.andExpect {
             jsonPath("$.incomeTrackingEnabled") { value(false) }
         }

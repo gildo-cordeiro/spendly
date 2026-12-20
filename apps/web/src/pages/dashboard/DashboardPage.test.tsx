@@ -133,6 +133,18 @@ describe('dashboard', () => {
     expect(link.getAttribute('href')).toBe('/planilha?mes=2027-01')
   })
 
+  it('mostra o saldo disponível só quando a API devolve, e em destaque quando negativo', async () => {
+    renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => ({ ...filledSummary, availableBalanceCents: -50000 })) }))
+    const totals = await screen.findByRole('region', { name: 'Resumo do mês' })
+    expect(text(within(totals).getByText('Saldo disponível').closest('div')!)).toContain('-R$ 500,00')
+  })
+
+  it('sem controle de receitas não mostra o saldo disponível', async () => {
+    renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => ({ ...filledSummary, availableBalanceCents: null })) }))
+    const totals = await screen.findByRole('region', { name: 'Resumo do mês' })
+    expect(within(totals).queryByText('Saldo disponível')).toBeNull()
+  })
+
   it('mostra os estados vazios do mês sem despesas', async () => {
     renderPage(
       fakeExpensesGateway({

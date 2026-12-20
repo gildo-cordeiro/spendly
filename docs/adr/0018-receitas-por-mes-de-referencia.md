@@ -26,4 +26,4 @@ controlar receitas, então o resumo mensal não pode exigi-las.
 
 ## Consequências
 
-Os clientes precisam tratar `incomeCents` nulo. Orçamento (#33) e 50/30/20 (#34) usam esta soma como renda do mês.
+Os clientes precisam tratar `incomeCents` nulo. O saldo disponível do resumo (`availableBalanceCents`, #161) é a receita do mês menos o total de despesas do mês, sem acumular meses anteriores, e também é nulo com o controle desligado. Orçamento (#33) e 50/30/20 (#34) usam esta soma como renda do mês.

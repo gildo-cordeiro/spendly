@@ -57,6 +57,7 @@ function MonthlySummaryFromJSONTyped(json, ignoreDiscriminator) {
         return json;
     }
     return {
+        'availableBalanceCents': json['availableBalanceCents'] === undefined ? undefined : json['availableBalanceCents'] === null ? null : json['availableBalanceCents'],
         'budget': json['budget'] == null ? undefined : (0, BudgetStatus_1.BudgetStatusFromJSON)(json['budget']),
         'byBudgetGroup': (json['byBudgetGroup'].map(BudgetGroupShare_1.BudgetGroupShareFromJSON)),
         'byCategory': (json['byCategory'].map(CategoryShare_1.CategoryShareFromJSON)),
@@ -79,6 +80,7 @@ function MonthlySummaryToJSONTyped(value, ignoreDiscriminator = false) {
         return value;
     }
     return {
+        'availableBalanceCents': value['availableBalanceCents'],
         'budget': (0, BudgetStatus_1.BudgetStatusToJSON)(value['budget']),
         'byBudgetGroup': (value['byBudgetGroup'].map(BudgetGroupShare_1.BudgetGroupShareToJSON)),
         'byCategory': (value['byCategory'].map(CategoryShare_1.CategoryShareToJSON)),

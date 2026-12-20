@@ -178,6 +178,16 @@ class _TotalsCard extends StatelessWidget {
               color: context.palette.primary,
             ),
           ],
+          if (summary.availableBalanceCents != null) ...[
+            const SizedBox(height: SpendlySpacing.md),
+            _Amount(
+              label: 'Saldo disponível',
+              cents: summary.availableBalanceCents!,
+              color: summary.availableBalanceCents! < 0
+                  ? context.palette.danger
+                  : context.palette.success,
+            ),
+          ],
         ],
       ),
     );
@@ -216,7 +226,9 @@ class _BudgetCard extends StatelessWidget {
                 ),
                 Expanded(
                   child: _Amount(
-                    label: exceeded ? 'Acima do orçamento' : 'Saldo disponível',
+                    label: exceeded
+                        ? 'Acima do orçamento'
+                        : 'Restante do orçamento',
                     cents: exceeded
                         ? -budget.balanceCents
                         : budget.balanceCents,

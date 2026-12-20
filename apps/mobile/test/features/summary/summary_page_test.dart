@@ -214,16 +214,24 @@ void main() {
     api
       ..on(
         summary,
-        (_) =>
-            (200, summaryJson(incomeCents: 500000, budget: budgetStatusJson())),
+        (_) => (
+          200,
+          summaryJson(
+            incomeCents: 500000,
+            availableBalanceCents: 457010,
+            budget: budgetStatusJson(),
+          ),
+        ),
       )
       ..on('GET /v1/plans/2026-12', (_) => (200, planJson()));
 
     await pumpSummary(tester);
 
     expect(find.text('Orçamento do mês'), findsOneWidget);
-    expect(find.text('Saldo disponível'), findsOneWidget);
+    expect(find.text('Restante do orçamento'), findsOneWidget);
     expect(find.text('R\$ 2.350,00'), findsOneWidget);
+    expect(find.text('Saldo disponível'), findsOneWidget);
+    expect(find.text('R\$ 4.570,10'), findsOneWidget);
     expect(find.text('41,25% usado'), findsOneWidget);
     expect(find.text('Receitas do mês'), findsOneWidget);
     expect(find.text('R\$ 5.000,00'), findsOneWidget);
@@ -249,6 +257,7 @@ void main() {
 
     expect(find.text('Orçamento do mês'), findsNothing);
     expect(find.text('Receitas do mês'), findsNothing);
+    expect(find.text('Saldo disponível'), findsNothing);
     expect(find.text('Planejar o mês'), findsOneWidget);
     expect(
       find.textContaining('Informe a renda de Dezembro de 2026'),
