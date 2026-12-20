@@ -1,0 +1,213 @@
+import type { Category } from '@spendly/api-client'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { RouterProvider, createMemoryRouter } from 'react-router'
+import { describe, expect, it, vi } from 'vitest'
+import { ApiError } from '../../api/apiFailure'
+import { AuthProvider } from '../../auth/AuthProvider'
+import { signedInSession } from '../../test/fakeAuth'
+import { fakeExpensesGateway, food, transport } from '../../test/fakeExpenses'
+import { ExpensesGatewayContext } from '../expenses/expensesGateway'
+import { CategoriesPage } from './CategoriesPage'
+
+const leisure: Category = {
+  id: 'c-leisure',
+  name: 'Lazer',
+  icon: 'movie',
+  color: '#D46BA3',
+  budgetGroup: 'WANTS',
+  archived: false,
+}
+
+const gifts: Category = { ...leisure, id: 'c-gifts', name: 'Presentes', icon: 'card_giftcard', archived: true }
+
+const allCategories = [food, transport, leisure, gifts]
+
+function categoryGateway(overrides: Parameters<typeof fakeExpensesGateway>[0] = {}) {
+  return fakeExpensesGateway({
+    listCategories: vi.fn(async () => allCategories),
+    categorySpending: vi.fn(async () => [{ category: food, totalCents: 23450 }]),
+    ...overrides,
+  })
+}
+
+function renderPage(gateway = categoryGateway()) {
+  const router = createMemoryRouter([{ path: '/categorias', element: <CategoriesPage /> }], {
+    initialEntries: ['/categorias?mes=2026-12'],
+  })
+  render(
+    <AuthProvider session={signedInSession()}>
+      <ExpensesGatewayContext value={gateway}>
+        <RouterProvider router={router} />
+      </ExpensesGatewayContext>
+    </AuthProvider>,
+  )
+  return gateway
+}
+
+function inUse() {
+  return new ApiError({ kind: 'request', message: 'Categoria em uso.', code: 'CATEGORY_IN_USE' })
+}
+
+function section(name: string) {
+  return screen.getByRole('region', { name })
+}
+
+describe('categorias', () => {
+  it('agrupa as ativas no 50/30/20 com o gasto do mês vindo da API e separa as arquivadas', async () => {
+    const gateway = renderPage()
+    expect(await screen.findByText('R$ 234,50 no mês')).toBeTruthy()
+    expect(gateway.listCategories).toHaveBeenCalledWith(true)
+    expect(gateway.categorySpending).toHaveBeenCalledWith('2026-12')
+
+    const needs = section('Necessidades')
+    expect(within(needs).getByText('Alimentação')).toBeTruthy()
+    expect(within(needs).getByText('Sem gastos no mês')).toBeTruthy()
+    expect(within(section('Desejos')).getByText('Lazer')).toBeTruthy()
+    expect(within(section('Poupança e investimentos')).getByText('Nenhuma categoria neste grupo.')).toBeTruthy()
+
+    expect(screen.getByText('Arquivadas (1)')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Reativar Presentes' })).toBeTruthy()
+  })
+
+  it('diz que o gasto está indisponível quando ele falha, sem confundir com sem gastos', async () => {
+    renderPage(
+      categoryGateway({
+        categorySpending: vi.fn(async () => Promise.reject(new ApiError({ kind: 'server', message: 'Erro no servidor.' }))),
+      }),
+    )
+    expect(await screen.findByText('Erro no servidor.')).toBeTruthy()
+    expect(within(section('Necessidades')).getAllByText('Gasto indisponível')).toHaveLength(2)
+    expect(screen.queryByText(/Sem gastos/)).toBeNull()
+  })
+
+  it('mostra erro com nova tentativa quando a lista falha', async () => {
+    const listCategories = vi
+      .fn<() => Promise<Category[]>>()
+      .mockRejectedValueOnce(new ApiError({ kind: 'network', message: 'Sem conexão.' }))
+      .mockResolvedValue(allCategories)
+    renderPage(categoryGateway({ listCategories }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Tentar de novo' }))
+    expect(await screen.findByText('Lazer')).toBeTruthy()
+  })
+
+  it('cria uma categoria com nome, grupo, cor e ícone', async () => {
+    const gateway = renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Nova categoria' }))
+    const form = screen.getByRole('form', { name: 'Nova categoria' })
+
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar categoria' }))
+    expect(within(form).getByText('Informe o nome.')).toBeTruthy()
+    expect(gateway.createCategory).not.toHaveBeenCalled()
+
+    fireEvent.change(within(form).getByLabelText('Nome'), { target: { value: '  Viagens ' } })
+    fireEvent.click(within(form).getByRole('radio', { name: 'Desejos' }))
+    fireEvent.click(within(form).getByRole('radio', { name: 'Turquesa' }))
+    fireEvent.click(within(form).getByRole('radio', { name: 'Avião' }))
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar categoria' }))
+
+    await waitFor(() =>
+      expect(gateway.createCategory).toHaveBeenCalledWith({
+        name: 'Viagens',
+        budgetGroup: 'WANTS',
+        color: '#1FA2A6',
+        icon: 'flight',
+      }),
+    )
+    expect(await screen.findByText('Categoria Viagens criada.')).toBeTruthy()
+    expect(screen.queryByRole('form')).toBeNull()
+    expect(gateway.listCategories).toHaveBeenCalledTimes(2)
+  })
+
+  it('edita uma categoria e mostra nome repetido no campo', async () => {
+    const updateCategory = vi
+      .fn()
+      .mockRejectedValueOnce(
+        new ApiError({ kind: 'request', message: 'Já existe uma categoria com esse nome.', code: 'CATEGORY_NAME_TAKEN' }),
+      )
+      .mockResolvedValue(leisure)
+    const gateway = renderPage(categoryGateway({ updateCategory }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar Lazer' }))
+    const form = screen.getByRole('form', { name: 'Editar categoria' })
+    const name = within(form).getByLabelText('Nome')
+    expect(name).toHaveProperty('value', 'Lazer')
+    expect(within(form).getByRole('radio', { name: 'Rosa' })).toHaveProperty('checked', true)
+    expect(within(form).getByRole('radio', { name: 'Cinema' })).toHaveProperty('checked', true)
+
+    fireEvent.change(name, { target: { value: 'Alimentação' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar categoria' }))
+    expect(await within(form).findByText('Já existe uma categoria com esse nome.')).toBeTruthy()
+
+    fireEvent.change(name, { target: { value: 'Passeios' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar categoria' }))
+    await waitFor(() =>
+      expect(gateway.updateCategory).toHaveBeenLastCalledWith('c-leisure', {
+        name: 'Passeios',
+        budgetGroup: 'WANTS',
+        color: '#D46BA3',
+        icon: 'movie',
+      }),
+    )
+    expect(await screen.findByText('Categoria Passeios atualizada.')).toBeTruthy()
+  })
+
+  it('arquiva e reativa', async () => {
+    const gateway = renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Arquivar Lazer' }))
+    await waitFor(() => expect(gateway.archiveCategory).toHaveBeenCalledWith('c-leisure'))
+    expect(await screen.findByText(/Categoria Lazer arquivada/)).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reativar Presentes' }))
+    await waitFor(() => expect(gateway.unarchiveCategory).toHaveBeenCalledWith('c-gifts'))
+    expect(await screen.findByText('Categoria Presentes reativada.')).toBeTruthy()
+  })
+
+  it('exclui uma categoria sem despesas depois de confirmar', async () => {
+    const gateway = renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Excluir Lazer' }))
+    const dialog = screen.getByRole('alertdialog', { name: 'Excluir Lazer?' })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Excluir categoria' }))
+    await waitFor(() => expect(gateway.deleteCategory).toHaveBeenCalledWith('c-leisure', undefined))
+    expect(await screen.findByText('Categoria Lazer excluída.')).toBeTruthy()
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+  })
+
+  it('com despesas, oferece mover para outra categoria ativa e excluir', async () => {
+    const deleteCategory = vi.fn().mockRejectedValueOnce(inUse()).mockResolvedValue(undefined)
+    const gateway = renderPage(categoryGateway({ deleteCategory }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Excluir Alimentação' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Excluir categoria' }))
+
+    const dialog = await screen.findByRole('alertdialog', { name: 'Excluir Alimentação?' })
+    await within(dialog).findByText(/Esta categoria tem despesas/)
+    const destination = within(dialog).getByLabelText('Mover despesas para')
+    const options = within(destination).getAllByRole('option').map((option) => option.textContent)
+    expect(options).toEqual(['Selecione', 'Lazer', 'Transporte'])
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Mover e excluir' }))
+    expect(within(dialog).getByText('Escolha para onde vão as despesas.')).toBeTruthy()
+
+    fireEvent.change(destination, { target: { value: 'c-transport' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Mover e excluir' }))
+    await waitFor(() => expect(gateway.deleteCategory).toHaveBeenLastCalledWith('c-food', 'c-transport'))
+    expect(await screen.findByText('Despesas movidas para Transporte e categoria Alimentação excluída.')).toBeTruthy()
+  })
+
+  it('com despesas, permite arquivar em vez de excluir', async () => {
+    const gateway = renderPage(categoryGateway({ deleteCategory: vi.fn().mockRejectedValue(inUse()) }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Excluir Alimentação' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Excluir categoria' }))
+    const dialog = await screen.findByRole('alertdialog')
+    fireEvent.click(await within(dialog).findByRole('button', { name: 'Arquivar' }))
+    await waitFor(() => expect(gateway.archiveCategory).toHaveBeenCalledWith('c-food'))
+    expect(await screen.findByText(/Categoria Alimentação arquivada/)).toBeTruthy()
+  })
+
+  it('arquivada com despesas só pode mover, não arquivar de novo', async () => {
+    renderPage(categoryGateway({ deleteCategory: vi.fn().mockRejectedValue(inUse()) }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Excluir Presentes' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Excluir categoria' }))
+    const dialog = await screen.findByRole('alertdialog')
+    await within(dialog).findByRole('button', { name: 'Mover e excluir' })
+    expect(within(dialog).queryByRole('button', { name: 'Arquivar' })).toBeNull()
+  })
+})
