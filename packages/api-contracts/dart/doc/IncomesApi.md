@@ -17,7 +17,7 @@ Method | HTTP request | Description
 
 
 # **createIncome**
-> Income createIncome(incomeRequest)
+> Income createIncome(incomeRequest, profile)
 
 Registra uma receita do usuário logado
 
@@ -27,9 +27,10 @@ import 'package:spendly_api/api.dart';
 
 final api = SpendlyApi().getIncomesApi();
 final IncomeRequest incomeRequest = ; // IncomeRequest | 
+final String profile = profile_example; // String | 
 
 try {
-    final response = api.createIncome(incomeRequest);
+    final response = api.createIncome(incomeRequest, profile);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling IncomesApi->createIncome: $e\n');
@@ -41,6 +42,7 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **incomeRequest** | [**IncomeRequest**](IncomeRequest.md)|  | 
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
 
 ### Return type
 
@@ -58,7 +60,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **deleteIncome**
-> deleteIncome(id)
+> deleteIncome(id, profile)
 
 Exclui uma receita
 
@@ -68,9 +70,10 @@ import 'package:spendly_api/api.dart';
 
 final api = SpendlyApi().getIncomesApi();
 final String id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final String profile = profile_example; // String | 
 
 try {
-    api.deleteIncome(id);
+    api.deleteIncome(id, profile);
 } on DioException catch (e) {
     print('Exception when calling IncomesApi->deleteIncome: $e\n');
 }
@@ -81,6 +84,7 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **id** | **String**|  | 
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
 
 ### Return type
 
@@ -98,7 +102,7 @@ void (empty response body)
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **getIncome**
-> Income getIncome(id)
+> Income getIncome(id, profile)
 
 Devolve uma receita
 
@@ -108,9 +112,10 @@ import 'package:spendly_api/api.dart';
 
 final api = SpendlyApi().getIncomesApi();
 final String id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final String profile = profile_example; // String | 
 
 try {
-    final response = api.getIncome(id);
+    final response = api.getIncome(id, profile);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling IncomesApi->getIncome: $e\n');
@@ -122,6 +127,7 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **id** | **String**|  | 
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
 
 ### Return type
 
@@ -139,7 +145,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **listIncomes**
-> BuiltList<Income> listIncomes(month)
+> BuiltList<Income> listIncomes(month, profile)
 
 Lista as receitas do mês de referência, da mais recente para a mais antiga
 
@@ -149,9 +155,10 @@ import 'package:spendly_api/api.dart';
 
 final api = SpendlyApi().getIncomesApi();
 final String month = 2026-12; // String | 
+final String profile = profile_example; // String | 
 
 try {
-    final response = api.listIncomes(month);
+    final response = api.listIncomes(month, profile);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling IncomesApi->listIncomes: $e\n');
@@ -163,6 +170,7 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **month** | **String**|  | 
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
 
 ### Return type
 
@@ -180,7 +188,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **updateIncome**
-> Income updateIncome(id, incomeRequest)
+> Income updateIncome(id, incomeRequest, profile)
 
 Altera uma receita
 
@@ -191,9 +199,10 @@ import 'package:spendly_api/api.dart';
 final api = SpendlyApi().getIncomesApi();
 final String id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
 final IncomeRequest incomeRequest = ; // IncomeRequest | 
+final String profile = profile_example; // String | 
 
 try {
-    final response = api.updateIncome(id, incomeRequest);
+    final response = api.updateIncome(id, incomeRequest, profile);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling IncomesApi->updateIncome: $e\n');
@@ -206,6 +215,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **id** | **String**|  | 
  **incomeRequest** | [**IncomeRequest**](IncomeRequest.md)|  | 
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
 
 ### Return type
 

@@ -16,7 +16,7 @@ Method | HTTP request | Description
 
 
 # **deleteMonthlyPlan**
-> deleteMonthlyPlan(month)
+> deleteMonthlyPlan(month, profile)
 
 Remove o planejamento do mês
 
@@ -26,9 +26,10 @@ import 'package:spendly_api/api.dart';
 
 final api = SpendlyApi().getPlansApi();
 final String month = 2026-12; // String | 
+final String profile = profile_example; // String | 
 
 try {
-    api.deleteMonthlyPlan(month);
+    api.deleteMonthlyPlan(month, profile);
 } on DioException catch (e) {
     print('Exception when calling PlansApi->deleteMonthlyPlan: $e\n');
 }
@@ -39,6 +40,7 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **month** | **String**|  | 
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
 
 ### Return type
 
@@ -56,7 +58,7 @@ void (empty response body)
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **getMonthlyPlan**
-> MonthlyPlan getMonthlyPlan(month)
+> MonthlyPlan getMonthlyPlan(month, profile)
 
 Planejamento 50/30/20 do mês com os indicadores por grupo
 
@@ -68,9 +70,10 @@ import 'package:spendly_api/api.dart';
 
 final api = SpendlyApi().getPlansApi();
 final String month = 2026-12; // String | 
+final String profile = profile_example; // String | 
 
 try {
-    final response = api.getMonthlyPlan(month);
+    final response = api.getMonthlyPlan(month, profile);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling PlansApi->getMonthlyPlan: $e\n');
@@ -82,6 +85,7 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **month** | **String**|  | 
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
 
 ### Return type
 
@@ -99,7 +103,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **repeatPreviousPlan**
-> MonthlyPlan repeatPreviousPlan(month)
+> MonthlyPlan repeatPreviousPlan(month, profile)
 
 Repete no mês a renda e os percentuais do planejamento mais recente anterior a ele
 
@@ -111,9 +115,10 @@ import 'package:spendly_api/api.dart';
 
 final api = SpendlyApi().getPlansApi();
 final String month = 2026-12; // String | 
+final String profile = profile_example; // String | 
 
 try {
-    final response = api.repeatPreviousPlan(month);
+    final response = api.repeatPreviousPlan(month, profile);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling PlansApi->repeatPreviousPlan: $e\n');
@@ -125,6 +130,7 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **month** | **String**|  | 
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
 
 ### Return type
 
@@ -142,7 +148,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **setMonthlyPlan**
-> MonthlyPlan setMonthlyPlan(month, planRequest)
+> MonthlyPlan setMonthlyPlan(month, planRequest, profile)
 
 Define a renda e os percentuais do mês
 
@@ -155,9 +161,10 @@ import 'package:spendly_api/api.dart';
 final api = SpendlyApi().getPlansApi();
 final String month = 2026-12; // String | 
 final PlanRequest planRequest = ; // PlanRequest | 
+final String profile = profile_example; // String | 
 
 try {
-    final response = api.setMonthlyPlan(month, planRequest);
+    final response = api.setMonthlyPlan(month, planRequest, profile);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling PlansApi->setMonthlyPlan: $e\n');
@@ -170,6 +177,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **month** | **String**|  | 
  **planRequest** | [**PlanRequest**](PlanRequest.md)|  | 
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
 
 ### Return type
 

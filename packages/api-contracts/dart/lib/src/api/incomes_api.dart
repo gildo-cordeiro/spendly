@@ -27,6 +27,7 @@ class IncomesApi {
   ///
   /// Parameters:
   /// * [incomeRequest] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -38,6 +39,7 @@ class IncomesApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<Income>> createIncome({ 
     required IncomeRequest incomeRequest,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -65,6 +67,10 @@ class IncomesApi {
       validateStatus: validateStatus,
     );
 
+    final _queryParameters = <String, dynamic>{
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
+    };
+
     dynamic _bodyData;
 
     try {
@@ -76,6 +82,7 @@ class IncomesApi {
          requestOptions: _options.compose(
           _dio.options,
           _path,
+          queryParameters: _queryParameters,
         ),
         type: DioExceptionType.unknown,
         error: error,
@@ -87,6 +94,7 @@ class IncomesApi {
       _path,
       data: _bodyData,
       options: _options,
+      queryParameters: _queryParameters,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,
@@ -128,6 +136,7 @@ class IncomesApi {
   ///
   /// Parameters:
   /// * [id] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -139,6 +148,7 @@ class IncomesApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<void>> deleteIncome({ 
     required String id,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -165,9 +175,14 @@ class IncomesApi {
       validateStatus: validateStatus,
     );
 
+    final _queryParameters = <String, dynamic>{
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
+    };
+
     final _response = await _dio.request<Object>(
       _path,
       options: _options,
+      queryParameters: _queryParameters,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,
@@ -181,6 +196,7 @@ class IncomesApi {
   ///
   /// Parameters:
   /// * [id] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -192,6 +208,7 @@ class IncomesApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<Income>> getIncome({ 
     required String id,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -218,9 +235,14 @@ class IncomesApi {
       validateStatus: validateStatus,
     );
 
+    final _queryParameters = <String, dynamic>{
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
+    };
+
     final _response = await _dio.request<Object>(
       _path,
       options: _options,
+      queryParameters: _queryParameters,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,
@@ -262,6 +284,7 @@ class IncomesApi {
   ///
   /// Parameters:
   /// * [month] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -273,6 +296,7 @@ class IncomesApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<BuiltList<Income>>> listIncomes({ 
     required String month,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -301,6 +325,7 @@ class IncomesApi {
 
     final _queryParameters = <String, dynamic>{
       r'month': encodeQueryParameter(_serializers, month, const FullType(String)),
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
     };
 
     final _response = await _dio.request<Object>(
@@ -349,6 +374,7 @@ class IncomesApi {
   /// Parameters:
   /// * [id] 
   /// * [incomeRequest] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -361,6 +387,7 @@ class IncomesApi {
   Future<Response<Income>> updateIncome({ 
     required String id,
     required IncomeRequest incomeRequest,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -388,6 +415,10 @@ class IncomesApi {
       validateStatus: validateStatus,
     );
 
+    final _queryParameters = <String, dynamic>{
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
+    };
+
     dynamic _bodyData;
 
     try {
@@ -399,6 +430,7 @@ class IncomesApi {
          requestOptions: _options.compose(
           _dio.options,
           _path,
+          queryParameters: _queryParameters,
         ),
         type: DioExceptionType.unknown,
         error: error,
@@ -410,6 +442,7 @@ class IncomesApi {
       _path,
       data: _bodyData,
       options: _options,
+      queryParameters: _queryParameters,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,

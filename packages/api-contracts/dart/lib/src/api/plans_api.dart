@@ -26,6 +26,7 @@ class PlansApi {
   ///
   /// Parameters:
   /// * [month] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -37,6 +38,7 @@ class PlansApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<void>> deleteMonthlyPlan({ 
     required String month,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -63,9 +65,14 @@ class PlansApi {
       validateStatus: validateStatus,
     );
 
+    final _queryParameters = <String, dynamic>{
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
+    };
+
     final _response = await _dio.request<Object>(
       _path,
       options: _options,
+      queryParameters: _queryParameters,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,
@@ -79,6 +86,7 @@ class PlansApi {
   ///
   /// Parameters:
   /// * [month] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -90,6 +98,7 @@ class PlansApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<MonthlyPlan>> getMonthlyPlan({ 
     required String month,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -116,9 +125,14 @@ class PlansApi {
       validateStatus: validateStatus,
     );
 
+    final _queryParameters = <String, dynamic>{
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
+    };
+
     final _response = await _dio.request<Object>(
       _path,
       options: _options,
+      queryParameters: _queryParameters,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,
@@ -160,6 +174,7 @@ class PlansApi {
   ///
   /// Parameters:
   /// * [month] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -171,6 +186,7 @@ class PlansApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<MonthlyPlan>> repeatPreviousPlan({ 
     required String month,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -197,9 +213,14 @@ class PlansApi {
       validateStatus: validateStatus,
     );
 
+    final _queryParameters = <String, dynamic>{
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
+    };
+
     final _response = await _dio.request<Object>(
       _path,
       options: _options,
+      queryParameters: _queryParameters,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,
@@ -242,6 +263,7 @@ class PlansApi {
   /// Parameters:
   /// * [month] 
   /// * [planRequest] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -254,6 +276,7 @@ class PlansApi {
   Future<Response<MonthlyPlan>> setMonthlyPlan({ 
     required String month,
     required PlanRequest planRequest,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -281,6 +304,10 @@ class PlansApi {
       validateStatus: validateStatus,
     );
 
+    final _queryParameters = <String, dynamic>{
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
+    };
+
     dynamic _bodyData;
 
     try {
@@ -292,6 +319,7 @@ class PlansApi {
          requestOptions: _options.compose(
           _dio.options,
           _path,
+          queryParameters: _queryParameters,
         ),
         type: DioExceptionType.unknown,
         error: error,
@@ -303,6 +331,7 @@ class PlansApi {
       _path,
       data: _bodyData,
       options: _options,
+      queryParameters: _queryParameters,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,

@@ -34,6 +34,10 @@ export interface CreateIncomeRequest {
      * 
      */
     incomeRequest: IncomeRequest;
+    /**
+     * 
+     */
+    profile?: CreateIncomeProfileEnum;
 }
 
 export interface DeleteIncomeRequest {
@@ -41,6 +45,10 @@ export interface DeleteIncomeRequest {
      * 
      */
     id: string;
+    /**
+     * 
+     */
+    profile?: DeleteIncomeProfileEnum;
 }
 
 export interface GetIncomeRequest {
@@ -48,6 +56,10 @@ export interface GetIncomeRequest {
      * 
      */
     id: string;
+    /**
+     * 
+     */
+    profile?: GetIncomeProfileEnum;
 }
 
 export interface ListIncomesRequest {
@@ -55,6 +67,10 @@ export interface ListIncomesRequest {
      * 
      */
     month: string;
+    /**
+     * 
+     */
+    profile?: ListIncomesProfileEnum;
 }
 
 export interface UpdateIncomeRequest {
@@ -66,6 +82,10 @@ export interface UpdateIncomeRequest {
      * 
      */
     incomeRequest: IncomeRequest;
+    /**
+     * 
+     */
+    profile?: UpdateIncomeProfileEnum;
 }
 
 /**
@@ -85,6 +105,10 @@ export class IncomesApi extends runtime.BaseAPI {
         }
 
         const queryParameters: any = {};
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
@@ -141,6 +165,10 @@ export class IncomesApi extends runtime.BaseAPI {
 
         const queryParameters: any = {};
 
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
+
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (this.configuration && this.configuration.accessToken) {
@@ -192,6 +220,10 @@ export class IncomesApi extends runtime.BaseAPI {
         }
 
         const queryParameters: any = {};
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
@@ -248,6 +280,10 @@ export class IncomesApi extends runtime.BaseAPI {
 
         if (requestParameters['month'] != null) {
             queryParameters['month'] = requestParameters['month'];
+        }
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -309,6 +345,10 @@ export class IncomesApi extends runtime.BaseAPI {
 
         const queryParameters: any = {};
 
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
+
         const headerParameters: runtime.HTTPHeaders = {};
 
         headerParameters['Content-Type'] = 'application/json';
@@ -353,3 +393,44 @@ export class IncomesApi extends runtime.BaseAPI {
     }
 
 }
+
+/**
+ * @export
+ */
+export const CreateIncomeProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type CreateIncomeProfileEnum = typeof CreateIncomeProfileEnum[keyof typeof CreateIncomeProfileEnum];
+/**
+ * @export
+ */
+export const DeleteIncomeProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type DeleteIncomeProfileEnum = typeof DeleteIncomeProfileEnum[keyof typeof DeleteIncomeProfileEnum];
+/**
+ * @export
+ */
+export const GetIncomeProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type GetIncomeProfileEnum = typeof GetIncomeProfileEnum[keyof typeof GetIncomeProfileEnum];
+/**
+ * @export
+ */
+export const ListIncomesProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type ListIncomesProfileEnum = typeof ListIncomesProfileEnum[keyof typeof ListIncomesProfileEnum];
+/**
+ * @export
+ */
+export const UpdateIncomeProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type UpdateIncomeProfileEnum = typeof UpdateIncomeProfileEnum[keyof typeof UpdateIncomeProfileEnum];

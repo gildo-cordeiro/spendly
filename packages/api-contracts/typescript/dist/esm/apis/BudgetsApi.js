@@ -36,6 +36,9 @@ export class BudgetsApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('month', 'Required parameter "month" was null or undefined when calling deleteBudget().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
                 const token = this.configuration.accessToken;
@@ -81,6 +84,9 @@ export class BudgetsApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('month', 'Required parameter "month" was null or undefined when calling getBudget().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
                 const token = this.configuration.accessToken;
@@ -129,6 +135,9 @@ export class BudgetsApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('month', 'Required parameter "month" was null or undefined when calling repeatPreviousBudget().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
                 const token = this.configuration.accessToken;
@@ -180,6 +189,9 @@ export class BudgetsApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('budgetRequest', 'Required parameter "budgetRequest" was null or undefined when calling setBudget().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             headerParameters['Content-Type'] = 'application/json';
             if (this.configuration && this.configuration.accessToken) {
@@ -220,3 +232,31 @@ export class BudgetsApi extends runtime.BaseAPI {
         });
     }
 }
+/**
+ * @export
+ */
+export const DeleteBudgetProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const GetBudgetProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const RepeatPreviousBudgetProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const SetBudgetProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};

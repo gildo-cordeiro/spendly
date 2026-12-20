@@ -62,6 +62,8 @@ class CoupleProfileTest(
         jdbc.update("delete from expense_installments")
         jdbc.update("delete from expenses")
         jdbc.update("delete from budgets")
+        jdbc.update("delete from incomes")
+        jdbc.update("delete from monthly_plans")
         jdbc.update("delete from categories")
         jdbc.update("delete from shared_account_invitations")
         jdbc.update("delete from shared_account_members")
@@ -177,12 +179,89 @@ class CoupleProfileTest(
     }
 
     @Test
-    fun `receita e orcamento ainda vem nulos no perfil do casal`() {
+    fun `receita do casal e separada da pessoal e vista pelos dois`() {
+        mvc.put("/v1/account/preferences") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"incomeTrackingEnabled": true}"""
+        }
+        income(gildo, "COUPLE", "Salário dela", 400000).andExpect { status { isCreated() } }
+        income(gildo, "PERSONAL", "Freela", 50000).andExpect { status { isCreated() } }
+
+        mvc.get("/v1/incomes?month=2026-12&profile=COUPLE") { with(asUser(parceira)) }.andExpect {
+            jsonPath("$.length()") { value(1) }
+            jsonPath("$[0].description") { value("Salário dela") }
+        }
+        mvc.get("/v1/incomes?month=2026-12") { with(asUser(parceira)) }.andExpect { jsonPath("$.length()") { value(0) } }
         mvc.get("/v1/summaries/2026-12?profile=COUPLE") { with(asUser(gildo)) }.andExpect {
-            jsonPath("$.incomeCents") { doesNotExist() }
-            jsonPath("$.budget") { doesNotExist() }
+            jsonPath("$.incomeCents") { value(400000) }
+        }
+        mvc.get("/v1/summaries/2026-12") { with(asUser(gildo)) }.andExpect { jsonPath("$.incomeCents") { value(50000) } }
+        income(intrusa, "COUPLE", "X", 100).andExpect { status { isForbidden() } }
+    }
+
+    @Test
+    fun `orcamento do casal e proprio e os dois o alteram`() {
+        mvc.put("/v1/budgets/2026-12?profile=COUPLE") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"amountCents": 300000}"""
+        }.andExpect { status { isOk() } }
+        mvc.put("/v1/budgets/2026-12") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"amountCents": 100000}"""
+        }.andExpect { status { isOk() } }
+        mvc.put("/v1/budgets/2026-12?profile=COUPLE") {
+            with(asUser(parceira))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"amountCents": 350000}"""
+        }.andExpect { status { isOk() } }
+
+        expense(parceira, "COUPLE", categoryOf(gildo, "COUPLE", "Moradia"), "Aluguel", 70000)
+
+        mvc.get("/v1/budgets/2026-12?profile=COUPLE") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.amountCents") { value(350000) }
+        }
+        mvc.get("/v1/budgets/2026-12") { with(asUser(gildo)) }.andExpect { jsonPath("$.amountCents") { value(100000) } }
+        mvc.get("/v1/summaries/2026-12?profile=COUPLE") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.budget.amountCents") { value(350000) }
+            jsonPath("$.budget.balanceCents") { value(280000) }
+        }
+        mvc.get("/v1/budgets/2026-12?profile=COUPLE") { with(asUser(intrusa)) }.andExpect { status { isForbidden() } }
+    }
+
+    @Test
+    fun `planejamento 50-30-20 do casal usa so as despesas do casal`() {
+        mvc.put("/v1/plans/2026-12?profile=COUPLE") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"incomeCents": 1000000}"""
+        }.andExpect { status { isOk() } }
+        expense(parceira, "COUPLE", categoryOf(gildo, "COUPLE", "Moradia"), "Aluguel", 150000)
+        expense(gildo, "PERSONAL", categoryOf(gildo, "PERSONAL", "Moradia"), "Pessoal", 90000)
+
+        mvc.get("/v1/plans/2026-12?profile=COUPLE") { with(asUser(parceira)) }.andExpect {
+            status { isOk() }
+            jsonPath("$.groups[0].usedCents") { value(150000) }
+        }
+        mvc.get("/v1/plans/2026-12") { with(asUser(gildo)) }.andExpect { status { isNotFound() } }
+        mvc.put("/v1/plans/2026-12") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"incomeCents": 500000}"""
+        }.andExpect { status { isOk() } }
+        mvc.get("/v1/plans/2026-12?profile=COUPLE") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.incomeCents") { value(1000000) }
         }
     }
+
+    private fun income(user: UUID, profile: String, description: String, amountCents: Long) =
+        mvc.post("/v1/incomes?profile=$profile") {
+            with(asUser(user))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"description":"$description","amountCents":$amountCents,"date":"2026-12-05"}"""
+        }
 
     private fun categoryOf(user: UUID, profile: String, name: String): UUID {
         val body = mvc.get("/v1/categories?profile=$profile") { with(asUser(user)) }.andReturn().response.contentAsString

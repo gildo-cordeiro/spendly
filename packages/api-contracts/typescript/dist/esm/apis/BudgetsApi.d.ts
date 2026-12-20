@@ -17,18 +17,30 @@ export interface DeleteBudgetRequest {
      *
      */
     month: string;
+    /**
+     *
+     */
+    profile?: DeleteBudgetProfileEnum;
 }
 export interface GetBudgetRequest {
     /**
      *
      */
     month: string;
+    /**
+     *
+     */
+    profile?: GetBudgetProfileEnum;
 }
 export interface RepeatPreviousBudgetRequest {
     /**
      *
      */
     month: string;
+    /**
+     *
+     */
+    profile?: RepeatPreviousBudgetProfileEnum;
 }
 export interface SetBudgetRequest {
     /**
@@ -39,6 +51,10 @@ export interface SetBudgetRequest {
      *
      */
     budgetRequest: BudgetRequest;
+    /**
+     *
+     */
+    profile?: SetBudgetProfileEnum;
 }
 /**
  *
@@ -97,3 +113,35 @@ export declare class BudgetsApi extends runtime.BaseAPI {
      */
     setBudget(requestParameters: SetBudgetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Budget>;
 }
+/**
+ * @export
+ */
+export declare const DeleteBudgetProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type DeleteBudgetProfileEnum = typeof DeleteBudgetProfileEnum[keyof typeof DeleteBudgetProfileEnum];
+/**
+ * @export
+ */
+export declare const GetBudgetProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type GetBudgetProfileEnum = typeof GetBudgetProfileEnum[keyof typeof GetBudgetProfileEnum];
+/**
+ * @export
+ */
+export declare const RepeatPreviousBudgetProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type RepeatPreviousBudgetProfileEnum = typeof RepeatPreviousBudgetProfileEnum[keyof typeof RepeatPreviousBudgetProfileEnum];
+/**
+ * @export
+ */
+export declare const SetBudgetProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type SetBudgetProfileEnum = typeof SetBudgetProfileEnum[keyof typeof SetBudgetProfileEnum];

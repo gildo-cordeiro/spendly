@@ -47,6 +47,7 @@ void main() {
       expect(cubit.state.incomes.single.description, 'Salário');
       expect(api.requestsTo('GET /v1/incomes').single.queryParameters, {
         'month': '2026-12',
+        'profile': 'PERSONAL',
       });
     },
   );

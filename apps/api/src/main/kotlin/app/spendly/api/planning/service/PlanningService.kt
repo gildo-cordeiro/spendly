@@ -43,9 +43,9 @@ class PlanningService(
 ) {
 
     @Transactional(readOnly = true)
-    fun indicators(userId: UUID, month: YearMonth): PlanIndicators {
-        val plan = plans.findByUserIdAndMonth(userId, month) ?: throw ApiException(ErrorCode.NOT_FOUND)
-        val spent = summaries.summarize(Ownership.personal(userId), month).byBudgetGroup.associate { it.group to it.totalCents }
+    fun indicators(owner: Ownership, month: YearMonth): PlanIndicators {
+        val plan = plans.findForMonth(owner, month) ?: throw ApiException(ErrorCode.NOT_FOUND)
+        val spent = summaries.summarize(owner, month).byBudgetGroup.associate { it.group to it.totalCents }
         return PlanIndicators(
             month = month,
             plan = plan.details,
@@ -55,32 +55,36 @@ class PlanningService(
     }
 
     @Transactional
-    fun set(userId: UUID, month: YearMonth, details: PlanDetails): PlanIndicators {
+    fun set(owner: Ownership, month: YearMonth, details: PlanDetails): PlanIndicators {
         if (details.needsBasisPoints + details.wantsBasisPoints + details.savingsBasisPoints != PlanDetails.FULL_BASIS_POINTS) {
             throw ApiException(ErrorCode.INVALID_PERCENTAGES)
         }
-        plans.upsert(
-            UUID.randomUUID(),
-            userId,
-            month.atDay(1),
-            details.incomeCents,
-            details.needsBasisPoints,
-            details.wantsBasisPoints,
-            details.savingsBasisPoints,
-            Instant.now(),
-        )
-        return indicators(userId, month)
+        val accountId = owner.sharedAccountId
+        val id = UUID.randomUUID()
+        val now = Instant.now()
+        if (accountId == null) {
+            plans.upsertPersonal(
+                id, owner.userId, month.atDay(1), details.incomeCents,
+                details.needsBasisPoints, details.wantsBasisPoints, details.savingsBasisPoints, now,
+            )
+        } else {
+            plans.upsertShared(
+                id, owner.userId, accountId, month.atDay(1), details.incomeCents,
+                details.needsBasisPoints, details.wantsBasisPoints, details.savingsBasisPoints, now,
+            )
+        }
+        return indicators(owner, month)
     }
 
     @Transactional
-    fun repeatPrevious(userId: UUID, month: YearMonth): PlanIndicators {
-        val source = plans.findLatestBefore(userId, month) ?: throw ApiException(ErrorCode.NO_PREVIOUS_PLAN)
-        return set(userId, month, source.details)
+    fun repeatPrevious(owner: Ownership, month: YearMonth): PlanIndicators {
+        val source = plans.findLatestBefore(owner, month) ?: throw ApiException(ErrorCode.NO_PREVIOUS_PLAN)
+        return set(owner, month, source.details)
     }
 
     @Transactional
-    fun remove(userId: UUID, month: YearMonth) {
-        plans.delete(plans.findByUserIdAndMonth(userId, month) ?: throw ApiException(ErrorCode.NOT_FOUND))
+    fun remove(owner: Ownership, month: YearMonth) {
+        plans.delete(plans.findForMonth(owner, month) ?: throw ApiException(ErrorCode.NOT_FOUND))
     }
 
     private fun groupsOf(plan: PlanDetails, spent: Map<BudgetGroup, Long>): List<GroupIndicator> {

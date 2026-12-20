@@ -34,6 +34,10 @@ export interface DeleteMonthlyPlanRequest {
      * 
      */
     month: string;
+    /**
+     * 
+     */
+    profile?: DeleteMonthlyPlanProfileEnum;
 }
 
 export interface GetMonthlyPlanRequest {
@@ -41,6 +45,10 @@ export interface GetMonthlyPlanRequest {
      * 
      */
     month: string;
+    /**
+     * 
+     */
+    profile?: GetMonthlyPlanProfileEnum;
 }
 
 export interface RepeatPreviousPlanRequest {
@@ -48,6 +56,10 @@ export interface RepeatPreviousPlanRequest {
      * 
      */
     month: string;
+    /**
+     * 
+     */
+    profile?: RepeatPreviousPlanProfileEnum;
 }
 
 export interface SetMonthlyPlanRequest {
@@ -59,6 +71,10 @@ export interface SetMonthlyPlanRequest {
      * 
      */
     planRequest: PlanRequest;
+    /**
+     * 
+     */
+    profile?: SetMonthlyPlanProfileEnum;
 }
 
 /**
@@ -78,6 +94,10 @@ export class PlansApi extends runtime.BaseAPI {
         }
 
         const queryParameters: any = {};
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
@@ -130,6 +150,10 @@ export class PlansApi extends runtime.BaseAPI {
         }
 
         const queryParameters: any = {};
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
@@ -185,6 +209,10 @@ export class PlansApi extends runtime.BaseAPI {
         }
 
         const queryParameters: any = {};
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
@@ -248,6 +276,10 @@ export class PlansApi extends runtime.BaseAPI {
 
         const queryParameters: any = {};
 
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
+
         const headerParameters: runtime.HTTPHeaders = {};
 
         headerParameters['Content-Type'] = 'application/json';
@@ -294,3 +326,36 @@ export class PlansApi extends runtime.BaseAPI {
     }
 
 }
+
+/**
+ * @export
+ */
+export const DeleteMonthlyPlanProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type DeleteMonthlyPlanProfileEnum = typeof DeleteMonthlyPlanProfileEnum[keyof typeof DeleteMonthlyPlanProfileEnum];
+/**
+ * @export
+ */
+export const GetMonthlyPlanProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type GetMonthlyPlanProfileEnum = typeof GetMonthlyPlanProfileEnum[keyof typeof GetMonthlyPlanProfileEnum];
+/**
+ * @export
+ */
+export const RepeatPreviousPlanProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type RepeatPreviousPlanProfileEnum = typeof RepeatPreviousPlanProfileEnum[keyof typeof RepeatPreviousPlanProfileEnum];
+/**
+ * @export
+ */
+export const SetMonthlyPlanProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type SetMonthlyPlanProfileEnum = typeof SetMonthlyPlanProfileEnum[keyof typeof SetMonthlyPlanProfileEnum];

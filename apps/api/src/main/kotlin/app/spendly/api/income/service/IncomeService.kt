@@ -5,6 +5,7 @@ import app.spendly.api.error.ErrorCode
 import app.spendly.api.income.domain.Income
 import app.spendly.api.income.domain.IncomeDetails
 import app.spendly.api.income.repository.IncomeRepository
+import app.spendly.api.sharedaccount.domain.Ownership
 import java.time.Instant
 import java.time.YearMonth
 import java.util.UUID
@@ -15,23 +16,23 @@ import org.springframework.transaction.annotation.Transactional
 class IncomeService(private val incomes: IncomeRepository) {
 
     @Transactional(readOnly = true)
-    fun list(userId: UUID, month: YearMonth): List<Income> = incomes.findOfMonth(userId, month)
+    fun list(owner: Ownership, month: YearMonth): List<Income> = incomes.findOfMonth(owner, month)
 
     @Transactional(readOnly = true)
-    fun get(userId: UUID, id: UUID): Income = find(userId, id)
+    fun get(owner: Ownership, id: UUID): Income = find(owner, id)
 
     @Transactional
-    fun create(userId: UUID, details: IncomeDetails): Income = incomes.save(Income(userId, details, Instant.now()))
+    fun create(owner: Ownership, details: IncomeDetails): Income = incomes.save(Income(owner.userId, details, Instant.now(), owner.sharedAccountId))
 
     @Transactional
-    fun update(userId: UUID, id: UUID, details: IncomeDetails): Income =
-        find(userId, id).also { it.update(details, Instant.now()) }
+    fun update(owner: Ownership, id: UUID, details: IncomeDetails): Income =
+        find(owner, id).also { it.update(details, Instant.now()) }
 
     @Transactional
-    fun delete(userId: UUID, id: UUID) {
-        incomes.delete(find(userId, id))
+    fun delete(owner: Ownership, id: UUID) {
+        incomes.delete(find(owner, id))
     }
 
-    private fun find(userId: UUID, id: UUID): Income =
-        incomes.findByIdAndUserId(id, userId) ?: throw ApiException(ErrorCode.NOT_FOUND)
+    private fun find(owner: Ownership, id: UUID): Income =
+        incomes.findOwned(id, owner) ?: throw ApiException(ErrorCode.NOT_FOUND)
 }

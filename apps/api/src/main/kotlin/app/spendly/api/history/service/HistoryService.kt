@@ -52,9 +52,9 @@ class HistoryService(
             throw ApiException(ErrorCode.INVALID_PERIOD)
         }
         val due = installments.findDueBetween(owner, from.atDay(1), to.atEndOfMonth()).groupBy { YearMonth.from(it.dueDate) }
-        val trackIncome = owner.personal && users.findByIdOrNull(owner.userId)?.incomeTrackingEnabled == true
+        val trackIncome = users.findByIdOrNull(owner.userId)?.incomeTrackingEnabled == true
         val incomeByMonth = if (trackIncome) {
-            incomes.findBetween(owner.userId, from, to).groupBy { it.referenceMonth }
+            incomes.findBetween(owner, from, to).groupBy { it.referenceMonth }
                 .mapValues { (_, items) -> items.sumOf { it.amountCents } }
         } else {
             emptyMap()

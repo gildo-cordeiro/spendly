@@ -36,6 +36,9 @@ export class IncomesApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('incomeRequest', 'Required parameter "incomeRequest" was null or undefined when calling createIncome().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             headerParameters['Content-Type'] = 'application/json';
             if (this.configuration && this.configuration.accessToken) {
@@ -83,6 +86,9 @@ export class IncomesApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('id', 'Required parameter "id" was null or undefined when calling deleteIncome().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
                 const token = this.configuration.accessToken;
@@ -128,6 +134,9 @@ export class IncomesApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('id', 'Required parameter "id" was null or undefined when calling getIncome().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
                 const token = this.configuration.accessToken;
@@ -177,6 +186,9 @@ export class IncomesApi extends runtime.BaseAPI {
             if (requestParameters['month'] != null) {
                 queryParameters['month'] = requestParameters['month'];
             }
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {
                 const token = this.configuration.accessToken;
@@ -225,6 +237,9 @@ export class IncomesApi extends runtime.BaseAPI {
                 throw new runtime.RequiredError('incomeRequest', 'Required parameter "incomeRequest" was null or undefined when calling updateIncome().');
             }
             const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
             const headerParameters = {};
             headerParameters['Content-Type'] = 'application/json';
             if (this.configuration && this.configuration.accessToken) {
@@ -265,3 +280,38 @@ export class IncomesApi extends runtime.BaseAPI {
         });
     }
 }
+/**
+ * @export
+ */
+export const CreateIncomeProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const DeleteIncomeProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const GetIncomeProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const ListIncomesProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const UpdateIncomeProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};

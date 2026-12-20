@@ -34,6 +34,10 @@ export interface DeleteBudgetRequest {
      * 
      */
     month: string;
+    /**
+     * 
+     */
+    profile?: DeleteBudgetProfileEnum;
 }
 
 export interface GetBudgetRequest {
@@ -41,6 +45,10 @@ export interface GetBudgetRequest {
      * 
      */
     month: string;
+    /**
+     * 
+     */
+    profile?: GetBudgetProfileEnum;
 }
 
 export interface RepeatPreviousBudgetRequest {
@@ -48,6 +56,10 @@ export interface RepeatPreviousBudgetRequest {
      * 
      */
     month: string;
+    /**
+     * 
+     */
+    profile?: RepeatPreviousBudgetProfileEnum;
 }
 
 export interface SetBudgetRequest {
@@ -59,6 +71,10 @@ export interface SetBudgetRequest {
      * 
      */
     budgetRequest: BudgetRequest;
+    /**
+     * 
+     */
+    profile?: SetBudgetProfileEnum;
 }
 
 /**
@@ -78,6 +94,10 @@ export class BudgetsApi extends runtime.BaseAPI {
         }
 
         const queryParameters: any = {};
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
@@ -130,6 +150,10 @@ export class BudgetsApi extends runtime.BaseAPI {
         }
 
         const queryParameters: any = {};
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
@@ -185,6 +209,10 @@ export class BudgetsApi extends runtime.BaseAPI {
         }
 
         const queryParameters: any = {};
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
@@ -248,6 +276,10 @@ export class BudgetsApi extends runtime.BaseAPI {
 
         const queryParameters: any = {};
 
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
+
         const headerParameters: runtime.HTTPHeaders = {};
 
         headerParameters['Content-Type'] = 'application/json';
@@ -292,3 +324,36 @@ export class BudgetsApi extends runtime.BaseAPI {
     }
 
 }
+
+/**
+ * @export
+ */
+export const DeleteBudgetProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type DeleteBudgetProfileEnum = typeof DeleteBudgetProfileEnum[keyof typeof DeleteBudgetProfileEnum];
+/**
+ * @export
+ */
+export const GetBudgetProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type GetBudgetProfileEnum = typeof GetBudgetProfileEnum[keyof typeof GetBudgetProfileEnum];
+/**
+ * @export
+ */
+export const RepeatPreviousBudgetProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type RepeatPreviousBudgetProfileEnum = typeof RepeatPreviousBudgetProfileEnum[keyof typeof RepeatPreviousBudgetProfileEnum];
+/**
+ * @export
+ */
+export const SetBudgetProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type SetBudgetProfileEnum = typeof SetBudgetProfileEnum[keyof typeof SetBudgetProfileEnum];
