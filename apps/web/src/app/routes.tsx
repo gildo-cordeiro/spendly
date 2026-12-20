@@ -4,6 +4,7 @@ import { AuthLayout } from '../pages/auth/AuthLayout'
 import { LoginPage } from '../pages/auth/LoginPage'
 import { RegisterPage } from '../pages/auth/RegisterPage'
 import { VerifyEmailPage } from '../pages/auth/VerifyEmailPage'
+import { CategoriesPage } from '../pages/categories/CategoriesPage'
 import { DashboardPage } from '../pages/dashboard/DashboardPage'
 import { ExpensesPage } from '../pages/expenses/ExpensesPage'
 import { PlaceholderPage } from '../pages/PlaceholderPage'
@@ -30,7 +31,7 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'categorias',
-        element: <PlaceholderPage title="Categorias" description="Aqui você vai criar, editar e classificar suas categorias no 50/30/20." />,
+        element: <CategoriesPage />,
       },
       {
         path: 'planejamento',
