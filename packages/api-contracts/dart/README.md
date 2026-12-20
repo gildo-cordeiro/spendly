@@ -118,6 +118,7 @@ Class | Method | HTTP request | Description
 [*SharedAccountApi*](doc/SharedAccountApi.md) | [**getSharedAccount**](doc/SharedAccountApi.md#getsharedaccount) | **GET** /v1/shared-account | Devolve a conta compartilhada do usuário logado
 [*SharedAccountApi*](doc/SharedAccountApi.md) | [**inspectSharedAccountInvitation**](doc/SharedAccountApi.md#inspectsharedaccountinvitation) | **POST** /v1/shared-account/invitations/inspect | Mostra quem convidou e para qual conta, antes de aceitar
 [*SharedAccountApi*](doc/SharedAccountApi.md) | [**inviteToSharedAccount**](doc/SharedAccountApi.md#invitetosharedaccount) | **POST** /v1/shared-account/invitations | Convida uma pessoa por e-mail para a conta compartilhada
+[*SharedAccountApi*](doc/SharedAccountApi.md) | [**leaveSharedAccount**](doc/SharedAccountApi.md#leavesharedaccount) | **DELETE** /v1/shared-account/membership | Sai da conta compartilhada
 [*SharedAccountApi*](doc/SharedAccountApi.md) | [**listSharedAccountInvitations**](doc/SharedAccountApi.md#listsharedaccountinvitations) | **GET** /v1/shared-account/invitations | Lista os convites pendentes da conta
 [*SummariesApi*](doc/SummariesApi.md) | [**getMonthlySummary**](doc/SummariesApi.md#getmonthlysummary) | **GET** /v1/summaries/{month} | Resumo do mês: total, pago e pendente, categorias, grupos 50/30/20 e próximas parcelas
 

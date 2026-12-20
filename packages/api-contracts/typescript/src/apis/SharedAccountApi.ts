@@ -478,6 +478,52 @@ export class SharedAccountApi extends runtime.BaseAPI {
     }
 
     /**
+     * Creates request options for leaveSharedAccount without sending the request
+     */
+    async leaveSharedAccountRequestOpts(): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/shared-account/membership`;
+
+        return {
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Qualquer integrante pode sair quando quiser. Perde o acesso à conta, mantém os registros pessoais, e os registros da conta ficam com quem permanece. Convites pendentes feitos por quem sai são cancelados. Sem conta, responde NOT_FOUND.
+     * Sai da conta compartilhada
+     */
+    async leaveSharedAccountRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.leaveSharedAccountRequestOpts();
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Qualquer integrante pode sair quando quiser. Perde o acesso à conta, mantém os registros pessoais, e os registros da conta ficam com quem permanece. Convites pendentes feitos por quem sai são cancelados. Sem conta, responde NOT_FOUND.
+     * Sai da conta compartilhada
+     */
+    async leaveSharedAccount(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.leaveSharedAccountRaw(initOverrides);
+    }
+
+    /**
      * Creates request options for listSharedAccountInvitations without sending the request
      */
     async listSharedAccountInvitationsRequestOpts(): Promise<runtime.RequestOpts> {

@@ -103,6 +103,7 @@ All URIs are relative to *http://localhost*
 *SharedAccountApi* | [**getSharedAccount**](docs/SharedAccountApi.md#getsharedaccount) | **GET** /v1/shared-account | Devolve a conta compartilhada do usuário logado
 *SharedAccountApi* | [**inspectSharedAccountInvitation**](docs/SharedAccountApi.md#inspectsharedaccountinvitation) | **POST** /v1/shared-account/invitations/inspect | Mostra quem convidou e para qual conta, antes de aceitar
 *SharedAccountApi* | [**inviteToSharedAccount**](docs/SharedAccountApi.md#invitetosharedaccount) | **POST** /v1/shared-account/invitations | Convida uma pessoa por e-mail para a conta compartilhada
+*SharedAccountApi* | [**leaveSharedAccount**](docs/SharedAccountApi.md#leavesharedaccount) | **DELETE** /v1/shared-account/membership | Sai da conta compartilhada
 *SharedAccountApi* | [**listSharedAccountInvitations**](docs/SharedAccountApi.md#listsharedaccountinvitations) | **GET** /v1/shared-account/invitations | Lista os convites pendentes da conta
 *SummariesApi* | [**getMonthlySummary**](docs/SummariesApi.md#getmonthlysummary) | **GET** /v1/summaries/{month} | Resumo do mês: total, pago e pendente, categorias, grupos 50/30/20 e próximas parcelas
 

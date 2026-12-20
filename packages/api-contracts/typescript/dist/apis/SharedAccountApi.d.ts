@@ -151,6 +151,20 @@ export declare class SharedAccountApi extends runtime.BaseAPI {
      */
     inviteToSharedAccount(requestParameters: InviteToSharedAccountRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SharedAccountInvitation>;
     /**
+     * Creates request options for leaveSharedAccount without sending the request
+     */
+    leaveSharedAccountRequestOpts(): Promise<runtime.RequestOpts>;
+    /**
+     * Qualquer integrante pode sair quando quiser. Perde o acesso à conta, mantém os registros pessoais, e os registros da conta ficam com quem permanece. Convites pendentes feitos por quem sai são cancelados. Sem conta, responde NOT_FOUND.
+     * Sai da conta compartilhada
+     */
+    leaveSharedAccountRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
+    /**
+     * Qualquer integrante pode sair quando quiser. Perde o acesso à conta, mantém os registros pessoais, e os registros da conta ficam com quem permanece. Convites pendentes feitos por quem sai são cancelados. Sem conta, responde NOT_FOUND.
+     * Sai da conta compartilhada
+     */
+    leaveSharedAccount(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
+    /**
      * Creates request options for listSharedAccountInvitations without sending the request
      */
     listSharedAccountInvitationsRequestOpts(): Promise<runtime.RequestOpts>;

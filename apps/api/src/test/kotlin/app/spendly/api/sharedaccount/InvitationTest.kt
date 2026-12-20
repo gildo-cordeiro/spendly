@@ -242,6 +242,49 @@ class InvitationTest(
         check(jdbc.queryForObject<Long>("select count(*) from shared_account_members")!! == 2L)
     }
 
+    @Test
+    fun `quem sai perde o acesso, o outro fica e pode convidar de novo`() {
+        invite(gildo, "parceira@example.com")
+        accept(parceira, lastToken())
+        ageInvitations()
+
+        mvc.delete("/v1/shared-account/membership") { with(asUser(parceira)) }.andExpect { status { isNoContent() } }
+
+        mvc.get("/v1/shared-account") { with(asUser(parceira)) }.andExpect { status { isNotFound() } }
+        mvc.get("/v1/shared-account/invitations") { with(asUser(parceira)) }.andExpect { status { isNotFound() } }
+        invite(parceira, "intrusa@example.com").andExpect { status { isNotFound() } }
+        mvc.get("/v1/shared-account") { with(asUser(gildo)) }.andExpect {
+            status { isOk() }
+            jsonPath("$.members.length()") { value(1) }
+        }
+        invite(gildo, "intrusa@example.com").andExpect { status { isCreated() } }
+        accept(intrusa, lastToken()).andExpect { status { isOk() } }
+    }
+
+    @Test
+    fun `quem sai pode entrar em outra conta`() {
+        invite(gildo, "parceira@example.com")
+        accept(parceira, lastToken())
+        mvc.delete("/v1/shared-account/membership") { with(asUser(parceira)) }.andExpect { status { isNoContent() } }
+
+        create(parceira, "Nova casa")
+    }
+
+    @Test
+    fun `sair cancela os convites pendentes de quem saiu`() {
+        invite(gildo, "parceira@example.com")
+        val token = lastToken()
+
+        mvc.delete("/v1/shared-account/membership") { with(asUser(gildo)) }.andExpect { status { isNoContent() } }
+
+        accept(parceira, token).andExpect { status { isBadRequest() } }
+    }
+
+    @Test
+    fun `quem nao esta numa conta nao tem o que sair`() {
+        mvc.delete("/v1/shared-account/membership") { with(asUser(intrusa)) }.andExpect { status { isNotFound() } }
+    }
+
     private fun lastToken(): String = emails.sent.last { it.subject.contains("convidou") }
         .let { checkNotNull(TOKEN_IN_LINK.find(it.textBody)).groupValues[1] }
 

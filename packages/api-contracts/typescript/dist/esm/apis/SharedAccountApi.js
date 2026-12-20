@@ -363,6 +363,49 @@ export class SharedAccountApi extends runtime.BaseAPI {
         });
     }
     /**
+     * Creates request options for leaveSharedAccount without sending the request
+     */
+    leaveSharedAccountRequestOpts() {
+        return __awaiter(this, void 0, void 0, function* () {
+            const queryParameters = {};
+            const headerParameters = {};
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/shared-account/membership`;
+            return {
+                path: urlPath,
+                method: 'DELETE',
+                headers: headerParameters,
+                query: queryParameters,
+            };
+        });
+    }
+    /**
+     * Qualquer integrante pode sair quando quiser. Perde o acesso à conta, mantém os registros pessoais, e os registros da conta ficam com quem permanece. Convites pendentes feitos por quem sai são cancelados. Sem conta, responde NOT_FOUND.
+     * Sai da conta compartilhada
+     */
+    leaveSharedAccountRaw(initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.leaveSharedAccountRequestOpts();
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.VoidApiResponse(response);
+        });
+    }
+    /**
+     * Qualquer integrante pode sair quando quiser. Perde o acesso à conta, mantém os registros pessoais, e os registros da conta ficam com quem permanece. Convites pendentes feitos por quem sai são cancelados. Sem conta, responde NOT_FOUND.
+     * Sai da conta compartilhada
+     */
+    leaveSharedAccount(initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            yield this.leaveSharedAccountRaw(initOverrides);
+        });
+    }
+    /**
      * Creates request options for listSharedAccountInvitations without sending the request
      */
     listSharedAccountInvitationsRequestOpts() {
