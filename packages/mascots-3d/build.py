@@ -85,6 +85,11 @@ def recolor(image, character, color):
     return Image.fromarray((np.dstack([out, alpha]) * 255).round().astype(np.uint8), "RGBA")
 
 
+def trim(image):
+    box = image.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox()
+    return image.crop(box) if box else image
+
+
 def fit(image):
     scale = MAX_SIDE / max(image.size)
     if scale >= 1:
@@ -108,7 +113,7 @@ def main():
     args = parser.parse_args()
     for key, path in collect(args.sources).items():
         character, pose = key.split("-", 1)
-        image = fit(Image.open(path).convert("RGBA"))
+        image = fit(trim(Image.open(path).convert("RGBA")))
         if character == "casal":
             variants = {"": image}
         else:
