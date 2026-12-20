@@ -10,6 +10,12 @@
   --brand-lilac: #a99ae8;
   --brand-lavender-mist: #e9e5f8;
   --brand-navy: #20243a;
+  --mascot-purple: #7058c8;
+  --mascot-lilac: #a99ae8;
+  --mascot-blue: #5487cc;
+  --mascot-mint: #70c6a5;
+  --mascot-soft-yellow: #f4c56e;
+  --mascot-coral: #ef858c;
 
   --background: #f5f6fa;
   --foreground: var(--brand-navy);
@@ -112,7 +118,26 @@
   }
 }
 
+@keyframes mascot-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-2px) scale(1.015);
+  }
+}
+
+.mascot-breathe {
+  animation: mascot-breathe 4s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .mascot-breathe {
+    animation: none;
+  }
+
   *,
   ::before,
   ::after {
