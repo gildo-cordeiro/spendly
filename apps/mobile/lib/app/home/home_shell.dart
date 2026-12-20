@@ -152,7 +152,8 @@ class _FadeIndexedStackState extends State<_FadeIndexedStack>
   @override
   void didUpdateWidget(_FadeIndexedStack oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.index != widget.index) {
+    if (oldWidget.index != widget.index &&
+        !MediaQuery.disableAnimationsOf(context)) {
       _controller.forward(from: 0);
     }
   }

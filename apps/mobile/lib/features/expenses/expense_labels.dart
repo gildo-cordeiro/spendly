@@ -44,11 +44,11 @@ Date defaultExpenseDate(ReferenceMonth month, DateTime today) =>
     ? Date(today.year, today.month, today.day)
     : Date(month.year, month.month, 1);
 
-const budgetGroupLabels = {
-  'NEEDS': 'Necessidades',
-  'WANTS': 'Desejos',
-  'SAVINGS': 'Poupança e investimentos',
-  'UNCLASSIFIED': 'Sem classificação',
+final budgetGroupLabels = {
+  CategoryBudgetGroupEnum.NEEDS: 'Necessidades',
+  CategoryBudgetGroupEnum.WANTS: 'Desejos',
+  CategoryBudgetGroupEnum.SAVINGS: 'Poupança e investimentos',
+  CategoryBudgetGroupEnum.UNCLASSIFIED: 'Sem classificação',
 };
 
 Color categoryColor(String hex) {

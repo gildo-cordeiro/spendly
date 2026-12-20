@@ -43,10 +43,14 @@ class CategoryPickerField extends StatelessWidget {
       validator: (_) => value == null ? 'Escolha a categoria.' : null,
       builder: (field) {
         final open = enabled ? () => _open(context, field) : null;
+        final error = field.errorText ?? errorText;
         return Semantics(
           button: true,
           enabled: enabled,
-          label: 'Categoria, ${selected?.name ?? 'nenhuma escolhida'}',
+          label: [
+            'Categoria, ${selected?.name ?? 'nenhuma escolhida'}',
+            ?error,
+          ].join('. '),
           excludeSemantics: true,
           child: InkWell(
             onTap: open,
@@ -55,7 +59,7 @@ class CategoryPickerField extends StatelessWidget {
               isEmpty: selected == null,
               decoration: InputDecoration(
                 labelText: 'Categoria',
-                errorText: field.errorText ?? errorText,
+                errorText: error,
                 enabled: enabled,
                 suffixIcon: const Icon(Icons.expand_more),
               ),
@@ -101,6 +105,10 @@ class CategoryPickerSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    CategoryBudgetGroupEnum groupOf(Category category) =>
+        budgetGroupLabels.containsKey(category.budgetGroup)
+        ? category.budgetGroup
+        : CategoryBudgetGroupEnum.UNCLASSIFIED;
     final groups = [
       for (final MapEntry(key: group, value: label)
           in budgetGroupLabels.entries)
@@ -108,7 +116,7 @@ class CategoryPickerSheet extends StatelessWidget {
           label,
           [
             for (final category in categories)
-              if (category.budgetGroup.name == group) category,
+              if (groupOf(category) == group) category,
           ],
         ),
     ].where((group) => group.$2.isNotEmpty);
@@ -236,7 +244,7 @@ class CategoryTile extends StatelessWidget {
                       CategoryAvatar(category: category, size: 40),
                       const SizedBox(height: SpendlySpacing.sm),
                       Text(
-                        category.name,
+                        _displayName(category),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,

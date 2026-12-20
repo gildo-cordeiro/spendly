@@ -4,7 +4,7 @@ import '../theme/spendly_colors.dart';
 import '../theme/spendly_motion.dart';
 import '../theme/spendly_spacing.dart';
 
-/// Opção selecionável em formato de pílula. Selecionada, fica preenchida com a
+/// Opção de escolha única em formato de pílula. Selecionada, fica preenchida com a
 /// cor primária; a troca é animada.
 class ChoicePill extends StatelessWidget {
   const ChoicePill({

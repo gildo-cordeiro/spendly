@@ -74,7 +74,7 @@ abstract final class SpendlyTheme {
                 ? FontWeight.w600
                 : FontWeight.w500,
             color: states.contains(WidgetState.selected)
-                ? SpendlyColors.primary
+                ? SpendlyColors.primaryDark
                 : SpendlyColors.textSecondary,
           ),
         ),
@@ -100,7 +100,7 @@ abstract final class SpendlyTheme {
         ),
       ),
       listTileTheme: const ListTileThemeData(
-        selectedColor: SpendlyColors.primary,
+        selectedColor: SpendlyColors.primaryDark,
         selectedTileColor: SpendlyColors.secondaryLight,
         contentPadding: EdgeInsets.symmetric(horizontal: SpendlySpacing.xl),
       ),
@@ -192,7 +192,7 @@ abstract final class SpendlyTheme {
         labelStyle: WidgetStateTextStyle.resolveWith(
           (states) => states.contains(WidgetState.selected)
               ? const TextStyle(
-                  color: SpendlyColors.primary,
+                  color: SpendlyColors.primaryDark,
                   fontWeight: FontWeight.w600,
                 )
               : const TextStyle(color: SpendlyColors.textPrimary),

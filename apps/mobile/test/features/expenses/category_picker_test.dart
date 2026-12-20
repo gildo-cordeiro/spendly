@@ -76,4 +76,50 @@ void main() {
     );
     expect(tile.selected, isTrue);
   });
+
+  testWidgets('mostra o erro e o anuncia ao leitor de tela', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: SpendlyTheme.light(),
+        home: Scaffold(
+          body: CategoryPickerField(
+            categories: categories,
+            value: null,
+            errorText: 'Escolha a categoria.',
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Escolha a categoria.'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.byType(CategoryPickerField)),
+      isSemantics(
+        label: 'Categoria, nenhuma escolhida. Escolha a categoria.',
+        isButton: true,
+      ),
+    );
+  });
+
+  testWidgets('desabilitado não abre a folha', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: SpendlyTheme.light(),
+        home: Scaffold(
+          body: CategoryPickerField(
+            categories: categories,
+            value: null,
+            enabled: false,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(CategoryPickerField));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CategoryPickerSheet), findsNothing);
+  });
 }
