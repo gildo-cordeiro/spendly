@@ -32,6 +32,8 @@ export declare const ErrorCode: {
     readonly InvalidInstallments: "INVALID_INSTALLMENTS";
     readonly ExpenseHasPaidInstallments: "EXPENSE_HAS_PAID_INSTALLMENTS";
     readonly NoPreviousBudget: "NO_PREVIOUS_BUDGET";
+    readonly InvalidPercentages: "INVALID_PERCENTAGES";
+    readonly NoPreviousPlan: "NO_PREVIOUS_PLAN";
     readonly InvalidPasswordResetToken: "INVALID_PASSWORD_RESET_TOKEN";
     readonly InvalidVerificationToken: "INVALID_VERIFICATION_TOKEN";
     readonly InvalidCredentials: "INVALID_CREDENTIALS";

@@ -31,13 +31,16 @@ import 'package:spendly_api/src/model/expense.dart';
 import 'package:spendly_api/src/model/expense_author.dart';
 import 'package:spendly_api/src/model/expense_request.dart';
 import 'package:spendly_api/src/model/field_violation.dart';
+import 'package:spendly_api/src/model/group_indicator.dart';
 import 'package:spendly_api/src/model/income.dart';
 import 'package:spendly_api/src/model/income_request.dart';
 import 'package:spendly_api/src/model/installment.dart';
 import 'package:spendly_api/src/model/login_request.dart';
 import 'package:spendly_api/src/model/monthly_expense.dart';
+import 'package:spendly_api/src/model/monthly_plan.dart';
 import 'package:spendly_api/src/model/monthly_summary.dart';
 import 'package:spendly_api/src/model/password_reset_request.dart';
+import 'package:spendly_api/src/model/plan_request.dart';
 import 'package:spendly_api/src/model/preferences.dart';
 import 'package:spendly_api/src/model/preferences_request.dart';
 import 'package:spendly_api/src/model/refresh_token_request.dart';
@@ -68,13 +71,16 @@ part 'serializers.g.dart';
   ExpenseAuthor,
   ExpenseRequest,
   FieldViolation,
+  GroupIndicator,
   Income,
   IncomeRequest,
   Installment,
   LoginRequest,
   MonthlyExpense,
+  MonthlyPlan,
   MonthlySummary,
   PasswordResetRequest,
+  PlanRequest,
   Preferences,
   PreferencesRequest,
   RefreshTokenRequest,
@@ -86,6 +92,10 @@ part 'serializers.g.dart';
   WebAuthTokens,
 ])
 Serializers serializers = (_$serializers.toBuilder()
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(GroupIndicator)]),
+        () => ListBuilder<GroupIndicator>(),
+      )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(FieldViolation)]),
         () => ListBuilder<FieldViolation>(),

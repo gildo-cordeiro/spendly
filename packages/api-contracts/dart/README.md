@@ -105,6 +105,10 @@ Class | Method | HTTP request | Description
 [*IncomesApi*](doc/IncomesApi.md) | [**getIncome**](doc/IncomesApi.md#getincome) | **GET** /v1/incomes/{id} | Devolve uma receita
 [*IncomesApi*](doc/IncomesApi.md) | [**listIncomes**](doc/IncomesApi.md#listincomes) | **GET** /v1/incomes | Lista as receitas do mês de referência, da mais recente para a mais antiga
 [*IncomesApi*](doc/IncomesApi.md) | [**updateIncome**](doc/IncomesApi.md#updateincome) | **PUT** /v1/incomes/{id} | Altera uma receita
+[*PlansApi*](doc/PlansApi.md) | [**deleteMonthlyPlan**](doc/PlansApi.md#deletemonthlyplan) | **DELETE** /v1/plans/{month} | Remove o planejamento do mês
+[*PlansApi*](doc/PlansApi.md) | [**getMonthlyPlan**](doc/PlansApi.md#getmonthlyplan) | **GET** /v1/plans/{month} | Planejamento 50/30/20 do mês com os indicadores por grupo
+[*PlansApi*](doc/PlansApi.md) | [**repeatPreviousPlan**](doc/PlansApi.md#repeatpreviousplan) | **POST** /v1/plans/{month}/repeat-previous | Repete no mês a renda e os percentuais do planejamento mais recente anterior a ele
+[*PlansApi*](doc/PlansApi.md) | [**setMonthlyPlan**](doc/PlansApi.md#setmonthlyplan) | **PUT** /v1/plans/{month} | Define a renda e os percentuais do mês
 [*SummariesApi*](doc/SummariesApi.md) | [**getMonthlySummary**](doc/SummariesApi.md#getmonthlysummary) | **GET** /v1/summaries/{month} | Resumo do mês: total, pago e pendente, categorias, grupos 50/30/20 e próximas parcelas
 
 
@@ -127,13 +131,16 @@ Class | Method | HTTP request | Description
  - [ExpenseAuthor](doc/ExpenseAuthor.md)
  - [ExpenseRequest](doc/ExpenseRequest.md)
  - [FieldViolation](doc/FieldViolation.md)
+ - [GroupIndicator](doc/GroupIndicator.md)
  - [Income](doc/Income.md)
  - [IncomeRequest](doc/IncomeRequest.md)
  - [Installment](doc/Installment.md)
  - [LoginRequest](doc/LoginRequest.md)
  - [MonthlyExpense](doc/MonthlyExpense.md)
+ - [MonthlyPlan](doc/MonthlyPlan.md)
  - [MonthlySummary](doc/MonthlySummary.md)
  - [PasswordResetRequest](doc/PasswordResetRequest.md)
+ - [PlanRequest](doc/PlanRequest.md)
  - [Preferences](doc/Preferences.md)
  - [PreferencesRequest](doc/PreferencesRequest.md)
  - [RefreshTokenRequest](doc/RefreshTokenRequest.md)

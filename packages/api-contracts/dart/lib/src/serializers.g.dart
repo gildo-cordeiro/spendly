@@ -32,13 +32,18 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ExpenseRequestScopeEnum.serializer)
       ..add(ExpenseScopeEnum.serializer)
       ..add(FieldViolation.serializer)
+      ..add(GroupIndicator.serializer)
+      ..add(GroupIndicatorBudgetGroupEnum.serializer)
+      ..add(GroupIndicatorStatusEnum.serializer)
       ..add(Income.serializer)
       ..add(IncomeRequest.serializer)
       ..add(Installment.serializer)
       ..add(LoginRequest.serializer)
       ..add(MonthlyExpense.serializer)
+      ..add(MonthlyPlan.serializer)
       ..add(MonthlySummary.serializer)
       ..add(PasswordResetRequest.serializer)
+      ..add(PlanRequest.serializer)
       ..add(Preferences.serializer)
       ..add(PreferencesRequest.serializer)
       ..add(RefreshTokenRequest.serializer)
@@ -62,6 +67,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(FieldViolation)]),
           () => ListBuilder<FieldViolation>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(GroupIndicator)]),
+          () => ListBuilder<GroupIndicator>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(Installment)]),
           () => ListBuilder<Installment>()))
