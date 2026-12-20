@@ -27,6 +27,10 @@ export interface MonthlySummary {
      */
     byCategory: Array<CategoryShare>;
     /**
+     * Soma das receitas cujo mês de referência é o do resumo, em centavos; nulo quando o controle de receitas está desligado
+     */
+    incomeCents?: number | null;
+    /**
      *
      */
     month: string;

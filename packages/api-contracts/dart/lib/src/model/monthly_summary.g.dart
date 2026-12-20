@@ -12,6 +12,8 @@ class _$MonthlySummary extends MonthlySummary {
   @override
   final BuiltList<CategoryShare> byCategory;
   @override
+  final int? incomeCents;
+  @override
   final String month;
   @override
   final String nextMonth;
@@ -32,6 +34,7 @@ class _$MonthlySummary extends MonthlySummary {
   _$MonthlySummary._(
       {required this.byBudgetGroup,
       required this.byCategory,
+      this.incomeCents,
       required this.month,
       required this.nextMonth,
       required this.paidCents,
@@ -53,6 +56,7 @@ class _$MonthlySummary extends MonthlySummary {
     return other is MonthlySummary &&
         byBudgetGroup == other.byBudgetGroup &&
         byCategory == other.byCategory &&
+        incomeCents == other.incomeCents &&
         month == other.month &&
         nextMonth == other.nextMonth &&
         paidCents == other.paidCents &&
@@ -67,6 +71,7 @@ class _$MonthlySummary extends MonthlySummary {
     var _$hash = 0;
     _$hash = $jc(_$hash, byBudgetGroup.hashCode);
     _$hash = $jc(_$hash, byCategory.hashCode);
+    _$hash = $jc(_$hash, incomeCents.hashCode);
     _$hash = $jc(_$hash, month.hashCode);
     _$hash = $jc(_$hash, nextMonth.hashCode);
     _$hash = $jc(_$hash, paidCents.hashCode);
@@ -83,6 +88,7 @@ class _$MonthlySummary extends MonthlySummary {
     return (newBuiltValueToStringHelper(r'MonthlySummary')
           ..add('byBudgetGroup', byBudgetGroup)
           ..add('byCategory', byCategory)
+          ..add('incomeCents', incomeCents)
           ..add('month', month)
           ..add('nextMonth', nextMonth)
           ..add('paidCents', paidCents)
@@ -109,6 +115,10 @@ class MonthlySummaryBuilder
       _$this._byCategory ??= ListBuilder<CategoryShare>();
   set byCategory(ListBuilder<CategoryShare>? byCategory) =>
       _$this._byCategory = byCategory;
+
+  int? _incomeCents;
+  int? get incomeCents => _$this._incomeCents;
+  set incomeCents(int? incomeCents) => _$this._incomeCents = incomeCents;
 
   String? _month;
   String? get month => _$this._month;
@@ -151,6 +161,7 @@ class MonthlySummaryBuilder
     if ($v != null) {
       _byBudgetGroup = $v.byBudgetGroup.toBuilder();
       _byCategory = $v.byCategory.toBuilder();
+      _incomeCents = $v.incomeCents;
       _month = $v.month;
       _nextMonth = $v.nextMonth;
       _paidCents = $v.paidCents;
@@ -183,6 +194,7 @@ class MonthlySummaryBuilder
           _$MonthlySummary._(
             byBudgetGroup: byBudgetGroup.build(),
             byCategory: byCategory.build(),
+            incomeCents: incomeCents,
             month: BuiltValueNullFieldError.checkNotNull(
                 month, r'MonthlySummary', 'month'),
             nextMonth: BuiltValueNullFieldError.checkNotNull(

@@ -1,0 +1,162 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+
+// ignore_for_file: unused_element
+import 'package:spendly_api/src/model/date.dart';
+import 'package:built_value/built_value.dart';
+import 'package:built_value/serializer.dart';
+
+part 'income_request.g.dart';
+
+/// IncomeRequest
+///
+/// Properties:
+/// * [amountCents] - Valor da receita em centavos
+/// * [date] - Data em que a receita entrou
+/// * [description] 
+/// * [referenceMonth] - Mês do orçamento a que a receita pertence; sem ele, vale o mês da data
+@BuiltValue()
+abstract class IncomeRequest implements Built<IncomeRequest, IncomeRequestBuilder> {
+  /// Valor da receita em centavos
+  @BuiltValueField(wireName: r'amountCents')
+  int get amountCents;
+
+  /// Data em que a receita entrou
+  @BuiltValueField(wireName: r'date')
+  Date get date;
+
+  @BuiltValueField(wireName: r'description')
+  String get description;
+
+  /// Mês do orçamento a que a receita pertence; sem ele, vale o mês da data
+  @BuiltValueField(wireName: r'referenceMonth')
+  String? get referenceMonth;
+
+  IncomeRequest._();
+
+  factory IncomeRequest([void updates(IncomeRequestBuilder b)]) = _$IncomeRequest;
+
+  @BuiltValueHook(initializeBuilder: true)
+  static void _defaults(IncomeRequestBuilder b) => b;
+
+  @BuiltValueSerializer(custom: true)
+  static Serializer<IncomeRequest> get serializer => _$IncomeRequestSerializer();
+}
+
+class _$IncomeRequestSerializer implements PrimitiveSerializer<IncomeRequest> {
+  @override
+  final Iterable<Type> types = const [IncomeRequest, _$IncomeRequest];
+
+  @override
+  final String wireName = r'IncomeRequest';
+
+  Iterable<Object?> _serializeProperties(
+    Serializers serializers,
+    IncomeRequest object, {
+    FullType specifiedType = FullType.unspecified,
+  }) sync* {
+    yield r'amountCents';
+    yield serializers.serialize(
+      object.amountCents,
+      specifiedType: const FullType(int),
+    );
+    yield r'date';
+    yield serializers.serialize(
+      object.date,
+      specifiedType: const FullType(Date),
+    );
+    yield r'description';
+    yield serializers.serialize(
+      object.description,
+      specifiedType: const FullType(String),
+    );
+    if (object.referenceMonth != null) {
+      yield r'referenceMonth';
+      yield serializers.serialize(
+        object.referenceMonth,
+        specifiedType: const FullType(String),
+      );
+    }
+  }
+
+  @override
+  Object serialize(
+    Serializers serializers,
+    IncomeRequest object, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    return _serializeProperties(serializers, object, specifiedType: specifiedType).toList();
+  }
+
+  void _deserializeProperties(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+    required List<Object?> serializedList,
+    required IncomeRequestBuilder result,
+    required List<Object?> unhandled,
+  }) {
+    for (var i = 0; i < serializedList.length; i += 2) {
+      final key = serializedList[i] as String;
+      final value = serializedList[i + 1];
+      switch (key) {
+        case r'amountCents':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.amountCents = valueDes;
+          break;
+        case r'date':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(Date),
+          ) as Date;
+          result.date = valueDes;
+          break;
+        case r'description':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.description = valueDes;
+          break;
+        case r'referenceMonth':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.referenceMonth = valueDes;
+          break;
+        default:
+          unhandled.add(key);
+          unhandled.add(value);
+          break;
+      }
+    }
+  }
+
+  @override
+  IncomeRequest deserialize(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = IncomeRequestBuilder();
+    final serializedList = (serialized as Iterable<Object?>).toList();
+    final unhandled = <Object?>[];
+    _deserializeProperties(
+      serializers,
+      serialized,
+      specifiedType: specifiedType,
+      serializedList: serializedList,
+      unhandled: unhandled,
+      result: result,
+    );
+    return result.build();
+  }
+}
+
+

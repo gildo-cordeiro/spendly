@@ -19,10 +19,27 @@ import {
     ApiProblemToJSON,
 } from '../models/ApiProblem';
 import {
+    type Preferences,
+    PreferencesFromJSON,
+    PreferencesToJSON,
+} from '../models/Preferences';
+import {
+    type PreferencesRequest,
+    PreferencesRequestFromJSON,
+    PreferencesRequestToJSON,
+} from '../models/PreferencesRequest';
+import {
     type User,
     UserFromJSON,
     UserToJSON,
 } from '../models/User';
+
+export interface UpdatePreferencesRequest {
+    /**
+     * 
+     */
+    preferencesRequest: PreferencesRequest;
+}
 
 /**
  * 
@@ -71,6 +88,106 @@ export class AccountApi extends runtime.BaseAPI {
      */
     async getAccount(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<User> {
         const response = await this.getAccountRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for getPreferences without sending the request
+     */
+    async getPreferencesRequestOpts(): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/account/preferences`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Devolve as preferências do usuário logado
+     */
+    async getPreferencesRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Preferences>> {
+        const requestOptions = await this.getPreferencesRequestOpts();
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => PreferencesFromJSON(jsonValue));
+    }
+
+    /**
+     * Devolve as preferências do usuário logado
+     */
+    async getPreferences(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Preferences> {
+        const response = await this.getPreferencesRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for updatePreferences without sending the request
+     */
+    async updatePreferencesRequestOpts(requestParameters: UpdatePreferencesRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['preferencesRequest'] == null) {
+            throw new runtime.RequiredError(
+                'preferencesRequest',
+                'Required parameter "preferencesRequest" was null or undefined when calling updatePreferences().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/account/preferences`;
+
+        return {
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+            body: PreferencesRequestToJSON(requestParameters['preferencesRequest']),
+        };
+    }
+
+    /**
+     * Altera as preferências do usuário logado
+     */
+    async updatePreferencesRaw(requestParameters: UpdatePreferencesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Preferences>> {
+        const requestOptions = await this.updatePreferencesRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => PreferencesFromJSON(jsonValue));
+    }
+
+    /**
+     * Altera as preferências do usuário logado
+     */
+    async updatePreferences(requestParameters: UpdatePreferencesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Preferences> {
+        const response = await this.updatePreferencesRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

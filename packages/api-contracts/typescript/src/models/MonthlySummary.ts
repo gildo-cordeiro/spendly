@@ -50,6 +50,10 @@ export interface MonthlySummary {
      */
     byCategory: Array<CategoryShare>;
     /**
+     * Soma das receitas cujo mês de referência é o do resumo, em centavos; nulo quando o controle de receitas está desligado
+     */
+    incomeCents?: number | null;
+    /**
      * 
      */
     month: string;
@@ -107,6 +111,7 @@ export function MonthlySummaryFromJSONTyped(json: any, ignoreDiscriminator: bool
         
         'byBudgetGroup': ((json['byBudgetGroup'] as Array<any>).map(BudgetGroupShareFromJSON)),
         'byCategory': ((json['byCategory'] as Array<any>).map(CategoryShareFromJSON)),
+        'incomeCents': json['incomeCents'] === undefined ? undefined : json['incomeCents'] === null ? null : json['incomeCents'],
         'month': json['month'],
         'nextMonth': json['nextMonth'],
         'paidCents': json['paidCents'],
@@ -130,6 +135,7 @@ export function MonthlySummaryToJSONTyped(value?: MonthlySummary | null, ignoreD
         
         'byBudgetGroup': ((value['byBudgetGroup'] as Array<any>).map(BudgetGroupShareToJSON)),
         'byCategory': ((value['byCategory'] as Array<any>).map(CategoryShareToJSON)),
+        'incomeCents': value['incomeCents'],
         'month': value['month'],
         'nextMonth': value['nextMonth'],
         'paidCents': value['paidCents'],

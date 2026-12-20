@@ -17,6 +17,7 @@ part 'monthly_summary.g.dart';
 /// Properties:
 /// * [byBudgetGroup] - Os quatro grupos do 50/30/20, sempre presentes
 /// * [byCategory] - Categorias com gasto no mês, da maior para a menor
+/// * [incomeCents] - Soma das receitas cujo mês de referência é o do resumo, em centavos; nulo quando o controle de receitas está desligado
 /// * [month] 
 /// * [nextMonth] 
 /// * [paidCents] - Parte do total já marcada como paga, em centavos
@@ -33,6 +34,10 @@ abstract class MonthlySummary implements Built<MonthlySummary, MonthlySummaryBui
   /// Categorias com gasto no mês, da maior para a menor
   @BuiltValueField(wireName: r'byCategory')
   BuiltList<CategoryShare> get byCategory;
+
+  /// Soma das receitas cujo mês de referência é o do resumo, em centavos; nulo quando o controle de receitas está desligado
+  @BuiltValueField(wireName: r'incomeCents')
+  int? get incomeCents;
 
   @BuiltValueField(wireName: r'month')
   String get month;
@@ -92,6 +97,13 @@ class _$MonthlySummarySerializer implements PrimitiveSerializer<MonthlySummary> 
       object.byCategory,
       specifiedType: const FullType(BuiltList, [FullType(CategoryShare)]),
     );
+    if (object.incomeCents != null) {
+      yield r'incomeCents';
+      yield serializers.serialize(
+        object.incomeCents,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
     yield r'month';
     yield serializers.serialize(
       object.month,
@@ -163,6 +175,14 @@ class _$MonthlySummarySerializer implements PrimitiveSerializer<MonthlySummary> 
             specifiedType: const FullType(BuiltList, [FullType(CategoryShare)]),
           ) as BuiltList<CategoryShare>;
           result.byCategory.replace(valueDes);
+          break;
+        case r'incomeCents':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.incomeCents = valueDes;
           break;
         case r'month':
           final valueDes = serializers.deserialize(

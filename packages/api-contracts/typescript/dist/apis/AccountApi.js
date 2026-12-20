@@ -24,6 +24,8 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AccountApi = void 0;
 const runtime = require("../runtime");
+const Preferences_1 = require("../models/Preferences");
+const PreferencesRequest_1 = require("../models/PreferencesRequest");
 const User_1 = require("../models/User");
 /**
  *
@@ -68,6 +70,95 @@ class AccountApi extends runtime.BaseAPI {
     getAccount(initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
             const response = yield this.getAccountRaw(initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
+     * Creates request options for getPreferences without sending the request
+     */
+    getPreferencesRequestOpts() {
+        return __awaiter(this, void 0, void 0, function* () {
+            const queryParameters = {};
+            const headerParameters = {};
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/account/preferences`;
+            return {
+                path: urlPath,
+                method: 'GET',
+                headers: headerParameters,
+                query: queryParameters,
+            };
+        });
+    }
+    /**
+     * Devolve as preferências do usuário logado
+     */
+    getPreferencesRaw(initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.getPreferencesRequestOpts();
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => (0, Preferences_1.PreferencesFromJSON)(jsonValue));
+        });
+    }
+    /**
+     * Devolve as preferências do usuário logado
+     */
+    getPreferences(initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.getPreferencesRaw(initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
+     * Creates request options for updatePreferences without sending the request
+     */
+    updatePreferencesRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['preferencesRequest'] == null) {
+                throw new runtime.RequiredError('preferencesRequest', 'Required parameter "preferencesRequest" was null or undefined when calling updatePreferences().');
+            }
+            const queryParameters = {};
+            const headerParameters = {};
+            headerParameters['Content-Type'] = 'application/json';
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/account/preferences`;
+            return {
+                path: urlPath,
+                method: 'PUT',
+                headers: headerParameters,
+                query: queryParameters,
+                body: (0, PreferencesRequest_1.PreferencesRequestToJSON)(requestParameters['preferencesRequest']),
+            };
+        });
+    }
+    /**
+     * Altera as preferências do usuário logado
+     */
+    updatePreferencesRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.updatePreferencesRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => (0, Preferences_1.PreferencesFromJSON)(jsonValue));
+        });
+    }
+    /**
+     * Altera as preferências do usuário logado
+     */
+    updatePreferences(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.updatePreferencesRaw(requestParameters, initOverrides);
             return yield response.value();
         });
     }

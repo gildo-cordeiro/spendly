@@ -1,0 +1,47 @@
+package app.spendly.api.income
+
+import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Max
+import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Positive
+import jakarta.validation.constraints.Size
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
+import java.util.UUID
+
+private const val MAX_AMOUNT_CENTS = 100_000_000_000L
+
+data class IncomeRequest(
+    @field:NotBlank @field:Size(max = 120) val description: String?,
+    @field:NotNull @field:Positive @field:Max(MAX_AMOUNT_CENTS)
+    @field:Schema(description = "Valor da receita em centavos", example = "500000")
+    val amountCents: Long?,
+    @field:NotNull @field:Schema(description = "Data em que a receita entrou") val date: LocalDate?,
+    @field:Schema(description = "Mês do orçamento a que a receita pertence; sem ele, vale o mês da data")
+    val referenceMonth: YearMonth?,
+) {
+    fun toDetails() = IncomeDetails(description!!.trim(), amountCents!!, date!!, referenceMonth ?: YearMonth.from(date))
+}
+
+@Schema(name = "Income")
+data class IncomeResponse(
+    val id: UUID,
+    val description: String,
+    @field:Schema(description = "Valor da receita em centavos") val amountCents: Long,
+    val date: LocalDate,
+    val referenceMonth: YearMonth,
+    val createdAt: Instant,
+) {
+    companion object {
+        fun from(income: Income) = IncomeResponse(
+            income.id,
+            income.description,
+            income.amountCents,
+            income.date,
+            income.referenceMonth,
+            income.createdAt,
+        )
+    }
+}

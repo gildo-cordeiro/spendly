@@ -8,9 +8,12 @@ import app.spendly.api.expense.ExpenseInstallment
 import app.spendly.api.expense.ExpenseInstallmentRepository
 import app.spendly.api.expense.ExpenseRepository
 import app.spendly.api.expense.ExpenseScope
+import app.spendly.api.income.IncomeRepository
+import app.spendly.api.user.UserRepository
 import java.time.YearMonth
 import java.util.UUID
 import org.springframework.data.domain.PageRequest
+import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -24,6 +27,7 @@ data class MonthlySummary(
     val byCategory: List<CategoryShare>,
     val byBudgetGroup: List<BudgetGroupShare>,
     val upcoming: List<UpcomingInstallment>,
+    val incomeCents: Long?,
 )
 
 data class CategoryShare(val category: Category, val totalCents: Long, val shareBasisPoints: Int)
@@ -37,6 +41,8 @@ class MonthlySummaryService(
     private val installments: ExpenseInstallmentRepository,
     private val expenses: ExpenseRepository,
     private val categories: CategoryRepository,
+    private val incomes: IncomeRepository,
+    private val users: UserRepository,
 ) {
 
     @Transactional(readOnly = true)
@@ -75,7 +81,13 @@ class MonthlySummaryService(
             byCategory = byCategory,
             byBudgetGroup = byGroup,
             upcoming = upcoming.map { UpcomingInstallment(expensesById.getValue(it.expenseId), categoryOf(it), it) },
+            incomeCents = incomeCents(userId, month),
         )
+    }
+
+    private fun incomeCents(userId: UUID, month: YearMonth): Long? {
+        val enabled = users.findByIdOrNull(userId)?.incomeTrackingEnabled == true
+        return if (enabled) incomes.totalOfMonth(userId, month) else null
     }
 
     // Maior resto: arredonda para baixo e distribui os pontos que faltam pelos maiores restos, para somar 100%.
