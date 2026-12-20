@@ -9,4 +9,5 @@ export 'money_field.dart';
 export 'month_picker.dart';
 export 'spendly_button.dart';
 export 'spendly_card.dart';
+export 'spendly_logo.dart';
 export 'spendly_text_field.dart';
