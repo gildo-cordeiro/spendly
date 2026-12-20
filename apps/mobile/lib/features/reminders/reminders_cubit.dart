@@ -59,8 +59,13 @@ class RemindersCubit extends Cubit<RemindersState> {
   }
 
   Future<void> setEnabled(bool enabled) async {
-    if (enabled && !await _scheduler.requestPermission()) {
-      emit(state.copyWith(permissionDenied: true));
+    try {
+      if (enabled && !await _scheduler.requestPermission()) {
+        if (!isClosed) emit(state.copyWith(permissionDenied: true));
+        return;
+      }
+    } on Exception {
+      if (!isClosed) emit(state.copyWith(failed: true));
       return;
     }
     await _apply(state.settings.copyWith(enabled: enabled));
@@ -76,6 +81,7 @@ class RemindersCubit extends Cubit<RemindersState> {
     try {
       await _store.write(settings);
       await _scheduler.schedule(settings);
+      if (isClosed) return;
       emit(
         state.copyWith(
           settings: settings,
@@ -84,7 +90,7 @@ class RemindersCubit extends Cubit<RemindersState> {
         ),
       );
     } on Exception {
-      emit(state.copyWith(failed: true));
+      if (!isClosed) emit(state.copyWith(failed: true));
     }
   }
 }

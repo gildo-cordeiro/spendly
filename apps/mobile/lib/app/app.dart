@@ -108,6 +108,7 @@ class _SpendlyViewState extends State<_SpendlyView> {
   }
 
   void _openExpenseFromReminder() {
+    if (!mounted) return;
     if (context.read<SessionCubit>().state is! SignedIn) {
       _reminderTapPending = true;
       return;

@@ -83,7 +83,9 @@ class LocalNotificationsScheduler implements ReminderScheduler {
   @override
   Future<void> cancel() async {
     await _ensureInitialized();
-    await _plugin.cancelAll();
+    for (final id in [_dailyId, ..._weekdayIds]) {
+      await _plugin.cancel(id: id);
+    }
   }
 
   @override
