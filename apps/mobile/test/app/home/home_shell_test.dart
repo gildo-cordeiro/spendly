@@ -53,7 +53,24 @@ Finder appBarTitle(String title) =>
 
 void main() {
   setUp(() async {
-    final api = FakeApi()..on('GET /v1/expenses', (_) => (200, <Object>[]));
+    final api = FakeApi()
+      ..on('GET /v1/expenses', (_) => (200, <Object>[]))
+      ..on(
+        'GET /v1/summaries/2026-12',
+        (_) => (200, summaryJson(totalCents: 0, paidCents: 0, pendingCents: 0)),
+      )
+      ..on(
+        'GET /v1/summaries/2027-01',
+        (_) => (
+          200,
+          summaryJson(
+            month: '2027-01',
+            totalCents: 0,
+            paidCents: 0,
+            pendingCents: 0,
+          ),
+        ),
+      );
     expenses = ExpenseRepository(await signedInRepository(api));
   });
 
@@ -89,8 +106,9 @@ void main() {
     await tester.pumpShell();
 
     await tester.tap(find.byTooltip('Próximo mês'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('jan. 2027'), findsOneWidget);
+    expect(find.text('Nenhuma despesa em Janeiro de 2027.'), findsOneWidget);
 
     await tester.tapTab('Planilha');
     await tester.pumpAndSettle();

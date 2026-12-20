@@ -40,16 +40,16 @@ void main() {
     tester,
   ) async {
     store.token = 'refresh-0';
-    api.on(refresh, (_) => (200, tokensJson()));
+    api
+      ..on(refresh, (_) => (200, tokensJson()))
+      ..on('GET /v1/summaries/2026-12', (_) => (200, summaryJson()));
 
     await pumpApp(tester);
 
     expect(find.text('Olá, Gildo'), findsOneWidget);
     expect(find.text('dez. 2026'), findsOneWidget);
-    expect(
-      find.textContaining('resumo financeiro de Dezembro de 2026'),
-      findsOneWidget,
-    );
+    expect(find.text('Total gasto no mês'), findsOneWidget);
+    expect(find.text('R\$ 429,90'), findsOneWidget);
   });
 
   testWidgets('sem sessão pede login e valida o formato antes de enviar', (
