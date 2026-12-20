@@ -112,7 +112,7 @@ class MoodTest(
             with(asUser(gildo))
             contentType = MediaType.APPLICATION_JSON
             content = """{"incomeTrackingEnabled": true}"""
-        }
+        }.andExpect { status { isOk() } }
         mvc.post("/v1/incomes") {
             with(asUser(gildo))
             contentType = MediaType.APPLICATION_JSON
@@ -151,6 +151,131 @@ class MoodTest(
             jsonPath("$.message") { value("Nosso planejamento está funcionando!") }
         }
         mood(parceira, "2026-12").andExpect { jsonPath("$.mood") { value("CALM") } }
+    }
+
+    @Test
+    fun `limites exatos do orcamento`() {
+        setBudget(gildo, "2026-12", 100000)
+        fun moodAfterTotal(total: Long, expected: String) {
+            jdbc.update("delete from expense_installments")
+            jdbc.update("delete from expenses")
+            expense(gildo, "Gasto", total, "2026-12-05")
+            mood(gildo, "2026-12").andExpect { jsonPath("$.mood") { value(expected) } }
+        }
+
+        moodAfterTotal(50000, "VERY_HAPPY")
+        moodAfterTotal(50010, "CALM")
+        moodAfterTotal(79999, "CALM")
+        moodAfterTotal(80000, "WORRIED")
+        moodAfterTotal(100000, "WORRIED")
+        moodAfterTotal(100001, "SAD")
+    }
+
+    @Test
+    fun `grupo do plano e receitas perto do limite preocupam`() {
+        mvc.put("/v1/plans/2026-12") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"incomeCents": 500000}"""
+        }.andExpect { status { isOk() } }
+        expense(gildo, "Lazer", 130000, "2026-12-05", category = "Lazer")
+
+        mood(gildo, "2026-12").andExpect {
+            jsonPath("$.mood") { value("WORRIED") }
+            jsonPath("$.reasons[*].code") { value(contains("PLAN_GROUP_NEAR_LIMIT")) }
+        }
+
+        mvc.put("/v1/account/preferences") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"incomeTrackingEnabled": true}"""
+        }.andExpect { status { isOk() } }
+        mvc.post("/v1/incomes") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"description":"Salário","amountCents":150000,"date":"2026-12-05"}"""
+        }.andExpect { status { isCreated() } }
+        mood(gildo, "2026-12").andExpect {
+            jsonPath("$.reasons[*].code") { value(contains("PLAN_GROUP_NEAR_LIMIT", "INCOME_NEAR_LIMIT")) }
+        }
+    }
+
+    @Test
+    fun `controle de receitas ligado sem receitas nao conta como sinal`() {
+        mvc.put("/v1/account/preferences") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"incomeTrackingEnabled": true}"""
+        }.andExpect { status { isOk() } }
+        expense(gildo, "Gasto", 10000, "2026-12-05")
+
+        mood(gildo, "2026-12").andExpect { jsonPath("$.reasons[0].code") { value("NO_DATA") } }
+    }
+
+    @Test
+    fun `so a parcela que vence no mes entra, inclusive na virada do ano`() {
+        setBudget(gildo, "2027-01", 100000)
+        val categoryId = jdbc.queryForObject<UUID>(
+            "select id from categories where user_id = ? and name = 'Outros' and shared_account_id is null",
+            gildo,
+        )
+        mvc.post("/v1/expenses") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """
+                {"description":"Sofá","amountCents":400000,"categoryId":"$categoryId",
+                 "paymentMethod":"CREDIT","date":"2026-12-20","installmentCount":4}
+            """
+        }.andExpect { status { isCreated() } }
+
+        mood(gildo, "2027-01").andExpect {
+            jsonPath("$.mood") { value("WORRIED") }
+            jsonPath("$.reasons[0].usedBasisPoints") { value(10000) }
+        }
+    }
+
+    @Test
+    fun `casal com dados proprios, visto pelos dois, sem contaminar o pessoal`() {
+        val accountId = UUID.fromString(
+            json.readTree(
+                mvc.post("/v1/shared-account") {
+                    with(asUser(gildo))
+                    contentType = MediaType.APPLICATION_JSON
+                    content = """{"name": "Casa"}"""
+                }.andReturn().response.contentAsString,
+            )["id"].asString(),
+        )
+        jdbc.update(
+            "insert into shared_account_members (id, shared_account_id, user_id, joined_at) values (?, ?, ?, now())",
+            UUID.randomUUID(), accountId, parceira,
+        )
+        mvc.put("/v1/budgets/2026-12?profile=COUPLE") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"amountCents": 100000}"""
+        }.andExpect { status { isOk() } }
+        val categoryId = jdbc.queryForObject<UUID>(
+            "select id from categories where shared_account_id = ? and name = 'Outros'",
+            accountId,
+        )
+        mvc.post("/v1/expenses?profile=COUPLE") {
+            with(asUser(parceira))
+            contentType = MediaType.APPLICATION_JSON
+            content = """
+                {"description":"Mercado","amountCents":150000,"categoryId":"$categoryId",
+                 "paymentMethod":"PIX","date":"2026-12-10","installmentCount":1}
+            """
+        }.andExpect { status { isCreated() } }
+
+        mood(gildo, "2026-12", "COUPLE").andExpect { jsonPath("$.mood") { value("SAD") } }
+        mood(parceira, "2026-12", "COUPLE").andExpect { jsonPath("$.mood") { value("SAD") } }
+        mood(gildo, "2026-12").andExpect { jsonPath("$.mood") { value("CALM") } }
+        mood(parceira, "2026-12").andExpect { jsonPath("$.mood") { value("CALM") } }
+    }
+
+    @Test
+    fun `quem nao tem conta compartilhada nao consulta o humor do casal`() {
+        mood(gildo, "2026-12", "COUPLE").andExpect { status { is4xxClientError() } }
     }
 
     @Test

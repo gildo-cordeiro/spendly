@@ -55,33 +55,44 @@ class MoodService(
 
         val problems = mutableListOf<MoodReason>()
         val ratios = mutableListOf<Long>()
+        var exceeded = false
 
-        budgets.findForMonth(owner, month)?.let { budget ->
-            val used = spentCents * FULL / budget.amountCents
-            ratios += used
-            problems += ratioReason(used, MoodReasonCode.BUDGET_NEAR_LIMIT, MoodReasonCode.BUDGET_EXCEEDED)
-        }
-        planning.indicatorsOrNull(owner, month)?.groups?.forEach { group ->
-            ratios += group.usedBasisPoints
-            when (group.status) {
-                GroupStatus.EXCEEDED -> problems += MoodReason(MoodReasonCode.PLAN_GROUP_EXCEEDED, group.usedBasisPoints)
-                GroupStatus.NEAR_LIMIT -> problems += MoodReason(MoodReasonCode.PLAN_GROUP_NEAR_LIMIT, group.usedBasisPoints)
-                GroupStatus.ON_TRACK -> Unit
+        fun check(usedBasisPoints: Long, isExceeded: Boolean, near: MoodReasonCode, over: MoodReasonCode) {
+            ratios += usedBasisPoints
+            when {
+                isExceeded -> {
+                    exceeded = true
+                    problems += MoodReason(over, usedBasisPoints)
+                }
+                usedBasisPoints >= properties.nearLimitBasisPoints -> problems += MoodReason(near, usedBasisPoints)
             }
         }
-        incomeCents(owner, month)?.takeIf { it > 0 }?.let { income ->
-            val used = spentCents * FULL / income
-            ratios += used
-            problems += ratioReason(used, MoodReasonCode.INCOME_NEAR_LIMIT, MoodReasonCode.INCOME_EXCEEDED)
-        }
 
-        val exceeded = problems.any {
-            it.code in setOf(
+        budgets.findForMonth(owner, month)?.let { budget ->
+            check(
+                spentCents * FULL / budget.amountCents,
+                spentCents > budget.amountCents,
+                MoodReasonCode.BUDGET_NEAR_LIMIT,
                 MoodReasonCode.BUDGET_EXCEEDED,
+            )
+        }
+        planning.indicatorsOrNull(owner, month)?.groups?.forEach { group ->
+            check(
+                group.usedBasisPoints,
+                group.usedCents > group.plannedCents,
+                MoodReasonCode.PLAN_GROUP_NEAR_LIMIT,
                 MoodReasonCode.PLAN_GROUP_EXCEEDED,
+            )
+        }
+        incomeCents(owner, month)?.takeIf { it > 0 }?.let { income ->
+            check(
+                spentCents * FULL / income,
+                spentCents > income,
+                MoodReasonCode.INCOME_NEAR_LIMIT,
                 MoodReasonCode.INCOME_EXCEEDED,
             )
         }
+
         val (mood, reasons) = when {
             exceeded -> Mood.SAD to problems
             problems.isNotEmpty() -> Mood.WORRIED to problems
@@ -90,12 +101,6 @@ class MoodService(
             else -> Mood.CALM to listOf(MoodReason(MoodReasonCode.ON_TRACK))
         }
         return MoodAssessment(month, mood, reasons, properties.nearLimitBasisPoints, properties.healthyBasisPoints)
-    }
-
-    private fun ratioReason(used: Long, near: MoodReasonCode, exceeded: MoodReasonCode): List<MoodReason> = when {
-        used > FULL -> listOf(MoodReason(exceeded, used))
-        used >= properties.nearLimitBasisPoints -> listOf(MoodReason(near, used))
-        else -> emptyList()
     }
 
     private fun incomeCents(owner: Ownership, month: YearMonth): Long? {

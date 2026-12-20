@@ -5,12 +5,17 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.context.properties.bind.DefaultValue
 import org.springframework.context.annotation.Configuration
 
+private const val FULL_BASIS_POINTS = 10_000
+
 @ConfigurationProperties(prefix = "spendly.mood")
 class MoodProperties(
     @DefaultValue("8000") val nearLimitBasisPoints: Int,
     @DefaultValue("5000") val healthyBasisPoints: Int,
 ) {
     init {
+        require(nearLimitBasisPoints in 2..FULL_BASIS_POINTS) {
+            "spendly.mood.near-limit-basis-points precisa estar entre 2 e $FULL_BASIS_POINTS."
+        }
         require(healthyBasisPoints in 1 until nearLimitBasisPoints) {
             "spendly.mood.healthy-basis-points precisa ser menor que near-limit-basis-points."
         }

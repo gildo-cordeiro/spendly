@@ -21,12 +21,17 @@ pede critérios transparentes, que não dependam só do saldo nem oscilem por pe
 - Regra: qualquer sinal ultrapassado dá `SAD`; senão qualquer sinal perto do limite dá `WORRIED`;
   senão `VERY_HAPPY` quando todos os sinais estão em até 50%; senão `CALM`. Sem nenhum sinal
   (sem orçamento, plano ou receitas) o humor é `CALM` com o motivo `NO_DATA`.
-- Os limites (80% e 50%) são configuráveis (`spendly.mood.near-limit-basis-points` e
+- Os limites (80% e 50%), os mesmos para os três sinais, são configuráveis (`spendly.mood.near-limit-basis-points` e
   `healthy-basis-points`) e aparecem na resposta.
 - O humor é por mês, calculado sob demanda, sem snapshots: não há oscilação diária além da que os
   próprios gastos causam.
 
 ## Consequências
+
+- No perfil Casal, o controle de receitas segue a preferência de quem consulta (como no resumo e no
+  histórico): dois parceiros com a preferência diferente podem ver humores diferentes.
+- Despesas sem classificação 50/30/20 não entram no humor; só os três grupos do plano.
+- Sem orçamento nem plano do casal, o humor do casal fica `CALM`.
 
 - Metas (#142) e parcelas vencidas ainda não entram. Parcelas vencidas ficaram de fora porque
   despesas já feitas nascem sem pagamento marcado e acenderiam o alerta para todos; fica para
