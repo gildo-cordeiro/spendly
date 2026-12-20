@@ -5,7 +5,7 @@
 
 ## Contexto
 
-A identidade 2.0 (ADR 0027) traz os mascotes Penny e Max. Cada usuário escolhe o personagem e a cor
+A identidade 2.0 ([ADR 0027](0027-identidade-visual-2.md), do PR #149) traz os mascotes Penny e Max. Cada usuário escolhe o personagem e a cor
 da pelagem, e a escolha precisa valer no app e na web (issue #136).
 
 ## Decisão
