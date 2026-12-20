@@ -5,6 +5,8 @@ import { ApiError } from '../../api/apiFailure'
 import { AuthProvider } from '../../auth/AuthProvider'
 import { signedInSession } from '../../test/fakeAuth'
 import { distribution, fakeExpensesGateway, food, monthPoint, plan, summary, transport } from '../../test/fakeExpenses'
+import { ProfileContext } from '../../profile/profileContext'
+import { coupleAccount } from '../../test/fakeSharedAccount'
 import { ExpensesGatewayContext } from '../expenses/expensesGateway'
 import { DashboardPage } from './DashboardPage'
 
@@ -55,6 +57,40 @@ function text(element: HTMLElement) {
 }
 
 describe('dashboard', () => {
+  it('mostra quem registrou no perfil Casal', async () => {
+    const coupleSummary = summary({
+      byRegistrant: [
+        { userId: 'u-1', name: 'Gildo Cordeiro', totalCents: 100000, shareBasisPoints: 5800 },
+        { userId: 'u-2', name: 'Alex Souza', totalCents: 72000, shareBasisPoints: 4200 },
+      ],
+    })
+    const router = createMemoryRouter([{ path: '/', element: <DashboardPage /> }], { initialEntries: ['/?mes=2026-12'] })
+    render(
+      <AuthProvider session={signedInSession()}>
+        <ProfileContext
+          value={{
+            profile: 'COUPLE',
+            selected: 'COUPLE',
+            account: coupleAccount,
+            loaded: true,
+            select: () => undefined,
+            reload: async () => undefined,
+          }}
+        >
+          <ExpensesGatewayContext value={fakeExpensesGateway({ monthlySummary: vi.fn(async () => coupleSummary) })}>
+            <RouterProvider router={router} />
+          </ExpensesGatewayContext>
+        </ProfileContext>
+      </AuthProvider>,
+    )
+    const card = await screen.findByRole('region', { name: 'Quem registrou' })
+    expect(within(card).getAllByRole('listitem').map((row) => text(row))).toEqual([
+      'Gildo CordeiroR$ 1.000,0058%',
+      'Alex SouzaR$ 720,0042%',
+    ])
+    expect(screen.getByRole('region', { name: 'Resumo do casal' })).toBeTruthy()
+  })
+
   it('mostra os totais, as categorias, o 50/30/20 e as próximas parcelas vindos da API', async () => {
     const { gateway } = renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => filledSummary) }))
 

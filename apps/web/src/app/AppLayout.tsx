@@ -6,11 +6,27 @@ import { BrandMark } from '../components/brand/BrandMark'
 import { MonthPicker } from '../components/ui'
 import { cn } from '../lib/cn'
 import { isReferenceMonth } from '../lib/referenceMonth'
+import { ProfileProvider } from '../profile/ProfileProvider'
+import { ProfileSwitch } from '../profile/ProfileSwitch'
+import { useProfile } from '../profile/profileContext'
+import { ErrorMessage } from '../pages/ErrorMessage'
+import { NoCouple } from '../pages/sharedAccount/NoCouple'
 import { navItems } from './navigation'
 import { UserMenu } from './UserMenu'
 import { monthParam, useReferenceMonth } from './useReferenceMonth'
 
+const profileFreePaths = ['/conta-compartilhada', '/convite']
+
 export function AppLayout() {
+  return (
+    <ProfileProvider>
+      <AppShell />
+    </ProfileProvider>
+  )
+}
+
+function AppShell() {
+  const { profile, selected, account, loaded, failure, reload: reloadProfile } = useProfile()
   const [month, setMonth] = useReferenceMonth()
   const [params] = useSearchParams()
   const location = useLocation()
@@ -64,6 +80,7 @@ export function AppLayout() {
         >
           <BrandMark />
         </NavLink>
+        <ProfileSwitch />
         <nav aria-label="Principal">
           <p
             className="mb-2 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase"
@@ -141,10 +158,16 @@ export function AppLayout() {
         </header>
         <main id="conteudo" className="flex-1 outline-none" tabIndex={-1}>
           <div
-            key={location.pathname}
+            key={`${location.pathname}:${profile}`}
             className="mx-auto w-full max-w-7xl animate-in px-4 py-6 duration-500 ease-out fade-in slide-in-from-bottom-3 desk:px-8 desk:py-8"
           >
-            <Outlet />
+            {!loaded ? null : failure ? (
+              <ErrorMessage failure={failure} onRetry={() => void reloadProfile()} />
+            ) : selected === 'COUPLE' && !account && !profileFreePaths.includes(location.pathname) ? (
+              <NoCouple />
+            ) : (
+              <Outlet />
+            )}
           </div>
         </main>
       </div>

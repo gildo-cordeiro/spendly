@@ -29,6 +29,7 @@ import { apiBasePath } from '../../api/apiClient'
 import { ApiError } from '../../api/apiFailure'
 import { useAuthSession } from '../../auth/authContext'
 import type { AuthSession } from '../../auth/authSession'
+import { type Profile, useActiveProfile } from '../../profile/profileContext'
 
 export type PaymentMethod = ExpensePaymentMethodEnum
 
@@ -79,27 +80,42 @@ async function orNotFound<T>(request: Promise<T>): Promise<T | null> {
   }
 }
 
-function configuration(accessToken: string) {
-  return new Configuration({ basePath: apiBasePath, accessToken })
+function configuration(accessToken: string, profile: Profile = 'PERSONAL') {
+  return new Configuration({
+    basePath: apiBasePath,
+    accessToken,
+    middleware:
+      profile === 'PERSONAL'
+        ? []
+        : [
+            {
+              pre: async ({ url, init }) => {
+                const target = new URL(url, window.location.origin)
+                target.searchParams.set('profile', profile)
+                return { url: url.startsWith('http') ? target.toString() : `${target.pathname}${target.search}`, init }
+              },
+            },
+          ],
+  })
 }
 
-export function apiExpensesGateway(session: AuthSession): ExpensesGateway {
+export function apiExpensesGateway(session: AuthSession, profile: Profile = 'PERSONAL'): ExpensesGateway {
   const expenses = <T>(call: (api: ExpensesApi) => Promise<T>) =>
-    session.authorized((token) => call(new ExpensesApi(configuration(token))))
+    session.authorized((token) => call(new ExpensesApi(configuration(token, profile))))
   const categories = <T>(call: (api: CategoriesApi) => Promise<T>) =>
-    session.authorized((token) => call(new CategoriesApi(configuration(token))))
+    session.authorized((token) => call(new CategoriesApi(configuration(token, profile))))
   const plans = <T>(call: (api: PlansApi) => Promise<T>) =>
-    session.authorized((token) => call(new PlansApi(configuration(token))))
+    session.authorized((token) => call(new PlansApi(configuration(token, profile))))
   const budgets = <T>(call: (api: BudgetsApi) => Promise<T>) =>
-    session.authorized((token) => call(new BudgetsApi(configuration(token))))
+    session.authorized((token) => call(new BudgetsApi(configuration(token, profile))))
   const incomes = <T>(call: (api: IncomesApi) => Promise<T>) =>
-    session.authorized((token) => call(new IncomesApi(configuration(token))))
+    session.authorized((token) => call(new IncomesApi(configuration(token, profile))))
   const account = <T>(call: (api: AccountApi) => Promise<T>) =>
     session.authorized((token) => call(new AccountApi(configuration(token))))
   return {
     listExpenses: (month, filters) => expenses((api) => api.listExpenses({ month, ...filters })),
     monthlySummary: (month) =>
-      session.authorized((token) => new SummariesApi(configuration(token)).getMonthlySummary({ month })),
+      session.authorized((token) => new SummariesApi(configuration(token, profile)).getMonthlySummary({ month })),
     listCategories: (includeArchived) => categories((api) => api.listCategories({ includeArchived })),
     categorySpending: (month) => categories((api) => api.listCategorySpending({ month })),
     createCategory: (request) => categories((api) => api.createCategory({ categoryRequest: request })),
@@ -113,9 +129,9 @@ export function apiExpensesGateway(session: AuthSession): ExpensesGateway {
     payInstallment: (id, number) => expenses((api) => api.payInstallment({ id, number })),
     unpayInstallment: (id, number) => expenses((api) => api.unpayInstallment({ id, number })),
     monthlyHistory: (from, to) =>
-      session.authorized((token) => new HistoryApi(configuration(token)).listMonthlyHistory({ from, to })),
+      session.authorized((token) => new HistoryApi(configuration(token, profile)).listMonthlyHistory({ from, to })),
     monthDistribution: (month) =>
-      session.authorized((token) => new HistoryApi(configuration(token)).getMonthDistribution({ month })),
+      session.authorized((token) => new HistoryApi(configuration(token, profile)).getMonthDistribution({ month })),
     monthlyPlan: (month) => orNotFound(plans((api) => api.getMonthlyPlan({ month }))),
     setMonthlyPlan: (month, request) => plans((api) => api.setMonthlyPlan({ month, planRequest: request })),
     repeatPreviousPlan: (month) => plans((api) => api.repeatPreviousPlan({ month })),
@@ -141,5 +157,6 @@ export const ExpensesGatewayContext = createContext<ExpensesGateway | null>(null
 export function useExpensesGateway(): ExpensesGateway {
   const provided = use(ExpensesGatewayContext)
   const session = useAuthSession()
-  return useMemo(() => provided ?? apiExpensesGateway(session), [provided, session])
+  const profile = useActiveProfile()
+  return useMemo(() => provided ?? apiExpensesGateway(session, profile), [provided, session, profile])
 }

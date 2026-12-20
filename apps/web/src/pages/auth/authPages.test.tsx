@@ -4,13 +4,17 @@ import { describe, expect, it, vi } from 'vitest'
 import { routes } from '../../app/routes'
 import { AuthProvider } from '../../auth/AuthProvider'
 import type { AuthSession } from '../../auth/authSession'
+import { SharedAccountGatewayContext } from '../sharedAccount/sharedAccountGateway'
+import { fakeSharedAccountGateway } from '../../test/fakeSharedAccount'
 import { fakeGateway, problem, signedInSession, testSession, testUser, tokens } from '../../test/fakeAuth'
 
 function renderAt(path: string, session: AuthSession = testSession()) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(
     <AuthProvider session={session}>
-      <RouterProvider router={router} />
+      <SharedAccountGatewayContext value={fakeSharedAccountGateway()}>
+        <RouterProvider router={router} />
+      </SharedAccountGatewayContext>
     </AuthProvider>,
   )
   return router

@@ -6,21 +6,42 @@ import { currentReferenceMonth, formatReferenceMonth } from '../lib/referenceMon
 import { ExpensesGatewayContext } from '../pages/expenses/expensesGateway'
 import { signedInSession } from '../test/fakeAuth'
 import { fakeExpensesGateway } from '../test/fakeExpenses'
+import { fakeSharedAccountGateway } from '../test/fakeSharedAccount'
+import { SharedAccountGatewayContext } from '../pages/sharedAccount/sharedAccountGateway'
 import { RouteError } from './RouteError'
 import { routes } from './routes'
 
-async function renderAt(path: string) {
+async function renderAt(path: string, sharedAccount = fakeSharedAccountGateway()) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(
     <AuthProvider session={signedInSession()}>
-      <ExpensesGatewayContext value={fakeExpensesGateway()}>
-        <RouterProvider router={router} />
-      </ExpensesGatewayContext>
+      <SharedAccountGatewayContext value={sharedAccount}>
+        <ExpensesGatewayContext value={fakeExpensesGateway()}>
+          <RouterProvider router={router} />
+        </ExpensesGatewayContext>
+      </SharedAccountGatewayContext>
     </AuthProvider>,
   )
   await screen.findByRole('navigation', { name: 'Principal' })
   return router
 }
+
+describe('perfil na web', () => {
+  it('mostra o erro e tenta de novo quando a conta não carrega, sem cair no perfil pessoal', async () => {
+    const account = vi.fn().mockRejectedValueOnce(new Error('fora do ar')).mockResolvedValue(null)
+    await renderAt('/', fakeSharedAccountGateway({ account }))
+    fireEvent.click(await screen.findByRole('button', { name: /Tentar de novo/ }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeTruthy()
+    expect(account).toHaveBeenCalledTimes(2)
+  })
+
+  it('pede para criar o casal quando Casal está selecionado sem conta', async () => {
+    sessionStorage.setItem('spendly.profile', 'COUPLE')
+    await renderAt('/')
+    expect(await screen.findByRole('link', { name: /Convidar/ })).toBeTruthy()
+    sessionStorage.clear()
+  })
+})
 
 describe('rotas da web', () => {
   it('mostra o dashboard e o menu com as seis telas', async () => {
