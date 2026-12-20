@@ -9,8 +9,9 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import type { MascotPreferenceRequest } from './MascotPreferenceRequest';
 /**
- *
+ * Altera só os campos enviados; ao menos um é obrigatório
  * @export
  * @interface PreferencesRequest
  */
@@ -18,7 +19,11 @@ export interface PreferencesRequest {
     /**
      *
      */
-    incomeTrackingEnabled: boolean;
+    incomeTrackingEnabled?: boolean;
+    /**
+     *
+     */
+    mascot?: MascotPreferenceRequest;
 }
 /**
  * Check if a given object implements the PreferencesRequest interface.

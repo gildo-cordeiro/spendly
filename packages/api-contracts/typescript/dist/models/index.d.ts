@@ -23,6 +23,8 @@ export * from './InvitationPreview';
 export * from './InvitationRequest';
 export * from './InvitationTokenRequest';
 export * from './LoginRequest';
+export * from './MascotPreference';
+export * from './MascotPreferenceRequest';
 export * from './MonthDistribution';
 export * from './MonthPoint';
 export * from './MonthlyExpense';

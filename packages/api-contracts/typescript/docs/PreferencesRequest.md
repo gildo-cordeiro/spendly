@@ -1,12 +1,14 @@
 
 # PreferencesRequest
 
+Altera só os campos enviados; ao menos um é obrigatório
 
 ## Properties
 
 Name | Type
 ------------ | -------------
 `incomeTrackingEnabled` | boolean
+`mascot` | [MascotPreferenceRequest](MascotPreferenceRequest.md)
 
 ## Example
 
@@ -16,6 +18,7 @@ import type { PreferencesRequest } from '@spendly/api-client'
 // TODO: Update the object below with actual values
 const example = {
   "incomeTrackingEnabled": null,
+  "mascot": null,
 } satisfies PreferencesRequest
 
 console.log(example)

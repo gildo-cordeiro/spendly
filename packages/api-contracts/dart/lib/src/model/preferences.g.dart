@@ -9,11 +9,14 @@ part of 'preferences.dart';
 class _$Preferences extends Preferences {
   @override
   final bool incomeTrackingEnabled;
+  @override
+  final MascotPreference? mascot;
 
   factory _$Preferences([void Function(PreferencesBuilder)? updates]) =>
       (PreferencesBuilder()..update(updates))._build();
 
-  _$Preferences._({required this.incomeTrackingEnabled}) : super._();
+  _$Preferences._({required this.incomeTrackingEnabled, this.mascot})
+      : super._();
   @override
   Preferences rebuild(void Function(PreferencesBuilder) updates) =>
       (toBuilder()..update(updates)).build();
@@ -25,13 +28,15 @@ class _$Preferences extends Preferences {
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
     return other is Preferences &&
-        incomeTrackingEnabled == other.incomeTrackingEnabled;
+        incomeTrackingEnabled == other.incomeTrackingEnabled &&
+        mascot == other.mascot;
   }
 
   @override
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, incomeTrackingEnabled.hashCode);
+    _$hash = $jc(_$hash, mascot.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -39,7 +44,8 @@ class _$Preferences extends Preferences {
   @override
   String toString() {
     return (newBuiltValueToStringHelper(r'Preferences')
-          ..add('incomeTrackingEnabled', incomeTrackingEnabled))
+          ..add('incomeTrackingEnabled', incomeTrackingEnabled)
+          ..add('mascot', mascot))
         .toString();
   }
 }
@@ -52,6 +58,11 @@ class PreferencesBuilder implements Builder<Preferences, PreferencesBuilder> {
   set incomeTrackingEnabled(bool? incomeTrackingEnabled) =>
       _$this._incomeTrackingEnabled = incomeTrackingEnabled;
 
+  MascotPreferenceBuilder? _mascot;
+  MascotPreferenceBuilder get mascot =>
+      _$this._mascot ??= MascotPreferenceBuilder();
+  set mascot(MascotPreferenceBuilder? mascot) => _$this._mascot = mascot;
+
   PreferencesBuilder() {
     Preferences._defaults(this);
   }
@@ -60,6 +71,7 @@ class PreferencesBuilder implements Builder<Preferences, PreferencesBuilder> {
     final $v = _$v;
     if ($v != null) {
       _incomeTrackingEnabled = $v.incomeTrackingEnabled;
+      _mascot = $v.mascot?.toBuilder();
       _$v = null;
     }
     return this;
@@ -79,11 +91,25 @@ class PreferencesBuilder implements Builder<Preferences, PreferencesBuilder> {
   Preferences build() => _build();
 
   _$Preferences _build() {
-    final _$result = _$v ??
-        _$Preferences._(
-          incomeTrackingEnabled: BuiltValueNullFieldError.checkNotNull(
-              incomeTrackingEnabled, r'Preferences', 'incomeTrackingEnabled'),
-        );
+    _$Preferences _$result;
+    try {
+      _$result = _$v ??
+          _$Preferences._(
+            incomeTrackingEnabled: BuiltValueNullFieldError.checkNotNull(
+                incomeTrackingEnabled, r'Preferences', 'incomeTrackingEnabled'),
+            mascot: _mascot?.build(),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'mascot';
+        _mascot?.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+            r'Preferences', _$failedField, e.toString());
+      }
+      rethrow;
+    }
     replace(_$result);
     return _$result;
   }

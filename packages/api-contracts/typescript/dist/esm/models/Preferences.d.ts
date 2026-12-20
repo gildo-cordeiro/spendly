@@ -9,6 +9,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import type { MascotPreference } from './MascotPreference';
 /**
  *
  * @export
@@ -19,6 +20,10 @@ export interface Preferences {
      * Quando ligado, o resumo mensal traz as receitas do mês
      */
     incomeTrackingEnabled: boolean;
+    /**
+     * Mascote do usuário; ausente até a primeira escolha
+     */
+    mascot?: MascotPreference;
 }
 /**
  * Check if a given object implements the Preferences interface.

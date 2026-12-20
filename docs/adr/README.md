@@ -53,3 +53,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0025](0025-convites-da-conta-compartilhada.md) | Convites da conta compartilhada por e-mail com aceite explícito | Aceita |
 | [0026](0026-perfil-ativo-no-app.md) | Perfil ativo (Pessoal / Casal) no app e na web | Aceita |
 | [0027](0027-identidade-visual-2.md) | Identidade visual 2.0: roxo, Sora e Inter, novo logo | Aceita |
+| [0028](0028-mascote-nas-preferencias.md) | Mascote (personagem e cor) guardado nas preferências do usuário | Aceita |

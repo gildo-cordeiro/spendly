@@ -2,6 +2,8 @@ package app.spendly.api.user.domain
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import java.time.Instant
@@ -31,6 +33,13 @@ class User(
     var incomeTrackingEnabled: Boolean = false
         protected set
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "mascot_character")
+    private var mascotCharacter: MascotCharacter? = null
+
+    @Column(name = "mascot_color")
+    private var mascotColorHex: String? = null
+
     @Id
     var id: UUID = UUID.randomUUID()
         protected set
@@ -57,6 +66,19 @@ class User(
 
     fun changeIncomeTracking(enabled: Boolean, now: Instant) {
         incomeTrackingEnabled = enabled
+        updatedAt = now
+    }
+
+    val mascot: Mascot?
+        get() {
+            val character = mascotCharacter ?: return null
+            val color = mascotColorHex?.let(MascotColor::fromHex) ?: return null
+            return Mascot(character, color)
+        }
+
+    fun changeMascot(mascot: Mascot, now: Instant) {
+        mascotCharacter = mascot.character
+        mascotColorHex = mascot.color.hex
         updatedAt = now
     }
 

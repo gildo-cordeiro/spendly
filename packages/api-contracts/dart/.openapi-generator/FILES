@@ -34,6 +34,8 @@ doc/InvitationPreview.md
 doc/InvitationRequest.md
 doc/InvitationTokenRequest.md
 doc/LoginRequest.md
+doc/MascotPreference.md
+doc/MascotPreferenceRequest.md
 doc/MonthDistribution.md
 doc/MonthPoint.md
 doc/MonthlyExpense.md
@@ -105,6 +107,8 @@ lib/src/model/invitation_preview.dart
 lib/src/model/invitation_request.dart
 lib/src/model/invitation_token_request.dart
 lib/src/model/login_request.dart
+lib/src/model/mascot_preference.dart
+lib/src/model/mascot_preference_request.dart
 lib/src/model/month_distribution.dart
 lib/src/model/month_point.dart
 lib/src/model/monthly_expense.dart

@@ -11,12 +11,11 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { MascotPreferenceRequestFromJSON, MascotPreferenceRequestToJSON, } from './MascotPreferenceRequest';
 /**
  * Check if a given object implements the PreferencesRequest interface.
  */
 export function instanceOfPreferencesRequest(value) {
-    if (!('incomeTrackingEnabled' in value) || value['incomeTrackingEnabled'] === undefined)
-        return false;
     return true;
 }
 export function PreferencesRequestFromJSON(json) {
@@ -27,7 +26,8 @@ export function PreferencesRequestFromJSONTyped(json, ignoreDiscriminator) {
         return json;
     }
     return {
-        'incomeTrackingEnabled': json['incomeTrackingEnabled'],
+        'incomeTrackingEnabled': json['incomeTrackingEnabled'] == null ? undefined : json['incomeTrackingEnabled'],
+        'mascot': json['mascot'] == null ? undefined : MascotPreferenceRequestFromJSON(json['mascot']),
     };
 }
 export function PreferencesRequestToJSON(json) {
@@ -39,5 +39,6 @@ export function PreferencesRequestToJSONTyped(value, ignoreDiscriminator = false
     }
     return {
         'incomeTrackingEnabled': value['incomeTrackingEnabled'],
+        'mascot': MascotPreferenceRequestToJSON(value['mascot']),
     };
 }

@@ -150,6 +150,8 @@ Class | Method | HTTP request | Description
  - [InvitationRequest](doc/InvitationRequest.md)
  - [InvitationTokenRequest](doc/InvitationTokenRequest.md)
  - [LoginRequest](doc/LoginRequest.md)
+ - [MascotPreference](doc/MascotPreference.md)
+ - [MascotPreferenceRequest](doc/MascotPreferenceRequest.md)
  - [MonthDistribution](doc/MonthDistribution.md)
  - [MonthPoint](doc/MonthPoint.md)
  - [MonthlyExpense](doc/MonthlyExpense.md)

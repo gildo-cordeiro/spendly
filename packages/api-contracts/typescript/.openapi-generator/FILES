@@ -33,6 +33,8 @@ docs/InvitationPreview.md
 docs/InvitationRequest.md
 docs/InvitationTokenRequest.md
 docs/LoginRequest.md
+docs/MascotPreference.md
+docs/MascotPreferenceRequest.md
 docs/MonthDistribution.md
 docs/MonthPoint.md
 docs/MonthlyExpense.md
@@ -97,6 +99,8 @@ src/models/InvitationPreview.ts
 src/models/InvitationRequest.ts
 src/models/InvitationTokenRequest.ts
 src/models/LoginRequest.ts
+src/models/MascotPreference.ts
+src/models/MascotPreferenceRequest.ts
 src/models/MonthDistribution.ts
 src/models/MonthPoint.ts
 src/models/MonthlyExpense.ts

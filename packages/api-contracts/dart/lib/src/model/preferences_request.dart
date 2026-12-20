@@ -3,19 +3,24 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:spendly_api/src/model/mascot_preference_request.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
 part 'preferences_request.g.dart';
 
-/// PreferencesRequest
+/// Altera só os campos enviados; ao menos um é obrigatório
 ///
 /// Properties:
 /// * [incomeTrackingEnabled] 
+/// * [mascot] 
 @BuiltValue()
 abstract class PreferencesRequest implements Built<PreferencesRequest, PreferencesRequestBuilder> {
   @BuiltValueField(wireName: r'incomeTrackingEnabled')
-  bool get incomeTrackingEnabled;
+  bool? get incomeTrackingEnabled;
+
+  @BuiltValueField(wireName: r'mascot')
+  MascotPreferenceRequest? get mascot;
 
   PreferencesRequest._();
 
@@ -40,11 +45,20 @@ class _$PreferencesRequestSerializer implements PrimitiveSerializer<PreferencesR
     PreferencesRequest object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
-    yield r'incomeTrackingEnabled';
-    yield serializers.serialize(
-      object.incomeTrackingEnabled,
-      specifiedType: const FullType(bool),
-    );
+    if (object.incomeTrackingEnabled != null) {
+      yield r'incomeTrackingEnabled';
+      yield serializers.serialize(
+        object.incomeTrackingEnabled,
+        specifiedType: const FullType(bool),
+      );
+    }
+    if (object.mascot != null) {
+      yield r'mascot';
+      yield serializers.serialize(
+        object.mascot,
+        specifiedType: const FullType(MascotPreferenceRequest),
+      );
+    }
   }
 
   @override
@@ -71,9 +85,18 @@ class _$PreferencesRequestSerializer implements PrimitiveSerializer<PreferencesR
         case r'incomeTrackingEnabled':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType(bool),
-          ) as bool;
+            specifiedType: const FullType.nullable(bool),
+          ) as bool?;
+          if (valueDes == null) continue;
           result.incomeTrackingEnabled = valueDes;
+          break;
+        case r'mascot':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(MascotPreferenceRequest),
+          ) as MascotPreferenceRequest?;
+          if (valueDes == null) continue;
+          result.mascot.replace(valueDes);
           break;
         default:
           unhandled.add(key);

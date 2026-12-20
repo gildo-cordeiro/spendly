@@ -13,8 +13,16 @@
  */
 
 import { mapValues } from '../runtime';
+import type { MascotPreferenceRequest } from './MascotPreferenceRequest';
+import {
+    MascotPreferenceRequestFromJSON,
+    MascotPreferenceRequestFromJSONTyped,
+    MascotPreferenceRequestToJSON,
+    MascotPreferenceRequestToJSONTyped,
+} from './MascotPreferenceRequest';
+
 /**
- * 
+ * Altera só os campos enviados; ao menos um é obrigatório
  * @export
  * @interface PreferencesRequest
  */
@@ -22,14 +30,17 @@ export interface PreferencesRequest {
     /**
      * 
      */
-    incomeTrackingEnabled: boolean;
+    incomeTrackingEnabled?: boolean;
+    /**
+     * 
+     */
+    mascot?: MascotPreferenceRequest;
 }
 
 /**
  * Check if a given object implements the PreferencesRequest interface.
  */
 export function instanceOfPreferencesRequest(value: object): value is PreferencesRequest {
-    if (!('incomeTrackingEnabled' in value) || value['incomeTrackingEnabled'] === undefined) return false;
     return true;
 }
 
@@ -43,7 +54,8 @@ export function PreferencesRequestFromJSONTyped(json: any, ignoreDiscriminator: 
     }
     return {
         
-        'incomeTrackingEnabled': json['incomeTrackingEnabled'],
+        'incomeTrackingEnabled': json['incomeTrackingEnabled'] == null ? undefined : json['incomeTrackingEnabled'],
+        'mascot': json['mascot'] == null ? undefined : MascotPreferenceRequestFromJSON(json['mascot']),
     };
 }
 
@@ -59,6 +71,7 @@ export function PreferencesRequestToJSONTyped(value?: PreferencesRequest | null,
     return {
         
         'incomeTrackingEnabled': value['incomeTrackingEnabled'],
+        'mascot': MascotPreferenceRequestToJSON(value['mascot']),
     };
 }
 
