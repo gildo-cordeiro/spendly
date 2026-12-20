@@ -26,6 +26,9 @@ void main() {
             goalJson(
               id: 'a0000000-0000-4000-8000-000000000002',
               name: 'Reserva antiga',
+              targetCents: 50000,
+              savedCents: 10000,
+              progressBasisPoints: 2000,
               archived: true,
             ),
           ],
