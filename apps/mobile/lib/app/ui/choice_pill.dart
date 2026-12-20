@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/spendly_colors.dart';
+import '../theme/spendly_palette.dart';
 import '../theme/spendly_motion.dart';
 import '../theme/spendly_spacing.dart';
 
@@ -28,10 +28,10 @@ class ChoicePill extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = onSelected != null;
     final foreground = selected
-        ? SpendlyColors.surface
+        ? context.palette.onPrimary
         : enabled
-        ? SpendlyColors.textPrimary
-        : SpendlyColors.textSecondary;
+        ? context.palette.textPrimary
+        : context.palette.textSecondary;
     final icon = this.icon;
     const shape = StadiumBorder();
     return Semantics(
@@ -51,13 +51,15 @@ class ChoicePill extends StatelessWidget {
         decoration: ShapeDecoration(
           shape: StadiumBorder(
             side: BorderSide(
-              color: selected ? SpendlyColors.primary : SpendlyColors.border,
+              color: selected
+                  ? context.palette.primary
+                  : context.palette.border,
             ),
           ),
-          color: selected ? SpendlyColors.primary : SpendlyColors.surface,
+          color: selected ? context.palette.primary : context.palette.surface,
           shadows: [
             BoxShadow(
-              color: SpendlyColors.primary.withValues(
+              color: context.palette.primary.withValues(
                 alpha: selected ? 0.28 : 0,
               ),
               blurRadius: 12,

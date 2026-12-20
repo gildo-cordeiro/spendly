@@ -177,7 +177,7 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                         'Esta despesa tem parcelas pagas: valor, data e número '
                         'de parcelas não podem mudar.',
                         style: Theme.of(context).textTheme.bodyMedium
-                            ?.copyWith(color: SpendlyColors.textSecondary),
+                            ?.copyWith(color: context.palette.textSecondary),
                       ),
                       gap,
                     ],
@@ -452,7 +452,7 @@ class ChoiceField extends StatelessWidget {
                   child: Text(
                     error,
                     style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: SpendlyColors.danger),
+                        ?.copyWith(color: context.palette.danger),
                   ),
                 ),
             ],
@@ -474,7 +474,7 @@ class FieldLabel extends StatelessWidget {
       child: Text(
         text,
         style: Theme.of(context).textTheme.bodyMedium
-            ?.copyWith(color: SpendlyColors.textSecondary),
+            ?.copyWith(color: context.palette.textSecondary),
       ),
     );
   }

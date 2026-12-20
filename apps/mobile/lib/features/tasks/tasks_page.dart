@@ -172,7 +172,7 @@ class ExpenseTile extends StatelessWidget {
     final expense = item.expense;
     final installment = item.installment;
     final secondary = textTheme.bodySmall?.copyWith(
-      color: SpendlyColors.textSecondary,
+      color: context.palette.textSecondary,
     );
     final scope = expense.scope.name;
     return SpendlyCard(
@@ -225,7 +225,7 @@ class ExpenseTile extends StatelessWidget {
                   Icon(
                     scopeIcon(scope),
                     size: 16,
-                    color: SpendlyColors.textSecondary,
+                    color: context.palette.textSecondary,
                   ),
                   const SizedBox(width: SpendlySpacing.xs),
                   Text(scopeLabels[scope] ?? scope, style: secondary),

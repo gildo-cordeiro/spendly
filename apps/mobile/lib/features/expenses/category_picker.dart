@@ -160,7 +160,7 @@ class CategoryPickerSheet extends StatelessWidget {
                   child: Text(
                     label.toUpperCase(),
                     style: textTheme.labelMedium?.copyWith(
-                      color: SpendlyColors.textSecondary,
+                      color: context.palette.textSecondary,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.8,
                     ),
@@ -225,11 +225,11 @@ class CategoryTile extends StatelessWidget {
         curve: SpendlyMotion.curve,
         decoration: BoxDecoration(
           color: selected
-              ? SpendlyColors.secondaryLight
-              : SpendlyColors.surface,
+              ? context.palette.accentSurface
+              : context.palette.surface,
           borderRadius: radius,
           border: Border.all(
-            color: selected ? SpendlyColors.primary : SpendlyColors.border,
+            color: selected ? context.palette.primary : context.palette.border,
             width: selected ? 2 : 1,
           ),
         ),
@@ -268,17 +268,17 @@ class CategoryTile extends StatelessWidget {
                     scale: selected ? 1 : 0,
                     duration: SpendlyMotion.short,
                     curve: SpendlyMotion.curve,
-                    child: const DecoratedBox(
+                    child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: SpendlyColors.primary,
+                        color: context.palette.primary,
                         shape: BoxShape.circle,
                       ),
                       child: Padding(
-                        padding: EdgeInsets.all(2),
+                        padding: const EdgeInsets.all(2),
                         child: Icon(
                           Icons.check,
                           size: 14,
-                          color: SpendlyColors.surface,
+                          color: context.palette.onPrimary,
                         ),
                       ),
                     ),

@@ -21,8 +21,9 @@ em `docs/architecture.md`; comandos em `docs/development.md`.
 ## Stack e convenções
 
 - Flutter (Android). Importe `package:material_ui/material_ui.dart`, não `flutter/material.dart`.
-- Cores e estilos só por `lib/app/theme/` (`SpendlyColors`, `SpendlyTheme`). Nada de
-  `Color(0x...)` em widgets. Não use lilás claro para texto pequeno sobre branco.
+- Cores e estilos só por `lib/app/theme/`. Em widgets use `context.palette` (`SpendlyPalette`,
+  clara e escura); `SpendlyColors` é para o tema. Nada de `Color(0x...)` em widgets
+  (ADR 0014). Não use lilás claro para texto pequeno sobre branco.
 - Textos visíveis em pt-BR, prontos para l10n. Código e identificadores em inglês.
 - Organização: `lib/app/` (app, casca de navegação, tema e design system em `ui/`),
   `lib/core/` (API, datas, formatação) e `lib/features/<feature>/` (telas). Não reorganize o

@@ -48,7 +48,9 @@ mixin ExpenseActions<T extends StatefulWidget> on State<T> {
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: TextButton.styleFrom(foregroundColor: SpendlyColors.danger),
+            style: TextButton.styleFrom(
+              foregroundColor: dialogContext.palette.danger,
+            ),
             child: const Text('Excluir'),
           ),
         ],

@@ -26,7 +26,7 @@ class EmailVerificationBanner extends StatelessWidget {
           final cubit = context.read<EmailVerificationCubit>();
           final idle = !state.submitting;
           return Material(
-            color: SpendlyColors.secondaryLight,
+            color: context.palette.accentSurface,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(
                 SpendlySpacing.lg,
@@ -40,7 +40,7 @@ class EmailVerificationBanner extends StatelessWidget {
                   Text(
                     'Confirme seu e-mail pelo link que enviamos para $email.',
                     style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(color: SpendlyColors.textPrimary),
+                        ?.copyWith(color: context.palette.textPrimary),
                   ),
                   Wrap(
                     alignment: WrapAlignment.end,

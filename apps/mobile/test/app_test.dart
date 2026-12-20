@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendly/app/app.dart';
+import 'package:spendly/app/theme/spendly_palette.dart';
 import 'package:spendly/core/auth/auth_repository.dart';
 import 'package:spendly/core/date/reference_month.dart';
 
@@ -15,11 +16,13 @@ void main() {
   late FakeApi api;
   late MemoryTokenStore store;
   late AuthRepository repository;
+  late MemoryThemeModeStore themeStore;
 
   setUp(() {
     api = FakeApi();
     store = MemoryTokenStore();
     repository = fakeRepository(api, store);
+    themeStore = MemoryThemeModeStore();
   });
 
   tearDown(() => repository.dispose());
@@ -29,6 +32,8 @@ void main() {
       SpendlyApp(
         initialMonth: const ReferenceMonth(2026, 12),
         authRepository: repository,
+        themeModeStore: themeStore,
+        initialThemeMode: themeStore.mode ?? ThemeMode.system,
       ),
     );
     await tester.pumpAndSettle();
@@ -108,6 +113,41 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Confirme seu e-mail'), findsNothing);
+  });
+
+  testWidgets('troca para o modo escuro pela conta e guarda a escolha', (
+    tester,
+  ) async {
+    store.token = 'refresh-0';
+    api
+      ..on(refresh, (_) => (200, tokensJson()))
+      ..on('GET /v1/summaries/2026-12', (_) => (200, summaryJson()));
+    await pumpApp(tester);
+
+    ThemeMode appThemeMode() =>
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode!;
+    expect(appThemeMode(), ThemeMode.system);
+
+    await tester.tap(find.byTooltip('Conta de Gildo Cordeiro'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Escuro'));
+    await tester.pumpAndSettle();
+
+    expect(appThemeMode(), ThemeMode.dark);
+    expect(themeStore.mode, ThemeMode.dark);
+    final context = tester.element(find.text('Escuro'));
+    expect(Theme.of(context).brightness, Brightness.dark);
+    expect(context.palette, SpendlyPalette.dark);
+  });
+
+  testWidgets('abre com a aparência guardada', (tester) async {
+    themeStore.mode = ThemeMode.dark;
+    await pumpApp(tester);
+
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.dark,
+    );
   });
 
   testWidgets('mostra o erro de credenciais', (tester) async {

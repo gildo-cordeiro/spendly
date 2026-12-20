@@ -3,9 +3,11 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:spendly/core/api/api_client.dart';
 import 'package:spendly/core/auth/auth_repository.dart';
 import 'package:spendly/core/auth/refresh_token_store.dart';
+import 'package:spendly/core/preferences/theme_mode_store.dart';
 
 typedef FakeReply = FutureOr<(int, Object?)> Function(RequestOptions request);
 
@@ -66,6 +68,18 @@ class MemoryTokenStore implements RefreshTokenStore {
 
   @override
   Future<void> clear() async => token = null;
+}
+
+class MemoryThemeModeStore implements ThemeModeStore {
+  MemoryThemeModeStore([this.mode]);
+
+  ThemeMode? mode;
+
+  @override
+  Future<ThemeMode?> read() async => mode;
+
+  @override
+  Future<void> write(ThemeMode mode) async => this.mode = mode;
 }
 
 ApiClient fakeClient(FakeApi api) => ApiClient.withDio(

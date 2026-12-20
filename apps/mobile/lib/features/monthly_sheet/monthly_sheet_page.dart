@@ -200,7 +200,7 @@ class _SummaryCard extends StatelessWidget {
     final summary = state.summary;
     final error = state.summaryError;
     final muted = Theme.of(context).textTheme.bodySmall
-        ?.copyWith(color: SpendlyColors.textSecondary);
+        ?.copyWith(color: context.palette.textSecondary);
     return SpendlyCard(
       title: 'Resumo do mês',
       child: switch ((summary, error)) {
@@ -411,7 +411,7 @@ class SheetRow extends StatelessWidget {
     final paid = installment.paid;
     final scope = expense.scope.name;
     final secondary = textTheme.bodySmall?.copyWith(
-      color: SpendlyColors.textSecondary,
+      color: context.palette.textSecondary,
     );
     return SpendlyCard(
       onTap: onTap,
@@ -465,7 +465,7 @@ class SheetRow extends StatelessWidget {
               Icon(
                 scopeIcon(scope),
                 size: 16,
-                color: SpendlyColors.textSecondary,
+                color: context.palette.textSecondary,
               ),
               const SizedBox(width: SpendlySpacing.xs),
               Expanded(
@@ -475,8 +475,8 @@ class SheetRow extends StatelessWidget {
                 onPressed: updating ? null : onTogglePaid,
                 style: TextButton.styleFrom(
                   foregroundColor: paid
-                      ? SpendlyColors.success
-                      : SpendlyColors.textSecondary,
+                      ? context.palette.success
+                      : context.palette.textSecondary,
                 ),
                 icon: updating
                     ? const SizedBox.square(

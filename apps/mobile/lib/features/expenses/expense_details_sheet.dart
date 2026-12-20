@@ -43,7 +43,7 @@ class ExpenseDetailsSheet extends StatelessWidget {
                   ? '${formatBrl(expense.amountCents)} à vista'
                   : '${formatBrl(expense.amountCents)} em ${count}x',
               style: textTheme.titleMedium?.copyWith(
-                color: SpendlyColors.primary,
+                color: context.palette.primary,
               ),
             ),
             const SizedBox(height: SpendlySpacing.lg),
@@ -105,7 +105,7 @@ class _DetailRow extends StatelessWidget {
             child: Text(
               label,
               style: textTheme.bodyMedium?.copyWith(
-                color: SpendlyColors.textSecondary,
+                color: context.palette.textSecondary,
               ),
             ),
           ),
@@ -148,7 +148,9 @@ class _InstallmentRow extends StatelessWidget {
           Icon(
             paid ? Icons.check_circle : Icons.schedule,
             size: 18,
-            color: paid ? SpendlyColors.success : SpendlyColors.textSecondary,
+            color: paid
+                ? context.palette.success
+                : context.palette.textSecondary,
             semanticLabel: paid ? 'Paga' : 'Pendente',
           ),
         ],

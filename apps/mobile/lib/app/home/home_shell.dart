@@ -80,7 +80,7 @@ class _HomeShellState extends State<HomeShell> {
                 'Olá, $_firstName',
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: SpendlyColors.textSecondary),
+                    ?.copyWith(color: context.palette.textSecondary),
               ),
           ],
         ),
