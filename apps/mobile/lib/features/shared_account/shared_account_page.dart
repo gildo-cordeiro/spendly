@@ -5,6 +5,7 @@ import 'package:spendly_api/spendly_api.dart';
 import '../../app/ui/ui.dart';
 import '../../core/format/date_format.dart';
 import '../../core/shared_account/shared_account_repository.dart';
+import 'invite_page.dart';
 import 'shared_account_cubit.dart';
 
 class SharedAccountPage extends StatelessWidget {
@@ -106,6 +107,22 @@ class _SharedAccountView extends StatelessWidget {
                       onResend: () => cubit.resend(invitation),
                       onCancel: () => cubit.cancel(invitation),
                     ),
+                  if (account.members.length + state.pending.length < 2) ...[
+                    const SizedBox(height: SpendlySpacing.md),
+                    SpendlyButton(
+                      label: 'Convidar por e-mail',
+                      icon: Icons.mail_outline,
+                      expand: true,
+                      onPressed: state.busy
+                          ? null
+                          : () async {
+                              final invited = await InvitePage.open(context);
+                              if (invited == true) {
+                                await cubit.load();
+                              }
+                            },
+                    ),
+                  ],
                   const SizedBox(height: SpendlySpacing.xl),
                   Text('Sair do perfil do casal', style: textTheme.titleSmall),
                   const SizedBox(height: SpendlySpacing.xs),
