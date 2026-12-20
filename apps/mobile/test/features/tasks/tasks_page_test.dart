@@ -80,7 +80,7 @@ void main() {
               id: 'e0000000-0000-4000-8000-000000000002',
               description: 'Farmácia',
               date: '2026-12-03',
-            ),
+            )..['createdAt'] = DateTime.utc(2026, 12, 3, 12).toIso8601String(),
           ),
         ],
       ),
@@ -119,6 +119,34 @@ void main() {
       '2027-01',
     ]);
     expect(find.textContaining('para hoje, 01/01/2027'), findsOneWidget);
+  });
+
+  testWidgets('mostra também o que foi registrado hoje', (tester) async {
+    final registeredToday = expenseJson(
+      id: 'e0000000-0000-4000-8000-000000000003',
+      description: 'Conta de luz',
+      date: '2026-12-02',
+    )..['createdAt'] = DateTime(2026, 12, 10, 8).toUtc().toIso8601String();
+    final registeredBefore = expenseJson(
+      id: 'e0000000-0000-4000-8000-000000000004',
+      description: 'Farmácia',
+      date: '2026-12-03',
+    )..['createdAt'] = DateTime(2026, 12, 9, 22).toUtc().toIso8601String();
+    api.on(
+      list,
+      (_) => (
+        200,
+        [
+          monthlyExpenseJson(registeredToday),
+          monthlyExpenseJson(registeredBefore),
+        ],
+      ),
+    );
+
+    await pumpTasks(tester);
+
+    expect(find.text('Conta de luz'), findsOneWidget);
+    expect(find.text('Farmácia'), findsNothing);
   });
 
   testWidgets('sem despesas hoje mostra o estado vazio', (tester) async {
