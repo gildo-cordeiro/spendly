@@ -10,7 +10,7 @@ export function isReferenceMonth(value: string): boolean {
   return pattern.test(value)
 }
 
-function parts(month: ReferenceMonth): [number, number] {
+export function referenceMonthParts(month: ReferenceMonth): [year: number, month: number] {
   const match = pattern.exec(month)
   if (!match) {
     throw new RangeError(`Mês de referência inválido: ${month}`)
@@ -18,19 +18,20 @@ function parts(month: ReferenceMonth): [number, number] {
   return [Number(match[1]), Number(match[2])]
 }
 
-function build(year: number, month: number): ReferenceMonth {
+/** Ano e mês (1 a 12) como `YYYY-MM`. */
+export function referenceMonthOf(year: number, month: number): ReferenceMonth {
   return `${year}-${String(month).padStart(2, '0')}`
 }
 
 export function addMonths(month: ReferenceMonth, amount: number): ReferenceMonth {
-  const [year, value] = parts(month)
+  const [year, value] = referenceMonthParts(month)
   const index = year * 12 + (value - 1) + amount
-  return build(Math.floor(index / 12), (index % 12) + 1)
+  return referenceMonthOf(Math.floor(index / 12), (index % 12) + 1)
 }
 
 /** "2026-12" vira "Dezembro de 2026". */
 export function formatReferenceMonth(month: ReferenceMonth): string {
-  const [year, value] = parts(month)
+  const [year, value] = referenceMonthParts(month)
   const name = monthName.format(new Date(Date.UTC(year, value - 1, 1)))
   return `${name.charAt(0).toUpperCase()}${name.slice(1)} de ${year}`
 }

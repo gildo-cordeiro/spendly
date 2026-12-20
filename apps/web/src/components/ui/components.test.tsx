@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { Button, Card, CategoryChip, MoneyInput, MonthPicker, Select, Table, TextInput } from '.'
@@ -132,7 +132,7 @@ describe('MonthPicker', () => {
     const onChange = vi.fn()
     render(<MonthPicker value="2026-12" onChange={onChange} />)
 
-    expect(screen.getByText('Dezembro de 2026')).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Escolher mês/ }).textContent).toContain('Dezembro de 2026')
 
     fireEvent.click(screen.getByRole('button', { name: 'Próximo mês' }))
     fireEvent.click(screen.getByRole('button', { name: 'Mês anterior' }))
@@ -145,6 +145,52 @@ describe('MonthPicker', () => {
 
     expect(screen.getByRole('button', { name: 'Próximo mês' })).toHaveProperty('disabled', true)
     expect(screen.getByRole('button', { name: 'Mês anterior' })).toHaveProperty('disabled', true)
+  })
+})
+
+describe('MonthPicker: escolha de mês e ano', () => {
+  it('abre a grade, troca o ano e escolhe um mês', () => {
+    const onChange = vi.fn()
+    render(<MonthPicker value="2026-12" onChange={onChange} />)
+
+    const trigger = screen.getByRole('button', { name: /Escolher mês/ })
+    fireEvent.click(trigger)
+
+    const dialog = screen.getByRole('dialog', { name: 'Escolher mês e ano' })
+    expect(trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(within(dialog).getByRole('button', { name: 'Dezembro de 2026' }).getAttribute('aria-pressed')).toBe('true')
+    expect(document.activeElement).toBe(within(dialog).getByRole('button', { name: 'Dezembro de 2026' }))
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Ano anterior' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Março de 2025' }))
+
+    expect(onChange).toHaveBeenCalledWith('2025-03')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  it('fecha com Escape e respeita os limites', () => {
+    render(<MonthPicker value="2026-12" min="2026-06" max="2027-02" onChange={() => {}} />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Escolher mês/ }))
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByRole('button', { name: 'Maio de 2026' })).toHaveProperty('disabled', true)
+    expect(within(dialog).getByRole('button', { name: 'Ano anterior' })).toHaveProperty('disabled', true)
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Próximo ano' }))
+    expect(within(dialog).getByRole('button', { name: 'Março de 2027' })).toHaveProperty('disabled', true)
+    expect(within(dialog).getByRole('button', { name: 'Próximo ano' })).toHaveProperty('disabled', true)
+
+    fireEvent.keyDown(dialog, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('fecha ao clicar fora', () => {
+    render(<MonthPicker value="2026-12" onChange={() => {}} />)
+    fireEvent.click(screen.getByRole('button', { name: /Escolher mês/ }))
+
+    fireEvent.pointerDown(document.body)
+
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 })
 

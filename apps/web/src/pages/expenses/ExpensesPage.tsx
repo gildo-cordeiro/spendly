@@ -1,6 +1,6 @@
 import type { ExpenseRequest, MonthlyExpense } from '@spendly/api-client'
-import { CircleCheck, Clock, Pencil, Plus, Trash2, TriangleAlert, Users, User, Wallet } from 'lucide-react'
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { CircleCheck, Clock, Pencil, Plus, Trash2, Users, User } from 'lucide-react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { ApiFailure } from '../../api/apiFailure'
 import { useReferenceMonth } from '../../app/useReferenceMonth'
 import { Alert, Button, Card, Select, Table, type TableColumn, TextInput } from '../../components/ui'
@@ -20,7 +20,9 @@ import {
 } from './expenseLabels'
 import { type Sort, type SortKey, type StatusFilter, filterExpenses, sortExpenses } from './expenseSorting'
 import { type ExpenseFilters, useExpensesGateway } from './expensesGateway'
+import { ErrorMessage } from '../ErrorMessage'
 import { PageHeader } from '../PageHeader'
+import { MonthTotals, MonthTotalsSkeleton, type MonthTotalsValues } from '../summary/MonthTotals'
 import { toFailure, useApiResource } from './useApiResource'
 
 export const pageSize = 20
@@ -473,7 +475,7 @@ function defaultDateFor(month: string): string {
 type MonthSummaryProps = {
   loading: boolean
   failure: ApiFailure | undefined
-  totals: { totalCents: number; paidCents: number; pendingCents: number } | undefined
+  totals: MonthTotalsValues | undefined
   onRetry: () => void
   partial: boolean
 }
@@ -484,41 +486,10 @@ function MonthSummary({ loading, failure, totals, onRetry, partial }: MonthSumma
       {failure ? (
         <ErrorMessage failure={failure} onRetry={onRetry} />
       ) : loading || !totals ? (
-        <div className="grid gap-4 sm:grid-cols-3">
-          <p className="sr-only">Carregando resumo…</p>
-          {[0, 1, 2].map((item) => (
-            <div key={item} className="h-24 animate-pulse rounded-xl bg-muted" aria-hidden="true" />
-          ))}
-        </div>
+        <MonthTotalsSkeleton />
       ) : (
         <>
-          <dl className="grid gap-4 sm:grid-cols-3">
-            <div className="relative overflow-hidden rounded-xl bg-linear-to-br from-primary-strong to-primary p-4 text-primary-foreground shadow-lg shadow-primary/25">
-              <div
-                className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full bg-accent/50 blur-2xl"
-                aria-hidden="true"
-              />
-              <dt className="relative flex items-center gap-2 text-sm font-medium opacity-90">
-                <Wallet className="size-4" aria-hidden="true" />
-                Total do mês
-              </dt>
-              <dd className="relative mt-3 text-2xl font-bold tracking-tight tabular-nums">
-                {formatBrl(totals.totalCents)}
-              </dd>
-            </div>
-            <SummaryTile
-              label="Pago"
-              value={totals.paidCents}
-              icon={<CircleCheck className="size-4" />}
-              tone="bg-success-soft text-success-text"
-            />
-            <SummaryTile
-              label="Pendente"
-              value={totals.pendingCents}
-              icon={<Clock className="size-4" />}
-              tone="bg-warning-soft text-warning-text"
-            />
-          </dl>
+          <MonthTotals totals={totals} />
           {partial && (
             <p className="mt-4 text-xs text-muted-foreground">
               Os totais consideram o mês inteiro, sem a busca e os filtros de categoria, forma de pagamento e status.
@@ -527,36 +498,6 @@ function MonthSummary({ loading, failure, totals, onRetry, partial }: MonthSumma
         </>
       )}
     </Card>
-  )
-}
-
-type SummaryTileProps = { label: string; value: number; icon: ReactNode; tone: string }
-
-function SummaryTile({ label, value, icon, tone }: SummaryTileProps) {
-  return (
-    <div className="rounded-xl border border-border/70 bg-card p-4 transition-shadow duration-200 hover:shadow-card">
-      <dt className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-        <span className={cn('grid size-7 place-items-center rounded-lg', tone)} aria-hidden="true">
-          {icon}
-        </span>
-        {label}
-      </dt>
-      <dd className="mt-3 text-2xl font-bold tracking-tight tabular-nums">{formatBrl(value)}</dd>
-    </div>
-  )
-}
-
-function ErrorMessage({ failure, onRetry }: { failure: ApiFailure; onRetry: () => void }) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-4 text-sm text-destructive-text" role="alert">
-      <p className="flex items-center gap-2">
-        <TriangleAlert className="size-4 shrink-0" aria-hidden="true" />
-        {failure.message}
-      </p>
-      <Button variant="secondary" onClick={onRetry}>
-        Tentar de novo
-      </Button>
-    </div>
   )
 }
 
