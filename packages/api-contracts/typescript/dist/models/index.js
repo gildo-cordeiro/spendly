@@ -53,6 +53,7 @@ __exportStar(require("./Preferences"), exports);
 __exportStar(require("./PreferencesRequest"), exports);
 __exportStar(require("./RefreshTokenRequest"), exports);
 __exportStar(require("./RegisterRequest"), exports);
+__exportStar(require("./RegistrantShare"), exports);
 __exportStar(require("./ResendVerificationRequest"), exports);
 __exportStar(require("./Session"), exports);
 __exportStar(require("./SharedAccount"), exports);

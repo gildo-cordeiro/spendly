@@ -147,6 +147,7 @@ All URIs are relative to *http://localhost*
 - [PreferencesRequest](docs/PreferencesRequest.md)
 - [RefreshTokenRequest](docs/RefreshTokenRequest.md)
 - [RegisterRequest](docs/RegisterRequest.md)
+- [RegistrantShare](docs/RegistrantShare.md)
 - [ResendVerificationRequest](docs/ResendVerificationRequest.md)
 - [Session](docs/Session.md)
 - [SharedAccount](docs/SharedAccount.md)

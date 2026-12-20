@@ -12,6 +12,7 @@ import app.spendly.api.sharedaccount.domain.Ownership
 import app.spendly.api.income.repository.IncomeRepository
 import app.spendly.api.user.repository.UserRepository
 import java.time.YearMonth
+import java.util.UUID
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
@@ -27,6 +28,7 @@ data class MonthlySummary(
     val byCategory: List<CategoryShare>,
     val byBudgetGroup: List<BudgetGroupShare>,
     val upcoming: List<UpcomingInstallment>,
+    val byRegistrant: List<RegistrantShare>,
     val incomeCents: Long?,
     val budget: BudgetStatus?,
 )
@@ -36,6 +38,8 @@ data class BudgetStatus(val amountCents: Long, val balanceCents: Long, val usedB
 data class CategoryShare(val category: Category, val totalCents: Long, val shareBasisPoints: Int)
 
 data class BudgetGroupShare(val group: BudgetGroup, val totalCents: Long, val shareBasisPoints: Int)
+
+data class RegistrantShare(val userId: UUID, val name: String, val totalCents: Long, val shareBasisPoints: Int)
 
 data class UpcomingInstallment(val expense: Expense, val category: Category, val installment: ExpenseInstallment)
 
@@ -76,6 +80,7 @@ class MonthlySummaryService(
         val byGroup = BudgetGroup.entries.zip(groupTotals).zip(BasisPoints.distribute(groupTotals)) { (group, sum), share ->
             BudgetGroupShare(group, sum, share)
         }
+        val byRegistrant = registrantShares(due, expensesById)
         return MonthlySummary(
             month = month,
             totalCents = total,
@@ -83,9 +88,22 @@ class MonthlySummaryService(
             byCategory = byCategory,
             byBudgetGroup = byGroup,
             upcoming = upcoming.map { UpcomingInstallment(expensesById.getValue(it.expenseId), categoryOf(it), it) },
+            byRegistrant = byRegistrant,
             incomeCents = incomeCents(owner, month),
             budget = budgetStatus(owner, month),
         )
+    }
+
+    private fun registrantShares(due: List<ExpenseInstallment>, expensesById: Map<UUID, Expense>): List<RegistrantShare> {
+        val totals = due.groupBy { expensesById.getValue(it.expenseId).registeredBy }
+            .mapValues { (_, items) -> items.sumOf { it.amountCents } }
+        val namesById = users.findAllById(totals.keys).associate { it.id to it.name }
+        val ordered = totals.entries
+            .map { (userId, total) -> Triple(userId, namesById.getValue(userId), total) }
+            .sortedWith(compareByDescending<Triple<UUID, String, Long>> { it.third }.thenBy { it.second.lowercase() })
+        return ordered.zip(BasisPoints.distribute(ordered.map { it.third })) { (userId, name, total), share ->
+            RegistrantShare(userId, name, total, share)
+        }
     }
 
     private fun budgetStatus(owner: Ownership, month: YearMonth): BudgetStatus? =

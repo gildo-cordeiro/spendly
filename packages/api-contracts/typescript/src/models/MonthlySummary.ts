@@ -34,6 +34,13 @@ import {
     UpcomingInstallmentToJSON,
     UpcomingInstallmentToJSONTyped,
 } from './UpcomingInstallment';
+import type { RegistrantShare } from './RegistrantShare';
+import {
+    RegistrantShareFromJSON,
+    RegistrantShareFromJSONTyped,
+    RegistrantShareToJSON,
+    RegistrantShareToJSONTyped,
+} from './RegistrantShare';
 import type { BudgetGroupShare } from './BudgetGroupShare';
 import {
     BudgetGroupShareFromJSON,
@@ -49,7 +56,7 @@ import {
  */
 export interface MonthlySummary {
     /**
-     * Orçamento do mês com saldo e percentual usado, sobre o total do mês do perfil; nulo quando o mês não tem orçamento (e no perfil do casal, por enquanto)
+     * Orçamento do mês com saldo e percentual usado, sobre o total do mês do perfil; nulo quando o mês não tem orçamento (pessoal ou do casal, conforme o perfil)
      */
     budget?: BudgetStatus;
     /**
@@ -60,6 +67,10 @@ export interface MonthlySummary {
      * Categorias com gasto no mês, da maior para a menor
      */
     byCategory: Array<CategoryShare>;
+    /**
+     * Quanto cada pessoa registrou no mês, da maior para a menor; cada despesa conta uma vez
+     */
+    byRegistrant: Array<RegistrantShare>;
     /**
      * Soma das receitas cujo mês de referência é o do resumo, em centavos; nulo quando o controle de receitas está desligado
      */
@@ -100,6 +111,7 @@ export interface MonthlySummary {
 export function instanceOfMonthlySummary(value: object): value is MonthlySummary {
     if (!('byBudgetGroup' in value) || value['byBudgetGroup'] === undefined) return false;
     if (!('byCategory' in value) || value['byCategory'] === undefined) return false;
+    if (!('byRegistrant' in value) || value['byRegistrant'] === undefined) return false;
     if (!('month' in value) || value['month'] === undefined) return false;
     if (!('nextMonth' in value) || value['nextMonth'] === undefined) return false;
     if (!('paidCents' in value) || value['paidCents'] === undefined) return false;
@@ -123,6 +135,7 @@ export function MonthlySummaryFromJSONTyped(json: any, ignoreDiscriminator: bool
         'budget': json['budget'] == null ? undefined : BudgetStatusFromJSON(json['budget']),
         'byBudgetGroup': ((json['byBudgetGroup'] as Array<any>).map(BudgetGroupShareFromJSON)),
         'byCategory': ((json['byCategory'] as Array<any>).map(CategoryShareFromJSON)),
+        'byRegistrant': ((json['byRegistrant'] as Array<any>).map(RegistrantShareFromJSON)),
         'incomeCents': json['incomeCents'] === undefined ? undefined : json['incomeCents'] === null ? null : json['incomeCents'],
         'month': json['month'],
         'nextMonth': json['nextMonth'],
@@ -148,6 +161,7 @@ export function MonthlySummaryToJSONTyped(value?: MonthlySummary | null, ignoreD
         'budget': BudgetStatusToJSON(value['budget']),
         'byBudgetGroup': ((value['byBudgetGroup'] as Array<any>).map(BudgetGroupShareToJSON)),
         'byCategory': ((value['byCategory'] as Array<any>).map(CategoryShareToJSON)),
+        'byRegistrant': ((value['byRegistrant'] as Array<any>).map(RegistrantShareToJSON)),
         'incomeCents': value['incomeCents'],
         'month': value['month'],
         'nextMonth': value['nextMonth'],

@@ -53,6 +53,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(PreferencesRequest.serializer)
       ..add(RefreshTokenRequest.serializer)
       ..add(RegisterRequest.serializer)
+      ..add(RegistrantShare.serializer)
       ..add(ResendVerificationRequest.serializer)
       ..add(Session.serializer)
       ..add(SharedAccount.serializer)
@@ -70,6 +71,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(CategoryShare)]),
           () => ListBuilder<CategoryShare>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(RegistrantShare)]),
+          () => ListBuilder<RegistrantShare>())
       ..addBuilderFactory(
           const FullType(
               BuiltList, const [const FullType(UpcomingInstallment)]),

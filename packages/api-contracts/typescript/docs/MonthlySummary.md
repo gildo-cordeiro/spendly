@@ -9,6 +9,7 @@ Name | Type
 `budget` | [BudgetStatus](BudgetStatus.md)
 `byBudgetGroup` | [Array&lt;BudgetGroupShare&gt;](BudgetGroupShare.md)
 `byCategory` | [Array&lt;CategoryShare&gt;](CategoryShare.md)
+`byRegistrant` | [Array&lt;RegistrantShare&gt;](RegistrantShare.md)
 `incomeCents` | number
 `month` | string
 `nextMonth` | string
@@ -28,6 +29,7 @@ const example = {
   "budget": null,
   "byBudgetGroup": null,
   "byCategory": null,
+  "byRegistrant": null,
   "incomeCents": null,
   "month": 2026-12,
   "nextMonth": 2026-12,

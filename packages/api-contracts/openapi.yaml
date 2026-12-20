@@ -2614,8 +2614,8 @@ components:
           type: "null"
           $ref: "#/components/schemas/BudgetStatus"
           description: "Orçamento do mês com saldo e percentual usado, sobre o total\
-            \ do mês do perfil; nulo quando o mês não tem orçamento (e no perfil do\
-            \ casal, por enquanto)"
+            \ do mês do perfil; nulo quando o mês não tem orçamento (pessoal ou do\
+            \ casal, conforme o perfil)"
         byBudgetGroup:
           type: array
           description: "Os quatro grupos do 50/30/20, sempre presentes"
@@ -2626,6 +2626,12 @@ components:
           description: "Categorias com gasto no mês, da maior para a menor"
           items:
             $ref: "#/components/schemas/CategoryShare"
+        byRegistrant:
+          type: array
+          description: "Quanto cada pessoa registrou no mês, da maior para a menor;\
+            \ cada despesa conta uma vez"
+          items:
+            $ref: "#/components/schemas/RegistrantShare"
         incomeCents:
           type:
           - integer
@@ -2666,6 +2672,7 @@ components:
       required:
       - byBudgetGroup
       - byCategory
+      - byRegistrant
       - month
       - nextMonth
       - paidCents
@@ -2786,6 +2793,27 @@ components:
       - email
       - name
       - password
+    RegistrantShare:
+      type: object
+      properties:
+        name:
+          type: string
+        shareBasisPoints:
+          type: integer
+          format: int32
+          description: Participação no total do mês em pontos-base (10000 = 100%);
+            as participações da lista somam 10000
+        totalCents:
+          type: integer
+          format: int64
+        userId:
+          type: string
+          format: uuid
+      required:
+      - name
+      - shareBasisPoints
+      - totalCents
+      - userId
     ResendVerificationRequest:
       type: object
       properties:

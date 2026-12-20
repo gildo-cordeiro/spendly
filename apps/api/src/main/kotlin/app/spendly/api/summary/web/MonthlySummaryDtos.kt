@@ -27,6 +27,8 @@ data class MonthlySummaryResponse(
     val byBudgetGroup: List<BudgetGroupShareResponse>,
     @field:Schema(description = "Até 10 parcelas pendentes de compras parceladas que vencem depois do mês")
     val upcomingInstallments: List<UpcomingInstallmentResponse>,
+    @field:Schema(description = "Quanto cada pessoa registrou no mês, da maior para a menor; cada despesa conta uma vez")
+    val byRegistrant: List<RegistrantShareResponse>,
     @field:Schema(
         description = "Soma das receitas cujo mês de referência é o do resumo, em centavos; " +
             "nulo quando o controle de receitas está desligado",
@@ -35,7 +37,7 @@ data class MonthlySummaryResponse(
     val incomeCents: Long?,
     @field:Schema(
         description = "Orçamento do mês com saldo e percentual usado, sobre o total do mês do perfil; " +
-            "nulo quando o mês não tem orçamento (e no perfil do casal, por enquanto)",
+            "nulo quando o mês não tem orçamento (pessoal ou do casal, conforme o perfil)",
         nullable = true,
     )
     val budget: BudgetStatusResponse?,
@@ -65,6 +67,9 @@ data class MonthlySummaryResponse(
                     dueDate = it.installment.dueDate,
                 )
             },
+            byRegistrant = summary.byRegistrant.map {
+                RegistrantShareResponse(it.userId, it.name, it.totalCents, it.shareBasisPoints)
+            },
             incomeCents = summary.incomeCents,
             budget = summary.budget?.let {
                 BudgetStatusResponse(it.amountCents, it.balanceCents, it.usedBasisPoints)
@@ -83,6 +88,14 @@ data class CategoryShareResponse(
 @Schema(name = "BudgetGroupShare")
 data class BudgetGroupShareResponse(
     val budgetGroup: BudgetGroup,
+    val totalCents: Long,
+    @field:Schema(description = SHARE_DESCRIPTION) val shareBasisPoints: Int,
+)
+
+@Schema(name = "RegistrantShare")
+data class RegistrantShareResponse(
+    val userId: UUID,
+    val name: String,
     val totalCents: Long,
     @field:Schema(description = SHARE_DESCRIPTION) val shareBasisPoints: Int,
 )

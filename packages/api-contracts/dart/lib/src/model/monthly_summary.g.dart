@@ -14,6 +14,8 @@ class _$MonthlySummary extends MonthlySummary {
   @override
   final BuiltList<CategoryShare> byCategory;
   @override
+  final BuiltList<RegistrantShare> byRegistrant;
+  @override
   final int? incomeCents;
   @override
   final String month;
@@ -37,6 +39,7 @@ class _$MonthlySummary extends MonthlySummary {
       {this.budget,
       required this.byBudgetGroup,
       required this.byCategory,
+      required this.byRegistrant,
       this.incomeCents,
       required this.month,
       required this.nextMonth,
@@ -60,6 +63,7 @@ class _$MonthlySummary extends MonthlySummary {
         budget == other.budget &&
         byBudgetGroup == other.byBudgetGroup &&
         byCategory == other.byCategory &&
+        byRegistrant == other.byRegistrant &&
         incomeCents == other.incomeCents &&
         month == other.month &&
         nextMonth == other.nextMonth &&
@@ -76,6 +80,7 @@ class _$MonthlySummary extends MonthlySummary {
     _$hash = $jc(_$hash, budget.hashCode);
     _$hash = $jc(_$hash, byBudgetGroup.hashCode);
     _$hash = $jc(_$hash, byCategory.hashCode);
+    _$hash = $jc(_$hash, byRegistrant.hashCode);
     _$hash = $jc(_$hash, incomeCents.hashCode);
     _$hash = $jc(_$hash, month.hashCode);
     _$hash = $jc(_$hash, nextMonth.hashCode);
@@ -94,6 +99,7 @@ class _$MonthlySummary extends MonthlySummary {
           ..add('budget', budget)
           ..add('byBudgetGroup', byBudgetGroup)
           ..add('byCategory', byCategory)
+          ..add('byRegistrant', byRegistrant)
           ..add('incomeCents', incomeCents)
           ..add('month', month)
           ..add('nextMonth', nextMonth)
@@ -125,6 +131,12 @@ class MonthlySummaryBuilder
       _$this._byCategory ??= ListBuilder<CategoryShare>();
   set byCategory(ListBuilder<CategoryShare>? byCategory) =>
       _$this._byCategory = byCategory;
+
+  ListBuilder<RegistrantShare>? _byRegistrant;
+  ListBuilder<RegistrantShare> get byRegistrant =>
+      _$this._byRegistrant ??= ListBuilder<RegistrantShare>();
+  set byRegistrant(ListBuilder<RegistrantShare>? byRegistrant) =>
+      _$this._byRegistrant = byRegistrant;
 
   int? _incomeCents;
   int? get incomeCents => _$this._incomeCents;
@@ -172,6 +184,7 @@ class MonthlySummaryBuilder
       _budget = $v.budget?.toBuilder();
       _byBudgetGroup = $v.byBudgetGroup.toBuilder();
       _byCategory = $v.byCategory.toBuilder();
+      _byRegistrant = $v.byRegistrant.toBuilder();
       _incomeCents = $v.incomeCents;
       _month = $v.month;
       _nextMonth = $v.nextMonth;
@@ -206,6 +219,7 @@ class MonthlySummaryBuilder
             budget: _budget?.build(),
             byBudgetGroup: byBudgetGroup.build(),
             byCategory: byCategory.build(),
+            byRegistrant: byRegistrant.build(),
             incomeCents: incomeCents,
             month: BuiltValueNullFieldError.checkNotNull(
                 month, r'MonthlySummary', 'month'),
@@ -230,6 +244,8 @@ class MonthlySummaryBuilder
         byBudgetGroup.build();
         _$failedField = 'byCategory';
         byCategory.build();
+        _$failedField = 'byRegistrant';
+        byRegistrant.build();
 
         _$failedField = 'upcomingInstallments';
         upcomingInstallments.build();

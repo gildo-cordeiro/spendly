@@ -59,6 +59,7 @@ export 'package:spendly_api/src/model/preferences.dart';
 export 'package:spendly_api/src/model/preferences_request.dart';
 export 'package:spendly_api/src/model/refresh_token_request.dart';
 export 'package:spendly_api/src/model/register_request.dart';
+export 'package:spendly_api/src/model/registrant_share.dart';
 export 'package:spendly_api/src/model/resend_verification_request.dart';
 export 'package:spendly_api/src/model/session.dart';
 export 'package:spendly_api/src/model/shared_account.dart';

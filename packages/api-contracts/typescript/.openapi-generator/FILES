@@ -46,6 +46,7 @@ docs/Preferences.md
 docs/PreferencesRequest.md
 docs/RefreshTokenRequest.md
 docs/RegisterRequest.md
+docs/RegistrantShare.md
 docs/ResendVerificationRequest.md
 docs/Session.md
 docs/SharedAccount.md
@@ -108,6 +109,7 @@ src/models/Preferences.ts
 src/models/PreferencesRequest.ts
 src/models/RefreshTokenRequest.ts
 src/models/RegisterRequest.ts
+src/models/RegistrantShare.ts
 src/models/ResendVerificationRequest.ts
 src/models/Session.ts
 src/models/SharedAccount.ts

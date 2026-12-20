@@ -21,6 +21,7 @@ exports.MonthlySummaryToJSONTyped = MonthlySummaryToJSONTyped;
 const BudgetStatus_1 = require("./BudgetStatus");
 const CategoryShare_1 = require("./CategoryShare");
 const UpcomingInstallment_1 = require("./UpcomingInstallment");
+const RegistrantShare_1 = require("./RegistrantShare");
 const BudgetGroupShare_1 = require("./BudgetGroupShare");
 /**
  * Check if a given object implements the MonthlySummary interface.
@@ -29,6 +30,8 @@ function instanceOfMonthlySummary(value) {
     if (!('byBudgetGroup' in value) || value['byBudgetGroup'] === undefined)
         return false;
     if (!('byCategory' in value) || value['byCategory'] === undefined)
+        return false;
+    if (!('byRegistrant' in value) || value['byRegistrant'] === undefined)
         return false;
     if (!('month' in value) || value['month'] === undefined)
         return false;
@@ -57,6 +60,7 @@ function MonthlySummaryFromJSONTyped(json, ignoreDiscriminator) {
         'budget': json['budget'] == null ? undefined : (0, BudgetStatus_1.BudgetStatusFromJSON)(json['budget']),
         'byBudgetGroup': (json['byBudgetGroup'].map(BudgetGroupShare_1.BudgetGroupShareFromJSON)),
         'byCategory': (json['byCategory'].map(CategoryShare_1.CategoryShareFromJSON)),
+        'byRegistrant': (json['byRegistrant'].map(RegistrantShare_1.RegistrantShareFromJSON)),
         'incomeCents': json['incomeCents'] === undefined ? undefined : json['incomeCents'] === null ? null : json['incomeCents'],
         'month': json['month'],
         'nextMonth': json['nextMonth'],
@@ -78,6 +82,7 @@ function MonthlySummaryToJSONTyped(value, ignoreDiscriminator = false) {
         'budget': (0, BudgetStatus_1.BudgetStatusToJSON)(value['budget']),
         'byBudgetGroup': (value['byBudgetGroup'].map(BudgetGroupShare_1.BudgetGroupShareToJSON)),
         'byCategory': (value['byCategory'].map(CategoryShare_1.CategoryShareToJSON)),
+        'byRegistrant': (value['byRegistrant'].map(RegistrantShare_1.RegistrantShareToJSON)),
         'incomeCents': value['incomeCents'],
         'month': value['month'],
         'nextMonth': value['nextMonth'],
