@@ -251,6 +251,7 @@ Map<String, Object?> summaryJson({
   int pendingCents = 12990,
   List<Map<String, Object?>> byCategory = const [],
   List<Map<String, Object?>> upcomingInstallments = const [],
+  List<Map<String, Object?>> byRegistrant = const [],
   int? incomeCents,
   Map<String, Object?>? budget,
 }) => {
@@ -263,7 +264,7 @@ Map<String, Object?> summaryJson({
   'byBudgetGroup': <Object>[],
   'byCategory': byCategory,
   'upcomingInstallments': upcomingInstallments,
-  'byRegistrant': const <Object>[],
+  'byRegistrant': byRegistrant,
   'incomeCents': incomeCents,
   'budget': budget,
 };

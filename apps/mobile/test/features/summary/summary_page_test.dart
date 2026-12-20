@@ -41,6 +41,52 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('mostra quem registrou só no perfil Casal', (tester) async {
+    api.on(
+      summary,
+      (_) => (
+        200,
+        summaryJson(
+          byRegistrant: [
+            {
+              'userId': 'u0000000-0000-4000-8000-000000000001',
+              'name': 'Gildo',
+              'totalCents': 24934,
+              'shareBasisPoints': 5800,
+            },
+            {
+              'userId': 'u0000000-0000-4000-8000-000000000002',
+              'name': 'Alex',
+              'totalCents': 18056,
+              'shareBasisPoints': 4200,
+            },
+          ],
+        ),
+      ),
+    );
+
+    await pumpSummary(tester);
+    expect(find.text('Quem registrou'), findsNothing);
+
+    repository.useProfile('COUPLE');
+    await pumpSummary(tester);
+    expect(find.text('Quem registrou'), findsOneWidget);
+    expect(semanticsLabel('Gildo: R\$ 249,34, 58% do total'), findsOneWidget);
+    expect(semanticsLabel('Alex: R\$ 180,56, 42% do total'), findsOneWidget);
+  });
+
+  testWidgets('avisa quando o casal não registrou despesas no mês', (
+    tester,
+  ) async {
+    api.on(summary, (_) => (200, summaryJson()));
+    repository.useProfile('COUPLE');
+
+    await pumpSummary(tester);
+
+    expect(find.text('Quem registrou'), findsOneWidget);
+    expect(find.text('Nenhuma despesa do casal neste mês.'), findsOneWidget);
+  });
+
   testWidgets('no modo escuro usa a paleta escura', (tester) async {
     api.on(summary, (_) => (200, summaryJson()));
 
