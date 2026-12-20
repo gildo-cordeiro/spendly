@@ -73,6 +73,9 @@ export function MonthPicker({ value, onChange, min, max }: MonthPickerProps) {
 
   return (
     <div ref={containerRef} className="relative">
+      <span className="sr-only" aria-live="polite">
+        {formatReferenceMonth(value)}
+      </span>
       <div
         className="inline-flex items-center rounded-full border border-border/80 bg-card/80 shadow-xs backdrop-blur"
         role="group"
@@ -101,8 +104,8 @@ export function MonthPicker({ value, onChange, min, max }: MonthPickerProps) {
           onClick={toggle}
         >
           <CalendarDays className="size-4 shrink-0 text-primary" aria-hidden="true" />
-          <span className="sr-only">Escolher mês. Mês atual: </span>
-          <span key={value} className="block animate-in duration-300 fade-in slide-in-from-bottom-1" aria-live="polite">
+          <span className="sr-only">Escolher mês. Mês selecionado: </span>
+          <span key={value} className="block animate-in duration-300 fade-in slide-in-from-bottom-1">
             {formatReferenceMonth(value)}
           </span>
         </button>

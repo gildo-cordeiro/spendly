@@ -132,7 +132,7 @@ describe('MonthPicker', () => {
     const onChange = vi.fn()
     render(<MonthPicker value="2026-12" onChange={onChange} />)
 
-    expect(screen.getByText('Dezembro de 2026')).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Escolher mês/ }).textContent).toContain('Dezembro de 2026')
 
     fireEvent.click(screen.getByRole('button', { name: 'Próximo mês' }))
     fireEvent.click(screen.getByRole('button', { name: 'Mês anterior' }))

@@ -51,7 +51,9 @@ export function DashboardPage() {
   const [month] = useReferenceMonth()
   const [scope, setScope] = useState<ExpenseScope>()
   const summary = useApiResource(`summary:${month}:${scope ?? ''}`, () => gateway.monthlySummary(month, scope))
-  const data = summary.data
+  const [lastData, setLastData] = useState<MonthlySummary>()
+  if (summary.data && summary.data !== lastData) setLastData(summary.data)
+  const data = summary.data ?? lastData
 
   return (
     <div className="flex flex-col gap-6">

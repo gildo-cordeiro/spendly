@@ -10,10 +10,10 @@ describe('formatShare', () => {
     expect(formatShare(0)).toBe('0%')
   })
 
-  it('recusa valores fora de 0 a 10000', () => {
-    expect(() => formatShare(-1)).toThrow(RangeError)
-    expect(() => formatShare(10001)).toThrow(RangeError)
-    expect(() => formatShare(1.5)).toThrow(RangeError)
+  it('mostra um traço para valores fora de 0 a 10000', () => {
+    expect(formatShare(-1)).toBe('—')
+    expect(formatShare(10001)).toBe('—')
+    expect(formatShare(1.5)).toBe('—')
   })
 })
 
@@ -21,5 +21,6 @@ describe('shareWidth', () => {
   it('converte pontos-base em largura percentual', () => {
     expect(shareWidth(2500)).toBe('25%')
     expect(shareWidth(1)).toBe('0.01%')
+    expect(shareWidth(12000)).toBe('0%')
   })
 })
