@@ -39,6 +39,7 @@ export const ErrorCode = {
     InvalidPercentages: 'INVALID_PERCENTAGES',
     NoPreviousPlan: 'NO_PREVIOUS_PLAN',
     InvalidPeriod: 'INVALID_PERIOD',
+    AlreadyInSharedAccount: 'ALREADY_IN_SHARED_ACCOUNT',
     InvalidPasswordResetToken: 'INVALID_PASSWORD_RESET_TOKEN',
     InvalidVerificationToken: 'INVALID_VERIFICATION_TOKEN',
     InvalidCredentials: 'INVALID_CREDENTIALS',

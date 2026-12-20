@@ -20,7 +20,7 @@ interface BudgetRepository : JpaRepository<Budget, UUID> {
         """
         insert into budgets (id, user_id, budget_month, amount_cents, created_at, updated_at)
         values (:id, :userId, :monthStart, :amountCents, :now, :now)
-        on conflict (user_id, budget_month) do update
+        on conflict (user_id, budget_month) where shared_account_id is null do update
         set amount_cents = excluded.amount_cents, updated_at = excluded.updated_at
         """,
         nativeQuery = true,

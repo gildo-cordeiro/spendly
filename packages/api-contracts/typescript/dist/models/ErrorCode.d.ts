@@ -35,6 +35,7 @@ export declare const ErrorCode: {
     readonly InvalidPercentages: "INVALID_PERCENTAGES";
     readonly NoPreviousPlan: "NO_PREVIOUS_PLAN";
     readonly InvalidPeriod: "INVALID_PERIOD";
+    readonly AlreadyInSharedAccount: "ALREADY_IN_SHARED_ACCOUNT";
     readonly InvalidPasswordResetToken: "INVALID_PASSWORD_RESET_TOKEN";
     readonly InvalidVerificationToken: "INVALID_VERIFICATION_TOKEN";
     readonly InvalidCredentials: "INVALID_CREDENTIALS";

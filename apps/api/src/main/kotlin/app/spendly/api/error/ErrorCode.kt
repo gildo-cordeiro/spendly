@@ -78,6 +78,11 @@ enum class ErrorCode(val status: HttpStatus, val title: String, val defaultDetai
         "Período inválido",
         "O mês inicial não pode ser depois do final, e o período tem no máximo 24 meses.",
     ),
+    ALREADY_IN_SHARED_ACCOUNT(
+        HttpStatus.CONFLICT,
+        "Já participa de uma conta compartilhada",
+        "Você já participa de uma conta compartilhada.",
+    ),
     INVALID_PASSWORD_RESET_TOKEN(
         HttpStatus.BAD_REQUEST,
         "Link de redefinição inválido",

@@ -48,3 +48,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0020](0020-orcamento-mensal.md) | Orçamento mensal por usuário sobre o total do mês | Aceita |
 | [0021](0021-planejamento-50-30-20-por-mes.md) | Planejamento 50/30/20 guardado por mês | Aceita |
 | [0022](0022-historico-e-series-mensais.md) | Histórico mensal calculado sob demanda, sem snapshots | Aceita |
+| [0023](0023-conta-compartilhada-e-registros-pessoais.md) | Conta compartilhada como dona opcional dos registros | Aceita |

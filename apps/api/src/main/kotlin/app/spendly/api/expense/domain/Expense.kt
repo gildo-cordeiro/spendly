@@ -16,6 +16,7 @@ class Expense(
     registeredBy: UUID,
     details: ExpenseDetails,
     now: Instant,
+    sharedAccountId: UUID? = null,
 ) {
     @Column(name = "registered_by", nullable = false, updatable = false)
     var registeredBy: UUID = registeredBy
@@ -49,6 +50,10 @@ class Expense(
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     var scope: ExpenseScope = details.scope
+        protected set
+
+    @Column(name = "shared_account_id", updatable = false)
+    var sharedAccountId: UUID? = sharedAccountId
         protected set
 
     @Id

@@ -54,6 +54,10 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(RegisterRequest.serializer)
       ..add(ResendVerificationRequest.serializer)
       ..add(Session.serializer)
+      ..add(SharedAccount.serializer)
+      ..add(SharedAccountMember.serializer)
+      ..add(SharedAccountMemberRoleEnum.serializer)
+      ..add(SharedAccountRequest.serializer)
       ..add(UpcomingInstallment.serializer)
       ..add(User.serializer)
       ..add(WebAuthTokens.serializer)
@@ -82,7 +86,11 @@ Serializers _$serializers = (Serializers().toBuilder()
           () => ListBuilder<GroupIndicator>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(Installment)]),
-          () => ListBuilder<Installment>()))
+          () => ListBuilder<Installment>())
+      ..addBuilderFactory(
+          const FullType(
+              BuiltList, const [const FullType(SharedAccountMember)]),
+          () => ListBuilder<SharedAccountMember>()))
     .build();
 
 // ignore_for_file: deprecated_member_use_from_same_package,type=lint
