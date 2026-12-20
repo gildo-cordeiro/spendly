@@ -313,7 +313,7 @@ class _CategoryField extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const _FieldLabel('Categoria'),
+          const FieldLabel('Categoria'),
           const SizedBox(height: SpendlySpacing.sm),
           if (error == null)
             const LinearProgressIndicator(
@@ -426,7 +426,7 @@ class ChoiceField extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _FieldLabel(label),
+              FieldLabel(label),
               const SizedBox(height: SpendlySpacing.sm),
               if (options.length <= _maxSideBySide)
                 Row(
@@ -463,8 +463,8 @@ class ChoiceField extends StatelessWidget {
   }
 }
 
-class _FieldLabel extends StatelessWidget {
-  const _FieldLabel(this.text);
+class FieldLabel extends StatelessWidget {
+  const FieldLabel(this.text, {super.key});
 
   final String text;
 

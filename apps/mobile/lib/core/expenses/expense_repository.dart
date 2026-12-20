@@ -41,12 +41,67 @@ class ExpenseRepository {
     );
   }
 
-  Future<List<Category>> listCategories() async {
+  Future<List<Category>> listCategories({bool includeArchived = false}) async {
     final categories = await _auth.authorized(
-      (api, headers) => api.getCategoriesApi().listCategories(headers: headers),
+      (api, headers) => api.getCategoriesApi().listCategories(
+        includeArchived: includeArchived,
+        headers: headers,
+      ),
     );
     return categories.toList();
   }
+
+  Future<List<CategorySpending>> categorySpending(ReferenceMonth month) async {
+    final spending = await _auth.authorized(
+      (api, headers) => api.getCategoriesApi().listCategorySpending(
+        month: month.toApi(),
+        headers: headers,
+      ),
+    );
+    return spending.toList();
+  }
+
+  Future<Category> createCategory(CategoryRequest request) => _changing(
+    _auth.authorized(
+      (api, headers) => api.getCategoriesApi().createCategory(
+        categoryRequest: request,
+        headers: headers,
+      ),
+    ),
+  );
+
+  Future<Category> updateCategory(String id, CategoryRequest request) =>
+      _changing(
+        _auth.authorized(
+          (api, headers) => api.getCategoriesApi().updateCategory(
+            id: id,
+            categoryRequest: request,
+            headers: headers,
+          ),
+        ),
+      );
+
+  Future<Category> setCategoryArchived(String id, {required bool archived}) =>
+      _changing(
+        _auth.authorized(
+          (api, headers) => archived
+              ? api.getCategoriesApi().archiveCategory(id: id, headers: headers)
+              : api.getCategoriesApi().unarchiveCategory(
+                  id: id,
+                  headers: headers,
+                ),
+        ),
+      );
+
+  Future<void> deleteCategory(String id, {String? moveExpensesTo}) => _changing(
+    _auth.authorized(
+      (api, headers) => api.getCategoriesApi().deleteCategory(
+        id: id,
+        moveExpensesTo: moveExpensesTo,
+        headers: headers,
+      ),
+    ),
+  );
 
   Future<Expense> create(ExpenseRequest request) => _changing(
     _auth.authorized(
