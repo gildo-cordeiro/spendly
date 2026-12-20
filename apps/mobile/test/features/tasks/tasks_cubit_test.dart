@@ -24,7 +24,7 @@ void main() {
   });
 
   blocTest<TasksCubit, TasksState>(
-    'carrega só as parcelas que vencem hoje',
+    'carrega só as parcelas que vencem hoje ou registradas hoje',
     setUp: () => api.on(
       list,
       (_) => (
@@ -32,7 +32,8 @@ void main() {
         [
           monthlyExpenseJson(expenseJson()),
           monthlyExpenseJson(
-            expenseJson(description: 'Farmácia', date: '2026-12-11'),
+            expenseJson(description: 'Farmácia', date: '2026-12-11')
+              ..['createdAt'] = DateTime.utc(2026, 12, 1, 12).toIso8601String(),
           ),
         ],
       ),

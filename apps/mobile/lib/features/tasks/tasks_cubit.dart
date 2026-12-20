@@ -28,8 +28,9 @@ final class TasksState extends Equatable {
   List<Object?> get props => [day, status, expenses, message];
 }
 
-/// Tarefas do dia: as parcelas que vencem hoje. A 1ª parcela vence na data da
-/// compra, então o que foi registrado hoje também aparece.
+/// Tarefas do dia: as parcelas que vencem hoje e as despesas registradas hoje
+/// (pelo fuso do aparelho). A API só lista por mês, então uma despesa registrada
+/// hoje com data antiga só aparece se tiver parcela neste mês.
 class TasksCubit extends Cubit<TasksState> with SafeEmit<TasksState> {
   TasksCubit(this._repository, this._now)
     : super(TasksState(day: _now().toDate())) {
@@ -65,7 +66,9 @@ class TasksCubit extends Cubit<TasksState> with SafeEmit<TasksState> {
             status: TasksStatus.loaded,
             expenses: [
               for (final item in month)
-                if (item.installment.dueDate == day) item,
+                if (item.installment.dueDate == day ||
+                    item.expense.createdAt.toLocal().toDate() == day)
+                  item,
             ],
           ),
         );

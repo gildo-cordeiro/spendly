@@ -160,6 +160,10 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
             padding: const EdgeInsets.only(bottom: SpendlySpacing.sm),
             child: ExpenseTile(
               item: item,
+              note: item.installment.dueDate == state.day
+                  ? null
+                  : 'Registrada hoje · vence '
+                        '${formatDate(item.installment.dueDate)}',
               onTap: () => openExpenseDetails(item.expense),
             ),
           ),
@@ -191,10 +195,16 @@ class _LoadError extends StatelessWidget {
 }
 
 class ExpenseTile extends StatelessWidget {
-  const ExpenseTile({required this.item, required this.onTap, super.key});
+  const ExpenseTile({
+    required this.item,
+    required this.onTap,
+    this.note,
+    super.key,
+  });
 
   final MonthlyExpense item;
   final VoidCallback onTap;
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -238,6 +248,7 @@ class ExpenseTile extends StatelessWidget {
                     '${formatBrl(expense.amountCents)}',
                     style: secondary,
                   ),
+                if (note case final note?) Text(note, style: secondary),
               ],
             ),
           ),
