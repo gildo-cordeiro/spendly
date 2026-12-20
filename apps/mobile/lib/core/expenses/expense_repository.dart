@@ -14,10 +14,25 @@ class ExpenseRepository {
 
   Stream<void> get changes => _changes.stream;
 
+  var _profile = 'PERSONAL';
+
+  String get profile => _profile;
+
+  void useProfile(String profile) {
+    if (profile == _profile) return;
+    _profile = profile;
+    if (!_changes.isClosed) {
+      _changes.add(null);
+    }
+  }
+
   Future<List<MonthlyExpense>> listDay(Date date) async {
     final expenses = await _auth.authorized(
-      (api, headers) =>
-          api.getExpensesApi().listDailyExpenses(date: date, headers: headers),
+      (api, headers) => api.getExpensesApi().listDailyExpenses(
+        date: date,
+        profile: _profile,
+        headers: headers,
+      ),
     );
     return expenses.toList();
   }
@@ -32,6 +47,7 @@ class ExpenseRepository {
         month: month.toApi(),
         categoryId: categoryId,
         paymentMethod: paymentMethod,
+        profile: _profile,
         headers: headers,
       ),
     );
@@ -42,6 +58,7 @@ class ExpenseRepository {
     return _auth.authorized(
       (api, headers) => api.getSummariesApi().getMonthlySummary(
         month: month.toApi(),
+        profile: _profile,
         headers: headers,
       ),
     );
@@ -51,6 +68,7 @@ class ExpenseRepository {
     final categories = await _auth.authorized(
       (api, headers) => api.getCategoriesApi().listCategories(
         includeArchived: includeArchived,
+        profile: _profile,
         headers: headers,
       ),
     );
@@ -61,6 +79,7 @@ class ExpenseRepository {
     final spending = await _auth.authorized(
       (api, headers) => api.getCategoriesApi().listCategorySpending(
         month: month.toApi(),
+        profile: _profile,
         headers: headers,
       ),
     );
@@ -71,6 +90,7 @@ class ExpenseRepository {
     _auth.authorized(
       (api, headers) => api.getCategoriesApi().createCategory(
         categoryRequest: request,
+        profile: _profile,
         headers: headers,
       ),
     ),
@@ -82,6 +102,7 @@ class ExpenseRepository {
           (api, headers) => api.getCategoriesApi().updateCategory(
             id: id,
             categoryRequest: request,
+            profile: _profile,
             headers: headers,
           ),
         ),
@@ -91,9 +112,14 @@ class ExpenseRepository {
       _changing(
         _auth.authorized(
           (api, headers) => archived
-              ? api.getCategoriesApi().archiveCategory(id: id, headers: headers)
+              ? api.getCategoriesApi().archiveCategory(
+                  id: id,
+                  profile: _profile,
+                  headers: headers,
+                )
               : api.getCategoriesApi().unarchiveCategory(
                   id: id,
+                  profile: _profile,
                   headers: headers,
                 ),
         ),
@@ -104,6 +130,7 @@ class ExpenseRepository {
       (api, headers) => api.getCategoriesApi().deleteCategory(
         id: id,
         moveExpensesTo: moveExpensesTo,
+        profile: _profile,
         headers: headers,
       ),
     ),
@@ -113,6 +140,7 @@ class ExpenseRepository {
     _auth.authorized(
       (api, headers) => api.getExpensesApi().createExpense(
         expenseRequest: request,
+        profile: _profile,
         headers: headers,
       ),
     ),
@@ -123,6 +151,7 @@ class ExpenseRepository {
       (api, headers) => api.getExpensesApi().updateExpense(
         id: id,
         expenseRequest: request,
+        profile: _profile,
         headers: headers,
       ),
     ),
@@ -130,8 +159,11 @@ class ExpenseRepository {
 
   Future<void> delete(String id) => _changing(
     _auth.authorized(
-      (api, headers) =>
-          api.getExpensesApi().deleteExpense(id: id, headers: headers),
+      (api, headers) => api.getExpensesApi().deleteExpense(
+        id: id,
+        profile: _profile,
+        headers: headers,
+      ),
     ),
   );
 
@@ -145,11 +177,13 @@ class ExpenseRepository {
           ? api.getExpensesApi().payInstallment(
               id: id,
               number: number,
+              profile: _profile,
               headers: headers,
             )
           : api.getExpensesApi().unpayInstallment(
               id: id,
               number: number,
+              profile: _profile,
               headers: headers,
             ),
     ),
@@ -159,6 +193,7 @@ class ExpenseRepository {
     _auth.authorized(
       (api, headers) => api.getPlansApi().getMonthlyPlan(
         month: month.toApi(),
+        profile: _profile,
         headers: headers,
       ),
     ),
@@ -172,6 +207,7 @@ class ExpenseRepository {
       (api, headers) => api.getPlansApi().setMonthlyPlan(
         month: month.toApi(),
         planRequest: request,
+        profile: _profile,
         headers: headers,
       ),
     ),
@@ -181,6 +217,7 @@ class ExpenseRepository {
     _auth.authorized(
       (api, headers) => api.getPlansApi().repeatPreviousPlan(
         month: month.toApi(),
+        profile: _profile,
         headers: headers,
       ),
     ),
@@ -190,6 +227,7 @@ class ExpenseRepository {
     _auth.authorized(
       (api, headers) => api.getPlansApi().deleteMonthlyPlan(
         month: month.toApi(),
+        profile: _profile,
         headers: headers,
       ),
     ),
@@ -197,8 +235,11 @@ class ExpenseRepository {
 
   Future<Budget?> budget(ReferenceMonth month) => _orNotFound(
     _auth.authorized(
-      (api, headers) =>
-          api.getBudgetsApi().getBudget(month: month.toApi(), headers: headers),
+      (api, headers) => api.getBudgetsApi().getBudget(
+        month: month.toApi(),
+        profile: _profile,
+        headers: headers,
+      ),
     ),
   );
 
@@ -207,6 +248,7 @@ class ExpenseRepository {
       (api, headers) => api.getBudgetsApi().setBudget(
         month: month.toApi(),
         budgetRequest: BudgetRequest((b) => b.amountCents = amountCents),
+        profile: _profile,
         headers: headers,
       ),
     ),
@@ -216,6 +258,7 @@ class ExpenseRepository {
     _auth.authorized(
       (api, headers) => api.getBudgetsApi().repeatPreviousBudget(
         month: month.toApi(),
+        profile: _profile,
         headers: headers,
       ),
     ),
@@ -225,6 +268,7 @@ class ExpenseRepository {
     _auth.authorized(
       (api, headers) => api.getBudgetsApi().deleteBudget(
         month: month.toApi(),
+        profile: _profile,
         headers: headers,
       ),
     ),
@@ -255,6 +299,7 @@ class ExpenseRepository {
     final incomes = await _auth.authorized(
       (api, headers) => api.getIncomesApi().listIncomes(
         month: month.toApi(),
+        profile: _profile,
         headers: headers,
       ),
     );
@@ -265,6 +310,7 @@ class ExpenseRepository {
     _auth.authorized(
       (api, headers) => api.getIncomesApi().createIncome(
         incomeRequest: request,
+        profile: _profile,
         headers: headers,
       ),
     ),
@@ -275,6 +321,7 @@ class ExpenseRepository {
       (api, headers) => api.getIncomesApi().updateIncome(
         id: id,
         incomeRequest: request,
+        profile: _profile,
         headers: headers,
       ),
     ),
@@ -282,8 +329,11 @@ class ExpenseRepository {
 
   Future<void> deleteIncome(String id) => _changing(
     _auth.authorized(
-      (api, headers) =>
-          api.getIncomesApi().deleteIncome(id: id, headers: headers),
+      (api, headers) => api.getIncomesApi().deleteIncome(
+        id: id,
+        profile: _profile,
+        headers: headers,
+      ),
     ),
   );
 

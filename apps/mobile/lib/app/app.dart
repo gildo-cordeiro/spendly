@@ -8,12 +8,14 @@ import '../core/date/reference_month.dart';
 import '../core/expenses/expense_repository.dart';
 import '../core/preferences/theme_mode_store.dart';
 import '../core/reminders/reminder_scheduler.dart';
+import '../core/shared_account/shared_account_repository.dart';
 import '../core/reminders/reminder_store.dart';
 import '../features/expenses/expense_form_page.dart';
 import '../features/expenses/expense_labels.dart' show defaultExpenseDate;
 import '../features/auth/login_page.dart';
 import '../features/auth/session_cubit.dart';
 import '../features/auth/session_views.dart';
+import '../features/shared_account/profile_cubit.dart';
 import 'home/home_shell.dart';
 import 'theme/spendly_theme.dart';
 import 'theme/theme_mode_cubit.dart';
@@ -43,6 +45,9 @@ class SpendlyApp extends StatelessWidget {
         RepositoryProvider.value(value: authRepository),
         RepositoryProvider.value(value: reminderStore),
         RepositoryProvider.value(value: reminderScheduler),
+        RepositoryProvider(
+          create: (_) => SharedAccountRepository(authRepository),
+        ),
         RepositoryProvider(
           create: (_) => ExpenseRepository(authRepository),
           dispose: (repository) => repository.dispose(),
@@ -156,10 +161,16 @@ class _SpendlyViewState extends State<_SpendlyView> {
             message: message,
           ),
           SignedOut() => const LoginPage(),
-          SignedIn(:final user) => HomeShell(
-            initialMonth: widget.initialMonth,
-            user: user,
-            onSignOut: context.read<SessionCubit>().signOut,
+          SignedIn(:final user) => BlocProvider(
+            create: (context) => ProfileCubit(
+              context.read<SharedAccountRepository>(),
+              context.read<ExpenseRepository>(),
+            )..load(),
+            child: HomeShell(
+              initialMonth: widget.initialMonth,
+              user: user,
+              onSignOut: context.read<SessionCubit>().signOut,
+            ),
           ),
         },
       ),
