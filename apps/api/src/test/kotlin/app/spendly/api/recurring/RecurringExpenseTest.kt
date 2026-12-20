@@ -95,7 +95,7 @@ class RecurringExpenseTest(
     }
 
     @Test
-    fun `resumo soma fixas ativas do proximo mes mais parcelas, sem duplicar`() {
+    fun `resumo soma fixas ativas do proximo mes mais parcelas`() {
         create(gildo, "Aluguel", 150000, "Moradia", 31)
         val inativa = create(gildo, "Academia", 9000, "Saúde", 10)
         mvc.post("/v1/recurring-expenses/$inativa/deactivate") { with(asUser(gildo)) }
@@ -116,6 +116,78 @@ class RecurringExpenseTest(
         mvc.get("/v1/summaries/2026-11") { with(asUser(other)) }.andExpect {
             jsonPath("$.committedCents") { value(0) }
         }
+    }
+
+    @Test
+    fun `categoria de outro usuario e escrita em despesa de outro dao erro`() {
+        val id = create(gildo, "Aluguel", 150000, "Moradia", 5)
+
+        mvc.post("/v1/recurring-expenses") {
+            with(asUser(other))
+            contentType = MediaType.APPLICATION_JSON
+            content = body("Roubo", 100, "Moradia", 1)
+        }.andExpect { status { isBadRequest() } }
+        mvc.put("/v1/recurring-expenses/$id") {
+            with(asUser(other))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"description":"X","amountCents":100,"categoryId":"${categoryId(other, "Moradia")}","dayOfMonth":1}"""
+        }.andExpect { status { isNotFound() } }
+        mvc.post("/v1/recurring-expenses/$id/deactivate") { with(asUser(other)) }.andExpect { status { isNotFound() } }
+        mvc.post("/v1/recurring-expenses/$id/activate") { with(asUser(other)) }.andExpect { status { isNotFound() } }
+    }
+
+    @Test
+    fun `categoria arquivada nao serve para nova despesa fixa`() {
+        jdbc.update("update categories set archived_at = now() where user_id = ? and name = 'Moradia'", gildo)
+
+        mvc.post("/v1/recurring-expenses") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = body("Aluguel", 100, "Moradia", 1)
+        }.andExpect { status { isBadRequest() } }
+    }
+
+    @Test
+    fun `perfil casal nao se mistura com o pessoal`() {
+        create(gildo, "Aluguel", 150000, "Moradia", 5)
+        val accountId = UUID.fromString(
+            json.readTree(
+                mvc.post("/v1/shared-account") {
+                    with(asUser(gildo))
+                    contentType = MediaType.APPLICATION_JSON
+                    content = """{"name": "Casa"}"""
+                }.andReturn().response.contentAsString,
+            )["id"].asString(),
+        )
+        jdbc.update(
+            "insert into shared_account_members (id, shared_account_id, user_id, joined_at) values (?, ?, ?, now())",
+            UUID.randomUUID(), accountId, other,
+        )
+        val coupleCategory = json.readTree(
+            mvc.get("/v1/categories?profile=COUPLE") { with(asUser(gildo)) }.andReturn().response.contentAsString,
+        )[0]["id"].asString()
+        mvc.post("/v1/recurring-expenses?profile=COUPLE") {
+            with(asUser(other))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"description":"Internet","amountCents":12000,"categoryId":"$coupleCategory","dayOfMonth":15}"""
+        }.andExpect { status { isCreated() } }
+
+        mvc.get("/v1/recurring-expenses?profile=COUPLE") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.length()") { value(1) } }
+        mvc.get("/v1/recurring-expenses") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.length()") { value(1) } }
+        mvc.get("/v1/summaries/2026-11?profile=COUPLE") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.committedCents") { value(12000) } }
+        mvc.get("/v1/summaries/2026-11") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.committedCents") { value(150000) } }
+    }
+
+    @Test
+    fun `vencimento em fevereiro bissexto cai no dia 29`() {
+        create(gildo, "Aluguel", 150000, "Moradia", 31)
+
+        mvc.get("/v1/summaries/2028-01") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.nextMonthRecurring.items[0].dueDate") { value("2028-02-29") } }
     }
 
     private fun categoryId(user: UUID, name: String): UUID =
