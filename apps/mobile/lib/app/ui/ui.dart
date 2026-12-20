@@ -1,6 +1,7 @@
 export '../theme/spendly_colors.dart';
+export '../theme/spendly_motion.dart';
 export '../theme/spendly_spacing.dart';
-export 'category_chip.dart';
+export 'choice_pill.dart';
 export 'empty_state.dart';
 export 'form_alert.dart';
 export 'money_field.dart';

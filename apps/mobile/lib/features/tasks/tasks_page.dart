@@ -7,6 +7,7 @@ import '../../core/date/reference_month.dart';
 import '../../core/expenses/expense_repository.dart';
 import '../../core/format/date_format.dart';
 import '../../core/format/money_format.dart';
+import '../expenses/category_picker.dart';
 import '../expenses/expense_actions.dart';
 import '../expenses/expense_labels.dart';
 import 'tasks_cubit.dart';
@@ -64,7 +65,14 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
       ),
       body: RefreshIndicator(
         onRefresh: context.read<TasksCubit>().load,
-        child: _buildBody(state),
+        child: AnimatedSwitcher(
+          duration: SpendlyMotion.medium,
+          switchInCurve: SpendlyMotion.curve,
+          child: KeyedSubtree(
+            key: ValueKey(state.expenses.isEmpty ? state.status : 'list'),
+            child: _buildBody(state),
+          ),
+        ),
       ),
     );
   }
@@ -172,12 +180,7 @@ class ExpenseTile extends StatelessWidget {
       padding: const EdgeInsets.all(SpendlySpacing.md),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 20,
-            backgroundColor: SpendlyColors.secondaryLight,
-            foregroundColor: SpendlyColors.primaryDark,
-            child: Icon(categoryIcon(expense.category.icon), size: 20),
-          ),
+          CategoryAvatar(category: expense.category, size: 40),
           const SizedBox(width: SpendlySpacing.md),
           Expanded(
             child: Column(

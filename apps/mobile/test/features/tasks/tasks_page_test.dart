@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendly/app/theme/spendly_theme.dart';
 import 'package:spendly/core/date/reference_month.dart';
 import 'package:spendly/core/expenses/expense_repository.dart';
+import 'package:spendly/features/expenses/category_picker.dart';
 import 'package:spendly/features/tasks/tasks_page.dart';
 
 import '../../support/fake_api.dart';
@@ -127,7 +128,13 @@ void main() {
 
     await tester.enterText(field('Descrição'), 'Mercado');
     await tester.enterText(field('Valor total'), '12990');
+    await tester.tap(find.byType(CategoryPickerField));
+    await tester.pumpAndSettle();
+    expect(find.text('NECESSIDADES'), findsOneWidget);
     await tester.tap(find.text('Alimentação'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CategoryPickerSheet), findsNothing);
+    expect(find.text('Alimentação'), findsOneWidget);
     await tester.tap(find.text('Pix'));
     await tester.pump();
     await tester.ensureVisible(find.text('Salvar despesa'));
@@ -273,7 +280,7 @@ void main() {
     await tester.ensureVisible(find.text('Tentar de novo'));
     await tester.tap(find.text('Tentar de novo'));
     await tester.pumpAndSettle();
-    expect(find.text('Alimentação'), findsOneWidget);
+    expect(find.byType(CategoryPickerField), findsOneWidget);
   });
 
   testWidgets('não estoura o formulário numa tela de 320dp', (tester) async {

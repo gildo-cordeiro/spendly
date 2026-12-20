@@ -54,8 +54,75 @@ abstract final class SpendlyTheme {
         foregroundColor: SpendlyColors.textPrimary,
         scrolledUnderElevation: 0,
       ),
-      navigationBarTheme: const NavigationBarThemeData(
+      navigationBarTheme: NavigationBarThemeData(
         backgroundColor: SpendlyColors.surface,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: SpendlyColors.secondaryLight,
+        elevation: 0,
+        height: 72,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? SpendlyColors.primary
+                : SpendlyColors.textSecondary,
+          ),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => TextStyle(
+            fontSize: 12,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w600
+                : FontWeight.w500,
+            color: states.contains(WidgetState.selected)
+                ? SpendlyColors.primaryDark
+                : SpendlyColors.textSecondary,
+          ),
+        ),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: SpendlyColors.surface,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+        dragHandleColor: SpendlyColors.border,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(SpendlySpacing.radiusLg),
+          ),
+        ),
+      ),
+      dialogTheme: const DialogThemeData(
+        backgroundColor: SpendlyColors.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(
+            Radius.circular(SpendlySpacing.radiusLg),
+          ),
+        ),
+      ),
+      listTileTheme: const ListTileThemeData(
+        selectedColor: SpendlyColors.primaryDark,
+        selectedTileColor: SpendlyColors.secondaryLight,
+        contentPadding: EdgeInsets.symmetric(horizontal: SpendlySpacing.xl),
+      ),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: SpendlyColors.primary,
+        foregroundColor: SpendlyColors.surface,
+        elevation: 2,
+        highlightElevation: 4,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(
+            Radius.circular(SpendlySpacing.radiusMd),
+          ),
+        ),
+      ),
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: SpendlyColors.primaryDark,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(
+            Radius.circular(SpendlySpacing.radiusSm),
+          ),
+        ),
       ),
       cardTheme: const CardThemeData(
         color: SpendlyColors.surface,
@@ -118,13 +185,26 @@ abstract final class SpendlyTheme {
           borderSide: BorderSide(color: SpendlyColors.danger, width: 2),
         ),
       ),
-      chipTheme: const ChipThemeData(
+      chipTheme: ChipThemeData(
         backgroundColor: SpendlyColors.surface,
         selectedColor: SpendlyColors.secondaryLight,
-        checkmarkColor: SpendlyColors.primaryDark,
-        labelStyle: TextStyle(color: SpendlyColors.textPrimary),
-        side: BorderSide(color: SpendlyColors.border),
-        shape: StadiumBorder(),
+        checkmarkColor: SpendlyColors.primary,
+        labelStyle: WidgetStateTextStyle.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? const TextStyle(
+                  color: SpendlyColors.primaryDark,
+                  fontWeight: FontWeight.w600,
+                )
+              : const TextStyle(color: SpendlyColors.textPrimary),
+        ),
+        side: WidgetStateBorderSide.resolveWith(
+          (states) => BorderSide(
+            color: states.contains(WidgetState.selected)
+                ? SpendlyColors.primary
+                : SpendlyColors.border,
+          ),
+        ),
+        shape: const StadiumBorder(),
       ),
     );
   }

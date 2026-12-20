@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:spendly_api/spendly_api.dart';
 
+import '../../app/theme/spendly_colors.dart';
 import '../../core/date/reference_month.dart';
 
 const paymentMethodLabels = {
@@ -42,3 +43,18 @@ Date defaultExpenseDate(ReferenceMonth month, DateTime today) =>
     ReferenceMonth.fromDate(today) == month
     ? Date(today.year, today.month, today.day)
     : Date(month.year, month.month, 1);
+
+final budgetGroupLabels = {
+  CategoryBudgetGroupEnum.NEEDS: 'Necessidades',
+  CategoryBudgetGroupEnum.WANTS: 'Desejos',
+  CategoryBudgetGroupEnum.SAVINGS: 'Poupança e investimentos',
+  CategoryBudgetGroupEnum.UNCLASSIFIED: 'Sem classificação',
+};
+
+Color categoryColor(String hex) {
+  final value = int.tryParse(hex.replaceFirst('#', ''), radix: 16);
+  if (hex.length != 7 || value == null) {
+    return SpendlyColors.primary;
+  }
+  return Color(0xFF000000 | value);
+}
