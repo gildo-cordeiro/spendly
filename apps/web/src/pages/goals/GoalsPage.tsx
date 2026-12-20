@@ -1,0 +1,106 @@
+import { Plus } from 'lucide-react'
+import { type ReactNode, useState } from 'react'
+import { Alert, Button, Card } from '../../components/ui'
+import { useDocumentTitle } from '../auth/useDocumentTitle'
+import { ErrorMessage } from '../ErrorMessage'
+import { toFailure, useApiResource } from '../expenses/useApiResource'
+import { PageHeader } from '../PageHeader'
+import { GoalCard } from './GoalCard'
+import { GoalForm, type GoalFormValues } from './GoalForm'
+import { useGoalsGateway } from './goalsGateway'
+
+export type GoalsActions = {
+  run: (action: () => Promise<unknown>, successMessage: string | undefined) => Promise<boolean>
+  busy: boolean
+}
+
+export function GoalsPage() {
+  useDocumentTitle('Metas')
+  const gateway = useGoalsGateway()
+  const [includeArchived, setIncludeArchived] = useState(false)
+  const [creating, setCreating] = useState(false)
+  const [notice, setNotice] = useState<{ tone: 'success' | 'error'; text: string }>()
+  const [busy, setBusy] = useState(false)
+
+  const resource = useApiResource(`goals:${includeArchived}`, () => gateway.list(includeArchived))
+
+  const actions: GoalsActions = {
+    busy,
+    run: async (action, successMessage) => {
+      setBusy(true)
+      setNotice(undefined)
+      try {
+        await action()
+        if (successMessage) {
+          setNotice({ tone: 'success', text: successMessage })
+          resource.reload()
+        }
+        return true
+      } catch (error) {
+        setNotice({ tone: 'error', text: toFailure(error).message })
+        return false
+      } finally {
+        setBusy(false)
+      }
+    },
+  }
+
+  async function create(values: GoalFormValues) {
+    const saved = await actions.run(() => gateway.create(values), 'Meta criada.')
+    if (saved) setCreating(false)
+  }
+
+  const goals = resource.data
+  let content: ReactNode
+  if (resource.failure) {
+    content = (
+      <Card>
+        <ErrorMessage failure={resource.failure} onRetry={resource.reload} />
+      </Card>
+    )
+  } else if (!goals) {
+    content = <p className="text-sm text-muted-foreground">Carregando metas…</p>
+  } else if (goals.length === 0) {
+    content = <p className="text-sm text-muted-foreground">Nenhuma meta por aqui ainda. Crie a primeira.</p>
+  } else {
+    content = (
+      <ul className="grid gap-6 desk:grid-cols-2" aria-busy={resource.loading || undefined}>
+        {goals.map((goal) => (
+          <li key={goal.id}>
+            <GoalCard goal={goal} actions={actions} />
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Metas"
+        description="Guarde para o que importa. Os aportes são registrados por você e o progresso vem da API."
+        actions={
+          <Button icon={<Plus aria-hidden="true" />} onClick={() => setCreating(true)} disabled={creating}>
+            Nova meta
+          </Button>
+        }
+      />
+      {notice && (
+        <Alert tone={notice.tone} role={notice.tone === 'error' ? 'alert' : 'status'}>
+          {notice.text}
+        </Alert>
+      )}
+      {creating && <GoalForm busy={busy} onSave={create} onCancel={() => setCreating(false)} />}
+      <label className="flex cursor-pointer items-center gap-3 text-sm">
+        <input
+          type="checkbox"
+          className="size-4 accent-primary"
+          checked={includeArchived}
+          onChange={(event) => setIncludeArchived(event.target.checked)}
+        />
+        Mostrar arquivadas
+      </label>
+      {content}
+    </div>
+  )
+}

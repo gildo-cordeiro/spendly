@@ -48,6 +48,11 @@ API. O front só exibe, ordena, filtra e valida formato.
   que recarrega e devolve `false` em erro (formulários só fecham no sucesso).
 - Percentuais digitados viram pontos-base em `lib/percent.ts`; `formatUsage` mostra uso acima de 100%.
 
+## Metas (#142)
+
+- `src/pages/goals`: lista de metas do perfil ativo com progresso, nova meta, aportes manuais e arquivamento.
+  Usa o `GoalsGateway` próprio (`goalsGateway.ts`); progresso, restante e status vêm da API.
+
 ## Telas (spec, seção 5)
 
 - Dashboard: resumo do mês, gráficos mensais, indicadores 50/30/20 (planejado, realizado,

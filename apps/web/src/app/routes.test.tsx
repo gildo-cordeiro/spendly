@@ -44,11 +44,11 @@ describe('perfil na web', () => {
 })
 
 describe('rotas da web', () => {
-  it('mostra o dashboard e o menu com as seis telas', async () => {
+  it('mostra o dashboard e o menu com as sete telas', async () => {
     await renderAt('/')
     expect(screen.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeTruthy()
     const nav = screen.getByRole('navigation', { name: 'Principal' })
-    expect(nav.querySelectorAll('a')).toHaveLength(6)
+    expect(nav.querySelectorAll('a')).toHaveLength(7)
     expect(screen.getByRole('link', { name: 'Dashboard' }).getAttribute('aria-current')).toBe('page')
   })
 
