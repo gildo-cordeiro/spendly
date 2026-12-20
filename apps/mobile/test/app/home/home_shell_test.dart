@@ -146,6 +146,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('gildo@example.com'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Sair'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Sair'));
     await tester.pumpAndSettle();
     expect(signedOut, isTrue);
