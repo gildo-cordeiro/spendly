@@ -95,6 +95,76 @@ describe('dashboard', () => {
     expect(screen.getByRole('region', { name: 'Resumo do casal' })).toBeTruthy()
   })
 
+  it('mostra os compromissos do próximo mês e abre os detalhes', async () => {
+    const commitments = summary({
+      nextMonth: '2027-01',
+      committedCents: 210000,
+      nextMonthInstallments: {
+        totalCents: 60000,
+        purchases: [
+          {
+            expenseId: 'e-3',
+            description: 'Celular',
+            category: transport,
+            amountCents: 60000,
+            dueDate: new Date(2027, 0, 10),
+            nextNumber: 6,
+            installmentCount: 10,
+            paidCount: 5,
+            remainingCount: 4,
+          },
+        ],
+      },
+      nextMonthRecurring: {
+        totalCents: 150000,
+        items: [{ id: 'r-1', description: 'Aluguel', category: food, amountCents: 150000, dueDate: new Date(2027, 0, 5) }],
+      },
+    })
+    renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => commitments) }))
+
+    const card = await screen.findByRole('region', { name: 'Compromissos de janeiro de 2027' })
+    expect(within(card).getByText('R$ 2.100,00')).toBeTruthy()
+    expect(within(card).queryByText('Celular')).toBeNull()
+
+    fireEvent.click(within(card).getByRole('button', { name: /Ver detalhes/ }))
+
+    expect(within(card).getByText('Celular')).toBeTruthy()
+    expect(text(card)).toContain('5/10 pagas')
+    expect(text(card)).toContain('6ª parcela')
+    expect(within(card).getByRole('progressbar', { name: /5 de 10 parcelas pagas/ })).toBeTruthy()
+    expect(within(card).getByText('Aluguel')).toBeTruthy()
+  })
+
+  it('avisa quando não há compromissos no próximo mês', async () => {
+    renderPage()
+
+    const card = await screen.findByRole('region', { name: /Compromissos de/ })
+    expect(text(card)).toContain('Nenhuma parcela ou despesa fixa prevista')
+  })
+
+  it('destaca só os grupos do 50/30/20 perto do limite ou estourados', async () => {
+    renderPage(fakeExpensesGateway({ monthlyPlan: vi.fn(async () => plan()) }))
+
+    const card = await screen.findByRole('region', { name: 'Atenção neste mês' })
+    const rows = within(card).getAllByRole('listitem')
+    expect(rows).toHaveLength(1)
+    expect(text(rows[0])).toContain('passou do planejado')
+    expect(text(rows[0])).toContain('excedeu R$ 150,00')
+  })
+
+  it('mostra grupo perto do limite e o erro do plano com nova tentativa', async () => {
+    const near = plan({
+      groups: [
+        { budgetGroup: 'NEEDS', basisPoints: 5000, plannedCents: 250000, usedCents: 210000, remainingCents: 40000, usedBasisPoints: 8400, status: 'NEAR_LIMIT' },
+      ],
+    })
+    renderPage(fakeExpensesGateway({ monthlyPlan: vi.fn(async () => near) }))
+
+    const card = await screen.findByRole('region', { name: 'Atenção neste mês' })
+    expect(text(card)).toContain('perto do limite')
+    expect(text(card)).toContain('84%')
+  })
+
   it('mostra os totais, as categorias, o 50/30/20 e as próximas parcelas vindos da API', async () => {
     const { gateway } = renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => filledSummary) }))
 

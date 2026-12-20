@@ -19,6 +19,7 @@ import { useExpensesGateway } from '../expenses/expensesGateway'
 import { useApiResource } from '../expenses/useApiResource'
 import { PageHeader } from '../PageHeader'
 import { MonthTotals, MonthTotalsSkeleton } from '../summary/MonthTotals'
+import { AttentionCard, CommitmentsCard } from './CommitmentsCards'
 import { PaymentMethodCard, PlanTargetsCard } from './DistributionCards'
 import { HistoryCard } from './HistoryCard'
 import { MoodCard } from './MoodCard'
@@ -40,6 +41,7 @@ export function DashboardPage() {
   const profile = useActiveProfile()
   const [month] = useReferenceMonth()
   const summary = useApiResource(`summary:${month}`, () => gateway.monthlySummary(month))
+  const plan = useApiResource(`dashboard-plan:${month}`, () => gateway.monthlyPlan(month))
   const [lastData, setLastData] = useState<MonthlySummary>()
   if (summary.data && summary.data !== lastData) setLastData(summary.data)
   const data = summary.data ?? lastData
@@ -67,17 +69,19 @@ export function DashboardPage() {
           <Card heading={profile === 'COUPLE' ? 'Resumo do casal' : 'Resumo do mês'}>
             <MonthTotals totals={data} />
           </Card>
+          <AttentionCard plan={plan} />
           {profile === 'COUPLE' && <RegistrantsCard registrants={data.byRegistrant} />}
           <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <CategoriesCard summary={data} />
             <div className="flex flex-col gap-6">
               <BudgetGroupsCard summary={data} />
+              <CommitmentsCard summary={data} />
               <UpcomingCard installments={data.upcomingInstallments} />
             </div>
           </div>
           <HistoryCard month={month} />
           <div className="grid gap-6 lg:grid-cols-2">
-            <PlanTargetsCard month={month} />
+            <PlanTargetsCard plan={plan} />
             <PaymentMethodCard month={month} />
           </div>
         </div>

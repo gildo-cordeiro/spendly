@@ -1,3 +1,4 @@
+import type { MonthlyPlan } from '@spendly/api-client'
 import { CreditCard } from 'lucide-react'
 import { Card } from '../../components/ui'
 import { formatBrl } from '../../lib/money'
@@ -6,7 +7,7 @@ import { formatShare, shareWidth } from '../../lib/share'
 import { ErrorMessage } from '../ErrorMessage'
 import { paymentMethodLabels } from '../expenses/expenseLabels'
 import { useExpensesGateway } from '../expenses/expensesGateway'
-import { useApiResource } from '../expenses/useApiResource'
+import { type ApiResource, useApiResource } from '../expenses/useApiResource'
 import { Indicators } from '../planning/PlanCard'
 
 export function PaymentMethodCard({ month }: { month: ReferenceMonth }) {
@@ -46,9 +47,7 @@ export function PaymentMethodCard({ month }: { month: ReferenceMonth }) {
   )
 }
 
-export function PlanTargetsCard({ month }: { month: ReferenceMonth }) {
-  const gateway = useExpensesGateway()
-  const plan = useApiResource(`dashboard-plan:${month}`, () => gateway.monthlyPlan(month))
+export function PlanTargetsCard({ plan }: { plan: ApiResource<MonthlyPlan | null> }) {
   return (
     <Card heading="Metas do 50/30/20">
       {plan.failure ? (
