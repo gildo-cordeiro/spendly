@@ -161,6 +161,24 @@ describe('categorias', () => {
     expect(await screen.findByText('Categoria Presentes reativada.')).toBeTruthy()
   })
 
+  it('fecha a edição da categoria arquivada e mantém o foco no botão quando arquivar falha', async () => {
+    const archiveCategory = vi
+      .fn()
+      .mockRejectedValueOnce(new ApiError({ kind: 'network', message: 'Sem conexão.' }))
+      .mockResolvedValue({ ...leisure, archived: true })
+    renderPage(categoryGateway({ archiveCategory }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar Lazer' }))
+    const archive = screen.getByRole('button', { name: 'Arquivar Lazer' })
+    fireEvent.click(archive)
+    expect(await screen.findByText('Sem conexão.')).toBeTruthy()
+    await waitFor(() => expect(document.activeElement).toBe(archive))
+    expect(screen.getByRole('form', { name: 'Editar categoria' })).toBeTruthy()
+
+    fireEvent.click(archive)
+    expect(await screen.findByText(/Categoria Lazer arquivada/)).toBeTruthy()
+    expect(screen.queryByRole('form')).toBeNull()
+  })
+
   it('exclui uma categoria sem despesas depois de confirmar', async () => {
     const gateway = renderPage()
     fireEvent.click(await screen.findByRole('button', { name: 'Excluir Lazer' }))

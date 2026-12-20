@@ -87,11 +87,16 @@ export function CategoriesPage() {
     }
   }
 
+  function closeEditingOf(category: Category) {
+    if (editing?.mode === 'edit' && editing.category.id === category.id) setEditing(undefined)
+  }
+
   async function setArchived(category: Category, archive: boolean) {
     setBusyCategory(category.id)
     try {
       if (archive) {
         await gateway.archiveCategory(category.id)
+        closeEditingOf(category)
         refresh(`Categoria ${category.name} arquivada. As despesas dela continuam no histórico.`)
       } else {
         await gateway.unarchiveCategory(category.id)
@@ -101,6 +106,7 @@ export function CategoriesPage() {
       restoreFocus()
     } catch (error) {
       setActionError(toFailure(error).message)
+      restoreFocus()
     } finally {
       setBusyCategory(undefined)
     }
@@ -203,13 +209,14 @@ export function CategoriesPage() {
           onCancel={closeDeleting}
           onArchive={async () => {
             await gateway.archiveCategory(deleting.id)
+            closeEditingOf(deleting)
             returnFocus.current = null
             closeDeleting()
             refresh(`Categoria ${deleting.name} arquivada. As despesas dela continuam no histórico.`)
           }}
           onDelete={async (moveExpensesTo) => {
             await gateway.deleteCategory(deleting.id, moveExpensesTo)
-            if (editing?.mode === 'edit' && editing.category.id === deleting.id) setEditing(undefined)
+            closeEditingOf(deleting)
             returnFocus.current = null
             closeDeleting()
             const target = active.find((category) => category.id === moveExpensesTo)

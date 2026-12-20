@@ -1,6 +1,6 @@
 import type { Category, CategoryRequest } from '@spendly/api-client'
 import { Check } from 'lucide-react'
-import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react'
+import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { ApiError, failureMessages } from '../../api/apiFailure'
 import { Alert, Button, TextInput } from '../../components/ui'
 import { cn } from '../../lib/cn'
@@ -208,11 +208,16 @@ export function CategoryForm({ category, onSubmit, onCancel }: CategoryFormProps
 }
 
 function ChoiceFieldset({ legend, error, children }: { legend: string; error?: string; children: ReactNode }) {
+  const errorId = useId()
   return (
-    <fieldset className="flex flex-col gap-2.5">
+    <fieldset className="flex flex-col gap-2.5" aria-describedby={error ? errorId : undefined}>
       <legend className="mb-2.5 text-sm font-medium text-foreground">{legend}</legend>
       {children}
-      {error && <span className="text-xs font-medium text-destructive-text">{error}</span>}
+      {error && (
+        <span id={errorId} className="text-xs font-medium text-destructive-text">
+          {error}
+        </span>
+      )}
     </fieldset>
   )
 }
