@@ -81,6 +81,8 @@ void main() {
       ),
     );
 
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpSummary(tester);
 
     expect(find.text('R\$ 429,90'), findsOneWidget);
@@ -172,5 +174,75 @@ void main() {
 
     expect(find.text('Tentar de novo'), findsNothing);
     expect(find.text('R\$ 429,90'), findsOneWidget);
+  });
+
+  testWidgets('mostra orçamento, receitas e os indicadores 50/30/20 da API', (
+    tester,
+  ) async {
+    api
+      ..on(
+        summary,
+        (_) =>
+            (200, summaryJson(incomeCents: 500000, budget: budgetStatusJson())),
+      )
+      ..on('GET /v1/plans/2026-12', (_) => (200, planJson()));
+
+    await pumpSummary(tester);
+
+    expect(find.text('Orçamento do mês'), findsOneWidget);
+    expect(find.text('Saldo disponível'), findsOneWidget);
+    expect(find.text('R\$ 2.350,00'), findsOneWidget);
+    expect(find.text('41,25% usado'), findsOneWidget);
+    expect(find.text('Receitas do mês'), findsOneWidget);
+    expect(find.text('R\$ 5.000,00'), findsOneWidget);
+    expect(find.text('Método 50/30/20'), findsOneWidget);
+    expect(find.text('Necessidades · 50%'), findsOneWidget);
+    expect(find.text('Desejos · 30%'), findsOneWidget);
+    expect(find.text('R\$ 1.650,00 de R\$ 1.500,00'), findsOneWidget);
+    expect(
+      semanticsLabel(
+        'Desejos, 30% da renda: R\$ 1.650,00 de R\$ 1.500,00, acima do planejado',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Editar planejamento'), findsOneWidget);
+  });
+
+  testWidgets('sem planejamento e sem orçamento convida a planejar o mês', (
+    tester,
+  ) async {
+    api.on(summary, (_) => (200, summaryJson()));
+
+    await pumpSummary(tester);
+
+    expect(find.text('Orçamento do mês'), findsNothing);
+    expect(find.text('Receitas do mês'), findsNothing);
+    expect(find.text('Planejar o mês'), findsOneWidget);
+    expect(
+      find.textContaining('Informe a renda de Dezembro de 2026'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('orçamento estourado mostra o quanto passou', (tester) async {
+    api.on(
+      summary,
+      (_) => (
+        200,
+        summaryJson(
+          budget: budgetStatusJson(
+            amountCents: 100000,
+            balanceCents: -50000,
+            usedBasisPoints: 15000,
+          ),
+        ),
+      ),
+    );
+
+    await pumpSummary(tester);
+
+    expect(find.text('Acima do orçamento'), findsOneWidget);
+    expect(find.text('R\$ 500,00'), findsOneWidget);
+    expect(find.text('150% usado'), findsOneWidget);
   });
 }

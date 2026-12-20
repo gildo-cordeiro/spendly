@@ -17,6 +17,7 @@ final class SummaryState extends Equatable {
     this.scope,
     this.status = SummaryStatus.loading,
     this.summary,
+    this.plan,
     this.message,
   });
 
@@ -24,10 +25,13 @@ final class SummaryState extends Equatable {
   final String? scope;
   final SummaryStatus status;
   final MonthlySummary? summary;
+
+  /// Planejamento 50/30/20 do mês; nulo se não foi definido ou não pôde ser carregado.
+  final MonthlyPlan? plan;
   final String? message;
 
   @override
-  List<Object?> get props => [month, scope, status, summary, message];
+  List<Object?> get props => [month, scope, status, summary, plan, message];
 }
 
 class SummaryCubit extends Cubit<SummaryState> with SafeEmit<SummaryState> {
@@ -54,12 +58,15 @@ class SummaryCubit extends Cubit<SummaryState> with SafeEmit<SummaryState> {
 
   Future<void> _reload(ReferenceMonth month, String? scope) async {
     final request = ++_request;
-    final kept = month == state.month && scope == state.scope
-        ? state.summary
-        : null;
-    safeEmit(SummaryState(month: month, scope: scope, summary: kept));
+    final sameView = month == state.month && scope == state.scope;
+    final kept = sameView ? state.summary : null;
+    final keptPlan = sameView ? state.plan : null;
+    safeEmit(
+      SummaryState(month: month, scope: scope, summary: kept, plan: keptPlan),
+    );
     try {
       final summary = await _repository.monthlySummary(month, scope: scope);
+      final plan = await _planOrNull(month);
       if (request == _request) {
         safeEmit(
           SummaryState(
@@ -67,6 +74,7 @@ class SummaryCubit extends Cubit<SummaryState> with SafeEmit<SummaryState> {
             scope: scope,
             status: SummaryStatus.loaded,
             summary: summary,
+            plan: plan,
           ),
         );
       }
@@ -78,10 +86,19 @@ class SummaryCubit extends Cubit<SummaryState> with SafeEmit<SummaryState> {
             scope: scope,
             status: SummaryStatus.failed,
             summary: kept,
+            plan: keptPlan,
             message: failure.message,
           ),
         );
       }
+    }
+  }
+
+  Future<MonthlyPlan?> _planOrNull(ReferenceMonth month) async {
+    try {
+      return await _repository.monthlyPlan(month);
+    } on ApiFailure {
+      return null;
     }
   }
 }
