@@ -17,12 +17,14 @@ void main() {
   late MemoryTokenStore store;
   late AuthRepository repository;
   late MemoryThemeModeStore themeStore;
+  late FakeReminderScheduler scheduler;
 
   setUp(() {
     api = FakeApi();
     store = MemoryTokenStore();
     repository = fakeRepository(api, store);
     themeStore = MemoryThemeModeStore();
+    scheduler = FakeReminderScheduler();
   });
 
   tearDown(() => repository.dispose());
@@ -33,6 +35,8 @@ void main() {
         initialMonth: const ReferenceMonth(2026, 12),
         authRepository: repository,
         themeModeStore: themeStore,
+        reminderStore: MemoryReminderStore(),
+        reminderScheduler: scheduler,
         initialThemeMode: themeStore.mode ?? ThemeMode.system,
       ),
     );
@@ -55,6 +59,21 @@ void main() {
     expect(find.text('dez. 2026'), findsOneWidget);
     expect(find.text('Total gasto no mês'), findsOneWidget);
     expect(find.text('R\$ 429,90'), findsOneWidget);
+  });
+
+  testWidgets('tocar no lembrete com sessão abre o formulário de despesa', (
+    tester,
+  ) async {
+    store.token = 'refresh-0';
+    api
+      ..on(refresh, (_) => (200, tokensJson()))
+      ..on('GET /v1/summaries/2026-12', (_) => (200, summaryJson()))
+      ..on('GET /v1/categories', (_) => (200, <Object>[]));
+    scheduler.launched = true;
+
+    await pumpApp(tester);
+
+    expect(find.text('Nova despesa'), findsOneWidget);
   });
 
   testWidgets('sem sessão pede login e valida o formato antes de enviar', (

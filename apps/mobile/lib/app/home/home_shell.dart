@@ -7,6 +7,7 @@ import '../../features/auth/account_button.dart';
 import '../../features/auth/email_verification_banner.dart';
 import '../../features/categories/categories_page.dart';
 import '../../features/monthly_sheet/monthly_sheet_page.dart';
+import '../../features/reminders/reminders_page.dart';
 import '../../features/summary/summary_page.dart';
 import '../../features/tasks/tasks_page.dart';
 import '../ui/ui.dart';
@@ -78,6 +79,7 @@ class _HomeShellState extends State<HomeShell> {
           user: user,
           onSignOut: widget.onSignOut,
           onOpenCategories: () => CategoriesPage.open(context, month: _month),
+          onOpenReminders: () => RemindersPage.open(context),
         ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

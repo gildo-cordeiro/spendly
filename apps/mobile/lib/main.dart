@@ -6,11 +6,19 @@ import 'core/auth/auth_repository.dart';
 import 'core/auth/refresh_token_store.dart';
 import 'core/date/reference_month.dart';
 import 'core/preferences/theme_mode_store.dart';
+import 'core/reminders/reminder_scheduler.dart';
+import 'core/reminders/reminder_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final themeModeStore = PreferencesThemeModeStore();
   final themeMode = await themeModeStore.read().catchError((_) => null);
+  final reminderStore = PreferencesReminderStore();
+  final reminderScheduler = LocalNotificationsScheduler();
+  await reminderStore
+      .read()
+      .then(reminderScheduler.schedule)
+      .catchError((_) {});
   runApp(
     SpendlyApp(
       initialMonth: ReferenceMonth.fromDate(DateTime.now()),
@@ -19,6 +27,8 @@ Future<void> main() async {
         tokenStore: const SecureRefreshTokenStore(),
       ),
       themeModeStore: themeModeStore,
+      reminderStore: reminderStore,
+      reminderScheduler: reminderScheduler,
       initialThemeMode: themeMode ?? ThemeMode.system,
     ),
   );

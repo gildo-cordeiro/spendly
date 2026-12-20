@@ -10,12 +10,14 @@ class AccountButton extends StatelessWidget {
     required this.user,
     required this.onSignOut,
     required this.onOpenCategories,
+    required this.onOpenReminders,
     super.key,
   });
 
   final User user;
   final VoidCallback onSignOut;
   final VoidCallback onOpenCategories;
+  final VoidCallback onOpenReminders;
 
   String get _initial {
     final name = user.name.trim();
@@ -57,6 +59,16 @@ class AccountButton extends StatelessWidget {
                   onTap: () {
                     Navigator.of(sheetContext).pop();
                     onOpenCategories();
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.notifications_outlined),
+                  title: const Text('Lembretes'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    onOpenReminders();
                   },
                 ),
                 const SizedBox(height: SpendlySpacing.md),
