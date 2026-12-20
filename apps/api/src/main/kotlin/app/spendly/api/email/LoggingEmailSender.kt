@@ -1,13 +1,10 @@
 package app.spendly.api.email
 
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.annotation.Value
-import org.springframework.stereotype.Component
 
 private val log = LoggerFactory.getLogger(LoggingEmailSender::class.java)
 
-@Component
-class LoggingEmailSender(@Value("\${spendly.email.log-body:false}") private val logBody: Boolean) : EmailSender {
+class LoggingEmailSender(private val logBody: Boolean) : EmailSender {
 
     override fun send(message: EmailMessage) {
         if (logBody) {

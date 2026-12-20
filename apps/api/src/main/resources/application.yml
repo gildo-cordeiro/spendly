@@ -50,3 +50,7 @@ springdoc:
 spendly:
   auth:
     email-verification-url: ${EMAIL_VERIFICATION_URL:https://spendly-web-cgr.pages.dev/verificar-email}
+  email:
+    brevo:
+      api-key: ${BREVO_API_KEY:}
+      sender-email: ${BREVO_SENDER_EMAIL:}

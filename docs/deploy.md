@@ -43,8 +43,9 @@ Em **Settings → Secrets and variables → Actions**.
 | `ANDROID_KEYSTORE_BASE64` | Keystore (`.jks`) de assinatura do APK, em base64 numa linha só. Ver "Chave de assinatura do APK" |
 | `ANDROID_KEYSTORE_PASSWORD` | Senha do keystore (a mesma da chave, no formato PKCS12) |
 | `ANDROID_KEY_ALIAS` | Alias da chave no keystore (`spendly`) |
+| `BREVO_API_KEY` | Chave de API v3 do Brevo (plano gratuito, 300 e-mails/dia). Opcional: sem ela a API só registra os e-mails no log |
 
-Segredos futuros (entram com as features): `BREVO_API_KEY` (Fase 2).
+Variable (não secreta): `BREVO_SENDER_EMAIL`, o remetente verificado no Brevo (obrigatória quando `BREVO_API_KEY` existe).
 
 ### Chave de assinatura do APK
 
@@ -82,8 +83,8 @@ vier vazia), a API não sobe e o deploy falha, em vez de rodar com configuraçã
 
 `EMAIL_VERIFICATION_URL` é opcional: é a página da web que recebe o link de verificação de
 e-mail (`?token=...`). Sem ela, vale `https://spendly-web-cgr.pages.dev/verificar-email` (em
-`local`, `http://localhost:5173/verificar-email`, e o corpo do e-mail vai para o log, já que
-o envio real chega com o Brevo).
+`local`, `http://localhost:5173/verificar-email`). Sem `BREVO_API_KEY` o e-mail não é enviado:
+em `local` o corpo (com o link) vai para o log.
 
 ## Serviços
 
