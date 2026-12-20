@@ -1,4 +1,4 @@
-import type { Category, CategoryShare, MonthlySummary, UpcomingInstallment } from '@spendly/api-client'
+import type { Category, CategoryShare, MonthlySummary, RegistrantShare, UpcomingInstallment } from '@spendly/api-client'
 import { ArrowRight, CalendarClock, PieChart, Receipt, TableProperties } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useState } from 'react'
@@ -14,6 +14,7 @@ import { formatShare, shareWidth } from '../../lib/share'
 import { useDocumentTitle } from '../auth/useDocumentTitle'
 import { type BudgetGroup, budgetGroupLabels, categoryBackground, hasCategoryColor } from '../categories/categoryAppearance'
 import { ErrorMessage } from '../ErrorMessage'
+import { useActiveProfile } from '../../profile/profileContext'
 import { useExpensesGateway } from '../expenses/expensesGateway'
 import { useApiResource } from '../expenses/useApiResource'
 import { PageHeader } from '../PageHeader'
@@ -35,6 +36,7 @@ const dueFull = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long' })
 export function DashboardPage() {
   useDocumentTitle('Dashboard')
   const gateway = useExpensesGateway()
+  const profile = useActiveProfile()
   const [month] = useReferenceMonth()
   const summary = useApiResource(`summary:${month}`, () => gateway.monthlySummary(month))
   const [lastData, setLastData] = useState<MonthlySummary>()
@@ -60,9 +62,10 @@ export function DashboardPage() {
           className={cn('flex flex-col gap-6 transition-opacity duration-300', summary.loading && 'opacity-60')}
           aria-busy={summary.loading || undefined}
         >
-          <Card heading="Resumo do mês">
+          <Card heading={profile === 'COUPLE' ? 'Resumo do casal' : 'Resumo do mês'}>
             <MonthTotals totals={data} />
           </Card>
+          {profile === 'COUPLE' && <RegistrantsCard registrants={data.byRegistrant} />}
           <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <CategoriesCard summary={data} />
             <div className="flex flex-col gap-6">
@@ -78,6 +81,36 @@ export function DashboardPage() {
         </div>
       )}
     </div>
+  )
+}
+
+function RegistrantsCard({ registrants }: { registrants: RegistrantShare[] }) {
+  return (
+    <Card heading="Quem registrou">
+      {registrants.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Nenhuma despesa do casal neste mês.</p>
+      ) : (
+        <ul className="flex flex-col gap-4">
+          {registrants.map((registrant) => (
+            <li key={registrant.userId} className="flex flex-col gap-2">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="truncate font-medium">{registrant.name}</span>
+                <span className="flex shrink-0 items-baseline gap-2">
+                  <span className="font-semibold tabular-nums">{formatBrl(registrant.totalCents)}</span>
+                  <span className="text-xs text-muted-foreground tabular-nums">{formatShare(registrant.shareBasisPoints)}</span>
+                </span>
+              </div>
+              <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                <div
+                  className="h-full rounded-full bg-linear-to-r from-primary to-accent transition-[width] duration-500 ease-out"
+                  style={{ width: shareWidth(registrant.shareBasisPoints) }}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   )
 }
 

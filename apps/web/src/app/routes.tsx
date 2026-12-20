@@ -11,6 +11,8 @@ import { DashboardPage } from '../pages/dashboard/DashboardPage'
 import { ExpensesPage } from '../pages/expenses/ExpensesPage'
 import { PlaceholderPage } from '../pages/PlaceholderPage'
 import { PlanningPage } from '../pages/planning/PlanningPage'
+import { AcceptInvitationPage } from '../pages/sharedAccount/AcceptInvitationPage'
+import { SharedAccountPage } from '../pages/sharedAccount/SharedAccountPage'
 import { AppLayout } from './AppLayout'
 import { RouteError } from './RouteError'
 
@@ -42,7 +44,11 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'conta-compartilhada',
-        element: <PlaceholderPage title="Conta compartilhada" description="Convites, integrantes e permissões da conta do casal vão ficar aqui." />,
+        element: <SharedAccountPage />,
+      },
+      {
+        path: 'convite',
+        element: <AcceptInvitationPage />,
       },
       {
         path: 'configuracoes',

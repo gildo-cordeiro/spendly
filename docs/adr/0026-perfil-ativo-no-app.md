@@ -1,4 +1,4 @@
-# 0026. Perfil ativo (Pessoal / Casal) no app
+# 0026. Perfil ativo (Pessoal / Casal) no app e na web
 
 - Status: Aceita
 - Data: 2026-12-20
@@ -25,5 +25,15 @@ entre os dois, aceitar convites e sair da conta compartilhada (#45), sem espalha
 
 ## Consequências
 
-Toda tela nova que fala com a API herda o perfil ativo. O recorte "quem registrou" no resumo do casal depende de um
-campo da API que ainda não existe e fica para depois.
+Toda tela nova que fala com a API herda o perfil ativo. O recorte "quem registrou" vem de `byRegistrant` no resumo
+(#134) e aparece só no perfil Casal.
+
+## Web (#46)
+
+- `ProfileProvider` (dentro do `AppLayout`) carrega a conta compartilhada e guarda o perfil escolhido em
+  `sessionStorage` (`spendly.profile`); o perfil efetivo só é Casal se há conta.
+- O gateway de despesas recebe o perfil e um middleware acrescenta `?profile=COUPLE` a toda chamada, exceto às de
+  conta; as telas refazem as consultas porque o conteúdo é remontado quando o perfil muda.
+- O seletor fica na barra lateral; sem conta, Casal mostra o convite no lugar das telas.
+- `/conta-compartilhada` lista pessoas e convites, convida (só com vaga) e sai com confirmação; `/convite` aceita ou
+  recusa colando o link ou código, sem deep link.
