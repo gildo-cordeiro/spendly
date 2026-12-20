@@ -9,6 +9,7 @@ import { VerifyEmailPage } from '../pages/auth/VerifyEmailPage'
 import { CategoriesPage } from '../pages/categories/CategoriesPage'
 import { DashboardPage } from '../pages/dashboard/DashboardPage'
 import { ExpensesPage } from '../pages/expenses/ExpensesPage'
+import { GoalsPage } from '../pages/goals/GoalsPage'
 import { PlaceholderPage } from '../pages/PlaceholderPage'
 import { PlanningPage } from '../pages/planning/PlanningPage'
 import { AcceptInvitationPage } from '../pages/sharedAccount/AcceptInvitationPage'
@@ -41,6 +42,10 @@ export const routes: RouteObject[] = [
       {
         path: 'planejamento',
         element: <PlanningPage />,
+      },
+      {
+        path: 'metas',
+        element: <GoalsPage />,
       },
       {
         path: 'conta-compartilhada',

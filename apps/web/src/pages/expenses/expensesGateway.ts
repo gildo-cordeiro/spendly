@@ -80,7 +80,7 @@ async function orNotFound<T>(request: Promise<T>): Promise<T | null> {
   }
 }
 
-function configuration(accessToken: string, profile: Profile = 'PERSONAL') {
+export function configuration(accessToken: string, profile: Profile = 'PERSONAL') {
   return new Configuration({
     basePath: apiBasePath,
     accessToken,
