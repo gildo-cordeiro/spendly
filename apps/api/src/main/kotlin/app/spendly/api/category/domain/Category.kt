@@ -34,6 +34,11 @@ class Category(
         protected set
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false, updatable = false)
+    var kind: CategoryKind = details.kind
+        protected set
+
+    @Enumerated(EnumType.STRING)
     @Column(name = "budget_group", nullable = false)
     var budgetGroup: BudgetGroup = details.budgetGroup
         protected set
@@ -84,10 +89,16 @@ class Category(
     }
 }
 
-data class CategoryDetails(val name: String, val color: String, val icon: String, val budgetGroup: BudgetGroup) {
+data class CategoryDetails(
+    val name: String,
+    val color: String,
+    val icon: String,
+    val budgetGroup: BudgetGroup,
+    val kind: CategoryKind = CategoryKind.EXPENSE,
+) {
 
     companion object {
-        fun normalized(name: String, color: String, icon: String, budgetGroup: BudgetGroup) =
-            CategoryDetails(name.trim(), color.uppercase(), icon, budgetGroup)
+        fun normalized(name: String, color: String, icon: String, budgetGroup: BudgetGroup, kind: CategoryKind) =
+            CategoryDetails(name.trim(), color.uppercase(), icon, budgetGroup, kind)
     }
 }

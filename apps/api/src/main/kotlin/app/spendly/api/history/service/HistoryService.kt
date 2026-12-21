@@ -10,11 +10,9 @@ import app.spendly.api.sharedaccount.domain.Ownership
 import app.spendly.api.summary.service.BasisPoints
 import app.spendly.api.summary.service.CategoryShare
 import app.spendly.api.summary.service.MonthlySummaryService
-import app.spendly.api.user.repository.UserRepository
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
 import java.util.UUID
-import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -42,7 +40,6 @@ class HistoryService(
     private val installments: ExpenseInstallmentRepository,
     private val expenses: ExpenseRepository,
     private val incomes: IncomeRepository,
-    private val users: UserRepository,
     private val summaries: MonthlySummaryService,
 ) {
 
@@ -52,23 +49,18 @@ class HistoryService(
             throw ApiException(ErrorCode.INVALID_PERIOD)
         }
         val due = installments.findDueBetween(owner, from.atDay(1), to.atEndOfMonth()).groupBy { YearMonth.from(it.dueDate) }
-        val trackIncome = users.findByIdOrNull(owner.userId)?.incomeTrackingEnabled == true
-        val incomeByMonth = if (trackIncome) {
-            incomes.findBetween(owner, from, to).groupBy { it.referenceMonth }
-                .mapValues { (_, items) -> items.sumOf { it.amountCents } }
-        } else {
-            emptyMap()
-        }
+        val incomeByMonth = incomes.findBetween(owner, from, to).groupBy { it.referenceMonth }
+            .mapValues { (_, items) -> items.sumOf { it.amountCents } }
         return generateSequence(from) { it.plusMonths(1) }.takeWhile { !it.isAfter(to) }.map { month ->
             val items = due[month].orEmpty()
             val spent = items.sumOf { it.amountCents }
-            val income = if (trackIncome) incomeByMonth[month] ?: 0 else null
+            val income = incomeByMonth[month] ?: 0
             MonthPoint(
                 month = month,
                 expensesCents = spent,
                 paidCents = items.filter { it.isPaid }.sumOf { it.amountCents },
                 incomeCents = income,
-                balanceCents = income?.minus(spent),
+                balanceCents = income - spent,
             )
         }.toList()
     }

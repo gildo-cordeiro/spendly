@@ -1,6 +1,7 @@
 package app.spendly.api.recurring.service
 
 import app.spendly.api.category.domain.Category
+import app.spendly.api.category.domain.CategoryKind
 import app.spendly.api.category.repository.CategoryRepository
 import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
@@ -60,6 +61,8 @@ class RecurringExpenseService(
 
     private fun ensureUsableCategory(owner: Ownership, categoryId: UUID, current: UUID?) {
         val category = categories.findOwned(categoryId, owner) ?: throw ApiException(ErrorCode.INVALID_CATEGORY)
-        if (category.isArchived && category.id != current) throw ApiException(ErrorCode.INVALID_CATEGORY)
+        if (category.kind != CategoryKind.EXPENSE || (category.isArchived && category.id != current)) {
+            throw ApiException(ErrorCode.INVALID_CATEGORY)
+        }
     }
 }

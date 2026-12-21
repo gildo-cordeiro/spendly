@@ -173,18 +173,12 @@ class IncomeTest(
     }
 
     @Test
-    fun `resumo so traz receitas quando o controle esta ligado`() {
+    fun `resumo traz as receitas do mes sem precisar ligar nada`() {
         create(gildo, "Salário", 500000, "2026-12-05")
         create(gildo, "Freela", 80000, "2026-12-18")
         create(gildo, "Outro mês", 1000, "2026-11-10")
         create(other, "Da outra", 99999, "2026-12-05")
 
-        summary(gildo, "2026-12").andExpect { jsonPath("$.incomeCents") { value(nullValue()) } }
-
-        setIncomeTracking(gildo, true).andExpect {
-            status { isOk() }
-            jsonPath("$.incomeTrackingEnabled") { value(true) }
-        }
         summary(gildo, "2026-12").andExpect {
             jsonPath("$.incomeCents") { value(580000) }
             jsonPath("$.availableBalanceCents") { value(580000) }
@@ -193,23 +187,51 @@ class IncomeTest(
             jsonPath("$.incomeCents") { value(0) }
             jsonPath("$.availableBalanceCents") { value(0) }
         }
+    }
 
-        setIncomeTracking(gildo, false)
-        summary(gildo, "2026-12").andExpect {
-            jsonPath("$.incomeCents") { value(nullValue()) }
-            jsonPath("$.availableBalanceCents") { value(nullValue()) }
-        }
-        mvc.get("/v1/account/preferences") { with(asUser(gildo)) }.andExpect {
-            jsonPath("$.incomeTrackingEnabled") { value(false) }
+    @Test
+    fun `receita aceita categoria de receita ativa e recusa categoria de despesa`() {
+        val incomeCategory = categoryId(gildo, "INCOME", "Salário")
+        val expenseCategory = categoryId(gildo, "EXPENSE", "Moradia")
+
+        post(gildo, """{"description":"Pagamento","amountCents":100,"date":"2026-12-05","categoryId":"$incomeCategory"}""")
+            .andExpect {
+                status { isCreated() }
+                jsonPath("$.categoryId") { value(incomeCategory.toString()) }
+            }
+        post(gildo, """{"description":"Errada","amountCents":100,"date":"2026-12-05","categoryId":"$expenseCategory"}""")
+            .andExpect {
+                status { isBadRequest() }
+                jsonPath("$.code") { value("INVALID_CATEGORY") }
+            }
+        post(other, """{"description":"Alheia","amountCents":100,"date":"2026-12-05","categoryId":"$incomeCategory"}""")
+            .andExpect { status { isBadRequest() } }
+    }
+
+    @Test
+    fun `categoria de receita em uso nao pode ser excluida`() {
+        val incomeCategory = categoryId(gildo, "INCOME", "Extra")
+        post(gildo, """{"description":"Bico","amountCents":100,"date":"2026-12-05","categoryId":"$incomeCategory"}""")
+            .andExpect { status { isCreated() } }
+
+        mvc.delete("/v1/categories/$incomeCategory") { with(asUser(gildo)) }.andExpect {
+            status { isConflict() }
+            jsonPath("$.code") { value("CATEGORY_IN_USE") }
         }
     }
 
-    private fun setIncomeTracking(user: UUID, enabled: Boolean): ResultActionsDsl =
-        mvc.put("/v1/account/preferences") {
+    private fun post(user: UUID, body: String): ResultActionsDsl =
+        mvc.post("/v1/incomes") {
             with(asUser(user))
             contentType = MediaType.APPLICATION_JSON
-            content = """{"incomeTrackingEnabled": $enabled}"""
+            content = body
         }
+
+    private fun categoryId(user: UUID, kind: String, name: String): UUID {
+        val body = mvc.get("/v1/categories?kind=$kind") { with(asUser(user)) }.andReturn().response.contentAsString
+        val node = json.readTree(body).first { it["name"].asString() == name }
+        return UUID.fromString(node["id"].asString())
+    }
 
     private fun summary(user: UUID, month: String): ResultActionsDsl =
         mvc.get("/v1/summaries/$month") { with(asUser(user)) }

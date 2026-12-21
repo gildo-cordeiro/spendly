@@ -90,6 +90,10 @@ export interface ListCategoriesRequest {
     /**
      * 
      */
+    kind?: ListCategoriesKindEnum;
+    /**
+     * 
+     */
     profile?: ListCategoriesProfileEnum;
 }
 
@@ -384,6 +388,10 @@ export class CategoriesApi extends runtime.BaseAPI {
             queryParameters['includeArchived'] = requestParameters['includeArchived'];
         }
 
+        if (requestParameters['kind'] != null) {
+            queryParameters['kind'] = requestParameters['kind'];
+        }
+
         if (requestParameters['profile'] != null) {
             queryParameters['profile'] = requestParameters['profile'];
         }
@@ -647,6 +655,14 @@ export const GetCategoryProfileEnum = {
     Couple: 'COUPLE',
 } as const;
 export type GetCategoryProfileEnum = typeof GetCategoryProfileEnum[keyof typeof GetCategoryProfileEnum];
+/**
+ * @export
+ */
+export const ListCategoriesKindEnum = {
+    Expense: 'EXPENSE',
+    Income: 'INCOME',
+} as const;
+export type ListCategoriesKindEnum = typeof ListCategoriesKindEnum[keyof typeof ListCategoriesKindEnum];
 /**
  * @export
  */

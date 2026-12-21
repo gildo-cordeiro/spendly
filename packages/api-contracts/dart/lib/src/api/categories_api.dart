@@ -376,6 +376,7 @@ class CategoriesApi {
   ///
   /// Parameters:
   /// * [includeArchived] 
+  /// * [kind] 
   /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
@@ -388,6 +389,7 @@ class CategoriesApi {
   /// Throws [DioException] if API call or serialization fails
   Future<Response<BuiltList<Category>>> listCategories({ 
     bool? includeArchived = false,
+    String? kind = 'EXPENSE',
     String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -417,6 +419,7 @@ class CategoriesApi {
 
     final _queryParameters = <String, dynamic>{
       if (includeArchived != null) r'includeArchived': encodeQueryParameter(_serializers, includeArchived, const FullType(bool)),
+      if (kind != null) r'kind': encodeQueryParameter(_serializers, kind, const FullType(String)),
       if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
     };
 

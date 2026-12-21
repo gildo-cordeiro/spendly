@@ -65,6 +65,10 @@ export interface ListCategoriesRequest {
     /**
      *
      */
+    kind?: ListCategoriesKindEnum;
+    /**
+     *
+     */
     profile?: ListCategoriesProfileEnum;
 }
 export interface ListCategorySpendingRequest {
@@ -242,6 +246,14 @@ export declare const GetCategoryProfileEnum: {
     readonly Couple: "COUPLE";
 };
 export type GetCategoryProfileEnum = typeof GetCategoryProfileEnum[keyof typeof GetCategoryProfileEnum];
+/**
+ * @export
+ */
+export declare const ListCategoriesKindEnum: {
+    readonly Expense: "EXPENSE";
+    readonly Income: "INCOME";
+};
+export type ListCategoriesKindEnum = typeof ListCategoriesKindEnum[keyof typeof ListCategoriesKindEnum];
 /**
  * @export
  */

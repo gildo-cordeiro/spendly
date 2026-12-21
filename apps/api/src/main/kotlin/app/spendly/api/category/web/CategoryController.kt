@@ -1,5 +1,6 @@
 package app.spendly.api.category.web
 
+import app.spendly.api.category.domain.CategoryKind
 import app.spendly.api.category.service.CategoryService
 import app.spendly.api.sharedaccount.domain.Profile
 import app.spendly.api.sharedaccount.service.ProfileResolver
@@ -39,9 +40,10 @@ internal class CategoryController(
     fun list(
         @AuthenticationPrincipal jwt: Jwt,
         @RequestParam(defaultValue = "false") includeArchived: Boolean,
+        @RequestParam(defaultValue = "EXPENSE") kind: CategoryKind,
         @RequestParam(defaultValue = "PERSONAL") profile: Profile,
     ): List<CategoryResponse> =
-        categories.list(profiles.resolve(jwt.userId, profile), includeArchived).map(CategoryResponse::from)
+        categories.list(profiles.resolve(jwt.userId, profile), includeArchived, kind).map(CategoryResponse::from)
 
     @PostMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
     @ResponseStatus(HttpStatus.CREATED)

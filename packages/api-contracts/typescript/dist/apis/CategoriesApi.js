@@ -22,7 +22,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UpdateCategoryProfileEnum = exports.UnarchiveCategoryProfileEnum = exports.ListCategorySpendingProfileEnum = exports.ListCategoriesProfileEnum = exports.GetCategoryProfileEnum = exports.DeleteCategoryProfileEnum = exports.CreateCategoryProfileEnum = exports.ArchiveCategoryProfileEnum = exports.CategoriesApi = void 0;
+exports.UpdateCategoryProfileEnum = exports.UnarchiveCategoryProfileEnum = exports.ListCategorySpendingProfileEnum = exports.ListCategoriesProfileEnum = exports.ListCategoriesKindEnum = exports.GetCategoryProfileEnum = exports.DeleteCategoryProfileEnum = exports.CreateCategoryProfileEnum = exports.ArchiveCategoryProfileEnum = exports.CategoriesApi = void 0;
 const runtime = require("../runtime");
 const Category_1 = require("../models/Category");
 const CategoryRequest_1 = require("../models/CategoryRequest");
@@ -244,6 +244,9 @@ class CategoriesApi extends runtime.BaseAPI {
             const queryParameters = {};
             if (requestParameters['includeArchived'] != null) {
                 queryParameters['includeArchived'] = requestParameters['includeArchived'];
+            }
+            if (requestParameters['kind'] != null) {
+                queryParameters['kind'] = requestParameters['kind'];
             }
             if (requestParameters['profile'] != null) {
                 queryParameters['profile'] = requestParameters['profile'];
@@ -469,6 +472,13 @@ exports.DeleteCategoryProfileEnum = {
 exports.GetCategoryProfileEnum = {
     Personal: 'PERSONAL',
     Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+exports.ListCategoriesKindEnum = {
+    Expense: 'EXPENSE',
+    Income: 'INCOME',
 };
 /**
  * @export

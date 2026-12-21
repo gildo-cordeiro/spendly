@@ -11,6 +11,7 @@ import { CategoriesPage } from './CategoriesPage'
 
 const leisure: Category = {
   id: 'c-leisure',
+  kind: 'EXPENSE',
   name: 'Lazer',
   icon: 'movie',
   color: '#D46BA3',

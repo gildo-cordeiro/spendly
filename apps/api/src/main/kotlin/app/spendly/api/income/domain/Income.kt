@@ -40,6 +40,10 @@ class Income(
     var referenceMonth: YearMonth = details.referenceMonth
         protected set
 
+    @Column(name = "category_id")
+    var categoryId: UUID? = details.categoryId
+        protected set
+
     @Column(name = "shared_account_id", updatable = false)
     var sharedAccountId: UUID? = sharedAccountId
         protected set
@@ -61,6 +65,7 @@ class Income(
         amountCents = details.amountCents
         date = details.date
         referenceMonth = details.referenceMonth
+        categoryId = details.categoryId
         updatedAt = now
     }
 }
@@ -70,4 +75,5 @@ data class IncomeDetails(
     val amountCents: Long,
     val date: LocalDate,
     val referenceMonth: YearMonth,
+    val categoryId: UUID? = null,
 )

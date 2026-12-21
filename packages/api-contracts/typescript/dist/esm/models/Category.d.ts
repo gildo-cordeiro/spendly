@@ -36,6 +36,10 @@ export interface Category {
      */
     id: string;
     /**
+     * Tipo da categoria: de despesas ou de receitas
+     */
+    kind: CategoryKindEnum;
+    /**
      *
      */
     name: string;
@@ -50,6 +54,14 @@ export declare const CategoryBudgetGroupEnum: {
     readonly Unclassified: "UNCLASSIFIED";
 };
 export type CategoryBudgetGroupEnum = typeof CategoryBudgetGroupEnum[keyof typeof CategoryBudgetGroupEnum];
+/**
+ * @export
+ */
+export declare const CategoryKindEnum: {
+    readonly Expense: "EXPENSE";
+    readonly Income: "INCOME";
+};
+export type CategoryKindEnum = typeof CategoryKindEnum[keyof typeof CategoryKindEnum];
 /**
  * Check if a given object implements the Category interface.
  */

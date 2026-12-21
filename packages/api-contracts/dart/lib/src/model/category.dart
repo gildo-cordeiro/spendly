@@ -17,6 +17,7 @@ part 'category.g.dart';
 /// * [color] 
 /// * [icon] - Nome de um ícone do Material Symbols, como home ou restaurant
 /// * [id] 
+/// * [kind] - Tipo da categoria: de despesas ou de receitas
 /// * [name] 
 @BuiltValue()
 abstract class Category implements Built<Category, CategoryBuilder> {
@@ -37,6 +38,11 @@ abstract class Category implements Built<Category, CategoryBuilder> {
 
   @BuiltValueField(wireName: r'id')
   String get id;
+
+  /// Tipo da categoria: de despesas ou de receitas
+  @BuiltValueField(wireName: r'kind')
+  CategoryKindEnum get kind;
+  // enum kindEnum {  EXPENSE,  INCOME,  };
 
   @BuiltValueField(wireName: r'name')
   String get name;
@@ -88,6 +94,11 @@ class _$CategorySerializer implements PrimitiveSerializer<Category> {
     yield serializers.serialize(
       object.id,
       specifiedType: const FullType(String),
+    );
+    yield r'kind';
+    yield serializers.serialize(
+      object.kind,
+      specifiedType: const FullType(CategoryKindEnum),
     );
     yield r'name';
     yield serializers.serialize(
@@ -152,6 +163,13 @@ class _$CategorySerializer implements PrimitiveSerializer<Category> {
           ) as String;
           result.id = valueDes;
           break;
+        case r'kind':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(CategoryKindEnum),
+          ) as CategoryKindEnum;
+          result.kind = valueDes;
+          break;
         case r'name':
           final valueDes = serializers.deserialize(
             value,
@@ -207,5 +225,21 @@ class CategoryBudgetGroupEnum extends EnumClass {
 
   static BuiltSet<CategoryBudgetGroupEnum> get values => _$categoryBudgetGroupEnumValues;
   static CategoryBudgetGroupEnum valueOf(String name) => _$categoryBudgetGroupEnumValueOf(name);
+}
+
+/// Tipo da categoria: de despesas ou de receitas
+class CategoryKindEnum extends EnumClass {
+
+  @BuiltValueEnumConst(wireName: r'EXPENSE')
+  static const CategoryKindEnum EXPENSE = _$categoryKindEnum_EXPENSE;
+  @BuiltValueEnumConst(wireName: r'INCOME')
+  static const CategoryKindEnum INCOME = _$categoryKindEnum_INCOME;
+
+  static Serializer<CategoryKindEnum> get serializer => _$categoryKindEnumSerializer;
+
+  const CategoryKindEnum._(String name): super(name);
+
+  static BuiltSet<CategoryKindEnum> get values => _$categoryKindEnumValues;
+  static CategoryKindEnum valueOf(String name) => _$categoryKindEnumValueOf(name);
 }
 

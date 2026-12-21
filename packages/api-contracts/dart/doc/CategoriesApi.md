@@ -199,7 +199,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **listCategories**
-> BuiltList<Category> listCategories(includeArchived, profile)
+> BuiltList<Category> listCategories(includeArchived, kind, profile)
 
 Lista as categorias do perfil ativo, em ordem alfabética
 
@@ -209,10 +209,11 @@ import 'package:spendly_api/api.dart';
 
 final api = SpendlyApi().getCategoriesApi();
 final bool includeArchived = true; // bool | 
+final String kind = kind_example; // String | 
 final String profile = profile_example; // String | 
 
 try {
-    final response = api.listCategories(includeArchived, profile);
+    final response = api.listCategories(includeArchived, kind, profile);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling CategoriesApi->listCategories: $e\n');
@@ -224,6 +225,7 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **includeArchived** | **bool**|  | [optional] [default to false]
+ **kind** | **String**|  | [optional] [default to 'EXPENSE']
  **profile** | **String**|  | [optional] [default to 'PERSONAL']
 
 ### Return type

@@ -194,6 +194,7 @@ Map<String, Object?> categoryJson({
   'color': '#2E9E6B',
   'icon': icon,
   'budgetGroup': budgetGroup,
+  'kind': 'EXPENSE',
   'archived': archived,
 };
 

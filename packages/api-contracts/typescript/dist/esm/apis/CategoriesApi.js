@@ -242,6 +242,9 @@ export class CategoriesApi extends runtime.BaseAPI {
             if (requestParameters['includeArchived'] != null) {
                 queryParameters['includeArchived'] = requestParameters['includeArchived'];
             }
+            if (requestParameters['kind'] != null) {
+                queryParameters['kind'] = requestParameters['kind'];
+            }
             if (requestParameters['profile'] != null) {
                 queryParameters['profile'] = requestParameters['profile'];
             }
@@ -465,6 +468,13 @@ export const DeleteCategoryProfileEnum = {
 export const GetCategoryProfileEnum = {
     Personal: 'PERSONAL',
     Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const ListCategoriesKindEnum = {
+    Expense: 'EXPENSE',
+    Income: 'INCOME',
 };
 /**
  * @export

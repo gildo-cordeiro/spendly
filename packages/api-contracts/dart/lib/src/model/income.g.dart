@@ -10,6 +10,8 @@ class _$Income extends Income {
   @override
   final int amountCents;
   @override
+  final String? categoryId;
+  @override
   final DateTime createdAt;
   @override
   final Date date;
@@ -25,6 +27,7 @@ class _$Income extends Income {
 
   _$Income._(
       {required this.amountCents,
+      this.categoryId,
       required this.createdAt,
       required this.date,
       required this.description,
@@ -43,6 +46,7 @@ class _$Income extends Income {
     if (identical(other, this)) return true;
     return other is Income &&
         amountCents == other.amountCents &&
+        categoryId == other.categoryId &&
         createdAt == other.createdAt &&
         date == other.date &&
         description == other.description &&
@@ -54,6 +58,7 @@ class _$Income extends Income {
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, amountCents.hashCode);
+    _$hash = $jc(_$hash, categoryId.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
     _$hash = $jc(_$hash, date.hashCode);
     _$hash = $jc(_$hash, description.hashCode);
@@ -67,6 +72,7 @@ class _$Income extends Income {
   String toString() {
     return (newBuiltValueToStringHelper(r'Income')
           ..add('amountCents', amountCents)
+          ..add('categoryId', categoryId)
           ..add('createdAt', createdAt)
           ..add('date', date)
           ..add('description', description)
@@ -82,6 +88,10 @@ class IncomeBuilder implements Builder<Income, IncomeBuilder> {
   int? _amountCents;
   int? get amountCents => _$this._amountCents;
   set amountCents(int? amountCents) => _$this._amountCents = amountCents;
+
+  String? _categoryId;
+  String? get categoryId => _$this._categoryId;
+  set categoryId(String? categoryId) => _$this._categoryId = categoryId;
 
   DateTime? _createdAt;
   DateTime? get createdAt => _$this._createdAt;
@@ -112,6 +122,7 @@ class IncomeBuilder implements Builder<Income, IncomeBuilder> {
     final $v = _$v;
     if ($v != null) {
       _amountCents = $v.amountCents;
+      _categoryId = $v.categoryId;
       _createdAt = $v.createdAt;
       _date = $v.date;
       _description = $v.description;
@@ -140,6 +151,7 @@ class IncomeBuilder implements Builder<Income, IncomeBuilder> {
         _$Income._(
           amountCents: BuiltValueNullFieldError.checkNotNull(
               amountCents, r'Income', 'amountCents'),
+          categoryId: categoryId,
           createdAt: BuiltValueNullFieldError.checkNotNull(
               createdAt, r'Income', 'createdAt'),
           date: BuiltValueNullFieldError.checkNotNull(date, r'Income', 'date'),

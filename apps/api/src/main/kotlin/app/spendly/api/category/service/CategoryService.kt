@@ -2,10 +2,12 @@ package app.spendly.api.category.service
 
 import app.spendly.api.category.domain.Category
 import app.spendly.api.category.domain.CategoryDetails
+import app.spendly.api.category.domain.CategoryKind
 import app.spendly.api.category.repository.CategoryRepository
 import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
 import app.spendly.api.expense.repository.ExpenseRepository
+import app.spendly.api.income.repository.IncomeRepository
 import app.spendly.api.sharedaccount.domain.Ownership
 import java.time.Instant
 import java.time.YearMonth
@@ -21,23 +23,24 @@ private const val EXPENSE_CATEGORY_FK = "expenses_category_id_fkey"
 class CategoryService(
     private val categories: CategoryRepository,
     private val expenses: ExpenseRepository,
+    private val incomes: IncomeRepository,
 ) {
 
     @Transactional
     fun createDefaults(owner: Ownership, now: Instant) {
-        categories.saveAll(DEFAULT_CATEGORIES.map { Category(owner.userId, it, now, owner.sharedAccountId) })
+        categories.saveAll((DEFAULT_CATEGORIES + DEFAULT_INCOME_CATEGORIES).map { Category(owner.userId, it, now, owner.sharedAccountId) })
     }
 
     @Transactional(readOnly = true)
-    fun list(owner: Ownership, includeArchived: Boolean): List<Category> =
-        if (includeArchived) categories.findAllOwned(owner) else categories.findActiveOwned(owner)
+    fun list(owner: Ownership, includeArchived: Boolean, kind: CategoryKind): List<Category> =
+        if (includeArchived) categories.findAllOwned(owner, kind) else categories.findActiveOwned(owner, kind)
 
     @Transactional(readOnly = true)
     fun get(owner: Ownership, id: UUID): Category = find(owner, id)
 
     @Transactional
     fun create(owner: Ownership, details: CategoryDetails): Category {
-        ensureNameAvailable(owner, details.name, exceptId = null)
+        ensureNameAvailable(owner, details.name, details.kind, exceptId = null)
         return saveChecked {
             categories.saveAndFlush(Category(owner.userId, details, Instant.now(), owner.sharedAccountId))
         }
@@ -46,7 +49,7 @@ class CategoryService(
     @Transactional
     fun update(owner: Ownership, id: UUID, details: CategoryDetails): Category {
         val category = find(owner, id)
-        if (!category.isArchived) ensureNameAvailable(owner, details.name, exceptId = id)
+        if (!category.isArchived) ensureNameAvailable(owner, details.name, category.kind, exceptId = id)
         category.update(details, Instant.now())
         return saveChecked { categories.saveAndFlush(category) }
     }
@@ -57,7 +60,7 @@ class CategoryService(
     @Transactional
     fun unarchive(owner: Ownership, id: UUID): Category {
         val category = find(owner, id)
-        if (category.isArchived) ensureNameAvailable(owner, category.name, exceptId = id)
+        if (category.isArchived) ensureNameAvailable(owner, category.name, category.kind, exceptId = id)
         category.unarchive(Instant.now())
         return saveChecked { categories.saveAndFlush(category) }
     }
@@ -65,9 +68,11 @@ class CategoryService(
     @Transactional
     fun delete(owner: Ownership, id: UUID, moveExpensesTo: UUID?) {
         val category = find(owner, id)
-        if (moveExpensesTo != null) {
+        if (category.kind == CategoryKind.INCOME) {
+            if (incomes.existsByCategoryId(category.id)) throw ApiException(ErrorCode.CATEGORY_IN_USE)
+        } else if (moveExpensesTo != null) {
             val target = categories.findOwned(moveExpensesTo, owner)
-            if (target == null || target.isArchived || target.id == category.id) {
+            if (target == null || target.isArchived || target.id == category.id || target.kind != category.kind) {
                 throw ApiException(ErrorCode.INVALID_CATEGORY)
             }
             expenses.moveCategory(category.id, target.id, Instant.now())
@@ -95,11 +100,11 @@ class CategoryService(
     private fun find(owner: Ownership, id: UUID): Category =
         categories.findOwned(id, owner) ?: throw ApiException(ErrorCode.NOT_FOUND)
 
-    private fun ensureNameAvailable(owner: Ownership, name: String, exceptId: UUID?) {
+    private fun ensureNameAvailable(owner: Ownership, name: String, kind: CategoryKind, exceptId: UUID?) {
         val taken = if (exceptId == null) {
-            categories.existsActiveName(owner, name)
+            categories.existsActiveName(owner, name, kind)
         } else {
-            categories.existsActiveNameExcept(owner, name, exceptId)
+            categories.existsActiveNameExcept(owner, name, kind, exceptId)
         }
         if (taken) {
             throw ApiException(ErrorCode.CATEGORY_NAME_TAKEN)

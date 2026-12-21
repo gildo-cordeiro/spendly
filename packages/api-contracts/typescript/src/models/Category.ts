@@ -40,6 +40,10 @@ export interface Category {
      */
     id: string;
     /**
+     * Tipo da categoria: de despesas ou de receitas
+     */
+    kind: CategoryKindEnum;
+    /**
      * 
      */
     name: string;
@@ -57,6 +61,15 @@ export const CategoryBudgetGroupEnum = {
 } as const;
 export type CategoryBudgetGroupEnum = typeof CategoryBudgetGroupEnum[keyof typeof CategoryBudgetGroupEnum];
 
+/**
+ * @export
+ */
+export const CategoryKindEnum = {
+    Expense: 'EXPENSE',
+    Income: 'INCOME',
+} as const;
+export type CategoryKindEnum = typeof CategoryKindEnum[keyof typeof CategoryKindEnum];
+
 
 /**
  * Check if a given object implements the Category interface.
@@ -67,6 +80,7 @@ export function instanceOfCategory(value: object): value is Category {
     if (!('color' in value) || value['color'] === undefined) return false;
     if (!('icon' in value) || value['icon'] === undefined) return false;
     if (!('id' in value) || value['id'] === undefined) return false;
+    if (!('kind' in value) || value['kind'] === undefined) return false;
     if (!('name' in value) || value['name'] === undefined) return false;
     return true;
 }
@@ -86,6 +100,7 @@ export function CategoryFromJSONTyped(json: any, ignoreDiscriminator: boolean): 
         'color': json['color'],
         'icon': json['icon'],
         'id': json['id'],
+        'kind': json['kind'],
         'name': json['name'],
     };
 }
@@ -106,6 +121,7 @@ export function CategoryToJSONTyped(value?: Category | null, ignoreDiscriminator
         'color': value['color'],
         'icon': value['icon'],
         'id': value['id'],
+        'kind': value['kind'],
         'name': value['name'],
     };
 }

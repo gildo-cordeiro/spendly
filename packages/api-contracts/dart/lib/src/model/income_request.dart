@@ -13,6 +13,7 @@ part 'income_request.g.dart';
 ///
 /// Properties:
 /// * [amountCents] - Valor da receita em centavos
+/// * [categoryId] - Categoria de receita ativa do mesmo perfil
 /// * [date] - Data em que a receita entrou
 /// * [description] 
 /// * [referenceMonth] - Mês do orçamento a que a receita pertence; sem ele, vale o mês da data
@@ -21,6 +22,10 @@ abstract class IncomeRequest implements Built<IncomeRequest, IncomeRequestBuilde
   /// Valor da receita em centavos
   @BuiltValueField(wireName: r'amountCents')
   int get amountCents;
+
+  /// Categoria de receita ativa do mesmo perfil
+  @BuiltValueField(wireName: r'categoryId')
+  String? get categoryId;
 
   /// Data em que a receita entrou
   @BuiltValueField(wireName: r'date')
@@ -61,6 +66,13 @@ class _$IncomeRequestSerializer implements PrimitiveSerializer<IncomeRequest> {
       object.amountCents,
       specifiedType: const FullType(int),
     );
+    if (object.categoryId != null) {
+      yield r'categoryId';
+      yield serializers.serialize(
+        object.categoryId,
+        specifiedType: const FullType(String),
+      );
+    }
     yield r'date';
     yield serializers.serialize(
       object.date,
@@ -107,6 +119,14 @@ class _$IncomeRequestSerializer implements PrimitiveSerializer<IncomeRequest> {
             specifiedType: const FullType(int),
           ) as int;
           result.amountCents = valueDes;
+          break;
+        case r'categoryId':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.categoryId = valueDes;
           break;
         case r'date':
           final valueDes = serializers.deserialize(

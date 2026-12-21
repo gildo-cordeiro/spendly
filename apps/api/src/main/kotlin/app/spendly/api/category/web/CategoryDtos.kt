@@ -3,6 +3,9 @@ package app.spendly.api.category.web
 import app.spendly.api.category.domain.BudgetGroup
 import app.spendly.api.category.domain.Category
 import app.spendly.api.category.domain.CategoryDetails
+import app.spendly.api.category.domain.CategoryKind
+import app.spendly.api.error.ApiException
+import app.spendly.api.error.ErrorCode
 import app.spendly.api.category.service.CategorySpending
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.NotBlank
@@ -23,9 +26,19 @@ data class CategoryRequest(
     @field:NotNull @field:Pattern(regexp = ICON_PATTERN, message = "deve ter só letras minúsculas, números e _")
     @field:Schema(description = ICON_DESCRIPTION, example = "home")
     val icon: String?,
-    @field:NotNull val budgetGroup: BudgetGroup?,
+    @field:Schema(description = "Grupo 50/30/20; obrigatório em categorias de despesa e ignorado nas de receita")
+    val budgetGroup: BudgetGroup?,
+    @field:Schema(description = "Tipo da categoria; sem ele, é de despesa. Não muda depois de criada")
+    val kind: CategoryKind?,
 ) {
-    fun toDetails() = CategoryDetails.normalized(name!!, color!!, icon!!, budgetGroup!!)
+    fun toDetails(): CategoryDetails {
+        val resolvedKind = kind ?: CategoryKind.EXPENSE
+        val group = when (resolvedKind) {
+            CategoryKind.INCOME -> BudgetGroup.UNCLASSIFIED
+            CategoryKind.EXPENSE -> budgetGroup ?: throw ApiException(ErrorCode.VALIDATION_FAILED)
+        }
+        return CategoryDetails.normalized(name!!, color!!, icon!!, group, resolvedKind)
+    }
 }
 
 @Schema(name = "CategorySpending")
@@ -46,6 +59,7 @@ data class CategoryResponse(
     @field:Schema(example = "#5275D8") val color: String,
     @field:Schema(description = ICON_DESCRIPTION, example = "home") val icon: String,
     val budgetGroup: BudgetGroup,
+    val kind: CategoryKind,
     val archived: Boolean,
 ) {
     companion object {
@@ -55,6 +69,7 @@ data class CategoryResponse(
             category.color,
             category.icon,
             category.budgetGroup,
+            category.kind,
             category.isArchived,
         )
     }

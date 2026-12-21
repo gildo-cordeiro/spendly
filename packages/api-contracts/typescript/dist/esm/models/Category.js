@@ -21,6 +21,13 @@ export const CategoryBudgetGroupEnum = {
     Unclassified: 'UNCLASSIFIED',
 };
 /**
+ * @export
+ */
+export const CategoryKindEnum = {
+    Expense: 'EXPENSE',
+    Income: 'INCOME',
+};
+/**
  * Check if a given object implements the Category interface.
  */
 export function instanceOfCategory(value) {
@@ -33,6 +40,8 @@ export function instanceOfCategory(value) {
     if (!('icon' in value) || value['icon'] === undefined)
         return false;
     if (!('id' in value) || value['id'] === undefined)
+        return false;
+    if (!('kind' in value) || value['kind'] === undefined)
         return false;
     if (!('name' in value) || value['name'] === undefined)
         return false;
@@ -51,6 +60,7 @@ export function CategoryFromJSONTyped(json, ignoreDiscriminator) {
         'color': json['color'],
         'icon': json['icon'],
         'id': json['id'],
+        'kind': json['kind'],
         'name': json['name'],
     };
 }
@@ -67,6 +77,7 @@ export function CategoryToJSONTyped(value, ignoreDiscriminator = false) {
         'color': value['color'],
         'icon': value['icon'],
         'id': value['id'],
+        'kind': value['kind'],
         'name': value['name'],
     };
 }

@@ -26,6 +26,10 @@ export interface Income {
     /**
      * 
      */
+    categoryId?: string;
+    /**
+     * 
+     */
     createdAt: Date;
     /**
      * 
@@ -69,6 +73,7 @@ export function IncomeFromJSONTyped(json: any, ignoreDiscriminator: boolean): In
     return {
         
         'amountCents': json['amountCents'],
+        'categoryId': json['categoryId'] == null ? undefined : json['categoryId'],
         'createdAt': (json['createdAt'] == null ? json['createdAt'] : parseDateTime(json['createdAt'])),
         'date': (json['date'] == null ? json['date'] : parseDate(json['date'])),
         'description': json['description'],
@@ -89,6 +94,7 @@ export function IncomeToJSONTyped(value?: Income | null, ignoreDiscriminator: bo
     return {
         
         'amountCents': value['amountCents'],
+        'categoryId': value['categoryId'],
         'createdAt': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),
         'date': value['date'] == null ? value['date'] : serializeDate(value['date']),
         'description': value['description'],

@@ -12,15 +12,16 @@ part 'category_request.g.dart';
 /// CategoryRequest
 ///
 /// Properties:
-/// * [budgetGroup] - Grupo do método 50/30/20: necessidades, desejos, poupança ou ainda sem classificação
+/// * [budgetGroup] - Grupo 50/30/20; obrigatório em categorias de despesa e ignorado nas de receita
 /// * [color] 
 /// * [icon] - Nome de um ícone do Material Symbols, como home ou restaurant
+/// * [kind] - Tipo da categoria; sem ele, é de despesa. Não muda depois de criada
 /// * [name] 
 @BuiltValue()
 abstract class CategoryRequest implements Built<CategoryRequest, CategoryRequestBuilder> {
-  /// Grupo do método 50/30/20: necessidades, desejos, poupança ou ainda sem classificação
+  /// Grupo 50/30/20; obrigatório em categorias de despesa e ignorado nas de receita
   @BuiltValueField(wireName: r'budgetGroup')
-  CategoryRequestBudgetGroupEnum get budgetGroup;
+  CategoryRequestBudgetGroupEnum? get budgetGroup;
   // enum budgetGroupEnum {  NEEDS,  WANTS,  SAVINGS,  UNCLASSIFIED,  };
 
   @BuiltValueField(wireName: r'color')
@@ -29,6 +30,11 @@ abstract class CategoryRequest implements Built<CategoryRequest, CategoryRequest
   /// Nome de um ícone do Material Symbols, como home ou restaurant
   @BuiltValueField(wireName: r'icon')
   String get icon;
+
+  /// Tipo da categoria; sem ele, é de despesa. Não muda depois de criada
+  @BuiltValueField(wireName: r'kind')
+  CategoryRequestKindEnum? get kind;
+  // enum kindEnum {  EXPENSE,  INCOME,  };
 
   @BuiltValueField(wireName: r'name')
   String get name;
@@ -56,11 +62,13 @@ class _$CategoryRequestSerializer implements PrimitiveSerializer<CategoryRequest
     CategoryRequest object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
-    yield r'budgetGroup';
-    yield serializers.serialize(
-      object.budgetGroup,
-      specifiedType: const FullType(CategoryRequestBudgetGroupEnum),
-    );
+    if (object.budgetGroup != null) {
+      yield r'budgetGroup';
+      yield serializers.serialize(
+        object.budgetGroup,
+        specifiedType: const FullType(CategoryRequestBudgetGroupEnum),
+      );
+    }
     yield r'color';
     yield serializers.serialize(
       object.color,
@@ -71,6 +79,13 @@ class _$CategoryRequestSerializer implements PrimitiveSerializer<CategoryRequest
       object.icon,
       specifiedType: const FullType(String),
     );
+    if (object.kind != null) {
+      yield r'kind';
+      yield serializers.serialize(
+        object.kind,
+        specifiedType: const FullType(CategoryRequestKindEnum),
+      );
+    }
     yield r'name';
     yield serializers.serialize(
       object.name,
@@ -102,8 +117,9 @@ class _$CategoryRequestSerializer implements PrimitiveSerializer<CategoryRequest
         case r'budgetGroup':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType(CategoryRequestBudgetGroupEnum),
-          ) as CategoryRequestBudgetGroupEnum;
+            specifiedType: const FullType.nullable(CategoryRequestBudgetGroupEnum),
+          ) as CategoryRequestBudgetGroupEnum?;
+          if (valueDes == null) continue;
           result.budgetGroup = valueDes;
           break;
         case r'color':
@@ -119,6 +135,14 @@ class _$CategoryRequestSerializer implements PrimitiveSerializer<CategoryRequest
             specifiedType: const FullType(String),
           ) as String;
           result.icon = valueDes;
+          break;
+        case r'kind':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(CategoryRequestKindEnum),
+          ) as CategoryRequestKindEnum?;
+          if (valueDes == null) continue;
+          result.kind = valueDes;
           break;
         case r'name':
           final valueDes = serializers.deserialize(
@@ -157,7 +181,7 @@ class _$CategoryRequestSerializer implements PrimitiveSerializer<CategoryRequest
 }
 
 
-/// Grupo do método 50/30/20: necessidades, desejos, poupança ou ainda sem classificação
+/// Grupo 50/30/20; obrigatório em categorias de despesa e ignorado nas de receita
 class CategoryRequestBudgetGroupEnum extends EnumClass {
 
   @BuiltValueEnumConst(wireName: r'NEEDS')
@@ -175,5 +199,21 @@ class CategoryRequestBudgetGroupEnum extends EnumClass {
 
   static BuiltSet<CategoryRequestBudgetGroupEnum> get values => _$categoryRequestBudgetGroupEnumValues;
   static CategoryRequestBudgetGroupEnum valueOf(String name) => _$categoryRequestBudgetGroupEnumValueOf(name);
+}
+
+/// Tipo da categoria; sem ele, é de despesa. Não muda depois de criada
+class CategoryRequestKindEnum extends EnumClass {
+
+  @BuiltValueEnumConst(wireName: r'EXPENSE')
+  static const CategoryRequestKindEnum EXPENSE = _$categoryRequestKindEnum_EXPENSE;
+  @BuiltValueEnumConst(wireName: r'INCOME')
+  static const CategoryRequestKindEnum INCOME = _$categoryRequestKindEnum_INCOME;
+
+  static Serializer<CategoryRequestKindEnum> get serializer => _$categoryRequestKindEnumSerializer;
+
+  const CategoryRequestKindEnum._(String name): super(name);
+
+  static BuiltSet<CategoryRequestKindEnum> get values => _$categoryRequestKindEnumValues;
+  static CategoryRequestKindEnum valueOf(String name) => _$categoryRequestKindEnumValueOf(name);
 }
 

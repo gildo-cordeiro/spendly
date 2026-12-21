@@ -318,7 +318,7 @@ example().catch(console.error);
 
 ## listCategories
 
-> Array&lt;Category&gt; listCategories(includeArchived, profile)
+> Array&lt;Category&gt; listCategories(includeArchived, kind, profile)
 
 Lista as categorias do perfil ativo, em ordem alfabética
 
@@ -342,6 +342,8 @@ async function example() {
   const body = {
     // boolean (optional)
     includeArchived: true,
+    // 'EXPENSE' | 'INCOME' (optional)
+    kind: kind_example,
     // 'PERSONAL' | 'COUPLE' (optional)
     profile: profile_example,
   } satisfies ListCategoriesRequest;
@@ -364,6 +366,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **includeArchived** | `boolean` |  | [Optional] [Defaults to `false`] |
+| **kind** | `EXPENSE`, `INCOME` |  | [Optional] [Defaults to `&#39;EXPENSE&#39;`] [Enum: EXPENSE, INCOME] |
 | **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type

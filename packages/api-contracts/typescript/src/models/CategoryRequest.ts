@@ -20,9 +20,9 @@ import { mapValues } from '../runtime';
  */
 export interface CategoryRequest {
     /**
-     * Grupo do método 50/30/20: necessidades, desejos, poupança ou ainda sem classificação
+     * Grupo 50/30/20; obrigatório em categorias de despesa e ignorado nas de receita
      */
-    budgetGroup: CategoryRequestBudgetGroupEnum;
+    budgetGroup?: CategoryRequestBudgetGroupEnum;
     /**
      * 
      */
@@ -31,6 +31,10 @@ export interface CategoryRequest {
      * Nome de um ícone do Material Symbols, como home ou restaurant
      */
     icon: string;
+    /**
+     * Tipo da categoria; sem ele, é de despesa. Não muda depois de criada
+     */
+    kind?: CategoryRequestKindEnum;
     /**
      * 
      */
@@ -49,12 +53,20 @@ export const CategoryRequestBudgetGroupEnum = {
 } as const;
 export type CategoryRequestBudgetGroupEnum = typeof CategoryRequestBudgetGroupEnum[keyof typeof CategoryRequestBudgetGroupEnum];
 
+/**
+ * @export
+ */
+export const CategoryRequestKindEnum = {
+    Expense: 'EXPENSE',
+    Income: 'INCOME',
+} as const;
+export type CategoryRequestKindEnum = typeof CategoryRequestKindEnum[keyof typeof CategoryRequestKindEnum];
+
 
 /**
  * Check if a given object implements the CategoryRequest interface.
  */
 export function instanceOfCategoryRequest(value: object): value is CategoryRequest {
-    if (!('budgetGroup' in value) || value['budgetGroup'] === undefined) return false;
     if (!('color' in value) || value['color'] === undefined) return false;
     if (!('icon' in value) || value['icon'] === undefined) return false;
     if (!('name' in value) || value['name'] === undefined) return false;
@@ -71,9 +83,10 @@ export function CategoryRequestFromJSONTyped(json: any, ignoreDiscriminator: boo
     }
     return {
         
-        'budgetGroup': json['budgetGroup'],
+        'budgetGroup': json['budgetGroup'] == null ? undefined : json['budgetGroup'],
         'color': json['color'],
         'icon': json['icon'],
+        'kind': json['kind'] == null ? undefined : json['kind'],
         'name': json['name'],
     };
 }
@@ -92,6 +105,7 @@ export function CategoryRequestToJSONTyped(value?: CategoryRequest | null, ignor
         'budgetGroup': value['budgetGroup'],
         'color': value['color'],
         'icon': value['icon'],
+        'kind': value['kind'],
         'name': value['name'],
     };
 }

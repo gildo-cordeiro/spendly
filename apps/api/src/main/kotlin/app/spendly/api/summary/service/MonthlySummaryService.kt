@@ -176,8 +176,5 @@ class MonthlySummaryService(
             )
         }
 
-    private fun incomeCents(owner: Ownership, month: YearMonth): Long? {
-        val enabled = users.findByIdOrNull(owner.userId)?.incomeTrackingEnabled == true
-        return if (enabled) incomes.totalOfMonth(owner, month) else null
-    }
+    private fun incomeCents(owner: Ownership, month: YearMonth): Long = incomes.totalOfMonth(owner, month)
 }

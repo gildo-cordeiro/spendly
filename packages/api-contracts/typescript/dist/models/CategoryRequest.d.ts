@@ -16,9 +16,9 @@
  */
 export interface CategoryRequest {
     /**
-     * Grupo do método 50/30/20: necessidades, desejos, poupança ou ainda sem classificação
+     * Grupo 50/30/20; obrigatório em categorias de despesa e ignorado nas de receita
      */
-    budgetGroup: CategoryRequestBudgetGroupEnum;
+    budgetGroup?: CategoryRequestBudgetGroupEnum;
     /**
      *
      */
@@ -27,6 +27,10 @@ export interface CategoryRequest {
      * Nome de um ícone do Material Symbols, como home ou restaurant
      */
     icon: string;
+    /**
+     * Tipo da categoria; sem ele, é de despesa. Não muda depois de criada
+     */
+    kind?: CategoryRequestKindEnum;
     /**
      *
      */
@@ -42,6 +46,14 @@ export declare const CategoryRequestBudgetGroupEnum: {
     readonly Unclassified: "UNCLASSIFIED";
 };
 export type CategoryRequestBudgetGroupEnum = typeof CategoryRequestBudgetGroupEnum[keyof typeof CategoryRequestBudgetGroupEnum];
+/**
+ * @export
+ */
+export declare const CategoryRequestKindEnum: {
+    readonly Expense: "EXPENSE";
+    readonly Income: "INCOME";
+};
+export type CategoryRequestKindEnum = typeof CategoryRequestKindEnum[keyof typeof CategoryRequestKindEnum];
 /**
  * Check if a given object implements the CategoryRequest interface.
  */
