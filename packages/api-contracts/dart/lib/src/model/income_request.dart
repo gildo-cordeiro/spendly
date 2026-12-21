@@ -16,6 +16,7 @@ part 'income_request.g.dart';
 /// * [categoryId] - Categoria de receita ativa do mesmo perfil
 /// * [date] - Data em que a receita entrou
 /// * [description] 
+/// * [recurring] - Receita fixa, que se repete todo mês; sem o campo, a alteração mantém o que já existe
 /// * [referenceMonth] - Mês do orçamento a que a receita pertence; sem ele, vale o mês da data
 @BuiltValue()
 abstract class IncomeRequest implements Built<IncomeRequest, IncomeRequestBuilder> {
@@ -33,6 +34,10 @@ abstract class IncomeRequest implements Built<IncomeRequest, IncomeRequestBuilde
 
   @BuiltValueField(wireName: r'description')
   String get description;
+
+  /// Receita fixa, que se repete todo mês; sem o campo, a alteração mantém o que já existe
+  @BuiltValueField(wireName: r'recurring')
+  bool? get recurring;
 
   /// Mês do orçamento a que a receita pertence; sem ele, vale o mês da data
   @BuiltValueField(wireName: r'referenceMonth')
@@ -83,6 +88,13 @@ class _$IncomeRequestSerializer implements PrimitiveSerializer<IncomeRequest> {
       object.description,
       specifiedType: const FullType(String),
     );
+    if (object.recurring != null) {
+      yield r'recurring';
+      yield serializers.serialize(
+        object.recurring,
+        specifiedType: const FullType(bool),
+      );
+    }
     if (object.referenceMonth != null) {
       yield r'referenceMonth';
       yield serializers.serialize(
@@ -141,6 +153,14 @@ class _$IncomeRequestSerializer implements PrimitiveSerializer<IncomeRequest> {
             specifiedType: const FullType(String),
           ) as String;
           result.description = valueDes;
+          break;
+        case r'recurring':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(bool),
+          ) as bool?;
+          if (valueDes == null) continue;
+          result.recurring = valueDes;
           break;
         case r'referenceMonth':
           final valueDes = serializers.deserialize(

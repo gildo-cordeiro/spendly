@@ -10,6 +10,7 @@ Name | Type
 `categoryId` | string
 `date` | Date
 `description` | string
+`recurring` | boolean
 `referenceMonth` | string
 
 ## Example
@@ -23,6 +24,7 @@ const example = {
   "categoryId": null,
   "date": null,
   "description": null,
+  "recurring": null,
   "referenceMonth": 2026-12,
 } satisfies IncomeRequest
 

@@ -5,6 +5,7 @@ import app.spendly.api.sharedaccount.domain.Ownership
 import java.time.YearMonth
 import java.util.UUID
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 
 internal const val INCOME_OWNED =
@@ -14,6 +15,12 @@ internal const val INCOME_OWNED =
 interface IncomeRepository : JpaRepository<Income, UUID> {
 
     fun existsByCategoryId(categoryId: UUID): Boolean
+
+    fun existsByRecurringIncomeId(recurringIncomeId: UUID): Boolean
+
+    @Modifying
+    @Query("update Income i set i.recurringIncomeId = null where i.recurringIncomeId = :recurringIncomeId")
+    fun unlinkRecurring(recurringIncomeId: UUID): Int
 
     @Query("select i from Income i where i.id = :id and $INCOME_OWNED")
     fun findOwned(id: UUID, owner: Ownership): Income?

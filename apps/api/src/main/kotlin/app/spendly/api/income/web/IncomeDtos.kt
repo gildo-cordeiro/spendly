@@ -25,9 +25,17 @@ data class IncomeRequest(
     val referenceMonth: YearMonth?,
     @field:Schema(description = "Categoria de receita ativa do mesmo perfil")
     val categoryId: UUID?,
+    @field:Schema(description = "Receita fixa, que se repete todo mês; sem o campo, a alteração mantém o que já existe")
+    val recurring: Boolean? = null,
 ) {
-    fun toDetails() =
-        IncomeDetails(description!!.trim(), amountCents!!, date!!, referenceMonth ?: YearMonth.from(date), categoryId)
+    fun toDetails() = IncomeDetails(
+        description!!.trim(),
+        amountCents!!,
+        date!!,
+        referenceMonth ?: YearMonth.from(date),
+        categoryId,
+        recurring,
+    )
 }
 
 @Schema(name = "Income")
@@ -38,6 +46,7 @@ data class IncomeResponse(
     val date: LocalDate,
     val referenceMonth: YearMonth,
     val categoryId: UUID?,
+    @field:Schema(description = "Receita fixa, que se repete todo mês") val recurring: Boolean,
     val createdAt: Instant,
 ) {
     companion object {
@@ -48,6 +57,7 @@ data class IncomeResponse(
             income.date,
             income.referenceMonth,
             income.categoryId,
+            income.recurringIncomeId != null,
             income.createdAt,
         )
     }

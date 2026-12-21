@@ -40,6 +40,10 @@ export interface Income {
      */
     id: string;
     /**
+     * Receita fixa, que se repete todo mês
+     */
+    recurring: boolean;
+    /**
      *
      */
     referenceMonth: string;

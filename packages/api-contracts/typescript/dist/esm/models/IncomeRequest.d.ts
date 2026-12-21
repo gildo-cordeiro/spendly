@@ -32,6 +32,10 @@ export interface IncomeRequest {
      */
     description: string;
     /**
+     * Receita fixa, que se repete todo mês; sem o campo, a alteração mantém o que já existe
+     */
+    recurring?: boolean;
+    /**
      * Mês do orçamento a que a receita pertence; sem ele, vale o mês da data
      */
     referenceMonth?: string;

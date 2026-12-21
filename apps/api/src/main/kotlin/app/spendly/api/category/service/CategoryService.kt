@@ -9,6 +9,7 @@ import app.spendly.api.error.ErrorCode
 import app.spendly.api.expense.repository.ExpenseRepository
 import app.spendly.api.income.repository.IncomeRepository
 import app.spendly.api.recurring.repository.RecurringExpenseRepository
+import app.spendly.api.recurring.repository.RecurringIncomeRepository
 import app.spendly.api.sharedaccount.domain.Ownership
 import java.time.Instant
 import java.time.YearMonth
@@ -27,6 +28,7 @@ class CategoryService(
     private val expenses: ExpenseRepository,
     private val incomes: IncomeRepository,
     private val fixedExpenses: RecurringExpenseRepository,
+    private val fixedIncomes: RecurringIncomeRepository,
 ) {
 
     @Transactional
@@ -74,7 +76,7 @@ class CategoryService(
         val category = find(owner, id)
         if (category.kind == CategoryKind.INCOME) {
             if (moveExpensesTo != null) throw ApiException(ErrorCode.INVALID_CATEGORY)
-            if (incomes.existsByCategoryId(category.id)) throw ApiException(ErrorCode.CATEGORY_IN_USE)
+            if (incomes.existsByCategoryId(category.id) || fixedIncomes.existsByCategoryId(category.id)) throw ApiException(ErrorCode.CATEGORY_IN_USE)
         } else if (moveExpensesTo != null) {
             val target = categories.findOwned(moveExpensesTo, owner)
             if (target == null || target.isArchived || target.id == category.id || target.kind != category.kind) {

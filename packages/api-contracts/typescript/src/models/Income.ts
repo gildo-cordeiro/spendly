@@ -44,6 +44,10 @@ export interface Income {
      */
     id: string;
     /**
+     * Receita fixa, que se repete todo mês
+     */
+    recurring: boolean;
+    /**
      * 
      */
     referenceMonth: string;
@@ -58,6 +62,7 @@ export function instanceOfIncome(value: object): value is Income {
     if (!('date' in value) || value['date'] === undefined) return false;
     if (!('description' in value) || value['description'] === undefined) return false;
     if (!('id' in value) || value['id'] === undefined) return false;
+    if (!('recurring' in value) || value['recurring'] === undefined) return false;
     if (!('referenceMonth' in value) || value['referenceMonth'] === undefined) return false;
     return true;
 }
@@ -78,6 +83,7 @@ export function IncomeFromJSONTyped(json: any, ignoreDiscriminator: boolean): In
         'date': (json['date'] == null ? json['date'] : parseDate(json['date'])),
         'description': json['description'],
         'id': json['id'],
+        'recurring': json['recurring'],
         'referenceMonth': json['referenceMonth'],
     };
 }
@@ -99,6 +105,7 @@ export function IncomeToJSONTyped(value?: Income | null, ignoreDiscriminator: bo
         'date': value['date'] == null ? value['date'] : serializeDate(value['date']),
         'description': value['description'],
         'id': value['id'],
+        'recurring': value['recurring'],
         'referenceMonth': value['referenceMonth'],
     };
 }

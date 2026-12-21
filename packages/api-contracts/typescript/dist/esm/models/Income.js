@@ -26,6 +26,8 @@ export function instanceOfIncome(value) {
         return false;
     if (!('id' in value) || value['id'] === undefined)
         return false;
+    if (!('recurring' in value) || value['recurring'] === undefined)
+        return false;
     if (!('referenceMonth' in value) || value['referenceMonth'] === undefined)
         return false;
     return true;
@@ -44,6 +46,7 @@ export function IncomeFromJSONTyped(json, ignoreDiscriminator) {
         'date': (json['date'] == null ? json['date'] : parseDate(json['date'])),
         'description': json['description'],
         'id': json['id'],
+        'recurring': json['recurring'],
         'referenceMonth': json['referenceMonth'],
     };
 }
@@ -61,6 +64,7 @@ export function IncomeToJSONTyped(value, ignoreDiscriminator = false) {
         'date': value['date'] == null ? value['date'] : serializeDate(value['date']),
         'description': value['description'],
         'id': value['id'],
+        'recurring': value['recurring'],
         'referenceMonth': value['referenceMonth'],
     };
 }

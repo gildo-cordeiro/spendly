@@ -1,0 +1,131 @@
+package app.spendly.api.recurring
+
+import app.spendly.api.TestcontainersConfig
+import app.spendly.api.config.UserTimeZone
+import java.time.YearMonth
+import java.util.UUID
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.context.annotation.Import
+import org.springframework.http.MediaType
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.jdbc.core.queryForObject
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.delete
+import org.springframework.test.web.servlet.get
+import org.springframework.test.web.servlet.post
+import org.springframework.test.web.servlet.put
+import tools.jackson.databind.ObjectMapper
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Import(TestcontainersConfig::class)
+class FixedIncomeTest(
+    @Autowired private val mvc: MockMvc,
+    @Autowired private val jdbc: JdbcTemplate,
+    @Autowired private val json: ObjectMapper,
+) {
+    private val current = YearMonth.now(UserTimeZone.zone)
+    private lateinit var gildo: UUID
+    private lateinit var other: UUID
+
+    @BeforeEach
+    fun setUp() {
+        clean()
+        gildo = register("Gildo", "gildo@example.com")
+        other = register("Outra", "outra@example.com")
+    }
+
+    @AfterEach
+    fun clean() {
+        listOf(
+            "goal_contributions", "goals", "expense_installments", "expenses", "recurring_expenses", "budgets",
+            "incomes", "recurring_incomes", "monthly_plans", "categories", "shared_account_invitations", "shared_account_members",
+            "shared_accounts", "refresh_tokens", "auth_sessions", "email_verification_tokens", "users",
+        ).forEach { jdbc.update("delete from $it") }
+    }
+
+    @Test
+    fun `receita fixa gera o lancamento dos meses seguintes e entra no resumo`() {
+        val first = current.minusMonths(2)
+        val id = create(gildo, "Salário", 500000, "${first.atDay(5)}", fixed = true)
+
+        mvc.get("/v1/incomes/$id") { with(asUser(gildo)) }.andExpect { jsonPath("$.recurring") { value(true) } }
+        mvc.get("/v1/incomes?month=$current") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.length()") { value(1) }
+            jsonPath("$[0].recurring") { value(true) }
+            jsonPath("$[0].date") { value("${current.atDay(5)}") }
+        }
+        mvc.get("/v1/incomes?month=${current.minusMonths(1)}") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.length()") { value(1) } }
+        mvc.get("/v1/incomes?month=$current") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.length()") { value(1) } }
+        mvc.get("/v1/summaries/$current") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.incomeCents") { value(500000) } }
+        mvc.get("/v1/incomes?month=$current") { with(asUser(other)) }
+            .andExpect { jsonPath("$.length()") { value(0) } }
+    }
+
+    @Test
+    fun `desmarcar a fixa encerra a repeticao e alterar sem o campo mantem`() {
+        val date = "${current.minusMonths(1).atDay(5)}"
+        val id = create(gildo, "Salário", 500000, date, fixed = true)
+
+        update(gildo, id, "Salário", 510000, date, fixed = null)
+        mvc.get("/v1/incomes/$id") { with(asUser(gildo)) }.andExpect { jsonPath("$.recurring") { value(true) } }
+
+        update(gildo, id, "Salário", 510000, date, fixed = false)
+        mvc.get("/v1/incomes/$id") { with(asUser(gildo)) }.andExpect { jsonPath("$.recurring") { value(false) } }
+        mvc.get("/v1/incomes?month=$current") { with(asUser(gildo)) }.andExpect { jsonPath("$.length()") { value(0) } }
+    }
+
+    @Test
+    fun `excluir o lancamento gerado nao o recria`() {
+        create(gildo, "Salário", 500000, "${current.minusMonths(1).atDay(5)}", fixed = true)
+        mvc.get("/v1/incomes?month=$current") { with(asUser(gildo)) }.andExpect { jsonPath("$.length()") { value(1) } }
+        val generated = jdbc.queryForObject<UUID>("select id from incomes where income_date = ?", current.atDay(5))!!
+
+        mvc.delete("/v1/incomes/$generated") { with(asUser(gildo)) }.andExpect { status { isNoContent() } }
+
+        mvc.get("/v1/incomes?month=$current") { with(asUser(gildo)) }.andExpect { jsonPath("$.length()") { value(0) } }
+    }
+
+    private fun body(description: String, amountCents: Long, date: String, fixed: Boolean?): String {
+        val recurringField = if (fixed == null) "" else ""","recurring":$fixed"""
+        return """{"description":"$description","amountCents":$amountCents,"date":"$date"$recurringField}"""
+    }
+
+    private fun create(user: UUID, description: String, amountCents: Long, date: String, fixed: Boolean?): UUID {
+        val response = mvc.post("/v1/incomes") {
+            with(asUser(user))
+            contentType = MediaType.APPLICATION_JSON
+            content = body(description, amountCents, date, fixed)
+        }.andExpect { status { isCreated() } }.andReturn().response.contentAsString
+        return UUID.fromString(json.readTree(response)["id"].asString())
+    }
+
+    private fun update(user: UUID, id: UUID, description: String, amountCents: Long, date: String, fixed: Boolean?) {
+        mvc.put("/v1/incomes/$id") {
+            with(asUser(user))
+            contentType = MediaType.APPLICATION_JSON
+            content = body(description, amountCents, date, fixed)
+        }.andExpect { status { isOk() } }
+    }
+
+    private fun register(name: String, email: String): UUID {
+        val response = mvc.post("/v1/auth/register") {
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"name": "$name", "email": "$email", "password": "senha-forte-123"}"""
+        }.andExpect { status { isCreated() } }.andReturn().response.contentAsString
+        return UUID.fromString(json.readTree(response)["id"].asString())
+    }
+
+    private fun asUser(user: UUID) = jwt().jwt { it.subject(user.toString()) }
+}

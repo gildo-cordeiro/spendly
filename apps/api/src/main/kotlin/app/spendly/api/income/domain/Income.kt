@@ -44,6 +44,10 @@ class Income(
     var categoryId: UUID? = details.categoryId
         protected set
 
+    @Column(name = "recurring_income_id")
+    var recurringIncomeId: UUID? = null
+        protected set
+
     @Column(name = "shared_account_id", updatable = false)
     var sharedAccountId: UUID? = sharedAccountId
         protected set
@@ -59,6 +63,10 @@ class Income(
     @Column(name = "updated_at", nullable = false)
     var updatedAt: Instant = now
         protected set
+
+    fun linkToRecurring(recurringIncomeId: UUID?) {
+        this.recurringIncomeId = recurringIncomeId
+    }
 
     fun update(details: IncomeDetails, now: Instant) {
         description = details.description
@@ -76,4 +84,5 @@ data class IncomeDetails(
     val date: LocalDate,
     val referenceMonth: YearMonth,
     val categoryId: UUID? = null,
+    val recurring: Boolean? = null,
 )
