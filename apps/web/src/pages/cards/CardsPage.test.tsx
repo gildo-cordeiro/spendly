@@ -1,0 +1,77 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { RouterProvider, createMemoryRouter } from 'react-router'
+import { describe, expect, it, vi } from 'vitest'
+import { ApiError } from '../../api/apiFailure'
+import { AuthProvider } from '../../auth/AuthProvider'
+import { signedInSession } from '../../test/fakeAuth'
+import { fakeExpensesGateway, nubank } from '../../test/fakeExpenses'
+import { ExpensesGatewayContext } from '../expenses/expensesGateway'
+import { CardsPage } from './CardsPage'
+
+function renderPage(gateway = fakeExpensesGateway()) {
+  const router = createMemoryRouter([{ path: '/cartoes', element: <CardsPage /> }], { initialEntries: ['/cartoes'] })
+  render(
+    <AuthProvider session={signedInSession()}>
+      <ExpensesGatewayContext value={gateway}>
+        <RouterProvider router={router} />
+      </ExpensesGatewayContext>
+    </AuthProvider>,
+  )
+  return gateway
+}
+
+describe('CardsPage', () => {
+  it('lista os cartões com fechamento e vencimento', async () => {
+    renderPage()
+    expect(await screen.findByText('Nubank •••• 1234')).toBeTruthy()
+    expect(screen.getByText('Mastercard · fecha dia 25 · vence dia 5')).toBeTruthy()
+  })
+
+  it('valida e cadastra um cartão', async () => {
+    const gateway = renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Novo cartão' }))
+    const form = await screen.findByRole('form', { name: 'Novo cartão' })
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar cartão' }))
+    expect(within(form).getByText('Informe o apelido.')).toBeTruthy()
+    expect(within(form).getByText('Escolha a bandeira.')).toBeTruthy()
+    expect(gateway.createCard).not.toHaveBeenCalled()
+
+    fireEvent.change(within(form).getByLabelText('Apelido'), { target: { value: ' Inter ' } })
+    fireEvent.change(within(form).getByLabelText('Bandeira'), { target: { value: 'VISA' } })
+    fireEvent.change(within(form).getByLabelText('Dia de fechamento'), { target: { value: '10' } })
+    fireEvent.change(within(form).getByLabelText('Dia de vencimento'), { target: { value: '17' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar cartão' }))
+
+    expect(await screen.findByText('Cartão Inter criado.')).toBeTruthy()
+    expect(gateway.createCard).toHaveBeenCalledWith({
+      name: 'Inter',
+      brand: 'VISA',
+      lastDigits: undefined,
+      color: '#5275D8',
+      closingDay: 10,
+      dueDay: 17,
+    })
+  })
+
+  it('mostra o erro de nome repetido no campo', async () => {
+    const createCard = vi
+      .fn()
+      .mockRejectedValue(new ApiError({ kind: 'request', message: 'Já existe um cartão ativo com este nome.', code: 'CARD_NAME_TAKEN' }))
+    renderPage(fakeExpensesGateway({ createCard }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Novo cartão' }))
+    const form = await screen.findByRole('form', { name: 'Novo cartão' })
+    fireEvent.change(within(form).getByLabelText('Apelido'), { target: { value: 'Nubank' } })
+    fireEvent.change(within(form).getByLabelText('Bandeira'), { target: { value: 'ELO' } })
+    fireEvent.change(within(form).getByLabelText('Dia de fechamento'), { target: { value: '10' } })
+    fireEvent.change(within(form).getByLabelText('Dia de vencimento'), { target: { value: '17' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar cartão' }))
+    expect(await within(form).findByText('Já existe um cartão ativo com este nome.')).toBeTruthy()
+  })
+
+  it('arquiva um cartão', async () => {
+    const gateway = renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Arquivar Nubank' }))
+    await waitFor(() => expect(gateway.archiveCard).toHaveBeenCalledWith(nubank.id))
+    expect(await screen.findByText(/Cartão Nubank arquivado/)).toBeTruthy()
+  })
+})

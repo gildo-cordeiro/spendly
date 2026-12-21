@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../api/apiFailure'
 import { AuthProvider } from '../../auth/AuthProvider'
 import { signedInSession } from '../../test/fakeAuth'
-import { expense, fakeExpensesGateway, food, monthly, summary, tvInstallments } from '../../test/fakeExpenses'
+import { expense, fakeExpensesGateway, food, monthly, nubank, summary, tvInstallments } from '../../test/fakeExpenses'
 import { ExpensesGatewayContext } from './expensesGateway'
 import { ExpensesPage, pageSize } from './ExpensesPage'
 
@@ -177,6 +177,39 @@ describe('planilha de despesas', () => {
     expect(screen.queryByRole('form', { name: 'Nova despesa' })).toBeNull()
     await waitFor(() => expect(gateway.listExpenses).toHaveBeenCalledTimes(2))
     expect(gateway.monthlySummary).toHaveBeenCalledTimes(2)
+  })
+
+  it('oferece o cartão só no crédito e envia o cartão escolhido', async () => {
+    const gateway = renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Nova despesa' }))
+    const form = await screen.findByRole('form', { name: 'Nova despesa' })
+
+    expect(within(form).queryByLabelText('Cartão')).toBeNull()
+    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'CREDIT' } })
+    fireEvent.change(await within(form).findByLabelText('Cartão'), { target: { value: nubank.id } })
+    fireEvent.change(within(form).getByLabelText('Descrição'), { target: { value: 'Notebook' } })
+    fireEvent.change(within(form).getByLabelText('Valor total'), { target: { value: '300000' } })
+    fireEvent.change(within(form).getByLabelText('Categoria'), { target: { value: food.id } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
+
+    await waitFor(() => expect(gateway.createExpense).toHaveBeenCalled())
+    expect(gateway.createExpense).toHaveBeenCalledWith(expect.objectContaining({ paymentMethod: 'CREDIT', cardId: nubank.id }))
+  })
+
+  it('não envia o cartão quando a forma de pagamento deixa de ser crédito', async () => {
+    const gateway = renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Nova despesa' }))
+    const form = await screen.findByRole('form', { name: 'Nova despesa' })
+    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'CREDIT' } })
+    fireEvent.change(await within(form).findByLabelText('Cartão'), { target: { value: nubank.id } })
+    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'PIX' } })
+    fireEvent.change(within(form).getByLabelText('Descrição'), { target: { value: 'Mercado' } })
+    fireEvent.change(within(form).getByLabelText('Valor total'), { target: { value: '5000' } })
+    fireEvent.change(within(form).getByLabelText('Categoria'), { target: { value: food.id } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
+
+    await waitFor(() => expect(gateway.createExpense).toHaveBeenCalled())
+    expect(vi.mocked(gateway.createExpense).mock.calls[0][0].cardId).toBeUndefined()
   })
 
   it('mostra nos campos os erros de validação da API', async () => {

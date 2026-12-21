@@ -113,6 +113,8 @@ function QuickAddDialog({ kind, onClose, onSaved }: QuickAddDialogProps) {
     gateway.listCategories(false, kind === 'income' ? 'INCOME' : 'EXPENSE'),
   )
 
+  const cards = useApiResource(`quick-add-cards:${openedId}`, () => gateway.listCards())
+
   useEffect(() => {
     const dialog = dialogRef.current
     if (!dialog || dialog.open) return
@@ -148,6 +150,7 @@ function QuickAddDialog({ kind, onClose, onSaved }: QuickAddDialogProps) {
     content = (
       <ExpenseForm
         categories={categories.data}
+        cards={cards.data}
         defaultDate={defaultDateFor(month)}
         onSubmit={(request) => submit(async () => void (await gateway.createExpense(request)), 'Despesa cadastrada.')}
         onCancel={onClose}
