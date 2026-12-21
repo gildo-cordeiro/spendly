@@ -514,8 +514,8 @@ class GoalsApi {
   /// Por padrão sem as arquivadas. O progresso vem da soma dos aportes manuais.
   ///
   /// Parameters:
-  /// * [profile] 
   /// * [includeArchived] 
+  /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -526,8 +526,8 @@ class GoalsApi {
   /// Returns a [Future] containing a [Response] with a [BuiltList<Goal>] as data
   /// Throws [DioException] if API call or serialization fails
   Future<Response<BuiltList<Goal>>> listGoals({ 
-    String? profile = 'PERSONAL',
     bool? includeArchived = false,
+    String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -555,8 +555,8 @@ class GoalsApi {
     );
 
     final _queryParameters = <String, dynamic>{
-      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
       if (includeArchived != null) r'includeArchived': encodeQueryParameter(_serializers, includeArchived, const FullType(bool)),
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
     };
 
     final _response = await _dio.request<Object>(

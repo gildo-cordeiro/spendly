@@ -293,11 +293,11 @@ class GoalsApi extends runtime.BaseAPI {
     listGoalsRequestOpts(requestParameters) {
         return __awaiter(this, void 0, void 0, function* () {
             const queryParameters = {};
-            if (requestParameters['profile'] != null) {
-                queryParameters['profile'] = requestParameters['profile'];
-            }
             if (requestParameters['includeArchived'] != null) {
                 queryParameters['includeArchived'] = requestParameters['includeArchived'];
+            }
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
             }
             const headerParameters = {};
             if (this.configuration && this.configuration.accessToken) {

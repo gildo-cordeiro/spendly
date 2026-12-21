@@ -388,7 +388,7 @@ example().catch(console.error);
 
 ## listGoals
 
-> Array&lt;Goal&gt; listGoals(profile, includeArchived)
+> Array&lt;Goal&gt; listGoals(includeArchived, profile)
 
 Lista as metas do perfil ativo, da mais recente para a mais antiga
 
@@ -412,10 +412,10 @@ async function example() {
   const api = new GoalsApi(config);
 
   const body = {
-    // 'PERSONAL' | 'COUPLE' (optional)
-    profile: profile_example,
     // boolean (optional)
     includeArchived: true,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
   } satisfies ListGoalsRequest;
 
   try {
@@ -435,8 +435,8 @@ example().catch(console.error);
 
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
-| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 | **includeArchived** | `boolean` |  | [Optional] [Defaults to `false`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
 
