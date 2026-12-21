@@ -82,14 +82,17 @@ internal class CategoryController(
     ): CategoryResponse = CategoryResponse.from(categories.get(profiles.resolve(jwt.userId, profile), id))
 
     @PutMapping(path = ["/{id}"], produces = [MediaType.APPLICATION_JSON_VALUE])
-    @Operation(operationId = "updateCategory", summary = "Altera nome, cor, ícone e grupo 50/30/20")
+    @Operation(operationId = "updateCategory", summary = "Altera nome, cor, ícone e grupo 50/30/20", description = "O tipo da categoria não muda; categorias de receita ignoram o grupo.")
     fun update(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable id: UUID,
         @RequestParam(defaultValue = "PERSONAL") profile: Profile,
         @Valid @RequestBody request: CategoryRequest,
-    ): CategoryResponse =
-        CategoryResponse.from(categories.update(profiles.resolve(jwt.userId, profile), id, request.toDetails()))
+    ): CategoryResponse {
+        val owner = profiles.resolve(jwt.userId, profile)
+        val details = request.toDetails(existingKind = categories.get(owner, id).kind)
+        return CategoryResponse.from(categories.update(owner, id, details))
+    }
 
     @PostMapping(path = ["/{id}/archive"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(

@@ -751,6 +751,7 @@ paths:
       tags:
       - categories
     put:
+      description: O tipo da categoria não muda; categorias de receita ignoram o grupo.
       operationId: updateCategory
       parameters:
       - in: path

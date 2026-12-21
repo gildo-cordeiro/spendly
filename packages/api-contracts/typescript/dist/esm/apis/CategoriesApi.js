@@ -422,6 +422,7 @@ export class CategoriesApi extends runtime.BaseAPI {
         });
     }
     /**
+     * O tipo da categoria não muda; categorias de receita ignoram o grupo.
      * Altera nome, cor, ícone e grupo 50/30/20
      */
     updateCategoryRaw(requestParameters, initOverrides) {
@@ -432,6 +433,7 @@ export class CategoriesApi extends runtime.BaseAPI {
         });
     }
     /**
+     * O tipo da categoria não muda; categorias de receita ignoram o grupo.
      * Altera nome, cor, ícone e grupo 50/30/20
      */
     updateCategory(requestParameters, initOverrides) {

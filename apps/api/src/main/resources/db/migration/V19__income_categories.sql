@@ -14,7 +14,11 @@ create index incomes_category_id_idx on incomes (category_id) where category_id 
 insert into categories (id, user_id, shared_account_id, name, color, icon, budget_group, kind, created_at, updated_at)
 select gen_random_uuid(), owners.user_id, owners.shared_account_id, d.name, d.color, d.icon, 'UNCLASSIFIED', 'INCOME',
        now(), now()
-from (select distinct on (user_id, shared_account_id) user_id, shared_account_id from categories) owners
+from (
+  select id as user_id, null::uuid as shared_account_id from users
+  union all
+  select (array_agg(user_id order by user_id::text))[1], shared_account_id from categories where shared_account_id is not null group by shared_account_id
+) owners
 cross join (values
   ('Salário', '#2E9E6B', 'payments'),
   ('Extra', '#3A8FB7', 'add_card'),

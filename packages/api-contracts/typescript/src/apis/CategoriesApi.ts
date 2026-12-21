@@ -604,6 +604,7 @@ export class CategoriesApi extends runtime.BaseAPI {
     }
 
     /**
+     * O tipo da categoria não muda; categorias de receita ignoram o grupo.
      * Altera nome, cor, ícone e grupo 50/30/20
      */
     async updateCategoryRaw(requestParameters: UpdateCategoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Category>> {
@@ -614,6 +615,7 @@ export class CategoriesApi extends runtime.BaseAPI {
     }
 
     /**
+     * O tipo da categoria não muda; categorias de receita ignoram o grupo.
      * Altera nome, cor, ícone e grupo 50/30/20
      */
     async updateCategory(requestParameters: UpdateCategoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Category> {

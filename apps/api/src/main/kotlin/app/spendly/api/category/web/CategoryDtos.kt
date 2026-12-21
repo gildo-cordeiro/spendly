@@ -4,9 +4,9 @@ import app.spendly.api.category.domain.BudgetGroup
 import app.spendly.api.category.domain.Category
 import app.spendly.api.category.domain.CategoryDetails
 import app.spendly.api.category.domain.CategoryKind
+import app.spendly.api.category.service.CategorySpending
 import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
-import app.spendly.api.category.service.CategorySpending
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
@@ -31,8 +31,9 @@ data class CategoryRequest(
     @field:Schema(description = "Tipo da categoria; sem ele, é de despesa. Não muda depois de criada")
     val kind: CategoryKind?,
 ) {
-    fun toDetails(): CategoryDetails {
-        val resolvedKind = kind ?: CategoryKind.EXPENSE
+    fun toDetails(existingKind: CategoryKind? = null): CategoryDetails {
+        if (existingKind != null && kind != null && kind != existingKind) throw ApiException(ErrorCode.VALIDATION_FAILED)
+        val resolvedKind = existingKind ?: kind ?: CategoryKind.EXPENSE
         val group = when (resolvedKind) {
             CategoryKind.INCOME -> BudgetGroup.UNCLASSIFIED
             CategoryKind.EXPENSE -> budgetGroup ?: throw ApiException(ErrorCode.VALIDATION_FAILED)

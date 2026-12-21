@@ -28,7 +28,8 @@ class CategoryService(
 
     @Transactional
     fun createDefaults(owner: Ownership, now: Instant) {
-        categories.saveAll((DEFAULT_CATEGORIES + DEFAULT_INCOME_CATEGORIES).map { Category(owner.userId, it, now, owner.sharedAccountId) })
+        val defaults = DEFAULT_CATEGORIES + DEFAULT_INCOME_CATEGORIES
+        categories.saveAll(defaults.map { Category(owner.userId, it, now, owner.sharedAccountId) })
     }
 
     @Transactional(readOnly = true)
@@ -69,6 +70,7 @@ class CategoryService(
     fun delete(owner: Ownership, id: UUID, moveExpensesTo: UUID?) {
         val category = find(owner, id)
         if (category.kind == CategoryKind.INCOME) {
+            if (moveExpensesTo != null) throw ApiException(ErrorCode.INVALID_CATEGORY)
             if (incomes.existsByCategoryId(category.id)) throw ApiException(ErrorCode.CATEGORY_IN_USE)
         } else if (moveExpensesTo != null) {
             val target = categories.findOwned(moveExpensesTo, owner)

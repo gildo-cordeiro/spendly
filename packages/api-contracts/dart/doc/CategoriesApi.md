@@ -336,6 +336,8 @@ Name | Type | Description  | Notes
 
 Altera nome, cor, ícone e grupo 50/30/20
 
+O tipo da categoria não muda; categorias de receita ignoram o grupo.
+
 ### Example
 ```dart
 import 'package:spendly_api/api.dart';
