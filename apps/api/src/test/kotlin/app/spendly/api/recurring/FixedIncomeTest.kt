@@ -5,6 +5,7 @@ import app.spendly.api.config.UserTimeZone
 import java.time.YearMonth
 import java.util.UUID
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -71,6 +72,52 @@ class FixedIncomeTest(
             .andExpect { jsonPath("$.incomeCents") { value(500000) } }
         mvc.get("/v1/incomes?month=$current") { with(asUser(other)) }
             .andExpect { jsonPath("$.length()") { value(0) } }
+    }
+
+    @Test
+    fun `receita fixa aparece em qualquer mes futuro sem gerar os intermediarios`() {
+        create(gildo, "Salário", 500000, "${current.atDay(5)}", fixed = true)
+
+        mvc.get("/v1/incomes?month=${current.plusMonths(1)}") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.length()") { value(1) }
+            jsonPath("$[0].date") { value("${current.plusMonths(1).atDay(5)}") }
+        }
+        mvc.get("/v1/summaries/${current.plusMonths(3)}") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.incomeCents") { value(500000) } }
+        mvc.get("/v1/incomes?month=${current.plusMonths(30)}") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.length()") { value(1) } }
+        mvc.get("/v1/incomes?month=${current.plusMonths(1)}") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.length()") { value(1) } }
+        val stored = jdbc.queryForObject<Int>("select count(*) from incomes")
+        assertEquals(4, stored)
+        mvc.get("/v1/incomes?month=${current.plusMonths(2)}") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.length()") { value(1) } }
+    }
+
+    @Test
+    fun `desmarcar a fixa apaga as ocorrencias futuras ja abertas`() {
+        val id = create(gildo, "Salário", 500000, "${current.atDay(5)}", fixed = true)
+        mvc.get("/v1/incomes?month=${current.plusMonths(2)}") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.length()") { value(1) } }
+
+        update(gildo, id, "Salário", 500000, "${current.atDay(5)}", fixed = false)
+
+        mvc.get("/v1/incomes?month=${current.plusMonths(2)}") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.length()") { value(0) } }
+        mvc.get("/v1/incomes?month=$current") { with(asUser(gildo)) }.andExpect { jsonPath("$.length()") { value(1) } }
+    }
+
+    @Test
+    fun `excluir a ocorrencia de um mes futuro nao a recria e o mes seguinte continua`() {
+        create(gildo, "Salário", 500000, "${current.atDay(5)}", fixed = true)
+        val next = current.plusMonths(1)
+        mvc.get("/v1/incomes?month=$next") { with(asUser(gildo)) }.andExpect { jsonPath("$.length()") { value(1) } }
+        val generated = jdbc.queryForObject<UUID>("select id from incomes where income_date = ?", next.atDay(5))!!
+        mvc.delete("/v1/incomes/$generated") { with(asUser(gildo)) }.andExpect { status { isNoContent() } }
+
+        mvc.get("/v1/incomes?month=$next") { with(asUser(gildo)) }.andExpect { jsonPath("$.length()") { value(0) } }
+        mvc.get("/v1/incomes?month=${next.plusMonths(1)}") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.length()") { value(1) } }
     }
 
     @Test

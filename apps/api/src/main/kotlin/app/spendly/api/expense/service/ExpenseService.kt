@@ -40,7 +40,7 @@ class ExpenseService(
         categoryId: UUID?,
         paymentMethod: PaymentMethod?,
     ): List<MonthlyExpense> {
-        fixedExpenses.generateDue(owner)
+        fixedExpenses.generateDue(owner, month)
         val dueInMonth = installments.findDueBetween(owner, month.atDay(1), month.atEndOfMonth())
             .associateBy { it.expenseId }
         if (dueInMonth.isEmpty()) return emptyList()

@@ -36,6 +36,12 @@ interface ExpenseRepository : JpaRepository<Expense, UUID>, JpaSpecificationExec
     @Query("update Expense e set e.recurringExpenseId = null where e.recurringExpenseId = :recurringExpenseId")
     fun unlinkRecurring(recurringExpenseId: UUID): Int
 
+    @Query(
+        "select e.id from Expense e where e.recurringExpenseId = :recurringExpenseId and e.date > :after " +
+            "and not exists (select 1 from ExpenseInstallment i where i.expenseId = e.id and i.paidAt is not null)",
+    )
+    fun findUnpaidAfter(recurringExpenseId: UUID, after: java.time.LocalDate): List<UUID>
+
     @Query("select e.id from Expense e where $EXPENSE_OWNED and e.createdAt >= :from and e.createdAt < :until")
     fun findIdsRegisteredBetween(owner: Ownership, from: Instant, until: Instant): Set<UUID>
 

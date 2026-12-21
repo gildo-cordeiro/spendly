@@ -23,6 +23,8 @@ interface ExpenseInstallmentRepository : JpaRepository<ExpenseInstallment, UUID>
 
     fun deleteByExpenseId(expenseId: UUID)
 
+    fun deleteByExpenseIdIn(expenseIds: Collection<UUID>)
+
     @Query(
         """
         select i from ExpenseInstallment i, Expense e

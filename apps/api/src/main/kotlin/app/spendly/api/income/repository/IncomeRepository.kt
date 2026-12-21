@@ -22,6 +22,10 @@ interface IncomeRepository : JpaRepository<Income, UUID> {
     @Query("update Income i set i.recurringIncomeId = null where i.recurringIncomeId = :recurringIncomeId")
     fun unlinkRecurring(recurringIncomeId: UUID): Int
 
+    @Modifying
+    @Query("delete from Income i where i.recurringIncomeId = :recurringIncomeId and i.date > :after")
+    fun deleteAfter(recurringIncomeId: UUID, after: java.time.LocalDate): Int
+
     @Query("select i from Income i where i.id = :id and $INCOME_OWNED")
     fun findOwned(id: UUID, owner: Ownership): Income?
 

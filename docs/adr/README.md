@@ -63,3 +63,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0035](0035-receitas-com-categoria-e-sempre-ativas.md) | Receitas com categoria (kind) e sempre ativas | Aceita |
 | [0036](0036-receita-fixa-no-formulario.md) | Receita fixa marcada no formulário, repetida todo mês pela API | Aceita |
 | [0037](0037-botao-unico-e-aba-planejamento.md) | Botão + único de lançamento (app e web) e Planejamento em aba própria | Aceita |
+| [0038](0038-fixas-geradas-ao-abrir-o-mes.md) | Fixas geradas ao abrir o mês, sem limite de meses | Aceita |

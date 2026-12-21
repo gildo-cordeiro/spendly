@@ -21,5 +21,6 @@ Receitas também se repetem (salário, aluguel recebido). A despesa fixa já fun
 
 ## Consequências
 
+- Ao abrir qualquer mês futuro a API gera só a ocorrência daquele mês, sem gerar os intermediários; ver [0038](0038-fixas-geradas-ao-abrir-o-mes.md).
 - Alterar a receita fixa vale para os meses seguintes; os já gerados ficam como estão.
 - Receitas fixas não entram em previsão de compromissos.

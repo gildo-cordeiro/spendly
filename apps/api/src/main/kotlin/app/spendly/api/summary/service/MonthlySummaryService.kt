@@ -80,8 +80,8 @@ class MonthlySummaryService(
 
     @Transactional(readOnly = true)
     fun summarize(owner: Ownership, month: YearMonth): MonthlySummary {
-        fixedExpenses.generateDue(owner)
-        fixedIncomes.generateDue(owner)
+        fixedExpenses.generateDue(owner, month)
+        fixedIncomes.generateDue(owner, month)
         val due = installments.findDueBetween(owner, month.atDay(1), month.atEndOfMonth())
         val upcoming = installments.findUpcomingPending(
             owner,

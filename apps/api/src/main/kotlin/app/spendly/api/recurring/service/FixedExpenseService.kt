@@ -27,6 +27,7 @@ class FixedExpenseService(
     private val recurring: RecurringExpenseRepository,
     private val expenses: ExpenseRepository,
     private val installments: ExpenseInstallmentRepository,
+    private val occurrences: RecurringOccurrences,
     transactionManager: PlatformTransactionManager,
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
@@ -34,21 +35,37 @@ class FixedExpenseService(
         propagationBehavior = TransactionDefinition.PROPAGATION_REQUIRES_NEW
     }
 
-    fun generateDue(owner: Ownership) {
+    fun generateDue(owner: Ownership, through: YearMonth? = null) {
         val current = YearMonth.now(UserTimeZone.zone)
-        if (!recurring.existsDueForGeneration(owner, current.atDay(1))) return
+        val target = GenerationHorizon.target(through)
         try {
-            ownTransaction.executeWithoutResult { generate(owner, current) }
+            if (recurring.existsDueForGeneration(owner, current.atDay(1))) {
+                ownTransaction.executeWithoutResult { catchUp(owner, current) }
+            }
+            if (target > current && recurring.existsDueForGeneration(owner, target.atDay(1))) {
+                ownTransaction.executeWithoutResult { generateMonth(owner, target) }
+            }
         } catch (e: RuntimeException) {
-            logger.warn("Falha ao gerar as despesas fixas do mês {}", current, e)
+            logger.warn("Falha ao gerar as despesas fixas até o mês {}", target, e)
         }
     }
 
-    private fun generate(owner: Ownership, current: YearMonth) {
+    private fun catchUp(owner: Ownership, current: YearMonth) {
         val now = Instant.now()
         recurring.findDueForGeneration(owner, current.atDay(1)).forEach { fixed ->
-            generateMonths(fixed, current, owner, now)
+            var month = fixed.nextMonthToGenerate()
+            while (month <= current) {
+                createOccurrence(fixed, month, owner, now)
+                month = month.plusMonths(1)
+            }
             fixed.markGenerated(current, now)
+        }
+    }
+
+    private fun generateMonth(owner: Ownership, month: YearMonth) {
+        val now = Instant.now()
+        recurring.findDueForGeneration(owner, month.atDay(1)).forEach { fixed ->
+            createOccurrence(fixed, month, owner, now)
         }
     }
 
@@ -71,25 +88,22 @@ class FixedExpenseService(
         if (!expenses.existsByRecurringExpenseId(id)) fixed.setActive(false, Instant.now())
     }
 
-    private fun generateMonths(fixed: RecurringExpense, current: YearMonth, owner: Ownership, now: Instant) {
-        var month = fixed.nextMonthToGenerate()
-        while (month <= current) {
-            val details = ExpenseDetails(
-                description = fixed.description,
-                amountCents = fixed.amountCents,
-                categoryId = fixed.categoryId,
-                paymentMethod = fixed.paymentMethod,
-                date = fixed.dueDateIn(month),
-                installmentCount = 1,
-            )
-            val expense = Expense(fixed.userId, details, now, owner.sharedAccountId)
-            expense.linkToRecurring(fixed.id)
-            expenses.save(expense)
-            installments.saveAll(
-                InstallmentPlan.of(expense.amountCents, 1, expense.date).map { ExpenseInstallment(expense.id, it) },
-            )
-            month = month.plusMonths(1)
-        }
+    private fun createOccurrence(fixed: RecurringExpense, month: YearMonth, owner: Ownership, now: Instant) {
+        if (!occurrences.claim(RecurringOccurrences.Kind.EXPENSE, fixed.id, month)) return
+        val details = ExpenseDetails(
+            description = fixed.description,
+            amountCents = fixed.amountCents,
+            categoryId = fixed.categoryId,
+            paymentMethod = fixed.paymentMethod,
+            date = fixed.dueDateIn(month),
+            installmentCount = 1,
+        )
+        val expense = Expense(fixed.userId, details, now, owner.sharedAccountId)
+        expense.linkToRecurring(fixed.id)
+        expenses.save(expense)
+        installments.saveAll(
+            InstallmentPlan.of(expense.amountCents, 1, expense.date).map { ExpenseInstallment(expense.id, it) },
+        )
     }
 
     private fun link(owner: Ownership, expense: Expense) {
@@ -108,6 +122,12 @@ class FixedExpenseService(
 
     private fun stop(fixed: RecurringExpense, expense: Expense) {
         fixed.setActive(false, Instant.now())
+        val lastKept = maxOf(YearMonth.now(UserTimeZone.zone), YearMonth.from(expense.date)).atEndOfMonth()
+        val removable = expenses.findUnpaidAfter(fixed.id, lastKept)
+        if (removable.isNotEmpty()) {
+            installments.deleteByExpenseIdIn(removable)
+            expenses.deleteAllById(removable)
+        }
         expenses.unlinkRecurring(fixed.id)
         expense.linkToRecurring(null)
     }
