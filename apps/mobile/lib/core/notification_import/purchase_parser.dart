@@ -7,7 +7,7 @@ class PurchaseParser {
 
   static final _amount = RegExp(r'R\$\s*(\d{1,3}(?:\.\d{3})*|\d+),(\d{2})');
   static final _merchant = RegExp(
-    r'\bem\s+(.+?)(?=\s*(?:[,.;\n]|\sno\sdia\s|\sfinal\s|\scart[ãa]o\s|$))',
+    r'\bem\s+(.+?)(?=\s*(?:[,.;\n]|\sno\sdia\s|\spara\s|\sfinal\s|\scart[ãa]o\s|$))',
     caseSensitive: false,
   );
   static final _pixRecipient = RegExp(
@@ -18,6 +18,7 @@ class PurchaseParser {
     r'no dia (\d{1,2})/(\d{1,2})',
     caseSensitive: false,
   );
+  static final _pending = RegExp(r'\s*\*\s*PENDING\b', caseSensitive: false);
   static final _lastDigits = RegExp(
     r'(?:final|cart[ãa]o)\s*\D{0,12}?(\d{4})\b',
     caseSensitive: false,
@@ -47,10 +48,10 @@ class PurchaseParser {
     }
     final withoutAmount = notification.text.replaceAll(_amount, '');
     final isPix = RegExp('pix', caseSensitive: false).hasMatch(body);
-    final name = (isPix ? _pixRecipient : _merchant)
+    final rawName = (isPix ? _pixRecipient : _merchant)
         .firstMatch(withoutAmount)
-        ?.group(1)
-        ?.trim();
+        ?.group(1);
+    final name = rawName == null ? null : _cleanName(rawName);
     return PurchaseDraft(
       id:
           '${notification.packageName}:'
@@ -63,7 +64,29 @@ class PurchaseParser {
       amountCents: amountCents,
       date: _purchaseDate(notification),
       cardLastDigits: _lastDigits.firstMatch(body)?.group(1),
+      paymentMethod: isPix ? 'PIX' : _paymentMethod(body),
     );
+  }
+
+  String? _paymentMethod(String body) {
+    if (RegExp(r'cr[ée]dito', caseSensitive: false).hasMatch(body)) {
+      return 'CREDIT';
+    }
+    if (RegExp(r'd[ée]bito', caseSensitive: false).hasMatch(body)) {
+      return 'DEBIT';
+    }
+    return null;
+  }
+
+  String _cleanName(String raw) {
+    final words = <String>[];
+    for (final word
+        in raw.replaceAll(_pending, '').trim().split(RegExp(r'\s+'))) {
+      if (words.isEmpty || words.last.toLowerCase() != word.toLowerCase()) {
+        words.add(word);
+      }
+    }
+    return words.join(' ');
   }
 
   DateTime _purchaseDate(BankNotification notification) {

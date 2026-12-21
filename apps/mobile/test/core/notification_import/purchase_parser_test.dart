@@ -59,6 +59,54 @@ void main() {
     expect(draft.cardLastDigits, isNull);
   });
 
+  test('lê a compra no crédito do Nubank e limpa o nome', () {
+    final draft = parser.parse(
+      notification(
+        title: 'Compra no crédito aprovada',
+        text: 'Compra de R\$ 342,08 APROVADA em Mercado Teste para o cartão com final 0000.',
+      ),
+    )!;
+
+    expect(draft.amountCents, 34208);
+    expect(draft.description, 'Mercado Teste');
+    expect(draft.cardLastDigits, '0000');
+    expect(draft.paymentMethod, 'CREDIT');
+
+    final noisy = parser.parse(
+      notification(
+        title: 'Compra no crédito aprovada',
+        text: 'Compra de R\$ 12,90 APROVADA em Uber UBER * PENDING para o cartão com final 0000.',
+      ),
+    )!;
+    expect(noisy.description, 'Uber');
+  });
+
+  test('compras iguais em horários diferentes não se juntam', () {
+    final first = parser.parse(notification())!;
+    final second = parser.parse(
+      BankNotification(
+        packageName: 'com.nu.production',
+        title: 'Compra no débito aprovada',
+        text: 'Compra de R\$ 17,00 em ACADEMIA CEMI',
+        postedAt: DateTime(2026, 12, 21, 18, 31),
+      ),
+    )!;
+
+    expect(first.id, isNot(second.id));
+  });
+
+  test('propaganda com valor não é despesa', () {
+    expect(
+      parser.parse(
+        notification(
+          title: 'Dinheiro na conta',
+          text: 'Concorra a R\$ 1 milhão com o seu cartão.',
+        ),
+      ),
+      isNull,
+    );
+  });
+
   test('Pix enviado vira rascunho com o favorecido', () {
     final draft = parser.parse(
       notification(

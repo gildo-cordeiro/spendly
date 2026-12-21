@@ -86,7 +86,8 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
   late int? _amountCents =
       widget.expense?.amountCents ?? widget.draft?.amountCents;
   late String? _categoryId = widget.expense?.category.id;
-  late String? _paymentMethod = widget.expense?.paymentMethod.name;
+  late String? _paymentMethod =
+      widget.expense?.paymentMethod.name ?? widget.draft?.paymentMethod;
   late Date _date =
       widget.expense?.date ?? widget.draft?.date.toDate() ?? widget.initialDate;
   late int _installmentCount = widget.expense?.installmentCount ?? 1;
@@ -152,6 +153,19 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
   String? _validateAmount(int? cents) {
     if (cents == null || cents <= 0) {
       return 'Informe um valor maior que zero.';
+    }
+    return null;
+  }
+
+  String? _cardFromDraft(List<Card> cards) {
+    final digits = widget.draft?.cardLastDigits;
+    if (digits == null) {
+      return null;
+    }
+    for (final card in cards) {
+      if (card.lastDigits == digits) {
+        return card.id;
+      }
     }
     return null;
   }
@@ -265,6 +279,12 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                     ),
                     gap,
                     if (_usesCard && _cardsFor(state.cards).isNotEmpty) ...[
+                      Builder(
+                        builder: (_) {
+                          _cardId ??= _cardFromDraft(state.cards);
+                          return const SizedBox.shrink();
+                        },
+                      ),
                       DropdownButtonFormField<String?>(
                         initialValue: _cardId,
                         decoration: InputDecoration(
