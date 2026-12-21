@@ -8,6 +8,8 @@ import '../../core/date/reference_month.dart';
 import '../../core/expenses/expense_repository.dart';
 import '../../core/format/date_format.dart';
 import '../../core/format/money_format.dart';
+import '../expenses/expense_form_page.dart';
+import '../expenses/expense_labels.dart' show defaultExpenseDate;
 import '../incomes/income_form_page.dart';
 import 'percent_input.dart';
 import 'planning_cubit.dart';
@@ -58,6 +60,18 @@ class PlanningView extends StatelessWidget {
     final state = context.watch<PlanningCubit>().state;
     final loaded = state.status != PlanningStatus.loading || state.revision > 0;
     return Scaffold(
+      floatingActionButton: embedded
+          ? AddEntryButton(
+              onExpense: () => ExpenseFormPage.open(
+                context,
+                initialDate: defaultExpenseDate(state.month, now()),
+              ),
+              onIncome: () => IncomeFormPage.open(
+                context,
+                initialDate: defaultExpenseDate(state.month, now()),
+              ),
+            )
+          : null,
       appBar: embedded
           ? null
           : AppBar(title: Text('Planejamento de ${state.month.label}')),
@@ -348,40 +362,36 @@ class _IncomeSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ...[
-            if (state.incomes.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: SpendlySpacing.sm,
-                ),
-                child: Text(
-                  'Nenhuma receita em ${state.month.label}. '
-                  'Use o botão + para lançar uma.',
-                  style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: context.palette.textSecondary),
-                ),
+          if (state.incomes.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: SpendlySpacing.sm),
+              child: Text(
+                'Nenhuma receita em ${state.month.label}. '
+                'Use o botão + para lançar uma.',
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: context.palette.textSecondary),
               ),
-            for (final income in state.incomes)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(income.description),
-                subtitle: Text(formatDate(income.date)),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(formatBrl(income.amountCents)),
-                    IconButton(
-                      tooltip: 'Excluir ${income.description}',
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: enabled
-                          ? () => _confirmDelete(context, income)
-                          : null,
-                    ),
-                  ],
-                ),
-                onTap: enabled ? () => _openForm(context, income) : null,
+            ),
+          for (final income in state.incomes)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(income.description),
+              subtitle: Text(formatDate(income.date)),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(formatBrl(income.amountCents)),
+                  IconButton(
+                    tooltip: 'Excluir ${income.description}',
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: enabled
+                        ? () => _confirmDelete(context, income)
+                        : null,
+                  ),
+                ],
               ),
-          ],
+              onTap: enabled ? () => _openForm(context, income) : null,
+            ),
         ],
       ),
     );

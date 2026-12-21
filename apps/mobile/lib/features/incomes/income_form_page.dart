@@ -255,6 +255,7 @@ class _CategoryField extends StatelessWidget {
       errorText: errorText,
       enabled: enabled,
       groupByBudget: false,
+      flatGroupLabel: 'Receitas',
       onChanged: onChanged,
     );
   }

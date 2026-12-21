@@ -14,6 +14,7 @@ class CategoryPickerField extends StatelessWidget {
     this.errorText,
     this.enabled = true,
     this.groupByBudget = true,
+    this.flatGroupLabel = 'Categorias',
     super.key,
   });
 
@@ -23,6 +24,7 @@ class CategoryPickerField extends StatelessWidget {
   final String? errorText;
   final bool enabled;
   final bool groupByBudget;
+  final String flatGroupLabel;
 
   Future<void> _open(BuildContext context, FormFieldState<String> field) async {
     final picked = await showModalBottomSheet<String>(
@@ -33,6 +35,7 @@ class CategoryPickerField extends StatelessWidget {
         categories: categories,
         value: value,
         groupByBudget: groupByBudget,
+        flatGroupLabel: flatGroupLabel,
       ),
     );
     if (picked != null) {
@@ -105,6 +108,7 @@ class CategoryPickerSheet extends StatelessWidget {
     required this.value,
     this.title = 'Escolha a categoria',
     this.groupByBudget = true,
+    this.flatGroupLabel = 'Categorias',
     super.key,
   });
 
@@ -112,6 +116,7 @@ class CategoryPickerSheet extends StatelessWidget {
   final String? value;
   final String title;
   final bool groupByBudget;
+  final String flatGroupLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -132,7 +137,7 @@ class CategoryPickerSheet extends StatelessWidget {
                 ],
               ),
           ].where((group) => group.$2.isNotEmpty)
-        : [('Receitas', categories)];
+        : [(flatGroupLabel, categories)];
 
     return DraggableScrollableSheet(
       expand: false,

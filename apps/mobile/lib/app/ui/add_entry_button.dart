@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/spendly_motion.dart';
 import '../theme/spendly_spacing.dart';
 
-/// Botão "+" único: ao tocar, vira as opções de lançar despesa ou receita.
 class AddEntryButton extends StatefulWidget {
   const AddEntryButton({
     required this.onExpense,
