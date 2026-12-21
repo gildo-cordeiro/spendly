@@ -1,7 +1,9 @@
 import type { InstallmentPurchase, MonthlyPlan, MonthlySummary } from '@spendly/api-client'
 import { AlertTriangle, ChevronDown } from 'lucide-react'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
+import { Link } from 'react-router'
 import { Card } from '../../components/ui'
+import { buttonVariants } from '../../components/ui/buttonVariants'
 import { cn } from '../../lib/cn'
 import { toIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
@@ -13,38 +15,87 @@ import type { ApiResource } from '../expenses/useApiResource'
 
 const dueDate = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' })
 
-export function CommitmentsCard({ summary }: { summary: MonthlySummary }) {
-  const [open, setOpen] = useState(false)
+export function CommitmentsSection({ summary }: { summary: MonthlySummary }) {
   const { nextMonthInstallments: installments, nextMonthRecurring: recurring } = summary
-  const monthName = formatReferenceMonth(summary.nextMonth).toLocaleLowerCase('pt-BR')
-  const empty = installments.purchases.length === 0 && recurring.items.length === 0
+  const monthName = formatReferenceMonth(summary.nextMonth)
+  const purchaseCount = installments.purchases.length
+  const recurringCount = recurring.items.length
 
   return (
-    <Card heading={`Compromissos de ${monthName}`}>
-      {empty ? (
-        <p className="text-sm text-muted-foreground">Nenhuma parcela ou despesa fixa prevista para {monthName}.</p>
-      ) : (
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col">
-            <span className="text-3xl font-bold tabular-nums">{formatBrl(summary.committedCents)}</span>
-            <span className="text-xs text-muted-foreground">Previsão de compromissos já conhecidos, não o saldo.</span>
-          </div>
-          <dl className="flex flex-col gap-2 text-sm">
-            <div className="flex items-baseline justify-between gap-3">
-              <dt>
-                Parcelas
-                <span className="text-xs text-muted-foreground"> · {installments.purchases.length} {installments.purchases.length === 1 ? 'compra' : 'compras'}</span>
-              </dt>
-              <dd className="font-semibold tabular-nums">{formatBrl(installments.totalCents)}</dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-3">
-              <dt>
-                Despesas fixas
-                <span className="text-xs text-muted-foreground"> · {recurring.items.length} {recurring.items.length === 1 ? 'despesa' : 'despesas'}</span>
-              </dt>
-              <dd className="font-semibold tabular-nums">{formatBrl(recurring.totalCents)}</dd>
-            </div>
-          </dl>
+    <section aria-label={`Compromissos de ${monthName.toLocaleLowerCase('pt-BR')}`} className="flex flex-col gap-3">
+      <h2 className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+        Compromissos do próximo mês · {monthName}
+      </h2>
+      <div className="grid items-start gap-4 sm:grid-cols-2">
+        <CommitmentCard
+          heading="Parcelas"
+          totalCents={installments.totalCents}
+          summaryText={
+            purchaseCount === 0
+              ? 'Nenhuma parcela prevista'
+              : `${purchaseCount} ${purchaseCount === 1 ? 'compra parcelada prevista' : 'compras parceladas previstas'}`
+          }
+          expandable={purchaseCount > 0}
+        >
+          <ul className="flex flex-col gap-4">
+            {installments.purchases.map((purchase) => (
+              <PurchaseRow key={purchase.expenseId} purchase={purchase} />
+            ))}
+          </ul>
+        </CommitmentCard>
+        <CommitmentCard
+          heading="Despesas fixas"
+          totalCents={recurring.totalCents}
+          summaryText={
+            recurringCount === 0
+              ? 'Nenhuma despesa fixa prevista'
+              : `${recurringCount} ${recurringCount === 1 ? 'despesa recorrente prevista' : 'despesas recorrentes previstas'}`
+          }
+          expandable={recurringCount > 0}
+        >
+          <ul className="flex flex-col gap-2">
+            {recurring.items.map((item) => (
+              <li key={item.id} className="flex items-baseline justify-between gap-3 text-sm">
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate font-medium">{item.description}</span>
+                  <span className="text-xs text-muted-foreground">
+                    Vence em {dueDate.format(item.dueDate)} · {item.category.name}
+                  </span>
+                </span>
+                <span className="font-semibold tabular-nums">{formatBrl(item.amountCents)}</span>
+              </li>
+            ))}
+          </ul>
+        </CommitmentCard>
+      </div>
+      <p className="flex items-baseline justify-between gap-3 px-1 text-sm">
+        <span className="text-muted-foreground">Total comprometido (previsão)</span>
+        <span className="font-bold tabular-nums">{formatBrl(summary.committedCents)}</span>
+      </p>
+    </section>
+  )
+}
+
+function CommitmentCard({
+  heading,
+  totalCents,
+  summaryText,
+  expandable,
+  children,
+}: {
+  heading: string
+  totalCents: number
+  summaryText: string
+  expandable: boolean
+  children: ReactNode
+}) {
+  const [open, setOpen] = useState(false)
+  return (
+    <Card heading={heading}>
+      <div className="flex flex-col gap-2">
+        <span className="text-2xl font-bold tabular-nums">{formatBrl(totalCents)}</span>
+        <span className="text-xs text-muted-foreground">{summaryText}</span>
+        {expandable && (
           <button
             type="button"
             aria-expanded={open}
@@ -54,40 +105,9 @@ export function CommitmentsCard({ summary }: { summary: MonthlySummary }) {
             {open ? 'Ocultar detalhes' : 'Ver detalhes'}
             <ChevronDown className={cn('size-4 transition-transform duration-200', open && 'rotate-180')} aria-hidden="true" />
           </button>
-          {open && (
-            <div className="flex flex-col gap-5">
-              {installments.purchases.length > 0 && (
-                <section aria-label="Parcelas">
-                  <h3 className="mb-2 text-sm font-semibold">Parcelas</h3>
-                  <ul className="flex flex-col gap-4">
-                    {installments.purchases.map((purchase) => (
-                      <PurchaseRow key={purchase.expenseId} purchase={purchase} />
-                    ))}
-                  </ul>
-                </section>
-              )}
-              {recurring.items.length > 0 && (
-                <section aria-label="Despesas fixas">
-                  <h3 className="mb-2 text-sm font-semibold">Despesas fixas</h3>
-                  <ul className="flex flex-col gap-2">
-                    {recurring.items.map((item) => (
-                      <li key={item.id} className="flex items-baseline justify-between gap-3 text-sm">
-                        <span className="flex min-w-0 flex-col">
-                          <span className="truncate font-medium">{item.description}</span>
-                          <span className="text-xs text-muted-foreground">
-                            Vence em {dueDate.format(item.dueDate)} · {item.category.name}
-                          </span>
-                        </span>
-                        <span className="font-semibold tabular-nums">{formatBrl(item.amountCents)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-            </div>
-          )}
-        </div>
-      )}
+        )}
+        {open && <div className="mt-2">{children}</div>}
+      </div>
     </Card>
   )
 }
@@ -132,8 +152,30 @@ export function AttentionCard({ plan }: { plan: ApiResource<MonthlyPlan | null> 
       </Card>
     )
   }
-  const groups = (plan.data?.groups ?? []).filter((group) => group.status !== 'ON_TRACK')
-  if (groups.length === 0) return null
+  if (!plan.data) {
+    return (
+      <Card heading="Atenção neste mês">
+        <div className="flex flex-col gap-3">
+          <p className="text-sm text-muted-foreground">
+            {plan.loading ? 'Carregando o planejamento…' : 'Planeje o mês para acompanhar os grupos 50/30/20.'}
+          </p>
+          {!plan.loading && (
+            <Link to="/planejamento" className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }), 'self-start')}>
+              Planejar o mês
+            </Link>
+          )}
+        </div>
+      </Card>
+    )
+  }
+  const groups = plan.data.groups.filter((group) => group.status !== 'ON_TRACK')
+  if (groups.length === 0) {
+    return (
+      <Card heading="Atenção neste mês">
+        <p className="text-sm text-muted-foreground">Nada pede atenção agora. Tudo dentro do planejado.</p>
+      </Card>
+    )
+  }
   return (
     <Card heading="Atenção neste mês">
       <ul className="flex flex-col gap-3">
@@ -141,7 +183,7 @@ export function AttentionCard({ plan }: { plan: ApiResource<MonthlyPlan | null> 
           const exceeded = group.status === 'EXCEEDED'
           return (
             <li key={group.budgetGroup} className="flex items-start gap-3">
-              <AlertTriangle className={cn('mt-0.5 size-4 shrink-0', exceeded ? 'text-danger-text' : 'text-warning-text')} aria-hidden="true" />
+              <AlertTriangle className={cn('mt-0.5 size-4 shrink-0', exceeded ? 'text-destructive-text' : 'text-warning-text')} aria-hidden="true" />
               <span className="flex flex-col text-sm">
                 <span className="font-medium">
                   {budgetGroupLabels[group.budgetGroup]}: {exceeded ? 'passou do planejado' : 'perto do limite'}
