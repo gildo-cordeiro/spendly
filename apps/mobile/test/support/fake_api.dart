@@ -211,6 +211,7 @@ Map<String, Object?> expenseJson({
   'description': description,
   'amountCents': amountCents,
   'installmentCount': installmentCount,
+  'recurring': false,
   'paymentMethod': paymentMethod,
   'date': date,
   'createdAt': DateTime.utc(2026, 12, 10, 15).toIso8601String(),
