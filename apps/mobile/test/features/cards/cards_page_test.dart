@@ -1,0 +1,112 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spendly/app/theme/spendly_theme.dart';
+import 'package:spendly/core/expenses/expense_repository.dart';
+import 'package:spendly/features/cards/cards_page.dart';
+
+import '../../support/fake_api.dart';
+
+const list = 'GET /v1/cards';
+const nubankId = 'd0000000-0000-4000-8000-000000000001';
+
+void main() {
+  late FakeApi api;
+  late ExpenseRepository repository;
+
+  setUp(() async {
+    api = FakeApi()
+      ..on(
+        list,
+        (_) => (
+          200,
+          [
+            cardJson(),
+            cardJson(
+              id: 'd0000000-0000-4000-8000-000000000002',
+              name: 'Inter',
+              lastDigits: null,
+              archived: true,
+            ),
+          ],
+        ),
+      );
+    repository = ExpenseRepository(await signedInRepository(api));
+  });
+
+  Future<void> pumpPage(WidgetTester tester) async {
+    await tester.pumpWidget(
+      RepositoryProvider.value(
+        value: repository,
+        child: MaterialApp(
+          theme: SpendlyTheme.light(),
+          home: const CardsPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('lista cartões ativos com fechamento e vencimento', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+
+    expect(find.text('Nubank •••• 1234'), findsOneWidget);
+    expect(
+      find.text('Mastercard · fecha dia 25 · vence dia 5'),
+      findsOneWidget,
+    );
+    expect(find.text('Arquivados (1)'), findsOneWidget);
+    expect(find.text('Inter'), findsNothing);
+  });
+
+  testWidgets('arquiva um cartão e avisa', (tester) async {
+    api.on(
+      'POST /v1/cards/$nubankId/archive',
+      (_) => (200, cardJson(archived: true)),
+    );
+    await pumpPage(tester);
+
+    await tester.tap(find.byTooltip('Arquivar Nubank'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Cartão arquivado. As compras dele continuam no histórico.'),
+      findsOneWidget,
+    );
+    expect(api.requestsTo('POST /v1/cards/$nubankId/archive'), hasLength(1));
+  });
+
+  testWidgets('cadastra um cartão pelo formulário', (tester) async {
+    api.on('POST /v1/cards', (_) => (201, cardJson(name: 'Itaú')));
+    tester.view.physicalSize = const Size(800, 2400);
+    addTearDown(tester.view.resetPhysicalSize);
+    await pumpPage(tester);
+
+    await tester.tap(find.text('Novo cartão'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, 'Itaú');
+    await tester.tap(find.text('Visa'));
+    await tester.pump();
+    await tester.tap(find.byType(DropdownButtonFormField<int>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dia 10').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButtonFormField<int>).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dia 3').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Salvar cartão'));
+    await tester.pumpAndSettle();
+
+    expect(api.requestsTo('POST /v1/cards').single.data, {
+      'name': 'Itaú',
+      'brand': 'VISA',
+      'color': '#5275D8',
+      'closingDay': 10,
+      'dueDay': 3,
+    });
+    expect(find.text('Cartão salvo.'), findsOneWidget);
+  });
+}

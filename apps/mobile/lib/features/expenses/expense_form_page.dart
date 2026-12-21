@@ -1,12 +1,13 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Card;
 import 'package:spendly_api/spendly_api.dart';
 
 import '../../app/ui/ui.dart';
 import '../../core/expenses/expense_repository.dart';
 import '../../core/format/date_format.dart';
 import '../auth/submission_state.dart';
+import '../cards/card_labels.dart';
 import 'category_picker.dart';
 import 'expense_form_cubit.dart';
 import 'expense_labels.dart';
@@ -67,6 +68,9 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
   late Date _date = widget.expense?.date ?? widget.initialDate;
   late int _installmentCount = widget.expense?.installmentCount ?? 1;
   late bool _recurring = widget.expense?.recurring ?? false;
+  late String? _cardId = widget.expense?.card?.id;
+
+  bool get _usesCard => _paymentMethod == 'CREDIT' && !_recurring;
 
   bool get _hasPaidInstallments =>
       widget.expense?.installments.any((installment) => installment.paid) ??
@@ -95,7 +99,8 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
           )
           ..date = _date
           ..installmentCount = _installmentCount
-          ..recurring = _recurring,
+          ..recurring = _recurring
+          ..cardId = _usesCard ? _cardId : null,
       ),
     );
   }
@@ -126,6 +131,15 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
       return 'Informe um valor maior que zero.';
     }
     return null;
+  }
+
+  List<Card> _cardsFor(List<Card> cards) {
+    final current = widget.expense?.card;
+    return [
+      ...cards,
+      if (current != null && !cards.any((card) => card.id == current.id))
+        current,
+    ];
   }
 
   List<Category> _visibleCategories(List<Category> categories) {
@@ -227,6 +241,33 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                           setState(() => _paymentMethod = method),
                     ),
                     gap,
+                    if (_usesCard && _cardsFor(state.cards).isNotEmpty) ...[
+                      DropdownButtonFormField<String?>(
+                        initialValue: _cardId,
+                        decoration: InputDecoration(
+                          labelText: 'Cartão',
+                          errorText: fieldErrors['cardId'],
+                          helperText:
+                              'Com cartão, as parcelas vencem nas '
+                              'datas da fatura.',
+                        ),
+                        items: [
+                          const DropdownMenuItem<String?>(
+                            value: null,
+                            child: Text('Sem cartão'),
+                          ),
+                          for (final card in _cardsFor(state.cards))
+                            DropdownMenuItem<String?>(
+                              value: card.id,
+                              child: Text(cardLabel(card)),
+                            ),
+                        ],
+                        onChanged: enabled
+                            ? (id) => setState(() => _cardId = id)
+                            : null,
+                      ),
+                      gap,
+                    ],
                     _DateField(
                       date: _date,
                       errorText: fieldErrors['date'],

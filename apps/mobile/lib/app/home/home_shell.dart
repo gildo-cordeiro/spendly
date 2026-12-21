@@ -6,6 +6,7 @@ import 'package:spendly_api/spendly_api.dart';
 import '../../core/date/reference_month.dart';
 import '../../features/auth/account_button.dart';
 import '../../features/auth/email_verification_banner.dart';
+import '../../features/cards/cards_page.dart';
 import '../../features/categories/categories_page.dart';
 import '../../features/goals/goals_page.dart';
 import '../../features/mascot/mascot_page.dart';
@@ -136,6 +137,7 @@ class _HomeShellState extends State<HomeShell> {
             user: user,
             onSignOut: widget.onSignOut,
             onOpenCategories: () => CategoriesPage.open(context, month: _month),
+            onOpenCards: () => CardsPage.open(context),
             onOpenGoals: () => GoalsPage.open(context),
             onOpenMascot: () => MascotPage.open(context),
             onOpenReminders: () => RemindersPage.open(context),

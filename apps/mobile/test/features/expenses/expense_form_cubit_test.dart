@@ -47,6 +47,19 @@ void main() {
   );
 
   blocTest<ExpenseFormCubit, ExpenseFormState>(
+    'carrega os cartões junto com as categorias e segue sem eles se falharem',
+    setUp: () => api
+      ..on(categories, (_) => (200, [categoryJson()]))
+      ..on('GET /v1/cards', (_) => (500, <String, Object?>{})),
+    build: () => ExpenseFormCubit(repository),
+    act: (cubit) => cubit.loadCategories(),
+    verify: (cubit) {
+      expect(cubit.state.categories, hasLength(1));
+      expect(cubit.state.cards, isEmpty);
+    },
+  );
+
+  blocTest<ExpenseFormCubit, ExpenseFormState>(
     'cria a despesa com os campos do formulário',
     setUp: () => api.on(create, (_) => (201, expenseJson())),
     build: () => ExpenseFormCubit(repository),
