@@ -54,6 +54,7 @@ export function CategoriesPage() {
 
   const sorted = [...(categories.data ?? [])].sort((a, b) => collator.compare(a.name, b.name))
   const active = sorted.filter((category) => !category.archived)
+  const loadFailure = categories.failure ?? incomeCategories.failure
   const sortedIncome = [...(incomeCategories.data ?? [])].sort((a, b) => collator.compare(a.name, b.name))
   const activeIncome = sortedIncome.filter((category) => !category.archived)
   const archived = [...sorted, ...sortedIncome]
@@ -103,7 +104,7 @@ export function CategoriesPage() {
       if (archive) {
         await gateway.archiveCategory(category.id)
         closeEditingOf(category)
-        refresh(`Categoria ${category.name} arquivada. As despesas dela continuam no histórico.`)
+        refresh(`Categoria ${category.name} arquivada. ${historyText(category)}`)
       } else {
         await gateway.unarchiveCategory(category.id)
         refresh(`Categoria ${category.name} reativada.`)
@@ -218,7 +219,7 @@ export function CategoriesPage() {
             closeEditingOf(deleting)
             returnFocus.current = null
             closeDeleting()
-            refresh(`Categoria ${deleting.name} arquivada. As despesas dela continuam no histórico.`)
+            refresh(`Categoria ${deleting.name} arquivada. ${historyText(deleting)}`)
           }}
           onDelete={async (moveExpensesTo) => {
             await gateway.deleteCategory(deleting.id, moveExpensesTo)
@@ -241,10 +242,10 @@ export function CategoriesPage() {
         </Card>
       )}
 
-      {categories.failure || incomeCategories.failure ? (
+      {loadFailure ? (
         <Card>
           <ErrorMessage
-            failure={(categories.failure ?? incomeCategories.failure)!}
+            failure={loadFailure}
             onRetry={() => {
               categories.reload()
               incomeCategories.reload()
@@ -326,6 +327,10 @@ export function CategoriesPage() {
       )}
     </div>
   )
+}
+
+function historyText(category: Category) {
+  return `${category.kind === 'INCOME' ? 'As receitas' : 'As despesas'} dela continuam no histórico.`
 }
 
 function totalsById(items: CategorySpending[]): Map<string, number> {

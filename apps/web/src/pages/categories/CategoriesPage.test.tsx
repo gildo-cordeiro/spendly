@@ -65,6 +65,31 @@ function section(name: string) {
 }
 
 describe('categorias', () => {
+  it('receita em uso só oferece arquivar', async () => {
+    const deleteCategory = vi.fn().mockRejectedValueOnce(inUse())
+    renderPage(categoryGateway({ deleteCategory }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Excluir Salário' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Excluir categoria' }))
+
+    expect(await screen.findByText(/tem receitas/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Arquivar' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Mover e excluir' })).toBeNull()
+  })
+
+  it('edita receita sem grupo 50/30/20', async () => {
+    const gateway = renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar Salário' }))
+    const form = await screen.findByRole('form', { name: 'Editar categoria' })
+    expect(within(form).queryByRole('radio', { name: 'Receita' })).toBeNull()
+    fireEvent.change(within(form).getByLabelText('Nome'), { target: { value: 'Salário CLT' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar categoria' }))
+
+    await waitFor(() => expect(gateway.updateCategory).toHaveBeenCalled())
+    const [, request] = vi.mocked(gateway.updateCategory).mock.calls[0]
+    expect(request.kind).toBe('INCOME')
+    expect(request.budgetGroup).toBeUndefined()
+  })
+
   it('lista as categorias de receita e cria uma sem grupo 50/30/20', async () => {
     const gateway = renderPage()
     expect(await screen.findByText('Salário')).toBeTruthy()

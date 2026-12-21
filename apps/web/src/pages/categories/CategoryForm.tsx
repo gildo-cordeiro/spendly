@@ -145,32 +145,32 @@ export function CategoryForm({ category, onSubmit, onCancel }: CategoryFormProps
       )}
 
       {kind === 'EXPENSE' && (
-      <ChoiceFieldset legend="Grupo no 50/30/20" error={errors.budgetGroup}>
-        <div className="flex flex-wrap gap-2">
-          {budgetGroups.map((group) => (
-            <label key={group} className="relative">
-              <input
-                type="radio"
-                name="budgetGroup"
-                className="peer sr-only"
-                value={group}
-                checked={budgetGroup === group}
-                onChange={() => setBudgetGroup(group)}
-              />
-              <span
-                className={cn(
-                  'inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-sm transition-all duration-200',
-                  'hover:border-accent peer-checked:border-primary peer-checked:bg-primary peer-checked:font-semibold peer-checked:text-primary-foreground',
-                  focusRing,
-                )}
-              >
-                {budgetGroup === group && <Check className="size-4" aria-hidden="true" />}
-                {budgetGroupLabels[group]}
-              </span>
-            </label>
-          ))}
-        </div>
-      </ChoiceFieldset>
+        <ChoiceFieldset legend="Grupo no 50/30/20" error={errors.budgetGroup}>
+          <div className="flex flex-wrap gap-2">
+            {budgetGroups.map((group) => (
+              <label key={group} className="relative">
+                <input
+                  type="radio"
+                  name="budgetGroup"
+                  className="peer sr-only"
+                  value={group}
+                  checked={budgetGroup === group}
+                  onChange={() => setBudgetGroup(group)}
+                />
+                <span
+                  className={cn(
+                    'inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-sm transition-all duration-200',
+                    'hover:border-accent peer-checked:border-primary peer-checked:bg-primary peer-checked:font-semibold peer-checked:text-primary-foreground',
+                    focusRing,
+                  )}
+                >
+                  {budgetGroup === group && <Check className="size-4" aria-hidden="true" />}
+                  {budgetGroupLabels[group]}
+                </span>
+              </label>
+            ))}
+          </div>
+        </ChoiceFieldset>
       )}
 
       <ChoiceFieldset legend="Cor" error={errors.color}>

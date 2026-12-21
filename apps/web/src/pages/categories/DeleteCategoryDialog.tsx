@@ -76,7 +76,9 @@ export function DeleteCategoryDialog({ category, destinations, onCancel, onDelet
           <p id={textId} className="text-sm text-muted-foreground">
             {inUse
               ? income
-                ? 'Esta categoria tem receitas. Arquive para manter o histórico nela.'
+                ? category.archived
+                  ? 'Esta categoria tem receitas e já está arquivada, então não pode ser excluída.'
+                  : 'Esta categoria tem receitas. Arquive para manter o histórico nela.'
                 : category.archived
                 ? 'Esta categoria tem despesas. Para excluir, mova as despesas para outra categoria ativa.'
                 : 'Esta categoria tem despesas. Arquive para manter o histórico nela, ou mova as despesas para outra categoria ativa e exclua.'
