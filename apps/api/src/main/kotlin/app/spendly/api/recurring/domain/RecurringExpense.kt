@@ -2,8 +2,11 @@ package app.spendly.api.recurring.domain
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
 import jakarta.persistence.Id
 import jakarta.persistence.Table
+import app.spendly.api.expense.domain.PaymentMethod
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -15,6 +18,7 @@ class RecurringExpense(
     userId: UUID,
     details: RecurringExpenseDetails,
     now: Instant,
+    firstMonth: YearMonth,
     sharedAccountId: UUID? = null,
 ) {
     @Column(name = "user_id", nullable = false, updatable = false)
@@ -35,6 +39,15 @@ class RecurringExpense(
 
     @Column(name = "amount_cents", nullable = false)
     var amountCents: Long = details.amountCents
+        protected set
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payment_method", nullable = false)
+    var paymentMethod: PaymentMethod = details.paymentMethod
+        protected set
+
+    @Column(name = "last_generated_month", nullable = false)
+    var lastGeneratedMonth: LocalDate = firstMonth.atDay(1)
         protected set
 
     @Column(name = "day_of_month", nullable = false)
@@ -61,9 +74,17 @@ class RecurringExpense(
         categoryId = details.categoryId
         description = details.description
         amountCents = details.amountCents
+        paymentMethod = details.paymentMethod
         dayOfMonth = details.dayOfMonth
         updatedAt = now
     }
+
+    fun markGenerated(month: YearMonth, now: Instant) {
+        lastGeneratedMonth = month.atDay(1)
+        updatedAt = now
+    }
+
+    fun nextMonthToGenerate(): YearMonth = YearMonth.from(lastGeneratedMonth).plusMonths(1)
 
     fun setActive(value: Boolean, now: Instant) {
         active = value
@@ -77,5 +98,6 @@ data class RecurringExpenseDetails(
     val description: String,
     val amountCents: Long,
     val categoryId: UUID,
+    val paymentMethod: PaymentMethod,
     val dayOfMonth: Int,
 )

@@ -120,12 +120,6 @@ Class | Method | HTTP request | Description
 [*PlansApi*](doc/PlansApi.md) | [**getMonthlyPlan**](doc/PlansApi.md#getmonthlyplan) | **GET** /v1/plans/{month} | Planejamento 50/30/20 do mês com os indicadores por grupo
 [*PlansApi*](doc/PlansApi.md) | [**repeatPreviousPlan**](doc/PlansApi.md#repeatpreviousplan) | **POST** /v1/plans/{month}/repeat-previous | Repete no mês a renda e os percentuais do planejamento mais recente anterior a ele
 [*PlansApi*](doc/PlansApi.md) | [**setMonthlyPlan**](doc/PlansApi.md#setmonthlyplan) | **PUT** /v1/plans/{month} | Define a renda e os percentuais do mês
-[*RecurringExpensesApi*](doc/RecurringExpensesApi.md) | [**activateRecurringExpense**](doc/RecurringExpensesApi.md#activaterecurringexpense) | **POST** /v1/recurring-expenses/{id}/activate | Reativa uma despesa fixa desativada
-[*RecurringExpensesApi*](doc/RecurringExpensesApi.md) | [**createRecurringExpense**](doc/RecurringExpensesApi.md#createrecurringexpense) | **POST** /v1/recurring-expenses | Cria uma despesa fixa no perfil ativo
-[*RecurringExpensesApi*](doc/RecurringExpensesApi.md) | [**deactivateRecurringExpense**](doc/RecurringExpensesApi.md#deactivaterecurringexpense) | **POST** /v1/recurring-expenses/{id}/deactivate | Desativa a despesa fixa; ela sai da previsão
-[*RecurringExpensesApi*](doc/RecurringExpensesApi.md) | [**getRecurringExpense**](doc/RecurringExpensesApi.md#getrecurringexpense) | **GET** /v1/recurring-expenses/{id} | Devolve uma despesa fixa
-[*RecurringExpensesApi*](doc/RecurringExpensesApi.md) | [**listRecurringExpenses**](doc/RecurringExpensesApi.md#listrecurringexpenses) | **GET** /v1/recurring-expenses | Lista as despesas fixas do perfil ativo, por dia de vencimento
-[*RecurringExpensesApi*](doc/RecurringExpensesApi.md) | [**updateRecurringExpense**](doc/RecurringExpensesApi.md#updaterecurringexpense) | **PUT** /v1/recurring-expenses/{id} | Altera uma despesa fixa
 [*SharedAccountApi*](doc/SharedAccountApi.md) | [**acceptSharedAccountInvitation**](doc/SharedAccountApi.md#acceptsharedaccountinvitation) | **POST** /v1/shared-account/invitations/accept | Aceita o convite e entra na conta compartilhada
 [*SharedAccountApi*](doc/SharedAccountApi.md) | [**cancelSharedAccountInvitation**](doc/SharedAccountApi.md#cancelsharedaccountinvitation) | **DELETE** /v1/shared-account/invitations/{id} | Cancela um convite pendente
 [*SharedAccountApi*](doc/SharedAccountApi.md) | [**createSharedAccount**](doc/SharedAccountApi.md#createsharedaccount) | **POST** /v1/shared-account | Cria a conta compartilhada
@@ -189,8 +183,6 @@ Class | Method | HTTP request | Description
  - [Preferences](doc/Preferences.md)
  - [PreferencesRequest](doc/PreferencesRequest.md)
  - [RecurringCommitment](doc/RecurringCommitment.md)
- - [RecurringExpense](doc/RecurringExpense.md)
- - [RecurringExpenseRequest](doc/RecurringExpenseRequest.md)
  - [RefreshTokenRequest](doc/RefreshTokenRequest.md)
  - [RegisterRequest](doc/RegisterRequest.md)
  - [RegistrantShare](doc/RegistrantShare.md)

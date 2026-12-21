@@ -12,6 +12,7 @@ Name | Type
 `description` | string
 `installmentCount` | number
 `paymentMethod` | string
+`recurring` | boolean
 
 ## Example
 
@@ -26,6 +27,7 @@ const example = {
   "description": null,
   "installmentCount": 1,
   "paymentMethod": null,
+  "recurring": null,
 } satisfies ExpenseRequest
 
 console.log(example)

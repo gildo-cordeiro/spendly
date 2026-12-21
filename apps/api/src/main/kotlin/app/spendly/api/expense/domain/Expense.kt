@@ -51,6 +51,10 @@ class Expense(
     var sharedAccountId: UUID? = sharedAccountId
         protected set
 
+    @Column(name = "recurring_expense_id")
+    var recurringExpenseId: UUID? = null
+        protected set
+
     @Id
     var id: UUID = UUID.randomUUID()
         protected set
@@ -62,6 +66,10 @@ class Expense(
     @Column(name = "updated_at", nullable = false)
     var updatedAt: Instant = now
         protected set
+
+    fun linkToRecurring(recurringExpenseId: UUID?) {
+        this.recurringExpenseId = recurringExpenseId
+    }
 
     fun update(details: ExpenseDetails, now: Instant) {
         categoryId = details.categoryId
@@ -81,4 +89,5 @@ data class ExpenseDetails(
     val paymentMethod: PaymentMethod,
     val date: LocalDate,
     val installmentCount: Int,
+    val recurring: Boolean = false,
 )

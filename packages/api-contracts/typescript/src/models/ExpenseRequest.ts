@@ -43,6 +43,10 @@ export interface ExpenseRequest {
      * Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
      */
     paymentMethod: ExpenseRequestPaymentMethodEnum;
+    /**
+     * Despesa fixa: repete todo mês, sem parcelas. A API gera o lançamento de cada mês e usa a fixa na previsão de compromissos do Resumo. Ausente equivale a falso.
+     */
+    recurring?: boolean;
 }
 
 
@@ -88,6 +92,7 @@ export function ExpenseRequestFromJSONTyped(json: any, ignoreDiscriminator: bool
         'description': json['description'],
         'installmentCount': json['installmentCount'],
         'paymentMethod': json['paymentMethod'],
+        'recurring': json['recurring'] == null ? undefined : json['recurring'],
     };
 }
 
@@ -108,6 +113,7 @@ export function ExpenseRequestToJSONTyped(value?: ExpenseRequest | null, ignoreD
         'description': value['description'],
         'installmentCount': value['installmentCount'],
         'paymentMethod': value['paymentMethod'],
+        'recurring': value['recurring'],
     };
 }
 

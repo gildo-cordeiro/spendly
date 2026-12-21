@@ -65,8 +65,6 @@ __exportStar(require("./PlanRequest"), exports);
 __exportStar(require("./Preferences"), exports);
 __exportStar(require("./PreferencesRequest"), exports);
 __exportStar(require("./RecurringCommitment"), exports);
-__exportStar(require("./RecurringExpense"), exports);
-__exportStar(require("./RecurringExpenseRequest"), exports);
 __exportStar(require("./RefreshTokenRequest"), exports);
 __exportStar(require("./RegisterRequest"), exports);
 __exportStar(require("./RegistrantShare"), exports);

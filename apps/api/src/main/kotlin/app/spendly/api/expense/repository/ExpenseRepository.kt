@@ -30,6 +30,12 @@ interface ExpenseRepository : JpaRepository<Expense, UUID>, JpaSpecificationExec
 
     fun existsByCategoryId(categoryId: UUID): Boolean
 
+    fun existsByRecurringExpenseId(recurringExpenseId: UUID): Boolean
+
+    @Modifying
+    @Query("update Expense e set e.recurringExpenseId = null where e.recurringExpenseId = :recurringExpenseId")
+    fun unlinkRecurring(recurringExpenseId: UUID): Int
+
     @Query("select e.id from Expense e where $EXPENSE_OWNED and e.createdAt >= :from and e.createdAt < :until")
     fun findIdsRegisteredBetween(owner: Ownership, from: Instant, until: Instant): Set<UUID>
 

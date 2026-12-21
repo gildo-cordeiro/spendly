@@ -55,6 +55,8 @@ function instanceOfExpense(value) {
         return false;
     if (!('paymentMethod' in value) || value['paymentMethod'] === undefined)
         return false;
+    if (!('recurring' in value) || value['recurring'] === undefined)
+        return false;
     if (!('registeredBy' in value) || value['registeredBy'] === undefined)
         return false;
     return true;
@@ -76,6 +78,7 @@ function ExpenseFromJSONTyped(json, ignoreDiscriminator) {
         'installmentCount': json['installmentCount'],
         'installments': (json['installments'].map(Installment_1.InstallmentFromJSON)),
         'paymentMethod': json['paymentMethod'],
+        'recurring': json['recurring'],
         'registeredBy': (0, ExpenseAuthor_1.ExpenseAuthorFromJSON)(json['registeredBy']),
     };
 }
@@ -96,6 +99,7 @@ function ExpenseToJSONTyped(value, ignoreDiscriminator = false) {
         'installmentCount': value['installmentCount'],
         'installments': (value['installments'].map(Installment_1.InstallmentToJSON)),
         'paymentMethod': value['paymentMethod'],
+        'recurring': value['recurring'],
         'registeredBy': (0, ExpenseAuthor_1.ExpenseAuthorToJSON)(value['registeredBy']),
     };
 }

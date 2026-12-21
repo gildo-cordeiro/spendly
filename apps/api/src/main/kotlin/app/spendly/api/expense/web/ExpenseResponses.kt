@@ -38,6 +38,7 @@ internal class ExpenseResponses(
                 paymentMethod = expense.paymentMethod,
                 date = expense.date,
                 installmentCount = expense.installmentCount,
+                recurring = expense.recurringExpenseId != null,
                 registeredBy = ExpenseAuthorResponse(author.id, author.name),
                 createdAt = expense.createdAt,
                 installments = installmentsByExpense[expense.id].orEmpty().map(InstallmentResponse::from),

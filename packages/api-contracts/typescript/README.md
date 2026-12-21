@@ -105,12 +105,6 @@ All URIs are relative to *http://localhost*
 *PlansApi* | [**getMonthlyPlan**](docs/PlansApi.md#getmonthlyplan) | **GET** /v1/plans/{month} | Planejamento 50/30/20 do mês com os indicadores por grupo
 *PlansApi* | [**repeatPreviousPlan**](docs/PlansApi.md#repeatpreviousplan) | **POST** /v1/plans/{month}/repeat-previous | Repete no mês a renda e os percentuais do planejamento mais recente anterior a ele
 *PlansApi* | [**setMonthlyPlan**](docs/PlansApi.md#setmonthlyplan) | **PUT** /v1/plans/{month} | Define a renda e os percentuais do mês
-*RecurringExpensesApi* | [**activateRecurringExpense**](docs/RecurringExpensesApi.md#activaterecurringexpense) | **POST** /v1/recurring-expenses/{id}/activate | Reativa uma despesa fixa desativada
-*RecurringExpensesApi* | [**createRecurringExpense**](docs/RecurringExpensesApi.md#createrecurringexpense) | **POST** /v1/recurring-expenses | Cria uma despesa fixa no perfil ativo
-*RecurringExpensesApi* | [**deactivateRecurringExpense**](docs/RecurringExpensesApi.md#deactivaterecurringexpense) | **POST** /v1/recurring-expenses/{id}/deactivate | Desativa a despesa fixa; ela sai da previsão
-*RecurringExpensesApi* | [**getRecurringExpense**](docs/RecurringExpensesApi.md#getrecurringexpense) | **GET** /v1/recurring-expenses/{id} | Devolve uma despesa fixa
-*RecurringExpensesApi* | [**listRecurringExpenses**](docs/RecurringExpensesApi.md#listrecurringexpenses) | **GET** /v1/recurring-expenses | Lista as despesas fixas do perfil ativo, por dia de vencimento
-*RecurringExpensesApi* | [**updateRecurringExpense**](docs/RecurringExpensesApi.md#updaterecurringexpense) | **PUT** /v1/recurring-expenses/{id} | Altera uma despesa fixa
 *SharedAccountApi* | [**acceptSharedAccountInvitation**](docs/SharedAccountApi.md#acceptsharedaccountinvitation) | **POST** /v1/shared-account/invitations/accept | Aceita o convite e entra na conta compartilhada
 *SharedAccountApi* | [**cancelSharedAccountInvitation**](docs/SharedAccountApi.md#cancelsharedaccountinvitation) | **DELETE** /v1/shared-account/invitations/{id} | Cancela um convite pendente
 *SharedAccountApi* | [**createSharedAccount**](docs/SharedAccountApi.md#createsharedaccount) | **POST** /v1/shared-account | Cria a conta compartilhada
@@ -174,8 +168,6 @@ All URIs are relative to *http://localhost*
 - [Preferences](docs/Preferences.md)
 - [PreferencesRequest](docs/PreferencesRequest.md)
 - [RecurringCommitment](docs/RecurringCommitment.md)
-- [RecurringExpense](docs/RecurringExpense.md)
-- [RecurringExpenseRequest](docs/RecurringExpenseRequest.md)
 - [RefreshTokenRequest](docs/RefreshTokenRequest.md)
 - [RegisterRequest](docs/RegisterRequest.md)
 - [RegistrantShare](docs/RegistrantShare.md)
