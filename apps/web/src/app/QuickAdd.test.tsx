@@ -5,9 +5,14 @@ import { AuthProvider } from '../auth/AuthProvider'
 import { signedInSession } from '../test/fakeAuth'
 import { ExpensesGatewayContext } from '../pages/expenses/expensesGateway'
 import { fakeExpensesGateway, food } from '../test/fakeExpenses'
+
+const salaryCategory = { ...food, id: 'c-salary', name: 'Salário', kind: 'INCOME' as const }
 import { QuickAdd } from './QuickAdd'
 
-function renderQuickAdd(gateway = fakeExpensesGateway(), onSaved = vi.fn()) {
+function renderQuickAdd(
+  gateway = fakeExpensesGateway({ listCategories: vi.fn(async (_archived, kind) => (kind === 'INCOME' ? [salaryCategory] : [food])) }),
+  onSaved = vi.fn(),
+) {
   render(
     <AuthProvider session={signedInSession()}>
       <MemoryRouter>
@@ -40,13 +45,13 @@ describe('QuickAdd', () => {
     expect(gateway.listCategories).toHaveBeenCalledWith(false, 'INCOME')
     fireEvent.change(within(form).getByLabelText('Descrição'), { target: { value: 'Salário' } })
     fireEvent.change(within(form).getByLabelText('Valor'), { target: { value: '500000' } })
-    fireEvent.change(within(form).getByLabelText('Categoria'), { target: { value: food.id } })
+    fireEvent.change(within(form).getByLabelText('Categoria'), { target: { value: salaryCategory.id } })
     fireEvent.click(within(form).getByLabelText(/Receita fixa/))
     fireEvent.click(within(form).getByRole('button', { name: 'Salvar receita' }))
 
     await waitFor(() =>
       expect(gateway.createIncome).toHaveBeenCalledWith(
-        expect.objectContaining({ description: 'Salário', amountCents: 500000, categoryId: food.id, recurring: true }),
+        expect.objectContaining({ description: 'Salário', amountCents: 500000, categoryId: salaryCategory.id, recurring: true }),
       ),
     )
     await waitFor(() => expect(onSaved).toHaveBeenCalled())
@@ -60,5 +65,18 @@ describe('QuickAdd', () => {
 
     expect(await screen.findByRole('form', { name: 'Nova despesa' })).toBeTruthy()
     expect(gateway.listCategories).toHaveBeenCalledWith(false, 'EXPENSE')
+  })
+
+  it('fecha pelo Cancelar sem salvar', async () => {
+    const { gateway, onSaved } = renderQuickAdd()
+    fireEvent.click(screen.getByRole('button', { name: 'Adicionar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Despesa' }))
+    const form = await screen.findByRole('form', { name: 'Nova despesa' })
+
+    fireEvent.click(within(form).getByRole('button', { name: 'Cancelar' }))
+
+    await waitFor(() => expect(screen.queryByRole('form', { name: 'Nova despesa' })).toBeNull())
+    expect(gateway.createExpense).not.toHaveBeenCalled()
+    expect(onSaved).not.toHaveBeenCalled()
   })
 })

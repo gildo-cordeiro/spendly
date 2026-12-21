@@ -1,7 +1,7 @@
-import type { Category, ExpenseRequest, IncomeRequest } from '@spendly/api-client'
+import type { Category } from '@spendly/api-client'
 import { ArrowDownLeft, ArrowUpRight, Plus } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { Button, Card } from '../components/ui'
+import { useEffect, useId, useRef, useState } from 'react'
+import { Button } from '../components/ui'
 import { cn } from '../lib/cn'
 import { todayIsoDate } from '../lib/dates'
 import { ErrorMessage } from '../pages/ErrorMessage'
@@ -24,11 +24,21 @@ export function QuickAdd({ onSaved }: QuickAddProps) {
   const [open, setOpen] = useState(false)
   const [kind, setKind] = useState<Kind>()
   const [notice, setNotice] = useState<string>()
+  const toggleRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!notice) return
+    const timer = setTimeout(() => setNotice(undefined), 5000)
+    return () => clearTimeout(timer)
+  }, [notice])
 
   useEffect(() => {
     if (!open) return
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
+      if (event.key === 'Escape') {
+        setOpen(false)
+        toggleRef.current?.focus()
+      }
     }
     document.addEventListener('keydown', closeOnEscape)
     return () => document.removeEventListener('keydown', closeOnEscape)
@@ -40,8 +50,13 @@ export function QuickAdd({ onSaved }: QuickAddProps) {
     setKind(next)
   }
 
-  function saved(message: string) {
+  function closeDialog() {
     setKind(undefined)
+    toggleRef.current?.focus()
+  }
+
+  function saved(message: string) {
+    closeDialog()
     setNotice(message)
     onSaved()
   }
@@ -68,6 +83,7 @@ export function QuickAdd({ onSaved }: QuickAddProps) {
           </Button>
         </div>
         <button
+          ref={toggleRef}
           type="button"
           aria-label={open ? 'Fechar' : 'Adicionar'}
           aria-expanded={open}
@@ -80,7 +96,7 @@ export function QuickAdd({ onSaved }: QuickAddProps) {
           />
         </button>
       </div>
-      {kind && <QuickAddDialog kind={kind} onClose={() => setKind(undefined)} onSaved={saved} />}
+      {kind && <QuickAddDialog kind={kind} onClose={closeDialog} onSaved={saved} />}
     </>
   )
 }
@@ -90,26 +106,28 @@ type QuickAddDialogProps = { kind: Kind; onClose: () => void; onSaved: (message:
 function QuickAddDialog({ kind, onClose, onSaved }: QuickAddDialogProps) {
   const gateway = useExpensesGateway()
   const [month] = useReferenceMonth()
-  const categories = useApiResource<Category[]>(`quick-add:${kind}`, () =>
+  const openedId = useId()
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const saving = useRef(false)
+  const categories = useApiResource<Category[]>(`quick-add:${kind}:${openedId}`, () =>
     gateway.listCategories(false, kind === 'income' ? 'INCOME' : 'EXPENSE'),
   )
 
   useEffect(() => {
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
+    const dialog = dialogRef.current
+    if (!dialog || dialog.open) return
+    if (typeof dialog.showModal === 'function') dialog.showModal()
+    else dialog.setAttribute('open', '')
+  }, [])
+
+  async function submit(save: () => Promise<void>, message: string) {
+    saving.current = true
+    try {
+      await save()
+    } finally {
+      saving.current = false
     }
-    document.addEventListener('keydown', closeOnEscape)
-    return () => document.removeEventListener('keydown', closeOnEscape)
-  }, [onClose])
-
-  async function saveExpense(request: ExpenseRequest) {
-    await gateway.createExpense(request)
-    onSaved('Despesa cadastrada.')
-  }
-
-  async function saveIncome(request: IncomeRequest) {
-    await gateway.createIncome(request)
-    onSaved('Receita cadastrada.')
+    onSaved(message)
   }
 
   let content
@@ -119,19 +137,35 @@ function QuickAddDialog({ kind, onClose, onSaved }: QuickAddDialogProps) {
     content = <p className="text-sm text-muted-foreground">Carregando categorias…</p>
   } else if (kind === 'income') {
     content = (
-      <IncomeForm categories={categories.data} defaultDate={defaultDateFor(month)} onSubmit={saveIncome} onCancel={onClose} />
+      <IncomeForm
+        categories={categories.data}
+        defaultDate={defaultDateFor(month)}
+        onSubmit={(request) => submit(async () => void (await gateway.createIncome(request)), 'Receita cadastrada.')}
+        onCancel={onClose}
+      />
     )
   } else {
     content = (
-      <ExpenseForm categories={categories.data} defaultDate={defaultDateFor(month)} onSubmit={saveExpense} onCancel={onClose} />
+      <ExpenseForm
+        categories={categories.data}
+        defaultDate={defaultDateFor(month)}
+        onSubmit={(request) => submit(async () => void (await gateway.createExpense(request)), 'Despesa cadastrada.')}
+        onCancel={onClose}
+      />
     )
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-overlay p-4 backdrop-blur-[2px] desk:items-center">
-      <Card className="w-full max-w-2xl p-6" role="dialog" aria-modal="true" aria-label={kind === 'income' ? 'Nova receita' : 'Nova despesa'}>
-        {content}
-      </Card>
-    </div>
+    <dialog
+      ref={dialogRef}
+      aria-label={kind === 'income' ? 'Nova receita' : 'Nova despesa'}
+      className="m-auto w-full max-w-2xl rounded-2xl border border-border/70 bg-card p-6 text-card-foreground shadow-card backdrop:bg-overlay backdrop:backdrop-blur-[2px]"
+      onCancel={(event) => {
+        event.preventDefault()
+        if (!saving.current) onClose()
+      }}
+    >
+      {content}
+    </dialog>
   )
 }

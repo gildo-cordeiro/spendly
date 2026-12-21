@@ -119,6 +119,23 @@ describe('planejamento', () => {
     await waitFor(() => expect(gateway.deleteIncome).toHaveBeenCalledWith('i-1'))
   })
 
+  it('mantém o formulário de receita aberto quando a API recusa a edição', async () => {
+    renderPage(
+      fakeExpensesGateway({
+        listIncomes: vi.fn(async () => [{ ...salary, categoryId: food.id }]),
+        updateIncome: vi.fn(async () => {
+          throw new ApiError({ kind: 'request', message: 'Receita inválida.', code: 'VALIDATION_FAILED' })
+        }),
+      }),
+    )
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar Salário' }))
+    const form = screen.getByRole('form', { name: 'Editar receita' })
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar receita' }))
+
+    expect((await within(form).findByRole('alert')).textContent).toContain('Receita inválida.')
+    expect(within(form).getByRole('button', { name: 'Salvar receita' })).toBeTruthy()
+  })
+
   it('sem receitas orienta a usar o botão +', async () => {
     renderPage()
     expect(await screen.findByText(/Nenhuma receita neste mês/)).toBeTruthy()

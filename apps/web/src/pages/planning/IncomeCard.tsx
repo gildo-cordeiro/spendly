@@ -2,6 +2,7 @@ import type { Category, Income, IncomeRequest } from '@spendly/api-client'
 import { Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Button, Card } from '../../components/ui'
+import { toIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
 import { useExpensesGateway } from '../expenses/expensesGateway'
 import { IncomeForm } from '../incomes/IncomeForm'
@@ -11,18 +12,14 @@ const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' })
 
 type IncomeCardProps = { month: string; incomes: Income[]; categories: Category[]; actions: PlanningActions }
 
-function isoDate(date: Date): string {
-  const pad = (value: number) => String(value).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-}
-
 export function IncomeCard({ month, incomes, categories, actions }: IncomeCardProps) {
   const gateway = useExpensesGateway()
   const [editing, setEditing] = useState<Income>()
 
   async function save(income: Income, request: IncomeRequest) {
-    const saved = await actions.run(() => gateway.updateIncome(income.id, { ...request, referenceMonth: month }), 'Receita salva.')
-    if (saved) setEditing(undefined)
+    await gateway.updateIncome(income.id, { ...request, referenceMonth: month })
+    setEditing(undefined)
+    await actions.run(async () => undefined, 'Receita salva.')
   }
 
   return (
@@ -69,7 +66,7 @@ export function IncomeCard({ month, incomes, categories, actions }: IncomeCardPr
               key={editing.id}
               categories={categories}
               income={editing}
-              defaultDate={isoDate(editing.date)}
+              defaultDate={toIsoDate(editing.date)}
               onSubmit={async (request) => {
                 await save(editing, request)
               }}

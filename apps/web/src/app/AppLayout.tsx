@@ -14,7 +14,6 @@ import { NoCouple } from '../pages/sharedAccount/NoCouple'
 import { navItems } from './navigation'
 import { UserMenu } from './UserMenu'
 import { QuickAdd } from './QuickAdd'
-import { RefreshContext } from './refreshContext'
 import { monthParam, useReferenceMonth } from './useReferenceMonth'
 
 const profileFreePaths = ['/conta-compartilhada', '/convite']
@@ -169,9 +168,7 @@ function AppShell() {
             ) : selected === 'COUPLE' && !account && !profileFreePaths.includes(location.pathname) ? (
               <NoCouple />
             ) : (
-              <RefreshContext value={() => setRevision((current) => current + 1)}>
-                <Outlet />
-              </RefreshContext>
+              <Outlet />
             )}
           </div>
         </main>
