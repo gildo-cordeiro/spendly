@@ -9,6 +9,7 @@ import 'package:spendly_api/api.dart';
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **amountCents** | **int** | Valor total da compra em centavos | 
+**card** | [**Card**](Card.md) | Cartão da compra, quando informado | [optional] 
 **category** | [**Category**](Category.md) |  | 
 **createdAt** | [**DateTime**](DateTime.md) |  | 
 **date** | [**Date**](Date.md) |  | 

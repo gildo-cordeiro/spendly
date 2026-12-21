@@ -1,5 +1,8 @@
 package app.spendly.api.expense.service
 
+import app.spendly.api.card.domain.Card
+import app.spendly.api.card.domain.InvoiceCalendar
+import app.spendly.api.card.repository.CardRepository
 import app.spendly.api.category.domain.CategoryKind
 import app.spendly.api.category.repository.CategoryRepository
 import app.spendly.api.config.UserTimeZone
@@ -30,6 +33,7 @@ class ExpenseService(
     private val expenses: ExpenseRepository,
     private val installments: ExpenseInstallmentRepository,
     private val categories: CategoryRepository,
+    private val cards: CardRepository,
     private val fixedExpenses: FixedExpenseService,
 ) {
 
@@ -77,9 +81,10 @@ class ExpenseService(
     @Transactional
     fun create(owner: Ownership, details: ExpenseDetails): Expense {
         ensureUsableCategory(owner, details.categoryId, current = null)
+        ensureUsableCard(owner, details, current = null, recurring = details.recurring ?: false)
         ensureInstallmentsCoverAmount(details)
         val expense = expenses.save(Expense(owner.userId, details, Instant.now(), owner.sharedAccountId))
-        createInstallments(expense)
+        createInstallments(expense, owner)
         fixedExpenses.sync(owner, expense, details.recurring ?: false)
         return expense
     }
@@ -88,17 +93,24 @@ class ExpenseService(
     fun update(owner: Ownership, id: UUID, details: ExpenseDetails): Expense {
         val expense = findForUpdate(owner, id)
         ensureUsableCategory(owner, details.categoryId, current = expense.categoryId)
+        ensureUsableCard(
+            owner,
+            details,
+            current = expense.cardId,
+            recurring = details.recurring ?: (expense.recurringExpenseId != null),
+        )
         ensureInstallmentsCoverAmount(details)
         val replanned = expense.amountCents != details.amountCents ||
             expense.date != details.date ||
-            expense.installmentCount != details.installmentCount
+            expense.installmentCount != details.installmentCount ||
+            expense.cardId != details.cardId
         if (replanned) {
             ensureNoPaidInstallment(expense)
             installments.deleteByExpenseId(expense.id)
             installments.flush()
         }
         expense.update(details, Instant.now())
-        if (replanned) createInstallments(expense)
+        if (replanned) createInstallments(expense, owner)
         fixedExpenses.sync(owner, expense, details.recurring)
         return expense
     }
@@ -122,11 +134,19 @@ class ExpenseService(
         return expense
     }
 
-    private fun createInstallments(expense: Expense) {
-        installments.saveAll(
+    private fun createInstallments(expense: Expense, owner: Ownership) {
+        val card = expense.cardId?.let { cards.findOwned(it, owner) }
+        val plan = if (card == null) {
             InstallmentPlan.of(expense.amountCents, expense.installmentCount, expense.date)
-                .map { ExpenseInstallment(expense.id, it) },
-        )
+        } else {
+            InstallmentPlan.of(
+                expense.amountCents,
+                expense.installmentCount,
+                InvoiceCalendar.firstDueDate(expense.date, card.closingDay, card.dueDay),
+                card.dueDay,
+            )
+        }
+        installments.saveAll(plan.map { ExpenseInstallment(expense.id, it) })
     }
 
     private fun find(owner: Ownership, id: UUID): Expense =
@@ -141,6 +161,13 @@ class ExpenseService(
         if (category.kind != CategoryKind.EXPENSE || (category.isArchived && category.id != current)) {
             throw ApiException(ErrorCode.INVALID_CATEGORY)
         }
+    }
+
+    private fun ensureUsableCard(owner: Ownership, details: ExpenseDetails, current: UUID?, recurring: Boolean) {
+        val cardId = details.cardId ?: return
+        if (details.paymentMethod != PaymentMethod.CREDIT || recurring) throw ApiException(ErrorCode.INVALID_CARD)
+        val card: Card = cards.findOwned(cardId, owner) ?: throw ApiException(ErrorCode.INVALID_CARD)
+        if (card.isArchived && card.id != current) throw ApiException(ErrorCode.INVALID_CARD)
     }
 
     private fun ensureInstallmentsCoverAmount(details: ExpenseDetails) {

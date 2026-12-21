@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:spendly_api/src/model/installment.dart';
+import 'package:spendly_api/src/model/card.dart';
 import 'package:spendly_api/src/model/date.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:spendly_api/src/model/category.dart';
@@ -17,6 +18,7 @@ part 'expense.g.dart';
 ///
 /// Properties:
 /// * [amountCents] - Valor total da compra em centavos
+/// * [card] - Cartão da compra, quando informado
 /// * [category] 
 /// * [createdAt] 
 /// * [date] 
@@ -32,6 +34,10 @@ abstract class Expense implements Built<Expense, ExpenseBuilder> {
   /// Valor total da compra em centavos
   @BuiltValueField(wireName: r'amountCents')
   int get amountCents;
+
+  /// Cartão da compra, quando informado
+  @BuiltValueField(wireName: r'card')
+  Card? get card;
 
   @BuiltValueField(wireName: r'category')
   Category get category;
@@ -95,6 +101,13 @@ class _$ExpenseSerializer implements PrimitiveSerializer<Expense> {
       object.amountCents,
       specifiedType: const FullType(int),
     );
+    if (object.card != null) {
+      yield r'card';
+      yield serializers.serialize(
+        object.card,
+        specifiedType: const FullType(Card),
+      );
+    }
     yield r'category';
     yield serializers.serialize(
       object.category,
@@ -174,6 +187,14 @@ class _$ExpenseSerializer implements PrimitiveSerializer<Expense> {
             specifiedType: const FullType(int),
           ) as int;
           result.amountCents = valueDes;
+          break;
+        case r'card':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(Card),
+          ) as Card?;
+          if (valueDes == null) continue;
+          result.card.replace(valueDes);
           break;
         case r'category':
           final valueDes = serializers.deserialize(

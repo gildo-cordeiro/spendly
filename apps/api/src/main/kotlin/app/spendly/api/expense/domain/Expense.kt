@@ -47,6 +47,10 @@ class Expense(
     var installmentCount: Int = details.installmentCount
         protected set
 
+    @Column(name = "card_id")
+    var cardId: UUID? = details.cardId
+        protected set
+
     @Column(name = "shared_account_id", updatable = false)
     var sharedAccountId: UUID? = sharedAccountId
         protected set
@@ -78,6 +82,7 @@ class Expense(
         paymentMethod = details.paymentMethod
         date = details.date
         installmentCount = details.installmentCount
+        cardId = details.cardId
         updatedAt = now
     }
 }
@@ -90,4 +95,5 @@ data class ExpenseDetails(
     val date: LocalDate,
     val installmentCount: Int,
     val recurring: Boolean? = null,
+    val cardId: UUID? = null,
 )

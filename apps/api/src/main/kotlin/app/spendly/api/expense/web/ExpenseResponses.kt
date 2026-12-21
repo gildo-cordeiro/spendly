@@ -1,5 +1,7 @@
 package app.spendly.api.expense.web
 
+import app.spendly.api.card.repository.CardRepository
+import app.spendly.api.card.web.CardResponse
 import app.spendly.api.category.repository.CategoryRepository
 import app.spendly.api.category.web.CategoryResponse
 import app.spendly.api.expense.domain.Expense
@@ -11,6 +13,7 @@ import org.springframework.stereotype.Component
 @Component
 internal class ExpenseResponses(
     private val categories: CategoryRepository,
+    private val cards: CardRepository,
     private val users: UserRepository,
     private val installments: ExpenseInstallmentRepository,
 ) {
@@ -25,6 +28,7 @@ internal class ExpenseResponses(
     fun of(expenses: List<Expense>): List<ExpenseResponse> {
         if (expenses.isEmpty()) return emptyList()
         val categoriesById = categories.findAllById(expenses.map { it.categoryId }.toSet()).associateBy { it.id }
+        val cardsById = cards.findAllById(expenses.mapNotNull { it.cardId }.toSet()).associateBy { it.id }
         val usersById = users.findAllById(expenses.map { it.registeredBy }.toSet()).associateBy { it.id }
         val installmentsByExpense = installments.findByExpenseIdInOrderByNumber(expenses.map { it.id }.toSet())
             .groupBy { it.expenseId }
@@ -36,6 +40,7 @@ internal class ExpenseResponses(
                 amountCents = expense.amountCents,
                 category = CategoryResponse.from(categoriesById.getValue(expense.categoryId)),
                 paymentMethod = expense.paymentMethod,
+                card = expense.cardId?.let { CardResponse.from(cardsById.getValue(it)) },
                 date = expense.date,
                 installmentCount = expense.installmentCount,
                 recurring = expense.recurringExpenseId != null,

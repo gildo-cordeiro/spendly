@@ -69,6 +69,12 @@ All URIs are relative to *http://localhost*
 *BudgetsApi* | [**getBudget**](docs/BudgetsApi.md#getbudget) | **GET** /v1/budgets/{month} | Devolve o orçamento configurado para o mês
 *BudgetsApi* | [**repeatPreviousBudget**](docs/BudgetsApi.md#repeatpreviousbudget) | **POST** /v1/budgets/{month}/repeat-previous | Repete no mês o valor do orçamento mais recente anterior a ele
 *BudgetsApi* | [**setBudget**](docs/BudgetsApi.md#setbudget) | **PUT** /v1/budgets/{month} | Define ou altera o orçamento do mês
+*CardsApi* | [**archiveCard**](docs/CardsApi.md#archivecard) | **POST** /v1/cards/{id}/archive | Arquiva o cartão
+*CardsApi* | [**createCard**](docs/CardsApi.md#createcard) | **POST** /v1/cards | Cadastra um cartão
+*CardsApi* | [**getCard**](docs/CardsApi.md#getcard) | **GET** /v1/cards/{id} | Devolve um cartão do perfil ativo
+*CardsApi* | [**listCards**](docs/CardsApi.md#listcards) | **GET** /v1/cards | Lista os cartões do perfil ativo, em ordem alfabética
+*CardsApi* | [**unarchiveCard**](docs/CardsApi.md#unarchivecard) | **POST** /v1/cards/{id}/unarchive | Reativa um cartão arquivado
+*CardsApi* | [**updateCard**](docs/CardsApi.md#updatecard) | **PUT** /v1/cards/{id} | Altera um cartão
 *CategoriesApi* | [**archiveCategory**](docs/CategoriesApi.md#archivecategory) | **POST** /v1/categories/{id}/archive | Arquiva a categoria
 *CategoriesApi* | [**createCategory**](docs/CategoriesApi.md#createcategory) | **POST** /v1/categories | Cria uma categoria
 *CategoriesApi* | [**deleteCategory**](docs/CategoriesApi.md#deletecategory) | **DELETE** /v1/categories/{id} | Exclui a categoria
@@ -125,6 +131,8 @@ All URIs are relative to *http://localhost*
 - [BudgetGroupShare](docs/BudgetGroupShare.md)
 - [BudgetRequest](docs/BudgetRequest.md)
 - [BudgetStatus](docs/BudgetStatus.md)
+- [Card](docs/Card.md)
+- [CardRequest](docs/CardRequest.md)
 - [Category](docs/Category.md)
 - [CategoryRequest](docs/CategoryRequest.md)
 - [CategoryShare](docs/CategoryShare.md)
