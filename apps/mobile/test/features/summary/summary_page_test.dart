@@ -93,7 +93,7 @@ void main() {
     await pumpSummary(tester, theme: SpendlyTheme.dark());
 
     expect(tester.takeException(), isNull);
-    final context = tester.element(find.text('Total gasto no mês'));
+    final context = tester.element(find.text('DESPESAS'));
     expect(Theme.of(context).brightness, Brightness.dark);
     expect(context.palette, SpendlyPalette.dark);
     final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
@@ -131,7 +131,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpSummary(tester);
 
-    expect(find.text('R\$ 429,90'), findsOneWidget);
+    expect(find.text('R\$ 429,90'), findsNWidgets(2));
     expect(find.text('R\$ 300,00'), findsNWidgets(2));
     expect(find.text('R\$ 129,90'), findsNWidgets(2));
     expect(find.text('69,78%'), findsOneWidget);
@@ -188,10 +188,10 @@ void main() {
     await tester.pump();
 
     expect(find.bySemanticsLabel('Carregando resumo'), findsOneWidget);
-    expect(find.text('Total gasto no mês'), findsNothing);
+    expect(find.text('DESPESAS'), findsNothing);
 
     await tester.pumpAndSettle(const Duration(milliseconds: 50));
-    expect(find.text('Total gasto no mês'), findsOneWidget);
+    expect(find.text('DESPESAS'), findsOneWidget);
   });
 
   testWidgets('sem rede mostra o erro e tenta de novo', (tester) async {
@@ -205,7 +205,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Tentar de novo'), findsNothing);
-    expect(find.text('R\$ 429,90'), findsOneWidget);
+    expect(find.text('R\$ 429,90'), findsNWidgets(2));
   });
 
   testWidgets('mostra orçamento, receitas e os indicadores 50/30/20 da API', (
@@ -227,13 +227,13 @@ void main() {
 
     await pumpSummary(tester);
 
-    expect(find.text('Orçamento do mês'), findsOneWidget);
-    expect(find.text('Restante do orçamento'), findsOneWidget);
-    expect(find.text('R\$ 2.350,00'), findsOneWidget);
+    expect(find.text('ORÇAMENTO DO MÊS'), findsOneWidget);
+    expect(find.text('Controlado'), findsOneWidget);
+    expect(find.text('R\$ 2.350,00 restantes'), findsOneWidget);
     expect(find.text('Saldo disponível'), findsOneWidget);
     expect(find.text('R\$ 4.570,10'), findsOneWidget);
-    expect(find.text('41,25% usado'), findsOneWidget);
-    expect(find.text('Receitas do mês'), findsOneWidget);
+    expect(find.text('41,25% utilizado'), findsOneWidget);
+    expect(find.text('RECEITAS'), findsOneWidget);
     expect(find.text('R\$ 5.000,00'), findsOneWidget);
     expect(find.text('Método 50/30/20'), findsOneWidget);
     expect(find.text('Necessidades · 50%'), findsOneWidget);
@@ -255,10 +255,11 @@ void main() {
 
     await pumpSummary(tester);
 
-    expect(find.text('Orçamento do mês'), findsNothing);
-    expect(find.text('Receitas do mês'), findsNothing);
+    expect(find.text('Definir orçamento'), findsOneWidget);
+    expect(find.text('RECEITAS'), findsOneWidget);
+    expect(find.text('Controle de receitas desligado'), findsOneWidget);
     expect(find.text('Saldo disponível'), findsNothing);
-    expect(find.text('Planejar o mês'), findsOneWidget);
+    expect(find.text('Planejar o mês'), findsNWidgets(2));
     expect(
       find.textContaining('Informe a renda de Dezembro de 2026'),
       findsOneWidget,
@@ -283,7 +284,7 @@ void main() {
     await pumpSummary(tester);
 
     expect(find.text('Acima do orçamento'), findsOneWidget);
-    expect(find.text('R\$ 500,00'), findsOneWidget);
-    expect(find.text('150% usado'), findsOneWidget);
+    expect(find.text('Acima em R\$ 500,00'), findsOneWidget);
+    expect(find.text('150% utilizado'), findsOneWidget);
   });
 }
