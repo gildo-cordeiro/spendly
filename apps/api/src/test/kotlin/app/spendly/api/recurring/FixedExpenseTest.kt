@@ -91,6 +91,21 @@ class FixedExpenseTest(
     }
 
     @Test
+    fun `despesa fixa aparece num mes futuro e desmarcar apaga so as ocorrencias futuras`() {
+        val id = create(gildo, "Aluguel", 150000, "${current.atDay(5)}", fixed = true)
+        val future = current.plusMonths(4)
+        mvc.get("/v1/expenses?month=$future") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.length()") { value(1) }
+            jsonPath("$[0].installment.dueDate") { value("${future.atDay(5)}") }
+        }
+
+        update(gildo, id, "Aluguel", 150000, "${current.atDay(5)}", fixed = false)
+
+        mvc.get("/v1/expenses?month=$future") { with(asUser(gildo)) }.andExpect { jsonPath("$.length()") { value(0) } }
+        mvc.get("/v1/expenses?month=$current") { with(asUser(gildo)) }.andExpect { jsonPath("$.length()") { value(1) } }
+    }
+
+    @Test
     fun `desmarcar a fixa encerra a repeticao`() {
         val id = create(gildo, "Aluguel", 150000, "${current.minusMonths(1).atDay(5)}", fixed = true)
 

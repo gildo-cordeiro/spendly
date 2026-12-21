@@ -89,7 +89,7 @@ class FixedExpenseService(
     }
 
     private fun createOccurrence(fixed: RecurringExpense, month: YearMonth, owner: Ownership, now: Instant) {
-        if (occurrences.isMarked(RecurringOccurrences.Kind.EXPENSE, fixed.id, month)) return
+        if (!occurrences.claim(RecurringOccurrences.Kind.EXPENSE, fixed.id, month)) return
         val details = ExpenseDetails(
             description = fixed.description,
             amountCents = fixed.amountCents,
@@ -104,7 +104,6 @@ class FixedExpenseService(
         installments.saveAll(
             InstallmentPlan.of(expense.amountCents, 1, expense.date).map { ExpenseInstallment(expense.id, it) },
         )
-        occurrences.mark(RecurringOccurrences.Kind.EXPENSE, fixed.id, month)
     }
 
     private fun link(owner: Ownership, expense: Expense) {
@@ -123,6 +122,12 @@ class FixedExpenseService(
 
     private fun stop(fixed: RecurringExpense, expense: Expense) {
         fixed.setActive(false, Instant.now())
+        val lastKept = maxOf(YearMonth.now(UserTimeZone.zone), YearMonth.from(expense.date)).atEndOfMonth()
+        val removable = expenses.findUnpaidAfter(fixed.id, lastKept)
+        if (removable.isNotEmpty()) {
+            installments.deleteByExpenseIdIn(removable)
+            expenses.deleteAllById(removable)
+        }
         expenses.unlinkRecurring(fixed.id)
         expense.linkToRecurring(null)
     }

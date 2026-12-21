@@ -8,23 +8,13 @@ import org.springframework.stereotype.Component
 @Component
 class RecurringOccurrences(private val jdbc: JdbcTemplate) {
 
-    fun isMarked(kind: Kind, recurringId: UUID, month: YearMonth): Boolean =
-        jdbc.queryForObject(
-            "select count(*) > 0 from recurring_occurrences where kind = ? and recurring_id = ? and month = ?",
-            Boolean::class.java,
-            kind.name,
-            recurringId,
-            month.atDay(1),
-        ) == true
-
-    fun mark(kind: Kind, recurringId: UUID, month: YearMonth) {
+    fun claim(kind: Kind, recurringId: UUID, month: YearMonth): Boolean =
         jdbc.update(
-            "insert into recurring_occurrences (kind, recurring_id, month) values (?, ?, ?)",
+            "insert into recurring_occurrences (kind, recurring_id, month) values (?, ?, ?) on conflict do nothing",
             kind.name,
             recurringId,
             month.atDay(1),
-        )
-    }
+        ) == 1
 
     enum class Kind { EXPENSE, INCOME }
 }

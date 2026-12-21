@@ -95,6 +95,19 @@ class FixedIncomeTest(
     }
 
     @Test
+    fun `desmarcar a fixa apaga as ocorrencias futuras ja abertas`() {
+        val id = create(gildo, "Salário", 500000, "${current.atDay(5)}", fixed = true)
+        mvc.get("/v1/incomes?month=${current.plusMonths(2)}") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.length()") { value(1) } }
+
+        update(gildo, id, "Salário", 500000, "${current.atDay(5)}", fixed = false)
+
+        mvc.get("/v1/incomes?month=${current.plusMonths(2)}") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.length()") { value(0) } }
+        mvc.get("/v1/incomes?month=$current") { with(asUser(gildo)) }.andExpect { jsonPath("$.length()") { value(1) } }
+    }
+
+    @Test
     fun `excluir a ocorrencia de um mes futuro nao a recria e o mes seguinte continua`() {
         create(gildo, "Salário", 500000, "${current.atDay(5)}", fixed = true)
         val next = current.plusMonths(1)

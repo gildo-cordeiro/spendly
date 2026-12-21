@@ -15,7 +15,10 @@ A geração das fixas só ia até o mês atual, então uma receita ou despesa fi
   ativa, sem gerar os meses entre o atual e ele. Meses que ninguém abre não gravam nada.
 - `recurring_occurrences` (V22) marca cada mês gerado por fixa. A marca impede recriar uma ocorrência excluída e evita
   duplicar quando o mês futuro vira o mês atual e a geração em lote o alcança.
-- Encerrar a fixa vale daí para a frente: ocorrências já geradas viram lançamentos comuns e nada novo é gerado.
+- Encerrar a fixa vale daí para a frente: as ocorrências já gravadas depois do mês atual (e do mês do lançamento
+  desmarcado) são apagadas, desde que sem parcela paga; as demais viram lançamentos comuns e nada novo é gerado.
+- `recurring_occurrences` convive com `last_generated_month`: o marcador cobre os meses abertos adiante, e a data
+  cobre tudo até o mês atual. A marcação é atômica (`insert ... on conflict do nothing`), sem depender de lock.
 - Só há um teto de sanidade de 120 meses à frente, para uma consulta com mês absurdo não gravar lançamentos.
 
 ## Consequências

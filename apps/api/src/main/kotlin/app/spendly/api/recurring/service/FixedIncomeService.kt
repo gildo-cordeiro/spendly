@@ -64,12 +64,11 @@ class FixedIncomeService(
     }
 
     private fun createOccurrence(fixed: RecurringIncome, month: YearMonth, owner: Ownership, now: Instant) {
-        if (occurrences.isMarked(RecurringOccurrences.Kind.INCOME, fixed.id, month)) return
+        if (!occurrences.claim(RecurringOccurrences.Kind.INCOME, fixed.id, month)) return
         val details = IncomeDetails(fixed.description, fixed.amountCents, fixed.dueDateIn(month), month, fixed.categoryId)
         val income = Income(fixed.userId, details, now, owner.sharedAccountId)
         income.linkToRecurring(fixed.id)
         incomes.save(income)
-        occurrences.mark(RecurringOccurrences.Kind.INCOME, fixed.id, month)
     }
 
     @Transactional
@@ -105,6 +104,8 @@ class FixedIncomeService(
 
     private fun stop(fixed: RecurringIncome, income: Income) {
         fixed.deactivate(Instant.now())
+        val lastKept = maxOf(YearMonth.now(UserTimeZone.zone), YearMonth.from(income.date)).atEndOfMonth()
+        incomes.deleteAfter(fixed.id, lastKept)
         incomes.unlinkRecurring(fixed.id)
         income.linkToRecurring(null)
     }
