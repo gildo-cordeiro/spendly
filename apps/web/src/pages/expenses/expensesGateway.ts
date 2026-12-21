@@ -1,4 +1,7 @@
 import {
+  type Card,
+  type CardRequest,
+  CardsApi,
   type Category,
   type CategoryRequest,
   type CategorySpending,
@@ -39,6 +42,11 @@ export type ExpensesGateway = {
   listExpenses(month: string, filters: ExpenseFilters): Promise<MonthlyExpense[]>
   monthlySummary(month: string): Promise<MonthlySummary>
   listCategories(includeArchived?: boolean, kind?: CategoryKind): Promise<Category[]>
+  listCards(includeArchived?: boolean): Promise<Card[]>
+  createCard(request: CardRequest): Promise<Card>
+  updateCard(id: string, request: CardRequest): Promise<Card>
+  archiveCard(id: string): Promise<Card>
+  unarchiveCard(id: string): Promise<Card>
   categorySpending(month: string): Promise<CategorySpending[]>
   createCategory(request: CategoryRequest): Promise<Category>
   updateCategory(id: string, request: CategoryRequest): Promise<Category>
@@ -86,6 +94,8 @@ export function apiExpensesGateway(session: AuthSession, profile: Profile = 'PER
     session.authorized((token) => call(new ExpensesApi(configuration(token, profile))))
   const categories = <T>(call: (api: CategoriesApi) => Promise<T>) =>
     session.authorized((token) => call(new CategoriesApi(configuration(token, profile))))
+  const cards = <T>(call: (api: CardsApi) => Promise<T>) =>
+    session.authorized((token) => call(new CardsApi(configuration(token, profile))))
   const plans = <T>(call: (api: PlansApi) => Promise<T>) =>
     session.authorized((token) => call(new PlansApi(configuration(token, profile))))
   const incomes = <T>(call: (api: IncomesApi) => Promise<T>) =>
@@ -95,6 +105,11 @@ export function apiExpensesGateway(session: AuthSession, profile: Profile = 'PER
     monthlySummary: (month) =>
       session.authorized((token) => new SummariesApi(configuration(token, profile)).getMonthlySummary({ month })),
     listCategories: (includeArchived, kind = 'EXPENSE') => categories((api) => api.listCategories({ includeArchived, kind })),
+    listCards: (includeArchived) => cards((api) => api.listCards({ includeArchived })),
+    createCard: (request) => cards((api) => api.createCard({ cardRequest: request })),
+    updateCard: (id, request) => cards((api) => api.updateCard({ id, cardRequest: request })),
+    archiveCard: (id) => cards((api) => api.archiveCard({ id })),
+    unarchiveCard: (id) => cards((api) => api.unarchiveCard({ id })),
     categorySpending: (month) => categories((api) => api.listCategorySpending({ month })),
     createCategory: (request) => categories((api) => api.createCategory({ categoryRequest: request })),
     updateCategory: (id, request) => categories((api) => api.updateCategory({ id, categoryRequest: request })),

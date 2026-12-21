@@ -74,6 +74,7 @@ export function ExpensesPage() {
   )
   const summary = useApiResource(`summary:${month}`, () => gateway.monthlySummary(month))
   const categories = useApiResource('categories', () => gateway.listCategories())
+  const cards = useApiResource('cards', () => gateway.listCards())
 
   const monthName = formatReferenceMonth(month).toLocaleLowerCase('pt-BR')
   const visible = sortExpenses(filterExpenses(expenses.data ?? [], search, status), sort)
@@ -278,6 +279,7 @@ export function ExpensesPage() {
             <ExpenseForm
               key={editing.mode === 'edit' ? editing.row.expense.id : 'new'}
               categories={categories.data}
+              cards={cards.data}
               expense={editing.mode === 'edit' ? editing.row.expense : undefined}
               defaultDate={defaultDateFor(month)}
               onSubmit={save}

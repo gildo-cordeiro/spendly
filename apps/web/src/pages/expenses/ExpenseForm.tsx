@@ -1,8 +1,9 @@
-import type { Category, Expense, ExpenseRequest } from '@spendly/api-client'
+import type { Card, Category, Expense, ExpenseRequest } from '@spendly/api-client'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { ApiError, failureMessages } from '../../api/apiFailure'
 import { Alert, Button, MoneyInput, Select, TextInput } from '../../components/ui'
 import { fromIsoDate, toIsoDate } from '../../lib/dates'
+import { cardLabel } from '../cards/cardLabels'
 import { isPaymentMethod, paymentMethodOptions } from './expenseLabels'
 
 const maxDescription = 120
@@ -11,6 +12,7 @@ const maxInstallments = 60
 
 type ExpenseFormProps = {
   categories: Category[]
+  cards?: Card[]
   expense?: Expense
   defaultDate: string
   onSubmit: (request: ExpenseRequest) => Promise<void>
@@ -24,18 +26,20 @@ const fieldNames = [
   'paymentMethod',
   'date',
   'installmentCount',
+  'cardId',
 ] as const
 
 type FieldName = (typeof fieldNames)[number]
 type FieldErrors = Partial<Record<FieldName, string>>
 
-export function ExpenseForm({ categories, expense, defaultDate, onSubmit, onCancel }: ExpenseFormProps) {
+export function ExpenseForm({ categories, cards = [], expense, defaultDate, onSubmit, onCancel }: ExpenseFormProps) {
   const [description, setDescription] = useState(expense?.description ?? '')
   const [amountCents, setAmountCents] = useState<number | null>(expense?.amountCents ?? null)
   const [categoryId, setCategoryId] = useState(expense?.category.id ?? '')
   const [paymentMethod, setPaymentMethod] = useState<string>(expense?.paymentMethod ?? '')
   const [date, setDate] = useState(expense ? toIsoDate(expense.date) : defaultDate)
   const [installmentCount, setInstallmentCount] = useState(String(expense?.installmentCount ?? 1))
+  const [cardId, setCardId] = useState(expense?.card?.id ?? '')
   const [recurring, setRecurring] = useState(expense?.recurring ?? false)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string>()
@@ -53,6 +57,14 @@ export function ExpenseForm({ categories, expense, defaultDate, onSubmit, onCanc
     .map((category) => ({ value: category.id, label: category.name }))
   if (expense && !categoryOptions.some((option) => option.value === expense.category.id)) {
     categoryOptions.push({ value: expense.category.id, label: `${expense.category.name} (arquivada)` })
+  }
+
+  const usesCard = paymentMethod === 'CREDIT' && !recurring
+  const cardOptions = cards
+    .filter((card) => !card.archived)
+    .map((card) => ({ value: card.id, label: cardLabel(card) }))
+  if (expense?.card && !cardOptions.some((option) => option.value === expense.card?.id)) {
+    cardOptions.push({ value: expense.card.id, label: `${cardLabel(expense.card)} (arquivado)` })
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -92,6 +104,7 @@ export function ExpenseForm({ categories, expense, defaultDate, onSubmit, onCanc
         date: parsedDate,
         installmentCount: count,
         recurring,
+        cardId: usesCard && cardId !== '' ? cardId : undefined,
       })
     } catch (error) {
       setSubmitting(false)
@@ -154,6 +167,17 @@ export function ExpenseForm({ categories, expense, defaultDate, onSubmit, onCanc
           onChange={(event) => setPaymentMethod(event.target.value)}
           error={errors.paymentMethod}
         />
+        {usesCard && cardOptions.length > 0 && (
+          <Select
+            label="Cartão"
+            placeholder="Sem cartão"
+            options={cardOptions}
+            value={cardId}
+            onChange={(event) => setCardId(event.target.value)}
+            error={errors.cardId}
+            hint="Com cartão, as parcelas vencem nas datas da fatura."
+          />
+        )}
         <TextInput
           label="Data da compra"
           type="date"

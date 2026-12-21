@@ -52,7 +52,7 @@ describe('rotas da web', () => {
     await renderAt('/')
     expect(screen.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeTruthy()
     const nav = screen.getByRole('navigation', { name: 'Principal' })
-    expect(nav.querySelectorAll('a')).toHaveLength(7)
+    expect(nav.querySelectorAll('a')).toHaveLength(8)
     expect(screen.getByRole('link', { name: 'Dashboard' }).getAttribute('aria-current')).toBe('page')
   })
 
