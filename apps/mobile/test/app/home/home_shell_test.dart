@@ -93,20 +93,21 @@ void main() {
     expenses = ExpenseRepository(auth);
   });
 
-  testWidgets('tem três abas na ordem da spec, com Resumo selecionado', (
-    tester,
-  ) async {
-    await tester.pumpShell();
+  testWidgets(
+    'tem quatro abas, com Resumo selecionado e Planejamento por último',
+    (tester) async {
+      await tester.pumpShell();
 
-    final labels = tester
-        .widgetList<NavigationDestination>(find.byType(NavigationDestination))
-        .map((destination) => destination.label);
-    expect(labels, ['Tarefas', 'Resumo', 'Planilha']);
+      final labels = tester
+          .widgetList<NavigationDestination>(find.byType(NavigationDestination))
+          .map((destination) => destination.label);
+      expect(labels, ['Tarefas', 'Resumo', 'Planilha', 'Planejamento']);
 
-    final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
-    expect(bar.selectedIndex, HomeDestination.summary.index);
-    expect(appBarTitle('Resumo'), findsOneWidget);
-  });
+      final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
+      expect(bar.selectedIndex, HomeDestination.summary.index);
+      expect(appBarTitle('Resumo'), findsOneWidget);
+    },
+  );
 
   testWidgets('troca de tela ao tocar nas abas', (tester) async {
     await tester.pumpShell();
