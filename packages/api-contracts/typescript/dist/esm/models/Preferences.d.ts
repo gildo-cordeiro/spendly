@@ -17,10 +17,6 @@ import type { MascotPreference } from './MascotPreference';
  */
 export interface Preferences {
     /**
-     * Quando ligado, o resumo mensal traz as receitas do mês
-     */
-    incomeTrackingEnabled: boolean;
-    /**
      * Mascote do usuário; ausente até a primeira escolha
      */
     mascot?: MascotPreference;

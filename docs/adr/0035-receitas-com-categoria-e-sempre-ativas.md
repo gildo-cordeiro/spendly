@@ -20,8 +20,8 @@ pediu um botão único para lançar despesa ou receita, com categorias nas duas 
 - Todo perfil recebe Salário, Extra e Rendimento (cadastro, conta compartilhada e a migração V19).
 - `incomes.category_id` é opcional. Excluir categoria de receita em uso responde `CATEGORY_IN_USE`.
 - Receitas passam a valer sempre: resumo, humor e histórico somam as receitas do mês sem consultar a preferência.
-  `incomeTrackingEnabled` continua no contrato só por compatibilidade, é ignorada e sai quando app e web
-  deixarem de usá-la.
+  `incomeTrackingEnabled` foi removida do contrato, da entidade e do banco (migração V21, issue #190).
+  `PUT /v1/account/preferences` aceita só `mascot`.
 
 ## Consequências
 

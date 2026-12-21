@@ -29,10 +29,6 @@ class User(
     var passwordHash: String = passwordHash
         protected set
 
-    @Column(name = "income_tracking_enabled", nullable = false)
-    var incomeTrackingEnabled: Boolean = false
-        protected set
-
     @Enumerated(EnumType.STRING)
     @Column(name = "mascot_character")
     private var mascotCharacter: MascotCharacter? = null
@@ -61,11 +57,6 @@ class User(
 
     fun changePasswordHash(newHash: String, now: Instant) {
         passwordHash = newHash
-        updatedAt = now
-    }
-
-    fun changeIncomeTracking(enabled: Boolean, now: Instant) {
-        incomeTrackingEnabled = enabled
         updatedAt = now
     }
 

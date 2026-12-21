@@ -3509,20 +3509,12 @@ components:
     Preferences:
       type: object
       properties:
-        incomeTrackingEnabled:
-          type: boolean
-          description: "Quando ligado, o resumo mensal traz as receitas do mês"
         mascot:
           $ref: "#/components/schemas/MascotPreference"
           description: Mascote do usuário; ausente até a primeira escolha
-      required:
-      - incomeTrackingEnabled
     PreferencesRequest:
       type: object
-      description: Altera só os campos enviados; ao menos um é obrigatório
       properties:
-        incomeTrackingEnabled:
-          type: boolean
         mascot:
           $ref: "#/components/schemas/MascotPreferenceRequest"
     RecurringCommitment:

@@ -55,14 +55,11 @@ class MascotPreferenceTest(
     }
 
     @Test
-    fun `escolhe e troca o mascote sem mexer nas outras preferencias`() {
-        put(gildo, """{"incomeTrackingEnabled": true}""").andExpect { status { isOk() } }
-
+    fun `escolhe e troca o mascote`() {
         put(gildo, """{"mascot": {"character": "PENNY", "color": "#7058c8"}}""").andExpect {
             status { isOk() }
             jsonPath("$.mascot.character") { value("PENNY") }
             jsonPath("$.mascot.color") { value("#7058C8") }
-            jsonPath("$.incomeTrackingEnabled") { value(true) }
         }
         put(gildo, """{"mascot": {"character": "MAX", "color": "#70C6A5"}}""").andExpect {
             jsonPath("$.mascot.character") { value("MAX") }
@@ -70,28 +67,7 @@ class MascotPreferenceTest(
         }
         get(gildo).andExpect {
             jsonPath("$.mascot.character") { value("MAX") }
-            jsonPath("$.incomeTrackingEnabled") { value(true) }
         }
-    }
-
-    @Test
-    fun `alterar so a preferencia de receitas nao apaga o mascote`() {
-        put(gildo, """{"mascot": {"character": "PENNY", "color": "#5487CC"}}""")
-
-        put(gildo, """{"incomeTrackingEnabled": true}""").andExpect {
-            jsonPath("$.mascot.character") { value("PENNY") }
-            jsonPath("$.mascot.color") { value("#5487CC") }
-            jsonPath("$.incomeTrackingEnabled") { value(true) }
-        }
-    }
-
-    @Test
-    fun `altera receitas e mascote na mesma chamada`() {
-        put(gildo, """{"incomeTrackingEnabled": true, "mascot": {"character": "MAX", "color": "#EF858C"}}""")
-            .andExpect {
-                jsonPath("$.incomeTrackingEnabled") { value(true) }
-                jsonPath("$.mascot.character") { value("MAX") }
-            }
     }
 
     @Test

@@ -9,16 +9,12 @@ import 'package:built_value/serializer.dart';
 
 part 'preferences_request.g.dart';
 
-/// Altera só os campos enviados; ao menos um é obrigatório
+/// PreferencesRequest
 ///
 /// Properties:
-/// * [incomeTrackingEnabled] 
 /// * [mascot] 
 @BuiltValue()
 abstract class PreferencesRequest implements Built<PreferencesRequest, PreferencesRequestBuilder> {
-  @BuiltValueField(wireName: r'incomeTrackingEnabled')
-  bool? get incomeTrackingEnabled;
-
   @BuiltValueField(wireName: r'mascot')
   MascotPreferenceRequest? get mascot;
 
@@ -45,13 +41,6 @@ class _$PreferencesRequestSerializer implements PrimitiveSerializer<PreferencesR
     PreferencesRequest object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
-    if (object.incomeTrackingEnabled != null) {
-      yield r'incomeTrackingEnabled';
-      yield serializers.serialize(
-        object.incomeTrackingEnabled,
-        specifiedType: const FullType(bool),
-      );
-    }
     if (object.mascot != null) {
       yield r'mascot';
       yield serializers.serialize(
@@ -82,14 +71,6 @@ class _$PreferencesRequestSerializer implements PrimitiveSerializer<PreferencesR
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
-        case r'incomeTrackingEnabled':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType.nullable(bool),
-          ) as bool?;
-          if (valueDes == null) continue;
-          result.incomeTrackingEnabled = valueDes;
-          break;
         case r'mascot':
           final valueDes = serializers.deserialize(
             value,

@@ -8,15 +8,12 @@ part of 'preferences.dart';
 
 class _$Preferences extends Preferences {
   @override
-  final bool incomeTrackingEnabled;
-  @override
   final MascotPreference? mascot;
 
   factory _$Preferences([void Function(PreferencesBuilder)? updates]) =>
       (PreferencesBuilder()..update(updates))._build();
 
-  _$Preferences._({required this.incomeTrackingEnabled, this.mascot})
-      : super._();
+  _$Preferences._({this.mascot}) : super._();
   @override
   Preferences rebuild(void Function(PreferencesBuilder) updates) =>
       (toBuilder()..update(updates)).build();
@@ -27,15 +24,12 @@ class _$Preferences extends Preferences {
   @override
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
-    return other is Preferences &&
-        incomeTrackingEnabled == other.incomeTrackingEnabled &&
-        mascot == other.mascot;
+    return other is Preferences && mascot == other.mascot;
   }
 
   @override
   int get hashCode {
     var _$hash = 0;
-    _$hash = $jc(_$hash, incomeTrackingEnabled.hashCode);
     _$hash = $jc(_$hash, mascot.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -43,20 +37,13 @@ class _$Preferences extends Preferences {
 
   @override
   String toString() {
-    return (newBuiltValueToStringHelper(r'Preferences')
-          ..add('incomeTrackingEnabled', incomeTrackingEnabled)
-          ..add('mascot', mascot))
+    return (newBuiltValueToStringHelper(r'Preferences')..add('mascot', mascot))
         .toString();
   }
 }
 
 class PreferencesBuilder implements Builder<Preferences, PreferencesBuilder> {
   _$Preferences? _$v;
-
-  bool? _incomeTrackingEnabled;
-  bool? get incomeTrackingEnabled => _$this._incomeTrackingEnabled;
-  set incomeTrackingEnabled(bool? incomeTrackingEnabled) =>
-      _$this._incomeTrackingEnabled = incomeTrackingEnabled;
 
   MascotPreferenceBuilder? _mascot;
   MascotPreferenceBuilder get mascot =>
@@ -70,7 +57,6 @@ class PreferencesBuilder implements Builder<Preferences, PreferencesBuilder> {
   PreferencesBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
-      _incomeTrackingEnabled = $v.incomeTrackingEnabled;
       _mascot = $v.mascot?.toBuilder();
       _$v = null;
     }
@@ -95,8 +81,6 @@ class PreferencesBuilder implements Builder<Preferences, PreferencesBuilder> {
     try {
       _$result = _$v ??
           _$Preferences._(
-            incomeTrackingEnabled: BuiltValueNullFieldError.checkNotNull(
-                incomeTrackingEnabled, r'Preferences', 'incomeTrackingEnabled'),
             mascot: _mascot?.build(),
           );
     } catch (_) {
