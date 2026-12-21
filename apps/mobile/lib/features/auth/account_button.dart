@@ -10,6 +10,7 @@ class AccountButton extends StatelessWidget {
     required this.user,
     required this.onSignOut,
     required this.onOpenCategories,
+    required this.onOpenCards,
     required this.onOpenGoals,
     required this.onOpenMascot,
     required this.onOpenReminders,
@@ -20,6 +21,7 @@ class AccountButton extends StatelessWidget {
   final User user;
   final VoidCallback onSignOut;
   final VoidCallback onOpenCategories;
+  final VoidCallback onOpenCards;
   final VoidCallback onOpenGoals;
   final VoidCallback onOpenMascot;
   final VoidCallback onOpenReminders;
@@ -65,6 +67,16 @@ class AccountButton extends StatelessWidget {
                   onTap: () {
                     Navigator.of(sheetContext).pop();
                     onOpenCategories();
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.credit_card_outlined),
+                  title: const Text('Cartões'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    onOpenCards();
                   },
                 ),
                 ListTile(

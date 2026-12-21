@@ -81,6 +81,55 @@ class ExpenseRepository {
     return categories.toList();
   }
 
+  Future<List<Card>> listCards({bool includeArchived = false}) async {
+    final cards = await _auth.authorized(
+      (api, headers) => api.getCardsApi().listCards(
+        includeArchived: includeArchived,
+        profile: _profile,
+        headers: headers,
+      ),
+    );
+    return cards.toList();
+  }
+
+  Future<Card> createCard(CardRequest request) => _changing(
+    _auth.authorized(
+      (api, headers) => api.getCardsApi().createCard(
+        cardRequest: request,
+        profile: _profile,
+        headers: headers,
+      ),
+    ),
+  );
+
+  Future<Card> updateCard(String id, CardRequest request) => _changing(
+    _auth.authorized(
+      (api, headers) => api.getCardsApi().updateCard(
+        id: id,
+        cardRequest: request,
+        profile: _profile,
+        headers: headers,
+      ),
+    ),
+  );
+
+  Future<Card> setCardArchived(String id, {required bool archived}) =>
+      _changing(
+        _auth.authorized(
+          (api, headers) => archived
+              ? api.getCardsApi().archiveCard(
+                  id: id,
+                  profile: _profile,
+                  headers: headers,
+                )
+              : api.getCardsApi().unarchiveCard(
+                  id: id,
+                  profile: _profile,
+                  headers: headers,
+                ),
+        ),
+      );
+
   Future<List<CategorySpending>> categorySpending(ReferenceMonth month) async {
     final spending = await _auth.authorized(
       (api, headers) => api.getCategoriesApi().listCategorySpending(

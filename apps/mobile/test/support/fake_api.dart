@@ -199,6 +199,25 @@ Map<String, Object?> categoryJson({
   'archived': archived,
 };
 
+Map<String, Object?> cardJson({
+  String id = 'd0000000-0000-4000-8000-000000000001',
+  String name = 'Nubank',
+  String brand = 'MASTERCARD',
+  String? lastDigits = '1234',
+  int closingDay = 25,
+  int dueDay = 5,
+  bool archived = false,
+}) => {
+  'id': id,
+  'name': name,
+  'brand': brand,
+  'lastDigits': lastDigits,
+  'color': '#5275D8',
+  'closingDay': closingDay,
+  'dueDay': dueDay,
+  'archived': archived,
+};
+
 Map<String, Object?> expenseJson({
   String id = 'e0000000-0000-4000-8000-000000000001',
   String description = 'Mercado',

@@ -10,26 +10,30 @@ import '../auth/submission_state.dart';
 final class ExpenseFormState extends Equatable {
   const ExpenseFormState({
     this.categories,
+    this.cards = const [],
     this.categoriesError,
     this.submission = const SubmissionState(),
   });
 
   final List<Category>? categories;
+  final List<Card> cards;
   final String? categoriesError;
   final SubmissionState submission;
 
   ExpenseFormState copyWith({
     List<Category>? categories,
+    List<Card>? cards,
     String? categoriesError,
     SubmissionState? submission,
   }) => ExpenseFormState(
     categories: categories ?? this.categories,
+    cards: cards ?? this.cards,
     categoriesError: categoriesError ?? this.categoriesError,
     submission: submission ?? this.submission,
   );
 
   @override
-  List<Object?> get props => [categories, categoriesError, submission];
+  List<Object?> get props => [categories, cards, categoriesError, submission];
 }
 
 class ExpenseFormCubit extends Cubit<ExpenseFormState>
@@ -44,6 +48,7 @@ class ExpenseFormCubit extends Cubit<ExpenseFormState>
     'paymentMethod',
     'date',
     'installmentCount',
+    'cardId',
   };
 
   final ExpenseRepository _repository;
@@ -54,8 +59,17 @@ class ExpenseFormCubit extends Cubit<ExpenseFormState>
     try {
       final categories = await _repository.listCategories();
       safeEmit(state.copyWith(categories: categories));
+      safeEmit(state.copyWith(cards: await _loadCards()));
     } on ApiFailure catch (failure) {
       safeEmit(state.copyWith(categoriesError: failure.message));
+    }
+  }
+
+  Future<List<Card>> _loadCards() async {
+    try {
+      return await _repository.listCards();
+    } on ApiFailure {
+      return const [];
     }
   }
 
