@@ -1,6 +1,7 @@
 package app.spendly.api.income.web
 
 import app.spendly.api.income.service.IncomeService
+import app.spendly.api.recurring.service.FixedGeneration
 import app.spendly.api.sharedaccount.domain.Profile
 import app.spendly.api.sharedaccount.service.ProfileResolver
 import app.spendly.api.user.web.userId
@@ -29,7 +30,11 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/incomes")
 @Tag(name = "incomes")
 @SecurityRequirement(name = "bearerAuth")
-internal class IncomeController(private val incomes: IncomeService, private val profiles: ProfileResolver) {
+internal class IncomeController(
+    private val incomes: IncomeService,
+    private val profiles: ProfileResolver,
+    private val generation: FixedGeneration,
+) {
 
     @GetMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
@@ -39,8 +44,11 @@ internal class IncomeController(private val incomes: IncomeService, private val 
     fun list(@AuthenticationPrincipal jwt: Jwt,
         @RequestParam month: YearMonth,
         @RequestParam(defaultValue = "PERSONAL") profile: Profile,
-    ): List<IncomeResponse> =
-        incomes.list(profiles.resolve(jwt.userId, profile), month).map(IncomeResponse::from)
+    ): List<IncomeResponse> {
+        val owner = profiles.resolve(jwt.userId, profile)
+        generation.ensureGenerated(owner, month)
+        return incomes.list(owner, month).map(IncomeResponse::from)
+    }
 
     @PostMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
     @ResponseStatus(HttpStatus.CREATED)

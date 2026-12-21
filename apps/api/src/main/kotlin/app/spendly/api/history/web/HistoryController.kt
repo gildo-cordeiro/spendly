@@ -1,5 +1,6 @@
 package app.spendly.api.history.web
 
+import app.spendly.api.recurring.service.FixedGeneration
 import app.spendly.api.sharedaccount.domain.Profile
 import app.spendly.api.sharedaccount.service.ProfileResolver
 import app.spendly.api.history.service.HistoryService
@@ -24,6 +25,7 @@ import org.springframework.web.bind.annotation.RestController
 internal class HistoryController(
     private val history: HistoryService,
     private val profiles: ProfileResolver,
+    private val generation: FixedGeneration,
 ) {
 
     @GetMapping(path = ["/months"], produces = [MediaType.APPLICATION_JSON_VALUE])
@@ -40,8 +42,11 @@ internal class HistoryController(
         @RequestParam from: YearMonth,
         @RequestParam to: YearMonth,
         @RequestParam(defaultValue = "PERSONAL") profile: Profile,
-    ): List<MonthPointResponse> =
-        history.series(profiles.resolve(jwt.userId, profile), from, to).map(MonthPointResponse::from)
+    ): List<MonthPointResponse> {
+        val owner = profiles.resolve(jwt.userId, profile)
+        generation.ensureGenerated(owner, to)
+        return history.series(owner, from, to).map(MonthPointResponse::from)
+    }
 
     @GetMapping(path = ["/months/{month}/distribution"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
@@ -53,6 +58,9 @@ internal class HistoryController(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable month: YearMonth,
         @RequestParam(defaultValue = "PERSONAL") profile: Profile,
-    ): MonthDistributionResponse =
-        MonthDistributionResponse.from(history.distribution(profiles.resolve(jwt.userId, profile), month))
+    ): MonthDistributionResponse {
+        val owner = profiles.resolve(jwt.userId, profile)
+        generation.ensureGenerated(owner, month)
+        return MonthDistributionResponse.from(history.distribution(owner, month))
+    }
 }

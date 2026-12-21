@@ -24,7 +24,6 @@ class IncomeService(
 
     @Transactional(readOnly = true)
     fun list(owner: Ownership, month: YearMonth): List<Income> {
-        fixedIncomes.generateDue(owner, month)
         return incomes.findOfMonth(owner, month)
     }
 

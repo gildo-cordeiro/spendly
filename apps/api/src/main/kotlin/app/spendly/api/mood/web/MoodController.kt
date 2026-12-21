@@ -1,6 +1,7 @@
 package app.spendly.api.mood.web
 
 import app.spendly.api.mood.service.MoodService
+import app.spendly.api.recurring.service.FixedGeneration
 import app.spendly.api.sharedaccount.domain.Profile
 import app.spendly.api.sharedaccount.service.ProfileResolver
 import app.spendly.api.user.web.userId
@@ -20,7 +21,11 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/mood")
 @Tag(name = "mood")
 @SecurityRequirement(name = "bearerAuth")
-internal class MoodController(private val mood: MoodService, private val profiles: ProfileResolver) {
+internal class MoodController(
+    private val mood: MoodService,
+    private val profiles: ProfileResolver,
+    private val generation: FixedGeneration,
+) {
 
     @GetMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
@@ -34,5 +39,9 @@ internal class MoodController(private val mood: MoodService, private val profile
         @AuthenticationPrincipal jwt: Jwt,
         @RequestParam month: YearMonth,
         @RequestParam(defaultValue = "PERSONAL") profile: Profile,
-    ): MoodResponse = MoodResponse.from(mood.assess(profiles.resolve(jwt.userId, profile), month), profile)
+    ): MoodResponse {
+        val owner = profiles.resolve(jwt.userId, profile)
+        generation.ensureGenerated(owner, month)
+        return MoodResponse.from(mood.assess(owner, month), profile)
+    }
 }
