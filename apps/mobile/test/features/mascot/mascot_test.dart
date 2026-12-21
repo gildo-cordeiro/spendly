@@ -78,15 +78,17 @@ void main() {
     testWidgets('sem escolha sugere a Penny lilás e salva a escolha', (
       tester,
     ) async {
-      api.on(
-        'PUT /v1/account/preferences',
-        (_) => (
-          200,
-          {
-            'mascot': {'character': 'MAX', 'color': '#70C6A5'},
-          },
-        ),
-      );
+      api
+        ..on(preferences, (_) => (200, {}))
+        ..on(
+          'PUT /v1/account/preferences',
+          (_) => (
+            200,
+            {
+              'mascot': {'character': 'MAX', 'color': '#70C6A5'},
+            },
+          ),
+        );
       await pump(tester, const MascotPage());
 
       await tester.tap(semanticsLabel('Menta'));
@@ -189,7 +191,9 @@ void main() {
     testWidgets('sem mascote escolhido convida a escolher, e com escolha não', (
       tester,
     ) async {
-      api.on(mood, (_) => (200, moodJson()));
+      api
+        ..on(preferences, (_) => (200, {}))
+        ..on(mood, (_) => (200, moodJson()));
       await pump(tester, const MoodCard(month: ReferenceMonth(2026, 12)));
 
       expect(find.text('Escolha seu companheiro Spendly!'), findsOneWidget);
@@ -246,7 +250,9 @@ void main() {
   });
 
   test('o cubit guarda o humor e o mascote', () async {
-    api.on(mood, (_) => (200, moodJson()));
+    api
+      ..on(preferences, (_) => (200, {}))
+      ..on(mood, (_) => (200, moodJson()));
     final cubit = MoodCubit(repository, const ReferenceMonth(2026, 12));
     await cubit.load();
 
