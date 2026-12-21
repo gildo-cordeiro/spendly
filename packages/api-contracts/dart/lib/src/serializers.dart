@@ -63,8 +63,6 @@ import 'package:spendly_api/src/model/plan_request.dart';
 import 'package:spendly_api/src/model/preferences.dart';
 import 'package:spendly_api/src/model/preferences_request.dart';
 import 'package:spendly_api/src/model/recurring_commitment.dart';
-import 'package:spendly_api/src/model/recurring_expense.dart';
-import 'package:spendly_api/src/model/recurring_expense_request.dart';
 import 'package:spendly_api/src/model/refresh_token_request.dart';
 import 'package:spendly_api/src/model/register_request.dart';
 import 'package:spendly_api/src/model/registrant_share.dart';
@@ -130,8 +128,6 @@ part 'serializers.g.dart';
   Preferences,
   PreferencesRequest,
   RecurringCommitment,
-  RecurringExpense,
-  RecurringExpenseRequest,
   RefreshTokenRequest,
   RegisterRequest,
   RegistrantShare,
@@ -217,10 +213,6 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(CategoryShare)]),
         () => ListBuilder<CategoryShare>(),
-      )
-      ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(RecurringExpense)]),
-        () => ListBuilder<RecurringExpense>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(BudgetGroupShare)]),

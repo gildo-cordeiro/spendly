@@ -8,6 +8,7 @@ import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
 import app.spendly.api.expense.repository.ExpenseRepository
 import app.spendly.api.income.repository.IncomeRepository
+import app.spendly.api.recurring.repository.RecurringExpenseRepository
 import app.spendly.api.sharedaccount.domain.Ownership
 import java.time.Instant
 import java.time.YearMonth
@@ -18,12 +19,14 @@ import org.springframework.transaction.annotation.Transactional
 
 private val ACTIVE_NAME_UNIQUE_INDEXES = listOf("categories_user_active_name_key", "categories_shared_active_name_key")
 private const val EXPENSE_CATEGORY_FK = "expenses_category_id_fkey"
+private const val FIXED_EXPENSE_CATEGORY_FK = "recurring_expenses_category_id_fkey"
 
 @Service
 class CategoryService(
     private val categories: CategoryRepository,
     private val expenses: ExpenseRepository,
     private val incomes: IncomeRepository,
+    private val fixedExpenses: RecurringExpenseRepository,
 ) {
 
     @Transactional
@@ -78,6 +81,7 @@ class CategoryService(
                 throw ApiException(ErrorCode.INVALID_CATEGORY)
             }
             expenses.moveCategory(category.id, target.id, Instant.now())
+            fixedExpenses.moveCategory(category.id, target.id, Instant.now())
         } else if (expenses.existsByCategoryId(category.id)) {
             throw ApiException(ErrorCode.CATEGORY_IN_USE)
         }
@@ -85,7 +89,7 @@ class CategoryService(
             categories.delete(category)
             categories.flush()
         } catch (e: DataIntegrityViolationException) {
-            if (e.violates(EXPENSE_CATEGORY_FK)) throw ApiException(ErrorCode.CATEGORY_IN_USE)
+            if (e.violates(EXPENSE_CATEGORY_FK) || e.violates(FIXED_EXPENSE_CATEGORY_FK)) throw ApiException(ErrorCode.CATEGORY_IN_USE)
             throw e
         }
     }

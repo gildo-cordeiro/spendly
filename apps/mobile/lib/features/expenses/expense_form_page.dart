@@ -66,6 +66,7 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
   late String? _paymentMethod = widget.expense?.paymentMethod.name;
   late Date _date = widget.expense?.date ?? widget.initialDate;
   late int _installmentCount = widget.expense?.installmentCount ?? 1;
+  late bool _recurring = widget.expense?.recurring ?? false;
 
   bool get _hasPaidInstallments =>
       widget.expense?.installments.any((installment) => installment.paid) ??
@@ -93,7 +94,8 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
             _paymentMethod!,
           )
           ..date = _date
-          ..installmentCount = _installmentCount,
+          ..installmentCount = _installmentCount
+          ..recurring = _recurring,
       ),
     );
   }
@@ -245,9 +247,25 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                             child: Text(count == 1 ? 'À vista' : '${count}x'),
                           ),
                       ],
-                      onChanged: enabled && !locked
+                      onChanged: enabled && !locked && !_recurring
                           ? (count) =>
                                 setState(() => _installmentCount = count ?? 1)
+                          : null,
+                    ),
+                    gap,
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Despesa fixa'),
+                      subtitle: const Text(
+                        'Repete todo mês, no mesmo dia, e entra na previsão '
+                        'do Resumo. Só à vista.',
+                      ),
+                      value: _recurring,
+                      onChanged: enabled
+                          ? (value) => setState(() {
+                              _recurring = value;
+                              if (value) _installmentCount = 1;
+                            })
                           : null,
                     ),
                     const SizedBox(height: SpendlySpacing.xl),

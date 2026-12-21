@@ -78,6 +78,10 @@ export interface Expense {
      */
     paymentMethod: ExpensePaymentMethodEnum;
     /**
+     * Despesa fixa, que se repete todo mês
+     */
+    recurring: boolean;
+    /**
      * 
      */
     registeredBy: ExpenseAuthor;
@@ -110,6 +114,7 @@ export function instanceOfExpense(value: object): value is Expense {
     if (!('installmentCount' in value) || value['installmentCount'] === undefined) return false;
     if (!('installments' in value) || value['installments'] === undefined) return false;
     if (!('paymentMethod' in value) || value['paymentMethod'] === undefined) return false;
+    if (!('recurring' in value) || value['recurring'] === undefined) return false;
     if (!('registeredBy' in value) || value['registeredBy'] === undefined) return false;
     return true;
 }
@@ -133,6 +138,7 @@ export function ExpenseFromJSONTyped(json: any, ignoreDiscriminator: boolean): E
         'installmentCount': json['installmentCount'],
         'installments': ((json['installments'] as Array<any>).map(InstallmentFromJSON)),
         'paymentMethod': json['paymentMethod'],
+        'recurring': json['recurring'],
         'registeredBy': ExpenseAuthorFromJSON(json['registeredBy']),
     };
 }
@@ -157,6 +163,7 @@ export function ExpenseToJSONTyped(value?: Expense | null, ignoreDiscriminator: 
         'installmentCount': value['installmentCount'],
         'installments': ((value['installments'] as Array<any>).map(InstallmentToJSON)),
         'paymentMethod': value['paymentMethod'],
+        'recurring': value['recurring'],
         'registeredBy': ExpenseAuthorToJSON(value['registeredBy']),
     };
 }

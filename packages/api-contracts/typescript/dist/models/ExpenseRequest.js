@@ -62,6 +62,7 @@ function ExpenseRequestFromJSONTyped(json, ignoreDiscriminator) {
         'description': json['description'],
         'installmentCount': json['installmentCount'],
         'paymentMethod': json['paymentMethod'],
+        'recurring': json['recurring'] == null ? undefined : json['recurring'],
     };
 }
 function ExpenseRequestToJSON(json) {
@@ -78,5 +79,6 @@ function ExpenseRequestToJSONTyped(value, ignoreDiscriminator = false) {
         'description': value['description'],
         'installmentCount': value['installmentCount'],
         'paymentMethod': value['paymentMethod'],
+        'recurring': value['recurring'],
     };
 }

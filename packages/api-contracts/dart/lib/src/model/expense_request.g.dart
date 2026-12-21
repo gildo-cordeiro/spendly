@@ -98,6 +98,8 @@ class _$ExpenseRequest extends ExpenseRequest {
   final int installmentCount;
   @override
   final ExpenseRequestPaymentMethodEnum paymentMethod;
+  @override
+  final bool? recurring;
 
   factory _$ExpenseRequest([void Function(ExpenseRequestBuilder)? updates]) =>
       (ExpenseRequestBuilder()..update(updates))._build();
@@ -108,7 +110,8 @@ class _$ExpenseRequest extends ExpenseRequest {
       required this.date,
       required this.description,
       required this.installmentCount,
-      required this.paymentMethod})
+      required this.paymentMethod,
+      this.recurring})
       : super._();
   @override
   ExpenseRequest rebuild(void Function(ExpenseRequestBuilder) updates) =>
@@ -126,7 +129,8 @@ class _$ExpenseRequest extends ExpenseRequest {
         date == other.date &&
         description == other.description &&
         installmentCount == other.installmentCount &&
-        paymentMethod == other.paymentMethod;
+        paymentMethod == other.paymentMethod &&
+        recurring == other.recurring;
   }
 
   @override
@@ -138,6 +142,7 @@ class _$ExpenseRequest extends ExpenseRequest {
     _$hash = $jc(_$hash, description.hashCode);
     _$hash = $jc(_$hash, installmentCount.hashCode);
     _$hash = $jc(_$hash, paymentMethod.hashCode);
+    _$hash = $jc(_$hash, recurring.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -150,7 +155,8 @@ class _$ExpenseRequest extends ExpenseRequest {
           ..add('date', date)
           ..add('description', description)
           ..add('installmentCount', installmentCount)
-          ..add('paymentMethod', paymentMethod))
+          ..add('paymentMethod', paymentMethod)
+          ..add('recurring', recurring))
         .toString();
   }
 }
@@ -185,6 +191,10 @@ class ExpenseRequestBuilder
   set paymentMethod(ExpenseRequestPaymentMethodEnum? paymentMethod) =>
       _$this._paymentMethod = paymentMethod;
 
+  bool? _recurring;
+  bool? get recurring => _$this._recurring;
+  set recurring(bool? recurring) => _$this._recurring = recurring;
+
   ExpenseRequestBuilder() {
     ExpenseRequest._defaults(this);
   }
@@ -198,6 +208,7 @@ class ExpenseRequestBuilder
       _description = $v.description;
       _installmentCount = $v.installmentCount;
       _paymentMethod = $v.paymentMethod;
+      _recurring = $v.recurring;
       _$v = null;
     }
     return this;
@@ -231,6 +242,7 @@ class ExpenseRequestBuilder
               installmentCount, r'ExpenseRequest', 'installmentCount'),
           paymentMethod: BuiltValueNullFieldError.checkNotNull(
               paymentMethod, r'ExpenseRequest', 'paymentMethod'),
+          recurring: recurring,
         );
     replace(_$result);
     return _$result;

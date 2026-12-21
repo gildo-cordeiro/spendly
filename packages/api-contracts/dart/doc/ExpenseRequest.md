@@ -14,6 +14,7 @@ Name | Type | Description | Notes
 **description** | **String** |  | 
 **installmentCount** | **int** | Número de parcelas; 1 é compra à vista. A 1ª vence na data da compra e as demais nos meses seguintes; o resto da divisão em centavos fica na 1ª. | 
 **paymentMethod** | **String** | Forma de pagamento: crédito, débito, PIX, dinheiro ou outros | 
+**recurring** | **bool** | Despesa fixa: repete todo mês, sem parcelas. A API gera o lançamento de cada mês e usa a fixa na previsão de compromissos do Resumo. Ausente: na criação equivale a falso e na alteração mantém o estado atual. | [optional] 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

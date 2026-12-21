@@ -21,7 +21,6 @@ export 'package:spendly_api/src/api/history_api.dart';
 export 'package:spendly_api/src/api/incomes_api.dart';
 export 'package:spendly_api/src/api/mood_api.dart';
 export 'package:spendly_api/src/api/plans_api.dart';
-export 'package:spendly_api/src/api/recurring_expenses_api.dart';
 export 'package:spendly_api/src/api/shared_account_api.dart';
 export 'package:spendly_api/src/api/summaries_api.dart';
 
@@ -74,8 +73,6 @@ export 'package:spendly_api/src/model/plan_request.dart';
 export 'package:spendly_api/src/model/preferences.dart';
 export 'package:spendly_api/src/model/preferences_request.dart';
 export 'package:spendly_api/src/model/recurring_commitment.dart';
-export 'package:spendly_api/src/model/recurring_expense.dart';
-export 'package:spendly_api/src/model/recurring_expense_request.dart';
 export 'package:spendly_api/src/model/refresh_token_request.dart';
 export 'package:spendly_api/src/model/register_request.dart';
 export 'package:spendly_api/src/model/registrant_share.dart';

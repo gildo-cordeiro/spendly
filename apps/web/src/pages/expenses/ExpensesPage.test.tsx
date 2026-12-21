@@ -172,6 +172,7 @@ describe('planilha de despesas', () => {
       paymentMethod: 'CREDIT',
       date: new Date(2026, 11, 10),
       installmentCount: 10,
+      recurring: false,
     })
     expect(screen.queryByRole('form', { name: 'Nova despesa' })).toBeNull()
     await waitFor(() => expect(gateway.listExpenses).toHaveBeenCalledTimes(2))
@@ -226,7 +227,33 @@ describe('planilha de despesas', () => {
       paymentMethod: 'CREDIT',
       date: new Date(2026, 9, 20),
       installmentCount: 3,
+      recurring: false,
     })
+  })
+
+  it('cadastra uma despesa fixa pelo formulário e recusa fixa parcelada', async () => {
+    const gateway = renderPage()
+    await table()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Nova despesa' }))
+    const form = await screen.findByRole('form', { name: 'Nova despesa' })
+    fireEvent.change(within(form).getByLabelText('Descrição'), { target: { value: 'Aluguel' } })
+    fireEvent.change(within(form).getByLabelText('Valor total'), { target: { value: '150000' } })
+    fireEvent.change(within(form).getByLabelText('Categoria'), { target: { value: food.id } })
+    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'PIX' } })
+    fireEvent.change(within(form).getByLabelText('Data da compra'), { target: { value: '2026-12-05' } })
+    fireEvent.click(within(form).getByRole('checkbox', { name: /Despesa fixa/ }))
+    fireEvent.change(within(form).getByLabelText('Parcelas'), { target: { value: '3' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
+
+    expect(within(form).getByText('Despesa fixa é à vista: use 1 parcela.')).toBeTruthy()
+    expect(gateway.createExpense).not.toHaveBeenCalled()
+
+    fireEvent.change(within(form).getByLabelText('Parcelas'), { target: { value: '1' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
+
+    expect(await screen.findByText('Despesa cadastrada.')).toBeTruthy()
+    expect(gateway.createExpense).toHaveBeenCalledWith(expect.objectContaining({ description: 'Aluguel', recurring: true }))
   })
 
   it('pede confirmação antes de excluir', async () => {
