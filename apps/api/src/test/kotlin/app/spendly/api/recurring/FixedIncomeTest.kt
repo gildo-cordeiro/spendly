@@ -2,10 +2,14 @@ package app.spendly.api.recurring
 
 import app.spendly.api.TestcontainersConfig
 import app.spendly.api.config.UserTimeZone
+import app.spendly.api.recurring.repository.RecurringIncomeRepository
+import app.spendly.api.sharedaccount.domain.Ownership
 import java.time.YearMonth
 import java.util.UUID
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -32,6 +36,7 @@ class FixedIncomeTest(
     @Autowired private val mvc: MockMvc,
     @Autowired private val jdbc: JdbcTemplate,
     @Autowired private val json: ObjectMapper,
+    @Autowired private val recurringIncomes: RecurringIncomeRepository,
 ) {
     private val current = YearMonth.now(UserTimeZone.zone)
     private lateinit var gildo: UUID
@@ -92,6 +97,17 @@ class FixedIncomeTest(
         assertEquals(4, stored)
         mvc.get("/v1/incomes?month=${current.plusMonths(2)}") { with(asUser(gildo)) }
             .andExpect { jsonPath("$.length()") { value(1) } }
+    }
+
+    @Test
+    fun `mes futuro ja aberto deixa de pedir geracao`() {
+        create(gildo, "Salário", 500000, "${current.atDay(5)}", fixed = true)
+        val next = current.plusMonths(1).atDay(1)
+        val owner = Ownership.personal(gildo)
+
+        assertTrue(recurringIncomes.existsMissingOccurrence(owner, next))
+        mvc.get("/v1/incomes?month=${current.plusMonths(1)}") { with(asUser(gildo)) }
+        assertFalse(recurringIncomes.existsMissingOccurrence(owner, next))
     }
 
     @Test
