@@ -11,6 +11,7 @@ Name | Type
 `color` | string
 `icon` | string
 `id` | string
+`kind` | string
 `name` | string
 
 ## Example
@@ -25,6 +26,7 @@ const example = {
   "color": #5275D8,
   "icon": home,
   "id": null,
+  "kind": null,
   "name": null,
 } satisfies Category
 

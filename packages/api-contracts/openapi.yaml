@@ -549,6 +549,16 @@ paths:
           type: boolean
           default: false
       - in: query
+        name: kind
+        required: false
+        schema:
+          type: string
+          default: EXPENSE
+          description: "Tipo da categoria: de despesas ou de receitas"
+          enum:
+          - EXPENSE
+          - INCOME
+      - in: query
         name: profile
         required: false
         schema:
@@ -741,6 +751,7 @@ paths:
       tags:
       - categories
     put:
+      description: O tipo da categoria não muda; categorias de receita ignoram o grupo.
       operationId: updateCategory
       parameters:
       - in: path
@@ -2451,6 +2462,12 @@ components:
         id:
           type: string
           format: uuid
+        kind:
+          type: string
+          description: "Tipo da categoria: de despesas ou de receitas"
+          enum:
+          - EXPENSE
+          - INCOME
         name:
           type: string
       required:
@@ -2459,14 +2476,15 @@ components:
       - color
       - icon
       - id
+      - kind
       - name
     CategoryRequest:
       type: object
       properties:
         budgetGroup:
           type: string
-          description: "Grupo do método 50/30/20: necessidades, desejos, poupança\
-            \ ou ainda sem classificação"
+          description: Grupo 50/30/20; obrigatório em categorias de despesa e ignorado
+            nas de receita
           enum:
           - NEEDS
           - WANTS
@@ -2481,12 +2499,18 @@ components:
           description: "Nome de um ícone do Material Symbols, como home ou restaurant"
           example: home
           pattern: "^[a-z0-9_]{1,50}$"
+        kind:
+          type: string
+          description: "Tipo da categoria; sem ele, é de despesa. Não muda depois\
+            \ de criada"
+          enum:
+          - EXPENSE
+          - INCOME
         name:
           type: string
           maxLength: 50
           minLength: 0
       required:
-      - budgetGroup
       - color
       - icon
       - name
@@ -2893,6 +2917,9 @@ components:
           type: integer
           format: int64
           description: Valor da receita em centavos
+        categoryId:
+          type: string
+          format: uuid
         createdAt:
           type: string
           format: date-time
@@ -2925,6 +2952,10 @@ components:
           example: 500000
           exclusiveMinimum: 0
           maximum: 100000000000
+        categoryId:
+          type: string
+          format: uuid
+          description: Categoria de receita ativa do mesmo perfil
         date:
           type: string
           format: date

@@ -13,7 +13,7 @@
  * Do not edit the class manually.
  */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CategoryBudgetGroupEnum = void 0;
+exports.CategoryKindEnum = exports.CategoryBudgetGroupEnum = void 0;
 exports.instanceOfCategory = instanceOfCategory;
 exports.CategoryFromJSON = CategoryFromJSON;
 exports.CategoryFromJSONTyped = CategoryFromJSONTyped;
@@ -29,6 +29,13 @@ exports.CategoryBudgetGroupEnum = {
     Unclassified: 'UNCLASSIFIED',
 };
 /**
+ * @export
+ */
+exports.CategoryKindEnum = {
+    Expense: 'EXPENSE',
+    Income: 'INCOME',
+};
+/**
  * Check if a given object implements the Category interface.
  */
 function instanceOfCategory(value) {
@@ -41,6 +48,8 @@ function instanceOfCategory(value) {
     if (!('icon' in value) || value['icon'] === undefined)
         return false;
     if (!('id' in value) || value['id'] === undefined)
+        return false;
+    if (!('kind' in value) || value['kind'] === undefined)
         return false;
     if (!('name' in value) || value['name'] === undefined)
         return false;
@@ -59,6 +68,7 @@ function CategoryFromJSONTyped(json, ignoreDiscriminator) {
         'color': json['color'],
         'icon': json['icon'],
         'id': json['id'],
+        'kind': json['kind'],
         'name': json['name'],
     };
 }
@@ -75,6 +85,7 @@ function CategoryToJSONTyped(value, ignoreDiscriminator = false) {
         'color': value['color'],
         'icon': value['icon'],
         'id': value['id'],
+        'kind': value['kind'],
         'name': value['name'],
     };
 }

@@ -13,6 +13,7 @@ Name | Type | Description | Notes
 **color** | **String** |  | 
 **icon** | **String** | Nome de um ícone do Material Symbols, como home ou restaurant | 
 **id** | **String** |  | 
+**kind** | **String** | Tipo da categoria: de despesas ou de receitas | 
 **name** | **String** |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

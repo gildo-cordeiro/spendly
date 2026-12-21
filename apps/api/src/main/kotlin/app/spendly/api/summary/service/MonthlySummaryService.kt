@@ -18,7 +18,6 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.util.UUID
 import org.springframework.data.domain.PageRequest
-import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -179,8 +178,5 @@ class MonthlySummaryService(
             )
         }
 
-    private fun incomeCents(owner: Ownership, month: YearMonth): Long? {
-        val enabled = users.findByIdOrNull(owner.userId)?.incomeTrackingEnabled == true
-        return if (enabled) incomes.totalOfMonth(owner, month) else null
-    }
+    private fun incomeCents(owner: Ownership, month: YearMonth): Long = incomes.totalOfMonth(owner, month)
 }

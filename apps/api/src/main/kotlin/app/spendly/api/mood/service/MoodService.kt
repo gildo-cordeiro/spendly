@@ -11,11 +11,9 @@ import app.spendly.api.income.repository.IncomeRepository
 import app.spendly.api.planning.service.GroupStatus
 import app.spendly.api.planning.service.PlanningService
 import app.spendly.api.sharedaccount.domain.Ownership
-import app.spendly.api.user.repository.UserRepository
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
-import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -52,7 +50,6 @@ class MoodService(
     private val installments: ExpenseInstallmentRepository,
     private val budgets: BudgetRepository,
     private val incomes: IncomeRepository,
-    private val users: UserRepository,
     private val planning: PlanningService,
     private val goals: GoalService,
     private val properties: MoodProperties,
@@ -136,8 +133,5 @@ class MoodService(
         return progress.progressBasisPoints < expectedBasisPoints - properties.goalToleranceBasisPoints
     }
 
-    private fun incomeCents(owner: Ownership, month: YearMonth): Long? {
-        val enabled = users.findByIdOrNull(owner.userId)?.incomeTrackingEnabled == true
-        return if (enabled) incomes.totalOfMonth(owner, month) else null
-    }
+    private fun incomeCents(owner: Ownership, month: YearMonth): Long = incomes.totalOfMonth(owner, month)
 }

@@ -19,7 +19,7 @@ part 'expense_request.g.dart';
 /// * [description] 
 /// * [installmentCount] - Número de parcelas; 1 é compra à vista. A 1ª vence na data da compra e as demais nos meses seguintes; o resto da divisão em centavos fica na 1ª.
 /// * [paymentMethod] - Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
-/// * [recurring] - Despesa fixa: repete todo mês, sem parcelas. A API gera o lançamento de cada mês e usa a fixa na previsão de compromissos do Resumo. Ausente equivale a falso.
+/// * [recurring] - Despesa fixa: repete todo mês, sem parcelas. A API gera o lançamento de cada mês e usa a fixa na previsão de compromissos do Resumo. Ausente: na criação equivale a falso e na alteração mantém o estado atual.
 @BuiltValue()
 abstract class ExpenseRequest implements Built<ExpenseRequest, ExpenseRequestBuilder> {
   /// Valor total da compra em centavos
@@ -45,7 +45,7 @@ abstract class ExpenseRequest implements Built<ExpenseRequest, ExpenseRequestBui
   ExpenseRequestPaymentMethodEnum get paymentMethod;
   // enum paymentMethodEnum {  CREDIT,  DEBIT,  PIX,  CASH,  OTHER,  };
 
-  /// Despesa fixa: repete todo mês, sem parcelas. A API gera o lançamento de cada mês e usa a fixa na previsão de compromissos do Resumo. Ausente equivale a falso.
+  /// Despesa fixa: repete todo mês, sem parcelas. A API gera o lançamento de cada mês e usa a fixa na previsão de compromissos do Resumo. Ausente: na criação equivale a falso e na alteração mantém o estado atual.
   @BuiltValueField(wireName: r'recurring')
   bool? get recurring;
 

@@ -10,6 +10,8 @@ class _$IncomeRequest extends IncomeRequest {
   @override
   final int amountCents;
   @override
+  final String? categoryId;
+  @override
   final Date date;
   @override
   final String description;
@@ -21,6 +23,7 @@ class _$IncomeRequest extends IncomeRequest {
 
   _$IncomeRequest._(
       {required this.amountCents,
+      this.categoryId,
       required this.date,
       required this.description,
       this.referenceMonth})
@@ -37,6 +40,7 @@ class _$IncomeRequest extends IncomeRequest {
     if (identical(other, this)) return true;
     return other is IncomeRequest &&
         amountCents == other.amountCents &&
+        categoryId == other.categoryId &&
         date == other.date &&
         description == other.description &&
         referenceMonth == other.referenceMonth;
@@ -46,6 +50,7 @@ class _$IncomeRequest extends IncomeRequest {
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, amountCents.hashCode);
+    _$hash = $jc(_$hash, categoryId.hashCode);
     _$hash = $jc(_$hash, date.hashCode);
     _$hash = $jc(_$hash, description.hashCode);
     _$hash = $jc(_$hash, referenceMonth.hashCode);
@@ -57,6 +62,7 @@ class _$IncomeRequest extends IncomeRequest {
   String toString() {
     return (newBuiltValueToStringHelper(r'IncomeRequest')
           ..add('amountCents', amountCents)
+          ..add('categoryId', categoryId)
           ..add('date', date)
           ..add('description', description)
           ..add('referenceMonth', referenceMonth))
@@ -71,6 +77,10 @@ class IncomeRequestBuilder
   int? _amountCents;
   int? get amountCents => _$this._amountCents;
   set amountCents(int? amountCents) => _$this._amountCents = amountCents;
+
+  String? _categoryId;
+  String? get categoryId => _$this._categoryId;
+  set categoryId(String? categoryId) => _$this._categoryId = categoryId;
 
   Date? _date;
   Date? get date => _$this._date;
@@ -93,6 +103,7 @@ class IncomeRequestBuilder
     final $v = _$v;
     if ($v != null) {
       _amountCents = $v.amountCents;
+      _categoryId = $v.categoryId;
       _date = $v.date;
       _description = $v.description;
       _referenceMonth = $v.referenceMonth;
@@ -119,6 +130,7 @@ class IncomeRequestBuilder
         _$IncomeRequest._(
           amountCents: BuiltValueNullFieldError.checkNotNull(
               amountCents, r'IncomeRequest', 'amountCents'),
+          categoryId: categoryId,
           date: BuiltValueNullFieldError.checkNotNull(
               date, r'IncomeRequest', 'date'),
           description: BuiltValueNullFieldError.checkNotNull(

@@ -24,6 +24,10 @@ export interface IncomeRequest {
      */
     amountCents: number;
     /**
+     * Categoria de receita ativa do mesmo perfil
+     */
+    categoryId?: string;
+    /**
      * Data em que a receita entrou
      */
     date: Date;
@@ -58,6 +62,7 @@ export function IncomeRequestFromJSONTyped(json: any, ignoreDiscriminator: boole
     return {
         
         'amountCents': json['amountCents'],
+        'categoryId': json['categoryId'] == null ? undefined : json['categoryId'],
         'date': (json['date'] == null ? json['date'] : parseDate(json['date'])),
         'description': json['description'],
         'referenceMonth': json['referenceMonth'] == null ? undefined : json['referenceMonth'],
@@ -76,6 +81,7 @@ export function IncomeRequestToJSONTyped(value?: IncomeRequest | null, ignoreDis
     return {
         
         'amountCents': value['amountCents'],
+        'categoryId': value['categoryId'],
         'date': value['date'] == null ? value['date'] : serializeDate(value['date']),
         'description': value['description'],
         'referenceMonth': value['referenceMonth'],

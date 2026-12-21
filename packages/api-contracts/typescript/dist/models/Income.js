@@ -46,6 +46,7 @@ function IncomeFromJSONTyped(json, ignoreDiscriminator) {
     }
     return {
         'amountCents': json['amountCents'],
+        'categoryId': json['categoryId'] == null ? undefined : json['categoryId'],
         'createdAt': (json['createdAt'] == null ? json['createdAt'] : (0, runtime_1.parseDateTime)(json['createdAt'])),
         'date': (json['date'] == null ? json['date'] : (0, runtime_1.parseDate)(json['date'])),
         'description': json['description'],
@@ -62,6 +63,7 @@ function IncomeToJSONTyped(value, ignoreDiscriminator = false) {
     }
     return {
         'amountCents': value['amountCents'],
+        'categoryId': value['categoryId'],
         'createdAt': value['createdAt'] == null ? value['createdAt'] : (0, runtime_1.serializeDateTime)(value['createdAt']),
         'date': value['date'] == null ? value['date'] : (0, runtime_1.serializeDate)(value['date']),
         'description': value['description'],

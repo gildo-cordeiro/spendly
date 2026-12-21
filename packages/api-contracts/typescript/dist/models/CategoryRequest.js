@@ -13,7 +13,7 @@
  * Do not edit the class manually.
  */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CategoryRequestBudgetGroupEnum = void 0;
+exports.CategoryRequestKindEnum = exports.CategoryRequestBudgetGroupEnum = void 0;
 exports.instanceOfCategoryRequest = instanceOfCategoryRequest;
 exports.CategoryRequestFromJSON = CategoryRequestFromJSON;
 exports.CategoryRequestFromJSONTyped = CategoryRequestFromJSONTyped;
@@ -29,11 +29,16 @@ exports.CategoryRequestBudgetGroupEnum = {
     Unclassified: 'UNCLASSIFIED',
 };
 /**
+ * @export
+ */
+exports.CategoryRequestKindEnum = {
+    Expense: 'EXPENSE',
+    Income: 'INCOME',
+};
+/**
  * Check if a given object implements the CategoryRequest interface.
  */
 function instanceOfCategoryRequest(value) {
-    if (!('budgetGroup' in value) || value['budgetGroup'] === undefined)
-        return false;
     if (!('color' in value) || value['color'] === undefined)
         return false;
     if (!('icon' in value) || value['icon'] === undefined)
@@ -50,9 +55,10 @@ function CategoryRequestFromJSONTyped(json, ignoreDiscriminator) {
         return json;
     }
     return {
-        'budgetGroup': json['budgetGroup'],
+        'budgetGroup': json['budgetGroup'] == null ? undefined : json['budgetGroup'],
         'color': json['color'],
         'icon': json['icon'],
+        'kind': json['kind'] == null ? undefined : json['kind'],
         'name': json['name'],
     };
 }
@@ -67,6 +73,7 @@ function CategoryRequestToJSONTyped(value, ignoreDiscriminator = false) {
         'budgetGroup': value['budgetGroup'],
         'color': value['color'],
         'icon': value['icon'],
+        'kind': value['kind'],
         'name': value['name'],
     };
 }

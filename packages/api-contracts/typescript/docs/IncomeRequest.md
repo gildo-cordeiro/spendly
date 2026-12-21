@@ -7,6 +7,7 @@
 Name | Type
 ------------ | -------------
 `amountCents` | number
+`categoryId` | string
 `date` | Date
 `description` | string
 `referenceMonth` | string
@@ -19,6 +20,7 @@ import type { IncomeRequest } from '@spendly/api-client'
 // TODO: Update the object below with actual values
 const example = {
   "amountCents": 500000,
+  "categoryId": null,
   "date": null,
   "description": null,
   "referenceMonth": 2026-12,

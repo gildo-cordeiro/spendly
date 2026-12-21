@@ -13,6 +13,7 @@ part 'income.g.dart';
 ///
 /// Properties:
 /// * [amountCents] - Valor da receita em centavos
+/// * [categoryId] 
 /// * [createdAt] 
 /// * [date] 
 /// * [description] 
@@ -23,6 +24,9 @@ abstract class Income implements Built<Income, IncomeBuilder> {
   /// Valor da receita em centavos
   @BuiltValueField(wireName: r'amountCents')
   int get amountCents;
+
+  @BuiltValueField(wireName: r'categoryId')
+  String? get categoryId;
 
   @BuiltValueField(wireName: r'createdAt')
   DateTime get createdAt;
@@ -67,6 +71,13 @@ class _$IncomeSerializer implements PrimitiveSerializer<Income> {
       object.amountCents,
       specifiedType: const FullType(int),
     );
+    if (object.categoryId != null) {
+      yield r'categoryId';
+      yield serializers.serialize(
+        object.categoryId,
+        specifiedType: const FullType(String),
+      );
+    }
     yield r'createdAt';
     yield serializers.serialize(
       object.createdAt,
@@ -121,6 +132,14 @@ class _$IncomeSerializer implements PrimitiveSerializer<Income> {
             specifiedType: const FullType(int),
           ) as int;
           result.amountCents = valueDes;
+          break;
+        case r'categoryId':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.categoryId = valueDes;
           break;
         case r'createdAt':
           final valueDes = serializers.deserialize(

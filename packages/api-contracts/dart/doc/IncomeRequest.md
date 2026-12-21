@@ -9,6 +9,7 @@ import 'package:spendly_api/api.dart';
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **amountCents** | **int** | Valor da receita em centavos | 
+**categoryId** | **String** | Categoria de receita ativa do mesmo perfil | [optional] 
 **date** | [**Date**](Date.md) | Data em que a receita entrou | 
 **description** | **String** |  | 
 **referenceMonth** | **String** | Mês do orçamento a que a receita pertence; sem ele, vale o mês da data | [optional] 

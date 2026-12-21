@@ -38,8 +38,32 @@ final BuiltSet<CategoryBudgetGroupEnum> _$categoryBudgetGroupEnumValues =
   _$categoryBudgetGroupEnum_UNCLASSIFIED,
 ]);
 
+const CategoryKindEnum _$categoryKindEnum_EXPENSE =
+    const CategoryKindEnum._('EXPENSE');
+const CategoryKindEnum _$categoryKindEnum_INCOME =
+    const CategoryKindEnum._('INCOME');
+
+CategoryKindEnum _$categoryKindEnumValueOf(String name) {
+  switch (name) {
+    case 'EXPENSE':
+      return _$categoryKindEnum_EXPENSE;
+    case 'INCOME':
+      return _$categoryKindEnum_INCOME;
+    default:
+      throw ArgumentError(name);
+  }
+}
+
+final BuiltSet<CategoryKindEnum> _$categoryKindEnumValues =
+    BuiltSet<CategoryKindEnum>(const <CategoryKindEnum>[
+  _$categoryKindEnum_EXPENSE,
+  _$categoryKindEnum_INCOME,
+]);
+
 Serializer<CategoryBudgetGroupEnum> _$categoryBudgetGroupEnumSerializer =
     _$CategoryBudgetGroupEnumSerializer();
+Serializer<CategoryKindEnum> _$categoryKindEnumSerializer =
+    _$CategoryKindEnumSerializer();
 
 class _$CategoryBudgetGroupEnumSerializer
     implements PrimitiveSerializer<CategoryBudgetGroupEnum> {
@@ -74,6 +98,34 @@ class _$CategoryBudgetGroupEnumSerializer
           _fromWire[serialized] ?? (serialized is String ? serialized : ''));
 }
 
+class _$CategoryKindEnumSerializer
+    implements PrimitiveSerializer<CategoryKindEnum> {
+  static const Map<String, Object> _toWire = const <String, Object>{
+    'EXPENSE': 'EXPENSE',
+    'INCOME': 'INCOME',
+  };
+  static const Map<Object, String> _fromWire = const <Object, String>{
+    'EXPENSE': 'EXPENSE',
+    'INCOME': 'INCOME',
+  };
+
+  @override
+  final Iterable<Type> types = const <Type>[CategoryKindEnum];
+  @override
+  final String wireName = 'CategoryKindEnum';
+
+  @override
+  Object serialize(Serializers serializers, CategoryKindEnum object,
+          {FullType specifiedType = FullType.unspecified}) =>
+      _toWire[object.name] ?? object.name;
+
+  @override
+  CategoryKindEnum deserialize(Serializers serializers, Object serialized,
+          {FullType specifiedType = FullType.unspecified}) =>
+      CategoryKindEnum.valueOf(
+          _fromWire[serialized] ?? (serialized is String ? serialized : ''));
+}
+
 class _$Category extends Category {
   @override
   final bool archived;
@@ -86,6 +138,8 @@ class _$Category extends Category {
   @override
   final String id;
   @override
+  final CategoryKindEnum kind;
+  @override
   final String name;
 
   factory _$Category([void Function(CategoryBuilder)? updates]) =>
@@ -97,6 +151,7 @@ class _$Category extends Category {
       required this.color,
       required this.icon,
       required this.id,
+      required this.kind,
       required this.name})
       : super._();
   @override
@@ -115,6 +170,7 @@ class _$Category extends Category {
         color == other.color &&
         icon == other.icon &&
         id == other.id &&
+        kind == other.kind &&
         name == other.name;
   }
 
@@ -126,6 +182,7 @@ class _$Category extends Category {
     _$hash = $jc(_$hash, color.hashCode);
     _$hash = $jc(_$hash, icon.hashCode);
     _$hash = $jc(_$hash, id.hashCode);
+    _$hash = $jc(_$hash, kind.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -139,6 +196,7 @@ class _$Category extends Category {
           ..add('color', color)
           ..add('icon', icon)
           ..add('id', id)
+          ..add('kind', kind)
           ..add('name', name))
         .toString();
   }
@@ -168,6 +226,10 @@ class CategoryBuilder implements Builder<Category, CategoryBuilder> {
   String? get id => _$this._id;
   set id(String? id) => _$this._id = id;
 
+  CategoryKindEnum? _kind;
+  CategoryKindEnum? get kind => _$this._kind;
+  set kind(CategoryKindEnum? kind) => _$this._kind = kind;
+
   String? _name;
   String? get name => _$this._name;
   set name(String? name) => _$this._name = name;
@@ -184,6 +246,7 @@ class CategoryBuilder implements Builder<Category, CategoryBuilder> {
       _color = $v.color;
       _icon = $v.icon;
       _id = $v.id;
+      _kind = $v.kind;
       _name = $v.name;
       _$v = null;
     }
@@ -215,6 +278,8 @@ class CategoryBuilder implements Builder<Category, CategoryBuilder> {
           icon:
               BuiltValueNullFieldError.checkNotNull(icon, r'Category', 'icon'),
           id: BuiltValueNullFieldError.checkNotNull(id, r'Category', 'id'),
+          kind:
+              BuiltValueNullFieldError.checkNotNull(kind, r'Category', 'kind'),
           name:
               BuiltValueNullFieldError.checkNotNull(name, r'Category', 'name'),
         );

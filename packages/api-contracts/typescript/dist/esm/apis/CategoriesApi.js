@@ -242,6 +242,9 @@ export class CategoriesApi extends runtime.BaseAPI {
             if (requestParameters['includeArchived'] != null) {
                 queryParameters['includeArchived'] = requestParameters['includeArchived'];
             }
+            if (requestParameters['kind'] != null) {
+                queryParameters['kind'] = requestParameters['kind'];
+            }
             if (requestParameters['profile'] != null) {
                 queryParameters['profile'] = requestParameters['profile'];
             }
@@ -419,6 +422,7 @@ export class CategoriesApi extends runtime.BaseAPI {
         });
     }
     /**
+     * O tipo da categoria não muda; categorias de receita ignoram o grupo.
      * Altera nome, cor, ícone e grupo 50/30/20
      */
     updateCategoryRaw(requestParameters, initOverrides) {
@@ -429,6 +433,7 @@ export class CategoriesApi extends runtime.BaseAPI {
         });
     }
     /**
+     * O tipo da categoria não muda; categorias de receita ignoram o grupo.
      * Altera nome, cor, ícone e grupo 50/30/20
      */
     updateCategory(requestParameters, initOverrides) {
@@ -465,6 +470,13 @@ export const DeleteCategoryProfileEnum = {
 export const GetCategoryProfileEnum = {
     Personal: 'PERSONAL',
     Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const ListCategoriesKindEnum = {
+    Expense: 'EXPENSE',
+    Income: 'INCOME',
 };
 /**
  * @export

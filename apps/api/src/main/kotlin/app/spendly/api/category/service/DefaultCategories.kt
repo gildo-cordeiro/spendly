@@ -2,6 +2,7 @@ package app.spendly.api.category.service
 
 import app.spendly.api.category.domain.BudgetGroup
 import app.spendly.api.category.domain.CategoryDetails
+import app.spendly.api.category.domain.CategoryKind
 
 internal val DEFAULT_CATEGORIES = listOf(
     CategoryDetails("Moradia", "#5275D8", "home", BudgetGroup.NEEDS),
@@ -17,4 +18,10 @@ internal val DEFAULT_CATEGORIES = listOf(
     CategoryDetails("Reserva de emergência", "#C9A227", "savings", BudgetGroup.SAVINGS),
     CategoryDetails("Investimentos", "#4CAF50", "trending_up", BudgetGroup.SAVINGS),
     CategoryDetails("Outros", "#7A8199", "category", BudgetGroup.UNCLASSIFIED),
+)
+
+internal val DEFAULT_INCOME_CATEGORIES = listOf(
+    CategoryDetails("Salário", "#2E9E6B", "payments", BudgetGroup.UNCLASSIFIED, CategoryKind.INCOME),
+    CategoryDetails("Extra", "#3A8FB7", "add_card", BudgetGroup.UNCLASSIFIED, CategoryKind.INCOME),
+    CategoryDetails("Rendimento", "#C9A227", "trending_up", BudgetGroup.UNCLASSIFIED, CategoryKind.INCOME),
 )

@@ -23,8 +23,11 @@ data class IncomeRequest(
     @field:NotNull @field:Schema(description = "Data em que a receita entrou") val date: LocalDate?,
     @field:Schema(description = "Mês do orçamento a que a receita pertence; sem ele, vale o mês da data")
     val referenceMonth: YearMonth?,
+    @field:Schema(description = "Categoria de receita ativa do mesmo perfil")
+    val categoryId: UUID?,
 ) {
-    fun toDetails() = IncomeDetails(description!!.trim(), amountCents!!, date!!, referenceMonth ?: YearMonth.from(date))
+    fun toDetails() =
+        IncomeDetails(description!!.trim(), amountCents!!, date!!, referenceMonth ?: YearMonth.from(date), categoryId)
 }
 
 @Schema(name = "Income")
@@ -34,6 +37,7 @@ data class IncomeResponse(
     @field:Schema(description = "Valor da receita em centavos") val amountCents: Long,
     val date: LocalDate,
     val referenceMonth: YearMonth,
+    val categoryId: UUID?,
     val createdAt: Instant,
 ) {
     companion object {
@@ -43,6 +47,7 @@ data class IncomeResponse(
             income.amountCents,
             income.date,
             income.referenceMonth,
+            income.categoryId,
             income.createdAt,
         )
     }

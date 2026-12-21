@@ -9,6 +9,7 @@ import 'package:spendly_api/api.dart';
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **amountCents** | **int** | Valor da receita em centavos | 
+**categoryId** | **String** |  | [optional] 
 **createdAt** | [**DateTime**](DateTime.md) |  | 
 **date** | [**Date**](Date.md) |  | 
 **description** | **String** |  | 

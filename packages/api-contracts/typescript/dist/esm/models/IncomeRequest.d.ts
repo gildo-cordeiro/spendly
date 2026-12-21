@@ -20,6 +20,10 @@ export interface IncomeRequest {
      */
     amountCents: number;
     /**
+     * Categoria de receita ativa do mesmo perfil
+     */
+    categoryId?: string;
+    /**
      * Data em que a receita entrou
      */
     date: Date;

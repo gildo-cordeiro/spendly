@@ -60,3 +60,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0032](0032-compromissos-do-proximo-mes.md) | Compromissos do próximo mês (parcelas pendentes) no resumo | Aceita |
 | [0033](0033-despesas-fixas.md) | Despesas fixas como molde de previsão e total comprometido | Substituída em parte pela 0034 |
 | [0034](0034-despesa-fixa-no-formulario.md) | Despesa fixa marcada no formulário, repetida todo mês pela API | Aceita |
+| [0035](0035-receitas-com-categoria-e-sempre-ativas.md) | Receitas com categoria (kind) e sempre ativas | Aceita |

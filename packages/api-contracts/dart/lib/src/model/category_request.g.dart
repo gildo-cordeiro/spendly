@@ -41,9 +41,33 @@ final BuiltSet<CategoryRequestBudgetGroupEnum>
   _$categoryRequestBudgetGroupEnum_UNCLASSIFIED,
 ]);
 
+const CategoryRequestKindEnum _$categoryRequestKindEnum_EXPENSE =
+    const CategoryRequestKindEnum._('EXPENSE');
+const CategoryRequestKindEnum _$categoryRequestKindEnum_INCOME =
+    const CategoryRequestKindEnum._('INCOME');
+
+CategoryRequestKindEnum _$categoryRequestKindEnumValueOf(String name) {
+  switch (name) {
+    case 'EXPENSE':
+      return _$categoryRequestKindEnum_EXPENSE;
+    case 'INCOME':
+      return _$categoryRequestKindEnum_INCOME;
+    default:
+      throw ArgumentError(name);
+  }
+}
+
+final BuiltSet<CategoryRequestKindEnum> _$categoryRequestKindEnumValues =
+    BuiltSet<CategoryRequestKindEnum>(const <CategoryRequestKindEnum>[
+  _$categoryRequestKindEnum_EXPENSE,
+  _$categoryRequestKindEnum_INCOME,
+]);
+
 Serializer<CategoryRequestBudgetGroupEnum>
     _$categoryRequestBudgetGroupEnumSerializer =
     _$CategoryRequestBudgetGroupEnumSerializer();
+Serializer<CategoryRequestKindEnum> _$categoryRequestKindEnumSerializer =
+    _$CategoryRequestKindEnumSerializer();
 
 class _$CategoryRequestBudgetGroupEnumSerializer
     implements PrimitiveSerializer<CategoryRequestBudgetGroupEnum> {
@@ -79,13 +103,44 @@ class _$CategoryRequestBudgetGroupEnumSerializer
           _fromWire[serialized] ?? (serialized is String ? serialized : ''));
 }
 
+class _$CategoryRequestKindEnumSerializer
+    implements PrimitiveSerializer<CategoryRequestKindEnum> {
+  static const Map<String, Object> _toWire = const <String, Object>{
+    'EXPENSE': 'EXPENSE',
+    'INCOME': 'INCOME',
+  };
+  static const Map<Object, String> _fromWire = const <Object, String>{
+    'EXPENSE': 'EXPENSE',
+    'INCOME': 'INCOME',
+  };
+
+  @override
+  final Iterable<Type> types = const <Type>[CategoryRequestKindEnum];
+  @override
+  final String wireName = 'CategoryRequestKindEnum';
+
+  @override
+  Object serialize(Serializers serializers, CategoryRequestKindEnum object,
+          {FullType specifiedType = FullType.unspecified}) =>
+      _toWire[object.name] ?? object.name;
+
+  @override
+  CategoryRequestKindEnum deserialize(
+          Serializers serializers, Object serialized,
+          {FullType specifiedType = FullType.unspecified}) =>
+      CategoryRequestKindEnum.valueOf(
+          _fromWire[serialized] ?? (serialized is String ? serialized : ''));
+}
+
 class _$CategoryRequest extends CategoryRequest {
   @override
-  final CategoryRequestBudgetGroupEnum budgetGroup;
+  final CategoryRequestBudgetGroupEnum? budgetGroup;
   @override
   final String color;
   @override
   final String icon;
+  @override
+  final CategoryRequestKindEnum? kind;
   @override
   final String name;
 
@@ -93,9 +148,10 @@ class _$CategoryRequest extends CategoryRequest {
       (CategoryRequestBuilder()..update(updates))._build();
 
   _$CategoryRequest._(
-      {required this.budgetGroup,
+      {this.budgetGroup,
       required this.color,
       required this.icon,
+      this.kind,
       required this.name})
       : super._();
   @override
@@ -112,6 +168,7 @@ class _$CategoryRequest extends CategoryRequest {
         budgetGroup == other.budgetGroup &&
         color == other.color &&
         icon == other.icon &&
+        kind == other.kind &&
         name == other.name;
   }
 
@@ -121,6 +178,7 @@ class _$CategoryRequest extends CategoryRequest {
     _$hash = $jc(_$hash, budgetGroup.hashCode);
     _$hash = $jc(_$hash, color.hashCode);
     _$hash = $jc(_$hash, icon.hashCode);
+    _$hash = $jc(_$hash, kind.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -132,6 +190,7 @@ class _$CategoryRequest extends CategoryRequest {
           ..add('budgetGroup', budgetGroup)
           ..add('color', color)
           ..add('icon', icon)
+          ..add('kind', kind)
           ..add('name', name))
         .toString();
   }
@@ -154,6 +213,10 @@ class CategoryRequestBuilder
   String? get icon => _$this._icon;
   set icon(String? icon) => _$this._icon = icon;
 
+  CategoryRequestKindEnum? _kind;
+  CategoryRequestKindEnum? get kind => _$this._kind;
+  set kind(CategoryRequestKindEnum? kind) => _$this._kind = kind;
+
   String? _name;
   String? get name => _$this._name;
   set name(String? name) => _$this._name = name;
@@ -168,6 +231,7 @@ class CategoryRequestBuilder
       _budgetGroup = $v.budgetGroup;
       _color = $v.color;
       _icon = $v.icon;
+      _kind = $v.kind;
       _name = $v.name;
       _$v = null;
     }
@@ -190,12 +254,12 @@ class CategoryRequestBuilder
   _$CategoryRequest _build() {
     final _$result = _$v ??
         _$CategoryRequest._(
-          budgetGroup: BuiltValueNullFieldError.checkNotNull(
-              budgetGroup, r'CategoryRequest', 'budgetGroup'),
+          budgetGroup: budgetGroup,
           color: BuiltValueNullFieldError.checkNotNull(
               color, r'CategoryRequest', 'color'),
           icon: BuiltValueNullFieldError.checkNotNull(
               icon, r'CategoryRequest', 'icon'),
+          kind: kind,
           name: BuiltValueNullFieldError.checkNotNull(
               name, r'CategoryRequest', 'name'),
         );

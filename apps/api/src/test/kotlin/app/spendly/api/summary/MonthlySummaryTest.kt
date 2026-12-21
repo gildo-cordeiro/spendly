@@ -190,13 +190,8 @@ class MonthlySummaryTest(
     @Test
     fun `saldo disponivel e receita do mes menos despesas do mes, podendo ficar negativo`() {
         create(gildo, "Moradia", "Aluguel", 150000, "2026-12-05")
-        summary(gildo, "2026-12").andExpect { jsonPath("$.availableBalanceCents") { value(org.hamcrest.Matchers.nullValue()) } }
+        summary(gildo, "2026-12").andExpect { jsonPath("$.availableBalanceCents") { value(-150000) } }
 
-        mvc.put("/v1/account/preferences") {
-            with(asUser(gildo))
-            contentType = MediaType.APPLICATION_JSON
-            content = """{"incomeTrackingEnabled": true}"""
-        }.andExpect { status { isOk() } }
         mvc.post("/v1/incomes") {
             with(asUser(gildo))
             contentType = MediaType.APPLICATION_JSON

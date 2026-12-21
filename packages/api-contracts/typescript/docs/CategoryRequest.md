@@ -9,6 +9,7 @@ Name | Type
 `budgetGroup` | string
 `color` | string
 `icon` | string
+`kind` | string
 `name` | string
 
 ## Example
@@ -21,6 +22,7 @@ const example = {
   "budgetGroup": null,
   "color": #5275D8,
   "icon": home,
+  "kind": null,
   "name": null,
 } satisfies CategoryRequest
 

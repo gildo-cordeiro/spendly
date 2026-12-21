@@ -4,6 +4,7 @@ import type { ExpensesGateway } from '../pages/expenses/expensesGateway'
 
 export const food: Category = {
   id: 'c-food',
+  kind: 'EXPENSE',
   name: 'Alimentação',
   icon: 'restaurant',
   color: 'blue',

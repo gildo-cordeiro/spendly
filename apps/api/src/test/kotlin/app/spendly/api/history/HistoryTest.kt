@@ -67,8 +67,8 @@ class HistoryTest(
             status { isOk() }
             jsonPath("$[*].month") { value(contains("2026-09", "2026-10", "2026-11", "2026-12")) }
             jsonPath("$[*].expensesCents") { value(contains(0, 150000, 10000, 15000)) }
-            jsonPath("$[*].incomeCents") { value(contains(nullValue(), nullValue(), nullValue(), nullValue())) }
-            jsonPath("$[*].balanceCents") { value(contains(nullValue(), nullValue(), nullValue(), nullValue())) }
+            jsonPath("$[*].incomeCents") { value(contains(0, 0, 0, 0)) }
+            jsonPath("$[*].balanceCents") { value(contains(0, -150000, -10000, -15000)) }
         }
     }
 

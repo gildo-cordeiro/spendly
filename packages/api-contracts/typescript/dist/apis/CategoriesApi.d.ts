@@ -65,6 +65,10 @@ export interface ListCategoriesRequest {
     /**
      *
      */
+    kind?: ListCategoriesKindEnum;
+    /**
+     *
+     */
     profile?: ListCategoriesProfileEnum;
 }
 export interface ListCategorySpendingRequest {
@@ -202,10 +206,12 @@ export declare class CategoriesApi extends runtime.BaseAPI {
      */
     updateCategoryRequestOpts(requestParameters: UpdateCategoryRequest): Promise<runtime.RequestOpts>;
     /**
+     * O tipo da categoria não muda; categorias de receita ignoram o grupo.
      * Altera nome, cor, ícone e grupo 50/30/20
      */
     updateCategoryRaw(requestParameters: UpdateCategoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Category>>;
     /**
+     * O tipo da categoria não muda; categorias de receita ignoram o grupo.
      * Altera nome, cor, ícone e grupo 50/30/20
      */
     updateCategory(requestParameters: UpdateCategoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Category>;
@@ -242,6 +248,14 @@ export declare const GetCategoryProfileEnum: {
     readonly Couple: "COUPLE";
 };
 export type GetCategoryProfileEnum = typeof GetCategoryProfileEnum[keyof typeof GetCategoryProfileEnum];
+/**
+ * @export
+ */
+export declare const ListCategoriesKindEnum: {
+    readonly Expense: "EXPENSE";
+    readonly Income: "INCOME";
+};
+export type ListCategoriesKindEnum = typeof ListCategoriesKindEnum[keyof typeof ListCategoriesKindEnum];
 /**
  * @export
  */

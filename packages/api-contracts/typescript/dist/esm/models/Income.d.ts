@@ -22,6 +22,10 @@ export interface Income {
     /**
      *
      */
+    categoryId?: string;
+    /**
+     *
+     */
     createdAt: Date;
     /**
      *

@@ -8,9 +8,10 @@ import 'package:spendly_api/api.dart';
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**budgetGroup** | **String** | Grupo do método 50/30/20: necessidades, desejos, poupança ou ainda sem classificação | 
+**budgetGroup** | **String** | Grupo 50/30/20; obrigatório em categorias de despesa e ignorado nas de receita | [optional] 
 **color** | **String** |  | 
 **icon** | **String** | Nome de um ícone do Material Symbols, como home ou restaurant | 
+**kind** | **String** | Tipo da categoria; sem ele, é de despesa. Não muda depois de criada | [optional] 
 **name** | **String** |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

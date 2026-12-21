@@ -40,7 +40,7 @@ export interface ExpenseRequest {
      */
     paymentMethod: ExpenseRequestPaymentMethodEnum;
     /**
-     * Despesa fixa: repete todo mês, sem parcelas. A API gera o lançamento de cada mês e usa a fixa na previsão de compromissos do Resumo. Ausente equivale a falso.
+     * Despesa fixa: repete todo mês, sem parcelas. A API gera o lançamento de cada mês e usa a fixa na previsão de compromissos do Resumo. Ausente: na criação equivale a falso e na alteração mantém o estado atual.
      */
     recurring?: boolean;
 }

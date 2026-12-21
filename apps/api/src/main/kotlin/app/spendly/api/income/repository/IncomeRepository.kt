@@ -13,6 +13,8 @@ internal const val INCOME_OWNED =
 
 interface IncomeRepository : JpaRepository<Income, UUID> {
 
+    fun existsByCategoryId(categoryId: UUID): Boolean
+
     @Query("select i from Income i where i.id = :id and $INCOME_OWNED")
     fun findOwned(id: UUID, owner: Ownership): Income?
 

@@ -270,7 +270,53 @@ class CategoryTest(
         create(gildo, """{"name":" ","color":"azul","icon":"Home!"}""").andExpect {
             status { isBadRequest() }
             jsonPath("$.code") { value("VALIDATION_FAILED") }
-            jsonPath("$.errors[*].field") { value(hasItems("name", "color", "icon", "budgetGroup")) }
+            jsonPath("$.errors[*].field") { value(hasItems("name", "color", "icon")) }
+        }
+    }
+
+    @Test
+    fun `categoria de despesa exige grupo 50-30-20 e a de receita nao`() {
+        create(gildo, """{"name":"Sem grupo","color":"#112233","icon":"home"}""").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("VALIDATION_FAILED") }
+        }
+        create(gildo, """{"name":"Bico","color":"#112233","icon":"payments","kind":"INCOME"}""").andExpect {
+            status { isCreated() }
+            jsonPath("$.kind") { value("INCOME") }
+            jsonPath("$.budgetGroup") { value("UNCLASSIFIED") }
+        }
+    }
+
+    @Test
+    fun `editar categoria de receita mantem o tipo e o grupo, e recusa trocar o tipo`() {
+        val id = UUID.fromString(
+            json.readTree(
+                mvc.get("/v1/categories?kind=INCOME") { with(jwt().jwt { it.subject(gildo.toString()) }) }
+                    .andReturn().response.contentAsString,
+            ).first { it["name"].asString() == "Extra" }["id"].asString(),
+        )
+        fun put(body: String) = mvc.put("/v1/categories/$id") {
+            with(jwt().jwt { it.subject(gildo.toString()) })
+            contentType = MediaType.APPLICATION_JSON
+            content = body
+        }
+        put("""{"name":"Bicos","color":"#112233","icon":"payments"}""").andExpect {
+            status { isOk() }
+            jsonPath("$.kind") { value("INCOME") }
+            jsonPath("$.budgetGroup") { value("UNCLASSIFIED") }
+        }
+        put("""{"name":"Bicos","color":"#112233","icon":"payments","kind":"EXPENSE","budgetGroup":"NEEDS"}""")
+            .andExpect { status { isBadRequest() } }
+    }
+
+    @Test
+    fun `receitas iniciais ficam fora da lista padrao de despesas`() {
+        mvc.get("/v1/categories?kind=INCOME") { with(jwt().jwt { it.subject(gildo.toString()) }) }.andExpect {
+            status { isOk() }
+            jsonPath("$[*].name") { value(hasItems("Salário", "Extra", "Rendimento")) }
+        }
+        mvc.get("/v1/categories") { with(jwt().jwt { it.subject(gildo.toString()) }) }.andExpect {
+            jsonPath("$[*].name") { value(org.hamcrest.Matchers.not(hasItems("Salário"))) }
         }
     }
 
