@@ -18,52 +18,37 @@ void main() {
       ExpenseRepository(await signedInRepository(api)),
       month,
     );
-    api.on(
-      'GET /v1/account/preferences',
-      (_) => (200, {'incomeTrackingEnabled': false}),
-    );
+    api.on('GET /v1/incomes', (_) => (200, <Object?>[]));
   });
 
   tearDown(() => cubit.close());
 
-  test(
-    'carrega planejamento, orçamento e receitas quando o controle está ligado',
-    () async {
-      api
-        ..on(
-          'GET /v1/account/preferences',
-          (_) => (200, {'incomeTrackingEnabled': true}),
-        )
-        ..on('GET /v1/plans/2026-12', (_) => (200, planJson()))
-        ..on('GET /v1/budgets/2026-12', (_) => (200, budgetJson()))
-        ..on('GET /v1/incomes', (_) => (200, [incomeJson()]));
+  test('carrega planejamento, orçamento e receitas do mês', () async {
+    api
+      ..on('GET /v1/plans/2026-12', (_) => (200, planJson()))
+      ..on('GET /v1/budgets/2026-12', (_) => (200, budgetJson()))
+      ..on('GET /v1/incomes', (_) => (200, [incomeJson()]));
 
-      await cubit.load();
+    await cubit.load();
 
-      expect(cubit.state.status, PlanningStatus.loaded);
-      expect(cubit.state.plan?.incomeCents, 500000);
-      expect(cubit.state.budget?.amountCents, 400000);
-      expect(cubit.state.incomeTracking, isTrue);
-      expect(cubit.state.incomes.single.description, 'Salário');
-      expect(api.requestsTo('GET /v1/incomes').single.queryParameters, {
-        'month': '2026-12',
-        'profile': 'PERSONAL',
-      });
-    },
-  );
+    expect(cubit.state.status, PlanningStatus.loaded);
+    expect(cubit.state.plan?.incomeCents, 500000);
+    expect(cubit.state.budget?.amountCents, 400000);
+    expect(cubit.state.incomes.single.description, 'Salário');
+    expect(api.requestsTo('GET /v1/incomes').single.queryParameters, {
+      'month': '2026-12',
+      'profile': 'PERSONAL',
+    });
+  });
 
-  test(
-    'mês sem planejamento nem orçamento carrega vazio e não lista receitas',
-    () async {
-      await cubit.load();
+  test('mês sem planejamento, orçamento nem receitas carrega vazio', () async {
+    await cubit.load();
 
-      expect(cubit.state.status, PlanningStatus.loaded);
-      expect(cubit.state.plan, isNull);
-      expect(cubit.state.budget, isNull);
-      expect(cubit.state.incomes, isEmpty);
-      expect(api.requestsTo('GET /v1/incomes'), isEmpty);
-    },
-  );
+    expect(cubit.state.status, PlanningStatus.loaded);
+    expect(cubit.state.plan, isNull);
+    expect(cubit.state.budget, isNull);
+    expect(cubit.state.incomes, isEmpty);
+  });
 
   test('salvar o orçamento envia o valor e recarrega com aviso', () async {
     api.on('PUT /v1/budgets/2026-12', (_) => (200, budgetJson()));
@@ -101,25 +86,10 @@ void main() {
     expect(cubit.state.busy, isFalse);
   });
 
-  test('ligar o controle de receitas grava a preferência', () async {
-    api.on(
-      'PUT /v1/account/preferences',
-      (_) => (200, {'incomeTrackingEnabled': true}),
-    );
-    await cubit.load();
-
-    await cubit.setIncomeTracking(enabled: true);
-
-    expect(api.requestsTo('PUT /v1/account/preferences').single.data, {
-      'incomeTrackingEnabled': true,
-    });
-    expect(cubit.state.message, 'Controle de receitas ligado.');
-  });
-
   test('se o recarregamento falha depois da ação, mantém o erro', () async {
     api.on('PUT /v1/budgets/2026-12', (_) => (200, budgetJson()));
     await cubit.load();
-    api.offline('GET /v1/account/preferences');
+    api.offline('GET /v1/incomes');
 
     await cubit.saveBudget(400000);
 

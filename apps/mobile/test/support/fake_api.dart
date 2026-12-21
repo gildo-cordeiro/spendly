@@ -187,6 +187,7 @@ Map<String, Object?> categoryJson({
   String name = 'Alimentação',
   String icon = 'shopping_cart',
   String budgetGroup = 'NEEDS',
+  String kind = 'EXPENSE',
   bool archived = false,
 }) => {
   'id': id,
@@ -194,7 +195,7 @@ Map<String, Object?> categoryJson({
   'color': '#2E9E6B',
   'icon': icon,
   'budgetGroup': budgetGroup,
-  'kind': 'EXPENSE',
+  'kind': kind,
   'archived': archived,
 };
 

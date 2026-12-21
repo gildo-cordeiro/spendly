@@ -6,6 +6,8 @@ import '../api/api_failure.dart';
 import '../auth/auth_repository.dart';
 import '../date/reference_month.dart';
 
+enum CategoryKind { expense, income }
+
 class ExpenseRepository {
   ExpenseRepository(this._auth);
 
@@ -64,10 +66,14 @@ class ExpenseRepository {
     );
   }
 
-  Future<List<Category>> listCategories({bool includeArchived = false}) async {
+  Future<List<Category>> listCategories({
+    bool includeArchived = false,
+    CategoryKind kind = CategoryKind.expense,
+  }) async {
     final categories = await _auth.authorized(
       (api, headers) => api.getCategoriesApi().listCategories(
         includeArchived: includeArchived,
+        kind: kind.name.toUpperCase(),
         profile: _profile,
         headers: headers,
       ),
@@ -273,27 +279,6 @@ class ExpenseRepository {
       ),
     ),
   );
-
-  Future<bool> incomeTrackingEnabled() async {
-    final preferences = await _auth.authorized(
-      (api, headers) => api.getAccountApi().getPreferences(headers: headers),
-    );
-    return preferences.incomeTrackingEnabled;
-  }
-
-  Future<bool> setIncomeTracking({required bool enabled}) async {
-    final preferences = await _changing(
-      _auth.authorized(
-        (api, headers) => api.getAccountApi().updatePreferences(
-          preferencesRequest: PreferencesRequest(
-            (b) => b.incomeTrackingEnabled = enabled,
-          ),
-          headers: headers,
-        ),
-      ),
-    );
-    return preferences.incomeTrackingEnabled;
-  }
 
   Future<MascotPreference?> mascot() async {
     final preferences = await _auth.authorized(

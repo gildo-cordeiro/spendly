@@ -6,6 +6,7 @@ import '../../app/ui/ui.dart';
 import '../../core/api/api_failure.dart';
 import '../../core/date/reference_month.dart';
 import '../../core/expenses/expense_repository.dart';
+import '../incomes/income_form_page.dart';
 import 'expense_details_sheet.dart';
 import 'expense_form_page.dart';
 import 'expense_labels.dart';
@@ -29,6 +30,16 @@ mixin ExpenseActions<T extends StatefulWidget> on State<T> {
     );
     if (saved == true && mounted) {
       showMessage('Despesa salva.');
+    }
+  }
+
+  Future<void> openIncomeForm() async {
+    final saved = await IncomeFormPage.open(
+      context,
+      initialDate: defaultExpenseDate(actionsMonth, actionsNow()),
+    );
+    if (saved == true && mounted) {
+      showMessage('Receita salva.');
     }
   }
 

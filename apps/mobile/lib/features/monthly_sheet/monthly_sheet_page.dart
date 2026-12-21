@@ -117,11 +117,9 @@ class _MonthlySheetViewState extends State<MonthlySheetView>
     final state = context.watch<MonthlySheetCubit>().state;
     final visible = state.visibleExpenses;
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: null,
-        onPressed: openExpenseForm,
-        icon: const Icon(Icons.add),
-        label: const Text('Nova despesa'),
+      floatingActionButton: AddEntryButton(
+        onExpense: openExpenseForm,
+        onIncome: openIncomeForm,
       ),
       body: RefreshIndicator(
         onRefresh: cubit.load,

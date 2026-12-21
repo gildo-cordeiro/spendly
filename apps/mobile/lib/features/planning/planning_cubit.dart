@@ -18,7 +18,6 @@ final class PlanningState extends Equatable {
     this.revision = 0,
     this.plan,
     this.budget,
-    this.incomeTracking = false,
     this.incomes = const [],
     this.busy = false,
     this.message,
@@ -32,7 +31,6 @@ final class PlanningState extends Equatable {
   final int revision;
   final MonthlyPlan? plan;
   final Budget? budget;
-  final bool incomeTracking;
   final List<Income> incomes;
   final bool busy;
   final String? message;
@@ -43,7 +41,6 @@ final class PlanningState extends Equatable {
     int? revision,
     MonthlyPlan? plan,
     Budget? budget,
-    bool? incomeTracking,
     List<Income>? incomes,
     bool? busy,
     String? message,
@@ -58,7 +55,6 @@ final class PlanningState extends Equatable {
       revision: revision ?? this.revision,
       plan: clearPlan ? null : plan ?? this.plan,
       budget: clearBudget ? null : budget ?? this.budget,
-      incomeTracking: incomeTracking ?? this.incomeTracking,
       incomes: incomes ?? this.incomes,
       busy: busy ?? this.busy,
       message: clearMessage ? null : message ?? this.message,
@@ -73,7 +69,6 @@ final class PlanningState extends Equatable {
     revision,
     plan,
     budget,
-    incomeTracking,
     incomes,
     busy,
     message,
@@ -82,10 +77,28 @@ final class PlanningState extends Equatable {
 }
 
 class PlanningCubit extends Cubit<PlanningState> with SafeEmit<PlanningState> {
-  PlanningCubit(this._repository, ReferenceMonth month)
-    : super(PlanningState(month: month));
+  PlanningCubit(
+    this._repository,
+    ReferenceMonth month, {
+    bool watchChanges = false,
+  }) : super(PlanningState(month: month)) {
+    if (watchChanges) {
+      _changes = _repository.changes.listen((_) {
+        if (!state.busy) {
+          load();
+        }
+      });
+    }
+  }
 
   final ExpenseRepository _repository;
+  StreamSubscription<void>? _changes;
+
+  @override
+  Future<void> close() async {
+    await _changes?.cancel();
+    return super.close();
+  }
 
   Future<void> load() async {
     safeEmit(
@@ -93,12 +106,9 @@ class PlanningCubit extends Cubit<PlanningState> with SafeEmit<PlanningState> {
     );
     try {
       final month = state.month;
-      final tracking = await _repository.incomeTrackingEnabled();
       final plan = await _repository.monthlyPlan(month);
       final budget = await _repository.budget(month);
-      final incomes = tracking
-          ? await _repository.listIncomes(month)
-          : const <Income>[];
+      final incomes = await _repository.listIncomes(month);
       safeEmit(
         PlanningState(
           month: month,
@@ -106,7 +116,6 @@ class PlanningCubit extends Cubit<PlanningState> with SafeEmit<PlanningState> {
           revision: state.revision + 1,
           plan: plan,
           budget: budget,
-          incomeTracking: tracking,
           incomes: incomes,
         ),
       );
@@ -147,20 +156,6 @@ class PlanningCubit extends Cubit<PlanningState> with SafeEmit<PlanningState> {
   Future<void> removePlan() => _act(
     () => _repository.deleteMonthlyPlan(state.month),
     'Planejamento removido.',
-  );
-
-  Future<void> setIncomeTracking({required bool enabled}) => _act(
-    () => _repository.setIncomeTracking(enabled: enabled),
-    enabled
-        ? 'Controle de receitas ligado.'
-        : 'Controle de receitas desligado.',
-  );
-
-  Future<void> saveIncome(IncomeRequest request, {String? id}) => _act(
-    () => id == null
-        ? _repository.createIncome(request)
-        : _repository.updateIncome(id, request),
-    'Receita salva.',
   );
 
   Future<void> removeIncome(String id) =>

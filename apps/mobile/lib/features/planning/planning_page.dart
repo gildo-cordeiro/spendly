@@ -8,15 +8,23 @@ import '../../core/date/reference_month.dart';
 import '../../core/expenses/expense_repository.dart';
 import '../../core/format/date_format.dart';
 import '../../core/format/money_format.dart';
+import '../expenses/expense_form_page.dart';
 import '../expenses/expense_labels.dart' show defaultExpenseDate;
+import '../incomes/income_form_page.dart';
 import 'percent_input.dart';
 import 'planning_cubit.dart';
 
 class PlanningPage extends StatelessWidget {
-  const PlanningPage({required this.month, this.now = DateTime.now, super.key});
+  const PlanningPage({
+    required this.month,
+    this.now = DateTime.now,
+    this.embedded = false,
+    super.key,
+  });
 
   final ReferenceMonth month;
   final DateTime Function() now;
+  final bool embedded;
 
   static Future<void> open(
     BuildContext context, {
@@ -30,17 +38,21 @@ class PlanningPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) =>
-          PlanningCubit(context.read<ExpenseRepository>(), month)..load(),
-      child: PlanningView(now: now),
+      create: (context) => PlanningCubit(
+        context.read<ExpenseRepository>(),
+        month,
+        watchChanges: embedded,
+      )..load(),
+      child: PlanningView(now: now, embedded: embedded),
     );
   }
 }
 
 class PlanningView extends StatelessWidget {
-  const PlanningView({required this.now, super.key});
+  const PlanningView({required this.now, this.embedded = false, super.key});
 
   final DateTime Function() now;
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +60,21 @@ class PlanningView extends StatelessWidget {
     final state = context.watch<PlanningCubit>().state;
     final loaded = state.status != PlanningStatus.loading || state.revision > 0;
     return Scaffold(
-      appBar: AppBar(title: Text('Planejamento de ${state.month.label}')),
+      floatingActionButton: embedded
+          ? AddEntryButton(
+              onExpense: () => ExpenseFormPage.open(
+                context,
+                initialDate: defaultExpenseDate(state.month, now()),
+              ),
+              onIncome: () => IncomeFormPage.open(
+                context,
+                initialDate: defaultExpenseDate(state.month, now()),
+              ),
+            )
+          : null,
+      appBar: embedded
+          ? null
+          : AppBar(title: Text('Planejamento de ${state.month.label}')),
       body: RefreshIndicator(
         onRefresh: cubit.load,
         child: ListView(
@@ -87,7 +113,7 @@ class PlanningView extends StatelessWidget {
                 state: state,
               ),
               const SizedBox(height: SpendlySpacing.lg),
-              _IncomeSection(state: state, now: now),
+              _IncomeSection(state: state),
             ],
           ],
         ),
@@ -289,23 +315,19 @@ class _PlanSectionState extends State<_PlanSection> {
 }
 
 class _IncomeSection extends StatelessWidget {
-  const _IncomeSection({required this.state, required this.now});
+  const _IncomeSection({required this.state});
 
   final PlanningState state;
-  final DateTime Function() now;
 
-  Future<void> _openForm(BuildContext context, [Income? income]) async {
+  Future<void> _openForm(BuildContext context, Income income) async {
     final cubit = context.read<PlanningCubit>();
-    final request = await showDialog<IncomeRequest>(
-      context: context,
-      builder: (_) => _IncomeDialog(
-        income: income,
-        month: state.month,
-        date: defaultExpenseDate(state.month, now()),
-      ),
+    final saved = await IncomeFormPage.open(
+      context,
+      initialDate: income.date,
+      income: income,
     );
-    if (request != null) {
-      await cubit.saveIncome(request, id: income?.id);
+    if (saved ?? false) {
+      await cubit.load();
     }
   }
 
@@ -334,146 +356,44 @@ class _IncomeSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<PlanningCubit>();
     final enabled = !state.busy;
     return SpendlyCard(
       title: 'Receitas',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Controlar receitas'),
-            subtitle: const Text('Mostra as receitas do mês no resumo.'),
-            value: state.incomeTracking,
-            onChanged: enabled
-                ? (value) => cubit.setIncomeTracking(enabled: value)
-                : null,
-          ),
-          if (state.incomeTracking) ...[
-            if (state.incomes.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: SpendlySpacing.sm,
-                ),
-                child: Text(
-                  'Nenhuma receita em ${state.month.label}.',
-                  style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: context.palette.textSecondary),
-                ),
+          if (state.incomes.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: SpendlySpacing.sm),
+              child: Text(
+                'Nenhuma receita em ${state.month.label}. '
+                'Use o botão + para lançar uma.',
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: context.palette.textSecondary),
               ),
-            for (final income in state.incomes)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(income.description),
-                subtitle: Text(formatDate(income.date)),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(formatBrl(income.amountCents)),
-                    IconButton(
-                      tooltip: 'Excluir ${income.description}',
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: enabled
-                          ? () => _confirmDelete(context, income)
-                          : null,
-                    ),
-                  ],
-                ),
-                onTap: enabled ? () => _openForm(context, income) : null,
-              ),
-            const SizedBox(height: SpendlySpacing.sm),
-            SpendlyButton.secondary(
-              label: 'Nova receita',
-              icon: Icons.add,
-              onPressed: enabled ? () => _openForm(context) : null,
             ),
-          ],
+          for (final income in state.incomes)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(income.description),
+              subtitle: Text(formatDate(income.date)),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(formatBrl(income.amountCents)),
+                  IconButton(
+                    tooltip: 'Excluir ${income.description}',
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: enabled
+                        ? () => _confirmDelete(context, income)
+                        : null,
+                  ),
+                ],
+              ),
+              onTap: enabled ? () => _openForm(context, income) : null,
+            ),
         ],
       ),
-    );
-  }
-}
-
-class _IncomeDialog extends StatefulWidget {
-  const _IncomeDialog({
-    required this.income,
-    required this.month,
-    required this.date,
-  });
-
-  final Income? income;
-  final ReferenceMonth month;
-  final Date date;
-
-  @override
-  State<_IncomeDialog> createState() => _IncomeDialogState();
-}
-
-class _IncomeDialogState extends State<_IncomeDialog> {
-  late final TextEditingController _description;
-  int? _cents;
-
-  @override
-  void initState() {
-    super.initState();
-    _description = TextEditingController(
-      text: widget.income?.description ?? '',
-    );
-    _cents = widget.income?.amountCents;
-  }
-
-  @override
-  void dispose() {
-    _description.dispose();
-    super.dispose();
-  }
-
-  bool get _valid => _description.text.trim().isNotEmpty && (_cents ?? 0) > 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final income = widget.income;
-    return AlertDialog(
-      title: Text(income == null ? 'Nova receita' : 'Editar receita'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SpendlyTextField(
-              label: 'Descrição',
-              controller: _description,
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: SpendlySpacing.md),
-            MoneyField(
-              label: 'Valor',
-              initialCents: income?.amountCents,
-              onChanged: (value) => setState(() => _cents = value),
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
-        ),
-        TextButton(
-          onPressed: _valid
-              ? () => Navigator.of(context).pop(
-                  IncomeRequest(
-                    (b) => b
-                      ..description = _description.text.trim()
-                      ..amountCents = _cents
-                      ..date = income?.date ?? widget.date
-                      ..referenceMonth = widget.month.toApi(),
-                  ),
-                )
-              : null,
-          child: const Text('Salvar receita'),
-        ),
-      ],
     );
   }
 }

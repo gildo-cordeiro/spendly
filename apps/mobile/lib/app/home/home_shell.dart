@@ -10,6 +10,7 @@ import '../../features/categories/categories_page.dart';
 import '../../features/goals/goals_page.dart';
 import '../../features/mascot/mascot_page.dart';
 import '../../features/monthly_sheet/monthly_sheet_page.dart';
+import '../../features/planning/planning_page.dart';
 import '../../features/reminders/reminders_page.dart';
 import '../../features/shared_account/accept_invitation_page.dart';
 import '../../features/shared_account/invite_page.dart';
@@ -40,6 +41,12 @@ enum HomeDestination {
     'Planilha mensal',
     Icons.table_chart_outlined,
     Icons.table_chart,
+  ),
+  planning(
+    'Planejamento',
+    'Planejamento do mês',
+    Icons.flag_outlined,
+    Icons.flag,
   );
 
   const HomeDestination(
@@ -174,6 +181,11 @@ class _HomeShellState extends State<HomeShell> {
                           const TasksPage(),
                           SummaryPage(month: _month),
                           MonthlySheetPage(month: _month),
+                          PlanningPage(
+                            key: ValueKey(_month),
+                            month: _month,
+                            embedded: true,
+                          ),
                         ],
                       ),
                     ),

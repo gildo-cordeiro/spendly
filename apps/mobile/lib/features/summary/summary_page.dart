@@ -63,11 +63,9 @@ class _SummaryViewState extends State<SummaryView> with ExpenseActions {
     final state = context.watch<SummaryCubit>().state;
     final summary = state.summary;
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: null,
-        onPressed: openExpenseForm,
-        icon: const Icon(Icons.add),
-        label: const Text('Nova despesa'),
+      floatingActionButton: AddEntryButton(
+        onExpense: openExpenseForm,
+        onIncome: openIncomeForm,
       ),
       body: RefreshIndicator(
         onRefresh: cubit.load,

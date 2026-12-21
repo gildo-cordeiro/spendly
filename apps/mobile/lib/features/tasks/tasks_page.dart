@@ -80,11 +80,9 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
   Widget build(BuildContext context) {
     final state = context.watch<TasksCubit>().state;
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: null,
-        onPressed: openExpenseForm,
-        icon: const Icon(Icons.add),
-        label: const Text('Nova despesa'),
+      floatingActionButton: AddEntryButton(
+        onExpense: openExpenseForm,
+        onIncome: openIncomeForm,
       ),
       body: RefreshIndicator(
         onRefresh: context.read<TasksCubit>().load,

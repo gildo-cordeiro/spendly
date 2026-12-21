@@ -144,7 +144,9 @@ void main() {
     api.on(list, (_) => (200, <Object>[]));
     await pumpTasks(tester);
 
-    await tester.tap(find.text('Nova despesa'));
+    await tester.tap(find.byTooltip('Adicionar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Despesa'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Salvar despesa'));
     await tester.tap(find.text('Salvar despesa'));
@@ -169,7 +171,9 @@ void main() {
     });
     await pumpTasks(tester);
 
-    await tester.tap(find.text('Nova despesa'));
+    await tester.tap(find.byTooltip('Adicionar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Despesa'));
     await tester.pumpAndSettle();
     expect(
       find.descendant(
@@ -213,7 +217,9 @@ void main() {
     api.on(create, (_) => (201, expenseJson()));
     await pumpTasks(tester);
 
-    await tester.tap(find.text('Nova despesa'));
+    await tester.tap(find.byTooltip('Adicionar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Despesa'));
     await tester.pumpAndSettle();
     await tester.enterText(field('Descrição'), 'Aluguel');
     await tester.enterText(field('Valor total'), '150000');
@@ -344,7 +350,9 @@ void main() {
     api.offline(categories);
     await pumpTasks(tester);
 
-    await tester.tap(find.text('Nova despesa'));
+    await tester.tap(find.byTooltip('Adicionar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Despesa'));
     await tester.pumpAndSettle();
     await tester.enterText(field('Descrição'), 'Mercado');
     await tester.enterText(field('Valor total'), '12990');
@@ -370,7 +378,9 @@ void main() {
     api.on(list, (_) => (200, [monthlyExpenseJson(expenseJson())]));
 
     await pumpTasks(tester);
-    await tester.tap(find.text('Nova despesa'));
+    await tester.tap(find.byTooltip('Adicionar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Despesa'));
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
