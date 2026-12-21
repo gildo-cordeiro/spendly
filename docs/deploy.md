@@ -101,3 +101,9 @@ ela, vale `https://spendly-web-cgr.pages.dev/convite` (em `local`, `http://local
   conexão direta ou o pooler em modo sessão, porque o Flyway precisa de sessão.
 - **Cloudflare Pages**: crie o projeto com "Direct Upload" (sem conectar o Git) com o nome
   de `CLOUDFLARE_PAGES_PROJECT` e gere um API token com "Cloudflare Pages: Edit".
+
+## Imagem da API
+
+- As imagens base do `apps/api/Dockerfile` ficam fixadas por tag e digest; o Dependabot (`docker`, mensal) propõe a atualização.
+- `-XX:TieredStopAtLevel=1` (só o compilador C1) fica ligado para reduzir o tempo de partida a frio no Cloud Run, com escala
+  a zero. Não foi medido contra o JIT completo; vale medir se a API passar a ter carga contínua.
