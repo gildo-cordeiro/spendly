@@ -1,5 +1,6 @@
 package app.spendly.api.recurring.service
 
+import app.spendly.api.config.UserTimeZone
 import app.spendly.api.income.domain.Income
 import app.spendly.api.income.domain.IncomeDetails
 import app.spendly.api.income.repository.IncomeRepository
@@ -20,6 +21,7 @@ import org.springframework.transaction.support.TransactionTemplate
 class FixedIncomeService(
     private val recurring: RecurringIncomeRepository,
     private val incomes: IncomeRepository,
+    private val occurrences: RecurringOccurrences,
     transactionManager: PlatformTransactionManager,
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
@@ -28,29 +30,46 @@ class FixedIncomeService(
     }
 
     fun generateDue(owner: Ownership, through: YearMonth? = null) {
+        val current = YearMonth.now(UserTimeZone.zone)
         val target = GenerationHorizon.target(through)
-        if (!recurring.existsDueForGeneration(owner, target.atDay(1))) return
         try {
-            ownTransaction.executeWithoutResult { generate(owner, target) }
+            if (recurring.existsDueForGeneration(owner, current.atDay(1))) {
+                ownTransaction.executeWithoutResult { catchUp(owner, current) }
+            }
+            if (target > current && recurring.existsDueForGeneration(owner, target.atDay(1))) {
+                ownTransaction.executeWithoutResult { generateMonth(owner, target) }
+            }
         } catch (e: RuntimeException) {
             logger.warn("Falha ao gerar as receitas fixas até o mês {}", target, e)
         }
     }
 
-    private fun generate(owner: Ownership, current: YearMonth) {
+    private fun catchUp(owner: Ownership, current: YearMonth) {
         val now = Instant.now()
         recurring.findDueForGeneration(owner, current.atDay(1)).forEach { fixed ->
             var month = fixed.nextMonthToGenerate()
             while (month <= current) {
-                val date = fixed.dueDateIn(month)
-                val details = IncomeDetails(fixed.description, fixed.amountCents, date, month, fixed.categoryId)
-                val income = Income(fixed.userId, details, now, owner.sharedAccountId)
-                income.linkToRecurring(fixed.id)
-                incomes.save(income)
+                createOccurrence(fixed, month, owner, now)
                 month = month.plusMonths(1)
             }
             fixed.markGenerated(current, now)
         }
+    }
+
+    private fun generateMonth(owner: Ownership, month: YearMonth) {
+        val now = Instant.now()
+        recurring.findDueForGeneration(owner, month.atDay(1)).forEach { fixed ->
+            createOccurrence(fixed, month, owner, now)
+        }
+    }
+
+    private fun createOccurrence(fixed: RecurringIncome, month: YearMonth, owner: Ownership, now: Instant) {
+        if (occurrences.isMarked(RecurringOccurrences.Kind.INCOME, fixed.id, month)) return
+        val details = IncomeDetails(fixed.description, fixed.amountCents, fixed.dueDateIn(month), month, fixed.categoryId)
+        val income = Income(fixed.userId, details, now, owner.sharedAccountId)
+        income.linkToRecurring(fixed.id)
+        incomes.save(income)
+        occurrences.mark(RecurringOccurrences.Kind.INCOME, fixed.id, month)
     }
 
     @Transactional
