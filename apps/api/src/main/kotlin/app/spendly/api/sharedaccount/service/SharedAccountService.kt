@@ -29,6 +29,7 @@ class SharedAccountService(
     private val invitations: SharedAccountInvitationRepository,
     private val users: UserRepository,
     private val categories: CategoryService,
+    private val purger: SharedAccountPurger,
 ) {
 
     @Transactional(readOnly = true)
@@ -56,6 +57,8 @@ class SharedAccountService(
         val membership = members.findByUserId(userId) ?: throw ApiException(ErrorCode.NOT_FOUND)
         invitations.cancelPendingBy(membership.sharedAccountId, userId, Instant.now())
         members.delete(membership)
+        members.flush()
+        if (members.countBySharedAccountId(membership.sharedAccountId) == 0L) purger.purge(membership.sharedAccountId)
     }
 
     private fun view(accountId: UUID): SharedAccountView {
