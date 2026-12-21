@@ -20,10 +20,6 @@ import { mapValues } from '../runtime';
  */
 export interface PlanRequest {
     /**
-     * Renda do mês em centavos
-     */
-    incomeCents: number;
-    /**
      * Necessidades em pontos-base (10000 = 100%); sem os três percentuais vale 50/30/20
      */
     needsBasisPoints?: number;
@@ -41,7 +37,6 @@ export interface PlanRequest {
  * Check if a given object implements the PlanRequest interface.
  */
 export function instanceOfPlanRequest(value: object): value is PlanRequest {
-    if (!('incomeCents' in value) || value['incomeCents'] === undefined) return false;
     return true;
 }
 
@@ -55,7 +50,6 @@ export function PlanRequestFromJSONTyped(json: any, ignoreDiscriminator: boolean
     }
     return {
         
-        'incomeCents': json['incomeCents'],
         'needsBasisPoints': json['needsBasisPoints'] == null ? undefined : json['needsBasisPoints'],
         'savingsBasisPoints': json['savingsBasisPoints'] == null ? undefined : json['savingsBasisPoints'],
         'wantsBasisPoints': json['wantsBasisPoints'] == null ? undefined : json['wantsBasisPoints'],
@@ -73,7 +67,6 @@ export function PlanRequestToJSONTyped(value?: PlanRequest | null, ignoreDiscrim
 
     return {
         
-        'incomeCents': value['incomeCents'],
         'needsBasisPoints': value['needsBasisPoints'],
         'savingsBasisPoints': value['savingsBasisPoints'],
         'wantsBasisPoints': value['wantsBasisPoints'],

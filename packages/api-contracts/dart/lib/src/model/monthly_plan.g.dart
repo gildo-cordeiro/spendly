@@ -14,6 +14,8 @@ class _$MonthlyPlan extends MonthlyPlan {
   @override
   final String month;
   @override
+  final int spendingCeilingCents;
+  @override
   final int unclassifiedCents;
 
   factory _$MonthlyPlan([void Function(MonthlyPlanBuilder)? updates]) =>
@@ -23,6 +25,7 @@ class _$MonthlyPlan extends MonthlyPlan {
       {required this.groups,
       required this.incomeCents,
       required this.month,
+      required this.spendingCeilingCents,
       required this.unclassifiedCents})
       : super._();
   @override
@@ -39,6 +42,7 @@ class _$MonthlyPlan extends MonthlyPlan {
         groups == other.groups &&
         incomeCents == other.incomeCents &&
         month == other.month &&
+        spendingCeilingCents == other.spendingCeilingCents &&
         unclassifiedCents == other.unclassifiedCents;
   }
 
@@ -48,6 +52,7 @@ class _$MonthlyPlan extends MonthlyPlan {
     _$hash = $jc(_$hash, groups.hashCode);
     _$hash = $jc(_$hash, incomeCents.hashCode);
     _$hash = $jc(_$hash, month.hashCode);
+    _$hash = $jc(_$hash, spendingCeilingCents.hashCode);
     _$hash = $jc(_$hash, unclassifiedCents.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -59,6 +64,7 @@ class _$MonthlyPlan extends MonthlyPlan {
           ..add('groups', groups)
           ..add('incomeCents', incomeCents)
           ..add('month', month)
+          ..add('spendingCeilingCents', spendingCeilingCents)
           ..add('unclassifiedCents', unclassifiedCents))
         .toString();
   }
@@ -80,6 +86,11 @@ class MonthlyPlanBuilder implements Builder<MonthlyPlan, MonthlyPlanBuilder> {
   String? get month => _$this._month;
   set month(String? month) => _$this._month = month;
 
+  int? _spendingCeilingCents;
+  int? get spendingCeilingCents => _$this._spendingCeilingCents;
+  set spendingCeilingCents(int? spendingCeilingCents) =>
+      _$this._spendingCeilingCents = spendingCeilingCents;
+
   int? _unclassifiedCents;
   int? get unclassifiedCents => _$this._unclassifiedCents;
   set unclassifiedCents(int? unclassifiedCents) =>
@@ -95,6 +106,7 @@ class MonthlyPlanBuilder implements Builder<MonthlyPlan, MonthlyPlanBuilder> {
       _groups = $v.groups.toBuilder();
       _incomeCents = $v.incomeCents;
       _month = $v.month;
+      _spendingCeilingCents = $v.spendingCeilingCents;
       _unclassifiedCents = $v.unclassifiedCents;
       _$v = null;
     }
@@ -124,6 +136,8 @@ class MonthlyPlanBuilder implements Builder<MonthlyPlan, MonthlyPlanBuilder> {
                 incomeCents, r'MonthlyPlan', 'incomeCents'),
             month: BuiltValueNullFieldError.checkNotNull(
                 month, r'MonthlyPlan', 'month'),
+            spendingCeilingCents: BuiltValueNullFieldError.checkNotNull(
+                spendingCeilingCents, r'MonthlyPlan', 'spendingCeilingCents'),
             unclassifiedCents: BuiltValueNullFieldError.checkNotNull(
                 unclassifiedCents, r'MonthlyPlan', 'unclassifiedCents'),
           );

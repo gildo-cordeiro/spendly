@@ -9,7 +9,7 @@ import 'package:spendly_api/api.dart';
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **availableBalanceCents** | **int** | Receitas do mês menos o total de despesas do mês, em centavos, sem somar meses anteriores; negativo quando as despesas passam das receitas; nulo quando o controle de receitas está desligado | [optional] 
-**budget** | [**BudgetStatus**](BudgetStatus.md) | Orçamento do mês com saldo e percentual usado, sobre o total do mês do perfil; nulo quando o mês não tem orçamento (pessoal ou do casal, conforme o perfil) | [optional] 
+**budget** | [**BudgetStatus**](BudgetStatus.md) | Teto de gastos do mês (necessidades mais desejos do 50/30/20 sobre as receitas do mês) com saldo e percentual usado; nulo quando o mês não tem receitas | [optional] 
 **byBudgetGroup** | [**BuiltList&lt;BudgetGroupShare&gt;**](BudgetGroupShare.md) | Os quatro grupos do 50/30/20, sempre presentes | 
 **byCategory** | [**BuiltList&lt;CategoryShare&gt;**](CategoryShare.md) | Categorias com gasto no mês, da maior para a menor | 
 **byRegistrant** | [**BuiltList&lt;RegistrantShare&gt;**](RegistrantShare.md) | Quanto cada pessoa registrou no mês, da maior para a menor; cada despesa conta uma vez | 

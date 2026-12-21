@@ -47,7 +47,7 @@ class FixedIncomeTest(
     @AfterEach
     fun clean() {
         listOf(
-            "goal_contributions", "goals", "expense_installments", "expenses", "recurring_expenses", "budgets",
+            "goal_contributions", "goals", "expense_installments", "expenses", "recurring_expenses",
             "incomes", "recurring_incomes", "monthly_plans", "categories", "shared_account_invitations", "shared_account_members",
             "shared_accounts", "refresh_tokens", "auth_sessions", "email_verification_tokens", "users",
         ).forEach { jdbc.update("delete from $it") }

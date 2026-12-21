@@ -65,10 +65,6 @@ All URIs are relative to *http://localhost*
 *AuthWebApi* | [**webLogin**](docs/AuthWebApi.md#weblogin) | **POST** /v1/auth/web/login | Login da web: devolve o access token e grava o refresh token no cookie spendly_refresh
 *AuthWebApi* | [**webLogout**](docs/AuthWebApi.md#weblogout) | **POST** /v1/auth/web/logout | Encerra a sessão do cookie spendly_refresh e apaga o cookie
 *AuthWebApi* | [**webRefresh**](docs/AuthWebApi.md#webrefresh) | **POST** /v1/auth/web/refresh | Troca o refresh token do cookie spendly_refresh por um access token novo e um cookie novo
-*BudgetsApi* | [**deleteBudget**](docs/BudgetsApi.md#deletebudget) | **DELETE** /v1/budgets/{month} | Remove o orçamento do mês
-*BudgetsApi* | [**getBudget**](docs/BudgetsApi.md#getbudget) | **GET** /v1/budgets/{month} | Devolve o orçamento configurado para o mês
-*BudgetsApi* | [**repeatPreviousBudget**](docs/BudgetsApi.md#repeatpreviousbudget) | **POST** /v1/budgets/{month}/repeat-previous | Repete no mês o valor do orçamento mais recente anterior a ele
-*BudgetsApi* | [**setBudget**](docs/BudgetsApi.md#setbudget) | **PUT** /v1/budgets/{month} | Define ou altera o orçamento do mês
 *CardsApi* | [**archiveCard**](docs/CardsApi.md#archivecard) | **POST** /v1/cards/{id}/archive | Arquiva o cartão
 *CardsApi* | [**createCard**](docs/CardsApi.md#createcard) | **POST** /v1/cards | Cadastra um cartão
 *CardsApi* | [**getCard**](docs/CardsApi.md#getcard) | **GET** /v1/cards/{id} | Devolve um cartão do perfil ativo
@@ -107,10 +103,10 @@ All URIs are relative to *http://localhost*
 *IncomesApi* | [**listIncomes**](docs/IncomesApi.md#listincomes) | **GET** /v1/incomes | Lista as receitas do mês de referência, da mais recente para a mais antiga
 *IncomesApi* | [**updateIncome**](docs/IncomesApi.md#updateincome) | **PUT** /v1/incomes/{id} | Altera uma receita
 *MoodApi* | [**getMood**](docs/MoodApi.md#getmood) | **GET** /v1/mood | Humor financeiro do mascote no mês, com os motivos
-*PlansApi* | [**deleteMonthlyPlan**](docs/PlansApi.md#deletemonthlyplan) | **DELETE** /v1/plans/{month} | Remove o planejamento do mês
+*PlansApi* | [**deleteMonthlyPlan**](docs/PlansApi.md#deletemonthlyplan) | **DELETE** /v1/plans/{month} | Volta o mês para os percentuais padrão 50/30/20
 *PlansApi* | [**getMonthlyPlan**](docs/PlansApi.md#getmonthlyplan) | **GET** /v1/plans/{month} | Planejamento 50/30/20 do mês com os indicadores por grupo
-*PlansApi* | [**repeatPreviousPlan**](docs/PlansApi.md#repeatpreviousplan) | **POST** /v1/plans/{month}/repeat-previous | Repete no mês a renda e os percentuais do planejamento mais recente anterior a ele
-*PlansApi* | [**setMonthlyPlan**](docs/PlansApi.md#setmonthlyplan) | **PUT** /v1/plans/{month} | Define a renda e os percentuais do mês
+*PlansApi* | [**repeatPreviousPlan**](docs/PlansApi.md#repeatpreviousplan) | **POST** /v1/plans/{month}/repeat-previous | Repete no mês os percentuais do planejamento mais recente anterior a ele
+*PlansApi* | [**setMonthlyPlan**](docs/PlansApi.md#setmonthlyplan) | **PUT** /v1/plans/{month} | Define os percentuais do mês
 *SharedAccountApi* | [**acceptSharedAccountInvitation**](docs/SharedAccountApi.md#acceptsharedaccountinvitation) | **POST** /v1/shared-account/invitations/accept | Aceita o convite e entra na conta compartilhada
 *SharedAccountApi* | [**cancelSharedAccountInvitation**](docs/SharedAccountApi.md#cancelsharedaccountinvitation) | **DELETE** /v1/shared-account/invitations/{id} | Cancela um convite pendente
 *SharedAccountApi* | [**createSharedAccount**](docs/SharedAccountApi.md#createsharedaccount) | **POST** /v1/shared-account | Cria a conta compartilhada
@@ -127,9 +123,7 @@ All URIs are relative to *http://localhost*
 
 - [ApiProblem](docs/ApiProblem.md)
 - [AuthTokens](docs/AuthTokens.md)
-- [Budget](docs/Budget.md)
 - [BudgetGroupShare](docs/BudgetGroupShare.md)
-- [BudgetRequest](docs/BudgetRequest.md)
 - [BudgetStatus](docs/BudgetStatus.md)
 - [Card](docs/Card.md)
 - [CardRequest](docs/CardRequest.md)

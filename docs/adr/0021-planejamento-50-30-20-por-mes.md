@@ -1,6 +1,6 @@
 # 0021. Planejamento 50/30/20 guardado por mês
 
-- Status: Aceita
+- Status: substituída em parte pela [0040](0040-orcamento-unificado-ao-50-30-20.md)
 - Data: 2026-12-20
 
 ## Contexto

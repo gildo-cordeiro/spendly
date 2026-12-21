@@ -1,5 +1,6 @@
 package app.spendly.api.planning.domain
 
+import app.spendly.api.category.domain.BudgetGroup
 import app.spendly.api.config.YearMonthConverter
 import jakarta.persistence.Column
 import jakarta.persistence.Convert
@@ -26,10 +27,6 @@ class MonthlyPlan(
     @Convert(converter = YearMonthConverter::class)
     @Column(name = "plan_month", nullable = false, updatable = false)
     var month: YearMonth = month
-        protected set
-
-    @Column(name = "income_cents", nullable = false)
-    var incomeCents: Long = details.incomeCents
         protected set
 
     @Column(name = "needs_basis_points", nullable = false)
@@ -61,11 +58,10 @@ class MonthlyPlan(
         protected set
 
     val details: PlanDetails
-        get() = PlanDetails(incomeCents, needsBasisPoints, wantsBasisPoints, savingsBasisPoints)
+        get() = PlanDetails(needsBasisPoints, wantsBasisPoints, savingsBasisPoints)
 }
 
 data class PlanDetails(
-    val incomeCents: Long,
     val needsBasisPoints: Int,
     val wantsBasisPoints: Int,
     val savingsBasisPoints: Int,
@@ -75,5 +71,29 @@ data class PlanDetails(
         const val DEFAULT_NEEDS = 5_000
         const val DEFAULT_WANTS = 3_000
         const val DEFAULT_SAVINGS = 2_000
+        val DEFAULT = PlanDetails(DEFAULT_NEEDS, DEFAULT_WANTS, DEFAULT_SAVINGS)
+    }
+
+    fun basisPointsOf(group: BudgetGroup): Int = when (group) {
+        BudgetGroup.NEEDS -> needsBasisPoints
+        BudgetGroup.WANTS -> wantsBasisPoints
+        BudgetGroup.SAVINGS -> savingsBasisPoints
+        BudgetGroup.UNCLASSIFIED -> 0
+    }
+
+    fun spendingCeilingCents(incomeCents: Long): Long {
+        val planned = plannedCents(incomeCents)
+        return planned.getValue(BudgetGroup.NEEDS) + planned.getValue(BudgetGroup.WANTS)
+    }
+
+    fun plannedCents(incomeCents: Long): Map<BudgetGroup, Long> {
+        val wants = incomeCents * wantsBasisPoints / FULL_BASIS_POINTS
+        val savings = incomeCents * savingsBasisPoints / FULL_BASIS_POINTS
+        // O resto da divisão fica nas necessidades para os três grupos somarem a renda.
+        return mapOf(
+            BudgetGroup.NEEDS to incomeCents - wants - savings,
+            BudgetGroup.WANTS to wants,
+            BudgetGroup.SAVINGS to savings,
+        )
     }
 }

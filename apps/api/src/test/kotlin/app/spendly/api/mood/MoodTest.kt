@@ -49,7 +49,7 @@ class MoodTest(
     @AfterEach
     fun clean() {
         listOf(
-            "goal_contributions", "goals", "expense_installments", "expenses", "budgets", "incomes", "monthly_plans", "categories",
+            "goal_contributions", "goals", "expense_installments", "expenses", "incomes", "monthly_plans", "categories",
             "shared_account_invitations", "shared_account_members", "shared_accounts",
             "refresh_tokens", "auth_sessions", "email_verification_tokens", "users",
         ).forEach { jdbc.update("delete from $it") }
@@ -67,8 +67,8 @@ class MoodTest(
     }
 
     @Test
-    fun `o humor acompanha o quanto do orcamento foi usado`() {
-        setBudget(gildo, "2026-12", 100000)
+    fun `o humor acompanha o quanto das receitas foi usado`() {
+        setIncome(gildo, "2026-12", 100000)
 
         expense(gildo, "Mercado", 40000, "2026-12-05")
         mood(gildo, "2026-12").andExpect {
@@ -83,7 +83,7 @@ class MoodTest(
         expense(gildo, "Jantar", 25000, "2026-12-07")
         mood(gildo, "2026-12").andExpect {
             jsonPath("$.mood") { value("WORRIED") }
-            jsonPath("$.reasons[0].code") { value("BUDGET_NEAR_LIMIT") }
+            jsonPath("$.reasons[0].code") { value("INCOME_NEAR_LIMIT") }
             jsonPath("$.reasons[0].usedBasisPoints") { value(8500) }
             jsonPath("$.message") { value("Estamos chegando perto do nosso limite.") }
         }
@@ -91,7 +91,7 @@ class MoodTest(
         expense(gildo, "Viagem", 20000, "2026-12-08")
         mood(gildo, "2026-12").andExpect {
             jsonPath("$.mood") { value("SAD") }
-            jsonPath("$.reasons[0].code") { value("BUDGET_EXCEEDED") }
+            jsonPath("$.reasons[0].code") { value("INCOME_EXCEEDED") }
             jsonPath("$.message") { value("Vamos reorganizar nosso planejamento juntos?") }
         }
     }
@@ -99,11 +99,7 @@ class MoodTest(
     @Test
     fun `grupo do 50 30 20 ultrapassado deixa o humor tristinho`() {
         expense(gildo, "Lazer", 200000, "2026-12-05", category = "Lazer")
-        mvc.put("/v1/plans/2026-12") {
-            with(asUser(gildo))
-            contentType = MediaType.APPLICATION_JSON
-            content = """{"incomeCents": 500000}"""
-        }.andExpect { status { isOk() } }
+        setIncome(gildo, "2026-12", 500000)
 
         mood(gildo, "2026-12").andExpect {
             jsonPath("$.mood") { value("SAD") }
@@ -141,7 +137,7 @@ class MoodTest(
             "insert into shared_account_members (id, shared_account_id, user_id, joined_at) values (?, ?, ?, now())",
             UUID.randomUUID(), accountId, parceira,
         )
-        setBudget(gildo, "2026-12", 100000)
+        setIncome(gildo, "2026-12", 100000)
         expense(gildo, "Pessoal", 150000, "2026-12-05")
 
         mood(gildo, "2026-12").andExpect { jsonPath("$.mood") { value("SAD") } }
@@ -218,8 +214,8 @@ class MoodTest(
     }
 
     @Test
-    fun `limites exatos do orcamento`() {
-        setBudget(gildo, "2026-12", 100000)
+    fun `limites exatos das receitas`() {
+        setIncome(gildo, "2026-12", 100000)
         fun moodAfterTotal(total: Long, expected: String) {
             jdbc.update("delete from expense_installments")
             jdbc.update("delete from expenses")
@@ -236,26 +232,24 @@ class MoodTest(
     }
 
     @Test
-    fun `grupo do plano e receitas perto do limite preocupam`() {
-        mvc.put("/v1/plans/2026-12") {
-            with(asUser(gildo))
-            contentType = MediaType.APPLICATION_JSON
-            content = """{"incomeCents": 500000}"""
-        }.andExpect { status { isOk() } }
+    fun `grupo do plano perto do limite preocupa`() {
+        setIncome(gildo, "2026-12", 500000)
         expense(gildo, "Lazer", 130000, "2026-12-05", category = "Lazer")
 
         mood(gildo, "2026-12").andExpect {
             jsonPath("$.mood") { value("WORRIED") }
             jsonPath("$.reasons[*].code") { value(contains("PLAN_GROUP_NEAR_LIMIT")) }
         }
+    }
 
-        mvc.post("/v1/incomes") {
-            with(asUser(gildo))
-            contentType = MediaType.APPLICATION_JSON
-            content = """{"description":"Salário","amountCents":150000,"date":"2026-12-05"}"""
-        }.andExpect { status { isCreated() } }
+    @Test
+    fun `grupo do plano estourado e receitas perto do limite aparecem juntos`() {
+        setIncome(gildo, "2026-12", 150000)
+        expense(gildo, "Lazer", 130000, "2026-12-05", category = "Lazer")
+
         mood(gildo, "2026-12").andExpect {
-            jsonPath("$.reasons[*].code") { value(contains("PLAN_GROUP_NEAR_LIMIT", "INCOME_NEAR_LIMIT")) }
+            jsonPath("$.mood") { value("SAD") }
+            jsonPath("$.reasons[*].code") { value(contains("PLAN_GROUP_EXCEEDED", "INCOME_NEAR_LIMIT")) }
         }
     }
 
@@ -268,7 +262,7 @@ class MoodTest(
 
     @Test
     fun `so a parcela que vence no mes entra, inclusive na virada do ano`() {
-        setBudget(gildo, "2027-01", 100000)
+        setIncome(gildo, "2027-01", 100000)
         val categoryId = jdbc.queryForObject<UUID>(
             "select id from categories where user_id = ? and name = 'Outros' and shared_account_id is null",
             gildo,
@@ -303,11 +297,7 @@ class MoodTest(
             "insert into shared_account_members (id, shared_account_id, user_id, joined_at) values (?, ?, ?, now())",
             UUID.randomUUID(), accountId, parceira,
         )
-        mvc.put("/v1/budgets/2026-12?profile=COUPLE") {
-            with(asUser(gildo))
-            contentType = MediaType.APPLICATION_JSON
-            content = """{"amountCents": 100000}"""
-        }.andExpect { status { isOk() } }
+        setIncome(gildo, "2026-12", 100000, "COUPLE")
         val categoryId = jdbc.queryForObject<UUID>(
             "select id from categories where shared_account_id = ? and name = 'Outros'",
             accountId,
@@ -369,12 +359,12 @@ class MoodTest(
     private fun mood(user: UUID, month: String, profile: String = "PERSONAL"): ResultActionsDsl =
         mvc.get("/v1/mood?month=$month&profile=$profile") { with(asUser(user)) }
 
-    private fun setBudget(user: UUID, month: String, amountCents: Long) =
-        mvc.put("/v1/budgets/$month") {
+    private fun setIncome(user: UUID, month: String, amountCents: Long, profile: String = "PERSONAL") =
+        mvc.post("/v1/incomes?profile=$profile") {
             with(asUser(user))
             contentType = MediaType.APPLICATION_JSON
-            content = """{"amountCents": $amountCents}"""
-        }.andExpect { status { isOk() } }
+            content = """{"description":"Salário","amountCents":$amountCents,"date":"$month-05"}"""
+        }.andExpect { status { isCreated() } }
 
     private fun expense(user: UUID, description: String, amountCents: Long, date: String, category: String = "Outros"): UUID {
         val categoryId = jdbc.queryForObject<UUID>(

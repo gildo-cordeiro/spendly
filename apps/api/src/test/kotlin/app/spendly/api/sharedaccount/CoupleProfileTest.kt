@@ -61,7 +61,6 @@ class CoupleProfileTest(
     fun clean() {
         jdbc.update("delete from expense_installments")
         jdbc.update("delete from expenses")
-        jdbc.update("delete from budgets")
         jdbc.update("delete from incomes")
         jdbc.update("delete from monthly_plans")
         jdbc.update("delete from categories")
@@ -202,58 +201,47 @@ class CoupleProfileTest(
     }
 
     @Test
-    fun `orcamento do casal e proprio e os dois o alteram`() {
-        mvc.put("/v1/budgets/2026-12?profile=COUPLE") {
-            with(asUser(gildo))
-            contentType = MediaType.APPLICATION_JSON
-            content = """{"amountCents": 300000}"""
-        }.andExpect { status { isOk() } }
-        mvc.put("/v1/budgets/2026-12") {
-            with(asUser(gildo))
-            contentType = MediaType.APPLICATION_JSON
-            content = """{"amountCents": 100000}"""
-        }.andExpect { status { isOk() } }
-        mvc.put("/v1/budgets/2026-12?profile=COUPLE") {
+    fun `teto de gastos do casal vem do planejamento e das receitas do casal`() {
+        income(gildo, "COUPLE", "Salário dela", 400000).andExpect { status { isCreated() } }
+        income(gildo, "PERSONAL", "Freela", 100000).andExpect { status { isCreated() } }
+        mvc.put("/v1/plans/2026-12?profile=COUPLE") {
             with(asUser(parceira))
             contentType = MediaType.APPLICATION_JSON
-            content = """{"amountCents": 350000}"""
+            content = """{"needsBasisPoints": 6000, "wantsBasisPoints": 2500, "savingsBasisPoints": 1500}"""
         }.andExpect { status { isOk() } }
 
         expense(parceira, "COUPLE", categoryOf(gildo, "COUPLE", "Moradia"), "Aluguel", 70000)
 
-        mvc.get("/v1/budgets/2026-12?profile=COUPLE") { with(asUser(gildo)) }.andExpect {
-            jsonPath("$.amountCents") { value(350000) }
-        }
-        mvc.get("/v1/budgets/2026-12") { with(asUser(gildo)) }.andExpect { jsonPath("$.amountCents") { value(100000) } }
         mvc.get("/v1/summaries/2026-12?profile=COUPLE") { with(asUser(gildo)) }.andExpect {
-            jsonPath("$.budget.amountCents") { value(350000) }
-            jsonPath("$.budget.balanceCents") { value(280000) }
+            jsonPath("$.budget.amountCents") { value(340000) }
+            jsonPath("$.budget.balanceCents") { value(270000) }
         }
-        mvc.get("/v1/budgets/2026-12?profile=COUPLE") { with(asUser(intrusa)) }.andExpect { status { isForbidden() } }
+        mvc.get("/v1/summaries/2026-12") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.budget.amountCents") { value(80000) }
+            jsonPath("$.budget.balanceCents") { value(80000) }
+        }
+        mvc.get("/v1/plans/2026-12?profile=COUPLE") { with(asUser(intrusa)) }.andExpect { status { isForbidden() } }
     }
 
     @Test
-    fun `planejamento 50-30-20 do casal usa so as despesas do casal`() {
+    fun `planejamento 50-30-20 do casal usa so as despesas e receitas do casal`() {
+        income(gildo, "COUPLE", "Salário dela", 1000000).andExpect { status { isCreated() } }
         mvc.put("/v1/plans/2026-12?profile=COUPLE") {
             with(asUser(gildo))
             contentType = MediaType.APPLICATION_JSON
-            content = """{"incomeCents": 1000000}"""
+            content = """{}"""
         }.andExpect { status { isOk() } }
         expense(parceira, "COUPLE", categoryOf(gildo, "COUPLE", "Moradia"), "Aluguel", 150000)
         expense(gildo, "PERSONAL", categoryOf(gildo, "PERSONAL", "Moradia"), "Pessoal", 90000)
 
         mvc.get("/v1/plans/2026-12?profile=COUPLE") { with(asUser(parceira)) }.andExpect {
             status { isOk() }
+            jsonPath("$.incomeCents") { value(1000000) }
             jsonPath("$.groups[0].usedCents") { value(150000) }
         }
-        mvc.get("/v1/plans/2026-12") { with(asUser(gildo)) }.andExpect { status { isNotFound() } }
-        mvc.put("/v1/plans/2026-12") {
-            with(asUser(gildo))
-            contentType = MediaType.APPLICATION_JSON
-            content = """{"incomeCents": 500000}"""
-        }.andExpect { status { isOk() } }
-        mvc.get("/v1/plans/2026-12?profile=COUPLE") { with(asUser(gildo)) }.andExpect {
-            jsonPath("$.incomeCents") { value(1000000) }
+        mvc.get("/v1/plans/2026-12") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.incomeCents") { value(0) }
+            jsonPath("$.groups[0].usedCents") { value(90000) }
         }
     }
 

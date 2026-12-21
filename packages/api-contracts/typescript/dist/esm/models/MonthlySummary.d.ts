@@ -27,7 +27,7 @@ export interface MonthlySummary {
      */
     availableBalanceCents?: number | null;
     /**
-     * Orçamento do mês com saldo e percentual usado, sobre o total do mês do perfil; nulo quando o mês não tem orçamento (pessoal ou do casal, conforme o perfil)
+     * Teto de gastos do mês (necessidades mais desejos do 50/30/20 sobre as receitas do mês) com saldo e percentual usado; nulo quando o mês não tem receitas
      */
     budget?: BudgetStatus;
     /**

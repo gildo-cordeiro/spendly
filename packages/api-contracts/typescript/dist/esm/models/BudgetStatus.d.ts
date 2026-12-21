@@ -10,21 +10,21 @@
  * Do not edit the class manually.
  */
 /**
- *
+ * Teto de gastos do mês: necessidades mais desejos do planejamento 50/30/20
  * @export
  * @interface BudgetStatus
  */
 export interface BudgetStatus {
     /**
-     * Orçamento do mês em centavos
+     * Teto de gastos do mês em centavos
      */
     amountCents: number;
     /**
-     * Orçamento menos o total do mês, em centavos; negativo quando estourou
+     * Teto menos os gastos fora da poupança, em centavos; negativo quando estourou
      */
     balanceCents: number;
     /**
-     * Parte do orçamento usada em pontos-base (10000 = 100%); passa de 10000 se estourou
+     * Parte do teto usada em pontos-base (10000 = 100%); passa de 10000 se estourou
      */
     usedBasisPoints: number;
 }

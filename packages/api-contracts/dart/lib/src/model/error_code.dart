@@ -49,8 +49,6 @@ class ErrorCode extends EnumClass {
   static const ErrorCode INVALID_INSTALLMENTS = _$INVALID_INSTALLMENTS;
   @BuiltValueEnumConst(wireName: r'EXPENSE_HAS_PAID_INSTALLMENTS')
   static const ErrorCode EXPENSE_HAS_PAID_INSTALLMENTS = _$EXPENSE_HAS_PAID_INSTALLMENTS;
-  @BuiltValueEnumConst(wireName: r'NO_PREVIOUS_BUDGET')
-  static const ErrorCode NO_PREVIOUS_BUDGET = _$NO_PREVIOUS_BUDGET;
   @BuiltValueEnumConst(wireName: r'INVALID_PERCENTAGES')
   static const ErrorCode INVALID_PERCENTAGES = _$INVALID_PERCENTAGES;
   @BuiltValueEnumConst(wireName: r'NO_PREVIOUS_PLAN')

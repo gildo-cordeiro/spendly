@@ -42,8 +42,8 @@ data class MonthlySummaryResponse(
     )
     val availableBalanceCents: Long?,
     @field:Schema(
-        description = "Orçamento do mês com saldo e percentual usado, sobre o total do mês do perfil; " +
-            "nulo quando o mês não tem orçamento (pessoal ou do casal, conforme o perfil)",
+        description = "Teto de gastos do mês (necessidades mais desejos do 50/30/20 sobre as receitas do mês) " +
+            "com saldo e percentual usado; nulo quando o mês não tem receitas",
         nullable = true,
     )
     val budget: BudgetStatusResponse?,
@@ -153,12 +153,12 @@ data class UpcomingInstallmentResponse(
     val dueDate: LocalDate,
 )
 
-@Schema(name = "BudgetStatus")
+@Schema(name = "BudgetStatus", description = "Teto de gastos do mês: necessidades mais desejos do planejamento 50/30/20")
 data class BudgetStatusResponse(
-    @field:Schema(description = "Orçamento do mês em centavos") val amountCents: Long,
-    @field:Schema(description = "Orçamento menos o total do mês, em centavos; negativo quando estourou")
+    @field:Schema(description = "Teto de gastos do mês em centavos") val amountCents: Long,
+    @field:Schema(description = "Teto menos os gastos fora da poupança, em centavos; negativo quando estourou")
     val balanceCents: Long,
-    @field:Schema(description = "Parte do orçamento usada em pontos-base (10000 = 100%); passa de 10000 se estourou")
+    @field:Schema(description = "Parte do teto usada em pontos-base (10000 = 100%); passa de 10000 se estourou")
     val usedBasisPoints: Long,
 )
 

@@ -159,10 +159,10 @@ describe('dashboard', () => {
     expect(text(rows[0])).toContain('excedeu R$ 150,00')
   })
 
-  it('convida a planejar o mês quando não há plano', async () => {
+  it('convida a ver o planejamento quando o mês não tem receitas', async () => {
     renderPage()
     const invite = await screen.findByRole('region', { name: 'Atenção neste mês' })
-    expect(within(invite).getByRole('link', { name: 'Planejar o mês' })).toBeTruthy()
+    expect(within(invite).getByRole('link', { name: 'Ver planejamento' })).toBeTruthy()
   })
 
   it('diz que nada pede atenção quando todos os grupos estão no planejado', async () => {
@@ -176,34 +176,34 @@ describe('dashboard', () => {
     await within(card).findByText(/Nada pede atenção agora/)
   })
 
-  it('sem orçamento, convida a defini-lo e avisa que a receita está desligada', async () => {
+  it('sem teto de gastos, convida a ver o planejamento e avisa que a receita está desligada', async () => {
     renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => summary({ incomeCents: null })) }))
-    const budget = await screen.findByRole('region', { name: 'Orçamento do mês' })
-    expect(within(budget).getByRole('link', { name: 'Definir orçamento' })).toBeTruthy()
+    const budget = await screen.findByRole('region', { name: 'Teto de gastos' })
+    expect(within(budget).getByRole('link', { name: 'Ver planejamento' })).toBeTruthy()
     expect(text(screen.getByRole('region', { name: 'Receitas' }))).toContain('Controle de receitas desligado')
   })
 
-  it('marca o orçamento estourado', async () => {
+  it('marca o teto de gastos estourado', async () => {
     const over = summary({
       totalCents: 450000,
       incomeCents: 500000,
       budget: { amountCents: 400000, balanceCents: -50000, usedBasisPoints: 11250 },
     })
     renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => over) }))
-    const budget = await screen.findByRole('region', { name: 'Orçamento do mês' })
-    expect(text(budget)).toContain('Acima do orçamento')
+    const budget = await screen.findByRole('region', { name: 'Teto de gastos' })
+    expect(text(budget)).toContain('Acima do teto')
     expect(text(budget)).toContain('Acima em R$ 500,00')
     expect(text(screen.getByRole('region', { name: 'Receitas' }))).toContain('R$ 5.000,00')
   })
 
-  it('mostra o orçamento, a receita e a despesa do mês', async () => {
+  it('mostra o teto de gastos, a receita e a despesa do mês', async () => {
     const withBudget = summary({
       totalCents: 123456,
       budget: { amountCents: 400000, balanceCents: 276544, usedBasisPoints: 3086 },
     })
     renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => withBudget) }))
-    const budget = await screen.findByRole('region', { name: 'Orçamento do mês' })
-    expect(within(budget).getByRole('progressbar', { name: 'Orçamento utilizado' })).toBeTruthy()
+    const budget = await screen.findByRole('region', { name: 'Teto de gastos' })
+    expect(within(budget).getByRole('progressbar', { name: 'Teto de gastos utilizado' })).toBeTruthy()
     expect(text(budget)).toContain('Controlado')
     expect(text(budget)).toContain('R$ 2.765,44 restantes')
     expect(screen.getByRole('region', { name: 'Receitas' })).toBeTruthy()
@@ -349,15 +349,15 @@ describe('dashboard', () => {
     expect(gateway.monthDistribution).toHaveBeenCalledWith('2026-12')
   })
 
-  it('mostra as metas do 50/30/20 e convida a definir a renda quando não há plano', async () => {
+  it('mostra as metas do 50/30/20', async () => {
     renderPage(fakeExpensesGateway({ monthlyPlan: vi.fn(async () => plan()) }))
     const card = await screen.findByRole('region', { name: 'Metas do 50/30/20' })
     expect(await within(card).findByRole('list', { name: 'Indicadores do 50/30/20' })).toBeTruthy()
   })
 
-  it('sem plano orienta a definir a renda', async () => {
+  it('sem receitas orienta a cadastrá-las', async () => {
     renderPage()
-    expect(await screen.findByText(/Defina a renda do mês em Planejamento/)).toBeTruthy()
+    expect(await screen.findByText(/Cadastre as receitas do mês para acompanhar as metas/)).toBeTruthy()
   })
 
   it('erro no histórico não derruba o resto do dashboard', async () => {

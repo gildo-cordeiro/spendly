@@ -21,13 +21,17 @@ export interface MonthlyPlan {
      */
     groups: Array<GroupIndicator>;
     /**
-     * Renda do mês em centavos
+     * Soma das receitas do mês em centavos; base dos valores planejados
      */
     incomeCents: number;
     /**
      *
      */
     month: string;
+    /**
+     * Teto de gastos do mês em centavos: necessidades mais desejos planejados
+     */
+    spendingCeilingCents: number;
     /**
      * Gasto em categorias sem classificação, fora dos três grupos, em centavos
      */

@@ -10,17 +10,11 @@ import app.spendly.api.planning.service.PlanIndicators
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
-import jakarta.validation.constraints.NotNull
-import jakarta.validation.constraints.Positive
 import java.time.YearMonth
 
-private const val MAX_INCOME_CENTS = 100_000_000_000L
 private const val BASIS_POINTS_NOTE = "em pontos-base (10000 = 100%)"
 
 data class PlanRequest(
-    @field:NotNull @field:Positive @field:Max(MAX_INCOME_CENTS)
-    @field:Schema(description = "Renda do mês em centavos", example = "500000")
-    val incomeCents: Long?,
     @field:Min(0) @field:Max(10_000)
     @field:Schema(description = "Necessidades $BASIS_POINTS_NOTE; sem os três percentuais vale 50/30/20", example = "5000")
     val needsBasisPoints: Int?,
@@ -33,13 +27,12 @@ data class PlanRequest(
         val percentages = listOf(needsBasisPoints, wantsBasisPoints, savingsBasisPoints)
         return when {
             percentages.all { it == null } -> PlanDetails(
-                incomeCents!!,
                 PlanDetails.DEFAULT_NEEDS,
                 PlanDetails.DEFAULT_WANTS,
                 PlanDetails.DEFAULT_SAVINGS,
             )
             percentages.any { it == null } -> throw ApiException(ErrorCode.INVALID_PERCENTAGES)
-            else -> PlanDetails(incomeCents!!, needsBasisPoints!!, wantsBasisPoints!!, savingsBasisPoints!!)
+            else -> PlanDetails(needsBasisPoints!!, wantsBasisPoints!!, savingsBasisPoints!!)
         }
     }
 }
@@ -75,7 +68,10 @@ data class GroupIndicatorResponse(
 @Schema(name = "MonthlyPlan")
 data class MonthlyPlanResponse(
     val month: YearMonth,
-    @field:Schema(description = "Renda do mês em centavos") val incomeCents: Long,
+    @field:Schema(description = "Soma das receitas do mês em centavos; base dos valores planejados")
+    val incomeCents: Long,
+    @field:Schema(description = "Teto de gastos do mês em centavos: necessidades mais desejos planejados")
+    val spendingCeilingCents: Long,
     @field:Schema(description = "Necessidades, desejos e poupança, nesta ordem") val groups: List<GroupIndicatorResponse>,
     @field:Schema(description = "Gasto em categorias sem classificação, fora dos três grupos, em centavos")
     val unclassifiedCents: Long,
@@ -83,7 +79,8 @@ data class MonthlyPlanResponse(
     companion object {
         fun from(indicators: PlanIndicators) = MonthlyPlanResponse(
             indicators.month,
-            indicators.plan.incomeCents,
+            indicators.incomeCents,
+            indicators.spendingCeilingCents,
             indicators.groups.map(GroupIndicatorResponse::from),
             indicators.unclassifiedCents,
         )

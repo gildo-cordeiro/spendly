@@ -1,6 +1,6 @@
 import type { GroupIndicator, MonthlyPlan } from '@spendly/api-client'
 import { useState } from 'react'
-import { Button, Card, MoneyInput, TextInput } from '../../components/ui'
+import { Button, Card, TextInput } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { formatBrl } from '../../lib/money'
 import { parsePercentBasisPoints, percentFieldText } from '../../lib/percent'
@@ -30,33 +30,32 @@ const statusLabels: Record<GroupIndicator['status'], string> = {
 
 const defaults = { NEEDS: 5000, WANTS: 3000, SAVINGS: 2000 } as const
 
-type PlanCardProps = { month: string; plan: MonthlyPlan | null; actions: PlanningActions }
+type PlanCardProps = { month: string; plan: MonthlyPlan; actions: PlanningActions }
 
 export function PlanCard({ month, plan, actions }: PlanCardProps) {
   const gateway = useExpensesGateway()
   const basisPointsOf = (group: keyof typeof defaults) =>
-    plan?.groups.find((item) => item.budgetGroup === group)?.basisPoints ?? defaults[group]
-  const [income, setIncome] = useState<number | null>(plan?.incomeCents ?? null)
+    plan.groups.find((item) => item.budgetGroup === group)?.basisPoints ?? defaults[group]
   const [needs, setNeeds] = useState(percentFieldText(basisPointsOf('NEEDS')))
   const [wants, setWants] = useState(percentFieldText(basisPointsOf('WANTS')))
   const [savings, setSavings] = useState(percentFieldText(basisPointsOf('SAVINGS')))
   const parsed = [needs, wants, savings].map(parsePercentBasisPoints)
-  const valid = income !== null && income > 0 && parsed.every((value) => value !== null)
+  const valid = parsed.every((value) => value !== null)
 
   function save() {
     const [needsBasisPoints, wantsBasisPoints, savingsBasisPoints] = parsed
-    if (income === null || needsBasisPoints === null || wantsBasisPoints === null || savingsBasisPoints === null) return
+    if (needsBasisPoints === null || wantsBasisPoints === null || savingsBasisPoints === null) return
     return actions.run(
-      () => gateway.setMonthlyPlan(month, { incomeCents: income, needsBasisPoints, wantsBasisPoints, savingsBasisPoints }),
+      () => gateway.setMonthlyPlan(month, { needsBasisPoints, wantsBasisPoints, savingsBasisPoints }),
       'Planejamento salvo.',
     )
   }
 
   return (
-    <Card heading="Renda e método 50/30/20" className="desk:col-span-2">
+    <Card heading="Método 50/30/20" className="desk:col-span-2">
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-4">
-          <MoneyInput label="Renda do mês" valueCents={income} onChange={setIncome} disabled={actions.busy} />
+          <PlanTotals plan={plan} />
           <div className="grid gap-4 sm:grid-cols-3">
             <TextInput label="Necessidades (%)" inputMode="decimal" value={needs} onChange={(e) => setNeeds(e.target.value)} disabled={actions.busy} />
             <TextInput label="Desejos (%)" inputMode="decimal" value={wants} onChange={(e) => setWants(e.target.value)} disabled={actions.busy} />
@@ -73,20 +72,37 @@ export function PlanCard({ month, plan, actions }: PlanCardProps) {
             >
               Repetir do mês anterior
             </Button>
-            {plan && (
-              <Button
-                variant="secondary"
-                disabled={actions.busy}
-                onClick={() => actions.run(() => gateway.deleteMonthlyPlan(month), 'Planejamento removido.')}
-              >
-                Remover planejamento
-              </Button>
-            )}
+            <Button
+              variant="secondary"
+              disabled={actions.busy}
+              onClick={() => actions.run(() => gateway.setMonthlyPlan(month, {}), 'Percentuais voltaram para 50/30/20.')}
+            >
+              Restaurar 50/30/20
+            </Button>
           </div>
         </div>
-        {plan ? <Indicators plan={plan} /> : <p className="text-sm text-muted-foreground">Informe a renda para ver os indicadores de cada grupo.</p>}
+        {plan.incomeCents > 0 ? (
+          <Indicators plan={plan} />
+        ) : (
+          <p className="text-sm text-muted-foreground">Cadastre as receitas do mês para ver os indicadores de cada grupo.</p>
+        )}
       </div>
     </Card>
+  )
+}
+
+function PlanTotals({ plan }: { plan: MonthlyPlan }) {
+  return (
+    <dl className="grid gap-4 sm:grid-cols-2">
+      <div className="flex flex-col">
+        <dt className="text-sm text-muted-foreground">Renda do mês (soma das receitas)</dt>
+        <dd className="text-2xl font-bold tabular-nums">{formatBrl(plan.incomeCents)}</dd>
+      </div>
+      <div className="flex flex-col">
+        <dt className="text-sm text-muted-foreground">Teto de gastos (necessidades + desejos)</dt>
+        <dd className="text-2xl font-bold tabular-nums">{formatBrl(plan.spendingCeilingCents)}</dd>
+      </div>
+    </dl>
   )
 }
 

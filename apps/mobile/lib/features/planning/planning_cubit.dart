@@ -17,7 +17,6 @@ final class PlanningState extends Equatable {
     this.status = PlanningStatus.loading,
     this.revision = 0,
     this.plan,
-    this.budget,
     this.incomes = const [],
     this.busy = false,
     this.message,
@@ -30,7 +29,6 @@ final class PlanningState extends Equatable {
   /// Muda a cada carga concluída, para os formulários recomeçarem com os valores novos.
   final int revision;
   final MonthlyPlan? plan;
-  final Budget? budget;
   final List<Income> incomes;
   final bool busy;
   final String? message;
@@ -40,13 +38,11 @@ final class PlanningState extends Equatable {
     PlanningStatus? status,
     int? revision,
     MonthlyPlan? plan,
-    Budget? budget,
     List<Income>? incomes,
     bool? busy,
     String? message,
     bool error = false,
     bool clearPlan = false,
-    bool clearBudget = false,
     bool clearMessage = false,
   }) {
     return PlanningState(
@@ -54,7 +50,6 @@ final class PlanningState extends Equatable {
       status: status ?? this.status,
       revision: revision ?? this.revision,
       plan: clearPlan ? null : plan ?? this.plan,
-      budget: clearBudget ? null : budget ?? this.budget,
       incomes: incomes ?? this.incomes,
       busy: busy ?? this.busy,
       message: clearMessage ? null : message ?? this.message,
@@ -68,7 +63,6 @@ final class PlanningState extends Equatable {
     status,
     revision,
     plan,
-    budget,
     incomes,
     busy,
     message,
@@ -107,7 +101,6 @@ class PlanningCubit extends Cubit<PlanningState> with SafeEmit<PlanningState> {
     try {
       final month = state.month;
       final plan = await _repository.monthlyPlan(month);
-      final budget = await _repository.budget(month);
       final incomes = await _repository.listIncomes(month);
       safeEmit(
         PlanningState(
@@ -115,7 +108,6 @@ class PlanningCubit extends Cubit<PlanningState> with SafeEmit<PlanningState> {
           status: PlanningStatus.loaded,
           revision: state.revision + 1,
           plan: plan,
-          budget: budget,
           incomes: incomes,
         ),
       );
@@ -130,19 +122,6 @@ class PlanningCubit extends Cubit<PlanningState> with SafeEmit<PlanningState> {
     }
   }
 
-  Future<void> saveBudget(int amountCents) => _act(
-    () => _repository.setBudget(state.month, amountCents),
-    'Orçamento salvo.',
-  );
-
-  Future<void> repeatBudget() => _act(
-    () => _repository.repeatPreviousBudget(state.month),
-    'Orçamento repetido do mês anterior.',
-  );
-
-  Future<void> removeBudget() =>
-      _act(() => _repository.deleteBudget(state.month), 'Orçamento removido.');
-
   Future<void> savePlan(PlanRequest request) => _act(
     () => _repository.setMonthlyPlan(state.month, request),
     'Planejamento salvo.',
@@ -153,9 +132,9 @@ class PlanningCubit extends Cubit<PlanningState> with SafeEmit<PlanningState> {
     'Planejamento repetido do mês anterior.',
   );
 
-  Future<void> removePlan() => _act(
-    () => _repository.deleteMonthlyPlan(state.month),
-    'Planejamento removido.',
+  Future<void> restoreDefaultPlan() => _act(
+    () => _repository.setMonthlyPlan(state.month, PlanRequest()),
+    'Percentuais voltaram para 50/30/20.',
   );
 
   Future<void> removeIncome(String id) =>

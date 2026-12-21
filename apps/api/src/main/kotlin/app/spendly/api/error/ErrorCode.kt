@@ -68,11 +68,6 @@ enum class ErrorCode(val status: HttpStatus, val title: String, val defaultDetai
         "Esta despesa já tem parcelas pagas. Marque-as como pendentes antes de mudar valor, data ou parcelas, " +
             "ou de excluir.",
     ),
-    NO_PREVIOUS_BUDGET(
-        HttpStatus.CONFLICT,
-        "Sem orçamento anterior",
-        "Não há orçamento de um mês anterior para repetir.",
-    ),
     INVALID_PERCENTAGES(
         HttpStatus.BAD_REQUEST,
         "Percentuais inválidos",

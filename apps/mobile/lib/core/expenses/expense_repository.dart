@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:spendly_api/spendly_api.dart';
 
-import '../api/api_failure.dart';
 import '../auth/auth_repository.dart';
 import '../date/reference_month.dart';
 
@@ -195,13 +194,11 @@ class ExpenseRepository {
     ),
   );
 
-  Future<MonthlyPlan?> monthlyPlan(ReferenceMonth month) => _orNotFound(
-    _auth.authorized(
-      (api, headers) => api.getPlansApi().getMonthlyPlan(
-        month: month.toApi(),
-        profile: _profile,
-        headers: headers,
-      ),
+  Future<MonthlyPlan> monthlyPlan(ReferenceMonth month) => _auth.authorized(
+    (api, headers) => api.getPlansApi().getMonthlyPlan(
+      month: month.toApi(),
+      profile: _profile,
+      headers: headers,
     ),
   );
 
@@ -232,47 +229,6 @@ class ExpenseRepository {
   Future<void> deleteMonthlyPlan(ReferenceMonth month) => _changing(
     _auth.authorized(
       (api, headers) => api.getPlansApi().deleteMonthlyPlan(
-        month: month.toApi(),
-        profile: _profile,
-        headers: headers,
-      ),
-    ),
-  );
-
-  Future<Budget?> budget(ReferenceMonth month) => _orNotFound(
-    _auth.authorized(
-      (api, headers) => api.getBudgetsApi().getBudget(
-        month: month.toApi(),
-        profile: _profile,
-        headers: headers,
-      ),
-    ),
-  );
-
-  Future<Budget> setBudget(ReferenceMonth month, int amountCents) => _changing(
-    _auth.authorized(
-      (api, headers) => api.getBudgetsApi().setBudget(
-        month: month.toApi(),
-        budgetRequest: BudgetRequest((b) => b.amountCents = amountCents),
-        profile: _profile,
-        headers: headers,
-      ),
-    ),
-  );
-
-  Future<Budget> repeatPreviousBudget(ReferenceMonth month) => _changing(
-    _auth.authorized(
-      (api, headers) => api.getBudgetsApi().repeatPreviousBudget(
-        month: month.toApi(),
-        profile: _profile,
-        headers: headers,
-      ),
-    ),
-  );
-
-  Future<void> deleteBudget(ReferenceMonth month) => _changing(
-    _auth.authorized(
-      (api, headers) => api.getBudgetsApi().deleteBudget(
         month: month.toApi(),
         profile: _profile,
         headers: headers,
@@ -347,17 +303,6 @@ class ExpenseRepository {
   );
 
   Future<void> dispose() => _changes.close();
-
-  Future<T?> _orNotFound<T>(Future<T> request) async {
-    try {
-      return await request;
-    } on RequestFailure catch (failure) {
-      if (failure.code == ErrorCode.NOT_FOUND) {
-        return null;
-      }
-      rethrow;
-    }
-  }
 
   Future<List<Goal>> listGoals({bool includeArchived = false}) async {
     final goals = await _auth.authorized(

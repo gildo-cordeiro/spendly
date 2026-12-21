@@ -6,7 +6,6 @@
 
 Name | Type
 ------------ | -------------
-`incomeCents` | number
 `needsBasisPoints` | number
 `savingsBasisPoints` | number
 `wantsBasisPoints` | number
@@ -18,7 +17,6 @@ import type { PlanRequest } from '@spendly/api-client'
 
 // TODO: Update the object below with actual values
 const example = {
-  "incomeCents": 500000,
   "needsBasisPoints": 5000,
   "savingsBasisPoints": 2000,
   "wantsBasisPoints": 3000,

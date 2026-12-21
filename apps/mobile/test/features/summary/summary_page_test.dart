@@ -212,65 +212,65 @@ void main() {
     expect(find.text('R\$ 429,90'), findsNWidgets(2));
   });
 
-  testWidgets('mostra orçamento, receitas e os indicadores 50/30/20 da API', (
-    tester,
-  ) async {
-    api
-      ..on(
-        summary,
-        (_) => (
-          200,
-          summaryJson(
-            incomeCents: 500000,
-            availableBalanceCents: 457010,
-            budget: budgetStatusJson(),
+  testWidgets(
+    'mostra o teto de gastos, receitas e os indicadores 50/30/20 da API',
+    (tester) async {
+      api
+        ..on(
+          summary,
+          (_) => (
+            200,
+            summaryJson(
+              incomeCents: 500000,
+              availableBalanceCents: 457010,
+              budget: budgetStatusJson(),
+            ),
           ),
+        )
+        ..on('GET /v1/plans/2026-12', (_) => (200, planJson()));
+
+      await pumpSummary(tester);
+
+      expect(find.text('TETO DE GASTOS'), findsOneWidget);
+      expect(find.text('Controlado'), findsOneWidget);
+      expect(find.text('R\$ 2.350,00 restantes'), findsOneWidget);
+      expect(find.text('Saldo disponível'), findsOneWidget);
+      expect(find.text('R\$ 4.570,10'), findsOneWidget);
+      expect(find.text('41,25% utilizado'), findsOneWidget);
+      expect(find.text('RECEITAS'), findsOneWidget);
+      expect(find.text('R\$ 5.000,00'), findsOneWidget);
+      expect(find.text('Método 50/30/20'), findsOneWidget);
+      expect(find.text('Necessidades · 50%'), findsOneWidget);
+      expect(find.text('Desejos · 30%'), findsOneWidget);
+      expect(find.text('R\$ 1.650,00 de R\$ 1.500,00'), findsOneWidget);
+      expect(
+        semanticsLabel(
+          'Desejos, 30% da renda: R\$ 1.650,00 de R\$ 1.500,00, acima do planejado',
         ),
-      )
-      ..on('GET /v1/plans/2026-12', (_) => (200, planJson()));
+        findsOneWidget,
+      );
+      expect(find.text('Editar planejamento'), findsOneWidget);
+    },
+  );
 
-    await pumpSummary(tester);
-
-    expect(find.text('ORÇAMENTO DO MÊS'), findsOneWidget);
-    expect(find.text('Controlado'), findsOneWidget);
-    expect(find.text('R\$ 2.350,00 restantes'), findsOneWidget);
-    expect(find.text('Saldo disponível'), findsOneWidget);
-    expect(find.text('R\$ 4.570,10'), findsOneWidget);
-    expect(find.text('41,25% utilizado'), findsOneWidget);
-    expect(find.text('RECEITAS'), findsOneWidget);
-    expect(find.text('R\$ 5.000,00'), findsOneWidget);
-    expect(find.text('Método 50/30/20'), findsOneWidget);
-    expect(find.text('Necessidades · 50%'), findsOneWidget);
-    expect(find.text('Desejos · 30%'), findsOneWidget);
-    expect(find.text('R\$ 1.650,00 de R\$ 1.500,00'), findsOneWidget);
-    expect(
-      semanticsLabel(
-        'Desejos, 30% da renda: R\$ 1.650,00 de R\$ 1.500,00, acima do planejado',
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('Editar planejamento'), findsOneWidget);
-  });
-
-  testWidgets('sem planejamento e sem orçamento convida a planejar o mês', (
-    tester,
-  ) async {
+  testWidgets('sem receitas convida a ver o planejamento', (tester) async {
     api.on(summary, (_) => (200, summaryJson()));
 
     await pumpSummary(tester);
 
-    expect(find.text('Definir orçamento'), findsOneWidget);
+    expect(find.text('Ver planejamento'), findsNWidgets(3));
     expect(find.text('RECEITAS'), findsOneWidget);
     expect(find.text('Controle de receitas desligado'), findsOneWidget);
     expect(find.text('Saldo disponível'), findsNothing);
-    expect(find.text('Planejar o mês'), findsNWidgets(2));
     expect(
-      find.textContaining('Informe a renda de Dezembro de 2026'),
+      find.textContaining('Cadastre as receitas de Dezembro de 2026'),
       findsOneWidget,
     );
   });
 
-  testWidgets('orçamento estourado mostra o quanto passou', (tester) async {
+  testWidgets('teto de gastos estourado mostra o quanto passou', (
+    tester,
+  ) async {
     api.on(
       summary,
       (_) => (
@@ -287,7 +287,7 @@ void main() {
 
     await pumpSummary(tester);
 
-    expect(find.text('Acima do orçamento'), findsOneWidget);
+    expect(find.text('Acima do teto'), findsOneWidget);
     expect(find.text('Acima em R\$ 500,00'), findsOneWidget);
     expect(find.text('150% utilizado'), findsOneWidget);
   });

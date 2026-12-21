@@ -11,16 +11,11 @@ part 'plan_request.g.dart';
 /// PlanRequest
 ///
 /// Properties:
-/// * [incomeCents] - Renda do mês em centavos
 /// * [needsBasisPoints] - Necessidades em pontos-base (10000 = 100%); sem os três percentuais vale 50/30/20
 /// * [savingsBasisPoints] - Poupança em pontos-base (10000 = 100%)
 /// * [wantsBasisPoints] - Desejos em pontos-base (10000 = 100%)
 @BuiltValue()
 abstract class PlanRequest implements Built<PlanRequest, PlanRequestBuilder> {
-  /// Renda do mês em centavos
-  @BuiltValueField(wireName: r'incomeCents')
-  int get incomeCents;
-
   /// Necessidades em pontos-base (10000 = 100%); sem os três percentuais vale 50/30/20
   @BuiltValueField(wireName: r'needsBasisPoints')
   int? get needsBasisPoints;
@@ -56,11 +51,6 @@ class _$PlanRequestSerializer implements PrimitiveSerializer<PlanRequest> {
     PlanRequest object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
-    yield r'incomeCents';
-    yield serializers.serialize(
-      object.incomeCents,
-      specifiedType: const FullType(int),
-    );
     if (object.needsBasisPoints != null) {
       yield r'needsBasisPoints';
       yield serializers.serialize(
@@ -105,13 +95,6 @@ class _$PlanRequestSerializer implements PrimitiveSerializer<PlanRequest> {
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
-        case r'incomeCents':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType(int),
-          ) as int;
-          result.incomeCents = valueDes;
-          break;
         case r'needsBasisPoints':
           final valueDes = serializers.deserialize(
             value,

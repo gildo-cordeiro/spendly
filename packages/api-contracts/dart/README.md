@@ -80,10 +80,6 @@ Class | Method | HTTP request | Description
 [*AuthWebApi*](doc/AuthWebApi.md) | [**webLogin**](doc/AuthWebApi.md#weblogin) | **POST** /v1/auth/web/login | Login da web: devolve o access token e grava o refresh token no cookie spendly_refresh
 [*AuthWebApi*](doc/AuthWebApi.md) | [**webLogout**](doc/AuthWebApi.md#weblogout) | **POST** /v1/auth/web/logout | Encerra a sessão do cookie spendly_refresh e apaga o cookie
 [*AuthWebApi*](doc/AuthWebApi.md) | [**webRefresh**](doc/AuthWebApi.md#webrefresh) | **POST** /v1/auth/web/refresh | Troca o refresh token do cookie spendly_refresh por um access token novo e um cookie novo
-[*BudgetsApi*](doc/BudgetsApi.md) | [**deleteBudget**](doc/BudgetsApi.md#deletebudget) | **DELETE** /v1/budgets/{month} | Remove o orçamento do mês
-[*BudgetsApi*](doc/BudgetsApi.md) | [**getBudget**](doc/BudgetsApi.md#getbudget) | **GET** /v1/budgets/{month} | Devolve o orçamento configurado para o mês
-[*BudgetsApi*](doc/BudgetsApi.md) | [**repeatPreviousBudget**](doc/BudgetsApi.md#repeatpreviousbudget) | **POST** /v1/budgets/{month}/repeat-previous | Repete no mês o valor do orçamento mais recente anterior a ele
-[*BudgetsApi*](doc/BudgetsApi.md) | [**setBudget**](doc/BudgetsApi.md#setbudget) | **PUT** /v1/budgets/{month} | Define ou altera o orçamento do mês
 [*CardsApi*](doc/CardsApi.md) | [**archiveCard**](doc/CardsApi.md#archivecard) | **POST** /v1/cards/{id}/archive | Arquiva o cartão
 [*CardsApi*](doc/CardsApi.md) | [**createCard**](doc/CardsApi.md#createcard) | **POST** /v1/cards | Cadastra um cartão
 [*CardsApi*](doc/CardsApi.md) | [**getCard**](doc/CardsApi.md#getcard) | **GET** /v1/cards/{id} | Devolve um cartão do perfil ativo
@@ -122,10 +118,10 @@ Class | Method | HTTP request | Description
 [*IncomesApi*](doc/IncomesApi.md) | [**listIncomes**](doc/IncomesApi.md#listincomes) | **GET** /v1/incomes | Lista as receitas do mês de referência, da mais recente para a mais antiga
 [*IncomesApi*](doc/IncomesApi.md) | [**updateIncome**](doc/IncomesApi.md#updateincome) | **PUT** /v1/incomes/{id} | Altera uma receita
 [*MoodApi*](doc/MoodApi.md) | [**getMood**](doc/MoodApi.md#getmood) | **GET** /v1/mood | Humor financeiro do mascote no mês, com os motivos
-[*PlansApi*](doc/PlansApi.md) | [**deleteMonthlyPlan**](doc/PlansApi.md#deletemonthlyplan) | **DELETE** /v1/plans/{month} | Remove o planejamento do mês
+[*PlansApi*](doc/PlansApi.md) | [**deleteMonthlyPlan**](doc/PlansApi.md#deletemonthlyplan) | **DELETE** /v1/plans/{month} | Volta o mês para os percentuais padrão 50/30/20
 [*PlansApi*](doc/PlansApi.md) | [**getMonthlyPlan**](doc/PlansApi.md#getmonthlyplan) | **GET** /v1/plans/{month} | Planejamento 50/30/20 do mês com os indicadores por grupo
-[*PlansApi*](doc/PlansApi.md) | [**repeatPreviousPlan**](doc/PlansApi.md#repeatpreviousplan) | **POST** /v1/plans/{month}/repeat-previous | Repete no mês a renda e os percentuais do planejamento mais recente anterior a ele
-[*PlansApi*](doc/PlansApi.md) | [**setMonthlyPlan**](doc/PlansApi.md#setmonthlyplan) | **PUT** /v1/plans/{month} | Define a renda e os percentuais do mês
+[*PlansApi*](doc/PlansApi.md) | [**repeatPreviousPlan**](doc/PlansApi.md#repeatpreviousplan) | **POST** /v1/plans/{month}/repeat-previous | Repete no mês os percentuais do planejamento mais recente anterior a ele
+[*PlansApi*](doc/PlansApi.md) | [**setMonthlyPlan**](doc/PlansApi.md#setmonthlyplan) | **PUT** /v1/plans/{month} | Define os percentuais do mês
 [*SharedAccountApi*](doc/SharedAccountApi.md) | [**acceptSharedAccountInvitation**](doc/SharedAccountApi.md#acceptsharedaccountinvitation) | **POST** /v1/shared-account/invitations/accept | Aceita o convite e entra na conta compartilhada
 [*SharedAccountApi*](doc/SharedAccountApi.md) | [**cancelSharedAccountInvitation**](doc/SharedAccountApi.md#cancelsharedaccountinvitation) | **DELETE** /v1/shared-account/invitations/{id} | Cancela um convite pendente
 [*SharedAccountApi*](doc/SharedAccountApi.md) | [**createSharedAccount**](doc/SharedAccountApi.md#createsharedaccount) | **POST** /v1/shared-account | Cria a conta compartilhada
@@ -142,9 +138,7 @@ Class | Method | HTTP request | Description
 
  - [ApiProblem](doc/ApiProblem.md)
  - [AuthTokens](doc/AuthTokens.md)
- - [Budget](doc/Budget.md)
  - [BudgetGroupShare](doc/BudgetGroupShare.md)
- - [BudgetRequest](doc/BudgetRequest.md)
  - [BudgetStatus](doc/BudgetStatus.md)
  - [Card](doc/Card.md)
  - [CardRequest](doc/CardRequest.md)

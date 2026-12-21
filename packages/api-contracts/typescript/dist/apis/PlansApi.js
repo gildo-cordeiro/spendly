@@ -61,7 +61,7 @@ class PlansApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Remove o planejamento do mês
+     * Volta o mês para os percentuais padrão 50/30/20
      */
     deleteMonthlyPlanRaw(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -71,7 +71,7 @@ class PlansApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Remove o planejamento do mês
+     * Volta o mês para os percentuais padrão 50/30/20
      */
     deleteMonthlyPlan(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -109,7 +109,7 @@ class PlansApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Usa a renda e os percentuais guardados para o mês e só as parcelas que vencem nele. Responde NOT_FOUND quando o mês não tem planejamento.
+     * A renda é a soma das receitas do mês. Usa os percentuais guardados para o mês (50/30/20 se não houver) e só as parcelas que vencem nele.
      * Planejamento 50/30/20 do mês com os indicadores por grupo
      */
     getMonthlyPlanRaw(requestParameters, initOverrides) {
@@ -120,7 +120,7 @@ class PlansApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Usa a renda e os percentuais guardados para o mês e só as parcelas que vencem nele. Responde NOT_FOUND quando o mês não tem planejamento.
+     * A renda é a soma das receitas do mês. Usa os percentuais guardados para o mês (50/30/20 se não houver) e só as parcelas que vencem nele.
      * Planejamento 50/30/20 do mês com os indicadores por grupo
      */
     getMonthlyPlan(requestParameters, initOverrides) {
@@ -161,7 +161,7 @@ class PlansApi extends runtime.BaseAPI {
     }
     /**
      * Sem planejamento anterior, responde NO_PREVIOUS_PLAN.
-     * Repete no mês a renda e os percentuais do planejamento mais recente anterior a ele
+     * Repete no mês os percentuais do planejamento mais recente anterior a ele
      */
     repeatPreviousPlanRaw(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -172,7 +172,7 @@ class PlansApi extends runtime.BaseAPI {
     }
     /**
      * Sem planejamento anterior, responde NO_PREVIOUS_PLAN.
-     * Repete no mês a renda e os percentuais do planejamento mais recente anterior a ele
+     * Repete no mês os percentuais do planejamento mais recente anterior a ele
      */
     repeatPreviousPlan(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -217,7 +217,7 @@ class PlansApi extends runtime.BaseAPI {
     }
     /**
      * Sem percentuais, vale 50/30/20. Os três juntos precisam somar 100% (INVALID_PERCENTAGES). Cada mês guarda a própria configuração, então mudar um mês não altera os anteriores.
-     * Define a renda e os percentuais do mês
+     * Define os percentuais do mês
      */
     setMonthlyPlanRaw(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -228,7 +228,7 @@ class PlansApi extends runtime.BaseAPI {
     }
     /**
      * Sem percentuais, vale 50/30/20. Os três juntos precisam somar 100% (INVALID_PERCENTAGES). Cada mês guarda a própria configuração, então mudar um mês não altera os anteriores.
-     * Define a renda e os percentuais do mês
+     * Define os percentuais do mês
      */
     setMonthlyPlan(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {

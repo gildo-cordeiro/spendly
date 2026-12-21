@@ -144,7 +144,7 @@ function PurchaseRow({ purchase }: { purchase: InstallmentPurchase }) {
   )
 }
 
-export function AttentionCard({ plan }: { plan: ApiResource<MonthlyPlan | null> }) {
+export function AttentionCard({ plan }: { plan: ApiResource<MonthlyPlan> }) {
   if (plan.failure) {
     return (
       <Card heading="Atenção neste mês">
@@ -152,16 +152,16 @@ export function AttentionCard({ plan }: { plan: ApiResource<MonthlyPlan | null> 
       </Card>
     )
   }
-  if (!plan.data) {
+  if (!plan.data || plan.data.incomeCents === 0) {
     return (
       <Card heading="Atenção neste mês">
         <div className="flex flex-col gap-3">
           <p className="text-sm text-muted-foreground">
-            {plan.loading ? 'Carregando o planejamento…' : 'Planeje o mês para acompanhar os grupos 50/30/20.'}
+            {plan.loading ? 'Carregando o planejamento…' : 'Cadastre as receitas do mês para acompanhar os grupos 50/30/20.'}
           </p>
           {!plan.loading && (
             <Link to="/planejamento" className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }), 'self-start')}>
-              Planejar o mês
+              Ver planejamento
             </Link>
           )}
         </div>

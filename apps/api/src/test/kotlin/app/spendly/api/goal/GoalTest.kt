@@ -44,7 +44,7 @@ class GoalTest(
     @AfterEach
     fun clean() {
         listOf(
-            "goal_contributions", "goals", "expense_installments", "expenses", "budgets", "incomes",
+            "goal_contributions", "goals", "expense_installments", "expenses", "incomes",
             "monthly_plans", "categories", "shared_account_invitations", "shared_account_members",
             "shared_accounts", "refresh_tokens", "auth_sessions", "email_verification_tokens", "users",
         ).forEach { jdbc.update("delete from $it") }

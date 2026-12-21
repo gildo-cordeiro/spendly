@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../api/apiFailure'
 import { AuthProvider } from '../../auth/AuthProvider'
 import { signedInSession } from '../../test/fakeAuth'
-import { budget2026, fakeExpensesGateway, food, plan, salary } from '../../test/fakeExpenses'
+import { fakeExpensesGateway, food, plan, salary } from '../../test/fakeExpenses'
 import { ExpensesGatewayContext } from '../expenses/expensesGateway'
 import { PlanningPage } from './PlanningPage'
 
@@ -27,29 +27,20 @@ function card(name: string) {
 }
 
 describe('planejamento', () => {
-  it('sem orçamento nem planejamento mostra os campos vazios e só oferece salvar e repetir', async () => {
+  it('sem receitas no mês mostra a renda zerada e orienta a cadastrá-las', async () => {
     const gateway = renderPage()
-    expect(await screen.findByText('Informe a renda para ver os indicadores de cada grupo.')).toBeTruthy()
+    expect(await screen.findByText('Cadastre as receitas do mês para ver os indicadores de cada grupo.')).toBeTruthy()
     expect(gateway.monthlyPlan).toHaveBeenCalledWith('2026-12')
-    expect(gateway.budget).toHaveBeenCalledWith('2026-12')
-    expect(screen.queryByRole('button', { name: 'Remover orçamento' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Remover planejamento' })).toBeNull()
+    expect(screen.queryByText('Orçamento do mês')).toBeNull()
+    expect(screen.queryByLabelText('Renda do mês')).toBeNull()
   })
 
-  it('salva o orçamento em centavos e avisa', async () => {
-    const gateway = renderPage()
-    await screen.findByText('Orçamento do mês')
-    fireEvent.change(screen.getByLabelText('Orçamento'), { target: { value: '400000' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Salvar orçamento' }))
-    await waitFor(() => expect(gateway.setBudget).toHaveBeenCalledWith('2026-12', 400000))
-    expect(await screen.findByText('Orçamento salvo.')).toBeTruthy()
-  })
-
-  it('mostra o orçamento existente e permite remover', async () => {
-    const gateway = renderPage(fakeExpensesGateway({ budget: vi.fn(async () => budget2026) }))
-    expect((await screen.findByLabelText('Orçamento') as HTMLInputElement).value).toBe('4.000,00')
-    fireEvent.click(screen.getByRole('button', { name: 'Remover orçamento' }))
-    await waitFor(() => expect(gateway.deleteBudget).toHaveBeenCalledWith('2026-12'))
+  it('mostra a renda e o teto de gastos vindos da API, sem campo para digitar a renda', async () => {
+    renderPage(fakeExpensesGateway({ monthlyPlan: vi.fn(async () => plan()) }))
+    const income = await screen.findByText('Renda do mês (soma das receitas)')
+    expect(income.nextElementSibling?.textContent).toMatch(/^R\$\s5\.000,00$/)
+    const ceiling = screen.getByText('Teto de gastos (necessidades + desejos)')
+    expect(ceiling.nextElementSibling?.textContent).toMatch(/^R\$\s4\.000,00$/)
   })
 
   it('envia os percentuais em pontos-base e mostra os indicadores da API', async () => {
@@ -64,12 +55,18 @@ describe('planejamento', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Salvar planejamento' }))
     await waitFor(() =>
       expect(gateway.setMonthlyPlan).toHaveBeenCalledWith('2026-12', {
-        incomeCents: 500000,
         needsBasisPoints: 6000,
         wantsBasisPoints: 2500,
         savingsBasisPoints: 1500,
       }),
     )
+  })
+
+  it('restaura o 50/30/20 enviando o plano sem percentuais', async () => {
+    const gateway = renderPage(fakeExpensesGateway({ monthlyPlan: vi.fn(async () => plan()) }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Restaurar 50/30/20' }))
+    await waitFor(() => expect(gateway.setMonthlyPlan).toHaveBeenCalledWith('2026-12', {}))
+    expect(await screen.findByText('Percentuais voltaram para 50/30/20.')).toBeTruthy()
   })
 
   it('não deixa salvar o planejamento com percentual inválido', async () => {
@@ -82,15 +79,15 @@ describe('planejamento', () => {
   it('mostra o erro da API quando a ação falha', async () => {
     const gateway = renderPage(
       fakeExpensesGateway({
-        repeatPreviousBudget: vi.fn(async () => {
-          throw new ApiError({ kind: 'request', message: 'Não há orçamento anterior.', code: 'NO_PREVIOUS_BUDGET' })
+        repeatPreviousPlan: vi.fn(async () => {
+          throw new ApiError({ kind: 'request', message: 'Não há planejamento anterior.', code: 'NO_PREVIOUS_PLAN' })
         }),
       }),
     )
-    await screen.findByText('Orçamento do mês')
-    fireEvent.click(within(card('Orçamento do mês')).getByRole('button', { name: 'Repetir do mês anterior' }))
-    expect((await screen.findByRole('alert')).textContent).toContain('Não há orçamento anterior.')
-    expect(gateway.repeatPreviousBudget).toHaveBeenCalledWith('2026-12')
+    await screen.findByText('Método 50/30/20')
+    fireEvent.click(within(card('Método 50/30/20')).getByRole('button', { name: 'Repetir do mês anterior' }))
+    expect((await screen.findByRole('alert')).textContent).toContain('Não há planejamento anterior.')
+    expect(gateway.repeatPreviousPlan).toHaveBeenCalledWith('2026-12')
   })
 
   it('lista, edita e exclui receitas sem precisar ligar nada', async () => {
@@ -153,7 +150,7 @@ describe('planejamento', () => {
   it('mostra erro de carregamento com opção de tentar de novo', async () => {
     renderPage(
       fakeExpensesGateway({
-        budget: vi.fn(async () => {
+        monthlyPlan: vi.fn(async () => {
           throw new ApiError({ kind: 'network', message: 'Sem conexão.' })
         }),
       }),

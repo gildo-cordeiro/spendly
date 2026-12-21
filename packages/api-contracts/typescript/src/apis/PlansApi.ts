@@ -122,7 +122,7 @@ export class PlansApi extends runtime.BaseAPI {
     }
 
     /**
-     * Remove o planejamento do mês
+     * Volta o mês para os percentuais padrão 50/30/20
      */
     async deleteMonthlyPlanRaw(requestParameters: DeleteMonthlyPlanRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
         const requestOptions = await this.deleteMonthlyPlanRequestOpts(requestParameters);
@@ -132,7 +132,7 @@ export class PlansApi extends runtime.BaseAPI {
     }
 
     /**
-     * Remove o planejamento do mês
+     * Volta o mês para os percentuais padrão 50/30/20
      */
     async deleteMonthlyPlan(requestParameters: DeleteMonthlyPlanRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.deleteMonthlyPlanRaw(requestParameters, initOverrides);
@@ -178,7 +178,7 @@ export class PlansApi extends runtime.BaseAPI {
     }
 
     /**
-     * Usa a renda e os percentuais guardados para o mês e só as parcelas que vencem nele. Responde NOT_FOUND quando o mês não tem planejamento.
+     * A renda é a soma das receitas do mês. Usa os percentuais guardados para o mês (50/30/20 se não houver) e só as parcelas que vencem nele.
      * Planejamento 50/30/20 do mês com os indicadores por grupo
      */
     async getMonthlyPlanRaw(requestParameters: GetMonthlyPlanRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<MonthlyPlan>> {
@@ -189,7 +189,7 @@ export class PlansApi extends runtime.BaseAPI {
     }
 
     /**
-     * Usa a renda e os percentuais guardados para o mês e só as parcelas que vencem nele. Responde NOT_FOUND quando o mês não tem planejamento.
+     * A renda é a soma das receitas do mês. Usa os percentuais guardados para o mês (50/30/20 se não houver) e só as parcelas que vencem nele.
      * Planejamento 50/30/20 do mês com os indicadores por grupo
      */
     async getMonthlyPlan(requestParameters: GetMonthlyPlanRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MonthlyPlan> {
@@ -238,7 +238,7 @@ export class PlansApi extends runtime.BaseAPI {
 
     /**
      * Sem planejamento anterior, responde NO_PREVIOUS_PLAN.
-     * Repete no mês a renda e os percentuais do planejamento mais recente anterior a ele
+     * Repete no mês os percentuais do planejamento mais recente anterior a ele
      */
     async repeatPreviousPlanRaw(requestParameters: RepeatPreviousPlanRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<MonthlyPlan>> {
         const requestOptions = await this.repeatPreviousPlanRequestOpts(requestParameters);
@@ -249,7 +249,7 @@ export class PlansApi extends runtime.BaseAPI {
 
     /**
      * Sem planejamento anterior, responde NO_PREVIOUS_PLAN.
-     * Repete no mês a renda e os percentuais do planejamento mais recente anterior a ele
+     * Repete no mês os percentuais do planejamento mais recente anterior a ele
      */
     async repeatPreviousPlan(requestParameters: RepeatPreviousPlanRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MonthlyPlan> {
         const response = await this.repeatPreviousPlanRaw(requestParameters, initOverrides);
@@ -307,7 +307,7 @@ export class PlansApi extends runtime.BaseAPI {
 
     /**
      * Sem percentuais, vale 50/30/20. Os três juntos precisam somar 100% (INVALID_PERCENTAGES). Cada mês guarda a própria configuração, então mudar um mês não altera os anteriores.
-     * Define a renda e os percentuais do mês
+     * Define os percentuais do mês
      */
     async setMonthlyPlanRaw(requestParameters: SetMonthlyPlanRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<MonthlyPlan>> {
         const requestOptions = await this.setMonthlyPlanRequestOpts(requestParameters);
@@ -318,7 +318,7 @@ export class PlansApi extends runtime.BaseAPI {
 
     /**
      * Sem percentuais, vale 50/30/20. Os três juntos precisam somar 100% (INVALID_PERCENTAGES). Cada mês guarda a própria configuração, então mudar um mês não altera os anteriores.
-     * Define a renda e os percentuais do mês
+     * Define os percentuais do mês
      */
     async setMonthlyPlan(requestParameters: SetMonthlyPlanRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MonthlyPlan> {
         const response = await this.setMonthlyPlanRaw(requestParameters, initOverrides);

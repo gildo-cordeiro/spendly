@@ -29,6 +29,8 @@ function instanceOfMonthlyPlan(value) {
         return false;
     if (!('month' in value) || value['month'] === undefined)
         return false;
+    if (!('spendingCeilingCents' in value) || value['spendingCeilingCents'] === undefined)
+        return false;
     if (!('unclassifiedCents' in value) || value['unclassifiedCents'] === undefined)
         return false;
     return true;
@@ -44,6 +46,7 @@ function MonthlyPlanFromJSONTyped(json, ignoreDiscriminator) {
         'groups': (json['groups'].map(GroupIndicator_1.GroupIndicatorFromJSON)),
         'incomeCents': json['incomeCents'],
         'month': json['month'],
+        'spendingCeilingCents': json['spendingCeilingCents'],
         'unclassifiedCents': json['unclassifiedCents'],
     };
 }
@@ -58,6 +61,7 @@ function MonthlyPlanToJSONTyped(value, ignoreDiscriminator = false) {
         'groups': (value['groups'].map(GroupIndicator_1.GroupIndicatorToJSON)),
         'incomeCents': value['incomeCents'],
         'month': value['month'],
+        'spendingCeilingCents': value['spendingCeilingCents'],
         'unclassifiedCents': value['unclassifiedCents'],
     };
 }

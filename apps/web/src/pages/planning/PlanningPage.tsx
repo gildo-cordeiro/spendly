@@ -1,4 +1,4 @@
-import type { Budget, Category, Income, MonthlyPlan } from '@spendly/api-client'
+import type { Category, Income, MonthlyPlan } from '@spendly/api-client'
 import { type ReactNode, useState } from 'react'
 import { useReferenceMonth } from '../../app/useReferenceMonth'
 import { Alert, Card } from '../../components/ui'
@@ -8,14 +8,12 @@ import { ErrorMessage } from '../ErrorMessage'
 import { useExpensesGateway } from '../expenses/expensesGateway'
 import { toFailure, useApiResource } from '../expenses/useApiResource'
 import { PageHeader } from '../PageHeader'
-import { BudgetCard } from './BudgetCard'
 import { CategoryGroupsCard } from './CategoryGroupsCard'
 import { IncomeCard } from './IncomeCard'
 import { PlanCard } from './PlanCard'
 
 export type PlanningData = {
-  plan: MonthlyPlan | null
-  budget: Budget | null
+  plan: MonthlyPlan
   incomes: Income[]
   categories: Category[]
   incomeCategories: Category[]
@@ -35,14 +33,13 @@ export function PlanningPage() {
   const [busy, setBusy] = useState(false)
 
   const resource = useApiResource<PlanningData>(`planning:${month}`, async () => {
-    const [plan, budget, categories, incomeCategories, incomes] = await Promise.all([
+    const [plan, categories, incomeCategories, incomes] = await Promise.all([
       gateway.monthlyPlan(month),
-      gateway.budget(month),
       gateway.listCategories(),
       gateway.listCategories(false, 'INCOME'),
       gateway.listIncomes(month),
     ])
-    return { plan, budget, incomes, categories, incomeCategories }
+    return { plan, incomes, categories, incomeCategories }
   })
 
   const actions: PlanningActions = {
@@ -77,7 +74,6 @@ export function PlanningPage() {
   } else {
     content = (
       <div className="grid gap-6 desk:grid-cols-2" aria-busy={resource.loading || undefined}>
-        <BudgetCard key={`budget:${month}:${data.budget?.amountCents ?? ''}`} month={month} budget={data.budget} actions={actions} />
         <PlanCard key={`plan:${month}:${JSON.stringify(data.plan)}`} month={month} plan={data.plan} actions={actions} />
         <IncomeCard month={month} incomes={data.incomes} categories={data.incomeCategories} actions={actions} />
         <CategoryGroupsCard categories={data.categories} actions={actions} />
@@ -90,7 +86,7 @@ export function PlanningPage() {
       <PageHeader
         title="Planejamento"
         eyebrow={formatReferenceMonth(month)}
-        description="Orçamento, renda, método 50/30/20 e receitas do mês. Os valores calculados vêm da API."
+        description="Receitas do mês e método 50/30/20: a renda é a soma das receitas, e o teto de gastos é necessidades mais desejos. Os valores calculados vêm da API."
       />
       {notice && (
         <Alert tone={notice.tone} role={notice.tone === 'error' ? 'alert' : 'status'}>

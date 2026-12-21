@@ -34,8 +34,8 @@ internal class PlanningController(private val planning: PlanningService, private
     @Operation(
         operationId = "getMonthlyPlan",
         summary = "Planejamento 50/30/20 do mês com os indicadores por grupo",
-        description = "Usa a renda e os percentuais guardados para o mês e só as parcelas que vencem nele. " +
-            "Responde NOT_FOUND quando o mês não tem planejamento.",
+        description = "A renda é a soma das receitas do mês. Usa os percentuais guardados para o mês " +
+            "(50/30/20 se não houver) e só as parcelas que vencem nele.",
     )
     fun get(
         @AuthenticationPrincipal jwt: Jwt,
@@ -47,7 +47,7 @@ internal class PlanningController(private val planning: PlanningService, private
     @PutMapping(path = ["/{month}"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
         operationId = "setMonthlyPlan",
-        summary = "Define a renda e os percentuais do mês",
+        summary = "Define os percentuais do mês",
         description = "Sem percentuais, vale 50/30/20. Os três juntos precisam somar 100% (INVALID_PERCENTAGES). " +
             "Cada mês guarda a própria configuração, então mudar um mês não altera os anteriores.",
     )
@@ -61,7 +61,7 @@ internal class PlanningController(private val planning: PlanningService, private
     @PostMapping(path = ["/{month}/repeat-previous"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
         operationId = "repeatPreviousPlan",
-        summary = "Repete no mês a renda e os percentuais do planejamento mais recente anterior a ele",
+        summary = "Repete no mês os percentuais do planejamento mais recente anterior a ele",
         description = "Sem planejamento anterior, responde NO_PREVIOUS_PLAN.",
     )
     fun repeatPrevious(
@@ -73,7 +73,7 @@ internal class PlanningController(private val planning: PlanningService, private
 
     @DeleteMapping("/{month}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(operationId = "deleteMonthlyPlan", summary = "Remove o planejamento do mês")
+    @Operation(operationId = "deleteMonthlyPlan", summary = "Volta o mês para os percentuais padrão 50/30/20")
     fun delete(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable month: YearMonth,

@@ -205,6 +205,26 @@ class MonthlySummaryTest(
     }
 
     @Test
+    fun `teto de gastos e necessidades mais desejos sobre as receitas do mes, sem a poupanca`() {
+        create(gildo, "Moradia", "Aluguel", 150000, "2026-12-05")
+        create(gildo, "Investimentos", "CDB", 20000, "2026-12-06")
+        create(gildo, "Outros", "Diversos", 7000, "2026-12-07")
+        summary(gildo, "2026-12").andExpect { jsonPath("$.budget") { doesNotExist() } }
+
+        mvc.post("/v1/incomes") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"description": "Salário", "amountCents": 500000, "date": "2026-12-05"}"""
+        }.andExpect { status { isCreated() } }
+
+        summary(gildo, "2026-12").andExpect {
+            jsonPath("$.budget.amountCents") { value(400000) }
+            jsonPath("$.budget.balanceCents") { value(243000) }
+            jsonPath("$.budget.usedBasisPoints") { value(3925) }
+        }
+    }
+
+    @Test
     fun `mes invalido e autenticacao`() {
         summary(gildo, "2026-13").andExpect {
             status { isBadRequest() }

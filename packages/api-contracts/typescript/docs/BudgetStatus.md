@@ -1,6 +1,7 @@
 
 # BudgetStatus
 
+Teto de gastos do mês: necessidades mais desejos do planejamento 50/30/20
 
 ## Properties
 

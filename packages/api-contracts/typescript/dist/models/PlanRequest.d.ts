@@ -16,10 +16,6 @@
  */
 export interface PlanRequest {
     /**
-     * Renda do mês em centavos
-     */
-    incomeCents: number;
-    /**
      * Necessidades em pontos-base (10000 = 100%); sem os três percentuais vale 50/30/20
      */
     needsBasisPoints?: number;

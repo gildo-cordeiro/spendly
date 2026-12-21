@@ -25,11 +25,11 @@ interface MonthlyPlanRepository : JpaRepository<MonthlyPlan, UUID> {
     @Modifying
     @Query(
         """
-        insert into monthly_plans (id, user_id, plan_month, income_cents, needs_basis_points, wants_basis_points,
+        insert into monthly_plans (id, user_id, plan_month, needs_basis_points, wants_basis_points,
                                    savings_basis_points, created_at, updated_at)
-        values (:id, :userId, :monthStart, :incomeCents, :needs, :wants, :savings, :now, :now)
+        values (:id, :userId, :monthStart, :needs, :wants, :savings, :now, :now)
         on conflict (user_id, plan_month) where shared_account_id is null do update
-        set income_cents = excluded.income_cents, needs_basis_points = excluded.needs_basis_points,
+        set needs_basis_points = excluded.needs_basis_points,
             wants_basis_points = excluded.wants_basis_points, savings_basis_points = excluded.savings_basis_points,
             updated_at = excluded.updated_at
         """,
@@ -39,7 +39,6 @@ interface MonthlyPlanRepository : JpaRepository<MonthlyPlan, UUID> {
         id: UUID,
         userId: UUID,
         monthStart: LocalDate,
-        incomeCents: Long,
         needs: Int,
         wants: Int,
         savings: Int,
@@ -49,11 +48,11 @@ interface MonthlyPlanRepository : JpaRepository<MonthlyPlan, UUID> {
     @Modifying
     @Query(
         """
-        insert into monthly_plans (id, user_id, shared_account_id, plan_month, income_cents, needs_basis_points,
+        insert into monthly_plans (id, user_id, shared_account_id, plan_month, needs_basis_points,
                                    wants_basis_points, savings_basis_points, created_at, updated_at)
-        values (:id, :userId, :accountId, :monthStart, :incomeCents, :needs, :wants, :savings, :now, :now)
+        values (:id, :userId, :accountId, :monthStart, :needs, :wants, :savings, :now, :now)
         on conflict (shared_account_id, plan_month) where shared_account_id is not null do update
-        set income_cents = excluded.income_cents, needs_basis_points = excluded.needs_basis_points,
+        set needs_basis_points = excluded.needs_basis_points,
             wants_basis_points = excluded.wants_basis_points, savings_basis_points = excluded.savings_basis_points,
             updated_at = excluded.updated_at
         """,
@@ -64,7 +63,6 @@ interface MonthlyPlanRepository : JpaRepository<MonthlyPlan, UUID> {
         userId: UUID,
         accountId: UUID,
         monthStart: LocalDate,
-        incomeCents: Long,
         needs: Int,
         wants: Int,
         savings: Int,

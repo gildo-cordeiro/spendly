@@ -33,7 +33,6 @@ export declare const ErrorCode: {
     readonly InvalidCard: "INVALID_CARD";
     readonly InvalidInstallments: "INVALID_INSTALLMENTS";
     readonly ExpenseHasPaidInstallments: "EXPENSE_HAS_PAID_INSTALLMENTS";
-    readonly NoPreviousBudget: "NO_PREVIOUS_BUDGET";
     readonly InvalidPercentages: "INVALID_PERCENTAGES";
     readonly NoPreviousPlan: "NO_PREVIOUS_PLAN";
     readonly InvalidPeriod: "INVALID_PERIOD";
