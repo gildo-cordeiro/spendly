@@ -209,7 +209,7 @@ describe('planilha de despesas', () => {
     fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
 
     await waitFor(() => expect(gateway.createExpense).toHaveBeenCalled())
-    expect(gateway.createExpense.mock.calls[0][0].cardId).toBeUndefined()
+    expect(vi.mocked(gateway.createExpense).mock.calls[0][0].cardId).toBeUndefined()
   })
 
   it('mostra nos campos os erros de validação da API', async () => {
