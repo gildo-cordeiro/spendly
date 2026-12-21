@@ -13,6 +13,7 @@ import { ErrorMessage } from '../pages/ErrorMessage'
 import { NoCouple } from '../pages/sharedAccount/NoCouple'
 import { navItems } from './navigation'
 import { UserMenu } from './UserMenu'
+import { QuickAdd } from './QuickAdd'
 import { monthParam, useReferenceMonth } from './useReferenceMonth'
 
 const profileFreePaths = ['/conta-compartilhada', '/convite']
@@ -32,6 +33,7 @@ function AppShell() {
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const [lastPathname, setLastPathname] = useState(location.pathname)
+  const [revision, setRevision] = useState(0)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const firstLinkRef = useRef<HTMLAnchorElement>(null)
 
@@ -158,7 +160,7 @@ function AppShell() {
         </header>
         <main id="conteudo" className="flex-1 outline-none" tabIndex={-1}>
           <div
-            key={`${location.pathname}:${profile}`}
+            key={`${location.pathname}:${profile}:${revision}`}
             className="mx-auto w-full max-w-7xl animate-in px-4 py-6 duration-500 ease-out fade-in slide-in-from-bottom-3 desk:px-8 desk:py-8"
           >
             {!loaded ? null : failure ? (
@@ -170,6 +172,9 @@ function AppShell() {
             )}
           </div>
         </main>
+        {loaded && !failure && !(selected === 'COUPLE' && !account) && (
+          <QuickAdd onSaved={() => setRevision((current) => current + 1)} />
+        )}
       </div>
     </div>
   )

@@ -34,7 +34,6 @@ describe('planejamento', () => {
     expect(gateway.budget).toHaveBeenCalledWith('2026-12')
     expect(screen.queryByRole('button', { name: 'Remover orçamento' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Remover planejamento' })).toBeNull()
-    expect(gateway.listIncomes).not.toHaveBeenCalled()
   })
 
   it('salva o orçamento em centavos e avisa', async () => {
@@ -94,62 +93,52 @@ describe('planejamento', () => {
     expect(gateway.repeatPreviousBudget).toHaveBeenCalledWith('2026-12')
   })
 
-  it('liga o controle de receitas', async () => {
-    const gateway = renderPage()
-    fireEvent.click(await screen.findByLabelText(/Controlar receitas/))
-    await waitFor(() => expect(gateway.setIncomeTracking).toHaveBeenCalledWith(true))
-    expect(await screen.findByText('Controle de receitas ligado.')).toBeTruthy()
-  })
-
-  it('com o controle ligado lista, cria, edita e exclui receitas', async () => {
+  it('lista, edita e exclui receitas sem precisar ligar nada', async () => {
     const gateway = renderPage(
       fakeExpensesGateway({
-        incomeTrackingEnabled: vi.fn(async () => true),
-        listIncomes: vi.fn(async () => [salary]),
+        listIncomes: vi.fn(async () => [{ ...salary, categoryId: food.id }]),
       }),
     )
     expect(await screen.findByText('Salário')).toBeTruthy()
     expect(gateway.listIncomes).toHaveBeenCalledWith('2026-12')
-
-    fireEvent.click(screen.getByRole('button', { name: 'Nova receita' }))
-    const form = screen.getByRole('form', { name: 'Nova receita' })
-    fireEvent.change(within(form).getByLabelText('Descrição'), { target: { value: 'Freela' } })
-    fireEvent.change(within(form).getByLabelText('Valor'), { target: { value: '150000' } })
-    fireEvent.click(within(form).getByRole('button', { name: 'Salvar receita' }))
-    await waitFor(() =>
-      expect(gateway.createIncome).toHaveBeenCalledWith(
-        expect.objectContaining({ description: 'Freela', amountCents: 150000, referenceMonth: '2026-12' }),
-      ),
-    )
+    expect(gateway.listCategories).toHaveBeenCalledWith(false, 'INCOME')
+    expect(screen.queryByLabelText(/Controlar receitas/)).toBeNull()
 
     fireEvent.click(await screen.findByRole('button', { name: 'Editar Salário' }))
     const edit = screen.getByRole('form', { name: 'Editar receita' })
     fireEvent.change(within(edit).getByLabelText('Valor'), { target: { value: '520000' } })
     fireEvent.click(within(edit).getByRole('button', { name: 'Salvar receita' }))
     await waitFor(() =>
-      expect(gateway.updateIncome).toHaveBeenCalledWith('i-1', expect.objectContaining({ description: 'Salário', amountCents: 520000 })),
+      expect(gateway.updateIncome).toHaveBeenCalledWith(
+        'i-1',
+        expect.objectContaining({ description: 'Salário', amountCents: 520000, categoryId: food.id, referenceMonth: '2026-12' }),
+      ),
     )
 
     fireEvent.click(await screen.findByRole('button', { name: 'Excluir Salário' }))
     await waitFor(() => expect(gateway.deleteIncome).toHaveBeenCalledWith('i-1'))
   })
 
-  it('mantém o formulário de receita aberto quando a API recusa', async () => {
+  it('mantém o formulário de receita aberto quando a API recusa a edição', async () => {
     renderPage(
       fakeExpensesGateway({
-        incomeTrackingEnabled: vi.fn(async () => true),
-        createIncome: vi.fn(async () => {
+        listIncomes: vi.fn(async () => [{ ...salary, categoryId: food.id }]),
+        updateIncome: vi.fn(async () => {
           throw new ApiError({ kind: 'request', message: 'Receita inválida.', code: 'VALIDATION_FAILED' })
         }),
       }),
     )
-    fireEvent.click(await screen.findByRole('button', { name: 'Nova receita' }))
-    const form = screen.getByRole('form', { name: 'Nova receita' })
-    fireEvent.change(within(form).getByLabelText('Descrição'), { target: { value: 'Freela' } })
-    fireEvent.change(within(form).getByLabelText('Valor'), { target: { value: '1000' } })
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar Salário' }))
+    const form = screen.getByRole('form', { name: 'Editar receita' })
     fireEvent.click(within(form).getByRole('button', { name: 'Salvar receita' }))
-    expect((await screen.findByRole('alert')).textContent).toContain('Receita inválida.')
-    expect(screen.getByRole('form', { name: 'Nova receita' })).toBeTruthy()
+
+    expect((await within(form).findByRole('alert')).textContent).toContain('Receita inválida.')
+    expect(within(form).getByRole('button', { name: 'Salvar receita' })).toBeTruthy()
+  })
+
+  it('sem receitas orienta a usar o botão +', async () => {
+    renderPage()
+    expect(await screen.findByText(/Nenhuma receita neste mês/)).toBeTruthy()
   })
 
   it('reclassifica a categoria de grupo', async () => {

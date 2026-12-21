@@ -1,4 +1,4 @@
-# 0037. Botão único de lançamento e aba Planejamento no app
+# 0037. Botão único de lançamento e aba Planejamento
 
 - Status: aceito
 - Data: 2026-12-21
@@ -23,4 +23,4 @@ planejamento numa aba própria.
 
 - Categorias de receita só podem ser escolhidas no app por ora; criar ou editar categorias de receita fica para
   depois (as três iniciais já existem).
-- A web segue o mesmo desenho em outro PR.
+- Na web, o mesmo botão "+" fica fixo no layout e abre o formulário de despesa ou de receita numa janela; ao salvar, a página atual é recarregada. O Planejamento já era uma página própria na navegação e perde só a chave de controle de receitas.

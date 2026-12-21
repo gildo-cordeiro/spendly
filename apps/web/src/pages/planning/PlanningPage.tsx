@@ -16,9 +16,9 @@ import { PlanCard } from './PlanCard'
 export type PlanningData = {
   plan: MonthlyPlan | null
   budget: Budget | null
-  incomeTracking: boolean
   incomes: Income[]
   categories: Category[]
+  incomeCategories: Category[]
 }
 
 export type PlanningActions = {
@@ -35,14 +35,14 @@ export function PlanningPage() {
   const [busy, setBusy] = useState(false)
 
   const resource = useApiResource<PlanningData>(`planning:${month}`, async () => {
-    const [plan, budget, incomeTracking, categories] = await Promise.all([
+    const [plan, budget, categories, incomeCategories, incomes] = await Promise.all([
       gateway.monthlyPlan(month),
       gateway.budget(month),
-      gateway.incomeTrackingEnabled(),
       gateway.listCategories(),
+      gateway.listCategories(false, 'INCOME'),
+      gateway.listIncomes(month),
     ])
-    const incomes = incomeTracking ? await gateway.listIncomes(month) : []
-    return { plan, budget, incomeTracking, incomes, categories }
+    return { plan, budget, incomes, categories, incomeCategories }
   })
 
   const actions: PlanningActions = {
@@ -79,7 +79,7 @@ export function PlanningPage() {
       <div className="grid gap-6 desk:grid-cols-2" aria-busy={resource.loading || undefined}>
         <BudgetCard key={`budget:${month}:${data.budget?.amountCents ?? ''}`} month={month} budget={data.budget} actions={actions} />
         <PlanCard key={`plan:${month}:${JSON.stringify(data.plan)}`} month={month} plan={data.plan} actions={actions} />
-        <IncomeCard month={month} tracking={data.incomeTracking} incomes={data.incomes} actions={actions} />
+        <IncomeCard month={month} incomes={data.incomes} categories={data.incomeCategories} actions={actions} />
         <CategoryGroupsCard categories={data.categories} actions={actions} />
       </div>
     )

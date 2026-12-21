@@ -1,5 +1,4 @@
 import {
-  AccountApi,
   type Budget,
   BudgetsApi,
   type Category,
@@ -32,6 +31,7 @@ import type { AuthSession } from '../../auth/authSession'
 import { type Profile, useActiveProfile } from '../../profile/profileContext'
 
 export type PaymentMethod = ExpensePaymentMethodEnum
+export type CategoryKind = 'EXPENSE' | 'INCOME'
 
 export type ExpenseFilters = {
   categoryId?: string
@@ -41,7 +41,7 @@ export type ExpenseFilters = {
 export type ExpensesGateway = {
   listExpenses(month: string, filters: ExpenseFilters): Promise<MonthlyExpense[]>
   monthlySummary(month: string): Promise<MonthlySummary>
-  listCategories(includeArchived?: boolean): Promise<Category[]>
+  listCategories(includeArchived?: boolean, kind?: CategoryKind): Promise<Category[]>
   categorySpending(month: string): Promise<CategorySpending[]>
   createCategory(request: CategoryRequest): Promise<Category>
   updateCategory(id: string, request: CategoryRequest): Promise<Category>
@@ -63,8 +63,6 @@ export type ExpensesGateway = {
   setBudget(month: string, amountCents: number): Promise<Budget>
   repeatPreviousBudget(month: string): Promise<Budget>
   deleteBudget(month: string): Promise<void>
-  incomeTrackingEnabled(): Promise<boolean>
-  setIncomeTracking(enabled: boolean): Promise<boolean>
   listIncomes(month: string): Promise<Income[]>
   createIncome(request: IncomeRequest): Promise<Income>
   updateIncome(id: string, request: IncomeRequest): Promise<Income>
@@ -110,13 +108,11 @@ export function apiExpensesGateway(session: AuthSession, profile: Profile = 'PER
     session.authorized((token) => call(new BudgetsApi(configuration(token, profile))))
   const incomes = <T>(call: (api: IncomesApi) => Promise<T>) =>
     session.authorized((token) => call(new IncomesApi(configuration(token, profile))))
-  const account = <T>(call: (api: AccountApi) => Promise<T>) =>
-    session.authorized((token) => call(new AccountApi(configuration(token))))
   return {
     listExpenses: (month, filters) => expenses((api) => api.listExpenses({ month, ...filters })),
     monthlySummary: (month) =>
       session.authorized((token) => new SummariesApi(configuration(token, profile)).getMonthlySummary({ month })),
-    listCategories: (includeArchived) => categories((api) => api.listCategories({ includeArchived })),
+    listCategories: (includeArchived, kind = 'EXPENSE') => categories((api) => api.listCategories({ includeArchived, kind })),
     categorySpending: (month) => categories((api) => api.listCategorySpending({ month })),
     createCategory: (request) => categories((api) => api.createCategory({ categoryRequest: request })),
     updateCategory: (id, request) => categories((api) => api.updateCategory({ id, categoryRequest: request })),
@@ -141,10 +137,6 @@ export function apiExpensesGateway(session: AuthSession, profile: Profile = 'PER
       budgets((api) => api.setBudget({ month, budgetRequest: { amountCents } })),
     repeatPreviousBudget: (month) => budgets((api) => api.repeatPreviousBudget({ month })),
     deleteBudget: (month) => budgets((api) => api.deleteBudget({ month })),
-    incomeTrackingEnabled: async () => (await account((api) => api.getPreferences())).incomeTrackingEnabled,
-    setIncomeTracking: async (enabled) =>
-      (await account((api) => api.updatePreferences({ preferencesRequest: { incomeTrackingEnabled: enabled } })))
-        .incomeTrackingEnabled,
     listIncomes: (month) => incomes((api) => api.listIncomes({ month })),
     createIncome: (request) => incomes((api) => api.createIncome({ incomeRequest: request })),
     updateIncome: (id, request) => incomes((api) => api.updateIncome({ id, incomeRequest: request })),
