@@ -131,6 +131,10 @@ void main() {
   });
 
   testWidgets('leva o mês escolhido para as telas', (tester) async {
+    tester.view
+      ..physicalSize = const Size(800, 4000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpShell();
 
     await tester.tap(find.byTooltip('Próximo mês'));

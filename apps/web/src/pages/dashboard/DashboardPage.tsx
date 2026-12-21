@@ -19,10 +19,11 @@ import { useExpensesGateway } from '../expenses/expensesGateway'
 import { useApiResource } from '../expenses/useApiResource'
 import { PageHeader } from '../PageHeader'
 import { MonthTotals, MonthTotalsSkeleton } from '../summary/MonthTotals'
-import { AttentionCard, CommitmentsCard } from './CommitmentsCards'
+import { AttentionCard, CommitmentsSection } from './CommitmentsCards'
 import { PaymentMethodCard, PlanTargetsCard } from './DistributionCards'
 import { HistoryCard } from './HistoryCard'
 import { MoodCard } from './MoodCard'
+import { BudgetOverviewCard, IncomeExpenseCards } from './MonthOverview'
 
 const budgetGroupTones: Record<BudgetGroup, string> = {
   NEEDS: 'bg-primary',
@@ -65,17 +66,19 @@ export function DashboardPage() {
           className={cn('flex flex-col gap-6 transition-opacity duration-300', summary.loading && 'opacity-60')}
           aria-busy={summary.loading || undefined}
         >
+          <BudgetOverviewCard summary={data} />
+          <IncomeExpenseCards summary={data} />
+          <AttentionCard plan={plan} />
           <MoodCard month={month} />
+          <CommitmentsSection summary={data} />
           <Card heading={profile === 'COUPLE' ? 'Resumo do casal' : 'Resumo do mês'}>
             <MonthTotals totals={data} />
           </Card>
-          <AttentionCard plan={plan} />
           {profile === 'COUPLE' && <RegistrantsCard registrants={data.byRegistrant} />}
           <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <CategoriesCard summary={data} />
             <div className="flex flex-col gap-6">
               <BudgetGroupsCard summary={data} />
-              <CommitmentsCard summary={data} />
               <UpcomingCard installments={data.upcomingInstallments} />
             </div>
           </div>

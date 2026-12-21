@@ -13,6 +13,7 @@ import '../expenses/expense_labels.dart';
 import '../mascot/mood_card.dart';
 import '../planning/planning_page.dart';
 import 'commitments_card.dart';
+import 'month_overview.dart';
 import 'summary_cubit.dart';
 
 class SummaryPage extends StatelessWidget {
@@ -100,16 +101,26 @@ class _SummaryViewState extends State<SummaryView> with ExpenseActions {
                 ),
               ),
             if (summary != null) ...[
+              BudgetOverviewCard(
+                summary: summary,
+                onOpenPlanning: () =>
+                    PlanningPage.open(context, month: widget.month),
+              ),
+              const SizedBox(height: SpendlySpacing.lg),
+              IncomeExpenseRow(summary: summary),
+              const SizedBox(height: SpendlySpacing.lg),
+              AttentionCard(
+                plan: state.plan,
+                onOpenPlanning: () =>
+                    PlanningPage.open(context, month: widget.month),
+              ),
               MoodCard(month: state.month),
+              CommitmentsSection(summary: summary),
+              const SizedBox(height: SpendlySpacing.lg),
               _TotalsCard(summary: summary),
               const SizedBox(height: SpendlySpacing.lg),
-              AttentionCard(plan: state.plan),
               if (context.read<ExpenseRepository>().profile == 'COUPLE') ...[
                 _RegistrantsCard(registrants: summary.byRegistrant.toList()),
-                const SizedBox(height: SpendlySpacing.lg),
-              ],
-              if (summary.budget != null) ...[
-                _BudgetCard(budget: summary.budget!),
                 const SizedBox(height: SpendlySpacing.lg),
               ],
               _PlanCard(
@@ -119,8 +130,6 @@ class _SummaryViewState extends State<SummaryView> with ExpenseActions {
               ),
               const SizedBox(height: SpendlySpacing.lg),
               _CategoriesCard(summary: summary, month: state.month),
-              const SizedBox(height: SpendlySpacing.lg),
-              CommitmentsCard(summary: summary),
               const SizedBox(height: SpendlySpacing.lg),
               _UpcomingCard(summary: summary),
             ],
@@ -138,24 +147,11 @@ class _TotalsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final muted = textTheme.bodySmall?.copyWith(
-      color: context.palette.textSecondary,
-    );
     return SpendlyCard(
+      title: 'Situação das despesas',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Total gasto no mês', style: muted),
-          const SizedBox(height: SpendlySpacing.xs),
-          Text(
-            formatBrl(summary.totalCents),
-            style: textTheme.headlineMedium?.copyWith(
-              color: context.palette.textPrimary,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: SpendlySpacing.md),
           Row(
             children: [
               Expanded(
@@ -174,14 +170,6 @@ class _TotalsCard extends StatelessWidget {
               ),
             ],
           ),
-          if (summary.incomeCents != null) ...[
-            const SizedBox(height: SpendlySpacing.md),
-            _Amount(
-              label: 'Receitas do mês',
-              cents: summary.incomeCents!,
-              color: context.palette.primary,
-            ),
-          ],
           if (summary.availableBalanceCents != null) ...[
             const SizedBox(height: SpendlySpacing.md),
             _Amount(
@@ -193,64 +181,6 @@ class _TotalsCard extends StatelessWidget {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _BudgetCard extends StatelessWidget {
-  const _BudgetCard({required this.budget});
-
-  final BudgetStatus budget;
-
-  @override
-  Widget build(BuildContext context) {
-    final exceeded = budget.balanceCents < 0;
-    final used = formatShare(budget.usedBasisPoints);
-    final color = exceeded ? context.palette.danger : context.palette.primary;
-    return SpendlyCard(
-      title: 'Orçamento do mês',
-      child: Semantics(
-        label:
-            'Orçamento de ${formatBrl(budget.amountCents)}, '
-            '${exceeded ? 'estourado em ${formatBrl(-budget.balanceCents)}' : 'saldo de ${formatBrl(budget.balanceCents)}'}, '
-            '$used usado',
-        excludeSemantics: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: _Amount(
-                    label: 'Orçamento',
-                    cents: budget.amountCents,
-                    color: context.palette.textPrimary,
-                  ),
-                ),
-                Expanded(
-                  child: _Amount(
-                    label: exceeded
-                        ? 'Acima do orçamento'
-                        : 'Restante do orçamento',
-                    cents: exceeded
-                        ? -budget.balanceCents
-                        : budget.balanceCents,
-                    color: color,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: SpendlySpacing.md),
-            _ProgressBar(basisPoints: budget.usedBasisPoints, color: color),
-            const SizedBox(height: SpendlySpacing.xs),
-            Text(
-              '$used usado',
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: context.palette.textSecondary),
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -6,106 +6,132 @@ import '../../core/date/reference_month.dart';
 import '../../core/format/date_format.dart';
 import '../../core/format/money_format.dart';
 
-class CommitmentsCard extends StatefulWidget {
-  const CommitmentsCard({required this.summary, super.key});
+class CommitmentsSection extends StatelessWidget {
+  const CommitmentsSection({required this.summary, super.key});
 
   final MonthlySummary summary;
 
   @override
-  State<CommitmentsCard> createState() => _CommitmentsCardState();
-}
-
-class _CommitmentsCardState extends State<CommitmentsCard> {
-  var _expanded = false;
-
-  @override
   Widget build(BuildContext context) {
-    final summary = widget.summary;
-    final installments = summary.nextMonthInstallments;
-    final recurring = summary.nextMonthRecurring;
-    final purchases = installments.purchases.toList();
-    final items = recurring.items.toList();
-    final monthName = ReferenceMonth.parse(summary.nextMonth).label
-        .toLowerCase();
     final textTheme = Theme.of(context).textTheme;
-    final secondary = textTheme.bodySmall?.copyWith(
-      color: context.palette.textSecondary,
-    );
-    return SpendlyCard(
-      title: 'Compromissos de $monthName',
-      child: purchases.isEmpty && items.isEmpty
-          ? Text(
-              'Nenhuma parcela ou despesa fixa prevista para $monthName.',
-              style: textTheme.bodyMedium?.copyWith(
-                color: context.palette.textSecondary,
+    final muted = context.palette.textSecondary;
+    final monthLabel = ReferenceMonth.parse(summary.nextMonth).label;
+    final purchases = summary.nextMonthInstallments.purchases.toList();
+    final items = summary.nextMonthRecurring.items.toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'COMPROMISSOS DO PRÓXIMO MÊS',
+          style: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        Text(monthLabel, style: textTheme.bodySmall?.copyWith(color: muted)),
+        const SizedBox(height: SpendlySpacing.md),
+        _CommitmentCard(
+          title: 'Parcelas',
+          cents: summary.nextMonthInstallments.totalCents,
+          summaryText: purchases.isEmpty
+              ? 'Nenhuma parcela prevista'
+              : '${purchases.length} '
+                    '${purchases.length == 1 ? 'compra parcelada prevista' : 'compras parceladas previstas'}',
+          hasDetails: purchases.isNotEmpty,
+          details: [
+            for (final purchase in purchases) _PurchaseRow(purchase: purchase),
+          ],
+        ),
+        const SizedBox(height: SpendlySpacing.md),
+        _CommitmentCard(
+          title: 'Despesas fixas',
+          cents: summary.nextMonthRecurring.totalCents,
+          summaryText: items.isEmpty
+              ? 'Nenhuma despesa fixa prevista'
+              : '${items.length} '
+                    '${items.length == 1 ? 'despesa recorrente prevista' : 'despesas recorrentes previstas'}',
+          hasDetails: items.isNotEmpty,
+          details: [for (final item in items) _RecurringRow(item: item)],
+        ),
+        const SizedBox(height: SpendlySpacing.md),
+        Semantics(
+          label:
+              'Total comprometido em $monthLabel: '
+              '${formatBrl(summary.committedCents)}, previsão',
+          excludeSemantics: true,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Total comprometido (previsão)',
+                  style: textTheme.bodyMedium?.copyWith(color: muted),
+                ),
               ),
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  formatBrl(summary.committedCents),
-                  style: textTheme.headlineMedium,
-                ),
-                Text(
-                  'Previsão de compromissos já conhecidos, não o saldo.',
-                  style: secondary,
-                ),
-                const SizedBox(height: SpendlySpacing.md),
-                _TotalRow(
-                  label:
-                      'Parcelas · ${purchases.length} '
-                      '${purchases.length == 1 ? 'compra' : 'compras'}',
-                  cents: installments.totalCents,
-                ),
-                _TotalRow(
-                  label:
-                      'Despesas fixas · ${items.length} '
-                      '${items.length == 1 ? 'despesa' : 'despesas'}',
-                  cents: recurring.totalCents,
-                ),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton(
-                    onPressed: () => setState(() => _expanded = !_expanded),
-                    child: Text(
-                      _expanded ? 'Ocultar detalhes' : 'Ver detalhes',
-                    ),
-                  ),
-                ),
-                if (_expanded) ...[
-                  if (purchases.isNotEmpty) ...[
-                    Text('Parcelas', style: textTheme.titleSmall),
-                    for (final purchase in purchases)
-                      _PurchaseRow(purchase: purchase),
-                  ],
-                  if (items.isNotEmpty) ...[
-                    const SizedBox(height: SpendlySpacing.md),
-                    Text('Despesas fixas', style: textTheme.titleSmall),
-                    for (final item in items) _RecurringRow(item: item),
-                  ],
-                ],
-              ],
-            ),
+              Text(
+                formatBrl(summary.committedCents),
+                style: textTheme.titleSmall,
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
 
-class _TotalRow extends StatelessWidget {
-  const _TotalRow({required this.label, required this.cents});
+class _CommitmentCard extends StatefulWidget {
+  const _CommitmentCard({
+    required this.title,
+    required this.cents,
+    required this.summaryText,
+    required this.hasDetails,
+    required this.details,
+  });
 
-  final String label;
+  final String title;
   final int cents;
+  final String summaryText;
+  final bool hasDetails;
+  final List<Widget> details;
+
+  @override
+  State<_CommitmentCard> createState() => _CommitmentCardState();
+}
+
+class _CommitmentCardState extends State<_CommitmentCard> {
+  var _expanded = false;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: SpendlySpacing.xs),
-      child: Row(
+    final palette = context.palette;
+    return SpendlyCard(
+      onTap: widget.hasDetails
+          ? () => setState(() => _expanded = !_expanded)
+          : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(child: Text(label, style: textTheme.bodyMedium)),
-          Text(formatBrl(cents), style: textTheme.titleSmall),
+          Row(
+            children: [
+              Expanded(child: Text(widget.title, style: textTheme.titleMedium)),
+              Text(
+                formatBrl(widget.cents),
+                style: textTheme.titleMedium?.copyWith(
+                  color: palette.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: SpendlySpacing.sm),
+          Text(
+            widget.hasDetails
+                ? '${widget.summaryText} · ${_expanded ? 'Ocultar detalhes' : 'Ver detalhes →'}'
+                : widget.summaryText,
+            style: textTheme.bodySmall?.copyWith(color: palette.textSecondary),
+          ),
+          if (_expanded) ...[
+            const SizedBox(height: SpendlySpacing.sm),
+            ...widget.details,
+          ],
         ],
       ),
     );
@@ -216,22 +242,49 @@ class _RecurringRow extends StatelessWidget {
 }
 
 class AttentionCard extends StatelessWidget {
-  const AttentionCard({required this.plan, super.key});
+  const AttentionCard({
+    required this.plan,
+    required this.onOpenPlanning,
+    super.key,
+  });
 
   final MonthlyPlan? plan;
+  final VoidCallback onOpenPlanning;
 
   @override
   Widget build(BuildContext context) {
+    final plan = this.plan;
     final groups = (plan?.groups ?? const <GroupIndicator>[])
         .where((group) => group.status != GroupIndicatorStatusEnum.ON_TRACK)
         .toList();
-    if (groups.isEmpty) return const SizedBox.shrink();
+    final textTheme = Theme.of(context).textTheme;
+    final muted = textTheme.bodyMedium?.copyWith(
+      color: context.palette.textSecondary,
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: SpendlySpacing.lg),
       child: SpendlyCard(
         title: 'Atenção neste mês',
         child: Column(
-          children: [for (final group in groups) _AttentionRow(group: group)],
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (plan == null) ...[
+              Text(
+                'Informe a renda do mês no planejamento 50/30/20 para receber alertas.',
+                style: muted,
+              ),
+              TextButton(
+                onPressed: onOpenPlanning,
+                child: const Text('Planejar o mês'),
+              ),
+            ] else if (groups.isEmpty)
+              Text(
+                'Nada pede atenção agora. Tudo dentro do planejado.',
+                style: muted,
+              )
+            else
+              for (final group in groups) _AttentionRow(group: group),
+          ],
         ),
       ),
     );

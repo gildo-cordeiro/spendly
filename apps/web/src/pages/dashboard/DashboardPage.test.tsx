@@ -123,10 +123,16 @@ describe('dashboard', () => {
     renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => commitments) }))
 
     const card = await screen.findByRole('region', { name: 'Compromissos de janeiro de 2027' })
-    expect(within(card).getByText('R$ 2.100,00')).toBeTruthy()
+    expect(text(card)).toContain('Total comprometido (previsão)R$ 2.100,00')
+    expect(text(card)).toContain('1 compra parcelada prevista')
+    expect(text(card)).toContain('1 despesa recorrente prevista')
+    expect(within(card).getByText('R$ 600,00')).toBeTruthy()
+    expect(within(card).getByText('R$ 1.500,00')).toBeTruthy()
     expect(within(card).queryByText('Celular')).toBeNull()
 
-    fireEvent.click(within(card).getByRole('button', { name: /Ver detalhes/ }))
+    const buttons = within(card).getAllByRole('button', { name: /Ver detalhes/ })
+    fireEvent.click(buttons[0])
+    fireEvent.click(buttons[1])
 
     expect(within(card).getByText('Celular')).toBeTruthy()
     expect(text(card)).toContain('5/10 pagas')
@@ -139,7 +145,8 @@ describe('dashboard', () => {
     renderPage()
 
     const card = await screen.findByRole('region', { name: /Compromissos de/ })
-    expect(text(card)).toContain('Nenhuma parcela ou despesa fixa prevista')
+    expect(text(card)).toContain('Nenhuma parcela prevista')
+    expect(text(card)).toContain('Nenhuma despesa fixa prevista')
   })
 
   it('destaca só os grupos do 50/30/20 perto do limite ou estourados', async () => {
@@ -150,6 +157,57 @@ describe('dashboard', () => {
     expect(rows).toHaveLength(1)
     expect(text(rows[0])).toContain('passou do planejado')
     expect(text(rows[0])).toContain('excedeu R$ 150,00')
+  })
+
+  it('convida a planejar o mês quando não há plano', async () => {
+    renderPage()
+    const invite = await screen.findByRole('region', { name: 'Atenção neste mês' })
+    expect(within(invite).getByRole('link', { name: 'Planejar o mês' })).toBeTruthy()
+  })
+
+  it('diz que nada pede atenção quando todos os grupos estão no planejado', async () => {
+    const onTrack = plan({
+      groups: [
+        { budgetGroup: 'NEEDS', basisPoints: 5000, plannedCents: 250000, usedCents: 100000, remainingCents: 150000, usedBasisPoints: 4000, status: 'ON_TRACK' },
+      ],
+    })
+    renderPage(fakeExpensesGateway({ monthlyPlan: vi.fn(async () => onTrack) }))
+    const card = await screen.findByRole('region', { name: 'Atenção neste mês' })
+    await within(card).findByText(/Nada pede atenção agora/)
+  })
+
+  it('sem orçamento, convida a defini-lo e avisa que a receita está desligada', async () => {
+    renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => summary({ incomeCents: null })) }))
+    const budget = await screen.findByRole('region', { name: 'Orçamento do mês' })
+    expect(within(budget).getByRole('link', { name: 'Definir orçamento' })).toBeTruthy()
+    expect(text(screen.getByRole('region', { name: 'Receitas' }))).toContain('Controle de receitas desligado')
+  })
+
+  it('marca o orçamento estourado', async () => {
+    const over = summary({
+      totalCents: 450000,
+      incomeCents: 500000,
+      budget: { amountCents: 400000, balanceCents: -50000, usedBasisPoints: 11250 },
+    })
+    renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => over) }))
+    const budget = await screen.findByRole('region', { name: 'Orçamento do mês' })
+    expect(text(budget)).toContain('Acima do orçamento')
+    expect(text(budget)).toContain('Acima em R$ 500,00')
+    expect(text(screen.getByRole('region', { name: 'Receitas' }))).toContain('R$ 5.000,00')
+  })
+
+  it('mostra o orçamento, a receita e a despesa do mês', async () => {
+    const withBudget = summary({
+      totalCents: 123456,
+      budget: { amountCents: 400000, balanceCents: 276544, usedBasisPoints: 3086 },
+    })
+    renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => withBudget) }))
+    const budget = await screen.findByRole('region', { name: 'Orçamento do mês' })
+    expect(within(budget).getByRole('progressbar', { name: 'Orçamento utilizado' })).toBeTruthy()
+    expect(text(budget)).toContain('Controlado')
+    expect(text(budget)).toContain('R$ 2.765,44 restantes')
+    expect(screen.getByRole('region', { name: 'Receitas' })).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'Despesas' })).toBeTruthy()
   })
 
   it('mostra grupo perto do limite e o erro do plano com nova tentativa', async () => {

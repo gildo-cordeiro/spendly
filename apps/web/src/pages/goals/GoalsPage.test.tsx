@@ -75,7 +75,7 @@ describe('metas', () => {
   it('sem metas convida a criar a primeira', async () => {
     renderPage(fakeGateway({ list: vi.fn(async () => []) }))
     expect(await screen.findByText('Nenhuma meta por aqui ainda. Que tal criar a primeira?')).toBeTruthy()
-    expect(screen.getByAltText('Seu mascote').getAttribute('src')).toBe('/mascots/penny/lilac/acenando.webp')
+    expect((await screen.findByAltText('Seu mascote')).getAttribute('src')).toBe('/mascots/penny/lilac/acenando.webp')
   })
 
   it('cria uma meta em centavos', async () => {

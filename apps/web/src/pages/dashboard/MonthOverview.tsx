@@ -1,0 +1,80 @@
+import type { MonthlySummary } from '@spendly/api-client'
+import { Link } from 'react-router'
+import { Card } from '../../components/ui'
+import { buttonVariants } from '../../components/ui/buttonVariants'
+import { cn } from '../../lib/cn'
+import { formatBrl } from '../../lib/money'
+import { formatUsage, usageWidth } from '../../lib/share'
+
+export function BudgetOverviewCard({ summary }: { summary: MonthlySummary }) {
+  const budget = summary.budget
+  if (!budget) {
+    return (
+      <Card heading="Orçamento do mês">
+        <div className="flex flex-col gap-3">
+          <span className="text-3xl font-bold tabular-nums">{formatBrl(summary.totalCents)}</span>
+          <span className="text-xs text-muted-foreground">gastos no mês</span>
+          <p className="text-sm text-muted-foreground">Defina um orçamento para ver quanto já foi usado e quanto resta.</p>
+          <Link to="/planejamento" className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }), 'self-start')}>
+            Definir orçamento
+          </Link>
+        </div>
+      </Card>
+    )
+  }
+  const exceeded = budget.balanceCents < 0
+  return (
+    <Card heading="Orçamento do mês">
+      <div className="flex flex-col gap-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-col">
+            <span className="text-3xl font-bold tabular-nums">{formatBrl(summary.totalCents)}</span>
+            <span className="text-sm text-muted-foreground">Despesas de {formatBrl(budget.amountCents)} planejados</span>
+          </div>
+          <span
+            className={cn(
+              'rounded-full px-3 py-1 text-xs font-bold',
+              exceeded ? 'bg-destructive-soft text-destructive-text' : 'bg-success-soft text-success-text',
+            )}
+          >
+            {exceeded ? 'Acima do orçamento' : 'Controlado'}
+          </span>
+        </div>
+        <div
+          className="h-2 overflow-hidden rounded-full bg-muted"
+          role="progressbar"
+          aria-label="Orçamento utilizado"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.min(100, Math.round(budget.usedBasisPoints / 100))}
+        >
+          <div
+            className={cn('h-full rounded-full transition-[width] duration-500 ease-out', exceeded ? 'bg-destructive' : 'bg-primary')}
+            style={{ width: usageWidth(budget.usedBasisPoints) }}
+          />
+        </div>
+        <div className="flex justify-between text-xs">
+          <span className="text-muted-foreground">{formatUsage(budget.usedBasisPoints)} utilizado</span>
+          <span className={cn('font-bold tabular-nums', exceeded ? 'text-destructive-text' : 'text-primary')}>
+            {exceeded ? `Acima em ${formatBrl(-budget.balanceCents)}` : `${formatBrl(budget.balanceCents)} restantes`}
+          </span>
+        </div>
+      </div>
+    </Card>
+  )
+}
+
+export function IncomeExpenseCards({ summary }: { summary: MonthlySummary }) {
+  const income = summary.incomeCents ?? null
+  return (
+    <div className="grid grid-cols-2 gap-4">
+      <Card heading="Receitas">
+        <span className="text-2xl font-bold text-success-text tabular-nums">{income === null ? '—' : formatBrl(income)}</span>
+        {income === null && <p className="mt-1 text-xs text-muted-foreground">Controle de receitas desligado</p>}
+      </Card>
+      <Card heading="Despesas">
+        <span className="text-2xl font-bold text-destructive-text tabular-nums">{formatBrl(summary.totalCents)}</span>
+      </Card>
+    </div>
+  )
+}
