@@ -2931,6 +2931,9 @@ components:
         id:
           type: string
           format: uuid
+        recurring:
+          type: boolean
+          description: "Receita fixa, que se repete todo mês"
         referenceMonth:
           type: string
           example: 2026-12
@@ -2941,6 +2944,7 @@ components:
       - date
       - description
       - id
+      - recurring
       - referenceMonth
     IncomeRequest:
       type: object
@@ -2964,6 +2968,10 @@ components:
           type: string
           maxLength: 120
           minLength: 0
+        recurring:
+          type: boolean
+          description: "Receita fixa, que se repete todo mês; sem o campo, a alteraç\
+            ão mantém o que já existe"
         referenceMonth:
           type: string
           description: "Mês do orçamento a que a receita pertence; sem ele, vale o\

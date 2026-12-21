@@ -16,6 +16,8 @@ class _$IncomeRequest extends IncomeRequest {
   @override
   final String description;
   @override
+  final bool? recurring;
+  @override
   final String? referenceMonth;
 
   factory _$IncomeRequest([void Function(IncomeRequestBuilder)? updates]) =>
@@ -26,6 +28,7 @@ class _$IncomeRequest extends IncomeRequest {
       this.categoryId,
       required this.date,
       required this.description,
+      this.recurring,
       this.referenceMonth})
       : super._();
   @override
@@ -43,6 +46,7 @@ class _$IncomeRequest extends IncomeRequest {
         categoryId == other.categoryId &&
         date == other.date &&
         description == other.description &&
+        recurring == other.recurring &&
         referenceMonth == other.referenceMonth;
   }
 
@@ -53,6 +57,7 @@ class _$IncomeRequest extends IncomeRequest {
     _$hash = $jc(_$hash, categoryId.hashCode);
     _$hash = $jc(_$hash, date.hashCode);
     _$hash = $jc(_$hash, description.hashCode);
+    _$hash = $jc(_$hash, recurring.hashCode);
     _$hash = $jc(_$hash, referenceMonth.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -65,6 +70,7 @@ class _$IncomeRequest extends IncomeRequest {
           ..add('categoryId', categoryId)
           ..add('date', date)
           ..add('description', description)
+          ..add('recurring', recurring)
           ..add('referenceMonth', referenceMonth))
         .toString();
   }
@@ -90,6 +96,10 @@ class IncomeRequestBuilder
   String? get description => _$this._description;
   set description(String? description) => _$this._description = description;
 
+  bool? _recurring;
+  bool? get recurring => _$this._recurring;
+  set recurring(bool? recurring) => _$this._recurring = recurring;
+
   String? _referenceMonth;
   String? get referenceMonth => _$this._referenceMonth;
   set referenceMonth(String? referenceMonth) =>
@@ -106,6 +116,7 @@ class IncomeRequestBuilder
       _categoryId = $v.categoryId;
       _date = $v.date;
       _description = $v.description;
+      _recurring = $v.recurring;
       _referenceMonth = $v.referenceMonth;
       _$v = null;
     }
@@ -135,6 +146,7 @@ class IncomeRequestBuilder
               date, r'IncomeRequest', 'date'),
           description: BuiltValueNullFieldError.checkNotNull(
               description, r'IncomeRequest', 'description'),
+          recurring: recurring,
           referenceMonth: referenceMonth,
         );
     replace(_$result);

@@ -18,6 +18,7 @@ part 'income.g.dart';
 /// * [date] 
 /// * [description] 
 /// * [id] 
+/// * [recurring] - Receita fixa, que se repete todo mês
 /// * [referenceMonth] 
 @BuiltValue()
 abstract class Income implements Built<Income, IncomeBuilder> {
@@ -39,6 +40,10 @@ abstract class Income implements Built<Income, IncomeBuilder> {
 
   @BuiltValueField(wireName: r'id')
   String get id;
+
+  /// Receita fixa, que se repete todo mês
+  @BuiltValueField(wireName: r'recurring')
+  bool get recurring;
 
   @BuiltValueField(wireName: r'referenceMonth')
   String get referenceMonth;
@@ -97,6 +102,11 @@ class _$IncomeSerializer implements PrimitiveSerializer<Income> {
     yield serializers.serialize(
       object.id,
       specifiedType: const FullType(String),
+    );
+    yield r'recurring';
+    yield serializers.serialize(
+      object.recurring,
+      specifiedType: const FullType(bool),
     );
     yield r'referenceMonth';
     yield serializers.serialize(
@@ -168,6 +178,13 @@ class _$IncomeSerializer implements PrimitiveSerializer<Income> {
             specifiedType: const FullType(String),
           ) as String;
           result.id = valueDes;
+          break;
+        case r'recurring':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.recurring = valueDes;
           break;
         case r'referenceMonth':
           final valueDes = serializers.deserialize(

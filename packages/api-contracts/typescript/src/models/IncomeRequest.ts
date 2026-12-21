@@ -36,6 +36,10 @@ export interface IncomeRequest {
      */
     description: string;
     /**
+     * Receita fixa, que se repete todo mês; sem o campo, a alteração mantém o que já existe
+     */
+    recurring?: boolean;
+    /**
      * Mês do orçamento a que a receita pertence; sem ele, vale o mês da data
      */
     referenceMonth?: string;
@@ -65,6 +69,7 @@ export function IncomeRequestFromJSONTyped(json: any, ignoreDiscriminator: boole
         'categoryId': json['categoryId'] == null ? undefined : json['categoryId'],
         'date': (json['date'] == null ? json['date'] : parseDate(json['date'])),
         'description': json['description'],
+        'recurring': json['recurring'] == null ? undefined : json['recurring'],
         'referenceMonth': json['referenceMonth'] == null ? undefined : json['referenceMonth'],
     };
 }
@@ -84,6 +89,7 @@ export function IncomeRequestToJSONTyped(value?: IncomeRequest | null, ignoreDis
         'categoryId': value['categoryId'],
         'date': value['date'] == null ? value['date'] : serializeDate(value['date']),
         'description': value['description'],
+        'recurring': value['recurring'],
         'referenceMonth': value['referenceMonth'],
     };
 }

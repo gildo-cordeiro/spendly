@@ -77,6 +77,7 @@ export const budget2026: Budget = { month: '2026-12', amountCents: 400000 }
 
 export const salary: Income = {
   id: 'i-1',
+  recurring: false,
   description: 'Salário',
   amountCents: 500000,
   date: new Date(2026, 11, 5),

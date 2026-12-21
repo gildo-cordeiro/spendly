@@ -14,6 +14,7 @@ Name | Type | Description | Notes
 **date** | [**Date**](Date.md) |  | 
 **description** | **String** |  | 
 **id** | **String** |  | 
+**recurring** | **bool** | Receita fixa, que se repete todo mês | 
 **referenceMonth** | **String** |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

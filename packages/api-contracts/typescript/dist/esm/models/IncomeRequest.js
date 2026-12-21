@@ -36,6 +36,7 @@ export function IncomeRequestFromJSONTyped(json, ignoreDiscriminator) {
         'categoryId': json['categoryId'] == null ? undefined : json['categoryId'],
         'date': (json['date'] == null ? json['date'] : parseDate(json['date'])),
         'description': json['description'],
+        'recurring': json['recurring'] == null ? undefined : json['recurring'],
         'referenceMonth': json['referenceMonth'] == null ? undefined : json['referenceMonth'],
     };
 }
@@ -51,6 +52,7 @@ export function IncomeRequestToJSONTyped(value, ignoreDiscriminator = false) {
         'categoryId': value['categoryId'],
         'date': value['date'] == null ? value['date'] : serializeDate(value['date']),
         'description': value['description'],
+        'recurring': value['recurring'],
         'referenceMonth': value['referenceMonth'],
     };
 }

@@ -11,6 +11,7 @@ import app.spendly.api.expense.repository.ExpenseRepository
 import app.spendly.api.recurring.domain.RecurringExpense
 import app.spendly.api.recurring.repository.RecurringExpenseRepository
 import app.spendly.api.recurring.service.FixedExpenseService
+import app.spendly.api.recurring.service.FixedIncomeService
 import app.spendly.api.sharedaccount.domain.Ownership
 import app.spendly.api.income.repository.IncomeRepository
 import app.spendly.api.user.repository.UserRepository
@@ -73,12 +74,14 @@ class MonthlySummaryService(
     private val budgets: BudgetRepository,
     private val recurring: RecurringExpenseRepository,
     private val fixedExpenses: FixedExpenseService,
+    private val fixedIncomes: FixedIncomeService,
     private val users: UserRepository,
 ) {
 
     @Transactional(readOnly = true)
     fun summarize(owner: Ownership, month: YearMonth): MonthlySummary {
         fixedExpenses.generateDue(owner)
+        fixedIncomes.generateDue(owner)
         val due = installments.findDueBetween(owner, month.atDay(1), month.atEndOfMonth())
         val upcoming = installments.findUpcomingPending(
             owner,

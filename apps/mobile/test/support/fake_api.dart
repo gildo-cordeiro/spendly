@@ -384,6 +384,7 @@ Map<String, Object?> incomeJson({
   'amountCents': amountCents,
   'date': date,
   'referenceMonth': referenceMonth,
+  'recurring': false,
   'createdAt': '2026-12-05T10:00:00Z',
 };
 

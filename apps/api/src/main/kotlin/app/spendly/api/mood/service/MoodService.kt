@@ -10,6 +10,7 @@ import app.spendly.api.goal.service.GoalStatus
 import app.spendly.api.income.repository.IncomeRepository
 import app.spendly.api.planning.service.GroupStatus
 import app.spendly.api.planning.service.PlanningService
+import app.spendly.api.recurring.service.FixedIncomeService
 import app.spendly.api.sharedaccount.domain.Ownership
 import java.time.LocalDate
 import java.time.YearMonth
@@ -50,6 +51,7 @@ class MoodService(
     private val installments: ExpenseInstallmentRepository,
     private val budgets: BudgetRepository,
     private val incomes: IncomeRepository,
+    private val fixedIncomes: FixedIncomeService,
     private val planning: PlanningService,
     private val goals: GoalService,
     private val properties: MoodProperties,
@@ -133,5 +135,8 @@ class MoodService(
         return progress.progressBasisPoints < expectedBasisPoints - properties.goalToleranceBasisPoints
     }
 
-    private fun incomeCents(owner: Ownership, month: YearMonth): Long = incomes.totalOfMonth(owner, month)
+    private fun incomeCents(owner: Ownership, month: YearMonth): Long {
+        fixedIncomes.generateDue(owner)
+        return incomes.totalOfMonth(owner, month)
+    }
 }
