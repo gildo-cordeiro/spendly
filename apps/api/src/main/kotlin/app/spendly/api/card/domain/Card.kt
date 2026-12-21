@@ -1,10 +1,10 @@
 package app.spendly.api.card.domain
 
+import app.spendly.api.persistence.UuidEntity
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
-import jakarta.persistence.Id
 import jakarta.persistence.Table
 import java.time.Instant
 import java.util.UUID
@@ -16,7 +16,7 @@ class Card(
     details: CardDetails,
     now: Instant,
     sharedAccountId: UUID? = null,
-) {
+) : UuidEntity() {
     @Column(name = "user_id", nullable = false, updatable = false)
     var userId: UUID = userId
         protected set
@@ -48,10 +48,6 @@ class Card(
 
     @Column(name = "shared_account_id", updatable = false)
     var sharedAccountId: UUID? = sharedAccountId
-        protected set
-
-    @Id
-    var id: UUID = UUID.randomUUID()
         protected set
 
     @Column(name = "archived_at")

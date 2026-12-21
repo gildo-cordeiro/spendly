@@ -1,9 +1,9 @@
 package app.spendly.api.expense.domain
 
 import app.spendly.api.expense.service.PlannedInstallment
+import app.spendly.api.persistence.UuidEntity
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
-import jakarta.persistence.Id
 import jakarta.persistence.Table
 import java.time.Instant
 import java.time.LocalDate
@@ -14,7 +14,7 @@ import java.util.UUID
 class ExpenseInstallment(
     expenseId: UUID,
     planned: PlannedInstallment,
-) {
+) : UuidEntity() {
     @Column(name = "expense_id", nullable = false, updatable = false)
     var expenseId: UUID = expenseId
         protected set
@@ -29,10 +29,6 @@ class ExpenseInstallment(
 
     @Column(name = "due_date", nullable = false, updatable = false)
     var dueDate: LocalDate = planned.dueDate
-        protected set
-
-    @Id
-    var id: UUID = UUID.randomUUID()
         protected set
 
     @Column(name = "paid_at")

@@ -1,8 +1,8 @@
 package app.spendly.api.auth.domain
 
+import app.spendly.api.persistence.UuidEntity
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
-import jakarta.persistence.Id
 import jakarta.persistence.Table
 import java.time.Instant
 import java.util.UUID
@@ -13,17 +13,13 @@ internal class AuthSession(
     userId: UUID,
     deviceName: String?,
     now: Instant,
-) {
+) : UuidEntity() {
     @Column(name = "user_id", nullable = false)
     var userId: UUID = userId
         protected set
 
     @Column(name = "device_name")
     var deviceName: String? = deviceName
-        protected set
-
-    @Id
-    var id: UUID = UUID.randomUUID()
         protected set
 
     @Column(name = "created_at", nullable = false)
