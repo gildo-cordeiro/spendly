@@ -279,7 +279,14 @@ class _CategoryRow extends StatelessWidget {
                 )
               : null,
         ),
-        trailing: isIncome || spending == null
+        trailing: isIncome
+            ? Text(
+                amount,
+                style: textTheme.bodySmall?.copyWith(
+                  color: context.palette.textSecondary,
+                ),
+              )
+            : spending == null
             ? null
             : Text(
                 amount,

@@ -157,6 +157,27 @@ void main() {
     expect(find.text('Categoria salva.'), findsOneWidget);
   });
 
+  testWidgets('receita em uso só oferece arquivar', (tester) async {
+    api.on(
+      'DELETE /v1/categories/$salaryId',
+      (_) => (409, problem(409, 'CATEGORY_IN_USE')),
+    );
+    await pumpPage(tester);
+
+    await tester.tap(semanticsLabel('Salário, Receita'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tipo'), findsNothing);
+    expect(find.text('Grupo 50/30/20'), findsNothing);
+    await tester.ensureVisible(find.text('Excluir categoria'));
+    await tester.tap(find.text('Excluir categoria'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Excluir'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('"Salário" tem receitas'), findsOneWidget);
+    expect(find.text('Mover despesas e excluir'), findsNothing);
+  });
+
   testWidgets('pede o grupo antes de salvar', (tester) async {
     await pumpPage(tester);
 
