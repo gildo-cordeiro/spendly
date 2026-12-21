@@ -39,6 +39,10 @@ export interface ExpenseRequest {
      * Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
      */
     paymentMethod: ExpenseRequestPaymentMethodEnum;
+    /**
+     * Despesa fixa: repete todo mês, sem parcelas. A API gera o lançamento de cada mês e usa a fixa na previsão de compromissos do Resumo. Ausente equivale a falso.
+     */
+    recurring?: boolean;
 }
 /**
  * @export

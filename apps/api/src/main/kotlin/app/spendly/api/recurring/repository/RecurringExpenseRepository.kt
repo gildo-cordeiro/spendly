@@ -2,8 +2,13 @@ package app.spendly.api.recurring.repository
 
 import app.spendly.api.recurring.domain.RecurringExpense
 import app.spendly.api.sharedaccount.domain.Ownership
+import jakarta.persistence.LockModeType
+import java.time.LocalDate
+import java.time.Instant
 import java.util.UUID
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Lock
+import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 
 internal const val RECURRING_OWNED =
@@ -20,4 +25,29 @@ interface RecurringExpenseRepository : JpaRepository<RecurringExpense, UUID> {
             "order by r.dayOfMonth, lower(r.description)",
     )
     fun findOfOwner(owner: Ownership, includeInactive: Boolean): List<RecurringExpense>
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query(
+        "select r from RecurringExpense r where $RECURRING_OWNED and r.active = true " +
+            "and r.lastGeneratedMonth < :currentMonth",
+    )
+    fun findDueForGeneration(owner: Ownership, currentMonth: LocalDate): List<RecurringExpense>
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select r from RecurringExpense r where r.id = :id and $RECURRING_OWNED")
+    fun findOwnedForUpdate(id: UUID, owner: Ownership): RecurringExpense?
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select r from RecurringExpense r where r.id = :id")
+    fun findByIdForUpdate(id: UUID): RecurringExpense?
+
+    @Query(
+        "select count(r) > 0 from RecurringExpense r where $RECURRING_OWNED and r.active = true " +
+            "and r.lastGeneratedMonth < :currentMonth",
+    )
+    fun existsDueForGeneration(owner: Ownership, currentMonth: LocalDate): Boolean
+
+    @Modifying
+    @Query("update RecurringExpense r set r.categoryId = :to, r.updatedAt = :now where r.categoryId = :from")
+    fun moveCategory(from: UUID, to: UUID, now: Instant): Int
 }

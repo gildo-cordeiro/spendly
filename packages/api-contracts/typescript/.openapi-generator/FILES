@@ -60,9 +60,6 @@ docs/PlansApi.md
 docs/Preferences.md
 docs/PreferencesRequest.md
 docs/RecurringCommitment.md
-docs/RecurringExpense.md
-docs/RecurringExpenseRequest.md
-docs/RecurringExpensesApi.md
 docs/RefreshTokenRequest.md
 docs/RegisterRequest.md
 docs/RegistrantShare.md
@@ -89,7 +86,6 @@ src/apis/HistoryApi.ts
 src/apis/IncomesApi.ts
 src/apis/MoodApi.ts
 src/apis/PlansApi.ts
-src/apis/RecurringExpensesApi.ts
 src/apis/SharedAccountApi.ts
 src/apis/SummariesApi.ts
 src/apis/index.ts
@@ -143,8 +139,6 @@ src/models/PlanRequest.ts
 src/models/Preferences.ts
 src/models/PreferencesRequest.ts
 src/models/RecurringCommitment.ts
-src/models/RecurringExpense.ts
-src/models/RecurringExpenseRequest.ts
 src/models/RefreshTokenRequest.ts
 src/models/RegisterRequest.ts
 src/models/RegistrantShare.ts

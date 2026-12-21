@@ -101,6 +101,8 @@ class _$Expense extends Expense {
   @override
   final ExpensePaymentMethodEnum paymentMethod;
   @override
+  final bool recurring;
+  @override
   final ExpenseAuthor registeredBy;
 
   factory _$Expense([void Function(ExpenseBuilder)? updates]) =>
@@ -116,6 +118,7 @@ class _$Expense extends Expense {
       required this.installmentCount,
       required this.installments,
       required this.paymentMethod,
+      required this.recurring,
       required this.registeredBy})
       : super._();
   @override
@@ -138,6 +141,7 @@ class _$Expense extends Expense {
         installmentCount == other.installmentCount &&
         installments == other.installments &&
         paymentMethod == other.paymentMethod &&
+        recurring == other.recurring &&
         registeredBy == other.registeredBy;
   }
 
@@ -153,6 +157,7 @@ class _$Expense extends Expense {
     _$hash = $jc(_$hash, installmentCount.hashCode);
     _$hash = $jc(_$hash, installments.hashCode);
     _$hash = $jc(_$hash, paymentMethod.hashCode);
+    _$hash = $jc(_$hash, recurring.hashCode);
     _$hash = $jc(_$hash, registeredBy.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -170,6 +175,7 @@ class _$Expense extends Expense {
           ..add('installmentCount', installmentCount)
           ..add('installments', installments)
           ..add('paymentMethod', paymentMethod)
+          ..add('recurring', recurring)
           ..add('registeredBy', registeredBy))
         .toString();
   }
@@ -218,6 +224,10 @@ class ExpenseBuilder implements Builder<Expense, ExpenseBuilder> {
   set paymentMethod(ExpensePaymentMethodEnum? paymentMethod) =>
       _$this._paymentMethod = paymentMethod;
 
+  bool? _recurring;
+  bool? get recurring => _$this._recurring;
+  set recurring(bool? recurring) => _$this._recurring = recurring;
+
   ExpenseAuthorBuilder? _registeredBy;
   ExpenseAuthorBuilder get registeredBy =>
       _$this._registeredBy ??= ExpenseAuthorBuilder();
@@ -240,6 +250,7 @@ class ExpenseBuilder implements Builder<Expense, ExpenseBuilder> {
       _installmentCount = $v.installmentCount;
       _installments = $v.installments.toBuilder();
       _paymentMethod = $v.paymentMethod;
+      _recurring = $v.recurring;
       _registeredBy = $v.registeredBy.toBuilder();
       _$v = null;
     }
@@ -279,6 +290,8 @@ class ExpenseBuilder implements Builder<Expense, ExpenseBuilder> {
             installments: installments.build(),
             paymentMethod: BuiltValueNullFieldError.checkNotNull(
                 paymentMethod, r'Expense', 'paymentMethod'),
+            recurring: BuiltValueNullFieldError.checkNotNull(
+                recurring, r'Expense', 'recurring'),
             registeredBy: registeredBy.build(),
           );
     } catch (_) {

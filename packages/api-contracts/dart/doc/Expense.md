@@ -17,6 +17,7 @@ Name | Type | Description | Notes
 **installmentCount** | **int** |  | 
 **installments** | [**BuiltList&lt;Installment&gt;**](Installment.md) | Parcelas em ordem; compra à vista tem uma só | 
 **paymentMethod** | **String** | Forma de pagamento: crédito, débito, PIX, dinheiro ou outros | 
+**recurring** | **bool** | Despesa fixa, que se repete todo mês | 
 **registeredBy** | [**ExpenseAuthor**](ExpenseAuthor.md) |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

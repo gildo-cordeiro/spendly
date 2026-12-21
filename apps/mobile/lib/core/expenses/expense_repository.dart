@@ -452,64 +452,6 @@ class ExpenseRepository {
         ),
       );
 
-  Future<List<RecurringExpense>> listRecurringExpenses({
-    bool includeInactive = false,
-  }) async {
-    final items = await _auth.authorized(
-      (api, headers) => api.getRecurringExpensesApi().listRecurringExpenses(
-        includeInactive: includeInactive,
-        profile: _profile,
-        headers: headers,
-      ),
-    );
-    return items.toList();
-  }
-
-  Future<RecurringExpense> createRecurringExpense(
-    RecurringExpenseRequest request,
-  ) => _changing(
-    _auth.authorized(
-      (api, headers) => api.getRecurringExpensesApi().createRecurringExpense(
-        recurringExpenseRequest: request,
-        profile: _profile,
-        headers: headers,
-      ),
-    ),
-  );
-
-  Future<RecurringExpense> updateRecurringExpense(
-    String id,
-    RecurringExpenseRequest request,
-  ) => _changing(
-    _auth.authorized(
-      (api, headers) => api.getRecurringExpensesApi().updateRecurringExpense(
-        id: id,
-        recurringExpenseRequest: request,
-        profile: _profile,
-        headers: headers,
-      ),
-    ),
-  );
-
-  Future<RecurringExpense> setRecurringExpenseActive(
-    String id, {
-    required bool active,
-  }) => _changing(
-    _auth.authorized(
-      (api, headers) => active
-          ? api.getRecurringExpensesApi().activateRecurringExpense(
-              id: id,
-              profile: _profile,
-              headers: headers,
-            )
-          : api.getRecurringExpensesApi().deactivateRecurringExpense(
-              id: id,
-              profile: _profile,
-              headers: headers,
-            ),
-    ),
-  );
-
   Future<T> _changing<T>(Future<T> request) async {
     final result = await request;
     if (!_changes.isClosed) {

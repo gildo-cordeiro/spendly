@@ -36,6 +36,7 @@ export function ExpenseForm({ categories, expense, defaultDate, onSubmit, onCanc
   const [paymentMethod, setPaymentMethod] = useState<string>(expense?.paymentMethod ?? '')
   const [date, setDate] = useState(expense ? toIsoDate(expense.date) : defaultDate)
   const [installmentCount, setInstallmentCount] = useState(String(expense?.installmentCount ?? 1))
+  const [recurring, setRecurring] = useState(expense?.recurring ?? false)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string>()
   const [submitting, setSubmitting] = useState(false)
@@ -69,6 +70,7 @@ export function ExpenseForm({ categories, expense, defaultDate, onSubmit, onCanc
     if (!Number.isInteger(count) || count < 1 || count > maxInstallments) {
       found.installmentCount = `Use um número de 1 a ${maxInstallments}.`
     }
+    if (recurring && count !== 1) found.installmentCount = 'Despesa fixa é à vista: use 1 parcela.'
     setErrors(found)
     setFormError(undefined)
     if (
@@ -89,6 +91,7 @@ export function ExpenseForm({ categories, expense, defaultDate, onSubmit, onCanc
         paymentMethod,
         date: parsedDate,
         installmentCount: count,
+        recurring,
       })
     } catch (error) {
       setSubmitting(false)
@@ -172,6 +175,20 @@ export function ExpenseForm({ categories, expense, defaultDate, onSubmit, onCanc
           disabled={hasPaidInstallments}
         />
       </div>
+      <label className="flex items-start gap-3 rounded-xl border border-border/70 p-3 text-sm">
+        <input
+          type="checkbox"
+          className="mt-0.5 size-4 accent-primary"
+          checked={recurring}
+          onChange={(event) => setRecurring(event.target.checked)}
+        />
+        <span className="flex flex-col">
+          <span className="font-medium">Despesa fixa</span>
+          <span className="text-xs text-muted-foreground">
+            Repete todo mês, no mesmo dia, e entra na previsão de compromissos do Resumo. Só à vista.
+          </span>
+        </span>
+      </label>
       <div className="flex flex-wrap justify-end gap-3 border-t border-border/70 pt-5">
         <Button variant="secondary" onClick={onCancel} disabled={submitting}>
           Cancelar

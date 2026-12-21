@@ -1,6 +1,6 @@
 # 0033. Despesas fixas e total comprometido
 
-- Status: aceito
+- Status: substituído em parte pelo [0034](0034-despesa-fixa-no-formulario.md)
 - Data: 2026-12-20
 
 ## Contexto

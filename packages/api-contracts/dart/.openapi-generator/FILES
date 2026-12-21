@@ -61,9 +61,6 @@ doc/PlansApi.md
 doc/Preferences.md
 doc/PreferencesRequest.md
 doc/RecurringCommitment.md
-doc/RecurringExpense.md
-doc/RecurringExpenseRequest.md
-doc/RecurringExpensesApi.md
 doc/RefreshTokenRequest.md
 doc/RegisterRequest.md
 doc/RegistrantShare.md
@@ -91,7 +88,6 @@ lib/src/api/history_api.dart
 lib/src/api/incomes_api.dart
 lib/src/api/mood_api.dart
 lib/src/api/plans_api.dart
-lib/src/api/recurring_expenses_api.dart
 lib/src/api/shared_account_api.dart
 lib/src/api/summaries_api.dart
 lib/src/api_util.dart
@@ -151,8 +147,6 @@ lib/src/model/plan_request.dart
 lib/src/model/preferences.dart
 lib/src/model/preferences_request.dart
 lib/src/model/recurring_commitment.dart
-lib/src/model/recurring_expense.dart
-lib/src/model/recurring_expense_request.dart
 lib/src/model/refresh_token_request.dart
 lib/src/model/register_request.dart
 lib/src/model/registrant_share.dart

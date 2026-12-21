@@ -11,6 +11,7 @@ import app.spendly.api.expense.domain.PaymentMethod
 import app.spendly.api.expense.repository.ExpenseFilters
 import app.spendly.api.expense.repository.ExpenseInstallmentRepository
 import app.spendly.api.expense.repository.ExpenseRepository
+import app.spendly.api.recurring.service.FixedExpenseService
 import app.spendly.api.sharedaccount.domain.Ownership
 import java.time.Instant
 import java.time.LocalDate
@@ -28,6 +29,7 @@ class ExpenseService(
     private val expenses: ExpenseRepository,
     private val installments: ExpenseInstallmentRepository,
     private val categories: CategoryRepository,
+    private val fixedExpenses: FixedExpenseService,
 ) {
 
     @Transactional(readOnly = true)
@@ -37,6 +39,7 @@ class ExpenseService(
         categoryId: UUID?,
         paymentMethod: PaymentMethod?,
     ): List<MonthlyExpense> {
+        fixedExpenses.generateDue(owner)
         val dueInMonth = installments.findDueBetween(owner, month.atDay(1), month.atEndOfMonth())
             .associateBy { it.expenseId }
         if (dueInMonth.isEmpty()) return emptyList()
@@ -52,6 +55,7 @@ class ExpenseService(
 
     @Transactional(readOnly = true)
     fun daily(owner: Ownership, date: LocalDate): List<MonthlyExpense> {
+        fixedExpenses.generateDue(owner)
         val dueOnDate = installments.findDueBetween(owner, date, date).associateBy { it.expenseId }
         val registeredIds = expenses.findIdsRegisteredBetween(
             owner,
@@ -75,6 +79,7 @@ class ExpenseService(
         ensureInstallmentsCoverAmount(details)
         val expense = expenses.save(Expense(owner.userId, details, Instant.now(), owner.sharedAccountId))
         createInstallments(expense)
+        fixedExpenses.sync(owner, expense, details.recurring ?: false)
         return expense
     }
 
@@ -93,6 +98,7 @@ class ExpenseService(
         }
         expense.update(details, Instant.now())
         if (replanned) createInstallments(expense)
+        fixedExpenses.sync(owner, expense, details.recurring)
         return expense
     }
 
@@ -102,6 +108,8 @@ class ExpenseService(
         ensureNoPaidInstallment(expense)
         installments.deleteByExpenseId(expense.id)
         expenses.delete(expense)
+        expenses.flush()
+        fixedExpenses.afterDelete(expense)
     }
 
     @Transactional

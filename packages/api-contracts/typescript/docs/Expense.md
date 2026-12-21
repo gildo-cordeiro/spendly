@@ -15,6 +15,7 @@ Name | Type
 `installmentCount` | number
 `installments` | [Array&lt;Installment&gt;](Installment.md)
 `paymentMethod` | string
+`recurring` | boolean
 `registeredBy` | [ExpenseAuthor](ExpenseAuthor.md)
 
 ## Example
@@ -33,6 +34,7 @@ const example = {
   "installmentCount": null,
   "installments": null,
   "paymentMethod": null,
+  "recurring": null,
   "registeredBy": null,
 } satisfies Expense
 

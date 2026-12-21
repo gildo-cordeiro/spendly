@@ -25,6 +25,7 @@ part 'expense.g.dart';
 /// * [installmentCount] 
 /// * [installments] - Parcelas em ordem; compra à vista tem uma só
 /// * [paymentMethod] - Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
+/// * [recurring] - Despesa fixa, que se repete todo mês
 /// * [registeredBy] 
 @BuiltValue()
 abstract class Expense implements Built<Expense, ExpenseBuilder> {
@@ -58,6 +59,10 @@ abstract class Expense implements Built<Expense, ExpenseBuilder> {
   @BuiltValueField(wireName: r'paymentMethod')
   ExpensePaymentMethodEnum get paymentMethod;
   // enum paymentMethodEnum {  CREDIT,  DEBIT,  PIX,  CASH,  OTHER,  };
+
+  /// Despesa fixa, que se repete todo mês
+  @BuiltValueField(wireName: r'recurring')
+  bool get recurring;
 
   @BuiltValueField(wireName: r'registeredBy')
   ExpenseAuthor get registeredBy;
@@ -129,6 +134,11 @@ class _$ExpenseSerializer implements PrimitiveSerializer<Expense> {
     yield serializers.serialize(
       object.paymentMethod,
       specifiedType: const FullType(ExpensePaymentMethodEnum),
+    );
+    yield r'recurring';
+    yield serializers.serialize(
+      object.recurring,
+      specifiedType: const FullType(bool),
     );
     yield r'registeredBy';
     yield serializers.serialize(
@@ -220,6 +230,13 @@ class _$ExpenseSerializer implements PrimitiveSerializer<Expense> {
             specifiedType: const FullType(ExpensePaymentMethodEnum),
           ) as ExpensePaymentMethodEnum;
           result.paymentMethod = valueDes;
+          break;
+        case r'recurring':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.recurring = valueDes;
           break;
         case r'registeredBy':
           final valueDes = serializers.deserialize(

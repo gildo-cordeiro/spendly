@@ -47,8 +47,6 @@ export * from './PlanRequest';
 export * from './Preferences';
 export * from './PreferencesRequest';
 export * from './RecurringCommitment';
-export * from './RecurringExpense';
-export * from './RecurringExpenseRequest';
 export * from './RefreshTokenRequest';
 export * from './RegisterRequest';
 export * from './RegistrantShare';

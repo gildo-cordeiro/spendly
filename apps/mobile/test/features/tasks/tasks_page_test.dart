@@ -202,9 +202,37 @@ void main() {
       'description': 'Mercado',
       'installmentCount': 1,
       'paymentMethod': 'PIX',
+      'recurring': false,
     });
     expect(find.text('Despesa salva.'), findsOneWidget);
     expect(find.text('Mercado'), findsOneWidget);
+  });
+
+  testWidgets('marca a despesa como fixa e manda à vista', (tester) async {
+    api.on(list, (_) => (200, <Object>[]));
+    api.on(create, (_) => (201, expenseJson()));
+    await pumpTasks(tester);
+
+    await tester.tap(find.text('Nova despesa'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Descrição'), 'Aluguel');
+    await tester.enterText(field('Valor total'), '150000');
+    await tester.tap(find.byType(CategoryPickerField));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Alimentação'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pix'));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Despesa fixa'));
+    await tester.tap(find.text('Despesa fixa'));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Salvar despesa'));
+    await tester.tap(find.text('Salvar despesa'));
+    await tester.pumpAndSettle();
+
+    final body = api.requestsTo(create).single.data as Map<String, dynamic>;
+    expect(body['recurring'], isTrue);
+    expect(body['installmentCount'], 1);
   });
 
   testWidgets('abre os detalhes e edita a despesa', (tester) async {

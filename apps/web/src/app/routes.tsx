@@ -10,7 +10,6 @@ import { CategoriesPage } from '../pages/categories/CategoriesPage'
 import { DashboardPage } from '../pages/dashboard/DashboardPage'
 import { ExpensesPage } from '../pages/expenses/ExpensesPage'
 import { GoalsPage } from '../pages/goals/GoalsPage'
-import { RecurringPage } from '../pages/recurring/RecurringPage'
 import { SettingsPage } from '../pages/settings/SettingsPage'
 import { PlaceholderPage } from '../pages/PlaceholderPage'
 import { PlanningPage } from '../pages/planning/PlanningPage'
@@ -48,10 +47,6 @@ export const routes: RouteObject[] = [
       {
         path: 'metas',
         element: <GoalsPage />,
-      },
-      {
-        path: 'despesas-fixas',
-        element: <RecurringPage />,
       },
       {
         path: 'conta-compartilhada',

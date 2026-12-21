@@ -55,6 +55,10 @@ export interface Expense {
      */
     paymentMethod: ExpensePaymentMethodEnum;
     /**
+     * Despesa fixa, que se repete todo mês
+     */
+    recurring: boolean;
+    /**
      *
      */
     registeredBy: ExpenseAuthor;
