@@ -14,6 +14,7 @@ const list = 'GET /v1/categories';
 const spending = 'GET /v1/categories/spending';
 const foodId = 'c0000000-0000-4000-8000-000000000001';
 const leisureId = 'c0000000-0000-4000-8000-000000000002';
+const salaryId = 'c0000000-0000-4000-8000-000000000009';
 
 Finder semanticsLabel(String label) => find.byWidgetPredicate(
   (widget) => widget is Semantics && widget.properties.label == label,
@@ -27,24 +28,34 @@ void main() {
     api = FakeApi()
       ..on(
         list,
-        (_) => (
+        (request) => (
           200,
-          [
-            categoryJson(),
-            categoryJson(
-              id: leisureId,
-              name: 'Lazer',
-              icon: 'sports_esports',
-              budgetGroup: 'WANTS',
-            ),
-            categoryJson(
-              id: 'c0000000-0000-4000-8000-000000000003',
-              name: 'Viagens',
-              icon: 'flight',
-              budgetGroup: 'WANTS',
-              archived: true,
-            ),
-          ],
+          request.queryParameters['kind'] == 'INCOME'
+              ? [
+                  categoryJson(
+                    id: salaryId,
+                    name: 'Salário',
+                    icon: 'payments',
+                    budgetGroup: 'UNCLASSIFIED',
+                    kind: 'INCOME',
+                  ),
+                ]
+              : [
+                  categoryJson(),
+                  categoryJson(
+                    id: leisureId,
+                    name: 'Lazer',
+                    icon: 'sports_esports',
+                    budgetGroup: 'WANTS',
+                  ),
+                  categoryJson(
+                    id: 'c0000000-0000-4000-8000-000000000003',
+                    name: 'Viagens',
+                    icon: 'flight',
+                    budgetGroup: 'WANTS',
+                    archived: true,
+                  ),
+                ],
         ),
       )
       ..on(spending, (_) => (200, [categorySpendingJson(totalCents: 30000)]));
@@ -73,6 +84,8 @@ void main() {
     expect(find.text('DESEJOS'), findsOneWidget);
     expect(semanticsLabel('Alimentação, R\$ 300,00'), findsOneWidget);
     expect(semanticsLabel('Lazer, Sem gastos'), findsOneWidget);
+    expect(find.text('RECEITAS'), findsOneWidget);
+    expect(semanticsLabel('Salário, Receita'), findsOneWidget);
     expect(find.text('Arquivadas (1)'), findsOneWidget);
     expect(find.text('Viagens'), findsNothing);
 
@@ -103,10 +116,45 @@ void main() {
       'budgetGroup': 'WANTS',
       'color': '#D46BA3',
       'icon': 'pets',
+      'kind': 'EXPENSE',
       'name': 'Pets',
     });
     expect(find.text('Categoria salva.'), findsOneWidget);
-    expect(api.requestsTo(list), hasLength(2));
+    expect(api.requestsTo(list), hasLength(4));
+  });
+
+  testWidgets('cria uma categoria de receita sem grupo 50/30/20', (
+    tester,
+  ) async {
+    api.on(
+      'POST /v1/categories',
+      (_) => (
+        201,
+        categoryJson(
+          name: 'Freela',
+          kind: 'INCOME',
+          budgetGroup: 'UNCLASSIFIED',
+        ),
+      ),
+    );
+    await pumpPage(tester);
+
+    await tester.tap(find.text('Nova categoria'));
+    await tester.pumpAndSettle();
+    await tester.tap(semanticsLabel('Receita'));
+    await tester.pump();
+    expect(find.text('Grupo 50/30/20'), findsNothing);
+    await tester.enterText(find.byType(TextFormField), 'Freela');
+    await tester.ensureVisible(find.text('Salvar categoria'));
+    await tester.tap(find.text('Salvar categoria'));
+    await tester.pumpAndSettle();
+
+    final body =
+        api.requestsTo('POST /v1/categories').single.data
+            as Map<String, Object?>;
+    expect(body['kind'], 'INCOME');
+    expect(body.containsKey('budgetGroup'), isFalse);
+    expect(find.text('Categoria salva.'), findsOneWidget);
   });
 
   testWidgets('pede o grupo antes de salvar', (tester) async {

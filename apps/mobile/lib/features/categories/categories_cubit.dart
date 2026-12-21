@@ -16,6 +16,7 @@ final class CategoriesState extends Equatable {
     required this.month,
     this.status = CategoriesStatus.loading,
     this.categories,
+    this.incomeCategories,
     this.spentCents,
     this.message,
   });
@@ -23,6 +24,7 @@ final class CategoriesState extends Equatable {
   final ReferenceMonth month;
   final CategoriesStatus status;
   final List<Category>? categories;
+  final List<Category>? incomeCategories;
 
   /// Total gasto no mês por id de categoria; categoria sem despesa no mês fica de fora.
   /// Nulo enquanto o mês não carregou, para não confundir "sem dados" com "sem gastos".
@@ -34,13 +36,27 @@ final class CategoriesState extends Equatable {
       if (!category.archived) category,
   ];
 
+  List<Category> get activeIncome => [
+    for (final category in incomeCategories ?? const <Category>[])
+      if (!category.archived) category,
+  ];
+
   List<Category> get archived => [
-    for (final category in categories ?? const <Category>[])
+    for (final category in [...?categories, ...?incomeCategories])
       if (category.archived) category,
   ];
 
+  List<Category> get all => [...?categories, ...?incomeCategories];
+
   @override
-  List<Object?> get props => [month, status, categories, spentCents, message];
+  List<Object?> get props => [
+    month,
+    status,
+    categories,
+    incomeCategories,
+    spentCents,
+    message,
+  ];
 }
 
 class CategoriesCubit extends Cubit<CategoriesState>
@@ -58,19 +74,26 @@ class CategoriesCubit extends Cubit<CategoriesState>
     final request = ++_request;
     final target = month ?? state.month;
     final kept = state.categories;
+    final keptIncome = state.incomeCategories;
     final keptSpending = target == state.month ? state.spentCents : null;
     safeEmit(
       CategoriesState(
         month: target,
         categories: kept,
+        incomeCategories: keptIncome,
         spentCents: keptSpending,
       ),
     );
     final categoriesRequest = _repository.listCategories(includeArchived: true);
+    final incomeRequest = _repository.listCategories(
+      includeArchived: true,
+      kind: CategoryKind.income,
+    );
     final spendingRequest = _repository.categorySpending(target);
     try {
-      await Future.wait([categoriesRequest, spendingRequest]);
+      await Future.wait([categoriesRequest, incomeRequest, spendingRequest]);
       final categories = await categoriesRequest;
+      final incomeCategories = await incomeRequest;
       final spending = await spendingRequest;
       if (request == _request) {
         safeEmit(
@@ -78,6 +101,7 @@ class CategoriesCubit extends Cubit<CategoriesState>
             month: target,
             status: CategoriesStatus.loaded,
             categories: categories,
+            incomeCategories: incomeCategories,
             spentCents: {
               for (final item in spending) item.category.id: item.totalCents,
             },
@@ -91,6 +115,7 @@ class CategoriesCubit extends Cubit<CategoriesState>
             month: target,
             status: CategoriesStatus.failed,
             categories: kept,
+            incomeCategories: keptIncome,
             spentCents: keptSpending,
             message: failure.message,
           ),

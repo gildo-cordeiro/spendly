@@ -65,7 +65,13 @@ class _CategoryFormViewState extends State<CategoryFormView> {
   late String _color =
       widget.category?.color ?? categoryColorOptions.keys.first;
   late String _icon = widget.category?.icon ?? 'category';
-  late String? _budgetGroup = widget.category?.budgetGroup.name;
+  late String _kind =
+      widget.category?.kind.name ?? CategoryKindEnum.EXPENSE.name;
+  late String? _budgetGroup = widget.category?.kind == CategoryKindEnum.INCOME
+      ? null
+      : widget.category?.budgetGroup.name;
+
+  bool get _isIncome => _kind == CategoryKindEnum.INCOME.name;
 
   @override
   void dispose() {
@@ -74,7 +80,8 @@ class _CategoryFormViewState extends State<CategoryFormView> {
   }
 
   void _save() {
-    if (!_formKey.currentState!.validate() || _budgetGroup == null) {
+    if (!_formKey.currentState!.validate() ||
+        (!_isIncome && _budgetGroup == null)) {
       return;
     }
     context.read<CategoryFormCubit>().save(
@@ -83,7 +90,10 @@ class _CategoryFormViewState extends State<CategoryFormView> {
           ..name = _name.text.trim()
           ..color = _color
           ..icon = _icon
-          ..budgetGroup = CategoryRequestBudgetGroupEnum.valueOf(_budgetGroup!),
+          ..kind = CategoryRequestKindEnum.valueOf(_kind)
+          ..budgetGroup = _isIncome
+              ? null
+              : CategoryRequestBudgetGroupEnum.valueOf(_budgetGroup!),
       ),
     );
   }
@@ -122,13 +132,18 @@ class _CategoryFormViewState extends State<CategoryFormView> {
     final current = widget.category!;
     final targets = [
       for (final category in widget.categories)
-        if (!category.archived && category.id != current.id) category,
+        if (!category.archived &&
+            category.id != current.id &&
+            category.kind == CategoryKindEnum.EXPENSE)
+          category,
     ];
     final choice = await showModalBottomSheet<_InUseChoice>(
       context: context,
       showDragHandle: true,
-      builder: (_) =>
-          _InUseSheet(category: current, canMove: targets.isNotEmpty),
+      builder: (_) => _InUseSheet(
+        category: current,
+        canMove: current.kind == CategoryKindEnum.EXPENSE && targets.isNotEmpty,
+      ),
     );
     cubit.dismissInUse();
     if (!mounted || choice == null) {
@@ -217,25 +232,48 @@ class _CategoryFormViewState extends State<CategoryFormView> {
                         LengthLimitingTextInputFormatter(_maxName),
                       ],
                     ),
-                    gap,
-                    ChoiceField(
-                      label: 'Grupo 50/30/20',
-                      options: [
-                        for (final MapEntry(:key, :value)
-                            in budgetGroupLabels.entries)
+                    if (editing == null) ...[
+                      gap,
+                      ChoiceField(
+                        label: 'Tipo',
+                        options: const [
                           ChoiceOption(
-                            value: key.name,
-                            label: value,
-                            icon: budgetGroupIcons[key.name],
+                            value: 'EXPENSE',
+                            label: 'Despesa',
+                            icon: Icons.north_east,
                           ),
-                      ],
-                      value: _budgetGroup,
-                      requiredMessage: 'Escolha o grupo.',
-                      errorText: fieldErrors['budgetGroup'],
-                      enabled: enabled,
-                      onChanged: (group) =>
-                          setState(() => _budgetGroup = group),
-                    ),
+                          ChoiceOption(
+                            value: 'INCOME',
+                            label: 'Receita',
+                            icon: Icons.south_west,
+                          ),
+                        ],
+                        value: _kind,
+                        enabled: enabled,
+                        onChanged: (kind) => setState(() => _kind = kind),
+                      ),
+                    ],
+                    if (!_isIncome) ...[
+                      gap,
+                      ChoiceField(
+                        label: 'Grupo 50/30/20',
+                        options: [
+                          for (final MapEntry(:key, :value)
+                              in budgetGroupLabels.entries)
+                            ChoiceOption(
+                              value: key.name,
+                              label: value,
+                              icon: budgetGroupIcons[key.name],
+                            ),
+                        ],
+                        value: _budgetGroup,
+                        requiredMessage: 'Escolha o grupo.',
+                        errorText: fieldErrors['budgetGroup'],
+                        enabled: enabled,
+                        onChanged: (group) =>
+                            setState(() => _budgetGroup = group),
+                      ),
+                    ],
                     gap,
                     _ColorField(
                       value: _color,
@@ -562,14 +600,18 @@ class _InUseSheet extends StatelessWidget {
             Semantics(
               header: true,
               child: Text(
-                '"${category.name}" tem despesas',
+                category.kind == CategoryKindEnum.INCOME
+                    ? '"${category.name}" tem receitas'
+                    : '"${category.name}" tem despesas',
                 style: textTheme.titleLarge,
               ),
             ),
             const SizedBox(height: SpendlySpacing.sm),
             Text(
-              'Arquive para manter o histórico nela, ou mova as despesas para '
-              'outra categoria e exclua esta.',
+              canMove
+                  ? 'Arquive para manter o histórico nela, ou mova as despesas '
+                        'para outra categoria e exclua esta.'
+                  : 'Arquive para manter o histórico nela.',
               style: textTheme.bodyMedium?.copyWith(
                 color: context.palette.textSecondary,
               ),

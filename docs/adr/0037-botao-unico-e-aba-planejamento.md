@@ -21,6 +21,8 @@ planejamento numa aba própria.
 
 ## Consequências
 
-- Categorias de receita só podem ser escolhidas no app por ora; criar ou editar categorias de receita fica para
-  depois (as três iniciais já existem).
+- A tela Categorias lista as categorias de receita numa seção "Receitas". O formulário de nova categoria pergunta o
+  tipo (despesa ou receita) e, para receita, esconde o grupo 50/30/20. O tipo não muda depois de criada, e categoria
+  de receita em uso só pode ser arquivada (não há "mover receitas").
+- As listas rolam com folga embaixo para o botão "+" não cobrir o último item (inclusive no Planejamento).
 - Na web, o mesmo botão "+" fica fixo no layout e abre o formulário de despesa ou de receita numa janela; ao salvar, a página atual é recarregada. O Planejamento já era uma página própria na navegação e perde só a chave de controle de receitas.
