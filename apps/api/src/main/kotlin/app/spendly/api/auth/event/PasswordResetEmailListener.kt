@@ -27,7 +27,7 @@ internal class PasswordResetEmailListener(
 ) {
 
     @TransactionalEventListener
-    fun on(event: PasswordResetRequested) {
+    fun on(event: PasswordResetEmailRequested) {
         val link = UriComponentsBuilder.fromUri(properties.passwordResetUrl)
             .queryParam("token", event.token)
             .build()

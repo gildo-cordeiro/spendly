@@ -1,12 +1,12 @@
 package app.spendly.api.recurring.domain
 
+import app.spendly.api.expense.domain.PaymentMethod
 import app.spendly.api.persistence.UuidEntity
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
 import jakarta.persistence.Table
-import app.spendly.api.expense.domain.PaymentMethod
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
