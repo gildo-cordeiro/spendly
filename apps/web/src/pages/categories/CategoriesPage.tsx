@@ -44,6 +44,7 @@ export function CategoriesPage() {
   }, [focusRequest])
 
   const categories = useApiResource('categories:all', () => gateway.listCategories(true))
+  const incomeCategories = useApiResource('categories:income', () => gateway.listCategories(true, 'INCOME'))
   const spendingResource = useApiResource(`category-spending:${month}`, () => gateway.categorySpending(month))
   const spending: Spending = spendingResource.data
     ? { totals: totalsById(spendingResource.data) }
@@ -53,7 +54,11 @@ export function CategoriesPage() {
 
   const sorted = [...(categories.data ?? [])].sort((a, b) => collator.compare(a.name, b.name))
   const active = sorted.filter((category) => !category.archived)
-  const archived = sorted.filter((category) => category.archived)
+  const sortedIncome = [...(incomeCategories.data ?? [])].sort((a, b) => collator.compare(a.name, b.name))
+  const activeIncome = sortedIncome.filter((category) => !category.archived)
+  const archived = [...sorted, ...sortedIncome]
+    .filter((category) => category.archived)
+    .sort((a, b) => collator.compare(a.name, b.name))
 
   function startAction(target: HTMLElement) {
     returnFocus.current = target
@@ -69,6 +74,7 @@ export function CategoriesPage() {
     setNotice(message)
     setActionError(undefined)
     categories.reload()
+    incomeCategories.reload()
     spendingResource.reload()
   }
 
@@ -166,7 +172,7 @@ export function CategoriesPage() {
         title="Categorias"
         titleRef={headingRef}
         eyebrow={formatReferenceMonth(month)}
-        description="Organize suas categorias no 50/30/20 e veja quanto cada uma somou no mês."
+        description="Organize suas categorias de despesa no 50/30/20 e crie as de receita."
         actions={
           <Button
             icon={<Plus aria-hidden="true" />}
@@ -235,11 +241,17 @@ export function CategoriesPage() {
         </Card>
       )}
 
-      {categories.failure ? (
+      {categories.failure || incomeCategories.failure ? (
         <Card>
-          <ErrorMessage failure={categories.failure} onRetry={categories.reload} />
+          <ErrorMessage
+            failure={(categories.failure ?? incomeCategories.failure)!}
+            onRetry={() => {
+              categories.reload()
+              incomeCategories.reload()
+            }}
+          />
         </Card>
-      ) : categories.data === undefined ? (
+      ) : categories.data === undefined || incomeCategories.data === undefined ? (
         <CategoriesSkeleton />
       ) : (
         <div
@@ -269,6 +281,18 @@ export function CategoriesPage() {
               )
             })}
           </div>
+
+          <Card heading="Receitas">
+            {activeIncome.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Nenhuma categoria de receita.</p>
+            ) : (
+              <CategoryList>
+                {activeIncome.map((category) => (
+                  <CategoryRow key={category.id} category={category} spending={spending} actions={rowActions(category)} />
+                ))}
+              </CategoryList>
+            )}
+          </Card>
 
           {archived.length > 0 && (
             <Card className="p-0">
@@ -324,7 +348,11 @@ function CategoryRow({ category, spending, actions }: CategoryRowProps) {
       <CategoryBadge icon={category.icon} color={category.color} className={cn(category.archived && 'opacity-60')} />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate font-medium">{category.name}</span>
-        <SpendingText categoryId={category.id} spending={spending} />
+        {category.kind === 'INCOME' ? (
+          <span className="text-xs text-muted-foreground">Receita</span>
+        ) : (
+          <SpendingText categoryId={category.id} spending={spending} />
+        )}
       </span>
       {actions}
     </li>

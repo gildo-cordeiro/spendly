@@ -22,6 +22,7 @@ export function DeleteCategoryDialog({ category, destinations, onCancel, onDelet
   const cancelRef = useRef<HTMLButtonElement>(null)
   const titleId = useId()
   const textId = useId()
+  const income = category.kind === 'INCOME'
 
   useEffect(() => {
     cancelRef.current?.focus()
@@ -74,7 +75,9 @@ export function DeleteCategoryDialog({ category, destinations, onCancel, onDelet
           </h2>
           <p id={textId} className="text-sm text-muted-foreground">
             {inUse
-              ? category.archived
+              ? income
+                ? 'Esta categoria tem receitas. Arquive para manter o histórico nela.'
+                : category.archived
                 ? 'Esta categoria tem despesas. Para excluir, mova as despesas para outra categoria ativa.'
                 : 'Esta categoria tem despesas. Arquive para manter o histórico nela, ou mova as despesas para outra categoria ativa e exclua.'
               : 'A categoria será apagada. Essa ação não pode ser desfeita.'}
@@ -89,6 +92,7 @@ export function DeleteCategoryDialog({ category, destinations, onCancel, onDelet
       )}
 
       {inUse &&
+        !income &&
         (destinations.length > 0 ? (
           <Select
             label="Mover despesas para"
@@ -118,7 +122,7 @@ export function DeleteCategoryDialog({ category, destinations, onCancel, onDelet
                 Arquivar
               </Button>
             )}
-            {destinations.length > 0 && (
+            {!income && destinations.length > 0 && (
               <Button
                 variant="destructive"
                 loading={busy === 'delete'}

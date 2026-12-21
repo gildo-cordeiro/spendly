@@ -161,7 +161,7 @@ function AppShell() {
         <main id="conteudo" className="flex-1 outline-none" tabIndex={-1}>
           <div
             key={`${location.pathname}:${profile}:${revision}`}
-            className="mx-auto w-full max-w-7xl animate-in px-4 py-6 duration-500 ease-out fade-in slide-in-from-bottom-3 desk:px-8 desk:py-8"
+            className="mx-auto w-full max-w-7xl animate-in px-4 pt-6 pb-28 duration-500 ease-out fade-in slide-in-from-bottom-3 desk:px-8 desk:pt-8 desk:pb-32"
           >
             {!loaded ? null : failure ? (
               <ErrorMessage failure={failure} onRetry={() => void reloadProfile()} />
