@@ -270,19 +270,21 @@ void main() {
     api
       ..on(
         list,
-        (_) => (
+        (request) => (
           200,
-          [
-            {
-              ...categoryJson(
-                id: archivedId,
-                name: 'Antiga',
-                icon: 'rocket_launch',
-                archived: true,
-              ),
-              'color': '#123456',
-            },
-          ],
+          request.queryParameters['kind'] == 'INCOME'
+              ? <Object>[]
+              : [
+                  {
+                    ...categoryJson(
+                      id: archivedId,
+                      name: 'Antiga',
+                      icon: 'rocket_launch',
+                      archived: true,
+                    ),
+                    'color': '#123456',
+                  },
+                ],
         ),
       )
       ..on(
