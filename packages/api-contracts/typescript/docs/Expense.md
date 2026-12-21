@@ -7,6 +7,7 @@
 Name | Type
 ------------ | -------------
 `amountCents` | number
+`card` | [Card](Card.md)
 `category` | [Category](Category.md)
 `createdAt` | Date
 `date` | Date
@@ -26,6 +27,7 @@ import type { Expense } from '@spendly/api-client'
 // TODO: Update the object below with actual values
 const example = {
   "amountCents": null,
+  "card": null,
   "category": null,
   "createdAt": null,
   "date": null,

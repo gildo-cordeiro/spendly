@@ -47,6 +47,16 @@ enum class ErrorCode(val status: HttpStatus, val title: String, val defaultDetai
         "Categoria inválida",
         "A categoria não existe ou está arquivada.",
     ),
+    CARD_NAME_TAKEN(
+        HttpStatus.CONFLICT,
+        "Cartão já existe",
+        "Já existe um cartão ativo com este nome.",
+    ),
+    INVALID_CARD(
+        HttpStatus.BAD_REQUEST,
+        "Cartão inválido",
+        "O cartão não existe, está arquivado ou a forma de pagamento não é crédito.",
+    ),
     INVALID_INSTALLMENTS(
         HttpStatus.BAD_REQUEST,
         "Parcelamento inválido",

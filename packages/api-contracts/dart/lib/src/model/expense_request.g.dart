@@ -89,6 +89,8 @@ class _$ExpenseRequest extends ExpenseRequest {
   @override
   final int amountCents;
   @override
+  final String? cardId;
+  @override
   final String categoryId;
   @override
   final Date date;
@@ -106,6 +108,7 @@ class _$ExpenseRequest extends ExpenseRequest {
 
   _$ExpenseRequest._(
       {required this.amountCents,
+      this.cardId,
       required this.categoryId,
       required this.date,
       required this.description,
@@ -125,6 +128,7 @@ class _$ExpenseRequest extends ExpenseRequest {
     if (identical(other, this)) return true;
     return other is ExpenseRequest &&
         amountCents == other.amountCents &&
+        cardId == other.cardId &&
         categoryId == other.categoryId &&
         date == other.date &&
         description == other.description &&
@@ -137,6 +141,7 @@ class _$ExpenseRequest extends ExpenseRequest {
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, amountCents.hashCode);
+    _$hash = $jc(_$hash, cardId.hashCode);
     _$hash = $jc(_$hash, categoryId.hashCode);
     _$hash = $jc(_$hash, date.hashCode);
     _$hash = $jc(_$hash, description.hashCode);
@@ -151,6 +156,7 @@ class _$ExpenseRequest extends ExpenseRequest {
   String toString() {
     return (newBuiltValueToStringHelper(r'ExpenseRequest')
           ..add('amountCents', amountCents)
+          ..add('cardId', cardId)
           ..add('categoryId', categoryId)
           ..add('date', date)
           ..add('description', description)
@@ -168,6 +174,10 @@ class ExpenseRequestBuilder
   int? _amountCents;
   int? get amountCents => _$this._amountCents;
   set amountCents(int? amountCents) => _$this._amountCents = amountCents;
+
+  String? _cardId;
+  String? get cardId => _$this._cardId;
+  set cardId(String? cardId) => _$this._cardId = cardId;
 
   String? _categoryId;
   String? get categoryId => _$this._categoryId;
@@ -203,6 +213,7 @@ class ExpenseRequestBuilder
     final $v = _$v;
     if ($v != null) {
       _amountCents = $v.amountCents;
+      _cardId = $v.cardId;
       _categoryId = $v.categoryId;
       _date = $v.date;
       _description = $v.description;
@@ -232,6 +243,7 @@ class ExpenseRequestBuilder
         _$ExpenseRequest._(
           amountCents: BuiltValueNullFieldError.checkNotNull(
               amountCents, r'ExpenseRequest', 'amountCents'),
+          cardId: cardId,
           categoryId: BuiltValueNullFieldError.checkNotNull(
               categoryId, r'ExpenseRequest', 'categoryId'),
           date: BuiltValueNullFieldError.checkNotNull(

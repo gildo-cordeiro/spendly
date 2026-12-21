@@ -84,6 +84,12 @@ Class | Method | HTTP request | Description
 [*BudgetsApi*](doc/BudgetsApi.md) | [**getBudget**](doc/BudgetsApi.md#getbudget) | **GET** /v1/budgets/{month} | Devolve o orçamento configurado para o mês
 [*BudgetsApi*](doc/BudgetsApi.md) | [**repeatPreviousBudget**](doc/BudgetsApi.md#repeatpreviousbudget) | **POST** /v1/budgets/{month}/repeat-previous | Repete no mês o valor do orçamento mais recente anterior a ele
 [*BudgetsApi*](doc/BudgetsApi.md) | [**setBudget**](doc/BudgetsApi.md#setbudget) | **PUT** /v1/budgets/{month} | Define ou altera o orçamento do mês
+[*CardsApi*](doc/CardsApi.md) | [**archiveCard**](doc/CardsApi.md#archivecard) | **POST** /v1/cards/{id}/archive | Arquiva o cartão
+[*CardsApi*](doc/CardsApi.md) | [**createCard**](doc/CardsApi.md#createcard) | **POST** /v1/cards | Cadastra um cartão
+[*CardsApi*](doc/CardsApi.md) | [**getCard**](doc/CardsApi.md#getcard) | **GET** /v1/cards/{id} | Devolve um cartão do perfil ativo
+[*CardsApi*](doc/CardsApi.md) | [**listCards**](doc/CardsApi.md#listcards) | **GET** /v1/cards | Lista os cartões do perfil ativo, em ordem alfabética
+[*CardsApi*](doc/CardsApi.md) | [**unarchiveCard**](doc/CardsApi.md#unarchivecard) | **POST** /v1/cards/{id}/unarchive | Reativa um cartão arquivado
+[*CardsApi*](doc/CardsApi.md) | [**updateCard**](doc/CardsApi.md#updatecard) | **PUT** /v1/cards/{id} | Altera um cartão
 [*CategoriesApi*](doc/CategoriesApi.md) | [**archiveCategory**](doc/CategoriesApi.md#archivecategory) | **POST** /v1/categories/{id}/archive | Arquiva a categoria
 [*CategoriesApi*](doc/CategoriesApi.md) | [**createCategory**](doc/CategoriesApi.md#createcategory) | **POST** /v1/categories | Cria uma categoria
 [*CategoriesApi*](doc/CategoriesApi.md) | [**deleteCategory**](doc/CategoriesApi.md#deletecategory) | **DELETE** /v1/categories/{id} | Exclui a categoria
@@ -140,6 +146,8 @@ Class | Method | HTTP request | Description
  - [BudgetGroupShare](doc/BudgetGroupShare.md)
  - [BudgetRequest](doc/BudgetRequest.md)
  - [BudgetStatus](doc/BudgetStatus.md)
+ - [Card](doc/Card.md)
+ - [CardRequest](doc/CardRequest.md)
  - [Category](doc/Category.md)
  - [CategoryRequest](doc/CategoryRequest.md)
  - [CategoryShare](doc/CategoryShare.md)

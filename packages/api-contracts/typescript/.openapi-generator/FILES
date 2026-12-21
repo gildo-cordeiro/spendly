@@ -10,6 +10,9 @@ docs/BudgetGroupShare.md
 docs/BudgetRequest.md
 docs/BudgetStatus.md
 docs/BudgetsApi.md
+docs/Card.md
+docs/CardRequest.md
+docs/CardsApi.md
 docs/CategoriesApi.md
 docs/Category.md
 docs/CategoryRequest.md
@@ -79,6 +82,7 @@ src/apis/AccountApi.ts
 src/apis/AuthApi.ts
 src/apis/AuthWebApi.ts
 src/apis/BudgetsApi.ts
+src/apis/CardsApi.ts
 src/apis/CategoriesApi.ts
 src/apis/ExpensesApi.ts
 src/apis/GoalsApi.ts
@@ -96,6 +100,8 @@ src/models/Budget.ts
 src/models/BudgetGroupShare.ts
 src/models/BudgetRequest.ts
 src/models/BudgetStatus.ts
+src/models/Card.ts
+src/models/CardRequest.ts
 src/models/Category.ts
 src/models/CategoryRequest.ts
 src/models/CategoryShare.ts

@@ -23,6 +23,7 @@ const runtime_1 = require("../runtime");
 const Installment_1 = require("./Installment");
 const Category_1 = require("./Category");
 const ExpenseAuthor_1 = require("./ExpenseAuthor");
+const Card_1 = require("./Card");
 /**
  * @export
  */
@@ -70,6 +71,7 @@ function ExpenseFromJSONTyped(json, ignoreDiscriminator) {
     }
     return {
         'amountCents': json['amountCents'],
+        'card': json['card'] == null ? undefined : (0, Card_1.CardFromJSON)(json['card']),
         'category': (0, Category_1.CategoryFromJSON)(json['category']),
         'createdAt': (json['createdAt'] == null ? json['createdAt'] : (0, runtime_1.parseDateTime)(json['createdAt'])),
         'date': (json['date'] == null ? json['date'] : (0, runtime_1.parseDate)(json['date'])),
@@ -91,6 +93,7 @@ function ExpenseToJSONTyped(value, ignoreDiscriminator = false) {
     }
     return {
         'amountCents': value['amountCents'],
+        'card': (0, Card_1.CardToJSON)(value['card']),
         'category': (0, Category_1.CategoryToJSON)(value['category']),
         'createdAt': value['createdAt'] == null ? value['createdAt'] : (0, runtime_1.serializeDateTime)(value['createdAt']),
         'date': value['date'] == null ? value['date'] : (0, runtime_1.serializeDate)(value['date']),

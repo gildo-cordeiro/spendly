@@ -1,5 +1,6 @@
 package app.spendly.api.expense.web
 
+import app.spendly.api.card.web.CardResponse
 import app.spendly.api.category.web.CategoryResponse
 import app.spendly.api.expense.domain.Expense
 import app.spendly.api.expense.domain.ExpenseDetails
@@ -41,6 +42,12 @@ data class ExpenseRequest(
             "alteração mantém o estado atual.",
     )
     val recurring: Boolean? = null,
+    @field:Schema(
+        description = "Cartão de crédito da compra; só vale com paymentMethod CREDIT e sem recurring (INVALID_CARD). Com cartão, " +
+            "a 1ª parcela vence no vencimento da fatura em que a compra entra e as demais nos vencimentos " +
+            "seguintes. Sem cartão, a 1ª vence na data da compra.",
+    )
+    val cardId: UUID? = null,
 ) {
     fun toDetails() = ExpenseDetails(
         description!!.trim(),
@@ -50,6 +57,7 @@ data class ExpenseRequest(
         date!!,
         installmentCount!!,
         recurring,
+        cardId,
     )
 }
 
@@ -63,6 +71,7 @@ data class ExpenseResponse(
     @field:Schema(description = "Valor total da compra em centavos") val amountCents: Long,
     val category: CategoryResponse,
     val paymentMethod: PaymentMethod,
+    @field:Schema(description = "Cartão da compra, quando informado") val card: CardResponse?,
     val date: LocalDate,
     val installmentCount: Int,
     @field:Schema(description = "Despesa fixa, que se repete todo mês") val recurring: Boolean,

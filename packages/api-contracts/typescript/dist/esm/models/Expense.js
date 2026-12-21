@@ -15,6 +15,7 @@ import { parseDate, parseDateTime, serializeDate, serializeDateTime } from '../r
 import { InstallmentFromJSON, InstallmentToJSON, } from './Installment';
 import { CategoryFromJSON, CategoryToJSON, } from './Category';
 import { ExpenseAuthorFromJSON, ExpenseAuthorToJSON, } from './ExpenseAuthor';
+import { CardFromJSON, CardToJSON, } from './Card';
 /**
  * @export
  */
@@ -62,6 +63,7 @@ export function ExpenseFromJSONTyped(json, ignoreDiscriminator) {
     }
     return {
         'amountCents': json['amountCents'],
+        'card': json['card'] == null ? undefined : CardFromJSON(json['card']),
         'category': CategoryFromJSON(json['category']),
         'createdAt': (json['createdAt'] == null ? json['createdAt'] : parseDateTime(json['createdAt'])),
         'date': (json['date'] == null ? json['date'] : parseDate(json['date'])),
@@ -83,6 +85,7 @@ export function ExpenseToJSONTyped(value, ignoreDiscriminator = false) {
     }
     return {
         'amountCents': value['amountCents'],
+        'card': CardToJSON(value['card']),
         'category': CategoryToJSON(value['category']),
         'createdAt': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),
         'date': value['date'] == null ? value['date'] : serializeDate(value['date']),

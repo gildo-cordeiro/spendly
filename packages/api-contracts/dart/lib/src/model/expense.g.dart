@@ -85,6 +85,8 @@ class _$Expense extends Expense {
   @override
   final int amountCents;
   @override
+  final Card? card;
+  @override
   final Category category;
   @override
   final DateTime createdAt;
@@ -110,6 +112,7 @@ class _$Expense extends Expense {
 
   _$Expense._(
       {required this.amountCents,
+      this.card,
       required this.category,
       required this.createdAt,
       required this.date,
@@ -133,6 +136,7 @@ class _$Expense extends Expense {
     if (identical(other, this)) return true;
     return other is Expense &&
         amountCents == other.amountCents &&
+        card == other.card &&
         category == other.category &&
         createdAt == other.createdAt &&
         date == other.date &&
@@ -149,6 +153,7 @@ class _$Expense extends Expense {
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, amountCents.hashCode);
+    _$hash = $jc(_$hash, card.hashCode);
     _$hash = $jc(_$hash, category.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
     _$hash = $jc(_$hash, date.hashCode);
@@ -167,6 +172,7 @@ class _$Expense extends Expense {
   String toString() {
     return (newBuiltValueToStringHelper(r'Expense')
           ..add('amountCents', amountCents)
+          ..add('card', card)
           ..add('category', category)
           ..add('createdAt', createdAt)
           ..add('date', date)
@@ -187,6 +193,10 @@ class ExpenseBuilder implements Builder<Expense, ExpenseBuilder> {
   int? _amountCents;
   int? get amountCents => _$this._amountCents;
   set amountCents(int? amountCents) => _$this._amountCents = amountCents;
+
+  CardBuilder? _card;
+  CardBuilder get card => _$this._card ??= CardBuilder();
+  set card(CardBuilder? card) => _$this._card = card;
 
   CategoryBuilder? _category;
   CategoryBuilder get category => _$this._category ??= CategoryBuilder();
@@ -242,6 +252,7 @@ class ExpenseBuilder implements Builder<Expense, ExpenseBuilder> {
     final $v = _$v;
     if ($v != null) {
       _amountCents = $v.amountCents;
+      _card = $v.card?.toBuilder();
       _category = $v.category.toBuilder();
       _createdAt = $v.createdAt;
       _date = $v.date;
@@ -277,6 +288,7 @@ class ExpenseBuilder implements Builder<Expense, ExpenseBuilder> {
           _$Expense._(
             amountCents: BuiltValueNullFieldError.checkNotNull(
                 amountCents, r'Expense', 'amountCents'),
+            card: _card?.build(),
             category: category.build(),
             createdAt: BuiltValueNullFieldError.checkNotNull(
                 createdAt, r'Expense', 'createdAt'),
@@ -297,6 +309,8 @@ class ExpenseBuilder implements Builder<Expense, ExpenseBuilder> {
     } catch (_) {
       late String _$failedField;
       try {
+        _$failedField = 'card';
+        _card?.build();
         _$failedField = 'category';
         category.build();
 

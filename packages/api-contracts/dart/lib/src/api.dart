@@ -13,6 +13,7 @@ import 'package:spendly_api/src/api/account_api.dart';
 import 'package:spendly_api/src/api/auth_api.dart';
 import 'package:spendly_api/src/api/auth_web_api.dart';
 import 'package:spendly_api/src/api/budgets_api.dart';
+import 'package:spendly_api/src/api/cards_api.dart';
 import 'package:spendly_api/src/api/categories_api.dart';
 import 'package:spendly_api/src/api/expenses_api.dart';
 import 'package:spendly_api/src/api/goals_api.dart';
@@ -139,6 +140,12 @@ class SpendlyApi {
   /// by doing that all interceptors will not be executed
   BudgetsApi getBudgetsApi() {
     return BudgetsApi(dio, serializers);
+  }
+
+  /// Get CardsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  CardsApi getCardsApi() {
+    return CardsApi(dio, serializers);
   }
 
   /// Get CategoriesApi instance, base route and serializer can be overridden by a given but be careful,

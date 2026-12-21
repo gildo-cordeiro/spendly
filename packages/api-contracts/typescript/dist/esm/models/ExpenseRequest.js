@@ -49,6 +49,7 @@ export function ExpenseRequestFromJSONTyped(json, ignoreDiscriminator) {
     }
     return {
         'amountCents': json['amountCents'],
+        'cardId': json['cardId'] == null ? undefined : json['cardId'],
         'categoryId': json['categoryId'],
         'date': (json['date'] == null ? json['date'] : parseDate(json['date'])),
         'description': json['description'],
@@ -66,6 +67,7 @@ export function ExpenseRequestToJSONTyped(value, ignoreDiscriminator = false) {
     }
     return {
         'amountCents': value['amountCents'],
+        'cardId': value['cardId'],
         'categoryId': value['categoryId'],
         'date': value['date'] == null ? value['date'] : serializeDate(value['date']),
         'description': value['description'],
