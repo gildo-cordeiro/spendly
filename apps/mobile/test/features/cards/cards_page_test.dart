@@ -89,6 +89,9 @@ void main() {
     await tester.enterText(find.byType(TextFormField).first, 'Itaú');
     await tester.tap(find.text('Visa'));
     await tester.pump();
+    await tester.ensureVisible(find.bySemanticsLabel('Verde'));
+    await tester.tap(find.bySemanticsLabel('Verde'));
+    await tester.pump();
     await tester.tap(find.byType(DropdownButtonFormField<int>).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Dia 10').last);
@@ -103,7 +106,7 @@ void main() {
     expect(api.requestsTo('POST /v1/cards').single.data, {
       'name': 'Itaú',
       'brand': 'VISA',
-      'color': '#5275D8',
+      'color': '#2E9E6B',
       'closingDay': 10,
       'dueDay': 3,
     });

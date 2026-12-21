@@ -275,7 +275,7 @@ class _CategoryFormViewState extends State<CategoryFormView> {
                       ),
                     ],
                     gap,
-                    _ColorField(
+                    ColorField(
                       value: _color,
                       errorText: fieldErrors['color'],
                       onChanged: enabled
@@ -413,11 +413,12 @@ class _SwatchSection extends StatelessWidget {
   }
 }
 
-class _ColorField extends StatelessWidget {
-  const _ColorField({
+class ColorField extends StatelessWidget {
+  const ColorField({
     required this.value,
     required this.onChanged,
     this.errorText,
+    super.key,
   });
 
   final String value;

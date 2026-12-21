@@ -6,11 +6,11 @@ import 'package:spendly_api/spendly_api.dart';
 import '../../app/ui/ui.dart';
 import '../../core/expenses/expense_repository.dart';
 import '../auth/submission_state.dart';
+import '../categories/category_form_page.dart' show ColorField;
 import '../expenses/expense_form_page.dart';
 import 'card_form_cubit.dart';
+import '../expenses/expense_labels.dart';
 import 'card_labels.dart';
-
-const _defaultCardColor = '#5275D8';
 
 class CardFormPage extends StatelessWidget {
   const CardFormPage({this.card, super.key});
@@ -54,6 +54,7 @@ class _CardFormViewState extends State<CardFormView> {
   late String? _brand = widget.card?.brand.name;
   late int? _closingDay = widget.card?.closingDay;
   late int? _dueDay = widget.card?.dueDay;
+  late String _color = widget.card?.color ?? categoryColorOptions.keys.first;
 
   @override
   void dispose() {
@@ -76,7 +77,7 @@ class _CardFormViewState extends State<CardFormView> {
           ..name = _name.text.trim()
           ..brand = CardRequestBrandEnum.valueOf(_brand!)
           ..lastDigits = digits.isEmpty ? null : digits
-          ..color = widget.card?.color ?? _defaultCardColor
+          ..color = _color
           ..closingDay = _closingDay
           ..dueDay = _dueDay,
       ),
@@ -191,6 +192,14 @@ class _CardFormViewState extends State<CardFormView> {
                         FilteringTextInputFormatter.digitsOnly,
                         LengthLimitingTextInputFormatter(4),
                       ],
+                    ),
+                    gap,
+                    ColorField(
+                      value: _color,
+                      errorText: errors['color'],
+                      onChanged: enabled
+                          ? (color) => setState(() => _color = color)
+                          : null,
                     ),
                     gap,
                     _dayField(
