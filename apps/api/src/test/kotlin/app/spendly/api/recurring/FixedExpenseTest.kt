@@ -113,6 +113,41 @@ class FixedExpenseTest(
     }
 
     @Test
+    fun `alterar sem informar fixa mantem a repeticao`() {
+        val id = create(gildo, "Aluguel", 150000, "${current.minusMonths(1).atDay(5)}", fixed = true)
+
+        mvc.put("/v1/expenses/$id") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = payload(gildo, "Aluguel", 150000, "${current.minusMonths(1).atDay(5)}", installments = 1, fixed = null)
+        }.andExpect { status { isOk() } }
+
+        mvc.get("/v1/expenses/$id") { with(asUser(gildo)) }.andExpect { jsonPath("$.recurring") { value(true) } }
+        mvc.get("/v1/expenses?month=$current") { with(asUser(gildo)) }.andExpect { jsonPath("$.length()") { value(1) } }
+    }
+
+    @Test
+    fun `mover a categoria leva os meses futuros da fixa junto`() {
+        create(gildo, "Aluguel", 150000, "${current.minusMonths(1).atDay(5)}", fixed = true)
+        val target = categoryId(gildo, "Compras pessoais")
+
+        mvc.delete("/v1/categories/${categoryId(gildo, "Moradia")}?moveExpensesTo=$target") { with(asUser(gildo)) }
+            .andExpect { status { isNoContent() } }
+
+        mvc.get("/v1/expenses?month=$current") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$[0].expense.category.id") { value(target.toString()) } }
+    }
+
+    @Test
+    fun `categoria de uma fixa encerrada nao pode ser excluida`() {
+        val id = create(gildo, "Aluguel", 150000, "${current.atDay(5)}", fixed = true)
+        mvc.delete("/v1/expenses/$id") { with(asUser(gildo)) }.andExpect { status { isNoContent() } }
+
+        mvc.delete("/v1/categories/${categoryId(gildo, "Moradia")}") { with(asUser(gildo)) }
+            .andExpect { status { isConflict() } }
+    }
+
+    @Test
     fun `fixa parcelada e rejeitada`() {
         mvc.post("/v1/expenses") {
             with(asUser(gildo))
@@ -138,14 +173,16 @@ class FixedExpenseTest(
             .andExpect { jsonPath("$.length()") { value(0) } }
     }
 
-    private fun categoryId(user: UUID): UUID =
-        jdbc.queryForObject<UUID>("select id from categories where user_id = ? and name = 'Moradia'", user)!!
+    private fun categoryId(user: UUID, name: String = "Moradia"): UUID =
+        jdbc.queryForObject<UUID>("select id from categories where user_id = ? and name = ?", user, name)!!
 
-    private fun payload(user: UUID, description: String, amountCents: Long, date: String, installments: Int, fixed: Boolean) =
+    private fun payload(user: UUID, description: String, amountCents: Long, date: String, installments: Int, fixed: Boolean?): String {
+        val recurringField = if (fixed == null) "" else ",\"recurring\":$fixed"
+        return """
+            {"description":"$description","amountCents":$amountCents,"categoryId":"${categoryId(user)}",
+             "paymentMethod":"PIX","date":"$date","installmentCount":$installments$recurringField}
         """
-        {"description":"$description","amountCents":$amountCents,"categoryId":"${categoryId(user)}",
-         "paymentMethod":"PIX","date":"$date","installmentCount":$installments,"recurring":$fixed}
-        """
+    }
 
     private fun create(user: UUID, description: String, amountCents: Long, date: String, fixed: Boolean): UUID {
         val response = mvc.post("/v1/expenses") {

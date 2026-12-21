@@ -79,7 +79,7 @@ class ExpenseService(
         ensureInstallmentsCoverAmount(details)
         val expense = expenses.save(Expense(owner.userId, details, Instant.now(), owner.sharedAccountId))
         createInstallments(expense)
-        fixedExpenses.sync(owner, expense, details.recurring)
+        fixedExpenses.sync(owner, expense, details.recurring ?: false)
         return expense
     }
 

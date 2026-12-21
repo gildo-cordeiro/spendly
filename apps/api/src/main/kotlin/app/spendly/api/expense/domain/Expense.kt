@@ -89,5 +89,5 @@ data class ExpenseDetails(
     val paymentMethod: PaymentMethod,
     val date: LocalDate,
     val installmentCount: Int,
-    val recurring: Boolean = false,
+    val recurring: Boolean? = null,
 )

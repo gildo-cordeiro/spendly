@@ -16,19 +16,35 @@ import app.spendly.api.sharedaccount.domain.Ownership
 import java.time.Instant
 import java.time.YearMonth
 import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Propagation
+import org.slf4j.LoggerFactory
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.TransactionDefinition
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.support.TransactionTemplate
 
 @Service
 class FixedExpenseService(
     private val recurring: RecurringExpenseRepository,
     private val expenses: ExpenseRepository,
     private val installments: ExpenseInstallmentRepository,
+    transactionManager: PlatformTransactionManager,
 ) {
+    private val logger = LoggerFactory.getLogger(javaClass)
+    private val ownTransaction = TransactionTemplate(transactionManager).apply {
+        propagationBehavior = TransactionDefinition.PROPAGATION_REQUIRES_NEW
+    }
 
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
     fun generateDue(owner: Ownership) {
         val current = YearMonth.now(UserTimeZone.zone)
+        if (!recurring.existsDueForGeneration(owner, current.atDay(1))) return
+        try {
+            ownTransaction.executeWithoutResult { generate(owner, current) }
+        } catch (e: RuntimeException) {
+            logger.warn("Falha ao gerar as despesas fixas do mês {}", current, e)
+        }
+    }
+
+    private fun generate(owner: Ownership, current: YearMonth) {
         val now = Instant.now()
         recurring.findDueForGeneration(owner, current.atDay(1)).forEach { fixed ->
             generateMonths(fixed, current, owner, now)
@@ -37,9 +53,10 @@ class FixedExpenseService(
     }
 
     @Transactional
-    fun sync(owner: Ownership, expense: Expense, fixed: Boolean) {
-        val linked = expense.recurringExpenseId?.let { recurring.findOwned(it, owner) }
+    fun sync(owner: Ownership, expense: Expense, fixed: Boolean?) {
+        val linked = expense.recurringExpenseId?.let { recurring.findOwnedForUpdate(it, owner) }
         when {
+            fixed == null -> Unit
             fixed && expense.installmentCount != 1 -> throw ApiException(ErrorCode.INVALID_INSTALLMENTS)
             fixed && linked != null -> linked.update(detailsOf(expense, linked), Instant.now())
             fixed -> link(owner, expense)
@@ -50,9 +67,8 @@ class FixedExpenseService(
     @Transactional
     fun afterDelete(expense: Expense) {
         val id = expense.recurringExpenseId ?: return
-        if (!expenses.existsByRecurringExpenseId(id)) {
-            recurring.findById(id).ifPresent { it.setActive(false, Instant.now()) }
-        }
+        val fixed = recurring.findByIdForUpdate(id) ?: return
+        if (!expenses.existsByRecurringExpenseId(id)) fixed.setActive(false, Instant.now())
     }
 
     private fun generateMonths(fixed: RecurringExpense, current: YearMonth, owner: Ownership, now: Instant) {

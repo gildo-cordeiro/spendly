@@ -37,7 +37,8 @@ data class ExpenseRequest(
     val installmentCount: Int?,
     @field:Schema(
         description = "Despesa fixa: repete todo mês, sem parcelas. A API gera o lançamento de cada mês " +
-            "e usa a fixa na previsão de compromissos do Resumo. Ausente equivale a falso.",
+            "e usa a fixa na previsão de compromissos do Resumo. Ausente: na criação equivale a falso e na " +
+            "alteração mantém o estado atual.",
     )
     val recurring: Boolean? = null,
 ) {
@@ -48,7 +49,7 @@ data class ExpenseRequest(
         paymentMethod!!,
         date!!,
         installmentCount!!,
-        recurring == true,
+        recurring,
     )
 }
 
