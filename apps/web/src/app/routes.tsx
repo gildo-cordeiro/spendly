@@ -6,6 +6,7 @@ import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage'
 import { RegisterPage } from '../pages/auth/RegisterPage'
 import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage'
 import { VerifyEmailPage } from '../pages/auth/VerifyEmailPage'
+import { CardsPage } from '../pages/cards/CardsPage'
 import { CategoriesPage } from '../pages/categories/CategoriesPage'
 import { DashboardPage } from '../pages/dashboard/DashboardPage'
 import { ExpensesPage } from '../pages/expenses/ExpensesPage'
@@ -39,6 +40,10 @@ export const routes: RouteObject[] = [
       {
         path: 'categorias',
         element: <CategoriesPage />,
+      },
+      {
+        path: 'cartoes',
+        element: <CardsPage />,
       },
       {
         path: 'planejamento',

@@ -1,4 +1,4 @@
-import type { MonthDistribution, MonthPoint, Budget, Category, Expense, Income, MonthlyExpense, MonthlyPlan, MonthlySummary } from '@spendly/api-client'
+import type { Card, MonthDistribution, MonthPoint, Budget, Category, Expense, Income, MonthlyExpense, MonthlyPlan, MonthlySummary } from '@spendly/api-client'
 import { vi } from 'vitest'
 import type { ExpensesGateway } from '../pages/expenses/expensesGateway'
 
@@ -9,6 +9,17 @@ export const food: Category = {
   icon: 'restaurant',
   color: 'blue',
   budgetGroup: 'NEEDS',
+  archived: false,
+}
+
+export const nubank: Card = {
+  id: 'card-nubank',
+  name: 'Nubank',
+  brand: 'MASTERCARD',
+  lastDigits: '1234',
+  color: '#5275D8',
+  closingDay: 25,
+  dueDay: 5,
   archived: false,
 }
 
@@ -121,6 +132,11 @@ export function fakeExpensesGateway(overrides: Partial<ExpensesGateway> = {}) {
     listExpenses: vi.fn<ExpensesGateway['listExpenses']>(async () => [monthly(expense()), monthly(tvInstallments, 3)]),
     monthlySummary: vi.fn<ExpensesGateway['monthlySummary']>(async () => summary()),
     listCategories: vi.fn<ExpensesGateway['listCategories']>(async () => [food, transport]),
+    listCards: vi.fn<ExpensesGateway['listCards']>(async () => [nubank]),
+    createCard: vi.fn<ExpensesGateway['createCard']>(async () => nubank),
+    updateCard: vi.fn<ExpensesGateway['updateCard']>(async () => nubank),
+    archiveCard: vi.fn<ExpensesGateway['archiveCard']>(async () => ({ ...nubank, archived: true })),
+    unarchiveCard: vi.fn<ExpensesGateway['unarchiveCard']>(async () => nubank),
     categorySpending: vi.fn<ExpensesGateway['categorySpending']>(async () => []),
     createCategory: vi.fn<ExpensesGateway['createCategory']>(async () => food),
     updateCategory: vi.fn<ExpensesGateway['updateCategory']>(async () => food),
