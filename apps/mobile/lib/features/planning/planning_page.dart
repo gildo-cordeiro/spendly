@@ -78,7 +78,12 @@ class PlanningView extends StatelessWidget {
       body: RefreshIndicator(
         onRefresh: cubit.load,
         child: ListView(
-          padding: const EdgeInsets.all(SpendlySpacing.lg),
+          padding: const EdgeInsets.fromLTRB(
+            SpendlySpacing.lg,
+            SpendlySpacing.lg,
+            SpendlySpacing.lg,
+            SpendlySpacing.xxl * 3,
+          ),
           children: [
             if (state.status == PlanningStatus.loading || state.busy)
               const Padding(

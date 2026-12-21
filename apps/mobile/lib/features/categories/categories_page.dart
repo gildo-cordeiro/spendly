@@ -42,7 +42,7 @@ class CategoriesView extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final message = await CategoryFormPage.open(
       context,
-      categories: context.read<CategoriesCubit>().state.categories ?? const [],
+      categories: context.read<CategoriesCubit>().state.all,
       category: category,
     );
     if (message != null) {
@@ -123,7 +123,9 @@ class CategoriesView extends StatelessWidget {
                   ],
                 ),
               ),
-            if (state.categories != null && active.isEmpty)
+            if (state.categories != null &&
+                active.isEmpty &&
+                state.activeIncome.isEmpty)
               const EmptyState(
                 icon: Icons.category_outlined,
                 message:
@@ -147,6 +149,23 @@ class CategoriesView extends StatelessWidget {
               ),
               const SizedBox(height: SpendlySpacing.md),
             ],
+            if (state.activeIncome.isNotEmpty) ...[
+              const _GroupHeader(label: 'Receitas', icon: Icons.south_west),
+              SpendlyCard(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    for (final category in state.activeIncome)
+                      _CategoryRow(
+                        category: category,
+                        spending: null,
+                        onTap: () => _openForm(context, category),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: SpendlySpacing.md),
+            ],
             if (archived.isNotEmpty)
               SpendlyCard(
                 padding: EdgeInsets.zero,
@@ -159,7 +178,9 @@ class CategoriesView extends StatelessWidget {
                     for (final category in archived)
                       _CategoryRow(
                         category: category,
-                        spending: state.spentCents,
+                        spending: category.kind == CategoryKindEnum.INCOME
+                            ? null
+                            : state.spentCents,
                         onTap: () => _openForm(context, category),
                       ),
                   ],
@@ -232,7 +253,9 @@ class _CategoryRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final spending = this.spending;
     final spent = spending?[category.id];
+    final isIncome = category.kind == CategoryKindEnum.INCOME;
     final amount = switch ((spending, spent)) {
+      _ when isIncome => 'Receita',
       (null, _) => 'Gasto indisponível',
       (_, null) => 'Sem gastos',
       (_, final cents?) => formatBrl(cents),
@@ -256,7 +279,14 @@ class _CategoryRow extends StatelessWidget {
                 )
               : null,
         ),
-        trailing: spending == null
+        trailing: isIncome
+            ? Text(
+                amount,
+                style: textTheme.bodySmall?.copyWith(
+                  color: context.palette.textSecondary,
+                ),
+              )
+            : spending == null
             ? null
             : Text(
                 amount,
