@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:spendly_api/spendly_api.dart';
 
 import '../../core/date/reference_month.dart';
+import '../../core/notification_import/notification_import_service.dart';
 import '../../features/auth/account_button.dart';
 import '../../features/auth/email_verification_banner.dart';
 import '../../features/cards/cards_page.dart';
@@ -12,6 +15,7 @@ import '../../features/goals/goals_page.dart';
 import '../../features/mascot/mascot_page.dart';
 import '../../features/monthly_sheet/monthly_sheet_page.dart';
 import '../../features/planning/planning_page.dart';
+import '../../features/notification_import/notification_import_page.dart';
 import '../../features/reminders/reminders_page.dart';
 import '../../features/shared_account/accept_invitation_page.dart';
 import '../../features/shared_account/invite_page.dart';
@@ -70,12 +74,14 @@ class HomeShell extends StatefulWidget {
     required this.initialMonth,
     required this.user,
     required this.onSignOut,
+    this.notificationImport,
     super.key,
   });
 
   final ReferenceMonth initialMonth;
   final User user;
   final VoidCallback onSignOut;
+  final NotificationImportService? notificationImport;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -84,6 +90,12 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   var _destination = HomeDestination.summary;
   late var _month = widget.initialMonth;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(widget.notificationImport?.start());
+  }
 
   Future<void> _invite() async {
     final profile = context.read<ProfileCubit>();
@@ -142,6 +154,12 @@ class _HomeShellState extends State<HomeShell> {
             onOpenMascot: () => MascotPage.open(context),
             onOpenReminders: () => RemindersPage.open(context),
             onOpenSharedAccount: _openSharedAccount,
+            onOpenNotificationImport: widget.notificationImport == null
+                ? null
+                : () => NotificationImportPage.open(
+                    context,
+                    widget.notificationImport!,
+                  ),
           ),
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

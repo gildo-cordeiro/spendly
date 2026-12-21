@@ -15,6 +15,7 @@ class AccountButton extends StatelessWidget {
     required this.onOpenMascot,
     required this.onOpenReminders,
     required this.onOpenSharedAccount,
+    this.onOpenNotificationImport,
     super.key,
   });
 
@@ -26,6 +27,7 @@ class AccountButton extends StatelessWidget {
   final VoidCallback onOpenMascot;
   final VoidCallback onOpenReminders;
   final VoidCallback onOpenSharedAccount;
+  final VoidCallback? onOpenNotificationImport;
 
   String get _initial {
     final name = user.name.trim();
@@ -109,6 +111,17 @@ class AccountButton extends StatelessWidget {
                     onOpenReminders();
                   },
                 ),
+                if (onOpenNotificationImport != null)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.download_for_offline_outlined),
+                    title: const Text('Importar do banco'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      onOpenNotificationImport!();
+                    },
+                  ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.favorite_border),

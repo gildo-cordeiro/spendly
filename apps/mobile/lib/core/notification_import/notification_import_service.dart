@@ -1,0 +1,104 @@
+import 'dart:async';
+
+import 'bank.dart';
+import 'bank_notification.dart';
+import 'notification_import_store.dart';
+import 'notification_source.dart';
+import 'purchase_draft.dart';
+import 'purchase_parser.dart';
+
+class NotificationImportService {
+  NotificationImportService({
+    required this._source,
+    required this._store,
+    this._parser = const PurchaseParser(),
+  });
+
+  static const _maxSeen = 300;
+
+  final NotificationSource _source;
+  final NotificationImportStore _store;
+  final PurchaseParser _parser;
+  final _updates = StreamController<void>.broadcast();
+  StreamSubscription<BankNotification>? _subscription;
+  Future<void> _queue = Future.value();
+
+  Stream<void> get updates => _updates.stream;
+
+  Future<bool> hasPermission() => _source.hasPermission();
+
+  Future<bool> requestPermission() => _source.requestPermission();
+
+  Future<Set<Bank>> banks() => _store.readBanks();
+
+  Future<List<PurchaseDraft>> pending() => _store.readPending();
+
+  Future<void> setBanks(Set<Bank> banks) async {
+    await _store.writeBanks(banks);
+    await start();
+  }
+
+  Future<void> start() async {
+    await _subscription?.cancel();
+    _subscription = null;
+    final banks = await _store.readBanks();
+    if (banks.isEmpty || !await _source.hasPermission()) {
+      return;
+    }
+    _subscription = _source.notifications.listen(
+      (notification) => _enqueue([notification]),
+      onError: (_) {},
+    );
+    _enqueue(await _source.activeNotifications());
+  }
+
+  Future<void> dismiss(String id) => _enqueueTask(() async {
+    final pending = await _store.readPending();
+    await _store.writePending([
+      for (final draft in pending)
+        if (draft.id != id) draft,
+    ]);
+    _updates.add(null);
+  });
+
+  Future<void> dispose() async {
+    await _subscription?.cancel();
+    await _updates.close();
+  }
+
+  Future<void> _enqueue(List<BankNotification> notifications) {
+    return _enqueueTask(() => _ingest(notifications));
+  }
+
+  Future<void> _enqueueTask(Future<void> Function() task) {
+    return _queue = _queue.then((_) => task()).catchError((_) {});
+  }
+
+  Future<void> _ingest(List<BankNotification> notifications) async {
+    final banks = await _store.readBanks();
+    final pending = await _store.readPending();
+    final seen = await _store.readSeenIds();
+    final added = <PurchaseDraft>[];
+    for (final notification in notifications) {
+      final draft = _parser.parse(notification);
+      if (draft == null ||
+          !banks.contains(draft.bank) ||
+          seen.contains(draft.id) ||
+          added.any((item) => item.id == draft.id)) {
+        continue;
+      }
+      added.add(draft);
+    }
+    if (added.isEmpty) {
+      return;
+    }
+    await _store.writePending([...pending, ...added]);
+    final allSeen = [...seen, ...added.map((draft) => draft.id)];
+    await _store.writeSeenIds(
+      allSeen.length > _maxSeen
+          ? allSeen.sublist(allSeen.length - _maxSeen)
+          : allSeen,
+    );
+    _updates.add(null);
+  }
+}

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/auth/auth_repository.dart';
 import '../core/date/reference_month.dart';
 import '../core/expenses/expense_repository.dart';
+import '../core/notification_import/notification_import_service.dart';
 import '../core/preferences/theme_mode_store.dart';
 import '../core/reminders/reminder_scheduler.dart';
 import '../core/shared_account/shared_account_repository.dart';
@@ -27,6 +28,7 @@ class SpendlyApp extends StatelessWidget {
     required this.themeModeStore,
     required this.reminderStore,
     required this.reminderScheduler,
+    this.notificationImport,
     this.initialThemeMode = ThemeMode.system,
     super.key,
   });
@@ -36,6 +38,7 @@ class SpendlyApp extends StatelessWidget {
   final ThemeModeStore themeModeStore;
   final ReminderStore reminderStore;
   final ReminderScheduler reminderScheduler;
+  final NotificationImportService? notificationImport;
   final ThemeMode initialThemeMode;
 
   @override
@@ -63,6 +66,7 @@ class SpendlyApp extends StatelessWidget {
         child: _SpendlyView(
           initialMonth: initialMonth,
           reminderScheduler: reminderScheduler,
+          notificationImport: notificationImport,
         ),
       ),
     );
@@ -73,10 +77,12 @@ class _SpendlyView extends StatefulWidget {
   const _SpendlyView({
     required this.initialMonth,
     required this.reminderScheduler,
+    required this.notificationImport,
   });
 
   final ReferenceMonth initialMonth;
   final ReminderScheduler reminderScheduler;
+  final NotificationImportService? notificationImport;
 
   @override
   State<_SpendlyView> createState() => _SpendlyViewState();
@@ -170,6 +176,7 @@ class _SpendlyViewState extends State<_SpendlyView> {
               initialMonth: widget.initialMonth,
               user: user,
               onSignOut: context.read<SessionCubit>().signOut,
+              notificationImport: widget.notificationImport,
             ),
           ),
         },

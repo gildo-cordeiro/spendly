@@ -43,6 +43,7 @@ implementadas (ver [processo](adr/README.md)).
 | Web | React + TypeScript (Vite) no Cloudflare Pages, deploy pelo GitHub Actions |
 | Mobile | Flutter, APK Android gerado no GitHub Actions |
 | Lembretes | Notificações locais no Flutter (`flutter_local_notifications`). FCM só depois, para avisos entre o casal |
+| Importação do banco | Android lê notificações de compra do Itaú e do Nubank (`notification_listener_service`) e cria rascunhos para revisar; tudo local. Ver [ADR 0041](adr/0041-importar-despesas-das-notificacoes.md) |
 | Contratos | OpenAPI gerado pela API em `packages/api-contracts`, de onde saem os clientes Dart e TypeScript |
 | Segredos | Só em GitHub Secrets; valores não sensíveis em GitHub Variables. Google Cloud via Workload Identity Federation |
 
