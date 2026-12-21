@@ -379,6 +379,246 @@ paths:
         novo e um cookie novo
       tags:
       - auth-web
+  /v1/cards:
+    get:
+      operationId: listCards
+      parameters:
+      - in: query
+        name: includeArchived
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Card"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: "Lista os cartões do perfil ativo, em ordem alfabética"
+      tags:
+      - cards
+    post:
+      description: O nome não pode repetir o de outro cartão ativo do mesmo perfil
+        (CARD_NAME_TAKEN).
+      operationId: createCard
+      parameters:
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CardRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Card"
+          description: Created
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Cadastra um cartão
+      tags:
+      - cards
+  /v1/cards/{id}:
+    get:
+      operationId: getCard
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Card"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Devolve um cartão do perfil ativo
+      tags:
+      - cards
+    put:
+      description: Mudar fechamento ou vencimento vale só para compras novas ou refeitas;
+        as parcelas já geradas mantêm suas datas.
+      operationId: updateCard
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CardRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Card"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Altera um cartão
+      tags:
+      - cards
+  /v1/cards/{id}/archive:
+    post:
+      description: "Some da lista padrão e de novas despesas, mas o histórico continua\
+        \ ligado a ele."
+      operationId: archiveCard
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Card"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Arquiva o cartão
+      tags:
+      - cards
+  /v1/cards/{id}/unarchive:
+    post:
+      operationId: unarchiveCard
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Card"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Reativa um cartão arquivado
+      tags:
+      - cards
   /v1/categories:
     get:
       operationId: listCategories
@@ -934,7 +1174,8 @@ paths:
     put:
       description: "Pode manter uma categoria que foi arquivada depois, mas não trocar\
         \ por outra arquivada. Mudar valor, data ou nº de parcelas refaz as parcelas\
-        \ e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma já estiver paga."
+        \ e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma já estiver paga. Ao refazer,\
+        \ as parcelas usam o fechamento e o vencimento atuais do cartão."
       operationId: updateExpense
       parameters:
       - in: path
@@ -2255,6 +2496,97 @@ components:
       - amountCents
       - balanceCents
       - usedBasisPoints
+    Card:
+      type: object
+      properties:
+        archived:
+          type: boolean
+        brand:
+          type: string
+          description: Bandeira do cartão
+          enum:
+          - VISA
+          - MASTERCARD
+          - ELO
+          - AMEX
+          - HIPERCARD
+          - OTHER
+        closingDay:
+          type: integer
+          format: int32
+          description: Dia do mês em que a fatura fecha. Compras a partir desse dia
+            entram na fatura seguinte; em meses mais curtos vale o último dia.
+        color:
+          type: string
+          example: "#5275D8"
+        dueDay:
+          type: integer
+          format: int32
+          description: "Dia do mês em que a fatura vence. Se for maior que o dia de\
+            \ fechamento, vence no mês do fechamento; senão, no mês seguinte."
+        id:
+          type: string
+          format: uuid
+        lastDigits:
+          type: string
+        name:
+          type: string
+      required:
+      - archived
+      - brand
+      - closingDay
+      - color
+      - dueDay
+      - id
+      - name
+    CardRequest:
+      type: object
+      properties:
+        brand:
+          type: string
+          description: Bandeira do cartão
+          enum:
+          - VISA
+          - MASTERCARD
+          - ELO
+          - AMEX
+          - HIPERCARD
+          - OTHER
+        closingDay:
+          type: integer
+          format: int32
+          description: Dia do mês em que a fatura fecha. Compras a partir desse dia
+            entram na fatura seguinte; em meses mais curtos vale o último dia.
+          example: 25
+          maximum: 31
+          minimum: 1
+        color:
+          type: string
+          example: "#5275D8"
+          pattern: "^#[0-9A-Fa-f]{6}$"
+        dueDay:
+          type: integer
+          format: int32
+          description: "Dia do mês em que a fatura vence. Se for maior que o dia de\
+            \ fechamento, vence no mês do fechamento; senão, no mês seguinte."
+          example: 5
+          maximum: 31
+          minimum: 1
+        lastDigits:
+          type: string
+          description: Últimos 4 dígitos do cartão; nunca envie o número completo
+          example: "1234"
+          pattern: "^[0-9]{4}$"
+        name:
+          type: string
+          maxLength: 50
+          minLength: 0
+      required:
+      - brand
+      - closingDay
+      - color
+      - dueDay
+      - name
     Category:
       type: object
       properties:
@@ -2419,6 +2751,8 @@ components:
       - CATEGORY_NAME_TAKEN
       - CATEGORY_IN_USE
       - INVALID_CATEGORY
+      - CARD_NAME_TAKEN
+      - INVALID_CARD
       - INVALID_INSTALLMENTS
       - EXPENSE_HAS_PAID_INSTALLMENTS
       - INVALID_PERCENTAGES
@@ -2441,6 +2775,9 @@ components:
           type: integer
           format: int64
           description: Valor total da compra em centavos
+        card:
+          $ref: "#/components/schemas/Card"
+          description: "Cartão da compra, quando informado"
         category:
           $ref: "#/components/schemas/Category"
         createdAt:
@@ -2510,6 +2847,13 @@ components:
           example: 12990
           exclusiveMinimum: 0
           maximum: 100000000000
+        cardId:
+          type: string
+          format: uuid
+          description: "Cartão de crédito da compra; só vale com paymentMethod CREDIT\
+            \ e sem recurring (INVALID_CARD). Com cartão, a 1ª parcela vence no vencimento\
+            \ da fatura em que a compra entra e as demais nos vencimentos seguintes.\
+            \ Sem cartão, a 1ª vence na data da compra."
         categoryId:
           type: string
           format: uuid

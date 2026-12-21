@@ -24,6 +24,10 @@ export interface ExpenseRequest {
      */
     amountCents: number;
     /**
+     * Cartão de crédito da compra; só vale com paymentMethod CREDIT e sem recurring (INVALID_CARD). Com cartão, a 1ª parcela vence no vencimento da fatura em que a compra entra e as demais nos vencimentos seguintes. Sem cartão, a 1ª vence na data da compra.
+     */
+    cardId?: string;
+    /**
      * 
      */
     categoryId: string;
@@ -87,6 +91,7 @@ export function ExpenseRequestFromJSONTyped(json: any, ignoreDiscriminator: bool
     return {
         
         'amountCents': json['amountCents'],
+        'cardId': json['cardId'] == null ? undefined : json['cardId'],
         'categoryId': json['categoryId'],
         'date': (json['date'] == null ? json['date'] : parseDate(json['date'])),
         'description': json['description'],
@@ -108,6 +113,7 @@ export function ExpenseRequestToJSONTyped(value?: ExpenseRequest | null, ignoreD
     return {
         
         'amountCents': value['amountCents'],
+        'cardId': value['cardId'],
         'categoryId': value['categoryId'],
         'date': value['date'] == null ? value['date'] : serializeDate(value['date']),
         'description': value['description'],

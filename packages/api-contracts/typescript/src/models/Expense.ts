@@ -34,6 +34,13 @@ import {
     ExpenseAuthorToJSON,
     ExpenseAuthorToJSONTyped,
 } from './ExpenseAuthor';
+import type { Card } from './Card';
+import {
+    CardFromJSON,
+    CardFromJSONTyped,
+    CardToJSON,
+    CardToJSONTyped,
+} from './Card';
 
 /**
  * 
@@ -45,6 +52,10 @@ export interface Expense {
      * Valor total da compra em centavos
      */
     amountCents: number;
+    /**
+     * Cartão da compra, quando informado
+     */
+    card?: Card;
     /**
      * 
      */
@@ -130,6 +141,7 @@ export function ExpenseFromJSONTyped(json: any, ignoreDiscriminator: boolean): E
     return {
         
         'amountCents': json['amountCents'],
+        'card': json['card'] == null ? undefined : CardFromJSON(json['card']),
         'category': CategoryFromJSON(json['category']),
         'createdAt': (json['createdAt'] == null ? json['createdAt'] : parseDateTime(json['createdAt'])),
         'date': (json['date'] == null ? json['date'] : parseDate(json['date'])),
@@ -155,6 +167,7 @@ export function ExpenseToJSONTyped(value?: Expense | null, ignoreDiscriminator: 
     return {
         
         'amountCents': value['amountCents'],
+        'card': CardToJSON(value['card']),
         'category': CategoryToJSON(value['category']),
         'createdAt': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),
         'date': value['date'] == null ? value['date'] : serializeDate(value['date']),

@@ -7,6 +7,9 @@ docs/AuthTokens.md
 docs/AuthWebApi.md
 docs/BudgetGroupShare.md
 docs/BudgetStatus.md
+docs/Card.md
+docs/CardRequest.md
+docs/CardsApi.md
 docs/CategoriesApi.md
 docs/Category.md
 docs/CategoryRequest.md
@@ -75,6 +78,7 @@ package.json
 src/apis/AccountApi.ts
 src/apis/AuthApi.ts
 src/apis/AuthWebApi.ts
+src/apis/CardsApi.ts
 src/apis/CategoriesApi.ts
 src/apis/ExpensesApi.ts
 src/apis/GoalsApi.ts
@@ -90,6 +94,8 @@ src/models/ApiProblem.ts
 src/models/AuthTokens.ts
 src/models/BudgetGroupShare.ts
 src/models/BudgetStatus.ts
+src/models/Card.ts
+src/models/CardRequest.ts
 src/models/Category.ts
 src/models/CategoryRequest.ts
 src/models/CategoryShare.ts

@@ -646,7 +646,7 @@ class ExpensesApi {
   }
 
   /// Altera uma despesa
-  /// Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada. Mudar valor, data ou nº de parcelas refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma já estiver paga.
+  /// Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada. Mudar valor, data ou nº de parcelas refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma já estiver paga. Ao refazer, as parcelas usam o fechamento e o vencimento atuais do cartão.
   ///
   /// Parameters:
   /// * [id] 

@@ -14,6 +14,7 @@ part 'expense_request.g.dart';
 ///
 /// Properties:
 /// * [amountCents] - Valor total da compra em centavos
+/// * [cardId] - Cartão de crédito da compra; só vale com paymentMethod CREDIT e sem recurring (INVALID_CARD). Com cartão, a 1ª parcela vence no vencimento da fatura em que a compra entra e as demais nos vencimentos seguintes. Sem cartão, a 1ª vence na data da compra.
 /// * [categoryId] 
 /// * [date] - Data da compra
 /// * [description] 
@@ -25,6 +26,10 @@ abstract class ExpenseRequest implements Built<ExpenseRequest, ExpenseRequestBui
   /// Valor total da compra em centavos
   @BuiltValueField(wireName: r'amountCents')
   int get amountCents;
+
+  /// Cartão de crédito da compra; só vale com paymentMethod CREDIT e sem recurring (INVALID_CARD). Com cartão, a 1ª parcela vence no vencimento da fatura em que a compra entra e as demais nos vencimentos seguintes. Sem cartão, a 1ª vence na data da compra.
+  @BuiltValueField(wireName: r'cardId')
+  String? get cardId;
 
   @BuiltValueField(wireName: r'categoryId')
   String get categoryId;
@@ -77,6 +82,13 @@ class _$ExpenseRequestSerializer implements PrimitiveSerializer<ExpenseRequest> 
       object.amountCents,
       specifiedType: const FullType(int),
     );
+    if (object.cardId != null) {
+      yield r'cardId';
+      yield serializers.serialize(
+        object.cardId,
+        specifiedType: const FullType(String),
+      );
+    }
     yield r'categoryId';
     yield serializers.serialize(
       object.categoryId,
@@ -138,6 +150,14 @@ class _$ExpenseRequestSerializer implements PrimitiveSerializer<ExpenseRequest> 
             specifiedType: const FullType(int),
           ) as int;
           result.amountCents = valueDes;
+          break;
+        case r'cardId':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.cardId = valueDes;
           break;
         case r'categoryId':
           final valueDes = serializers.deserialize(

@@ -1,0 +1,64 @@
+package app.spendly.api.card.web
+
+import app.spendly.api.card.domain.Card
+import app.spendly.api.card.domain.CardBrand
+import app.spendly.api.card.domain.CardDetails
+import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.Max
+import jakarta.validation.constraints.Min
+import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Pattern
+import jakarta.validation.constraints.Size
+import java.util.UUID
+
+private const val COLOR_PATTERN = "^#[0-9A-Fa-f]{6}$"
+private const val LAST_DIGITS_PATTERN = "^[0-9]{4}$"
+private const val CLOSING_DESCRIPTION =
+    "Dia do mês em que a fatura fecha. Compras a partir desse dia entram na fatura seguinte; em meses " +
+        "mais curtos vale o último dia."
+private const val DUE_DESCRIPTION =
+    "Dia do mês em que a fatura vence. Se for maior que o dia de fechamento, vence no mês do fechamento; " +
+        "senão, no mês seguinte."
+
+data class CardRequest(
+    @field:NotBlank @field:Size(max = 50) val name: String?,
+    @field:NotNull val brand: CardBrand?,
+    @field:Pattern(regexp = LAST_DIGITS_PATTERN, message = "deve ter 4 dígitos")
+    @field:Schema(description = "Últimos 4 dígitos do cartão; nunca envie o número completo", example = "1234")
+    val lastDigits: String?,
+    @field:NotNull @field:Pattern(regexp = COLOR_PATTERN, message = "deve ser uma cor no formato #RRGGBB")
+    @field:Schema(example = "#5275D8")
+    val color: String?,
+    @field:NotNull @field:Min(1) @field:Max(31) @field:Schema(description = CLOSING_DESCRIPTION, example = "25")
+    val closingDay: Int?,
+    @field:NotNull @field:Min(1) @field:Max(31) @field:Schema(description = DUE_DESCRIPTION, example = "5")
+    val dueDay: Int?,
+) {
+    fun toDetails() = CardDetails(name!!.trim(), brand!!, lastDigits, color!!.uppercase(), closingDay!!, dueDay!!)
+}
+
+@Schema(name = "Card")
+data class CardResponse(
+    val id: UUID,
+    val name: String,
+    val brand: CardBrand,
+    val lastDigits: String?,
+    @field:Schema(example = "#5275D8") val color: String,
+    @field:Schema(description = CLOSING_DESCRIPTION) val closingDay: Int,
+    @field:Schema(description = DUE_DESCRIPTION) val dueDay: Int,
+    val archived: Boolean,
+) {
+    companion object {
+        fun from(card: Card) = CardResponse(
+            card.id,
+            card.name,
+            card.brand,
+            card.lastDigits,
+            card.color,
+            card.closingDay,
+            card.dueDay,
+            card.isArchived,
+        )
+    }
+}

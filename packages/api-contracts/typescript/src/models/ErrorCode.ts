@@ -33,6 +33,8 @@ export const ErrorCode = {
     CategoryNameTaken: 'CATEGORY_NAME_TAKEN',
     CategoryInUse: 'CATEGORY_IN_USE',
     InvalidCategory: 'INVALID_CATEGORY',
+    CardNameTaken: 'CARD_NAME_TAKEN',
+    InvalidCard: 'INVALID_CARD',
     InvalidInstallments: 'INVALID_INSTALLMENTS',
     ExpenseHasPaidInstallments: 'EXPENSE_HAS_PAID_INSTALLMENTS',
     InvalidPercentages: 'INVALID_PERCENTAGES',

@@ -12,6 +12,7 @@
 import type { Installment } from './Installment';
 import type { Category } from './Category';
 import type { ExpenseAuthor } from './ExpenseAuthor';
+import type { Card } from './Card';
 /**
  *
  * @export
@@ -22,6 +23,10 @@ export interface Expense {
      * Valor total da compra em centavos
      */
     amountCents: number;
+    /**
+     * Cartão da compra, quando informado
+     */
+    card?: Card;
     /**
      *
      */

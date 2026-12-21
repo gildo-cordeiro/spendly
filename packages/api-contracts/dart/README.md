@@ -80,6 +80,12 @@ Class | Method | HTTP request | Description
 [*AuthWebApi*](doc/AuthWebApi.md) | [**webLogin**](doc/AuthWebApi.md#weblogin) | **POST** /v1/auth/web/login | Login da web: devolve o access token e grava o refresh token no cookie spendly_refresh
 [*AuthWebApi*](doc/AuthWebApi.md) | [**webLogout**](doc/AuthWebApi.md#weblogout) | **POST** /v1/auth/web/logout | Encerra a sessão do cookie spendly_refresh e apaga o cookie
 [*AuthWebApi*](doc/AuthWebApi.md) | [**webRefresh**](doc/AuthWebApi.md#webrefresh) | **POST** /v1/auth/web/refresh | Troca o refresh token do cookie spendly_refresh por um access token novo e um cookie novo
+[*CardsApi*](doc/CardsApi.md) | [**archiveCard**](doc/CardsApi.md#archivecard) | **POST** /v1/cards/{id}/archive | Arquiva o cartão
+[*CardsApi*](doc/CardsApi.md) | [**createCard**](doc/CardsApi.md#createcard) | **POST** /v1/cards | Cadastra um cartão
+[*CardsApi*](doc/CardsApi.md) | [**getCard**](doc/CardsApi.md#getcard) | **GET** /v1/cards/{id} | Devolve um cartão do perfil ativo
+[*CardsApi*](doc/CardsApi.md) | [**listCards**](doc/CardsApi.md#listcards) | **GET** /v1/cards | Lista os cartões do perfil ativo, em ordem alfabética
+[*CardsApi*](doc/CardsApi.md) | [**unarchiveCard**](doc/CardsApi.md#unarchivecard) | **POST** /v1/cards/{id}/unarchive | Reativa um cartão arquivado
+[*CardsApi*](doc/CardsApi.md) | [**updateCard**](doc/CardsApi.md#updatecard) | **PUT** /v1/cards/{id} | Altera um cartão
 [*CategoriesApi*](doc/CategoriesApi.md) | [**archiveCategory**](doc/CategoriesApi.md#archivecategory) | **POST** /v1/categories/{id}/archive | Arquiva a categoria
 [*CategoriesApi*](doc/CategoriesApi.md) | [**createCategory**](doc/CategoriesApi.md#createcategory) | **POST** /v1/categories | Cria uma categoria
 [*CategoriesApi*](doc/CategoriesApi.md) | [**deleteCategory**](doc/CategoriesApi.md#deletecategory) | **DELETE** /v1/categories/{id} | Exclui a categoria
@@ -134,6 +140,8 @@ Class | Method | HTTP request | Description
  - [AuthTokens](doc/AuthTokens.md)
  - [BudgetGroupShare](doc/BudgetGroupShare.md)
  - [BudgetStatus](doc/BudgetStatus.md)
+ - [Card](doc/Card.md)
+ - [CardRequest](doc/CardRequest.md)
  - [Category](doc/Category.md)
  - [CategoryRequest](doc/CategoryRequest.md)
  - [CategoryShare](doc/CategoryShare.md)

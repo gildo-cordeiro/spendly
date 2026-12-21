@@ -214,12 +214,12 @@ export declare class ExpensesApi extends runtime.BaseAPI {
      */
     updateExpenseRequestOpts(requestParameters: UpdateExpenseRequest): Promise<runtime.RequestOpts>;
     /**
-     * Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada. Mudar valor, data ou nº de parcelas refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma já estiver paga.
+     * Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada. Mudar valor, data ou nº de parcelas refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma já estiver paga. Ao refazer, as parcelas usam o fechamento e o vencimento atuais do cartão.
      * Altera uma despesa
      */
     updateExpenseRaw(requestParameters: UpdateExpenseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Expense>>;
     /**
-     * Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada. Mudar valor, data ou nº de parcelas refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma já estiver paga.
+     * Pode manter uma categoria que foi arquivada depois, mas não trocar por outra arquivada. Mudar valor, data ou nº de parcelas refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma já estiver paga. Ao refazer, as parcelas usam o fechamento e o vencimento atuais do cartão.
      * Altera uma despesa
      */
     updateExpense(requestParameters: UpdateExpenseRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Expense>;

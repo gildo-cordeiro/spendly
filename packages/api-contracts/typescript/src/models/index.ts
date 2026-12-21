@@ -4,6 +4,8 @@ export * from './ApiProblem';
 export * from './AuthTokens';
 export * from './BudgetGroupShare';
 export * from './BudgetStatus';
+export * from './Card';
+export * from './CardRequest';
 export * from './Category';
 export * from './CategoryRequest';
 export * from './CategoryShare';

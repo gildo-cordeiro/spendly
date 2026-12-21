@@ -1,0 +1,240 @@
+package app.spendly.api.card
+
+import app.spendly.api.TestcontainersConfig
+import java.util.UUID
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.context.annotation.Import
+import org.springframework.http.MediaType
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.jdbc.core.queryForObject
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.ResultActionsDsl
+import org.springframework.test.web.servlet.get
+import org.springframework.test.web.servlet.post
+import org.springframework.test.web.servlet.put
+import tools.jackson.databind.ObjectMapper
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Import(TestcontainersConfig::class)
+class CardTest(
+    @Autowired private val mvc: MockMvc,
+    @Autowired private val jdbc: JdbcTemplate,
+    @Autowired private val json: ObjectMapper,
+) {
+    private lateinit var gildo: UUID
+    private lateinit var other: UUID
+
+    @BeforeEach
+    fun setUp() {
+        cleanUp()
+        gildo = register("Gildo", "gildo@example.com")
+        other = register("Outra", "outra@example.com")
+    }
+
+    @AfterEach
+    fun cleanUp() {
+        jdbc.update("delete from refresh_tokens")
+        jdbc.update("delete from auth_sessions")
+        jdbc.update("delete from email_verification_tokens")
+        jdbc.update("delete from expense_installments")
+        jdbc.update("delete from expenses")
+        jdbc.update("delete from cards")
+        jdbc.update("delete from categories")
+        jdbc.update("delete from users")
+    }
+
+    @Test
+    fun `cadastra, lista, altera e arquiva um cartao`() {
+        val id = createCard(gildo, card("Nubank")).andExpect {
+            status { isCreated() }
+            jsonPath("$.name") { value("Nubank") }
+            jsonPath("$.closingDay") { value(25) }
+            jsonPath("$.archived") { value(false) }
+        }.id()
+
+        mvc.put("/v1/cards/$id") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = card("Nubank Roxo", closingDay = 10, dueDay = 17)
+        }.andExpect {
+            status { isOk() }
+            jsonPath("$.name") { value("Nubank Roxo") }
+            jsonPath("$.dueDay") { value(17) }
+        }
+
+        mvc.post("/v1/cards/$id/archive") { with(asUser(gildo)) }.andExpect { jsonPath("$.archived") { value(true) } }
+        mvc.get("/v1/cards") { with(asUser(gildo)) }.andExpect { jsonPath("$.length()") { value(0) } }
+        mvc.get("/v1/cards?includeArchived=true") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.length()") { value(1) } }
+        mvc.post("/v1/cards/$id/unarchive") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.archived") { value(false) } }
+    }
+
+    @Test
+    fun `rejeita nome repetido, dia invalido e final com formato errado`() {
+        createCard(gildo, card("Nubank")).andExpect { status { isCreated() } }
+        createCard(gildo, card("nubank")).andExpect {
+            status { isConflict() }
+            jsonPath("$.code") { value("CARD_NAME_TAKEN") }
+        }
+        createCard(gildo, card("Outro", closingDay = 32)).andExpect { status { isBadRequest() } }
+        createCard(gildo, card("Outro", lastDigits = "12a4")).andExpect { status { isBadRequest() } }
+        createCard(other, card("Nubank")).andExpect { status { isCreated() } }
+    }
+
+    @Test
+    fun `cartao de outro usuario nao e visivel`() {
+        val id = createCard(gildo, card("Nubank")).id()
+        mvc.get("/v1/cards/$id") { with(asUser(other)) }.andExpect { status { isNotFound() } }
+        mvc.get("/v1/cards") { with(asUser(other)) }.andExpect { jsonPath("$.length()") { value(0) } }
+    }
+
+    @Test
+    fun `parcelas da compra no cartao caem nos vencimentos da fatura`() {
+        val cardId = createCard(gildo, card("Nubank", closingDay = 25, dueDay = 5)).id()
+        createExpense(gildo, cardId, date = "2026-12-26", installmentCount = 3).andExpect {
+            status { isCreated() }
+            jsonPath("$.card.id") { value(cardId.toString()) }
+            jsonPath("$.installments[0].dueDate") { value("2027-02-05") }
+            jsonPath("$.installments[1].dueDate") { value("2027-03-05") }
+            jsonPath("$.installments[2].dueDate") { value("2027-04-05") }
+        }
+    }
+
+    @Test
+    fun `trocar o cartao refaz as parcelas e cartao so vale no credito`() {
+        val cardId = createCard(gildo, card("Nubank", closingDay = 25, dueDay = 30)).id()
+        val expenseId = createExpense(gildo, null, date = "2026-12-10", installmentCount = 2).id()
+        mvc.put("/v1/expenses/$expenseId") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = expenseBody(cardId, date = "2026-12-10", installmentCount = 2)
+        }.andExpect {
+            status { isOk() }
+            jsonPath("$.installments[0].dueDate") { value("2026-12-30") }
+            jsonPath("$.installments[1].dueDate") { value("2027-01-30") }
+        }
+        createExpense(gildo, cardId, paymentMethod = "PIX").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("INVALID_CARD") }
+        }
+    }
+
+    @Test
+    fun `cartao arquivado ou de outro usuario e recusado na despesa`() {
+        val cardId = createCard(gildo, card("Nubank")).id()
+        createExpense(other, cardId).andExpect { status { isBadRequest() } }
+        mvc.post("/v1/cards/$cardId/archive") { with(asUser(gildo)) }
+        createExpense(gildo, cardId).andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("INVALID_CARD") }
+        }
+    }
+
+    @Test
+    fun `fixa nao aceita cartao e arquivar depois nao impede editar a despesa`() {
+        val cardId = createCard(gildo, card("Nubank")).id()
+        mvc.post("/v1/expenses") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = expenseBody(cardId).replace("\"installmentCount\":1", "\"installmentCount\":1,\"recurring\":true")
+        }.andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("INVALID_CARD") }
+        }
+        val expenseId = createExpense(gildo, cardId).id()
+        mvc.post("/v1/cards/$cardId/archive") { with(asUser(gildo)) }
+        mvc.put("/v1/expenses/$expenseId") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = expenseBody(cardId)
+        }.andExpect { status { isOk() } }
+    }
+
+    @Test
+    fun `reativar cartao com nome ja usado e recusado e trocar cartao com parcela paga tambem`() {
+        val first = createCard(gildo, card("Nubank")).id()
+        mvc.post("/v1/cards/$first/archive") { with(asUser(gildo)) }
+        createCard(gildo, card("Nubank")).andExpect { status { isCreated() } }
+        mvc.post("/v1/cards/$first/unarchive") { with(asUser(gildo)) }.andExpect {
+            status { isConflict() }
+            jsonPath("$.code") { value("CARD_NAME_TAKEN") }
+        }
+        val cardId = createCard(gildo, card("Inter")).id()
+        val expenseId = createExpense(gildo, cardId).id()
+        mvc.post("/v1/expenses/$expenseId/installments/1/pay") { with(asUser(gildo)) }
+        mvc.put("/v1/expenses/$expenseId") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = expenseBody(null)
+        }.andExpect {
+            status { isConflict() }
+            jsonPath("$.code") { value("EXPENSE_HAS_PAID_INSTALLMENTS") }
+        }
+    }
+
+    private fun card(name: String, closingDay: Int = 25, dueDay: Int = 5, lastDigits: String = "1234") =
+        """{"name":"$name","brand":"MASTERCARD","lastDigits":"$lastDigits","color":"#5275D8",
+            "closingDay":$closingDay,"dueDay":$dueDay}"""
+
+    private fun expenseBody(
+        cardId: UUID?,
+        date: String = "2026-12-10",
+        installmentCount: Int = 1,
+        paymentMethod: String = "CREDIT",
+    ) = """
+        {"description":"Notebook","amountCents":30000,"categoryId":"${categoryOf(gildo)}",
+         "paymentMethod":"$paymentMethod","date":"$date","installmentCount":$installmentCount
+         ${cardId?.let { ""","cardId":"$it"""" } ?: ""}}
+    """
+
+    private fun createExpense(
+        user: UUID,
+        cardId: UUID?,
+        date: String = "2026-12-10",
+        installmentCount: Int = 1,
+        paymentMethod: String = "CREDIT",
+    ): ResultActionsDsl =
+        mvc.post("/v1/expenses") {
+            with(asUser(user))
+            contentType = MediaType.APPLICATION_JSON
+            content = expenseBody(cardId, date, installmentCount, paymentMethod).replace(
+                categoryOf(gildo).toString(),
+                categoryOf(user).toString(),
+            )
+        }
+
+    private fun createCard(user: UUID, body: String): ResultActionsDsl =
+        mvc.post("/v1/cards") {
+            with(asUser(user))
+            contentType = MediaType.APPLICATION_JSON
+            content = body
+        }
+
+    private fun register(name: String, email: String): UUID {
+        val body = mvc.post("/v1/auth/register") {
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"name": "$name", "email": "$email", "password": "senha-forte-123"}"""
+        }.andExpect { status { isCreated() } }.andReturn().response.contentAsString
+        return UUID.fromString(json.readTree(body)["id"].asString())
+    }
+
+    private fun asUser(user: UUID) = jwt().jwt { it.subject(user.toString()) }
+
+    private fun categoryOf(user: UUID): UUID =
+        checkNotNull(
+            jdbc.queryForObject<UUID>("select id from categories where user_id = ? and name = 'Lazer'", user),
+        )
+
+    private fun ResultActionsDsl.id(): UUID =
+        UUID.fromString(json.readTree(andReturn().response.contentAsString)["id"].asString())
+}
