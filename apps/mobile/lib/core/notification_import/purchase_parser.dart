@@ -7,7 +7,15 @@ class PurchaseParser {
 
   static final _amount = RegExp(r'R\$\s*(\d{1,3}(?:\.\d{3})*|\d+),(\d{2})');
   static final _merchant = RegExp(
-    r'\bem\s+(.+?)(?=\s*(?:[,.;\n]|\sfinal\s|\scart[ãa]o\s|$))',
+    r'\bem\s+(.+?)(?=\s*(?:[,.;\n]|\sno\sdia\s|\sfinal\s|\scart[ãa]o\s|$))',
+    caseSensitive: false,
+  );
+  static final _pixRecipient = RegExp(
+    r'\bpara\s+(.+?)(?=\s*(?:[,.;\n]|$))',
+    caseSensitive: false,
+  );
+  static final _day = RegExp(
+    r'no dia (\d{1,2})/(\d{1,2})',
     caseSensitive: false,
   );
   static final _lastDigits = RegExp(
@@ -15,7 +23,7 @@ class PurchaseParser {
     caseSensitive: false,
   );
   static final _purchaseHint = RegExp(
-    r'compra|pagamento|d[ée]bito|cr[ée]dito|aprovad',
+    r'compra|pagamento|d[ée]bito|cr[ée]dito|aprovad|pix enviado|voc[êe] enviou',
     caseSensitive: false,
   );
   static final _notAnExpense = RegExp(
@@ -37,8 +45,10 @@ class PurchaseParser {
     if (amountCents == null || amountCents <= 0) {
       return null;
     }
-    final merchant = _merchant
-        .firstMatch(notification.text.replaceAll(_amount, ''))
+    final withoutAmount = notification.text.replaceAll(_amount, '');
+    final isPix = RegExp('pix', caseSensitive: false).hasMatch(body);
+    final name = (isPix ? _pixRecipient : _merchant)
+        .firstMatch(withoutAmount)
         ?.group(1)
         ?.trim();
     return PurchaseDraft(
@@ -47,17 +57,29 @@ class PurchaseParser {
           '${notification.postedAt.millisecondsSinceEpoch}:'
           '${notification.text.length}',
       bank: bank,
-      description: merchant == null || merchant.isEmpty
-          ? 'Compra ${bank.label}'
-          : merchant,
+      description: name == null || name.isEmpty
+          ? (isPix ? 'Pix ${bank.label}' : 'Compra ${bank.label}')
+          : (isPix ? 'Pix para $name' : name),
       amountCents: amountCents,
-      date: DateTime(
-        notification.postedAt.year,
-        notification.postedAt.month,
-        notification.postedAt.day,
-      ),
+      date: _purchaseDate(notification),
       cardLastDigits: _lastDigits.firstMatch(body)?.group(1),
     );
+  }
+
+  DateTime _purchaseDate(BankNotification notification) {
+    final posted = notification.postedAt;
+    final today = DateTime(posted.year, posted.month, posted.day);
+    final match = _day.firstMatch(notification.text);
+    if (match == null) {
+      return today;
+    }
+    final day = int.parse(match.group(1)!);
+    final month = int.parse(match.group(2)!);
+    var date = DateTime(posted.year, month, day);
+    if (date.month != month || date.isAfter(today)) {
+      date = DateTime(posted.year - 1, month, day);
+    }
+    return date.month == month ? date : today;
   }
 
   int? _parseAmount(String text) {

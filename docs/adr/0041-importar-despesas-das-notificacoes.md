@@ -12,7 +12,7 @@ Registrar cada compra à mão é o maior atrito do app (issue #223). Os bancos j
 - Só Android: o iOS não deixa um app ler notificações de outros apps.
 - O app usa um `NotificationListenerService` (pacote `notification_listener_service`, MIT) e o usuário libera o
   "Acesso a notificações" nas configurações do aparelho. Nada sai do celular: o texto é lido e interpretado no app.
-- Só os bancos escolhidos pelo usuário são lidos (hoje Itaú, `com.itau`, e Nubank, `com.nu.production`).
+- Só os bancos escolhidos pelo usuário são lidos (hoje Itaú, `com.itau`, e Nubank, `com.nu.production`; no Itaú, também o Pix enviado).
 - Uma notificação vira um rascunho ("Para revisar") guardado em `shared_preferences`, com valor, estabelecimento, data e
   final do cartão quando houver. O rascunho não é despesa: o usuário toca, o formulário abre preenchido e a despesa é
   salva pela API como qualquer outra. Valor em centavos inteiros, sem ponto flutuante.
