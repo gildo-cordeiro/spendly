@@ -13,6 +13,7 @@ class CategoryPickerField extends StatelessWidget {
     required this.onChanged,
     this.errorText,
     this.enabled = true,
+    this.groupByBudget = true,
     super.key,
   });
 
@@ -21,13 +22,18 @@ class CategoryPickerField extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final String? errorText;
   final bool enabled;
+  final bool groupByBudget;
 
   Future<void> _open(BuildContext context, FormFieldState<String> field) async {
     final picked = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => CategoryPickerSheet(categories: categories, value: value),
+      builder: (_) => CategoryPickerSheet(
+        categories: categories,
+        value: value,
+        groupByBudget: groupByBudget,
+      ),
     );
     if (picked != null) {
       onChanged(picked);
@@ -98,12 +104,14 @@ class CategoryPickerSheet extends StatelessWidget {
     required this.categories,
     required this.value,
     this.title = 'Escolha a categoria',
+    this.groupByBudget = true,
     super.key,
   });
 
   final List<Category> categories;
   final String? value;
   final String title;
+  final bool groupByBudget;
 
   @override
   Widget build(BuildContext context) {
@@ -112,17 +120,19 @@ class CategoryPickerSheet extends StatelessWidget {
         budgetGroupLabels.containsKey(category.budgetGroup)
         ? category.budgetGroup
         : CategoryBudgetGroupEnum.UNCLASSIFIED;
-    final groups = [
-      for (final MapEntry(key: group, value: label)
-          in budgetGroupLabels.entries)
-        (
-          label,
-          [
-            for (final category in categories)
-              if (groupOf(category) == group) category,
-          ],
-        ),
-    ].where((group) => group.$2.isNotEmpty);
+    final groups = groupByBudget
+        ? [
+            for (final MapEntry(key: group, value: label)
+                in budgetGroupLabels.entries)
+              (
+                label,
+                [
+                  for (final category in categories)
+                    if (groupOf(category) == group) category,
+                ],
+              ),
+          ].where((group) => group.$2.isNotEmpty)
+        : [('Receitas', categories)];
 
     return DraggableScrollableSheet(
       expand: false,

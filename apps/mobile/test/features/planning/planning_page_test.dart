@@ -15,10 +15,7 @@ void main() {
   setUp(() async {
     api = FakeApi();
     repository = ExpenseRepository(await signedInRepository(api));
-    api.on(
-      'GET /v1/account/preferences',
-      (_) => (200, {'incomeTrackingEnabled': false}),
-    );
+    api.on('GET /v1/incomes', (_) => (200, <Object?>[]));
   });
 
   Future<void> pumpPage(WidgetTester tester) async {
@@ -131,47 +128,28 @@ void main() {
     );
   });
 
-  testWidgets('com o controle ligado lista e cadastra receitas', (
+  testWidgets('lista as receitas do mês e abre uma para editar', (
     tester,
   ) async {
     api
-      ..on(
-        'GET /v1/account/preferences',
-        (_) => (200, {'incomeTrackingEnabled': true}),
-      )
       ..on('GET /v1/incomes', (_) => (200, [incomeJson()]))
-      ..on(
-        'POST /v1/incomes',
-        (_) => (201, incomeJson(id: 'i2', description: 'Freela')),
-      );
+      ..on('GET /v1/categories', (_) => (200, [categoryJson()]));
 
     await pumpPage(tester);
     expect(find.text('Salário'), findsOneWidget);
     expect(find.text('R\$ 5.000,00'), findsOneWidget);
 
-    await tester.tap(find.text('Nova receita'));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Descrição'),
-      'Freela',
-    );
-    await tester.enterText(find.widgetWithText(TextField, 'Valor'), '80000');
-    await tester.pump();
-    await tester.tap(find.text('Salvar receita'));
+    await tester.tap(find.text('Salário'));
     await tester.pumpAndSettle();
 
-    expect(api.requestsTo('POST /v1/incomes').single.data, {
-      'description': 'Freela',
-      'amountCents': 80000,
-      'date': '2026-12-14',
-      'referenceMonth': '2026-12',
-    });
+    expect(find.text('Editar receita'), findsOneWidget);
+    expect(find.text('Receita fixa'), findsOneWidget);
   });
 
-  testWidgets('sem o controle de receitas não mostra a lista', (tester) async {
+  testWidgets('sem receitas orienta a usar o botão +', (tester) async {
     await pumpPage(tester);
 
-    expect(find.text('Controlar receitas'), findsOneWidget);
-    expect(find.text('Nova receita'), findsNothing);
+    expect(find.textContaining('Nenhuma receita em'), findsOneWidget);
+    expect(find.text('Controlar receitas'), findsNothing);
   });
 }
