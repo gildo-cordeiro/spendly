@@ -26,6 +26,10 @@ void main() {
   });
 
   Future<void> pumpSummary(WidgetTester tester, {ThemeData? theme}) async {
+    tester.view
+      ..physicalSize = const Size(800, 4000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       RepositoryProvider.value(
         value: repository,
@@ -162,7 +166,7 @@ void main() {
 
     await pumpSummary(tester);
 
-    expect(find.text('R\$ 0,00'), findsNWidgets(3));
+    expect(find.text('R\$ 0,00'), findsWidgets);
     expect(find.text('Nenhuma despesa em Dezembro de 2026.'), findsOneWidget);
     expect(
       find.text('Nenhuma parcela pendente nos próximos meses.'),

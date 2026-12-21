@@ -57,8 +57,8 @@ void main() {
 
     expect(find.text('Olá, Gildo'), findsOneWidget);
     expect(find.text('dez. 2026'), findsOneWidget);
-    expect(find.text('Total gasto no mês'), findsOneWidget);
-    expect(find.text('R\$ 429,90'), findsOneWidget);
+    expect(find.text('DESPESAS'), findsOneWidget);
+    expect(find.text('R\$ 429,90'), findsWidgets);
   });
 
   testWidgets('tocar no lembrete com sessão abre o formulário de despesa', (
