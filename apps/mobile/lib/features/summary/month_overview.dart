@@ -146,26 +146,28 @@ class IncomeExpenseRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final income = summary.incomeCents;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: _FigureCard(
-            label: 'RECEITAS',
-            value: income == null ? '—' : formatBrl(income),
-            color: context.palette.success,
-            hint: income == null ? 'Controle de receitas desligado' : null,
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: _FigureCard(
+              label: 'RECEITAS',
+              value: income == null ? '—' : formatBrl(income),
+              color: context.palette.success,
+              hint: income == null ? 'Controle de receitas desligado' : null,
+            ),
           ),
-        ),
-        const SizedBox(width: SpendlySpacing.md),
-        Expanded(
-          child: _FigureCard(
-            label: 'DESPESAS',
-            value: formatBrl(summary.totalCents),
-            color: context.palette.danger,
+          const SizedBox(width: SpendlySpacing.md),
+          Expanded(
+            child: _FigureCard(
+              label: 'DESPESAS',
+              value: formatBrl(summary.totalCents),
+              color: context.palette.danger,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
