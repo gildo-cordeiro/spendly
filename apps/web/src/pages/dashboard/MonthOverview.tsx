@@ -10,13 +10,13 @@ export function BudgetOverviewCard({ summary }: { summary: MonthlySummary }) {
   const budget = summary.budget
   if (!budget) {
     return (
-      <Card heading="Orçamento do mês">
+      <Card heading="Teto de gastos">
         <div className="flex flex-col gap-3">
           <span className="text-3xl font-bold tabular-nums">{formatBrl(summary.totalCents)}</span>
           <span className="text-xs text-muted-foreground">gastos no mês</span>
-          <p className="text-sm text-muted-foreground">Defina um orçamento para ver quanto já foi usado e quanto resta.</p>
+          <p className="text-sm text-muted-foreground">Cadastre as receitas do mês para ver quanto já foi usado do teto de gastos (necessidades e desejos do 50/30/20).</p>
           <Link to="/planejamento" className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }), 'self-start')}>
-            Definir orçamento
+            Ver planejamento
           </Link>
         </div>
       </Card>
@@ -24,12 +24,12 @@ export function BudgetOverviewCard({ summary }: { summary: MonthlySummary }) {
   }
   const exceeded = budget.balanceCents < 0
   return (
-    <Card heading="Orçamento do mês">
+    <Card heading="Teto de gastos">
       <div className="flex flex-col gap-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col">
             <span className="text-3xl font-bold tabular-nums">{formatBrl(summary.totalCents)}</span>
-            <span className="text-sm text-muted-foreground">Despesas de {formatBrl(budget.amountCents)} planejados</span>
+            <span className="text-sm text-muted-foreground">Gastos de {formatBrl(budget.amountCents)} de teto</span>
           </div>
           <span
             className={cn(
@@ -37,13 +37,13 @@ export function BudgetOverviewCard({ summary }: { summary: MonthlySummary }) {
               exceeded ? 'bg-destructive-soft text-destructive-text' : 'bg-success-soft text-success-text',
             )}
           >
-            {exceeded ? 'Acima do orçamento' : 'Controlado'}
+            {exceeded ? 'Acima do teto' : 'Controlado'}
           </span>
         </div>
         <div
           className="h-2 overflow-hidden rounded-full bg-muted"
           role="progressbar"
-          aria-label="Orçamento utilizado"
+          aria-label="Teto de gastos utilizado"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.min(100, Math.round(budget.usedBasisPoints / 100))}

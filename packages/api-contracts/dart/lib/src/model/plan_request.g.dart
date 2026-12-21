@@ -8,8 +8,6 @@ part of 'plan_request.dart';
 
 class _$PlanRequest extends PlanRequest {
   @override
-  final int incomeCents;
-  @override
   final int? needsBasisPoints;
   @override
   final int? savingsBasisPoints;
@@ -20,10 +18,7 @@ class _$PlanRequest extends PlanRequest {
       (PlanRequestBuilder()..update(updates))._build();
 
   _$PlanRequest._(
-      {required this.incomeCents,
-      this.needsBasisPoints,
-      this.savingsBasisPoints,
-      this.wantsBasisPoints})
+      {this.needsBasisPoints, this.savingsBasisPoints, this.wantsBasisPoints})
       : super._();
   @override
   PlanRequest rebuild(void Function(PlanRequestBuilder) updates) =>
@@ -36,7 +31,6 @@ class _$PlanRequest extends PlanRequest {
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
     return other is PlanRequest &&
-        incomeCents == other.incomeCents &&
         needsBasisPoints == other.needsBasisPoints &&
         savingsBasisPoints == other.savingsBasisPoints &&
         wantsBasisPoints == other.wantsBasisPoints;
@@ -45,7 +39,6 @@ class _$PlanRequest extends PlanRequest {
   @override
   int get hashCode {
     var _$hash = 0;
-    _$hash = $jc(_$hash, incomeCents.hashCode);
     _$hash = $jc(_$hash, needsBasisPoints.hashCode);
     _$hash = $jc(_$hash, savingsBasisPoints.hashCode);
     _$hash = $jc(_$hash, wantsBasisPoints.hashCode);
@@ -56,7 +49,6 @@ class _$PlanRequest extends PlanRequest {
   @override
   String toString() {
     return (newBuiltValueToStringHelper(r'PlanRequest')
-          ..add('incomeCents', incomeCents)
           ..add('needsBasisPoints', needsBasisPoints)
           ..add('savingsBasisPoints', savingsBasisPoints)
           ..add('wantsBasisPoints', wantsBasisPoints))
@@ -66,10 +58,6 @@ class _$PlanRequest extends PlanRequest {
 
 class PlanRequestBuilder implements Builder<PlanRequest, PlanRequestBuilder> {
   _$PlanRequest? _$v;
-
-  int? _incomeCents;
-  int? get incomeCents => _$this._incomeCents;
-  set incomeCents(int? incomeCents) => _$this._incomeCents = incomeCents;
 
   int? _needsBasisPoints;
   int? get needsBasisPoints => _$this._needsBasisPoints;
@@ -93,7 +81,6 @@ class PlanRequestBuilder implements Builder<PlanRequest, PlanRequestBuilder> {
   PlanRequestBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
-      _incomeCents = $v.incomeCents;
       _needsBasisPoints = $v.needsBasisPoints;
       _savingsBasisPoints = $v.savingsBasisPoints;
       _wantsBasisPoints = $v.wantsBasisPoints;
@@ -118,8 +105,6 @@ class PlanRequestBuilder implements Builder<PlanRequest, PlanRequestBuilder> {
   _$PlanRequest _build() {
     final _$result = _$v ??
         _$PlanRequest._(
-          incomeCents: BuiltValueNullFieldError.checkNotNull(
-              incomeCents, r'PlanRequest', 'incomeCents'),
           needsBasisPoints: needsBasisPoints,
           savingsBasisPoints: savingsBasisPoints,
           wantsBasisPoints: wantsBasisPoints,

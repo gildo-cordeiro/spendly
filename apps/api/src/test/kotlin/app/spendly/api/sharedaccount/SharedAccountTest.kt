@@ -42,7 +42,6 @@ class SharedAccountTest(
 
     @AfterEach
     fun clean() {
-        jdbc.update("delete from budgets")
         jdbc.update("delete from incomes")
         jdbc.update("delete from monthly_plans")
         jdbc.update("delete from password_reset_tokens")
@@ -108,27 +107,29 @@ class SharedAccountTest(
     }
 
     @Test
-    fun `orcamento pessoal e compartilhado do mesmo mes coexistem`() {
-                create(gildo, "Casa")
+    fun `planejamento pessoal e compartilhado do mesmo mes coexistem`() {
+        create(gildo, "Casa")
         val sharedId = jdbc.queryForObject<UUID>("select id from shared_accounts")
         jdbc.update(
-            "insert into budgets (id, user_id, budget_month, amount_cents, created_at, updated_at) " +
-                "values (?, ?, '2026-12-01', 100, now(), now())",
+            "insert into monthly_plans (id, user_id, plan_month, needs_basis_points, wants_basis_points, " +
+                "savings_basis_points, created_at, updated_at) values (?, ?, '2026-12-01', 5000, 3000, 2000, now(), now())",
             UUID.randomUUID(), gildo,
         )
         jdbc.update(
-            "insert into budgets (id, user_id, shared_account_id, budget_month, amount_cents, created_at, updated_at) " +
-                "values (?, ?, ?, '2026-12-01', 200, now(), now())",
+            "insert into monthly_plans (id, user_id, shared_account_id, plan_month, needs_basis_points, " +
+                "wants_basis_points, savings_basis_points, created_at, updated_at) " +
+                "values (?, ?, ?, '2026-12-01', 6000, 2000, 2000, now(), now())",
             UUID.randomUUID(), gildo, sharedId,
         )
         assertThrows<DuplicateKeyException> {
             jdbc.update(
-                "insert into budgets (id, user_id, shared_account_id, budget_month, amount_cents, created_at, " +
-                    "updated_at) values (?, ?, ?, '2026-12-01', 300, now(), now())",
+                "insert into monthly_plans (id, user_id, shared_account_id, plan_month, needs_basis_points, " +
+                    "wants_basis_points, savings_basis_points, created_at, updated_at) " +
+                    "values (?, ?, ?, '2026-12-01', 7000, 2000, 1000, now(), now())",
                 UUID.randomUUID(), other, sharedId,
             )
         }
-        check(count("budgets") == 2L) { "orçamento pessoal e compartilhado do mesmo mês devem coexistir" }
+        check(count("monthly_plans") == 2L) { "planejamento pessoal e compartilhado do mesmo mês devem coexistir" }
     }
 
     private fun count(table: String): Long = jdbc.queryForObject<Long>("select count(*) from $table")!!

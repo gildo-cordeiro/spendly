@@ -1,6 +1,6 @@
 # 0020. Orçamento mensal por usuário sobre o total do mês
 
-- Status: Aceita
+- Status: substituída em parte pela [0040](0040-orcamento-unificado-ao-50-30-20.md)
 - Data: 2026-12-20
 
 ## Contexto

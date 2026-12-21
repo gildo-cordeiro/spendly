@@ -15,7 +15,9 @@ void main() {
   setUp(() async {
     api = FakeApi();
     repository = ExpenseRepository(await signedInRepository(api));
-    api.on('GET /v1/incomes', (_) => (200, <Object?>[]));
+    api
+      ..on('GET /v1/incomes', (_) => (200, <Object?>[]))
+      ..on('GET /v1/plans/2026-12', (_) => (200, planWithoutIncomeJson()));
   });
 
   Future<void> pumpPage(WidgetTester tester) async {
@@ -36,32 +38,28 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('define renda com 50/30/20 padrão e salva pela API', (
+  testWidgets('mostra renda e teto vindos da API e salva o 50/30/20 padrão', (
     tester,
   ) async {
-    api.on('PUT /v1/plans/2026-12', (_) => (200, planJson()));
+    api
+      ..on('GET /v1/plans/2026-12', (_) => (200, planJson()))
+      ..on('PUT /v1/plans/2026-12', (_) => (200, planJson()));
 
     await pumpPage(tester);
     expect(find.text('Planejamento de Dezembro de 2026'), findsOneWidget);
+    expect(find.text('Renda do mês (soma das receitas)'), findsOneWidget);
+    expect(find.text('R\$ 5.000,00'), findsOneWidget);
     expect(
-      tester
-          .widget<FilledButton>(
-            find.widgetWithText(FilledButton, 'Salvar planejamento'),
-          )
-          .onPressed,
-      isNull,
+      find.text('Teto de gastos (necessidades + desejos)'),
+      findsOneWidget,
     );
+    expect(find.text('R\$ 4.000,00'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'Renda do mês'), findsNothing);
 
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Renda do mês'),
-      '500000',
-    );
-    await tester.pump();
     await tester.tap(find.text('Salvar planejamento'));
     await tester.pumpAndSettle();
 
     expect(api.requestsTo('PUT /v1/plans/2026-12').single.data, {
-      'incomeCents': 500000,
       'needsBasisPoints': 5000,
       'wantsBasisPoints': 3000,
       'savingsBasisPoints': 2000,
@@ -72,9 +70,7 @@ void main() {
   testWidgets('percentuais editados vão para a API em pontos-base', (
     tester,
   ) async {
-    api
-      ..on('GET /v1/plans/2026-12', (_) => (200, planJson()))
-      ..on('PUT /v1/plans/2026-12', (_) => (200, planJson()));
+    api.on('PUT /v1/plans/2026-12', (_) => (200, planJson()));
 
     await pumpPage(tester);
     await tester.enterText(
@@ -93,39 +89,30 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.requestsTo('PUT /v1/plans/2026-12').single.data, {
-      'incomeCents': 500000,
       'needsBasisPoints': 6000,
       'wantsBasisPoints': 2550,
       'savingsBasisPoints': 1450,
     });
   });
 
-  testWidgets('salva o orçamento e repete o do mês anterior', (tester) async {
+  testWidgets('repete o planejamento do mês anterior e restaura o padrão', (
+    tester,
+  ) async {
     api
-      ..on('PUT /v1/budgets/2026-12', (_) => (200, budgetJson()))
-      ..on(
-        'POST /v1/budgets/2026-12/repeat-previous',
-        (_) => (200, budgetJson()),
-      );
+      ..on('POST /v1/plans/2026-12/repeat-previous', (_) => (200, planJson()))
+      ..on('PUT /v1/plans/2026-12', (_) => (200, planJson()));
 
     await pumpPage(tester);
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Orçamento'),
-      '400000',
-    );
-    await tester.pump();
-    await tester.tap(find.text('Salvar orçamento'));
-    await tester.pumpAndSettle();
-    expect(api.requestsTo('PUT /v1/budgets/2026-12').single.data, {
-      'amountCents': 400000,
-    });
-
-    await tester.tap(find.text('Repetir do mês anterior').first);
+    await tester.tap(find.text('Repetir do mês anterior'));
     await tester.pumpAndSettle();
     expect(
-      api.requestsTo('POST /v1/budgets/2026-12/repeat-previous'),
+      api.requestsTo('POST /v1/plans/2026-12/repeat-previous'),
       hasLength(1),
     );
+
+    await tester.tap(find.text('Restaurar 50/30/20'));
+    await tester.pumpAndSettle();
+    expect(api.requestsTo('PUT /v1/plans/2026-12').single.data, isEmpty);
   });
 
   testWidgets('lista as receitas do mês e abre uma para editar', (

@@ -14,8 +14,9 @@ part 'monthly_plan.g.dart';
 ///
 /// Properties:
 /// * [groups] - Necessidades, desejos e poupança, nesta ordem
-/// * [incomeCents] - Renda do mês em centavos
+/// * [incomeCents] - Soma das receitas do mês em centavos; base dos valores planejados
 /// * [month] 
+/// * [spendingCeilingCents] - Teto de gastos do mês em centavos: necessidades mais desejos planejados
 /// * [unclassifiedCents] - Gasto em categorias sem classificação, fora dos três grupos, em centavos
 @BuiltValue()
 abstract class MonthlyPlan implements Built<MonthlyPlan, MonthlyPlanBuilder> {
@@ -23,12 +24,16 @@ abstract class MonthlyPlan implements Built<MonthlyPlan, MonthlyPlanBuilder> {
   @BuiltValueField(wireName: r'groups')
   BuiltList<GroupIndicator> get groups;
 
-  /// Renda do mês em centavos
+  /// Soma das receitas do mês em centavos; base dos valores planejados
   @BuiltValueField(wireName: r'incomeCents')
   int get incomeCents;
 
   @BuiltValueField(wireName: r'month')
   String get month;
+
+  /// Teto de gastos do mês em centavos: necessidades mais desejos planejados
+  @BuiltValueField(wireName: r'spendingCeilingCents')
+  int get spendingCeilingCents;
 
   /// Gasto em categorias sem classificação, fora dos três grupos, em centavos
   @BuiltValueField(wireName: r'unclassifiedCents')
@@ -71,6 +76,11 @@ class _$MonthlyPlanSerializer implements PrimitiveSerializer<MonthlyPlan> {
     yield serializers.serialize(
       object.month,
       specifiedType: const FullType(String),
+    );
+    yield r'spendingCeilingCents';
+    yield serializers.serialize(
+      object.spendingCeilingCents,
+      specifiedType: const FullType(int),
     );
     yield r'unclassifiedCents';
     yield serializers.serialize(
@@ -120,6 +130,13 @@ class _$MonthlyPlanSerializer implements PrimitiveSerializer<MonthlyPlan> {
             specifiedType: const FullType(String),
           ) as String;
           result.month = valueDes;
+          break;
+        case r'spendingCeilingCents':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.spendingCeilingCents = valueDes;
           break;
         case r'unclassifiedCents':
           final valueDes = serializers.deserialize(

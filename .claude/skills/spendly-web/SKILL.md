@@ -43,7 +43,7 @@ API. O front só exibe, ordena, filtra e valida formato.
 
 ## Planejamento (#37)
 
-- `src/pages/planning`: orçamento, renda + percentuais 50/30/20, receitas (só com o controle ligado)
+- `src/pages/planning`: percentuais 50/30/20 (renda = soma das receitas, teto = necessidades + desejos) e receitas
   e grupo de cada categoria. Tudo passa pelo `ExpensesGateway`; ações usam `PlanningActions.run`,
   que recarrega e devolve `false` em erro (formulários só fecham no sucesso).
 - Percentuais digitados viram pontos-base em `lib/percent.ts`; `formatUsage` mostra uso acima de 100%.

@@ -379,165 +379,6 @@ paths:
         novo e um cookie novo
       tags:
       - auth-web
-  /v1/budgets/{month}:
-    delete:
-      operationId: deleteBudget
-      parameters:
-      - in: path
-        name: month
-        required: true
-        schema:
-          type: string
-          example: 2026-12
-          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
-      - in: query
-        name: profile
-        required: false
-        schema:
-          type: string
-          default: PERSONAL
-          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
-          enum:
-          - PERSONAL
-          - COUPLE
-      responses:
-        "204":
-          description: No Content
-        default:
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ApiProblem"
-          description: Erro em Problem Details (RFC 9457)
-      security:
-      - bearerAuth: []
-      summary: Remove o orçamento do mês
-      tags:
-      - budgets
-    get:
-      description: Responde NOT_FOUND quando o mês não tem orçamento.
-      operationId: getBudget
-      parameters:
-      - in: path
-        name: month
-        required: true
-        schema:
-          type: string
-          example: 2026-12
-          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
-      - in: query
-        name: profile
-        required: false
-        schema:
-          type: string
-          default: PERSONAL
-          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
-          enum:
-          - PERSONAL
-          - COUPLE
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Budget"
-          description: OK
-        default:
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ApiProblem"
-          description: Erro em Problem Details (RFC 9457)
-      security:
-      - bearerAuth: []
-      summary: Devolve o orçamento configurado para o mês
-      tags:
-      - budgets
-    put:
-      operationId: setBudget
-      parameters:
-      - in: path
-        name: month
-        required: true
-        schema:
-          type: string
-          example: 2026-12
-          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
-      - in: query
-        name: profile
-        required: false
-        schema:
-          type: string
-          default: PERSONAL
-          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
-          enum:
-          - PERSONAL
-          - COUPLE
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/BudgetRequest"
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Budget"
-          description: OK
-        default:
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ApiProblem"
-          description: Erro em Problem Details (RFC 9457)
-      security:
-      - bearerAuth: []
-      summary: Define ou altera o orçamento do mês
-      tags:
-      - budgets
-  /v1/budgets/{month}/repeat-previous:
-    post:
-      description: "Substitui o orçamento do mês, se houver. Sem orçamento anterior,\
-        \ responde NO_PREVIOUS_BUDGET."
-      operationId: repeatPreviousBudget
-      parameters:
-      - in: path
-        name: month
-        required: true
-        schema:
-          type: string
-          example: 2026-12
-          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
-      - in: query
-        name: profile
-        required: false
-        schema:
-          type: string
-          default: PERSONAL
-          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
-          enum:
-          - PERSONAL
-          - COUPLE
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Budget"
-          description: OK
-        default:
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ApiProblem"
-          description: Erro em Problem Details (RFC 9457)
-      security:
-      - bearerAuth: []
-      summary: Repete no mês o valor do orçamento mais recente anterior a ele
-      tags:
-      - budgets
   /v1/categories:
     get:
       operationId: listCategories
@@ -1908,12 +1749,12 @@ paths:
           description: Erro em Problem Details (RFC 9457)
       security:
       - bearerAuth: []
-      summary: Remove o planejamento do mês
+      summary: Volta o mês para os percentuais padrão 50/30/20
       tags:
       - plans
     get:
-      description: Usa a renda e os percentuais guardados para o mês e só as parcelas
-        que vencem nele. Responde NOT_FOUND quando o mês não tem planejamento.
+      description: A renda é a soma das receitas do mês. Usa os percentuais guardados
+        para o mês (50/30/20 se não houver) e só as parcelas que vencem nele.
       operationId: getMonthlyPlan
       parameters:
       - in: path
@@ -1995,7 +1836,7 @@ paths:
           description: Erro em Problem Details (RFC 9457)
       security:
       - bearerAuth: []
-      summary: Define a renda e os percentuais do mês
+      summary: Define os percentuais do mês
       tags:
       - plans
   /v1/plans/{month}/repeat-previous:
@@ -2035,8 +1876,8 @@ paths:
           description: Erro em Problem Details (RFC 9457)
       security:
       - bearerAuth: []
-      summary: Repete no mês a renda e os percentuais do planejamento mais recente
-        anterior a ele
+      summary: Repete no mês os percentuais do planejamento mais recente anterior
+        a ele
       tags:
       - plans
   /v1/shared-account:
@@ -2367,20 +2208,6 @@ components:
       - refreshTokenExpiresAt
       - tokenType
       - user
-    Budget:
-      type: object
-      properties:
-        amountCents:
-          type: integer
-          format: int64
-          description: Orçamento do mês em centavos
-        month:
-          type: string
-          example: 2026-12
-          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
-      required:
-      - amountCents
-      - month
     BudgetGroupShare:
       type: object
       properties:
@@ -2405,35 +2232,25 @@ components:
       - budgetGroup
       - shareBasisPoints
       - totalCents
-    BudgetRequest:
-      type: object
-      properties:
-        amountCents:
-          type: integer
-          format: int64
-          description: Orçamento do mês em centavos
-          example: 400000
-          exclusiveMinimum: 0
-          maximum: 100000000000
-      required:
-      - amountCents
     BudgetStatus:
       type: object
+      description: "Teto de gastos do mês: necessidades mais desejos do planejamento\
+        \ 50/30/20"
       properties:
         amountCents:
           type: integer
           format: int64
-          description: Orçamento do mês em centavos
+          description: Teto de gastos do mês em centavos
         balanceCents:
           type: integer
           format: int64
-          description: "Orçamento menos o total do mês, em centavos; negativo quando\
-            \ estourou"
+          description: "Teto menos os gastos fora da poupança, em centavos; negativo\
+            \ quando estourou"
         usedBasisPoints:
           type: integer
           format: int64
-          description: Parte do orçamento usada em pontos-base (10000 = 100%); passa
-            de 10000 se estourou
+          description: Parte do teto usada em pontos-base (10000 = 100%); passa de
+            10000 se estourou
       required:
       - amountCents
       - balanceCents
@@ -2604,7 +2421,6 @@ components:
       - INVALID_CATEGORY
       - INVALID_INSTALLMENTS
       - EXPENSE_HAS_PAID_INSTALLMENTS
-      - NO_PREVIOUS_BUDGET
       - INVALID_PERCENTAGES
       - NO_PREVIOUS_PLAN
       - INVALID_PERIOD
@@ -3215,11 +3031,16 @@ components:
         incomeCents:
           type: integer
           format: int64
-          description: Renda do mês em centavos
+          description: Soma das receitas do mês em centavos; base dos valores planejados
         month:
           type: string
           example: 2026-12
           pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+        spendingCeilingCents:
+          type: integer
+          format: int64
+          description: "Teto de gastos do mês em centavos: necessidades mais desejos\
+            \ planejados"
         unclassifiedCents:
           type: integer
           format: int64
@@ -3229,6 +3050,7 @@ components:
       - groups
       - incomeCents
       - month
+      - spendingCeilingCents
       - unclassifiedCents
     MonthlySummary:
       type: object
@@ -3244,9 +3066,9 @@ components:
         budget:
           type: "null"
           $ref: "#/components/schemas/BudgetStatus"
-          description: "Orçamento do mês com saldo e percentual usado, sobre o total\
-            \ do mês do perfil; nulo quando o mês não tem orçamento (pessoal ou do\
-            \ casal, conforme o perfil)"
+          description: Teto de gastos do mês (necessidades mais desejos do 50/30/20
+            sobre as receitas do mês) com saldo e percentual usado; nulo quando o
+            mês não tem receitas
         byBudgetGroup:
           type: array
           description: "Os quatro grupos do 50/30/20, sempre presentes"
@@ -3387,8 +3209,6 @@ components:
           enum:
           - NO_DATA
           - ON_TRACK
-          - BUDGET_NEAR_LIMIT
-          - BUDGET_EXCEEDED
           - PLAN_GROUP_NEAR_LIMIT
           - PLAN_GROUP_EXCEEDED
           - INCOME_NEAR_LIMIT
@@ -3475,13 +3295,6 @@ components:
     PlanRequest:
       type: object
       properties:
-        incomeCents:
-          type: integer
-          format: int64
-          description: Renda do mês em centavos
-          example: 500000
-          exclusiveMinimum: 0
-          maximum: 100000000000
         needsBasisPoints:
           type: integer
           format: int32
@@ -3504,8 +3317,6 @@ components:
           example: 3000
           maximum: 10000
           minimum: 0
-      required:
-      - incomeCents
     Preferences:
       type: object
       properties:

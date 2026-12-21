@@ -320,11 +320,6 @@ Map<String, Object?> budgetStatusJson({
   'usedBasisPoints': usedBasisPoints,
 };
 
-Map<String, Object?> budgetJson({
-  String month = '2026-12',
-  int amountCents = 400000,
-}) => {'month': month, 'amountCents': amountCents};
-
 Map<String, Object?> groupIndicatorJson(
   String group, {
   int basisPoints = 5000,
@@ -345,11 +340,13 @@ Map<String, Object?> groupIndicatorJson(
 Map<String, Object?> planJson({
   String month = '2026-12',
   int incomeCents = 500000,
+  int spendingCeilingCents = 400000,
   int unclassifiedCents = 0,
   List<Map<String, Object?>>? groups,
 }) => {
   'month': month,
   'incomeCents': incomeCents,
+  'spendingCeilingCents': spendingCeilingCents,
   'unclassifiedCents': unclassifiedCents,
   'groups':
       groups ??
@@ -372,6 +369,35 @@ Map<String, Object?> planJson({
         ),
       ],
 };
+
+Map<String, Object?> planWithoutIncomeJson({String month = '2026-12'}) =>
+    planJson(
+      month: month,
+      incomeCents: 0,
+      spendingCeilingCents: 0,
+      groups: [
+        groupIndicatorJson(
+          'NEEDS',
+          plannedCents: 0,
+          usedCents: 0,
+          usedBasisPoints: 0,
+        ),
+        groupIndicatorJson(
+          'WANTS',
+          basisPoints: 3000,
+          plannedCents: 0,
+          usedCents: 0,
+          usedBasisPoints: 0,
+        ),
+        groupIndicatorJson(
+          'SAVINGS',
+          basisPoints: 2000,
+          plannedCents: 0,
+          usedCents: 0,
+          usedBasisPoints: 0,
+        ),
+      ],
+    );
 
 Map<String, Object?> incomeJson({
   String id = 'i0000000-0000-4000-8000-000000000001',

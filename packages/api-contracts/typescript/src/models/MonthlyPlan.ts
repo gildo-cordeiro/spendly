@@ -32,13 +32,17 @@ export interface MonthlyPlan {
      */
     groups: Array<GroupIndicator>;
     /**
-     * Renda do mês em centavos
+     * Soma das receitas do mês em centavos; base dos valores planejados
      */
     incomeCents: number;
     /**
      * 
      */
     month: string;
+    /**
+     * Teto de gastos do mês em centavos: necessidades mais desejos planejados
+     */
+    spendingCeilingCents: number;
     /**
      * Gasto em categorias sem classificação, fora dos três grupos, em centavos
      */
@@ -52,6 +56,7 @@ export function instanceOfMonthlyPlan(value: object): value is MonthlyPlan {
     if (!('groups' in value) || value['groups'] === undefined) return false;
     if (!('incomeCents' in value) || value['incomeCents'] === undefined) return false;
     if (!('month' in value) || value['month'] === undefined) return false;
+    if (!('spendingCeilingCents' in value) || value['spendingCeilingCents'] === undefined) return false;
     if (!('unclassifiedCents' in value) || value['unclassifiedCents'] === undefined) return false;
     return true;
 }
@@ -69,6 +74,7 @@ export function MonthlyPlanFromJSONTyped(json: any, ignoreDiscriminator: boolean
         'groups': ((json['groups'] as Array<any>).map(GroupIndicatorFromJSON)),
         'incomeCents': json['incomeCents'],
         'month': json['month'],
+        'spendingCeilingCents': json['spendingCeilingCents'],
         'unclassifiedCents': json['unclassifiedCents'],
     };
 }
@@ -87,6 +93,7 @@ export function MonthlyPlanToJSONTyped(value?: MonthlyPlan | null, ignoreDiscrim
         'groups': ((value['groups'] as Array<any>).map(GroupIndicatorToJSON)),
         'incomeCents': value['incomeCents'],
         'month': value['month'],
+        'spendingCeilingCents': value['spendingCeilingCents'],
         'unclassifiedCents': value['unclassifiedCents'],
     };
 }

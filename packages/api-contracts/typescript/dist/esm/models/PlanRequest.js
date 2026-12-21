@@ -15,8 +15,6 @@
  * Check if a given object implements the PlanRequest interface.
  */
 export function instanceOfPlanRequest(value) {
-    if (!('incomeCents' in value) || value['incomeCents'] === undefined)
-        return false;
     return true;
 }
 export function PlanRequestFromJSON(json) {
@@ -27,7 +25,6 @@ export function PlanRequestFromJSONTyped(json, ignoreDiscriminator) {
         return json;
     }
     return {
-        'incomeCents': json['incomeCents'],
         'needsBasisPoints': json['needsBasisPoints'] == null ? undefined : json['needsBasisPoints'],
         'savingsBasisPoints': json['savingsBasisPoints'] == null ? undefined : json['savingsBasisPoints'],
         'wantsBasisPoints': json['wantsBasisPoints'] == null ? undefined : json['wantsBasisPoints'],
@@ -41,7 +38,6 @@ export function PlanRequestToJSONTyped(value, ignoreDiscriminator = false) {
         return value;
     }
     return {
-        'incomeCents': value['incomeCents'],
         'needsBasisPoints': value['needsBasisPoints'],
         'savingsBasisPoints': value['savingsBasisPoints'],
         'wantsBasisPoints': value['wantsBasisPoints'],

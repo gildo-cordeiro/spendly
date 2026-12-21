@@ -24,7 +24,7 @@ class BudgetOverviewCard extends StatelessWidget {
     final spent = formatBrl(summary.totalCents);
     if (budget == null) {
       return SpendlyCard(
-        title: 'Orçamento do mês',
+        title: 'Teto de gastos',
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -37,14 +37,15 @@ class BudgetOverviewCard extends StatelessWidget {
             Text('gastos no mês', style: muted),
             const SizedBox(height: SpendlySpacing.sm),
             Text(
-              'Defina um orçamento para ver quanto já foi usado e quanto resta.',
+              'Cadastre as receitas do mês para ver quanto já foi usado do teto '
+              'de gastos (necessidades e desejos do 50/30/20).',
               style: textTheme.bodyMedium?.copyWith(
                 color: palette.textSecondary,
               ),
             ),
             TextButton(
               onPressed: onOpenPlanning,
-              child: const Text('Definir orçamento'),
+              child: const Text('Ver planejamento'),
             ),
           ],
         ),
@@ -56,11 +57,11 @@ class BudgetOverviewCard extends StatelessWidget {
     final remaining = exceeded
         ? 'Acima em ${formatBrl(-budget.balanceCents)}'
         : '${formatBrl(budget.balanceCents)} restantes';
-    final status = exceeded ? 'Acima do orçamento' : 'Controlado';
+    final status = exceeded ? 'Acima do teto' : 'Controlado';
     return Semantics(
       label:
-          'Orçamento do mês, $status: $spent de ${formatBrl(budget.amountCents)} '
-          'planejados, $used utilizado, $remaining',
+          'Teto de gastos, $status: $spent de ${formatBrl(budget.amountCents)} '
+          'de teto, $used utilizado, $remaining',
       excludeSemantics: true,
       child: SpendlyCard(
         child: Column(
@@ -70,7 +71,7 @@ class BudgetOverviewCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'ORÇAMENTO DO MÊS',
+                    'TETO DE GASTOS',
                     style: textTheme.labelMedium?.copyWith(
                       color: palette.textSecondary,
                     ),
@@ -105,7 +106,7 @@ class BudgetOverviewCard extends StatelessWidget {
               ),
             ),
             Text(
-              'Despesas de ${formatBrl(budget.amountCents)} planejados',
+              'Gastos de ${formatBrl(budget.amountCents)} de teto',
               style: muted,
             ),
             const SizedBox(height: SpendlySpacing.md),

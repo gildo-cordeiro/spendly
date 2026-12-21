@@ -18,9 +18,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 /* eslint-disable */
 __exportStar(require("./ApiProblem"), exports);
 __exportStar(require("./AuthTokens"), exports);
-__exportStar(require("./Budget"), exports);
 __exportStar(require("./BudgetGroupShare"), exports);
-__exportStar(require("./BudgetRequest"), exports);
 __exportStar(require("./BudgetStatus"), exports);
 __exportStar(require("./Category"), exports);
 __exportStar(require("./CategoryRequest"), exports);

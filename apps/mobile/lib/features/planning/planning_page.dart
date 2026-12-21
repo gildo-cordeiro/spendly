@@ -108,11 +108,6 @@ class PlanningView extends StatelessWidget {
                 child: const Text('Tentar de novo'),
               ),
             if (loaded && state.revision > 0) ...[
-              _BudgetSection(
-                key: ValueKey('budget-${state.revision}'),
-                state: state,
-              ),
-              const SizedBox(height: SpendlySpacing.lg),
               _PlanSection(
                 key: ValueKey('plan-${state.revision}'),
                 state: state,
@@ -122,68 +117,6 @@ class PlanningView extends StatelessWidget {
             ],
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _BudgetSection extends StatefulWidget {
-  const _BudgetSection({required this.state, super.key});
-
-  final PlanningState state;
-
-  @override
-  State<_BudgetSection> createState() => _BudgetSectionState();
-}
-
-class _BudgetSectionState extends State<_BudgetSection> {
-  int? _cents;
-
-  @override
-  void initState() {
-    super.initState();
-    _cents = widget.state.budget?.amountCents;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final cubit = context.read<PlanningCubit>();
-    final enabled = !widget.state.busy;
-    final cents = _cents;
-    return SpendlyCard(
-      title: 'Orçamento do mês',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          MoneyField(
-            label: 'Orçamento',
-            initialCents: widget.state.budget?.amountCents,
-            enabled: enabled,
-            onChanged: (value) => setState(() => _cents = value),
-          ),
-          const SizedBox(height: SpendlySpacing.md),
-          SpendlyButton(
-            label: 'Salvar orçamento',
-            onPressed: enabled && cents != null && cents > 0
-                ? () => cubit.saveBudget(cents)
-                : null,
-          ),
-          const SizedBox(height: SpendlySpacing.sm),
-          Wrap(
-            spacing: SpendlySpacing.sm,
-            children: [
-              TextButton(
-                onPressed: enabled ? cubit.repeatBudget : null,
-                child: const Text('Repetir do mês anterior'),
-              ),
-              if (widget.state.budget != null)
-                TextButton(
-                  onPressed: enabled ? cubit.removeBudget : null,
-                  child: const Text('Remover'),
-                ),
-            ],
-          ),
-        ],
       ),
     );
   }
@@ -202,7 +135,6 @@ class _PlanSectionState extends State<_PlanSection> {
   late final TextEditingController _needs;
   late final TextEditingController _wants;
   late final TextEditingController _savings;
-  int? _income;
 
   @override
   void initState() {
@@ -222,7 +154,6 @@ class _PlanSectionState extends State<_PlanSection> {
     _savings = TextEditingController(
       text: text(GroupIndicatorBudgetGroupEnum.SAVINGS, 2000),
     );
-    _income = widget.state.plan?.incomeCents;
   }
 
   @override
@@ -237,14 +168,12 @@ class _PlanSectionState extends State<_PlanSection> {
     final needs = parsePercentBasisPoints(_needs.text);
     final wants = parsePercentBasisPoints(_wants.text);
     final savings = parsePercentBasisPoints(_savings.text);
-    final income = _income;
-    if (income == null || needs == null || wants == null || savings == null) {
+    if (needs == null || wants == null || savings == null) {
       return;
     }
     context.read<PlanningCubit>().savePlan(
       PlanRequest(
         (b) => b
-          ..incomeCents = income
           ..needsBasisPoints = needs
           ..wantsBasisPoints = wants
           ..savingsBasisPoints = savings,
@@ -270,17 +199,20 @@ class _PlanSectionState extends State<_PlanSection> {
             inputFormatters: percentFormatters,
           ),
         );
-    final income = _income;
+    final plan = widget.state.plan;
     return SpendlyCard(
-      title: 'Renda e método 50/30/20',
+      title: 'Método 50/30/20',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          MoneyField(
-            label: 'Renda do mês',
-            initialCents: widget.state.plan?.incomeCents,
-            enabled: enabled,
-            onChanged: (value) => setState(() => _income = value),
+          _PlanTotal(
+            label: 'Renda do mês (soma das receitas)',
+            cents: plan?.incomeCents ?? 0,
+          ),
+          const SizedBox(height: SpendlySpacing.sm),
+          _PlanTotal(
+            label: 'Teto de gastos (necessidades + desejos)',
+            cents: plan?.spendingCeilingCents ?? 0,
           ),
           const SizedBox(height: SpendlySpacing.md),
           Row(
@@ -296,7 +228,7 @@ class _PlanSectionState extends State<_PlanSection> {
           const SizedBox(height: SpendlySpacing.md),
           SpendlyButton(
             label: 'Salvar planejamento',
-            onPressed: enabled && income != null && income > 0 ? _save : null,
+            onPressed: enabled ? _save : null,
           ),
           const SizedBox(height: SpendlySpacing.sm),
           Wrap(
@@ -306,15 +238,42 @@ class _PlanSectionState extends State<_PlanSection> {
                 onPressed: enabled ? cubit.repeatPlan : null,
                 child: const Text('Repetir do mês anterior'),
               ),
-              if (widget.state.plan != null)
-                TextButton(
-                  onPressed: enabled ? cubit.removePlan : null,
-                  child: const Text('Remover'),
-                ),
+              TextButton(
+                onPressed: enabled ? cubit.restoreDefaultPlan : null,
+                child: const Text('Restaurar 50/30/20'),
+              ),
             ],
           ),
         ],
       ),
+    );
+  }
+}
+
+class _PlanTotal extends StatelessWidget {
+  const _PlanTotal({required this.label, required this.cents});
+
+  final String label;
+  final int cents;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: textTheme.bodyMedium?.copyWith(
+              color: context.palette.textSecondary,
+            ),
+          ),
+        ),
+        Text(
+          formatBrl(cents),
+          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+        ),
+      ],
     );
   }
 }

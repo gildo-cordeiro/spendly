@@ -8,23 +8,23 @@ import 'package:built_value/serializer.dart';
 
 part 'budget_status.g.dart';
 
-/// BudgetStatus
+/// Teto de gastos do mês: necessidades mais desejos do planejamento 50/30/20
 ///
 /// Properties:
-/// * [amountCents] - Orçamento do mês em centavos
-/// * [balanceCents] - Orçamento menos o total do mês, em centavos; negativo quando estourou
-/// * [usedBasisPoints] - Parte do orçamento usada em pontos-base (10000 = 100%); passa de 10000 se estourou
+/// * [amountCents] - Teto de gastos do mês em centavos
+/// * [balanceCents] - Teto menos os gastos fora da poupança, em centavos; negativo quando estourou
+/// * [usedBasisPoints] - Parte do teto usada em pontos-base (10000 = 100%); passa de 10000 se estourou
 @BuiltValue()
 abstract class BudgetStatus implements Built<BudgetStatus, BudgetStatusBuilder> {
-  /// Orçamento do mês em centavos
+  /// Teto de gastos do mês em centavos
   @BuiltValueField(wireName: r'amountCents')
   int get amountCents;
 
-  /// Orçamento menos o total do mês, em centavos; negativo quando estourou
+  /// Teto menos os gastos fora da poupança, em centavos; negativo quando estourou
   @BuiltValueField(wireName: r'balanceCents')
   int get balanceCents;
 
-  /// Parte do orçamento usada em pontos-base (10000 = 100%); passa de 10000 se estourou
+  /// Parte do teto usada em pontos-base (10000 = 100%); passa de 10000 se estourou
   @BuiltValueField(wireName: r'usedBasisPoints')
   int get usedBasisPoints;
 

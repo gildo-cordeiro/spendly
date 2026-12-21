@@ -218,14 +218,15 @@ class _PlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final plan = this.plan;
+    final hasIncome = plan != null && plan.incomeCents > 0;
     return SpendlyCard(
       title: 'Método 50/30/20',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (plan == null)
+          if (plan == null || !hasIncome)
             Text(
-              'Informe a renda de ${month.label} para ver quanto cada grupo pode gastar.',
+              'Cadastre as receitas de ${month.label} para ver quanto cada grupo pode gastar.',
               style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: context.palette.textSecondary),
             )
@@ -244,9 +245,7 @@ class _PlanCard extends StatelessWidget {
           const SizedBox(height: SpendlySpacing.sm),
           TextButton(
             onPressed: onOpen,
-            child: Text(
-              plan == null ? 'Planejar o mês' : 'Editar planejamento',
-            ),
+            child: Text(hasIncome ? 'Editar planejamento' : 'Ver planejamento'),
           ),
         ],
       ),

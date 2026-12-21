@@ -64,10 +64,8 @@ data class MoodResponse(
         private fun reasonOf(reason: MoodReason) = MoodReasonResponse(
             code = reason.code,
             message = when (reason.code) {
-                MoodReasonCode.NO_DATA -> "Ainda não há orçamento, plano ou receitas para avaliar o mês."
+                MoodReasonCode.NO_DATA -> "Ainda não há receitas para avaliar o mês."
                 MoodReasonCode.ON_TRACK -> "Os gastos estão dentro do planejado."
-                MoodReasonCode.BUDGET_NEAR_LIMIT -> "O orçamento do mês está perto do limite."
-                MoodReasonCode.BUDGET_EXCEEDED -> "O orçamento do mês foi ultrapassado."
                 MoodReasonCode.PLAN_GROUP_NEAR_LIMIT -> "Um grupo do 50/30/20 está perto do limite."
                 MoodReasonCode.PLAN_GROUP_EXCEEDED -> "Um grupo do 50/30/20 foi ultrapassado."
                 MoodReasonCode.INCOME_NEAR_LIMIT -> "Os gastos estão perto do total de receitas do mês."

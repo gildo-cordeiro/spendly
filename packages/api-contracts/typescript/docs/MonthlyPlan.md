@@ -9,6 +9,7 @@ Name | Type
 `groups` | [Array&lt;GroupIndicator&gt;](GroupIndicator.md)
 `incomeCents` | number
 `month` | string
+`spendingCeilingCents` | number
 `unclassifiedCents` | number
 
 ## Example
@@ -21,6 +22,7 @@ const example = {
   "groups": null,
   "incomeCents": null,
   "month": 2026-12,
+  "spendingCeilingCents": null,
   "unclassifiedCents": null,
 } satisfies MonthlyPlan
 

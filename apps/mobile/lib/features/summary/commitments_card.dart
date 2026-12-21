@@ -268,14 +268,14 @@ class AttentionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (plan == null) ...[
+            if (plan == null || plan.incomeCents == 0) ...[
               Text(
-                'Informe a renda do mês no planejamento 50/30/20 para receber alertas.',
+                'Cadastre as receitas do mês para receber alertas do 50/30/20.',
                 style: muted,
               ),
               TextButton(
                 onPressed: onOpenPlanning,
-                child: const Text('Planejar o mês'),
+                child: const Text('Ver planejamento'),
               ),
             ] else if (groups.isEmpty)
               Text(

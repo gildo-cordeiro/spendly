@@ -1,6 +1,7 @@
 package app.spendly.api.summary.service
 
-import app.spendly.api.budget.repository.BudgetRepository
+import app.spendly.api.planning.domain.PlanDetails
+import app.spendly.api.planning.repository.MonthlyPlanRepository
 import app.spendly.api.category.domain.BudgetGroup
 import app.spendly.api.category.domain.Category
 import app.spendly.api.category.repository.CategoryRepository
@@ -71,7 +72,7 @@ class MonthlySummaryService(
     private val expenses: ExpenseRepository,
     private val categories: CategoryRepository,
     private val incomes: IncomeRepository,
-    private val budgets: BudgetRepository,
+    private val plans: MonthlyPlanRepository,
     private val recurring: RecurringExpenseRepository,
     private val fixedExpenses: FixedExpenseService,
     private val fixedIncomes: FixedIncomeService,
@@ -119,7 +120,7 @@ class MonthlySummaryService(
             byRegistrant = byRegistrant,
             incomeCents = income,
             availableBalanceCents = income?.minus(total),
-            budget = budgetStatus(owner, month),
+            budget = spendingCeiling(owner, month, income, byGroup),
             nextMonthInstallments = nextMonthInstallments(owner, month.plusMonths(1)),
             nextMonthRecurring = nextMonthRecurring(owner, month.plusMonths(1)),
         )
@@ -170,16 +171,22 @@ class MonthlySummaryService(
         }
     }
 
-    private fun budgetStatus(owner: Ownership, month: YearMonth): BudgetStatus? =
-        budgets.findForMonth(owner, month)?.let {
-            val spentCents = installments.findDueBetween(owner, month.atDay(1), month.atEndOfMonth())
-                .sumOf { installment -> installment.amountCents }
-            BudgetStatus(
-                amountCents = it.amountCents,
-                balanceCents = it.amountCents - spentCents,
-                usedBasisPoints = spentCents * FULL_SHARE_BASIS_POINTS / it.amountCents,
-            )
-        }
+    private fun spendingCeiling(
+        owner: Ownership,
+        month: YearMonth,
+        incomeCents: Long,
+        byGroup: List<BudgetGroupShare>,
+    ): BudgetStatus? {
+        if (incomeCents <= 0) return null
+        val ceilingCents = (plans.findForMonth(owner, month)?.details ?: PlanDetails.DEFAULT).spendingCeilingCents(incomeCents)
+        if (ceilingCents <= 0) return null
+        val spentCents = byGroup.filter { it.group != BudgetGroup.SAVINGS }.sumOf { it.totalCents }
+        return BudgetStatus(
+            amountCents = ceilingCents,
+            balanceCents = ceilingCents - spentCents,
+            usedBasisPoints = spentCents * FULL_SHARE_BASIS_POINTS / ceilingCents,
+        )
+    }
 
     private fun incomeCents(owner: Ownership, month: YearMonth): Long = incomes.totalOfMonth(owner, month)
 }

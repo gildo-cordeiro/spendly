@@ -6,11 +6,8 @@ doc/ApiProblem.md
 doc/AuthApi.md
 doc/AuthTokens.md
 doc/AuthWebApi.md
-doc/Budget.md
 doc/BudgetGroupShare.md
-doc/BudgetRequest.md
 doc/BudgetStatus.md
-doc/BudgetsApi.md
 doc/CategoriesApi.md
 doc/Category.md
 doc/CategoryRequest.md
@@ -80,7 +77,6 @@ lib/src/api.dart
 lib/src/api/account_api.dart
 lib/src/api/auth_api.dart
 lib/src/api/auth_web_api.dart
-lib/src/api/budgets_api.dart
 lib/src/api/categories_api.dart
 lib/src/api/expenses_api.dart
 lib/src/api/goals_api.dart
@@ -99,9 +95,7 @@ lib/src/auth/oauth.dart
 lib/src/date_serializer.dart
 lib/src/model/api_problem.dart
 lib/src/model/auth_tokens.dart
-lib/src/model/budget.dart
 lib/src/model/budget_group_share.dart
-lib/src/model/budget_request.dart
 lib/src/model/budget_status.dart
 lib/src/model/category.dart
 lib/src/model/category_request.dart

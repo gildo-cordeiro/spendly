@@ -45,6 +45,7 @@ class PlanningTest(
     @AfterEach
     fun clean() {
         jdbc.update("delete from monthly_plans")
+        jdbc.update("delete from incomes")
         jdbc.update("delete from refresh_tokens")
         jdbc.update("delete from auth_sessions")
         jdbc.update("delete from email_verification_tokens")
@@ -62,9 +63,10 @@ class PlanningTest(
         create(gildo, "Investimentos", "CDB", 20000, "2026-12-11")
         create(gildo, "Outros", "Diversos", 7000, "2026-12-12")
 
-        setPlan(gildo, "2026-12", """{"incomeCents": 500000}""").andExpect {
+        setPlan(gildo, "2026-12", 500000, """{}""").andExpect {
             status { isOk() }
             jsonPath("$.incomeCents") { value(500000) }
+            jsonPath("$.spendingCeilingCents") { value(400000) }
             jsonPath("$.groups[*].budgetGroup") { value(contains("NEEDS", "WANTS", "SAVINGS")) }
             jsonPath("$.groups[*].basisPoints") { value(contains(5000, 3000, 2000)) }
             jsonPath("$.groups[*].plannedCents") { value(contains(250000, 150000, 100000)) }
@@ -78,7 +80,7 @@ class PlanningTest(
 
     @Test
     fun `percentuais personalizados e resto da divisao nas necessidades`() {
-        setPlan(gildo, "2026-12", """{"incomeCents": 100001, "needsBasisPoints": 6000, "wantsBasisPoints": 2500, "savingsBasisPoints": 1500}""")
+        setPlan(gildo, "2026-12", 100001, """{"needsBasisPoints": 6000, "wantsBasisPoints": 2500, "savingsBasisPoints": 1500}""")
             .andExpect {
                 jsonPath("$.groups[*].plannedCents") { value(contains(60001, 25000, 15000)) }
             }
@@ -87,23 +89,46 @@ class PlanningTest(
     @Test
     fun `rejeita percentuais que nao somam cem por cento ou incompletos`() {
         listOf(
-            """{"incomeCents": 500000, "needsBasisPoints": 5000, "wantsBasisPoints": 3000, "savingsBasisPoints": 1000}""",
-            """{"incomeCents": 500000, "needsBasisPoints": 5000}""",
+            """{"needsBasisPoints": 5000, "wantsBasisPoints": 3000, "savingsBasisPoints": 1000}""",
+            """{"needsBasisPoints": 5000}""",
         ).forEach { body ->
             setPlan(gildo, "2026-12", body).andExpect {
                 status { isBadRequest() }
                 jsonPath("$.type") { value("urn:spendly:problem:invalid-percentages") }
             }
         }
-        setPlan(gildo, "2026-12", """{"incomeCents": 0}""").andExpect { status { isBadRequest() } }
-        setPlan(gildo, "2026-12", """{"incomeCents": 1000, "needsBasisPoints": -1, "wantsBasisPoints": 5000, "savingsBasisPoints": 5000}""")
+        setPlan(gildo, "2026-12", """{"needsBasisPoints": -1, "wantsBasisPoints": 5000, "savingsBasisPoints": 5000}""")
             .andExpect { status { isBadRequest() } }
+    }
+
+    @Test
+    fun `sem receitas no mes nada e planejado e o padrao e 50-30-20`() {
+        create(gildo, "Moradia", "Aluguel", 200000, "2026-12-05")
+        mvc.get("/v1/plans/2026-12") { with(asUser(gildo)) }.andExpect {
+            status { isOk() }
+            jsonPath("$.incomeCents") { value(0) }
+            jsonPath("$.groups[*].basisPoints") { value(contains(5000, 3000, 2000)) }
+            jsonPath("$.groups[*].plannedCents") { value(contains(0, 0, 0)) }
+            jsonPath("$.groups[*].status") { value(contains("ON_TRACK", "ON_TRACK", "ON_TRACK")) }
+        }
+    }
+
+    @Test
+    fun `a renda do planejamento e a soma das receitas do mes`() {
+        income(gildo, "2026-12", 300000)
+        income(gildo, "2026-12", 200000)
+        income(gildo, "2026-11", 999900)
+
+        mvc.get("/v1/plans/2026-12") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.incomeCents") { value(500000) }
+            jsonPath("$.groups[*].plannedCents") { value(contains(250000, 150000, 100000)) }
+        }
     }
 
     @Test
     fun `reclassificar a categoria atualiza os indicadores`() {
         create(gildo, "Lazer", "Cinema", 50000, "2026-12-10")
-        setPlan(gildo, "2026-12", """{"incomeCents": 500000}""")
+        setPlan(gildo, "2026-12", 500000, """{}""")
         val lazer = jdbc.queryForObject<UUID>("select id from categories where user_id = ? and name = 'Lazer'", gildo)
 
         mvc.put("/v1/categories/$lazer") {
@@ -120,21 +145,21 @@ class PlanningTest(
     @Test
     fun `so conta parcelas do mes de referencia`() {
         create(gildo, "Moradia", "Geladeira", 120000, "2026-11-10", installmentCount = 4)
-        setPlan(gildo, "2026-12", """{"incomeCents": 500000}""").andExpect {
+        setPlan(gildo, "2026-12", 500000, """{}""").andExpect {
             jsonPath("$.groups[0].usedCents") { value(30000) }
         }
-        setPlan(gildo, "2027-02", """{"incomeCents": 500000}""").andExpect {
+        setPlan(gildo, "2027-02", 500000, """{}""").andExpect {
             jsonPath("$.groups[0].usedCents") { value(30000) }
         }
-        setPlan(gildo, "2027-03", """{"incomeCents": 500000}""").andExpect {
+        setPlan(gildo, "2027-03", 500000, """{}""").andExpect {
             jsonPath("$.groups[0].usedCents") { value(0) }
         }
     }
 
     @Test
     fun `cada mes guarda a propria configuracao`() {
-        setPlan(gildo, "2026-11", """{"incomeCents": 400000}""")
-        setPlan(gildo, "2026-12", """{"incomeCents": 600000, "needsBasisPoints": 6000, "wantsBasisPoints": 2000, "savingsBasisPoints": 2000}""")
+        setPlan(gildo, "2026-11", 400000, """{}""")
+        setPlan(gildo, "2026-12", 600000, """{"needsBasisPoints": 6000, "wantsBasisPoints": 2000, "savingsBasisPoints": 2000}""")
 
         mvc.get("/v1/plans/2026-11") { with(asUser(gildo)) }.andExpect {
             jsonPath("$.incomeCents") { value(400000) }
@@ -143,13 +168,14 @@ class PlanningTest(
     }
 
     @Test
-    fun `repete o planejamento anterior, remove e isola por usuario`() {
-        setPlan(gildo, "2026-10", """{"incomeCents": 400000, "needsBasisPoints": 6000, "wantsBasisPoints": 2000, "savingsBasisPoints": 2000}""")
-        setPlan(other, "2026-11", """{"incomeCents": 999900}""")
+    fun `repete o planejamento anterior, volta ao padrao e isola por usuario`() {
+        setPlan(gildo, "2026-10", 400000, """{"needsBasisPoints": 6000, "wantsBasisPoints": 2000, "savingsBasisPoints": 2000}""")
+        setPlan(other, "2026-11", 999900, """{"needsBasisPoints": 7000, "wantsBasisPoints": 2000, "savingsBasisPoints": 1000}""")
+        income(gildo, "2026-12", 500000)
 
         mvc.post("/v1/plans/2026-12/repeat-previous") { with(asUser(gildo)) }.andExpect {
             status { isOk() }
-            jsonPath("$.incomeCents") { value(400000) }
+            jsonPath("$.incomeCents") { value(500000) }
             jsonPath("$.groups[*].basisPoints") { value(contains(6000, 2000, 2000)) }
         }
         mvc.post("/v1/plans/2026-09/repeat-previous") { with(asUser(gildo)) }.andExpect {
@@ -157,13 +183,32 @@ class PlanningTest(
             jsonPath("$.type") { value("urn:spendly:problem:no-previous-plan") }
         }
         mvc.delete("/v1/plans/2026-12") { with(asUser(gildo)) }.andExpect { status { isNoContent() } }
-        mvc.get("/v1/plans/2026-12") { with(asUser(gildo)) }.andExpect { status { isNotFound() } }
-        mvc.get("/v1/plans/2026-11") { with(asUser(gildo)) }.andExpect { status { isNotFound() } }
+        mvc.delete("/v1/plans/2026-12") { with(asUser(gildo)) }.andExpect { status { isNotFound() } }
+        mvc.get("/v1/plans/2026-12") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.groups[*].basisPoints") { value(contains(5000, 3000, 2000)) }
+        }
+        mvc.get("/v1/plans/2026-11") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.incomeCents") { value(0) }
+            jsonPath("$.groups[*].basisPoints") { value(contains(5000, 3000, 2000)) }
+        }
     }
 
     @Test
     fun `exige autenticacao`() {
         mvc.get("/v1/plans/2026-12").andExpect { status { isUnauthorized() } }
+    }
+
+    private fun setPlan(user: UUID, month: String, incomeCents: Long, body: String): ResultActionsDsl {
+        income(user, month, incomeCents)
+        return setPlan(user, month, body)
+    }
+
+    private fun income(user: UUID, month: String, amountCents: Long) {
+        mvc.post("/v1/incomes") {
+            with(asUser(user))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"description":"Salário","amountCents":$amountCents,"date":"$month-05"}"""
+        }.andExpect { status { isCreated() } }
     }
 
     private fun setPlan(user: UUID, month: String, body: String): ResultActionsDsl =

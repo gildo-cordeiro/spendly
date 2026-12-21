@@ -65,11 +65,11 @@ export declare class PlansApi extends runtime.BaseAPI {
      */
     deleteMonthlyPlanRequestOpts(requestParameters: DeleteMonthlyPlanRequest): Promise<runtime.RequestOpts>;
     /**
-     * Remove o planejamento do mês
+     * Volta o mês para os percentuais padrão 50/30/20
      */
     deleteMonthlyPlanRaw(requestParameters: DeleteMonthlyPlanRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
     /**
-     * Remove o planejamento do mês
+     * Volta o mês para os percentuais padrão 50/30/20
      */
     deleteMonthlyPlan(requestParameters: DeleteMonthlyPlanRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
     /**
@@ -77,12 +77,12 @@ export declare class PlansApi extends runtime.BaseAPI {
      */
     getMonthlyPlanRequestOpts(requestParameters: GetMonthlyPlanRequest): Promise<runtime.RequestOpts>;
     /**
-     * Usa a renda e os percentuais guardados para o mês e só as parcelas que vencem nele. Responde NOT_FOUND quando o mês não tem planejamento.
+     * A renda é a soma das receitas do mês. Usa os percentuais guardados para o mês (50/30/20 se não houver) e só as parcelas que vencem nele.
      * Planejamento 50/30/20 do mês com os indicadores por grupo
      */
     getMonthlyPlanRaw(requestParameters: GetMonthlyPlanRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<MonthlyPlan>>;
     /**
-     * Usa a renda e os percentuais guardados para o mês e só as parcelas que vencem nele. Responde NOT_FOUND quando o mês não tem planejamento.
+     * A renda é a soma das receitas do mês. Usa os percentuais guardados para o mês (50/30/20 se não houver) e só as parcelas que vencem nele.
      * Planejamento 50/30/20 do mês com os indicadores por grupo
      */
     getMonthlyPlan(requestParameters: GetMonthlyPlanRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MonthlyPlan>;
@@ -92,12 +92,12 @@ export declare class PlansApi extends runtime.BaseAPI {
     repeatPreviousPlanRequestOpts(requestParameters: RepeatPreviousPlanRequest): Promise<runtime.RequestOpts>;
     /**
      * Sem planejamento anterior, responde NO_PREVIOUS_PLAN.
-     * Repete no mês a renda e os percentuais do planejamento mais recente anterior a ele
+     * Repete no mês os percentuais do planejamento mais recente anterior a ele
      */
     repeatPreviousPlanRaw(requestParameters: RepeatPreviousPlanRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<MonthlyPlan>>;
     /**
      * Sem planejamento anterior, responde NO_PREVIOUS_PLAN.
-     * Repete no mês a renda e os percentuais do planejamento mais recente anterior a ele
+     * Repete no mês os percentuais do planejamento mais recente anterior a ele
      */
     repeatPreviousPlan(requestParameters: RepeatPreviousPlanRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MonthlyPlan>;
     /**
@@ -106,12 +106,12 @@ export declare class PlansApi extends runtime.BaseAPI {
     setMonthlyPlanRequestOpts(requestParameters: SetMonthlyPlanRequest): Promise<runtime.RequestOpts>;
     /**
      * Sem percentuais, vale 50/30/20. Os três juntos precisam somar 100% (INVALID_PERCENTAGES). Cada mês guarda a própria configuração, então mudar um mês não altera os anteriores.
-     * Define a renda e os percentuais do mês
+     * Define os percentuais do mês
      */
     setMonthlyPlanRaw(requestParameters: SetMonthlyPlanRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<MonthlyPlan>>;
     /**
      * Sem percentuais, vale 50/30/20. Os três juntos precisam somar 100% (INVALID_PERCENTAGES). Cada mês guarda a própria configuração, então mudar um mês não altera os anteriores.
-     * Define a renda e os percentuais do mês
+     * Define os percentuais do mês
      */
     setMonthlyPlan(requestParameters: SetMonthlyPlanRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MonthlyPlan>;
 }

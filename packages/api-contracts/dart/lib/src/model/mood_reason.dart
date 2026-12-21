@@ -19,7 +19,7 @@ part 'mood_reason.g.dart';
 abstract class MoodReason implements Built<MoodReason, MoodReasonBuilder> {
   @BuiltValueField(wireName: r'code')
   MoodReasonCodeEnum get code;
-  // enum codeEnum {  NO_DATA,  ON_TRACK,  BUDGET_NEAR_LIMIT,  BUDGET_EXCEEDED,  PLAN_GROUP_NEAR_LIMIT,  PLAN_GROUP_EXCEEDED,  INCOME_NEAR_LIMIT,  INCOME_EXCEEDED,  GOAL_BEHIND_SCHEDULE,  GOAL_OVERDUE,  };
+  // enum codeEnum {  NO_DATA,  ON_TRACK,  PLAN_GROUP_NEAR_LIMIT,  PLAN_GROUP_EXCEEDED,  INCOME_NEAR_LIMIT,  INCOME_EXCEEDED,  GOAL_BEHIND_SCHEDULE,  GOAL_OVERDUE,  };
 
   /// Explicação curta, pronta para exibir
   @BuiltValueField(wireName: r'message')
@@ -150,10 +150,6 @@ class MoodReasonCodeEnum extends EnumClass {
   static const MoodReasonCodeEnum NO_DATA = _$moodReasonCodeEnum_NO_DATA;
   @BuiltValueEnumConst(wireName: r'ON_TRACK')
   static const MoodReasonCodeEnum ON_TRACK = _$moodReasonCodeEnum_ON_TRACK;
-  @BuiltValueEnumConst(wireName: r'BUDGET_NEAR_LIMIT')
-  static const MoodReasonCodeEnum BUDGET_NEAR_LIMIT = _$moodReasonCodeEnum_BUDGET_NEAR_LIMIT;
-  @BuiltValueEnumConst(wireName: r'BUDGET_EXCEEDED')
-  static const MoodReasonCodeEnum BUDGET_EXCEEDED = _$moodReasonCodeEnum_BUDGET_EXCEEDED;
   @BuiltValueEnumConst(wireName: r'PLAN_GROUP_NEAR_LIMIT')
   static const MoodReasonCodeEnum PLAN_GROUP_NEAR_LIMIT = _$moodReasonCodeEnum_PLAN_GROUP_NEAR_LIMIT;
   @BuiltValueEnumConst(wireName: r'PLAN_GROUP_EXCEEDED')

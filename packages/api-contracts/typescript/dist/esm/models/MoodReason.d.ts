@@ -34,8 +34,6 @@ export interface MoodReason {
 export declare const MoodReasonCodeEnum: {
     readonly NoData: "NO_DATA";
     readonly OnTrack: "ON_TRACK";
-    readonly BudgetNearLimit: "BUDGET_NEAR_LIMIT";
-    readonly BudgetExceeded: "BUDGET_EXCEEDED";
     readonly PlanGroupNearLimit: "PLAN_GROUP_NEAR_LIMIT";
     readonly PlanGroupExceeded: "PLAN_GROUP_EXCEEDED";
     readonly IncomeNearLimit: "INCOME_NEAR_LIMIT";

@@ -87,15 +87,15 @@ class HistoryTest(
     @Test
     fun `meses passados nao mudam ao editar a configuracao de outro mes`() {
         create(gildo, "Moradia", "Aluguel", 150000, "2026-11-05")
-        mvc.put("/v1/plans/2026-11") {
+        mvc.post("/v1/incomes") {
             with(asUser(gildo))
             contentType = MediaType.APPLICATION_JSON
-            content = """{"incomeCents": 400000}"""
+            content = """{"description":"Salário","amountCents":400000,"date":"2026-11-05"}"""
         }
         mvc.put("/v1/plans/2026-12") {
             with(asUser(gildo))
             contentType = MediaType.APPLICATION_JSON
-            content = """{"incomeCents": 900000, "needsBasisPoints": 7000, "wantsBasisPoints": 2000, "savingsBasisPoints": 1000}"""
+            content = """{"needsBasisPoints": 7000, "wantsBasisPoints": 2000, "savingsBasisPoints": 1000}"""
         }
 
         mvc.get("/v1/plans/2026-11") { with(asUser(gildo)) }.andExpect {

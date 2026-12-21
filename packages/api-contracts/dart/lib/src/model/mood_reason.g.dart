@@ -10,10 +10,6 @@ const MoodReasonCodeEnum _$moodReasonCodeEnum_NO_DATA =
     const MoodReasonCodeEnum._('NO_DATA');
 const MoodReasonCodeEnum _$moodReasonCodeEnum_ON_TRACK =
     const MoodReasonCodeEnum._('ON_TRACK');
-const MoodReasonCodeEnum _$moodReasonCodeEnum_BUDGET_NEAR_LIMIT =
-    const MoodReasonCodeEnum._('BUDGET_NEAR_LIMIT');
-const MoodReasonCodeEnum _$moodReasonCodeEnum_BUDGET_EXCEEDED =
-    const MoodReasonCodeEnum._('BUDGET_EXCEEDED');
 const MoodReasonCodeEnum _$moodReasonCodeEnum_PLAN_GROUP_NEAR_LIMIT =
     const MoodReasonCodeEnum._('PLAN_GROUP_NEAR_LIMIT');
 const MoodReasonCodeEnum _$moodReasonCodeEnum_PLAN_GROUP_EXCEEDED =
@@ -33,10 +29,6 @@ MoodReasonCodeEnum _$moodReasonCodeEnumValueOf(String name) {
       return _$moodReasonCodeEnum_NO_DATA;
     case 'ON_TRACK':
       return _$moodReasonCodeEnum_ON_TRACK;
-    case 'BUDGET_NEAR_LIMIT':
-      return _$moodReasonCodeEnum_BUDGET_NEAR_LIMIT;
-    case 'BUDGET_EXCEEDED':
-      return _$moodReasonCodeEnum_BUDGET_EXCEEDED;
     case 'PLAN_GROUP_NEAR_LIMIT':
       return _$moodReasonCodeEnum_PLAN_GROUP_NEAR_LIMIT;
     case 'PLAN_GROUP_EXCEEDED':
@@ -58,8 +50,6 @@ final BuiltSet<MoodReasonCodeEnum> _$moodReasonCodeEnumValues =
     BuiltSet<MoodReasonCodeEnum>(const <MoodReasonCodeEnum>[
   _$moodReasonCodeEnum_NO_DATA,
   _$moodReasonCodeEnum_ON_TRACK,
-  _$moodReasonCodeEnum_BUDGET_NEAR_LIMIT,
-  _$moodReasonCodeEnum_BUDGET_EXCEEDED,
   _$moodReasonCodeEnum_PLAN_GROUP_NEAR_LIMIT,
   _$moodReasonCodeEnum_PLAN_GROUP_EXCEEDED,
   _$moodReasonCodeEnum_INCOME_NEAR_LIMIT,
@@ -76,8 +66,6 @@ class _$MoodReasonCodeEnumSerializer
   static const Map<String, Object> _toWire = const <String, Object>{
     'NO_DATA': 'NO_DATA',
     'ON_TRACK': 'ON_TRACK',
-    'BUDGET_NEAR_LIMIT': 'BUDGET_NEAR_LIMIT',
-    'BUDGET_EXCEEDED': 'BUDGET_EXCEEDED',
     'PLAN_GROUP_NEAR_LIMIT': 'PLAN_GROUP_NEAR_LIMIT',
     'PLAN_GROUP_EXCEEDED': 'PLAN_GROUP_EXCEEDED',
     'INCOME_NEAR_LIMIT': 'INCOME_NEAR_LIMIT',
@@ -88,8 +76,6 @@ class _$MoodReasonCodeEnumSerializer
   static const Map<Object, String> _fromWire = const <Object, String>{
     'NO_DATA': 'NO_DATA',
     'ON_TRACK': 'ON_TRACK',
-    'BUDGET_NEAR_LIMIT': 'BUDGET_NEAR_LIMIT',
-    'BUDGET_EXCEEDED': 'BUDGET_EXCEEDED',
     'PLAN_GROUP_NEAR_LIMIT': 'PLAN_GROUP_NEAR_LIMIT',
     'PLAN_GROUP_EXCEEDED': 'PLAN_GROUP_EXCEEDED',
     'INCOME_NEAR_LIMIT': 'INCOME_NEAR_LIMIT',

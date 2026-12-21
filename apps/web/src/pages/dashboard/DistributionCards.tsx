@@ -47,16 +47,16 @@ export function PaymentMethodCard({ month }: { month: ReferenceMonth }) {
   )
 }
 
-export function PlanTargetsCard({ plan }: { plan: ApiResource<MonthlyPlan | null> }) {
+export function PlanTargetsCard({ plan }: { plan: ApiResource<MonthlyPlan> }) {
   return (
     <Card heading="Metas do 50/30/20">
       {plan.failure ? (
         <ErrorMessage failure={plan.failure} onRetry={plan.reload} />
-      ) : !plan.data ? (
+      ) : !plan.data || plan.data.incomeCents === 0 ? (
         plan.loading ? (
           <div className="h-32 animate-pulse rounded-2xl bg-muted" role="status" aria-label="Carregando metas" />
         ) : (
-          <p className="text-sm text-muted-foreground">Defina a renda do mês em Planejamento para acompanhar as metas.</p>
+          <p className="text-sm text-muted-foreground">Cadastre as receitas do mês para acompanhar as metas.</p>
         )
       ) : (
         <Indicators plan={plan.data} />

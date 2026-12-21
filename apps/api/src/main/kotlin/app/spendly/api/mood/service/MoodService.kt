@@ -1,6 +1,5 @@
 package app.spendly.api.mood.service
 
-import app.spendly.api.budget.repository.BudgetRepository
 import app.spendly.api.config.MoodProperties
 import app.spendly.api.config.UserTimeZone
 import app.spendly.api.expense.repository.ExpenseInstallmentRepository
@@ -25,8 +24,6 @@ enum class Mood { VERY_HAPPY, CALM, WORRIED, SAD }
 enum class MoodReasonCode {
     NO_DATA,
     ON_TRACK,
-    BUDGET_NEAR_LIMIT,
-    BUDGET_EXCEEDED,
     PLAN_GROUP_NEAR_LIMIT,
     PLAN_GROUP_EXCEEDED,
     INCOME_NEAR_LIMIT,
@@ -49,7 +46,6 @@ data class MoodAssessment(
 @Service
 class MoodService(
     private val installments: ExpenseInstallmentRepository,
-    private val budgets: BudgetRepository,
     private val incomes: IncomeRepository,
     private val fixedIncomes: FixedIncomeService,
     private val planning: PlanningService,
@@ -77,15 +73,7 @@ class MoodService(
             }
         }
 
-        budgets.findForMonth(owner, month)?.let { budget ->
-            check(
-                spentCents * FULL / budget.amountCents,
-                spentCents > budget.amountCents,
-                MoodReasonCode.BUDGET_NEAR_LIMIT,
-                MoodReasonCode.BUDGET_EXCEEDED,
-            )
-        }
-        planning.indicatorsOrNull(owner, month)?.groups?.forEach { group ->
+        planning.indicators(owner, month).takeIf { it.incomeCents > 0 }?.groups?.forEach { group ->
             check(
                 group.usedBasisPoints,
                 group.usedCents > group.plannedCents,

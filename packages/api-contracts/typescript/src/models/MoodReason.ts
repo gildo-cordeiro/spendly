@@ -40,8 +40,6 @@ export interface MoodReason {
 export const MoodReasonCodeEnum = {
     NoData: 'NO_DATA',
     OnTrack: 'ON_TRACK',
-    BudgetNearLimit: 'BUDGET_NEAR_LIMIT',
-    BudgetExceeded: 'BUDGET_EXCEEDED',
     PlanGroupNearLimit: 'PLAN_GROUP_NEAR_LIMIT',
     PlanGroupExceeded: 'PLAN_GROUP_EXCEEDED',
     IncomeNearLimit: 'INCOME_NEAR_LIMIT',

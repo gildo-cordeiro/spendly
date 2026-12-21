@@ -20,7 +20,7 @@ part 'monthly_summary.g.dart';
 ///
 /// Properties:
 /// * [availableBalanceCents] - Receitas do mês menos o total de despesas do mês, em centavos, sem somar meses anteriores; negativo quando as despesas passam das receitas; nulo quando o controle de receitas está desligado
-/// * [budget] - Orçamento do mês com saldo e percentual usado, sobre o total do mês do perfil; nulo quando o mês não tem orçamento (pessoal ou do casal, conforme o perfil)
+/// * [budget] - Teto de gastos do mês (necessidades mais desejos do 50/30/20 sobre as receitas do mês) com saldo e percentual usado; nulo quando o mês não tem receitas
 /// * [byBudgetGroup] - Os quatro grupos do 50/30/20, sempre presentes
 /// * [byCategory] - Categorias com gasto no mês, da maior para a menor
 /// * [byRegistrant] - Quanto cada pessoa registrou no mês, da maior para a menor; cada despesa conta uma vez
@@ -41,7 +41,7 @@ abstract class MonthlySummary implements Built<MonthlySummary, MonthlySummaryBui
   @BuiltValueField(wireName: r'availableBalanceCents')
   int? get availableBalanceCents;
 
-  /// Orçamento do mês com saldo e percentual usado, sobre o total do mês do perfil; nulo quando o mês não tem orçamento (pessoal ou do casal, conforme o perfil)
+  /// Teto de gastos do mês (necessidades mais desejos do 50/30/20 sobre as receitas do mês) com saldo e percentual usado; nulo quando o mês não tem receitas
   @BuiltValueField(wireName: r'budget')
   BudgetStatus? get budget;
 
