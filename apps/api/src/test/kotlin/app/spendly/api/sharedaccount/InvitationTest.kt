@@ -132,6 +132,19 @@ class InvitationTest(
     }
 
     @Test
+    fun `conta sem e-mail verificado nao ve nem aceita o convite`() {
+        invite(gildo, "parceira@example.com")
+        val token = lastToken()
+        jdbc.update("update users set email_verified_at = null where id = ?", parceira)
+
+        inspect(parceira, token).andExpect { status { isBadRequest() } }
+        accept(parceira, token).andExpect { status { isBadRequest() } }
+
+        verifyEmail(parceira)
+        accept(parceira, token).andExpect { status { isOk() } }
+    }
+
+    @Test
     fun `outra pessoa com o token nao consegue ver nem aceitar`() {
         invite(gildo, "parceira@example.com")
         val token = lastToken()
@@ -320,7 +333,13 @@ class InvitationTest(
             contentType = MediaType.APPLICATION_JSON
             content = """{"name": "$name", "email": "$email", "password": "senha-forte-123"}"""
         }.andExpect { status { isCreated() } }.andReturn().response.contentAsString
-        return UUID.fromString(json.readTree(body)["id"].asString())
+        val id = UUID.fromString(json.readTree(body)["id"].asString())
+        verifyEmail(id)
+        return id
+    }
+
+    private fun verifyEmail(user: UUID) {
+        jdbc.update("update users set email_verified_at = now() where id = ?", user)
     }
 
     private fun asUser(user: UUID) = jwt().jwt { it.subject(user.toString()) }
