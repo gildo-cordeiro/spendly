@@ -17,9 +17,13 @@ import {
 
 const maxName = 50
 
-const fieldNames = ['name', 'color', 'icon', 'budgetGroup'] as const
+const fieldNames = ['name', 'color', 'icon', 'budgetGroup', 'kind'] as const
 type FieldName = (typeof fieldNames)[number]
 type FieldErrors = Partial<Record<FieldName, string>>
+
+type CategoryKind = Category['kind']
+
+const kindLabels: Record<CategoryKind, string> = { EXPENSE: 'Despesa', INCOME: 'Receita' }
 
 type CategoryFormProps = {
   category?: Category
@@ -31,6 +35,7 @@ const focusRing = 'peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-f
 
 export function CategoryForm({ category, onSubmit, onCancel }: CategoryFormProps) {
   const [name, setName] = useState(category?.name ?? '')
+  const [kind, setKind] = useState<CategoryKind>(category?.kind ?? 'EXPENSE')
   const [budgetGroup, setBudgetGroup] = useState<BudgetGroup>(category?.budgetGroup ?? 'NEEDS')
   const [color, setColor] = useState<string>(category?.color ?? categoryColorOptions[0].value)
   const [icon, setIcon] = useState(category?.icon ?? defaultCategoryIcon)
@@ -61,7 +66,9 @@ export function CategoryForm({ category, onSubmit, onCancel }: CategoryFormProps
 
     setSubmitting(true)
     try {
-      await onSubmit({ name: trimmed, color, icon, budgetGroup })
+      await onSubmit(
+        kind === 'INCOME' ? { name: trimmed, color, icon, kind } : { name: trimmed, color, icon, kind, budgetGroup },
+      )
     } catch (error) {
       setSubmitting(false)
       if (error instanceof ApiError && error.failure.kind === 'request' && error.failure.code === 'CATEGORY_NAME_TAKEN') {
@@ -95,7 +102,7 @@ export function CategoryForm({ category, onSubmit, onCancel }: CategoryFormProps
         <CategoryBadge icon={icon} color={color} size="lg" />
         <div className="flex min-w-0 flex-col">
           <span className="truncate text-base font-semibold">{name.trim() || 'Nome da categoria'}</span>
-          <span className="text-sm text-muted-foreground">{budgetGroupLabels[budgetGroup]}</span>
+          <span className="text-sm text-muted-foreground">{kind === 'INCOME' ? 'Receita' : budgetGroupLabels[budgetGroup]}</span>
         </div>
       </div>
 
@@ -108,32 +115,63 @@ export function CategoryForm({ category, onSubmit, onCancel }: CategoryFormProps
         error={errors.name}
       />
 
-      <ChoiceFieldset legend="Grupo no 50/30/20" error={errors.budgetGroup}>
-        <div className="flex flex-wrap gap-2">
-          {budgetGroups.map((group) => (
-            <label key={group} className="relative">
-              <input
-                type="radio"
-                name="budgetGroup"
-                className="peer sr-only"
-                value={group}
-                checked={budgetGroup === group}
-                onChange={() => setBudgetGroup(group)}
-              />
-              <span
-                className={cn(
-                  'inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-sm transition-all duration-200',
-                  'hover:border-accent peer-checked:border-primary peer-checked:bg-primary peer-checked:font-semibold peer-checked:text-primary-foreground',
-                  focusRing,
-                )}
-              >
-                {budgetGroup === group && <Check className="size-4" aria-hidden="true" />}
-                {budgetGroupLabels[group]}
-              </span>
-            </label>
-          ))}
-        </div>
-      </ChoiceFieldset>
+      {!category && (
+        <ChoiceFieldset legend="Tipo" error={errors.kind}>
+          <div className="flex flex-wrap gap-2">
+            {(['EXPENSE', 'INCOME'] as const).map((option) => (
+              <label key={option} className="relative">
+                <input
+                  type="radio"
+                  name="kind"
+                  className="peer sr-only"
+                  value={option}
+                  checked={kind === option}
+                  onChange={() => setKind(option)}
+                />
+                <span
+                  className={cn(
+                    'inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-sm transition-all duration-200',
+                    'hover:border-accent peer-checked:border-primary peer-checked:bg-primary peer-checked:font-semibold peer-checked:text-primary-foreground',
+                    focusRing,
+                  )}
+                >
+                  {kind === option && <Check className="size-4" aria-hidden="true" />}
+                  {kindLabels[option]}
+                </span>
+              </label>
+            ))}
+          </div>
+        </ChoiceFieldset>
+      )}
+
+      {kind === 'EXPENSE' && (
+        <ChoiceFieldset legend="Grupo no 50/30/20" error={errors.budgetGroup}>
+          <div className="flex flex-wrap gap-2">
+            {budgetGroups.map((group) => (
+              <label key={group} className="relative">
+                <input
+                  type="radio"
+                  name="budgetGroup"
+                  className="peer sr-only"
+                  value={group}
+                  checked={budgetGroup === group}
+                  onChange={() => setBudgetGroup(group)}
+                />
+                <span
+                  className={cn(
+                    'inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-sm transition-all duration-200',
+                    'hover:border-accent peer-checked:border-primary peer-checked:bg-primary peer-checked:font-semibold peer-checked:text-primary-foreground',
+                    focusRing,
+                  )}
+                >
+                  {budgetGroup === group && <Check className="size-4" aria-hidden="true" />}
+                  {budgetGroupLabels[group]}
+                </span>
+              </label>
+            ))}
+          </div>
+        </ChoiceFieldset>
+      )}
 
       <ChoiceFieldset legend="Cor" error={errors.color}>
         <div className="flex flex-wrap gap-2.5">

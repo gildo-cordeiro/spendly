@@ -21,11 +21,22 @@ const leisure: Category = {
 
 const gifts: Category = { ...leisure, id: 'c-gifts', name: 'Presentes', icon: 'card_giftcard', archived: true }
 
+const salary: Category = {
+  ...leisure,
+  id: 'c-salary',
+  kind: 'INCOME',
+  name: 'Salário',
+  icon: 'payments',
+  budgetGroup: 'UNCLASSIFIED',
+}
+
 const allCategories = [food, transport, leisure, gifts]
 
 function categoryGateway(overrides: Parameters<typeof fakeExpensesGateway>[0] = {}) {
   return fakeExpensesGateway({
-    listCategories: vi.fn(async () => allCategories),
+    listCategories: vi.fn(async (_includeArchived?: boolean, kind?: string) =>
+      kind === 'INCOME' ? [salary] : allCategories,
+    ),
     categorySpending: vi.fn(async () => [{ category: food, totalCents: 23450 }]),
     ...overrides,
   })
@@ -54,6 +65,49 @@ function section(name: string) {
 }
 
 describe('categorias', () => {
+  it('receita em uso só oferece arquivar', async () => {
+    const deleteCategory = vi.fn().mockRejectedValueOnce(inUse())
+    renderPage(categoryGateway({ deleteCategory }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Excluir Salário' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Excluir categoria' }))
+
+    expect(await screen.findByText(/tem receitas/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Arquivar' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Mover e excluir' })).toBeNull()
+  })
+
+  it('edita receita sem grupo 50/30/20', async () => {
+    const gateway = renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar Salário' }))
+    const form = await screen.findByRole('form', { name: 'Editar categoria' })
+    expect(within(form).queryByRole('radio', { name: 'Receita' })).toBeNull()
+    fireEvent.change(within(form).getByLabelText('Nome'), { target: { value: 'Salário CLT' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar categoria' }))
+
+    await waitFor(() => expect(gateway.updateCategory).toHaveBeenCalled())
+    const [, request] = vi.mocked(gateway.updateCategory).mock.calls[0]
+    expect(request.kind).toBe('INCOME')
+    expect(request.budgetGroup).toBeUndefined()
+  })
+
+  it('lista as categorias de receita e cria uma sem grupo 50/30/20', async () => {
+    const gateway = renderPage()
+    expect(await screen.findByText('Salário')).toBeTruthy()
+    expect(gateway.listCategories).toHaveBeenCalledWith(true, 'INCOME')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Nova categoria' }))
+    const form = await screen.findByRole('form', { name: 'Nova categoria' })
+    fireEvent.click(within(form).getByRole('radio', { name: 'Receita' }))
+    expect(within(form).queryByRole('radio', { name: 'Necessidades' })).toBeNull()
+    fireEvent.change(within(form).getByLabelText('Nome'), { target: { value: 'Freela' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar categoria' }))
+
+    await waitFor(() => expect(gateway.createCategory).toHaveBeenCalled())
+    const request = vi.mocked(gateway.createCategory).mock.calls[0][0]
+    expect(request.kind).toBe('INCOME')
+    expect(request.budgetGroup).toBeUndefined()
+  })
+
   it('agrupa as ativas no 50/30/20 com o gasto do mês vindo da API e separa as arquivadas', async () => {
     const gateway = renderPage()
     expect(await screen.findByText('R$ 234,50 no mês')).toBeTruthy()
@@ -82,10 +136,14 @@ describe('categorias', () => {
   })
 
   it('mostra erro com nova tentativa quando a lista falha', async () => {
-    const listCategories = vi
-      .fn<() => Promise<Category[]>>()
-      .mockRejectedValueOnce(new ApiError({ kind: 'network', message: 'Sem conexão.' }))
-      .mockResolvedValue(allCategories)
+    let failed = false
+    const listCategories = vi.fn(async (_includeArchived?: boolean, kind?: string) => {
+      if (!failed) {
+        failed = true
+        throw new ApiError({ kind: 'network', message: 'Sem conexão.' })
+      }
+      return kind === 'INCOME' ? [salary] : allCategories
+    })
     renderPage(categoryGateway({ listCategories }))
     fireEvent.click(await screen.findByRole('button', { name: 'Tentar de novo' }))
     expect(await screen.findByText('Lazer')).toBeTruthy()
@@ -109,6 +167,7 @@ describe('categorias', () => {
     await waitFor(() =>
       expect(gateway.createCategory).toHaveBeenCalledWith({
         name: 'Viagens',
+        kind: 'EXPENSE',
         budgetGroup: 'WANTS',
         color: '#1FA2A6',
         icon: 'flight',
@@ -116,7 +175,7 @@ describe('categorias', () => {
     )
     expect(await screen.findByText('Categoria Viagens criada.')).toBeTruthy()
     expect(screen.queryByRole('form')).toBeNull()
-    expect(gateway.listCategories).toHaveBeenCalledTimes(2)
+    expect(gateway.listCategories).toHaveBeenCalledTimes(4)
   })
 
   it('edita uma categoria e mostra nome repetido no campo', async () => {
@@ -143,6 +202,7 @@ describe('categorias', () => {
     await waitFor(() =>
       expect(gateway.updateCategory).toHaveBeenLastCalledWith('c-leisure', {
         name: 'Passeios',
+        kind: 'EXPENSE',
         budgetGroup: 'WANTS',
         color: '#D46BA3',
         icon: 'movie',
