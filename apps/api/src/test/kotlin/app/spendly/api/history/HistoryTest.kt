@@ -77,11 +77,6 @@ class HistoryTest(
         create(gildo, "Moradia", "Aluguel", 150000, "2026-11-05")
         createIncome(gildo, 500000, "2026-11-29", "2026-12")
         createIncome(gildo, 100000, "2026-11-10", "2026-11")
-        mvc.put("/v1/account/preferences") {
-            with(asUser(gildo))
-            contentType = MediaType.APPLICATION_JSON
-            content = """{"incomeTrackingEnabled": true}"""
-        }
 
         series(gildo, "2026-11", "2026-12").andExpect {
             jsonPath("$[*].incomeCents") { value(contains(100000, 500000)) }

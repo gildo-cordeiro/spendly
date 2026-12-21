@@ -22,15 +22,11 @@ import {
 } from './MascotPreferenceRequest';
 
 /**
- * Altera só os campos enviados; ao menos um é obrigatório
+ * 
  * @export
  * @interface PreferencesRequest
  */
 export interface PreferencesRequest {
-    /**
-     * 
-     */
-    incomeTrackingEnabled?: boolean;
     /**
      * 
      */
@@ -54,7 +50,6 @@ export function PreferencesRequestFromJSONTyped(json: any, ignoreDiscriminator: 
     }
     return {
         
-        'incomeTrackingEnabled': json['incomeTrackingEnabled'] == null ? undefined : json['incomeTrackingEnabled'],
         'mascot': json['mascot'] == null ? undefined : MascotPreferenceRequestFromJSON(json['mascot']),
     };
 }
@@ -70,7 +65,6 @@ export function PreferencesRequestToJSONTyped(value?: PreferencesRequest | null,
 
     return {
         
-        'incomeTrackingEnabled': value['incomeTrackingEnabled'],
         'mascot': MascotPreferenceRequestToJSON(value['mascot']),
     };
 }

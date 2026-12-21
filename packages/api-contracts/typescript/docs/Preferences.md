@@ -6,7 +6,6 @@
 
 Name | Type
 ------------ | -------------
-`incomeTrackingEnabled` | boolean
 `mascot` | [MascotPreference](MascotPreference.md)
 
 ## Example
@@ -16,7 +15,6 @@ import type { Preferences } from '@spendly/api-client'
 
 // TODO: Update the object below with actual values
 const example = {
-  "incomeTrackingEnabled": null,
   "mascot": null,
 } satisfies Preferences
 

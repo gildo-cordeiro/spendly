@@ -79,13 +79,12 @@ void main() {
       tester,
     ) async {
       api
-        ..on(preferences, (_) => (200, {'incomeTrackingEnabled': false}))
+        ..on(preferences, (_) => (200, {}))
         ..on(
           'PUT /v1/account/preferences',
           (_) => (
             200,
             {
-              'incomeTrackingEnabled': false,
               'mascot': {'character': 'MAX', 'color': '#70C6A5'},
             },
           ),
@@ -133,7 +132,6 @@ void main() {
         (_) => (
           200,
           {
-            'incomeTrackingEnabled': false,
             'mascot': {'character': 'MAX', 'color': '#70C6A5'},
           },
         ),
@@ -170,7 +168,6 @@ void main() {
           (_) => (
             200,
             {
-              'incomeTrackingEnabled': false,
               'mascot': {'character': 'MAX', 'color': '#70C6A5'},
             },
           ),
@@ -195,7 +192,7 @@ void main() {
       tester,
     ) async {
       api
-        ..on(preferences, (_) => (200, {'incomeTrackingEnabled': false}))
+        ..on(preferences, (_) => (200, {}))
         ..on(mood, (_) => (200, moodJson()));
       await pump(tester, const MoodCard(month: ReferenceMonth(2026, 12)));
 
@@ -212,7 +209,6 @@ void main() {
           (_) => (
             200,
             {
-              'incomeTrackingEnabled': false,
               'mascot': {'character': 'MAX', 'color': '#70C6A5'},
             },
           ),
@@ -255,7 +251,7 @@ void main() {
 
   test('o cubit guarda o humor e o mascote', () async {
     api
-      ..on(preferences, (_) => (200, {'incomeTrackingEnabled': false}))
+      ..on(preferences, (_) => (200, {}))
       ..on(mood, (_) => (200, moodJson()));
     final cubit = MoodCubit(repository, const ReferenceMonth(2026, 12));
     await cubit.load();

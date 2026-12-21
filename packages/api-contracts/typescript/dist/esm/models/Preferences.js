@@ -16,8 +16,6 @@ import { MascotPreferenceFromJSON, MascotPreferenceToJSON, } from './MascotPrefe
  * Check if a given object implements the Preferences interface.
  */
 export function instanceOfPreferences(value) {
-    if (!('incomeTrackingEnabled' in value) || value['incomeTrackingEnabled'] === undefined)
-        return false;
     return true;
 }
 export function PreferencesFromJSON(json) {
@@ -28,7 +26,6 @@ export function PreferencesFromJSONTyped(json, ignoreDiscriminator) {
         return json;
     }
     return {
-        'incomeTrackingEnabled': json['incomeTrackingEnabled'],
         'mascot': json['mascot'] == null ? undefined : MascotPreferenceFromJSON(json['mascot']),
     };
 }
@@ -40,7 +37,6 @@ export function PreferencesToJSONTyped(value, ignoreDiscriminator = false) {
         return value;
     }
     return {
-        'incomeTrackingEnabled': value['incomeTrackingEnabled'],
         'mascot': MascotPreferenceToJSON(value['mascot']),
     };
 }

@@ -25,16 +25,25 @@ void main() {
       api
         ..on(
           list,
-          (_) => (
+          (request) => (
             200,
-            [
-              categoryJson(),
-              categoryJson(
-                id: 'c0000000-0000-4000-8000-000000000002',
-                name: 'Viagens',
-                archived: true,
-              ),
-            ],
+            request.queryParameters['kind'] == 'INCOME'
+                ? [
+                    categoryJson(
+                      id: 'c0000000-0000-4000-8000-000000000009',
+                      name: 'Salário',
+                      kind: 'INCOME',
+                      budgetGroup: 'UNCLASSIFIED',
+                    ),
+                  ]
+                : [
+                    categoryJson(),
+                    categoryJson(
+                      id: 'c0000000-0000-4000-8000-000000000002',
+                      name: 'Viagens',
+                      archived: true,
+                    ),
+                  ],
           ),
         )
         ..on(spending, (_) => (200, [categorySpendingJson(totalCents: 4500)]));
@@ -46,6 +55,7 @@ void main() {
       isA<CategoriesState>()
           .having((s) => s.status, 'status', CategoriesStatus.loaded)
           .having((s) => s.active.single.name, 'ativa', 'Alimentação')
+          .having((s) => s.activeIncome.single.name, 'receita', 'Salário')
           .having((s) => s.archived.single.name, 'arquivada', 'Viagens')
           .having((s) => s.spentCents, 'gasto', {
             'c0000000-0000-4000-8000-000000000001': 4500,
@@ -53,8 +63,12 @@ void main() {
     ],
     verify: (_) {
       expect(
-        api.requestsTo(list).single.queryParameters['includeArchived'],
-        isTrue,
+        api.requestsTo(list).map((r) => r.queryParameters['kind']),
+        unorderedEquals(['EXPENSE', 'INCOME']),
+      );
+      expect(
+        api.requestsTo(list).map((r) => r.queryParameters['includeArchived']),
+        everyElement(isTrue),
       );
       expect(
         api.requestsTo(spending).single.queryParameters['month'],

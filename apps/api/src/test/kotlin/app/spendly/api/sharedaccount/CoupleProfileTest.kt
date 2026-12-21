@@ -186,11 +186,6 @@ class CoupleProfileTest(
 
     @Test
     fun `receita do casal e separada da pessoal e vista pelos dois`() {
-        mvc.put("/v1/account/preferences") {
-            with(asUser(gildo))
-            contentType = MediaType.APPLICATION_JSON
-            content = """{"incomeTrackingEnabled": true}"""
-        }
         income(gildo, "COUPLE", "Salário dela", 400000).andExpect { status { isCreated() } }
         income(gildo, "PERSONAL", "Freela", 50000).andExpect { status { isCreated() } }
 

@@ -113,11 +113,6 @@ class MoodTest(
 
     @Test
     fun `gastar mais que as receitas do mes deixa o humor tristinho`() {
-        mvc.put("/v1/account/preferences") {
-            with(asUser(gildo))
-            contentType = MediaType.APPLICATION_JSON
-            content = """{"incomeTrackingEnabled": true}"""
-        }.andExpect { status { isOk() } }
         mvc.post("/v1/incomes") {
             with(asUser(gildo))
             contentType = MediaType.APPLICATION_JSON
@@ -254,11 +249,6 @@ class MoodTest(
             jsonPath("$.reasons[*].code") { value(contains("PLAN_GROUP_NEAR_LIMIT")) }
         }
 
-        mvc.put("/v1/account/preferences") {
-            with(asUser(gildo))
-            contentType = MediaType.APPLICATION_JSON
-            content = """{"incomeTrackingEnabled": true}"""
-        }.andExpect { status { isOk() } }
         mvc.post("/v1/incomes") {
             with(asUser(gildo))
             contentType = MediaType.APPLICATION_JSON
@@ -270,12 +260,7 @@ class MoodTest(
     }
 
     @Test
-    fun `controle de receitas ligado sem receitas nao conta como sinal`() {
-        mvc.put("/v1/account/preferences") {
-            with(asUser(gildo))
-            contentType = MediaType.APPLICATION_JSON
-            content = """{"incomeTrackingEnabled": true}"""
-        }.andExpect { status { isOk() } }
+    fun `gasto sem receitas nao conta como sinal`() {
         expense(gildo, "Gasto", 10000, "2026-12-05")
 
         mood(gildo, "2026-12").andExpect { jsonPath("$.reasons[0].code") { value("NO_DATA") } }

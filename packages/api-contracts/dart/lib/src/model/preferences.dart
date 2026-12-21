@@ -12,14 +12,9 @@ part 'preferences.g.dart';
 /// Preferences
 ///
 /// Properties:
-/// * [incomeTrackingEnabled] - Quando ligado, o resumo mensal traz as receitas do mês
 /// * [mascot] - Mascote do usuário; ausente até a primeira escolha
 @BuiltValue()
 abstract class Preferences implements Built<Preferences, PreferencesBuilder> {
-  /// Quando ligado, o resumo mensal traz as receitas do mês
-  @BuiltValueField(wireName: r'incomeTrackingEnabled')
-  bool get incomeTrackingEnabled;
-
   /// Mascote do usuário; ausente até a primeira escolha
   @BuiltValueField(wireName: r'mascot')
   MascotPreference? get mascot;
@@ -47,11 +42,6 @@ class _$PreferencesSerializer implements PrimitiveSerializer<Preferences> {
     Preferences object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
-    yield r'incomeTrackingEnabled';
-    yield serializers.serialize(
-      object.incomeTrackingEnabled,
-      specifiedType: const FullType(bool),
-    );
     if (object.mascot != null) {
       yield r'mascot';
       yield serializers.serialize(
@@ -82,13 +72,6 @@ class _$PreferencesSerializer implements PrimitiveSerializer<Preferences> {
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
-        case r'incomeTrackingEnabled':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType(bool),
-          ) as bool;
-          result.incomeTrackingEnabled = valueDes;
-          break;
         case r'mascot':
           final valueDes = serializers.deserialize(
             value,

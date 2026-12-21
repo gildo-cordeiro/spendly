@@ -37,8 +37,6 @@ data class MascotPreferenceResponse(
 
 @Schema(name = "Preferences")
 data class PreferencesResponse(
-    @field:Schema(description = "Quando ligado, o resumo mensal traz as receitas do mês")
-    val incomeTrackingEnabled: Boolean,
     @field:Schema(description = "Mascote do usuário; ausente até a primeira escolha")
     val mascot: MascotPreferenceResponse?,
 )
@@ -51,14 +49,11 @@ data class MascotPreferenceRequest(
     val color: String?,
 )
 
-@Schema(description = "Altera só os campos enviados; ao menos um é obrigatório")
 data class PreferencesRequest(
-    val incomeTrackingEnabled: Boolean? = null,
     @field:Valid val mascot: MascotPreferenceRequest? = null,
 )
 
 private fun User.toPreferences() = PreferencesResponse(
-    incomeTrackingEnabled = incomeTrackingEnabled,
     mascot = mascot?.let { MascotPreferenceResponse(it.character, it.color.hex) },
 )
 
@@ -78,12 +73,11 @@ internal class PreferencesController(private val users: UserRepository) {
     @Transactional
     @Operation(operationId = "updatePreferences", summary = "Altera as preferências do usuário logado")
     fun update(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody request: PreferencesRequest): PreferencesResponse {
-        if (request.incomeTrackingEnabled == null && request.mascot == null) {
+        if (request.mascot == null) {
             throw ApiException(ErrorCode.VALIDATION_FAILED, "Envie ao menos uma preferência.")
         }
         val user = find(jwt)
         val now = Instant.now()
-        request.incomeTrackingEnabled?.let { user.changeIncomeTracking(it, now) }
         request.mascot?.let { user.changeMascot(it.toMascot(), now) }
         return user.toPreferences()
     }
