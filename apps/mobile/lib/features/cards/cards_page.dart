@@ -4,6 +4,7 @@ import 'package:spendly_api/spendly_api.dart';
 
 import '../../app/ui/ui.dart';
 import '../../core/expenses/expense_repository.dart';
+import '../expenses/expense_labels.dart';
 import 'card_form_page.dart';
 import 'card_labels.dart';
 import 'cards_cubit.dart';
@@ -62,7 +63,10 @@ class CardsView extends StatelessWidget {
   Widget _tile(BuildContext context, Card card) {
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: const Icon(Icons.credit_card_outlined),
+      leading: Icon(
+        Icons.credit_card_outlined,
+        color: categoryColor(context, card.color),
+      ),
       title: Text(cardLabel(card)),
       subtitle: Text(cardSchedule(card)),
       onTap: card.archived ? null : () => _openForm(context, card),
