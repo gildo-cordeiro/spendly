@@ -22,6 +22,7 @@ export function expense(overrides: Partial<Expense> = {}): Expense {
     paymentMethod: 'PIX',
     date: new Date(2026, 11, 5),
     installmentCount: 1,
+    recurring: false,
     installments: [{ number: 1, amountCents: 23450, dueDate: new Date(2026, 11, 5), paid: false }],
     registeredBy: { id: 'u-1', name: 'Gildo' },
     createdAt: new Date(2026, 11, 5),
@@ -43,6 +44,7 @@ export const tvInstallments = expense({
   paymentMethod: 'CREDIT',
   date: new Date(2026, 9, 20),
   installmentCount: 3,
+  recurring: false,
   installments: [
     { number: 1, amountCents: 100000, dueDate: new Date(2026, 9, 20), paid: true },
     { number: 2, amountCents: 100000, dueDate: new Date(2026, 10, 20), paid: true },
