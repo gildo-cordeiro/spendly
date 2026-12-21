@@ -27,5 +27,6 @@ vezes (o molde e o lançamento do mês). O Gildo pediu marcar "fixa" no próprio
 ## Consequências
 
 - As fixas já cadastradas pela tela antiga viram moldes que passam a gerar lançamentos a partir do mês seguinte à migração.
+- Ao consultar um mês futuro (receitas, despesas, resumo, histórico ou humor), a geração vai até esse mês, no máximo 12 meses à frente do atual; sem isso a fixa não apareceria nos meses seguintes (issue #196).
 - Uma fixa registrada com data passada gera os meses até o atual de uma vez.
 - Mudar o valor vale daqui para a frente; os lançamentos já gerados não mudam.

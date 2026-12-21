@@ -74,6 +74,22 @@ class FixedIncomeTest(
     }
 
     @Test
+    fun `receita fixa aparece nos meses futuros ate um ano a frente`() {
+        create(gildo, "Salário", 500000, "${current.atDay(5)}", fixed = true)
+
+        mvc.get("/v1/incomes?month=${current.plusMonths(1)}") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.length()") { value(1) }
+            jsonPath("$[0].date") { value("${current.plusMonths(1).atDay(5)}") }
+        }
+        mvc.get("/v1/summaries/${current.plusMonths(3)}") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.incomeCents") { value(500000) } }
+        mvc.get("/v1/incomes?month=${current.plusMonths(30)}") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.length()") { value(0) } }
+        mvc.get("/v1/incomes?month=${current.plusMonths(1)}") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.length()") { value(1) } }
+    }
+
+    @Test
     fun `desmarcar a fixa encerra a repeticao e alterar sem o campo mantem`() {
         val date = "${current.minusMonths(1).atDay(5)}"
         val id = create(gildo, "Salário", 500000, date, fixed = true)

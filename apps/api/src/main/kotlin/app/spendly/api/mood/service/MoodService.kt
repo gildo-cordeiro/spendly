@@ -136,7 +136,7 @@ class MoodService(
     }
 
     private fun incomeCents(owner: Ownership, month: YearMonth): Long {
-        fixedIncomes.generateDue(owner)
+        fixedIncomes.generateDue(owner, month)
         return incomes.totalOfMonth(owner, month)
     }
 }

@@ -51,7 +51,7 @@ class HistoryService(
             throw ApiException(ErrorCode.INVALID_PERIOD)
         }
         val due = installments.findDueBetween(owner, from.atDay(1), to.atEndOfMonth()).groupBy { YearMonth.from(it.dueDate) }
-        fixedIncomes.generateDue(owner)
+        fixedIncomes.generateDue(owner, to)
         val incomeByMonth = incomes.findBetween(owner, from, to).groupBy { it.referenceMonth }
             .mapValues { (_, items) -> items.sumOf { it.amountCents } }
         return generateSequence(from) { it.plusMonths(1) }.takeWhile { !it.isAfter(to) }.map { month ->

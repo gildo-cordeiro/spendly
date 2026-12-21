@@ -21,5 +21,6 @@ Receitas também se repetem (salário, aluguel recebido). A despesa fixa já fun
 
 ## Consequências
 
+- Ao consultar um mês futuro (receitas, despesas, resumo, histórico ou humor), a geração vai até esse mês, no máximo 12 meses à frente do atual; sem isso a fixa não apareceria nos meses seguintes (issue #196).
 - Alterar a receita fixa vale para os meses seguintes; os já gerados ficam como estão.
 - Receitas fixas não entram em previsão de compromissos.

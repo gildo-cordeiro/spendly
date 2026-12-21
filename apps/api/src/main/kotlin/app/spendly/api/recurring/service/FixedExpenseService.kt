@@ -1,6 +1,5 @@
 package app.spendly.api.recurring.service
 
-import app.spendly.api.config.UserTimeZone
 import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
 import app.spendly.api.expense.domain.Expense
@@ -34,13 +33,13 @@ class FixedExpenseService(
         propagationBehavior = TransactionDefinition.PROPAGATION_REQUIRES_NEW
     }
 
-    fun generateDue(owner: Ownership) {
-        val current = YearMonth.now(UserTimeZone.zone)
-        if (!recurring.existsDueForGeneration(owner, current.atDay(1))) return
+    fun generateDue(owner: Ownership, through: YearMonth? = null) {
+        val target = GenerationHorizon.target(through)
+        if (!recurring.existsDueForGeneration(owner, target.atDay(1))) return
         try {
-            ownTransaction.executeWithoutResult { generate(owner, current) }
+            ownTransaction.executeWithoutResult { generate(owner, target) }
         } catch (e: RuntimeException) {
-            logger.warn("Falha ao gerar as despesas fixas do mês {}", current, e)
+            logger.warn("Falha ao gerar as despesas fixas até o mês {}", target, e)
         }
     }
 
