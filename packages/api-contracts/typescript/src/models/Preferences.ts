@@ -28,10 +28,6 @@ import {
  */
 export interface Preferences {
     /**
-     * Quando ligado, o resumo mensal traz as receitas do mês
-     */
-    incomeTrackingEnabled: boolean;
-    /**
      * Mascote do usuário; ausente até a primeira escolha
      */
     mascot?: MascotPreference;
@@ -41,7 +37,6 @@ export interface Preferences {
  * Check if a given object implements the Preferences interface.
  */
 export function instanceOfPreferences(value: object): value is Preferences {
-    if (!('incomeTrackingEnabled' in value) || value['incomeTrackingEnabled'] === undefined) return false;
     return true;
 }
 
@@ -55,7 +50,6 @@ export function PreferencesFromJSONTyped(json: any, ignoreDiscriminator: boolean
     }
     return {
         
-        'incomeTrackingEnabled': json['incomeTrackingEnabled'],
         'mascot': json['mascot'] == null ? undefined : MascotPreferenceFromJSON(json['mascot']),
     };
 }
@@ -71,7 +65,6 @@ export function PreferencesToJSONTyped(value?: Preferences | null, ignoreDiscrim
 
     return {
         
-        'incomeTrackingEnabled': value['incomeTrackingEnabled'],
         'mascot': MascotPreferenceToJSON(value['mascot']),
     };
 }

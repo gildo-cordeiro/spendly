@@ -11,15 +11,11 @@
  */
 import type { MascotPreferenceRequest } from './MascotPreferenceRequest';
 /**
- * Altera só os campos enviados; ao menos um é obrigatório
+ *
  * @export
  * @interface PreferencesRequest
  */
 export interface PreferencesRequest {
-    /**
-     *
-     */
-    incomeTrackingEnabled?: boolean;
     /**
      *
      */

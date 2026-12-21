@@ -23,8 +23,6 @@ const MascotPreference_1 = require("./MascotPreference");
  * Check if a given object implements the Preferences interface.
  */
 function instanceOfPreferences(value) {
-    if (!('incomeTrackingEnabled' in value) || value['incomeTrackingEnabled'] === undefined)
-        return false;
     return true;
 }
 function PreferencesFromJSON(json) {
@@ -35,7 +33,6 @@ function PreferencesFromJSONTyped(json, ignoreDiscriminator) {
         return json;
     }
     return {
-        'incomeTrackingEnabled': json['incomeTrackingEnabled'],
         'mascot': json['mascot'] == null ? undefined : (0, MascotPreference_1.MascotPreferenceFromJSON)(json['mascot']),
     };
 }
@@ -47,7 +44,6 @@ function PreferencesToJSONTyped(value, ignoreDiscriminator = false) {
         return value;
     }
     return {
-        'incomeTrackingEnabled': value['incomeTrackingEnabled'],
         'mascot': (0, MascotPreference_1.MascotPreferenceToJSON)(value['mascot']),
     };
 }

@@ -33,7 +33,6 @@ function PreferencesRequestFromJSONTyped(json, ignoreDiscriminator) {
         return json;
     }
     return {
-        'incomeTrackingEnabled': json['incomeTrackingEnabled'] == null ? undefined : json['incomeTrackingEnabled'],
         'mascot': json['mascot'] == null ? undefined : (0, MascotPreferenceRequest_1.MascotPreferenceRequestFromJSON)(json['mascot']),
     };
 }
@@ -45,7 +44,6 @@ function PreferencesRequestToJSONTyped(value, ignoreDiscriminator = false) {
         return value;
     }
     return {
-        'incomeTrackingEnabled': value['incomeTrackingEnabled'],
         'mascot': (0, MascotPreferenceRequest_1.MascotPreferenceRequestToJSON)(value['mascot']),
     };
 }
