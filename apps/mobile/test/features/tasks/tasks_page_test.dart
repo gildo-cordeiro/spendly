@@ -15,6 +15,13 @@ const create = 'POST /v1/expenses';
 const expenseId = 'e0000000-0000-4000-8000-000000000001';
 const update = 'PUT /v1/expenses/$expenseId';
 const remove = 'DELETE /v1/expenses/$expenseId';
+const move = 'POST /v1/expenses/$expenseId/move';
+const cards = 'GET /v1/cards';
+
+final sheetScrollable = find.descendant(
+  of: find.byType(BottomSheet),
+  matching: find.byType(Scrollable),
+);
 
 void main() {
   late FakeApi api;
@@ -241,6 +248,66 @@ void main() {
     expect(body['installmentCount'], 1);
   });
 
+  testWidgets('pergunta se o valor é da parcela e manda a parcela atual', (
+    tester,
+  ) async {
+    api.on(list, (_) => (200, <Object>[]));
+    api.on(create, (_) => (201, expenseJson()));
+    await pumpTasks(tester);
+
+    await tester.tap(find.byTooltip('Adicionar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Despesa'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Descrição'), 'Sofá');
+    await tester.tap(find.byType(CategoryPickerField));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Alimentação'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pix'));
+    await tester.pump();
+    expect(find.text('Parcela atual'), findsNothing);
+
+    await tester.ensureVisible(find.text('À vista'));
+    await tester.tap(find.text('À vista'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('10x'),
+      100,
+      scrollable: sheetScrollable,
+    );
+    await tester.tap(find.text('10x'));
+    await tester.pumpAndSettle();
+    expect(find.text('Parcela atual'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Valor da parcela'));
+    await tester.tap(find.text('Valor da parcela'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Valor da parcela'), '100000');
+
+    await tester.ensureVisible(find.text('Parcela atual'));
+    await tester.tap(find.text('Parcela atual'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('8'),
+      100,
+      scrollable: sheetScrollable,
+    );
+    await tester.tap(find.text('8'));
+    await tester.pumpAndSettle();
+    expect(find.text('Data da parcela atual'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Salvar despesa'));
+    await tester.tap(find.text('Salvar despesa'));
+    await tester.pumpAndSettle();
+
+    final body = api.requestsTo(create).single.data as Map<String, dynamic>;
+    expect(body['amountCents'], 100000);
+    expect(body['installmentCount'], 10);
+    expect(body['firstInstallmentNumber'], 8);
+    expect(body['amountType'], 'INSTALLMENT');
+  });
+
   testWidgets('abre os detalhes e edita a despesa', (tester) async {
     api.on(list, (_) => (200, [monthlyExpenseJson(expenseJson())]));
     api.on(update, (_) => (200, expenseJson(description: 'Feira')));
@@ -384,5 +451,54 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('move a despesa para o outro perfil pelos detalhes', (
+    tester,
+  ) async {
+    repository.coupleAvailable = true;
+    api.on(list, (_) => (200, [monthlyExpenseJson(expenseJson())]));
+    api.on(move, (_) => (200, expenseJson()));
+    await pumpTasks(tester);
+
+    await tester.tap(find.text('Mercado'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Mover para o Casal'));
+    await tester.tap(find.text('Mover para o Casal'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mover para o Casal?'), findsOneWidget);
+    await tester.tap(find.text('Mover'));
+    await tester.pumpAndSettle();
+
+    final body = api.requestsTo(move).single.data as Map<String, dynamic>;
+    expect(body, {'targetProfile': 'COUPLE'});
+    expect(find.text('Despesa movida para o Casal.'), findsOneWidget);
+  });
+
+  testWidgets('sem conta compartilhada não oferece mover a despesa', (
+    tester,
+  ) async {
+    api.on(list, (_) => (200, [monthlyExpenseJson(expenseJson())]));
+    await pumpTasks(tester);
+
+    await tester.tap(find.text('Mercado'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Mover para'), findsNothing);
+  });
+
+  testWidgets('o formulário avisa em que perfil a despesa será salva', (
+    tester,
+  ) async {
+    repository.coupleAvailable = true;
+    api.on(list, (_) => (200, <Object>[]));
+    await pumpTasks(tester);
+
+    await tester.tap(find.byTooltip('Adicionar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Despesa'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Será salva no perfil Pessoal'), findsOneWidget);
   });
 }

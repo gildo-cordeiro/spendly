@@ -14,3 +14,6 @@ updates:
   - package-ecosystem: pub
     directory: /apps/mobile
     schedule: { interval: monthly }
+  - package-ecosystem: docker
+    directory: /apps/api
+    schedule: { interval: monthly }

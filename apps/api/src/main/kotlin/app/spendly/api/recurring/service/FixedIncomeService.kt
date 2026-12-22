@@ -6,6 +6,7 @@ import app.spendly.api.income.domain.IncomeDetails
 import app.spendly.api.income.repository.IncomeRepository
 import app.spendly.api.recurring.domain.RecurringIncome
 import app.spendly.api.recurring.domain.RecurringIncomeDetails
+import app.spendly.api.recurring.domain.RecurringScope
 import app.spendly.api.recurring.repository.RecurringIncomeRepository
 import app.spendly.api.sharedaccount.domain.Ownership
 import java.time.Instant
@@ -36,7 +37,7 @@ class FixedIncomeService(
             if (recurring.existsDueForGeneration(owner, current.atDay(1))) {
                 ownTransaction.executeWithoutResult { catchUp(owner, current) }
             }
-            if (target > current && recurring.existsDueForGeneration(owner, target.atDay(1))) {
+            if (target > current && recurring.existsMissingOccurrence(owner, target.atDay(1))) {
                 ownTransaction.executeWithoutResult { generateMonth(owner, target) }
             }
         } catch (e: RuntimeException) {
@@ -72,11 +73,12 @@ class FixedIncomeService(
     }
 
     @Transactional
-    fun sync(owner: Ownership, income: Income, fixed: Boolean?) {
+    fun sync(owner: Ownership, income: Income, fixed: Boolean?, scope: RecurringScope? = null) {
         val linked = income.recurringIncomeId?.let { recurring.findOwnedForUpdate(it, owner) }
         when {
             fixed == null -> Unit
-            fixed && linked != null -> linked.update(detailsOf(income, linked), Instant.now())
+            fixed && linked != null && scope == RecurringScope.THIS -> Unit
+            fixed && linked != null -> updateFromHere(linked, income)
             fixed -> link(owner, income)
             linked != null -> stop(linked, income)
         }
@@ -87,6 +89,18 @@ class FixedIncomeService(
         val id = income.recurringIncomeId ?: return
         val fixed = recurring.findByIdForUpdate(id) ?: return
         if (!incomes.existsByRecurringIncomeId(id)) fixed.deactivate(Instant.now())
+    }
+
+    private fun updateFromHere(fixed: RecurringIncome, income: Income) {
+        val now = Instant.now()
+        fixed.update(detailsOf(income, fixed), now)
+        incomes.findFollowing(fixed.id, YearMonth.from(income.date).atEndOfMonth()).forEach { following ->
+            val month = YearMonth.from(following.date)
+            following.update(
+                IncomeDetails(fixed.description, fixed.amountCents, fixed.dueDateIn(month), month, fixed.categoryId),
+                now,
+            )
+        }
     }
 
     private fun link(owner: Ownership, income: Income) {

@@ -9,7 +9,6 @@ import app.spendly.api.goal.service.GoalStatus
 import app.spendly.api.income.repository.IncomeRepository
 import app.spendly.api.planning.service.GroupStatus
 import app.spendly.api.planning.service.PlanningService
-import app.spendly.api.recurring.service.FixedIncomeService
 import app.spendly.api.sharedaccount.domain.Ownership
 import java.time.LocalDate
 import java.time.YearMonth
@@ -43,11 +42,12 @@ data class MoodAssessment(
     val goalToleranceBasisPoints: Int,
 )
 
+private data class GoalSignals(val problems: List<MoodReason>, val onTrackCount: Int, val overdue: Boolean)
+
 @Service
 class MoodService(
     private val installments: ExpenseInstallmentRepository,
     private val incomes: IncomeRepository,
-    private val fixedIncomes: FixedIncomeService,
     private val planning: PlanningService,
     private val goals: GoalService,
     private val properties: MoodProperties,
@@ -81,7 +81,7 @@ class MoodService(
                 MoodReasonCode.PLAN_GROUP_EXCEEDED,
             )
         }
-        incomeCents(owner, month)?.takeIf { it > 0 }?.let { income ->
+        incomeCents(owner, month).takeIf { it > 0 }?.let { income ->
             check(
                 spentCents * FULL / income,
                 spentCents > income,
@@ -90,7 +90,12 @@ class MoodService(
             )
         }
 
-        if (month == YearMonth.now(UserTimeZone.zone) && goalSignals(owner, problems, ratios)) exceeded = true
+        if (month == YearMonth.now(UserTimeZone.zone)) {
+            val goalSignals = goalSignals(owner)
+            problems += goalSignals.problems
+            repeat(goalSignals.onTrackCount) { ratios += 0L }
+            if (goalSignals.overdue) exceeded = true
+        }
 
         val (mood, reasons) = when {
             exceeded -> Mood.SAD to problems
@@ -104,15 +109,15 @@ class MoodService(
         )
     }
 
-    private fun goalSignals(owner: Ownership, problems: MutableList<MoodReason>, ratios: MutableList<Long>): Boolean {
+    private fun goalSignals(owner: Ownership): GoalSignals {
+        val problems = mutableListOf<MoodReason>()
         val today = LocalDate.now(UserTimeZone.zone)
         val active = goals.list(owner, false).filter { it.goal.deadline != null && it.status != GoalStatus.ACHIEVED }
         val overdue = active.filter { it.status == GoalStatus.OVERDUE }
         val (behind, onTrack) = active.filter { it.status == GoalStatus.IN_PROGRESS }.partition { isBehind(it, today) }
         overdue.minOfOrNull { it.progressBasisPoints }?.let { problems += MoodReason(MoodReasonCode.GOAL_OVERDUE, it) }
         behind.minOfOrNull { it.progressBasisPoints }?.let { problems += MoodReason(MoodReasonCode.GOAL_BEHIND_SCHEDULE, it) }
-        repeat(onTrack.size) { ratios += 0L }
-        return overdue.isNotEmpty()
+        return GoalSignals(problems, onTrack.size, overdue.isNotEmpty())
     }
 
     private fun isBehind(progress: GoalProgress, today: LocalDate): Boolean {
@@ -123,8 +128,5 @@ class MoodService(
         return progress.progressBasisPoints < expectedBasisPoints - properties.goalToleranceBasisPoints
     }
 
-    private fun incomeCents(owner: Ownership, month: YearMonth): Long {
-        fixedIncomes.generateDue(owner, month)
-        return incomes.totalOfMonth(owner, month)
-    }
+    private fun incomeCents(owner: Ownership, month: YearMonth): Long = incomes.totalOfMonth(owner, month)
 }

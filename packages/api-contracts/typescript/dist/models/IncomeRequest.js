@@ -13,12 +13,20 @@
  * Do not edit the class manually.
  */
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.IncomeRequestRecurringScopeEnum = void 0;
 exports.instanceOfIncomeRequest = instanceOfIncomeRequest;
 exports.IncomeRequestFromJSON = IncomeRequestFromJSON;
 exports.IncomeRequestFromJSONTyped = IncomeRequestFromJSONTyped;
 exports.IncomeRequestToJSON = IncomeRequestToJSON;
 exports.IncomeRequestToJSONTyped = IncomeRequestToJSONTyped;
 const runtime_1 = require("../runtime");
+/**
+ * @export
+ */
+exports.IncomeRequestRecurringScopeEnum = {
+    This: 'THIS',
+    ThisAndFollowing: 'THIS_AND_FOLLOWING',
+};
 /**
  * Check if a given object implements the IncomeRequest interface.
  */
@@ -44,6 +52,7 @@ function IncomeRequestFromJSONTyped(json, ignoreDiscriminator) {
         'date': (json['date'] == null ? json['date'] : (0, runtime_1.parseDate)(json['date'])),
         'description': json['description'],
         'recurring': json['recurring'] == null ? undefined : json['recurring'],
+        'recurringScope': json['recurringScope'] == null ? undefined : json['recurringScope'],
         'referenceMonth': json['referenceMonth'] == null ? undefined : json['referenceMonth'],
     };
 }
@@ -60,6 +69,7 @@ function IncomeRequestToJSONTyped(value, ignoreDiscriminator = false) {
         'date': value['date'] == null ? value['date'] : (0, runtime_1.serializeDate)(value['date']),
         'description': value['description'],
         'recurring': value['recurring'],
+        'recurringScope': value['recurringScope'],
         'referenceMonth': value['referenceMonth'],
     };
 }

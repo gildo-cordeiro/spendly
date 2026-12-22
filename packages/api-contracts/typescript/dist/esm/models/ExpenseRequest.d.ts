@@ -16,9 +16,13 @@
  */
 export interface ExpenseRequest {
     /**
-     * Valor total da compra em centavos
+     * Valor em centavos; total da compra ou de cada parcela, conforme amountType
      */
     amountCents: number;
+    /**
+     * O que amountCents representa: TOTAL (padrão, valor da compra inteira) ou INSTALLMENT (valor de cada parcela; a API guarda o total como parcela × installmentCount e as parcelas saem todas iguais). O total não pode passar do limite do valor (VALIDATION_FAILED).
+     */
+    amountType?: ExpenseRequestAmountTypeEnum;
     /**
      * Cartão de crédito da compra; só vale com paymentMethod CREDIT e sem recurring (INVALID_CARD). Com cartão, a 1ª parcela vence no vencimento da fatura em que a compra entra e as demais nos vencimentos seguintes. Sem cartão, a 1ª vence na data da compra.
      */
@@ -36,7 +40,11 @@ export interface ExpenseRequest {
      */
     description: string;
     /**
-     * Número de parcelas; 1 é compra à vista. A 1ª vence na data da compra e as demais nos meses seguintes; o resto da divisão em centavos fica na 1ª.
+     * Número da parcela em que a compra está ao ser registrada; ausente equivale a 1. Só as parcelas dessa em diante são lançadas (as anteriores já foram pagas fora do app) e a data informada é a da parcela atual, não a da compra original. Não pode passar de installmentCount (INVALID_INSTALLMENTS). O valor continua sendo o total da compra.
+     */
+    firstInstallmentNumber?: number;
+    /**
+     * Número de parcelas; 1 é compra à vista. A 1ª vence na data da compra e as demais nos meses seguintes; o resto da divisão em centavos fica na 1ª. Com firstInstallmentNumber maior que 1, a data e o vencimento valem para a parcela atual.
      */
     installmentCount: number;
     /**
@@ -47,7 +55,19 @@ export interface ExpenseRequest {
      * Despesa fixa: repete todo mês, sem parcelas. A API gera o lançamento de cada mês e usa a fixa na previsão de compromissos do Resumo. Ausente: na criação equivale a falso e na alteração mantém o estado atual.
      */
     recurring?: boolean;
+    /**
+     * Só na alteração de uma despesa fixa (com recurring verdadeiro): THIS muda apenas este lançamento; THIS_AND_FOLLOWING muda este, a fixa (meses ainda não abertos) e os lançamentos seguintes já gerados sem parcela paga. Meses anteriores nunca mudam. Ausente equivale a THIS_AND_FOLLOWING.
+     */
+    recurringScope?: ExpenseRequestRecurringScopeEnum;
 }
+/**
+ * @export
+ */
+export declare const ExpenseRequestAmountTypeEnum: {
+    readonly Total: "TOTAL";
+    readonly Installment: "INSTALLMENT";
+};
+export type ExpenseRequestAmountTypeEnum = typeof ExpenseRequestAmountTypeEnum[keyof typeof ExpenseRequestAmountTypeEnum];
 /**
  * @export
  */
@@ -59,6 +79,14 @@ export declare const ExpenseRequestPaymentMethodEnum: {
     readonly Other: "OTHER";
 };
 export type ExpenseRequestPaymentMethodEnum = typeof ExpenseRequestPaymentMethodEnum[keyof typeof ExpenseRequestPaymentMethodEnum];
+/**
+ * @export
+ */
+export declare const ExpenseRequestRecurringScopeEnum: {
+    readonly This: "THIS";
+    readonly ThisAndFollowing: "THIS_AND_FOLLOWING";
+};
+export type ExpenseRequestRecurringScopeEnum = typeof ExpenseRequestRecurringScopeEnum[keyof typeof ExpenseRequestRecurringScopeEnum];
 /**
  * Check if a given object implements the ExpenseRequest interface.
  */

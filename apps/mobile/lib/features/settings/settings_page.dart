@@ -1,0 +1,124 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/theme/theme_mode_cubit.dart';
+import '../../app/ui/ui.dart';
+import '../../core/notification_import/notification_import_service.dart';
+import '../mascot/mascot_page.dart';
+import '../notification_import/notification_import_page.dart';
+import '../reminders/reminders_page.dart';
+
+class SettingsPage extends StatelessWidget {
+  const SettingsPage({this.notificationImport, super.key});
+
+  final NotificationImportService? notificationImport;
+
+  static Future<void> open(
+    BuildContext context, {
+    NotificationImportService? notificationImport,
+  }) {
+    return Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => SettingsPage(notificationImport: notificationImport),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final service = notificationImport;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Configurações')),
+      body: ListView(
+        padding: const EdgeInsets.all(SpendlySpacing.xl),
+        children: [
+          const AppearancePicker(),
+          const SizedBox(height: SpendlySpacing.md),
+          _SettingsTile(
+            icon: Icons.pets_outlined,
+            title: 'Meu mascote',
+            onTap: () => MascotPage.open(context),
+          ),
+          _SettingsTile(
+            icon: Icons.notifications_outlined,
+            title: 'Lembretes',
+            onTap: () => RemindersPage.open(context),
+          ),
+          if (service != null)
+            _SettingsTile(
+              icon: Icons.download_for_offline_outlined,
+              title: 'Importar do banco',
+              onTap: () => NotificationImportPage.open(context, service),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SettingsTile extends StatelessWidget {
+  const _SettingsTile({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(icon),
+      title: Text(title),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: onTap,
+    );
+  }
+}
+
+class AppearancePicker extends StatelessWidget {
+  const AppearancePicker({super.key});
+
+  static const _options = [
+    (ThemeMode.system, 'Automático', Icons.brightness_auto_outlined),
+    (ThemeMode.light, 'Claro', Icons.light_mode_outlined),
+    (ThemeMode.dark, 'Escuro', Icons.dark_mode_outlined),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = context.watch<ThemeModeCubit>().state;
+    return Semantics(
+      container: true,
+      label: 'Aparência',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ExcludeSemantics(
+            child: Text(
+              'Aparência',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+          ),
+          const SizedBox(height: SpendlySpacing.sm),
+          Wrap(
+            spacing: SpendlySpacing.sm,
+            runSpacing: SpendlySpacing.sm,
+            children: [
+              for (final (mode, label, icon) in _options)
+                ChoicePill(
+                  label: label,
+                  icon: icon,
+                  selected: mode == selected,
+                  onSelected: () => context.read<ThemeModeCubit>().select(mode),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

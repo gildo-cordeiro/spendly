@@ -43,6 +43,7 @@ internal class ExpenseResponses(
                 card = expense.cardId?.let { CardResponse.from(cardsById.getValue(it)) },
                 date = expense.date,
                 installmentCount = expense.installmentCount,
+                firstInstallmentNumber = expense.firstInstallmentNumber,
                 recurring = expense.recurringExpenseId != null,
                 registeredBy = ExpenseAuthorResponse(author.id, author.name),
                 createdAt = expense.createdAt,

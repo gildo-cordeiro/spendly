@@ -23,6 +23,7 @@ part 'expense.g.dart';
 /// * [createdAt] 
 /// * [date] 
 /// * [description] 
+/// * [firstInstallmentNumber] - Número da primeira parcela lançada; maior que 1 quando a compra entrou já em andamento
 /// * [id] 
 /// * [installmentCount] 
 /// * [installments] - Parcelas em ordem; compra à vista tem uma só
@@ -50,6 +51,10 @@ abstract class Expense implements Built<Expense, ExpenseBuilder> {
 
   @BuiltValueField(wireName: r'description')
   String get description;
+
+  /// Número da primeira parcela lançada; maior que 1 quando a compra entrou já em andamento
+  @BuiltValueField(wireName: r'firstInstallmentNumber')
+  int get firstInstallmentNumber;
 
   @BuiltValueField(wireName: r'id')
   String get id;
@@ -127,6 +132,11 @@ class _$ExpenseSerializer implements PrimitiveSerializer<Expense> {
     yield serializers.serialize(
       object.description,
       specifiedType: const FullType(String),
+    );
+    yield r'firstInstallmentNumber';
+    yield serializers.serialize(
+      object.firstInstallmentNumber,
+      specifiedType: const FullType(int),
     );
     yield r'id';
     yield serializers.serialize(
@@ -223,6 +233,13 @@ class _$ExpenseSerializer implements PrimitiveSerializer<Expense> {
             specifiedType: const FullType(String),
           ) as String;
           result.description = valueDes;
+          break;
+        case r'firstInstallmentNumber':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.firstInstallmentNumber = valueDes;
           break;
         case r'id':
           final valueDes = serializers.deserialize(

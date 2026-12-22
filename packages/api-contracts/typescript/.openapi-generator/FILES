@@ -17,6 +17,11 @@ docs/CategoryShare.md
 docs/CategorySpending.md
 docs/ConfirmEmailRequest.md
 docs/ConfirmPasswordResetRequest.md
+docs/ConnectorAuthorizationDecision.md
+docs/ConnectorAuthorizationPreview.md
+docs/ConnectorAuthorizationRequest.md
+docs/ConnectorAuthorizationResult.md
+docs/ConnectorsApi.md
 docs/ContributionRequest.md
 docs/ErrorCode.md
 docs/Expense.md
@@ -51,6 +56,7 @@ docs/Mood.md
 docs/MoodApi.md
 docs/MoodCriteria.md
 docs/MoodReason.md
+docs/MoveExpenseRequest.md
 docs/NextMonthInstallments.md
 docs/NextMonthRecurring.md
 docs/PasswordResetRequest.md
@@ -80,6 +86,7 @@ src/apis/AuthApi.ts
 src/apis/AuthWebApi.ts
 src/apis/CardsApi.ts
 src/apis/CategoriesApi.ts
+src/apis/ConnectorsApi.ts
 src/apis/ExpensesApi.ts
 src/apis/GoalsApi.ts
 src/apis/HistoryApi.ts
@@ -102,6 +109,10 @@ src/models/CategoryShare.ts
 src/models/CategorySpending.ts
 src/models/ConfirmEmailRequest.ts
 src/models/ConfirmPasswordResetRequest.ts
+src/models/ConnectorAuthorizationDecision.ts
+src/models/ConnectorAuthorizationPreview.ts
+src/models/ConnectorAuthorizationRequest.ts
+src/models/ConnectorAuthorizationResult.ts
 src/models/ContributionRequest.ts
 src/models/ErrorCode.ts
 src/models/Expense.ts
@@ -131,6 +142,7 @@ src/models/MonthlySummary.ts
 src/models/Mood.ts
 src/models/MoodCriteria.ts
 src/models/MoodReason.ts
+src/models/MoveExpenseRequest.ts
 src/models/NextMonthInstallments.ts
 src/models/NextMonthRecurring.ts
 src/models/PasswordResetRequest.ts

@@ -2,11 +2,15 @@ package app.spendly.api.expense.web
 
 import app.spendly.api.card.web.CardResponse
 import app.spendly.api.category.web.CategoryResponse
+import app.spendly.api.error.ApiException
+import app.spendly.api.error.ErrorCode
 import app.spendly.api.expense.domain.Expense
 import app.spendly.api.expense.domain.ExpenseDetails
 import app.spendly.api.expense.domain.ExpenseInstallment
 import app.spendly.api.expense.domain.PaymentMethod
 import app.spendly.api.expense.service.MonthlyExpense
+import app.spendly.api.recurring.domain.RecurringScope
+import app.spendly.api.sharedaccount.domain.Profile
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
@@ -21,10 +25,12 @@ import java.util.UUID
 private const val MAX_AMOUNT_CENTS = 100_000_000_000L
 private const val MAX_INSTALLMENTS = 60L
 
+enum class AmountType { TOTAL, INSTALLMENT }
+
 data class ExpenseRequest(
     @field:NotBlank @field:Size(max = 120) val description: String?,
     @field:NotNull @field:Positive @field:Max(MAX_AMOUNT_CENTS)
-    @field:Schema(description = "Valor total da compra em centavos", example = "12990")
+    @field:Schema(description = "Valor em centavos; total da compra ou de cada parcela, conforme amountType", example = "12990")
     val amountCents: Long?,
     @field:NotNull val categoryId: UUID?,
     @field:NotNull val paymentMethod: PaymentMethod?,
@@ -32,7 +38,8 @@ data class ExpenseRequest(
     @field:NotNull @field:Min(1) @field:Max(MAX_INSTALLMENTS)
     @field:Schema(
         description = "Número de parcelas; 1 é compra à vista. A 1ª vence na data da compra e as demais nos " +
-            "meses seguintes; o resto da divisão em centavos fica na 1ª.",
+            "meses seguintes; o resto da divisão em centavos fica na 1ª. Com firstInstallmentNumber maior " +
+            "que 1, a data e o vencimento valem para a parcela atual.",
         example = "1",
     )
     val installmentCount: Int?,
@@ -48,18 +55,64 @@ data class ExpenseRequest(
             "seguintes. Sem cartão, a 1ª vence na data da compra.",
     )
     val cardId: UUID? = null,
+    @field:Schema(
+        description = "Só na alteração de uma despesa fixa (com recurring verdadeiro): THIS muda apenas este " +
+            "lançamento; THIS_AND_FOLLOWING muda este, a fixa (meses ainda não abertos) e os lançamentos " +
+            "seguintes já gerados sem parcela paga. Meses anteriores nunca mudam. Ausente equivale a THIS_AND_FOLLOWING.",
+    )
+    val recurringScope: RecurringScope? = null,
+    @field:Min(1) @field:Max(MAX_INSTALLMENTS)
+    @field:Schema(
+        description = "Número da parcela em que a compra está ao ser registrada; ausente equivale a 1. Só as " +
+            "parcelas dessa em diante são lançadas (as anteriores já foram pagas fora do app) e a data informada " +
+            "é a da parcela atual, não a da compra original. Não pode passar de installmentCount " +
+            "(INVALID_INSTALLMENTS). O valor continua sendo o total da compra.",
+        example = "4",
+    )
+    val firstInstallmentNumber: Int? = null,
+    @field:Schema(
+        description = "O que amountCents representa: TOTAL (padrão, valor da compra inteira) ou INSTALLMENT " +
+            "(valor de cada parcela; a API guarda o total como parcela × installmentCount e as parcelas saem " +
+            "todas iguais). O total não pode passar do limite do valor (VALIDATION_FAILED).",
+        example = "INSTALLMENT",
+    )
+    val amountType: AmountType? = null,
 ) {
     fun toDetails() = ExpenseDetails(
         description!!.trim(),
-        amountCents!!,
+        totalCents(),
         categoryId!!,
         paymentMethod!!,
         date!!,
         installmentCount!!,
         recurring,
         cardId,
+        recurringScope,
+        firstInstallmentNumber ?: 1,
     )
+
+    private fun totalCents(): Long {
+        if (amountType != AmountType.INSTALLMENT) return amountCents!!
+        val total = amountCents!! * installmentCount!!
+        if (total > MAX_AMOUNT_CENTS) throw ApiException(ErrorCode.VALIDATION_FAILED)
+        return total
+    }
 }
+
+data class MoveExpenseRequest(
+    @field:NotNull @field:Schema(description = "Perfil de destino; precisa ser diferente do perfil ativo")
+    val targetProfile: Profile?,
+    @field:Schema(
+        description = "Categoria de despesa do perfil de destino. Ausente: usa a de mesmo nome no destino e, se " +
+            "não houver, cria uma igual (nome, cor, ícone e grupo 50/30/20).",
+    )
+    val categoryId: UUID? = null,
+    @field:Schema(
+        description = "Cartão do perfil de destino. Ausente: usa o de mesmo nome no destino; sem correspondente, " +
+            "a despesa fica sem cartão e as parcelas passam a vencer na data da compra.",
+    )
+    val cardId: UUID? = null,
+)
 
 @Schema(name = "ExpenseAuthor", description = "Quem registrou a despesa")
 data class ExpenseAuthorResponse(val id: UUID, val name: String)
@@ -74,6 +127,8 @@ data class ExpenseResponse(
     @field:Schema(description = "Cartão da compra, quando informado") val card: CardResponse?,
     val date: LocalDate,
     val installmentCount: Int,
+    @field:Schema(description = "Número da primeira parcela lançada; maior que 1 quando a compra entrou já em andamento")
+    val firstInstallmentNumber: Int,
     @field:Schema(description = "Despesa fixa, que se repete todo mês") val recurring: Boolean,
     val registeredBy: ExpenseAuthorResponse,
     val createdAt: Instant,

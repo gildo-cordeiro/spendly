@@ -7,13 +7,16 @@
 Name | Type
 ------------ | -------------
 `amountCents` | number
+`amountType` | string
 `cardId` | string
 `categoryId` | string
 `date` | Date
 `description` | string
+`firstInstallmentNumber` | number
 `installmentCount` | number
 `paymentMethod` | string
 `recurring` | boolean
+`recurringScope` | string
 
 ## Example
 
@@ -23,13 +26,16 @@ import type { ExpenseRequest } from '@spendly/api-client'
 // TODO: Update the object below with actual values
 const example = {
   "amountCents": 12990,
+  "amountType": INSTALLMENT,
   "cardId": null,
   "categoryId": null,
   "date": null,
   "description": null,
+  "firstInstallmentNumber": 4,
   "installmentCount": 1,
   "paymentMethod": null,
   "recurring": null,
+  "recurringScope": null,
 } satisfies ExpenseRequest
 
 console.log(example)

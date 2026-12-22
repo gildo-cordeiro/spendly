@@ -2,12 +2,14 @@ package app.spendly.api.config
 
 import app.spendly.api.auth.token.AuthProperties
 import app.spendly.api.auth.web.WebRefreshCookie
+import app.spendly.api.oauth.OAuthProperties
 import jakarta.servlet.http.HttpServletResponse
 import java.time.Duration
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.invoke
@@ -47,21 +49,44 @@ private val DOCUMENTATION_ROUTES = listOf(
     "/swagger-ui.html",
 )
 
+private val OAUTH_ROUTES = listOf(
+    pathPattern(HttpMethod.GET, "/.well-known/oauth-authorization-server"),
+    pathPattern(HttpMethod.POST, "/oauth/register"),
+    pathPattern(HttpMethod.GET, "/oauth/authorize"),
+    pathPattern(HttpMethod.POST, "/oauth/authorize"),
+    pathPattern(HttpMethod.POST, "/oauth/token"),
+)
+
 private val PUBLIC_REQUESTS: RequestMatcher = OrRequestMatcher(
     PUBLIC_AUTH_ROUTES.map { pathPattern(HttpMethod.POST, it) } +
+        OAUTH_ROUTES +
         listOf(pathPattern("/health"), pathPattern("/health/**")),
 )
 
+private const val MCP_PATH = "/mcp"
+
 @Configuration
-@EnableConfigurationProperties(CorsProperties::class, AuthProperties::class, WebRefreshCookie::class)
+@EnableConfigurationProperties(
+    CorsProperties::class,
+    AuthProperties::class,
+    WebRefreshCookie::class,
+    OAuthProperties::class,
+)
 class SecurityConfig {
 
     @Bean
     fun securityFilterChain(
         http: HttpSecurity,
         @Qualifier("handlerExceptionResolver") exceptionResolver: HandlerExceptionResolver,
+        oauth: OAuthProperties,
     ): SecurityFilterChain {
         val entryPoint = AuthenticationEntryPoint { request, response, ex ->
+            if (request.requestURI == MCP_PATH) {
+                response.setHeader(
+                    HttpHeaders.WWW_AUTHENTICATE,
+                    "Bearer resource_metadata=\"${oauth.url("/.well-known/oauth-protected-resource")}\"",
+                )
+            }
             if (exceptionResolver.resolveException(request, response, null, ex) == null) {
                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED)
             }
@@ -91,6 +116,14 @@ class SecurityConfig {
                 authorize(anyRequest, authenticated)
             }
         }
+        http.oauth2ResourceServer { resourceServer ->
+            resourceServer.protectedResourceMetadata { metadata ->
+                metadata.protectedResourceMetadataCustomizer { builder ->
+                    builder.resource(oauth.url(MCP_PATH))
+                    builder.authorizationServers { servers -> servers.clear(); servers.add(oauth.url("")) }
+                }
+            }
+        }
         return http.build()
     }
 
@@ -103,7 +136,7 @@ class SecurityConfig {
     fun passwordEncoder(): PasswordEncoder = BCryptPasswordEncoder()
 
     @Bean
-    fun corsConfigurationSource(properties: CorsProperties): CorsConfigurationSource {
+    fun corsConfigurationSource(properties: CorsProperties, oauth: OAuthProperties): CorsConfigurationSource {
         val config = CorsConfiguration().apply {
             allowedOrigins = properties.allowedOrigins
             allowedMethods = listOf("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
@@ -111,6 +144,16 @@ class SecurityConfig {
             allowCredentials = false
             setMaxAge(Duration.ofHours(1))
         }
-        return UrlBasedCorsConfigurationSource().apply { registerCorsConfiguration("/**", config) }
+        // O navegador envia Origin ao postar o formulário de login do conector; atrás do Cloud Run a API vê http e
+        // trata a própria origem https como outra, então ela precisa constar só nesta rota.
+        val loginForm = CorsConfiguration().apply {
+            allowedOrigins = listOf(oauth.publicBaseUrl.let { "${it.scheme}://${it.authority}" })
+            allowedMethods = listOf("GET", "POST")
+            allowCredentials = false
+        }
+        return UrlBasedCorsConfigurationSource().apply {
+            registerCorsConfiguration("/oauth/authorize", loginForm)
+            registerCorsConfiguration("/**", config)
+        }
     }
 }

@@ -1,7 +1,7 @@
 package app.spendly.api.auth.service
 
 import app.spendly.api.auth.domain.PasswordResetToken
-import app.spendly.api.auth.event.PasswordResetRequested
+import app.spendly.api.auth.event.PasswordResetEmailRequested
 import app.spendly.api.auth.repository.AuthSessionRepository
 import app.spendly.api.auth.repository.PasswordResetTokenRepository
 import app.spendly.api.auth.token.AuthProperties
@@ -54,7 +54,7 @@ class PasswordResetService internal constructor(
         tokens.deleteUnusedByUserId(user.id)
         val token = OpaqueTokens.generate()
         tokens.save(PasswordResetToken(user.id, OpaqueTokens.hash(token), now, now.plus(properties.passwordResetTtl)))
-        events.publishEvent(PasswordResetRequested(user.email, user.name, token))
+        events.publishEvent(PasswordResetEmailRequested(user.email, user.name, token))
     }
 
     private fun outsideCooldown(user: User, now: Instant): Boolean {

@@ -9,8 +9,12 @@ workflow manualmente (**Actions → Run workflow**) na `main`. Depois de cadastr
 |---|---|---|---|
 | `api.yml` | `apps/api/**`, `packages/api-contracts/**` | `gradlew build` + contrato OpenAPI atualizado | Imagem no Artifact Registry e deploy no Cloud Run |
 | `web.yml` | `apps/web/**` | lint, typecheck, testes, build | Deploy no Cloudflare Pages (site e proxy `/v1` em `functions/`; `API_ORIGIN` vem de `API_BASE_URL` e vai para o `wrangler.toml` no deploy, não pelo painel) |
-| `mobile.yml` | `apps/mobile/**` | analyze, formatação, testes | APK assinado com a chave fixa, como artefato do workflow |
+| `mobile.yml` | `apps/mobile/**` | analyze, formatação, testes | APK assinado com a chave fixa, como artefato do workflow, só após o merge na `main` (o PR roda só formatação, analyze e testes) |
 | `supabase-keepalive.yml` | agenda (a cada 3 dias) ou manual | — | `GET /health` da API |
+
+O build da imagem da API usa Buildx com cache de camadas no GitHub Actions (gratuito), então as
+dependências do Gradle só são baixadas de novo quando os arquivos de build mudam. Se o download
+ainda falhar (limite 429 do Maven Central), o deploy espera 1 minuto e tenta mais uma vez.
 
 Os jobs de deploy verificam se a configuração existe. Enquanto ela não for cadastrada,
 eles são pulados com um aviso, sem falhar o workflow.
@@ -44,6 +48,8 @@ Em **Settings → Secrets and variables → Actions**.
 | `ANDROID_KEYSTORE_PASSWORD` | Senha do keystore (a mesma da chave, no formato PKCS12) |
 | `ANDROID_KEY_ALIAS` | Alias da chave no keystore (`spendly`) |
 | `BREVO_API_KEY` | Chave de API v3 do Brevo (plano gratuito, 300 e-mails/dia). Opcional: sem ela a API só registra os e-mails no log |
+
+Variable (opcional): `MCP_CONSENT_URL`, endereço da tela `/autorizar` da web (ver [mcp.md](mcp.md)); defina depois do deploy da web.
 
 Variable (não secreta): `BREVO_SENDER_EMAIL`, o remetente verificado no Brevo (obrigatória quando `BREVO_API_KEY` existe).
 
@@ -101,3 +107,9 @@ ela, vale `https://spendly-web-cgr.pages.dev/convite` (em `local`, `http://local
   conexão direta ou o pooler em modo sessão, porque o Flyway precisa de sessão.
 - **Cloudflare Pages**: crie o projeto com "Direct Upload" (sem conectar o Git) com o nome
   de `CLOUDFLARE_PAGES_PROJECT` e gere um API token com "Cloudflare Pages: Edit".
+
+## Imagem da API
+
+- As imagens base do `apps/api/Dockerfile` ficam fixadas por tag e digest; o Dependabot (`docker`, mensal) propõe a atualização.
+- `-XX:TieredStopAtLevel=1` (só o compilador C1) fica ligado para reduzir o tempo de partida a frio no Cloud Run, com escala
+  a zero. Não foi medido contra o JIT completo; vale medir se a API passar a ter carga contínua.

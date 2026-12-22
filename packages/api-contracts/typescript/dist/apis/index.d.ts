@@ -3,6 +3,7 @@ export * from './AuthApi';
 export * from './AuthWebApi';
 export * from './CardsApi';
 export * from './CategoriesApi';
+export * from './ConnectorsApi';
 export * from './ExpensesApi';
 export * from './GoalsApi';
 export * from './HistoryApi';

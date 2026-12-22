@@ -28,6 +28,18 @@ interface ExpenseRepository : JpaRepository<Expense, UUID>, JpaSpecificationExec
     @Query("select e from Expense e where e.id = :id and $EXPENSE_OWNED")
     fun findForUpdate(id: UUID, owner: Ownership): Expense?
 
+    @Query(
+        "select count(e) > 0 from Expense e where $EXPENSE_OWNED and e.date = :date and e.amountCents = :amountCents " +
+            "and e.paymentMethod = :paymentMethod and lower(e.description) = lower(:description)",
+    )
+    fun existsSimilar(
+        owner: Ownership,
+        date: LocalDate,
+        amountCents: Long,
+        paymentMethod: PaymentMethod,
+        description: String,
+    ): Boolean
+
     fun existsByCategoryId(categoryId: UUID): Boolean
 
     fun existsByRecurringExpenseId(recurringExpenseId: UUID): Boolean
@@ -40,7 +52,7 @@ interface ExpenseRepository : JpaRepository<Expense, UUID>, JpaSpecificationExec
         "select e.id from Expense e where e.recurringExpenseId = :recurringExpenseId and e.date > :after " +
             "and not exists (select 1 from ExpenseInstallment i where i.expenseId = e.id and i.paidAt is not null)",
     )
-    fun findUnpaidAfter(recurringExpenseId: UUID, after: java.time.LocalDate): List<UUID>
+    fun findUnpaidAfter(recurringExpenseId: UUID, after: LocalDate): List<UUID>
 
     @Query("select e.id from Expense e where $EXPENSE_OWNED and e.createdAt >= :from and e.createdAt < :until")
     fun findIdsRegisteredBetween(owner: Ownership, from: Instant, until: Instant): Set<UUID>

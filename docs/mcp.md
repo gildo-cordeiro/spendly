@@ -1,0 +1,48 @@
+# Spendly por IA (MCP)
+
+A API expõe um servidor MCP em `/mcp`, para lançar e consultar finanças conversando com uma IA. Decisão em
+[ADR 0047](adr/0047-servidor-mcp-e-login-oauth.md).
+
+## Conectar no Claude
+
+1. No Claude, abra Configurações, Conectores, Adicionar conector personalizado.
+2. URL: `<URL pública da API>/mcp` (a do Cloud Run, a mesma de `API_BASE_URL`).
+3. O Claude abre a tela de autorização do Spendly (`/autorizar`, na web). Se você já está logado naquele navegador,
+   basta conferir o pedido e clicar em Autorizar; senão, entre com e-mail e senha antes. Recusar também está lá.
+
+Para desconectar, revogue a sessão "Claude (...)" na lista de sessões do Spendly (o token atual vale até 15 min).
+
+## Ferramentas
+
+| Ferramenta | O que faz |
+|---|---|
+| `list_categories`, `list_cards` | Ids de categoria e cartão (com `includeArchived`) |
+| `list_expenses`, `list_daily_expenses`, `get_expense` | Despesas do mês, do dia e uma com suas parcelas |
+| `create_expense`, `create_expenses` | Uma despesa ou várias de uma vez, tudo ou nada (compras de uma fatura); `recurring` cria fixa |
+| `update_expense` | Altera só os campos informados (inclusive `firstInstallmentNumber` para incluir parcelas anteriores) |
+| `delete_expense`, `pay_installment`, `unpay_installment`, `move_expense` | Exclui, marca/desmarca parcela paga, move entre Pessoal e Casal |
+| `create_income`, `list_incomes`, `update_income`, `delete_income` | Receitas, inclusive fixas |
+| `create_category`, `update_category`, `archive_category`, `unarchive_category`, `delete_category`, `get_category_spending` | Categorias e gasto por categoria |
+| `create_card`, `update_card`, `archive_card`, `unarchive_card` | Cartões |
+| `get_monthly_summary`, `get_plan`, `set_plan`, `repeat_previous_plan`, `delete_plan`, `get_history`, `get_month_distribution` | Resumo, planejamento 50/30/20 e histórico (todos os cálculos vêm da API) |
+| `list_goals`, `get_goal`, `create_goal`, `update_goal`, `archive_goal`, `unarchive_goal`, `add_goal_contribution`, `remove_goal_contribution` | Metas e aportes |
+
+Toda ferramenta recebe `profile` (`PERSONAL` ou `COUPLE`). Valores em centavos e meses em `AAAA-MM`. Compra parcelada em
+andamento (ex.: 3 de 10): `installmentCount` 10 e `firstInstallmentNumber` 3. As regras são as do app: parcela paga
+bloqueia mudar valor, data, parcelas ou cartão e excluir a despesa. Ferramentas que apagam (`delete_*`,
+`remove_goal_contribution`) são marcadas como destrutivas para a IA pedir confirmação.
+
+Ficam **de fora, por segurança**: senha, sessões e vínculo da conta do casal. Pagar a fatura inteira do cartão entra quando
+a API tiver essa ação. O conector só usa os serviços da API; não altera dados por fora dela.
+
+As ferramentas de lançar recusam compra igual a uma já lançada (mesma descrição, valor, data e pagamento) até o usuário
+confirmar (`confirmDuplicates`). O login erra 5 vezes e bloqueia o e-mail por 15 minutos ([ADR 0048](adr/0048-limite-de-tentativas-de-login-no-banco.md)).
+
+## Configuração
+
+| Variável | Para quê |
+|---|---|
+| `MCP_PUBLIC_BASE_URL` | Endereço público da API nos metadados OAuth (padrão: URL do Cloud Run) |
+| `MCP_CONSENT_URL` | Tela de autorização da web, ex.: `https://spendly-web-cgr.pages.dev/autorizar`. Vazia: a API mostra a própria página de login. Defina só depois de a web estar publicada (GitHub Variable com o mesmo nome) |
+
+Rotas públicas de login: `/.well-known/oauth-*`, `/oauth/register`, `/oauth/authorize`, `/oauth/token`.

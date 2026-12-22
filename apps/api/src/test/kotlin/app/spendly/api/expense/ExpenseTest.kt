@@ -1,7 +1,9 @@
 package app.spendly.api.expense
 
 import app.spendly.api.TestcontainersConfig
+import jakarta.persistence.EntityManagerFactory
 import java.util.UUID
+import org.hibernate.SessionFactory
 import org.assertj.core.api.Assertions.assertThat
 import org.hamcrest.Matchers.contains
 import org.hamcrest.Matchers.empty
@@ -33,6 +35,7 @@ class ExpenseTest(
     @Autowired private val mvc: MockMvc,
     @Autowired private val jdbc: JdbcTemplate,
     @Autowired private val json: ObjectMapper,
+    @Autowired private val entityManagerFactory: EntityManagerFactory,
 ) {
     private lateinit var gildo: UUID
     private lateinit var other: UUID
@@ -212,6 +215,22 @@ class ExpenseTest(
     }
 
     @Test
+    fun `cada parcela nova custa um unico insert, sem select antes`() {
+        val statistics = entityManagerFactory.unwrap(SessionFactory::class.java).statistics.apply { isStatisticsEnabled = true }
+        val category = categoryOf(gildo, "Compras pessoais")
+        fun statementsToCreate(installments: Int): Long {
+            statistics.clear()
+            create(gildo, expense(category, amountCents = 120000, installmentCount = installments)).andExpect { status { isCreated() } }
+            return statistics.prepareStatementCount
+        }
+
+        val single = statementsToCreate(1)
+        val twelve = statementsToCreate(12)
+
+        assertThat(twelve - single).isEqualTo(11)
+    }
+
+    @Test
     fun `compra parcelada gera parcelas com valor e mes de vencimento`() {
         val id = create(
             gildo,
@@ -232,6 +251,115 @@ class ExpenseTest(
         list(gildo, "month=2027-03").andExpect { jsonPath("$") { value(empty<Any>()) } }
         assertThat(jdbc.queryForObject<Long>("select sum(amount_cents) from expense_installments where expense_id = ?", id))
             .isEqualTo(10000)
+    }
+
+    @Test
+    fun `compra em andamento lanca so da parcela atual em diante, mantendo a numeracao`() {
+        val id = create(
+            gildo,
+            expense(
+                categoryOf(gildo, "Compras pessoais"),
+                amountCents = 12000,
+                date = "2026-12-15",
+                installmentCount = 6,
+                firstInstallmentNumber = 4,
+            ),
+        ).andExpect {
+            jsonPath("$.firstInstallmentNumber") { value(4) }
+            jsonPath("$.installments[*].number") { value(contains(4, 5, 6)) }
+            jsonPath("$.installments[*].amountCents") { value(contains(2000, 2000, 2000)) }
+            jsonPath("$.installments[*].dueDate") { value(contains("2026-12-15", "2027-01-15", "2027-02-15")) }
+        }.id()
+
+        list(gildo, "month=2027-01").andExpect { jsonPath("$[0].installment.number") { value(5) } }
+        list(gildo, "month=2026-11").andExpect { jsonPath("$") { value(empty<Any>()) } }
+
+        update(
+            gildo,
+            id,
+            expense(
+                categoryOf(gildo, "Compras pessoais"),
+                amountCents = 12000,
+                date = "2026-12-15",
+                installmentCount = 6,
+                firstInstallmentNumber = 5,
+            ),
+        ).andExpect { jsonPath("$.installments[*].number") { value(contains(5, 6)) } }
+    }
+
+    @Test
+    fun `parcela atual maior que o total de parcelas responde INVALID_INSTALLMENTS`() {
+        create(gildo, expense(categoryOf(gildo, "Lazer"), installmentCount = 3, firstInstallmentNumber = 4)).andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("INVALID_INSTALLMENTS") }
+        }
+    }
+
+    @Test
+    fun `parcela atual igual ao total lanca so a ultima parcela`() {
+        create(
+            gildo,
+            expense(categoryOf(gildo, "Lazer"), amountCents = 9000, installmentCount = 3, firstInstallmentNumber = 3),
+        ).andExpect {
+            jsonPath("$.installments.length()") { value(1) }
+            jsonPath("$.installments[0].number") { value(3) }
+        }
+    }
+
+    @Test
+    fun `parcela atual nao muda depois de parcela paga`() {
+        val lazer = categoryOf(gildo, "Lazer")
+        val id = create(gildo, expense(lazer, amountCents = 9000, installmentCount = 3, firstInstallmentNumber = 2)).id()
+        installment(gildo, id, 2, "pay").andExpect { status { isOk() } }
+        update(gildo, id, expense(lazer, amountCents = 9000, installmentCount = 3, firstInstallmentNumber = 3)).andExpect {
+            status { isConflict() }
+            jsonPath("$.code") { value("EXPENSE_HAS_PAID_INSTALLMENTS") }
+        }
+    }
+
+    @Test
+    fun `valor da parcela acima do limite no total responde VALIDATION_FAILED`() {
+        create(
+            gildo,
+            expense(
+                categoryOf(gildo, "Lazer"),
+                amountCents = 100_000_000_000,
+                installmentCount = 2,
+                amountType = "INSTALLMENT",
+            ),
+        ).andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("VALIDATION_FAILED") }
+        }
+    }
+
+    @Test
+    fun `valor informado como da parcela vira total multiplicado pelo numero de parcelas`() {
+        create(
+            gildo,
+            expense(categoryOf(gildo, "Lazer"), amountCents = 3333, installmentCount = 3, amountType = "INSTALLMENT"),
+        ).andExpect {
+            jsonPath("$.amountCents") { value(9999) }
+            jsonPath("$.installments[*].amountCents") { value(contains(3333, 3333, 3333)) }
+        }
+    }
+
+    @Test
+    fun `valor da parcela com compra em andamento guarda o total da compra inteira`() {
+        create(
+            gildo,
+            expense(
+                categoryOf(gildo, "Lazer"),
+                amountCents = 1000,
+                installmentCount = 10,
+                firstInstallmentNumber = 8,
+                amountType = "INSTALLMENT",
+            ),
+        ).andExpect {
+            jsonPath("$.amountCents") { value(10000) }
+            jsonPath("$.installments[*].number") { value(contains(8, 9, 10)) }
+            jsonPath("$.installments[*].amountCents") { value(contains(1000, 1000, 1000)) }
+        }
     }
 
     @Test
@@ -380,9 +508,13 @@ class ExpenseTest(
         paymentMethod: String = "PIX",
         date: String = "2026-12-10",
         installmentCount: Int = 1,
+        firstInstallmentNumber: Int? = null,
+        amountType: String? = null,
     ) = """
         {"description":"$description","amountCents":$amountCents,"categoryId":"$categoryId",
-         "paymentMethod":"$paymentMethod","date":"$date","installmentCount":$installmentCount}
+         "paymentMethod":"$paymentMethod","date":"$date","installmentCount":$installmentCount
+         ${firstInstallmentNumber?.let { ""","firstInstallmentNumber":$it""" } ?: ""}
+         ${amountType?.let { ""","amountType":"$it"""" } ?: ""}}
     """
 
     private fun register(name: String, email: String): UUID {

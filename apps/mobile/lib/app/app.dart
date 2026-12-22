@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/auth/auth_repository.dart';
 import '../core/date/reference_month.dart';
 import '../core/expenses/expense_repository.dart';
+import '../core/notification_import/notification_import_service.dart';
 import '../core/preferences/theme_mode_store.dart';
 import '../core/reminders/reminder_scheduler.dart';
 import '../core/shared_account/shared_account_repository.dart';
@@ -13,6 +14,7 @@ import '../core/reminders/reminder_store.dart';
 import '../features/expenses/expense_form_page.dart';
 import '../features/expenses/expense_labels.dart' show defaultExpenseDate;
 import '../features/auth/login_page.dart';
+import '../features/notification_import/notification_import_page.dart';
 import '../features/auth/session_cubit.dart';
 import '../features/auth/session_views.dart';
 import '../features/shared_account/profile_cubit.dart';
@@ -27,6 +29,7 @@ class SpendlyApp extends StatelessWidget {
     required this.themeModeStore,
     required this.reminderStore,
     required this.reminderScheduler,
+    this.notificationImport,
     this.initialThemeMode = ThemeMode.system,
     super.key,
   });
@@ -36,6 +39,7 @@ class SpendlyApp extends StatelessWidget {
   final ThemeModeStore themeModeStore;
   final ReminderStore reminderStore;
   final ReminderScheduler reminderScheduler;
+  final NotificationImportService? notificationImport;
   final ThemeMode initialThemeMode;
 
   @override
@@ -63,6 +67,7 @@ class SpendlyApp extends StatelessWidget {
         child: _SpendlyView(
           initialMonth: initialMonth,
           reminderScheduler: reminderScheduler,
+          notificationImport: notificationImport,
         ),
       ),
     );
@@ -73,10 +78,12 @@ class _SpendlyView extends StatefulWidget {
   const _SpendlyView({
     required this.initialMonth,
     required this.reminderScheduler,
+    required this.notificationImport,
   });
 
   final ReferenceMonth initialMonth;
   final ReminderScheduler reminderScheduler;
+  final NotificationImportService? notificationImport;
 
   @override
   State<_SpendlyView> createState() => _SpendlyViewState();
@@ -85,6 +92,8 @@ class _SpendlyView extends StatefulWidget {
 class _SpendlyViewState extends State<_SpendlyView> {
   final _navigatorKey = GlobalKey<NavigatorState>();
   StreamSubscription<void>? _reminderTaps;
+  StreamSubscription<void>? _reviewTaps;
+  var _reviewTapPending = false;
   var _reminderTapPending = false;
 
   @override
@@ -93,12 +102,16 @@ class _SpendlyViewState extends State<_SpendlyView> {
     _reminderTaps = widget.reminderScheduler.taps.listen(
       (_) => _openExpenseFromReminder(),
     );
+    _reviewTaps = widget.reminderScheduler.reviewTaps.listen(
+      (_) => _openReview(),
+    );
     unawaited(_checkLaunchedByReminder());
   }
 
   @override
   void dispose() {
     unawaited(_reminderTaps?.cancel());
+    unawaited(_reviewTaps?.cancel());
     super.dispose();
   }
 
@@ -106,10 +119,25 @@ class _SpendlyViewState extends State<_SpendlyView> {
     try {
       if (await widget.reminderScheduler.launchedByReminder()) {
         _openExpenseFromReminder();
+      } else if (await widget.reminderScheduler.launchedByReview()) {
+        _openReview();
       }
     } on Exception {
       return;
     }
+  }
+
+  void _openReview() {
+    final service = widget.notificationImport;
+    if (!mounted || service == null) return;
+    if (context.read<SessionCubit>().state is! SignedIn) {
+      _reviewTapPending = true;
+      return;
+    }
+    _reviewTapPending = false;
+    final navigatorContext = _navigatorKey.currentContext;
+    if (navigatorContext == null) return;
+    unawaited(NotificationImportPage.open(navigatorContext, service));
   }
 
   void _openExpenseFromReminder() {
@@ -151,6 +179,9 @@ class _SpendlyViewState extends State<_SpendlyView> {
           if (state is SignedIn && _reminderTapPending) {
             _openExpenseFromReminder();
           }
+          if (state is SignedIn && _reviewTapPending) {
+            _openReview();
+          }
         },
         child: child,
       ),
@@ -170,6 +201,7 @@ class _SpendlyViewState extends State<_SpendlyView> {
               initialMonth: widget.initialMonth,
               user: user,
               onSignOut: context.read<SessionCubit>().signOut,
+              notificationImport: widget.notificationImport,
             ),
           ),
         },

@@ -1,5 +1,6 @@
 import type { Category, Income, IncomeRequest } from '@spendly/api-client'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { type RecurringChoice, RecurringScopeDialog } from '../recurring/RecurringScopeDialog'
 import { ApiError, failureMessages } from '../../api/apiFailure'
 import { Alert, Button, MoneyInput, Select, TextInput } from '../../components/ui'
 import { fromIsoDate, toIsoDate } from '../../lib/dates'
@@ -28,6 +29,7 @@ export function IncomeForm({ categories, income, defaultDate, onSubmit, onCancel
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string>()
   const [submitting, setSubmitting] = useState(false)
+  const [pending, setPending] = useState<IncomeRequest>()
   const titleRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
@@ -53,11 +55,25 @@ export function IncomeForm({ categories, income, defaultDate, onSubmit, onCancel
     setFormError(undefined)
     if (Object.keys(found).length > 0 || amountCents === null || parsedDate === null) return
 
+    const request: IncomeRequest = { description: description.trim(), amountCents, categoryId, date: parsedDate, recurring }
+    if (income?.recurring && recurring) {
+      setPending(request)
+      return
+    }
+    await send(request)
+  }
+
+  async function choose(request: IncomeRequest, choice: RecurringChoice) {
+    await send({ ...request, recurringScope: choice })
+  }
+
+  async function send(request: IncomeRequest) {
     setSubmitting(true)
     try {
-      await onSubmit({ description: description.trim(), amountCents, categoryId, date: parsedDate, recurring })
+      await onSubmit(request)
     } catch (error) {
       setSubmitting(false)
+      setPending(undefined)
       if (error instanceof ApiError && error.failure.kind === 'validation') {
         const fromApi: FieldErrors = {}
         for (const [field, messages] of Object.entries(error.failure.fieldErrors)) {
@@ -73,7 +89,16 @@ export function IncomeForm({ categories, income, defaultDate, onSubmit, onCancel
 
   const title = income ? 'Editar receita' : 'Nova receita'
   return (
-    <form className="flex flex-col gap-5" onSubmit={handleSubmit} aria-label={title} noValidate>
+    <>
+    {pending && (
+      <RecurringScopeDialog
+        noun="receita"
+        busy={submitting}
+        onChoose={(choice) => void choose(pending, choice)}
+        onCancel={() => setPending(undefined)}
+      />
+    )}
+    <form className={pending ? 'hidden' : 'flex flex-col gap-5'} onSubmit={handleSubmit} aria-label={title} noValidate>
       <h2 ref={titleRef} className="text-lg font-semibold tracking-tight outline-none" tabIndex={-1}>
         {title}
       </h2>
@@ -129,6 +154,7 @@ export function IncomeForm({ categories, income, defaultDate, onSubmit, onCancel
         </Button>
       </div>
     </form>
+    </>
   )
 }
 

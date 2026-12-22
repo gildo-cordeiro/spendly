@@ -3,6 +3,7 @@ import { RouterProvider, createMemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../api/apiFailure'
 import { AuthProvider } from '../../auth/AuthProvider'
+import { ProfileContext, type ProfileState } from '../../profile/profileContext'
 import { signedInSession } from '../../test/fakeAuth'
 import { expense, fakeExpensesGateway, food, monthly, nubank, summary, tvInstallments } from '../../test/fakeExpenses'
 import { ExpensesGatewayContext } from './expensesGateway'
@@ -173,11 +174,51 @@ describe('planilha de despesas', () => {
       paymentMethod: 'CREDIT',
       date: new Date(2026, 11, 10),
       installmentCount: 10,
+      amountType: 'TOTAL',
       recurring: false,
     })
     expect(screen.queryByRole('form', { name: 'Nova despesa' })).toBeNull()
     await waitFor(() => expect(gateway.listExpenses).toHaveBeenCalledTimes(2))
     expect(gateway.monthlySummary).toHaveBeenCalledTimes(2)
+  })
+
+  it('pergunta se o valor é da parcela e aceita compra já em andamento', async () => {
+    const gateway = renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Nova despesa' }))
+    const form = await screen.findByRole('form', { name: 'Nova despesa' })
+    expect(within(form).queryByLabelText('Parcela atual')).toBeNull()
+
+    fireEvent.change(within(form).getByLabelText('Descrição'), { target: { value: 'Sofá' } })
+    fireEvent.change(within(form).getByLabelText('Categoria'), { target: { value: food.id } })
+    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'PIX' } })
+    fireEvent.change(within(form).getByLabelText('Data da compra'), { target: { value: '2026-12-10' } })
+    fireEvent.change(within(form).getByLabelText('Parcelas'), { target: { value: '10' } })
+    fireEvent.change(within(form).getByLabelText('O valor informado é'), { target: { value: 'INSTALLMENT' } })
+    fireEvent.change(within(form).getByLabelText('Parcela atual'), { target: { value: '8' } })
+    fireEvent.change(within(form).getByLabelText('Valor da parcela'), { target: { value: '100000' } })
+    expect(within(form).getByLabelText('Data da parcela atual')).toBeTruthy()
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
+
+    await waitFor(() => expect(gateway.createExpense).toHaveBeenCalledTimes(1))
+    expect(gateway.createExpense).toHaveBeenCalledWith(
+      expect.objectContaining({
+        amountCents: 100000,
+        installmentCount: 10,
+        firstInstallmentNumber: 8,
+        amountType: 'INSTALLMENT',
+      }),
+    )
+  })
+
+  it('recusa parcela atual maior que o número de parcelas', async () => {
+    const gateway = renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Nova despesa' }))
+    const form = await screen.findByRole('form', { name: 'Nova despesa' })
+    fireEvent.change(within(form).getByLabelText('Parcelas'), { target: { value: '3' } })
+    fireEvent.change(within(form).getByLabelText('Parcela atual'), { target: { value: '4' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
+    expect(await within(form).findByText('Use um número de 1 a 3.')).toBeTruthy()
+    expect(gateway.createExpense).not.toHaveBeenCalled()
   })
 
   it('oferece o cartão só no crédito e envia o cartão escolhido', async () => {
@@ -211,6 +252,25 @@ describe('planilha de despesas', () => {
 
     await waitFor(() => expect(gateway.createExpense).toHaveBeenCalled())
     expect(vi.mocked(gateway.createExpense).mock.calls[0][0].cardId).toBeUndefined()
+  })
+
+  it('mostra o atalho para cadastrar cartão no crédito quando não há nenhum', async () => {
+    renderPage(fakeExpensesGateway({ listCards: vi.fn(async () => []) }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Nova despesa' }))
+    const form = await screen.findByRole('form', { name: 'Nova despesa' })
+    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'CREDIT' } })
+
+    expect(await within(form).findByText(/Você ainda não tem cartão cadastrado/)).toBeTruthy()
+    expect(within(form).getByRole('link', { name: 'Cadastrar cartão' }).getAttribute('href')).toBe('/cartoes')
+  })
+
+  it('avisa quando os cartões não carregam', async () => {
+    renderPage(fakeExpensesGateway({ listCards: vi.fn().mockRejectedValue(new Error('falha')) }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Nova despesa' }))
+    const form = await screen.findByRole('form', { name: 'Nova despesa' })
+    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'CREDIT' } })
+
+    expect(await within(form).findByText(/Não foi possível carregar seus cartões/)).toBeTruthy()
   })
 
   it('mostra nos campos os erros de validação da API', async () => {
@@ -261,8 +321,49 @@ describe('planilha de despesas', () => {
       paymentMethod: 'CREDIT',
       date: new Date(2026, 9, 20),
       installmentCount: 3,
+      amountType: 'TOTAL',
       recurring: false,
     })
+  })
+
+  it('pergunta se a edição de uma despesa fixa vale só para esta ou também para as seguintes', async () => {
+    const aluguel = expense({ id: 'e-fixa', description: 'Aluguel', recurring: true })
+    const gateway = renderPage(fakeExpensesGateway({ listExpenses: vi.fn(async () => [monthly(aluguel)]) }))
+    await table()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Editar Aluguel' }))
+    const form = await screen.findByRole('form', { name: 'Editar despesa' })
+    fireEvent.change(within(form).getByLabelText('Descrição'), { target: { value: 'Aluguel novo' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
+
+    const dialog = await screen.findByRole('alertdialog', { name: 'Editar despesa fixa' })
+    expect(gateway.updateExpense).not.toHaveBeenCalled()
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+    expect(screen.getByLabelText('Descrição')).toHaveProperty('value', 'Aluguel novo')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar despesa' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Esta e as seguintes' }))
+
+    expect(await screen.findByText('Despesa atualizada.')).toBeTruthy()
+    expect(gateway.updateExpense).toHaveBeenCalledWith(
+      'e-fixa',
+      expect.objectContaining({ description: 'Aluguel novo', recurring: true, recurringScope: 'THIS_AND_FOLLOWING' }),
+    )
+  })
+
+  it('manda só esta quando a pessoa escolhe esse caminho', async () => {
+    const aluguel = expense({ id: 'e-fixa', description: 'Aluguel', recurring: true })
+    const gateway = renderPage(fakeExpensesGateway({ listExpenses: vi.fn(async () => [monthly(aluguel)]) }))
+    await table()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Editar Aluguel' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Salvar despesa' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Só esta' }))
+
+    await waitFor(() =>
+      expect(gateway.updateExpense).toHaveBeenCalledWith('e-fixa', expect.objectContaining({ recurringScope: 'THIS' })),
+    )
   })
 
   it('cadastra uma despesa fixa pelo formulário e recusa fixa parcelada', async () => {
@@ -339,5 +440,89 @@ describe('planilha de despesas', () => {
     expect(await screen.findByText('Parcela de Mercado marcada como paga.')).toBeTruthy()
     expect(gateway.payInstallment).toHaveBeenCalledWith('e-1', 1)
     expect(await screen.findByText('R$ 469,06')).toBeTruthy()
+  })
+})
+
+const coupleAccount = { id: 'acc-1', name: 'Casa', members: [] } as unknown as NonNullable<ProfileState['account']>
+
+function renderWithProfile(gateway: ReturnType<typeof fakeExpensesGateway>, state: Partial<ProfileState>) {
+  const router = createMemoryRouter([{ path: '/planilha', element: <ExpensesPage /> }], {
+    initialEntries: ['/planilha?mes=2026-12'],
+  })
+  const profile: ProfileState = {
+    profile: 'PERSONAL',
+    selected: 'PERSONAL',
+    account: coupleAccount,
+    loaded: true,
+    select: vi.fn(),
+    reload: vi.fn(async () => undefined),
+    ...state,
+  }
+  render(
+    <AuthProvider session={signedInSession()}>
+      <ProfileContext value={profile}>
+        <ExpensesGatewayContext value={gateway}>
+          <RouterProvider router={router} />
+        </ExpensesGatewayContext>
+      </ProfileContext>
+    </AuthProvider>,
+  )
+}
+
+describe('perfil da despesa', () => {
+  it('move a despesa para o outro perfil e recarrega a planilha', async () => {
+    const gateway = fakeExpensesGateway()
+    renderWithProfile(gateway, {})
+    await table()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mover Mercado para o Casal' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mover despesa' }))
+
+    expect(await screen.findByText('Mercado movida para o perfil Casal.')).toBeTruthy()
+    expect(gateway.moveExpense).toHaveBeenCalledWith('e-1', 'COUPLE')
+  })
+
+  it('no perfil do casal o destino é o pessoal', async () => {
+    const gateway = fakeExpensesGateway()
+    renderWithProfile(gateway, { profile: 'COUPLE', selected: 'COUPLE' })
+    await table()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mover Mercado para o Pessoal' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mover despesa' }))
+
+    await waitFor(() => expect(gateway.moveExpense).toHaveBeenCalledWith('e-1', 'PERSONAL'))
+  })
+
+  it('mostra o motivo quando a API recusa a mudança de perfil', async () => {
+    const moveExpense = vi.fn().mockRejectedValue(
+      new ApiError({ kind: 'request', message: 'Despesa fixa não pode ser movida de perfil.', code: 'CONFLICT' }),
+    )
+    renderWithProfile(fakeExpensesGateway({ moveExpense }), {})
+    await table()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mover Mercado para o Casal' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mover despesa' }))
+
+    expect(await screen.findByText('Despesa fixa não pode ser movida de perfil.')).toBeTruthy()
+  })
+
+  it('sem conta compartilhada não oferece mover nem mostra o perfil no formulário', async () => {
+    renderWithProfile(fakeExpensesGateway(), { account: null })
+    await table()
+
+    expect(screen.queryByRole('button', { name: /Mover Mercado/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Nova despesa' }))
+    await screen.findByRole('form', { name: 'Nova despesa' })
+    expect(screen.queryByText(/Será salva no perfil/)).toBeNull()
+  })
+
+  it('o formulário avisa em que perfil a despesa será salva', async () => {
+    renderWithProfile(fakeExpensesGateway(), {})
+    await table()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Nova despesa' }))
+    const form = await screen.findByRole('form', { name: 'Nova despesa' })
+
+    expect(within(form).getByText(/Será salva no perfil/).textContent).toContain('Pessoal')
   })
 })

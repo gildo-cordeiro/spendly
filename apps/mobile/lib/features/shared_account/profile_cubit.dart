@@ -36,6 +36,7 @@ class ProfileCubit extends Cubit<ProfileState> with SafeEmit<ProfileState> {
     try {
       final account = await _accounts.account();
       final couple = (selectCouple ?? state.coupleSelected) && account != null;
+      _expenses.coupleAvailable = account != null;
       _expenses.useProfile(couple ? 'COUPLE' : 'PERSONAL');
       safeEmit(
         ProfileState(

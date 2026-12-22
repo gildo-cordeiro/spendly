@@ -6,6 +6,65 @@ part of 'income_request.dart';
 // BuiltValueGenerator
 // **************************************************************************
 
+const IncomeRequestRecurringScopeEnum _$incomeRequestRecurringScopeEnum_THIS =
+    const IncomeRequestRecurringScopeEnum._('THIS');
+const IncomeRequestRecurringScopeEnum
+    _$incomeRequestRecurringScopeEnum_THIS_AND_FOLLOWING =
+    const IncomeRequestRecurringScopeEnum._('THIS_AND_FOLLOWING');
+
+IncomeRequestRecurringScopeEnum _$incomeRequestRecurringScopeEnumValueOf(
+    String name) {
+  switch (name) {
+    case 'THIS':
+      return _$incomeRequestRecurringScopeEnum_THIS;
+    case 'THIS_AND_FOLLOWING':
+      return _$incomeRequestRecurringScopeEnum_THIS_AND_FOLLOWING;
+    default:
+      throw ArgumentError(name);
+  }
+}
+
+final BuiltSet<IncomeRequestRecurringScopeEnum>
+    _$incomeRequestRecurringScopeEnumValues = BuiltSet<
+        IncomeRequestRecurringScopeEnum>(const <IncomeRequestRecurringScopeEnum>[
+  _$incomeRequestRecurringScopeEnum_THIS,
+  _$incomeRequestRecurringScopeEnum_THIS_AND_FOLLOWING,
+]);
+
+Serializer<IncomeRequestRecurringScopeEnum>
+    _$incomeRequestRecurringScopeEnumSerializer =
+    _$IncomeRequestRecurringScopeEnumSerializer();
+
+class _$IncomeRequestRecurringScopeEnumSerializer
+    implements PrimitiveSerializer<IncomeRequestRecurringScopeEnum> {
+  static const Map<String, Object> _toWire = const <String, Object>{
+    'THIS': 'THIS',
+    'THIS_AND_FOLLOWING': 'THIS_AND_FOLLOWING',
+  };
+  static const Map<Object, String> _fromWire = const <Object, String>{
+    'THIS': 'THIS',
+    'THIS_AND_FOLLOWING': 'THIS_AND_FOLLOWING',
+  };
+
+  @override
+  final Iterable<Type> types = const <Type>[IncomeRequestRecurringScopeEnum];
+  @override
+  final String wireName = 'IncomeRequestRecurringScopeEnum';
+
+  @override
+  Object serialize(
+          Serializers serializers, IncomeRequestRecurringScopeEnum object,
+          {FullType specifiedType = FullType.unspecified}) =>
+      _toWire[object.name] ?? object.name;
+
+  @override
+  IncomeRequestRecurringScopeEnum deserialize(
+          Serializers serializers, Object serialized,
+          {FullType specifiedType = FullType.unspecified}) =>
+      IncomeRequestRecurringScopeEnum.valueOf(
+          _fromWire[serialized] ?? (serialized is String ? serialized : ''));
+}
+
 class _$IncomeRequest extends IncomeRequest {
   @override
   final int amountCents;
@@ -18,6 +77,8 @@ class _$IncomeRequest extends IncomeRequest {
   @override
   final bool? recurring;
   @override
+  final IncomeRequestRecurringScopeEnum? recurringScope;
+  @override
   final String? referenceMonth;
 
   factory _$IncomeRequest([void Function(IncomeRequestBuilder)? updates]) =>
@@ -29,6 +90,7 @@ class _$IncomeRequest extends IncomeRequest {
       required this.date,
       required this.description,
       this.recurring,
+      this.recurringScope,
       this.referenceMonth})
       : super._();
   @override
@@ -47,6 +109,7 @@ class _$IncomeRequest extends IncomeRequest {
         date == other.date &&
         description == other.description &&
         recurring == other.recurring &&
+        recurringScope == other.recurringScope &&
         referenceMonth == other.referenceMonth;
   }
 
@@ -58,6 +121,7 @@ class _$IncomeRequest extends IncomeRequest {
     _$hash = $jc(_$hash, date.hashCode);
     _$hash = $jc(_$hash, description.hashCode);
     _$hash = $jc(_$hash, recurring.hashCode);
+    _$hash = $jc(_$hash, recurringScope.hashCode);
     _$hash = $jc(_$hash, referenceMonth.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -71,6 +135,7 @@ class _$IncomeRequest extends IncomeRequest {
           ..add('date', date)
           ..add('description', description)
           ..add('recurring', recurring)
+          ..add('recurringScope', recurringScope)
           ..add('referenceMonth', referenceMonth))
         .toString();
   }
@@ -100,6 +165,11 @@ class IncomeRequestBuilder
   bool? get recurring => _$this._recurring;
   set recurring(bool? recurring) => _$this._recurring = recurring;
 
+  IncomeRequestRecurringScopeEnum? _recurringScope;
+  IncomeRequestRecurringScopeEnum? get recurringScope => _$this._recurringScope;
+  set recurringScope(IncomeRequestRecurringScopeEnum? recurringScope) =>
+      _$this._recurringScope = recurringScope;
+
   String? _referenceMonth;
   String? get referenceMonth => _$this._referenceMonth;
   set referenceMonth(String? referenceMonth) =>
@@ -117,6 +187,7 @@ class IncomeRequestBuilder
       _date = $v.date;
       _description = $v.description;
       _recurring = $v.recurring;
+      _recurringScope = $v.recurringScope;
       _referenceMonth = $v.referenceMonth;
       _$v = null;
     }
@@ -147,6 +218,7 @@ class IncomeRequestBuilder
           description: BuiltValueNullFieldError.checkNotNull(
               description, r'IncomeRequest', 'description'),
           recurring: recurring,
+          recurringScope: recurringScope,
           referenceMonth: referenceMonth,
         );
     replace(_$result);

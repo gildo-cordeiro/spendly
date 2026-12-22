@@ -17,7 +17,14 @@ interface ExpenseInstallmentRepository : JpaRepository<ExpenseInstallment, UUID>
 
     fun findByExpenseIdAndNumber(expenseId: UUID, number: Int): ExpenseInstallment?
 
-    fun findByExpenseIdInAndNumber(expenseIds: Collection<UUID>, number: Int): List<ExpenseInstallment>
+    @Query(
+        """
+        select i from ExpenseInstallment i
+        where i.expenseId in :expenseIds
+          and i.number = (select min(j.number) from ExpenseInstallment j where j.expenseId = i.expenseId)
+        """,
+    )
+    fun findFirstOfEach(expenseIds: Collection<UUID>): List<ExpenseInstallment>
 
     fun existsByExpenseIdAndPaidAtIsNotNull(expenseId: UUID): Boolean
 

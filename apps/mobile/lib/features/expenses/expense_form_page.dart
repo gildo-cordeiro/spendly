@@ -6,28 +6,40 @@ import 'package:spendly_api/spendly_api.dart';
 import '../../app/ui/ui.dart';
 import '../../core/expenses/expense_repository.dart';
 import '../../core/format/date_format.dart';
+import '../../core/notification_import/purchase_draft.dart';
 import '../auth/submission_state.dart';
 import '../cards/card_labels.dart';
+import '../cards/cards_page.dart';
 import 'category_picker.dart';
 import 'expense_form_cubit.dart';
 import 'expense_labels.dart';
 
 class ExpenseFormPage extends StatelessWidget {
-  const ExpenseFormPage({required this.initialDate, this.expense, super.key});
+  const ExpenseFormPage({
+    required this.initialDate,
+    this.expense,
+    this.draft,
+    super.key,
+  });
 
   final Date initialDate;
   final Expense? expense;
+  final PurchaseDraft? draft;
 
   static Future<bool?> open(
     BuildContext context, {
     required Date initialDate,
     Expense? expense,
+    PurchaseDraft? draft,
   }) {
     return Navigator.of(context).push<bool>(
       MaterialPageRoute(
         fullscreenDialog: true,
-        builder: (_) =>
-            ExpenseFormPage(initialDate: initialDate, expense: expense),
+        builder: (_) => ExpenseFormPage(
+          initialDate: initialDate,
+          expense: expense,
+          draft: draft,
+        ),
       ),
     );
   }
@@ -39,16 +51,26 @@ class ExpenseFormPage extends StatelessWidget {
         context.read<ExpenseRepository>(),
         expenseId: expense?.id,
       )..loadCategories(),
-      child: ExpenseFormView(initialDate: initialDate, expense: expense),
+      child: ExpenseFormView(
+        initialDate: initialDate,
+        expense: expense,
+        draft: draft,
+      ),
     );
   }
 }
 
 class ExpenseFormView extends StatefulWidget {
-  const ExpenseFormView({required this.initialDate, this.expense, super.key});
+  const ExpenseFormView({
+    required this.initialDate,
+    this.expense,
+    this.draft,
+    super.key,
+  });
 
   final Date initialDate;
   final Expense? expense;
+  final PurchaseDraft? draft;
 
   @override
   State<ExpenseFormView> createState() => _ExpenseFormViewState();
@@ -60,15 +82,25 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
 
   final _formKey = GlobalKey<FormState>();
   late final _description = TextEditingController(
-    text: widget.expense?.description ?? '',
+    text: widget.expense?.description ?? widget.draft?.description ?? '',
   );
-  late int? _amountCents = widget.expense?.amountCents;
+  late int? _amountCents =
+      widget.expense?.amountCents ?? widget.draft?.amountCents;
   late String? _categoryId = widget.expense?.category.id;
-  late String? _paymentMethod = widget.expense?.paymentMethod.name;
-  late Date _date = widget.expense?.date ?? widget.initialDate;
+  late String? _paymentMethod =
+      widget.expense?.paymentMethod.name ?? widget.draft?.paymentMethod;
+  late Date _date =
+      widget.expense?.date ?? widget.draft?.date.toDate() ?? widget.initialDate;
   late int _installmentCount = widget.expense?.installmentCount ?? 1;
+  late int _firstInstallmentNumber =
+      widget.expense?.firstInstallmentNumber ?? 1;
+  bool _amountIsInstallment = false;
   late bool _recurring = widget.expense?.recurring ?? false;
   late String? _cardId = widget.expense?.card?.id;
+
+  bool get _isInstallmentPurchase => _installmentCount > 1 && !_recurring;
+
+  bool get _inProgress => _isInstallmentPurchase && _firstInstallmentNumber > 1;
 
   bool get _usesCard => _paymentMethod == 'CREDIT' && !_recurring;
 
@@ -82,10 +114,23 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate() ||
         _categoryId == null ||
         _paymentMethod == null) {
+      return;
+    }
+    ExpenseRequestRecurringScopeEnum? scope;
+    if (widget.expense?.recurring == true && _recurring) {
+      final choice = await askRecurringChoice(context, noun: 'despesa');
+      if (choice == null || !mounted) {
+        return;
+      }
+      scope = choice == RecurringChoice.onlyThis
+          ? ExpenseRequestRecurringScopeEnum.THIS
+          : ExpenseRequestRecurringScopeEnum.THIS_AND_FOLLOWING;
+    }
+    if (!mounted) {
       return;
     }
     context.read<ExpenseFormCubit>().submit(
@@ -99,8 +144,20 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
           )
           ..date = _date
           ..installmentCount = _installmentCount
+          ..firstInstallmentNumber = _isInstallmentPurchase
+              ? _firstInstallmentNumber
+              : null
+          ..amountType = _isInstallmentPurchase
+              ? (_amountIsInstallment
+                    ? ExpenseRequestAmountTypeEnum.INSTALLMENT
+                    : ExpenseRequestAmountTypeEnum.TOTAL)
+              : null
           ..recurring = _recurring
-          ..cardId = _usesCard ? _cardId : null,
+          ..recurringScope = scope
+          ..cardId = _usesCard
+              ? _cardId ??
+                    _cardFromDraft(context.read<ExpenseFormCubit>().state.cards)
+              : null,
       ),
     );
   }
@@ -133,11 +190,25 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
     return null;
   }
 
-  List<Card> _cardsFor(List<Card> cards) {
+  String? _cardFromDraft(List<Card>? cards) {
+    final digits = widget.draft?.cardLastDigits;
+    if (digits == null) {
+      return null;
+    }
+    for (final card in cards ?? const <Card>[]) {
+      if (card.lastDigits == digits) {
+        return card.id;
+      }
+    }
+    return null;
+  }
+
+  List<Card> _cardsFor(List<Card>? cards) {
     final current = widget.expense?.card;
+    final loaded = cards ?? const <Card>[];
     return [
-      ...cards,
-      if (current != null && !cards.any((card) => card.id == current.id))
+      ...loaded,
+      if (current != null && !loaded.any((card) => card.id == current.id))
         current,
     ];
   }
@@ -186,6 +257,13 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                       FormAlert(submission.message!),
                       gap,
                     ],
+                    if (context.read<ExpenseRepository>().coupleAvailable) ...[
+                      _ProfileNotice(
+                        profile: context.read<ExpenseRepository>().profile,
+                        editing: widget.expense != null,
+                      ),
+                      gap,
+                    ],
                     if (locked) ...[
                       Text(
                         'Esta despesa tem parcelas pagas: valor, data e número '
@@ -209,7 +287,9 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                     ),
                     gap,
                     MoneyField(
-                      label: 'Valor total',
+                      label: _isInstallmentPurchase && _amountIsInstallment
+                          ? 'Valor da parcela'
+                          : 'Valor total',
                       initialCents: _amountCents,
                       onChanged: (cents) => _amountCents = cents,
                       validator: _validateAmount,
@@ -228,6 +308,7 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                     gap,
                     ChoiceField(
                       label: 'Forma de pagamento',
+                      hideLabel: true,
                       options: [
                         for (final MapEntry(:key, :value)
                             in paymentMethodLabels.entries)
@@ -241,65 +322,116 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                           setState(() => _paymentMethod = method),
                     ),
                     gap,
-                    if (_usesCard && _cardsFor(state.cards).isNotEmpty) ...[
-                      DropdownButtonFormField<String?>(
-                        initialValue: _cardId,
-                        decoration: InputDecoration(
-                          labelText: 'Cartão',
-                          errorText: fieldErrors['cardId'],
-                          helperText:
-                              'Com cartão, as parcelas vencem nas '
-                              'datas da fatura.',
-                        ),
-                        items: [
-                          const DropdownMenuItem<String?>(
-                            value: null,
-                            child: Text('Sem cartão'),
-                          ),
-                          for (final card in _cardsFor(state.cards))
-                            DropdownMenuItem<String?>(
-                              value: card.id,
-                              child: Text(cardLabel(card)),
-                            ),
-                        ],
-                        onChanged: enabled
-                            ? (id) => setState(() => _cardId = id)
-                            : null,
+                    if (_usesCard && _cardsFor(state.cards).isEmpty) ...[
+                      _NoCardNotice(
+                        loading: state.cards == null && !state.cardsFailed,
+                        failed: state.cardsFailed,
                       ),
                       gap,
                     ],
-                    _DateField(
-                      date: _date,
-                      errorText: fieldErrors['date'],
-                      onTap: enabled && !locked ? _pickDate : null,
+                    _FieldPair(
+                      first: _usesCard && _cardsFor(state.cards).isNotEmpty
+                          ? SpendlySelectField<String?>(
+                              label: 'Cartão',
+                              value: _cardId ?? _cardFromDraft(state.cards),
+                              errorText: fieldErrors['cardId'],
+                              options: [
+                                const SelectOption<String?>(
+                                  value: null,
+                                  label: 'Sem cartão',
+                                ),
+                                for (final card in _cardsFor(state.cards))
+                                  SelectOption<String?>(
+                                    value: card.id,
+                                    label: cardLabel(card),
+                                  ),
+                              ],
+                              onChanged: enabled
+                                  ? (id) => setState(() => _cardId = id)
+                                  : null,
+                            )
+                          : null,
+                      second: _DateField(
+                        date: _date,
+                        label: _inProgress
+                            ? 'Data da parcela atual'
+                            : 'Data da compra',
+                        errorText: fieldErrors['date'],
+                        onTap: enabled && !locked ? _pickDate : null,
+                      ),
                     ),
                     gap,
-                    DropdownButtonFormField<int>(
-                      initialValue: _installmentCount,
-                      decoration: InputDecoration(
-                        labelText: 'Parcelas',
-                        helperText: 'A 1ª parcela vence na data da compra.',
+                    _FieldPair(
+                      first: SpendlySelectField<int>(
+                        label: 'Parcelas',
+                        value: _installmentCount,
                         errorText: fieldErrors['installmentCount'],
+                        options: [
+                          for (
+                            var count = 1;
+                            count <= _maxInstallments;
+                            count++
+                          )
+                            SelectOption(
+                              value: count,
+                              label: count == 1 ? 'À vista' : '${count}x',
+                            ),
+                        ],
+                        onChanged: enabled && !locked && !_recurring
+                            ? (count) => setState(() {
+                                _installmentCount = count;
+                                if (_firstInstallmentNumber >
+                                    _installmentCount) {
+                                  _firstInstallmentNumber = 1;
+                                }
+                              })
+                            : null,
                       ),
-                      items: [
-                        for (var count = 1; count <= _maxInstallments; count++)
-                          DropdownMenuItem(
-                            value: count,
-                            child: Text(count == 1 ? 'À vista' : '${count}x'),
-                          ),
-                      ],
-                      onChanged: enabled && !locked && !_recurring
-                          ? (count) =>
-                                setState(() => _installmentCount = count ?? 1)
+                      second: _isInstallmentPurchase
+                          ? SpendlySelectField<int>(
+                              label: 'Parcela atual',
+                              value: _firstInstallmentNumber,
+                              errorText: fieldErrors['firstInstallmentNumber'],
+                              options: [
+                                for (var n = 1; n <= _installmentCount; n++)
+                                  SelectOption(value: n, label: '$n'),
+                              ],
+                              onChanged: enabled && !locked
+                                  ? (value) => setState(
+                                      () => _firstInstallmentNumber = value,
+                                    )
+                                  : null,
+                            )
                           : null,
                     ),
                     gap,
+                    if (_isInstallmentPurchase) ...[
+                      ChoiceField(
+                        label: 'O valor informado é',
+                        hideLabel: true,
+                        options: const [
+                          ChoiceOption(
+                            value: 'total',
+                            label: 'Total da compra',
+                          ),
+                          ChoiceOption(
+                            value: 'installment',
+                            label: 'Valor da parcela',
+                          ),
+                        ],
+                        value: _amountIsInstallment ? 'installment' : 'total',
+                        enabled: enabled && !locked,
+                        onChanged: (value) => setState(
+                          () => _amountIsInstallment = value == 'installment',
+                        ),
+                      ),
+                      gap,
+                    ],
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       title: const Text('Despesa fixa'),
                       subtitle: const Text(
-                        'Repete todo mês, no mesmo dia, e entra na previsão '
-                        'do Resumo. Só à vista.',
+                        'Repete todo mês, no mesmo dia. Só à vista.',
                       ),
                       value: _recurring,
                       onChanged: enabled
@@ -324,6 +456,79 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
           ),
         );
       },
+    );
+  }
+}
+
+class _ProfileNotice extends StatelessWidget {
+  const _ProfileNotice({required this.profile, required this.editing});
+
+  final String profile;
+  final bool editing;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = profileLabel(profile);
+    return Semantics(
+      container: true,
+      label: editing ? 'Perfil da despesa: $label' : 'Será salva em: $label',
+      excludeSemantics: true,
+      child: Row(
+        children: [
+          Icon(
+            profile == 'COUPLE' ? Icons.favorite_border : Icons.person_outline,
+            size: 18,
+            color: context.palette.primary,
+          ),
+          const SizedBox(width: SpendlySpacing.sm),
+          Expanded(
+            child: Text(
+              editing ? 'Perfil: $label' : 'Será salva no perfil $label',
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: context.palette.textSecondary),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NoCardNotice extends StatelessWidget {
+  const _NoCardNotice({required this.loading, required this.failed});
+
+  final bool loading;
+  final bool failed;
+
+  @override
+  Widget build(BuildContext context) {
+    final secondary = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(color: context.palette.textSecondary);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const FieldLabel('Cartão'),
+        const SizedBox(height: SpendlySpacing.xs),
+        if (loading)
+          const LinearProgressIndicator(semanticsLabel: 'Carregando cartões')
+        else if (failed) ...[
+          Text('Não foi possível carregar seus cartões.', style: secondary),
+          TextButton(
+            onPressed: context.read<ExpenseFormCubit>().loadCards,
+            child: const Text('Tentar de novo'),
+          ),
+        ] else ...[
+          Text('Você ainda não tem cartão cadastrado.', style: secondary),
+          TextButton(
+            onPressed: () async {
+              final cubit = context.read<ExpenseFormCubit>();
+              await CardsPage.open(context);
+              await cubit.loadCards();
+            },
+            child: const Text('Cadastrar cartão'),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -380,9 +585,15 @@ class _CategoryField extends StatelessWidget {
 }
 
 class _DateField extends StatelessWidget {
-  const _DateField({required this.date, required this.onTap, this.errorText});
+  const _DateField({
+    required this.date,
+    required this.label,
+    required this.onTap,
+    this.errorText,
+  });
 
   final Date date;
+  final String label;
   final VoidCallback? onTap;
   final String? errorText;
 
@@ -392,21 +603,63 @@ class _DateField extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: onTap != null,
-      label: 'Data da compra, $formatted',
+      label: '$label, $formatted',
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(SpendlySpacing.radiusSm),
         child: InputDecorator(
           decoration: InputDecoration(
-            labelText: 'Data da compra',
+            labelText: label,
             errorText: errorText,
             enabled: onTap != null,
             suffixIcon: const Icon(Icons.calendar_today_outlined),
           ),
-          child: Text(formatted),
+          child: Text(formatted, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
       ),
+    );
+  }
+}
+
+class _FieldPair extends StatelessWidget {
+  static const _minPairWidth = 300.0;
+  static const _maxPairTextScale = 1.15;
+
+  const _FieldPair({this.first, this.second});
+
+  final Widget? first;
+  final Widget? second;
+
+  @override
+  Widget build(BuildContext context) {
+    final fields = [?first, ?second];
+    if (fields.length == 1) {
+      return fields.single;
+    }
+    final fitsSideBySide =
+        MediaQuery.textScalerOf(context).scale(1) <= _maxPairTextScale;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (!fitsSideBySide || constraints.maxWidth < _minPairWidth) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              fields.first,
+              const SizedBox(height: SpendlySpacing.lg),
+              fields.last,
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: fields.first),
+            const SizedBox(width: SpendlySpacing.md),
+            Expanded(child: fields.last),
+          ],
+        );
+      },
     );
   }
 }
@@ -430,10 +683,12 @@ class ChoiceField extends StatelessWidget {
     this.requiredMessage,
     this.errorText,
     this.enabled = true,
+    this.hideLabel = false,
     super.key,
   });
 
   final String label;
+  final bool hideLabel;
   final List<ChoiceOption> options;
   final String? value;
   final ValueChanged<String> onChanged;
@@ -466,8 +721,10 @@ class ChoiceField extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              FieldLabel(label),
-              const SizedBox(height: SpendlySpacing.sm),
+              if (!hideLabel) ...[
+                FieldLabel(label),
+                const SizedBox(height: SpendlySpacing.sm),
+              ],
               if (options.length <= _maxSideBySide)
                 Row(
                   children: [

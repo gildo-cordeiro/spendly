@@ -79,11 +79,14 @@ All URIs are relative to *http://localhost*
 *CategoriesApi* | [**listCategorySpending**](docs/CategoriesApi.md#listcategoryspending) | **GET** /v1/categories/spending | Total gasto por categoria no mês
 *CategoriesApi* | [**unarchiveCategory**](docs/CategoriesApi.md#unarchivecategory) | **POST** /v1/categories/{id}/unarchive | Reativa uma categoria arquivada
 *CategoriesApi* | [**updateCategory**](docs/CategoriesApi.md#updatecategory) | **PUT** /v1/categories/{id} | Altera nome, cor, ícone e grupo 50/30/20
+*ConnectorsApi* | [**decideConnectorAuthorization**](docs/ConnectorsApi.md#decideconnectorauthorization) | **POST** /v1/oauth/consent | Autoriza ou recusa o aplicativo e devolve o endereço de retorno
+*ConnectorsApi* | [**previewConnectorAuthorization**](docs/ConnectorsApi.md#previewconnectorauthorization) | **GET** /v1/oauth/consent | Mostra quem pede acesso à conta e o que será liberado
 *ExpensesApi* | [**createExpense**](docs/ExpensesApi.md#createexpense) | **POST** /v1/expenses | Registra uma despesa no perfil ativo, em nome do usuário logado
 *ExpensesApi* | [**deleteExpense**](docs/ExpensesApi.md#deleteexpense) | **DELETE** /v1/expenses/{id} | Exclui uma despesa e suas parcelas
 *ExpensesApi* | [**getExpense**](docs/ExpensesApi.md#getexpense) | **GET** /v1/expenses/{id} | Devolve uma despesa
 *ExpensesApi* | [**listDailyExpenses**](docs/ExpensesApi.md#listdailyexpenses) | **GET** /v1/expenses/daily | Lista as tarefas do dia: parcelas que vencem na data e despesas registradas nela
 *ExpensesApi* | [**listExpenses**](docs/ExpensesApi.md#listexpenses) | **GET** /v1/expenses | Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
+*ExpensesApi* | [**moveExpense**](docs/ExpensesApi.md#moveexpenseoperation) | **POST** /v1/expenses/{id}/move | Move a despesa do perfil ativo para o outro perfil (pessoal ou casal)
 *ExpensesApi* | [**payInstallment**](docs/ExpensesApi.md#payinstallment) | **POST** /v1/expenses/{id}/installments/{number}/pay | Marca a parcela como paga
 *ExpensesApi* | [**unpayInstallment**](docs/ExpensesApi.md#unpayinstallment) | **POST** /v1/expenses/{id}/installments/{number}/unpay | Volta a parcela para pendente
 *ExpensesApi* | [**updateExpense**](docs/ExpensesApi.md#updateexpense) | **PUT** /v1/expenses/{id} | Altera uma despesa
@@ -133,6 +136,10 @@ All URIs are relative to *http://localhost*
 - [CategorySpending](docs/CategorySpending.md)
 - [ConfirmEmailRequest](docs/ConfirmEmailRequest.md)
 - [ConfirmPasswordResetRequest](docs/ConfirmPasswordResetRequest.md)
+- [ConnectorAuthorizationDecision](docs/ConnectorAuthorizationDecision.md)
+- [ConnectorAuthorizationPreview](docs/ConnectorAuthorizationPreview.md)
+- [ConnectorAuthorizationRequest](docs/ConnectorAuthorizationRequest.md)
+- [ConnectorAuthorizationResult](docs/ConnectorAuthorizationResult.md)
 - [ContributionRequest](docs/ContributionRequest.md)
 - [ErrorCode](docs/ErrorCode.md)
 - [Expense](docs/Expense.md)
@@ -162,6 +169,7 @@ All URIs are relative to *http://localhost*
 - [Mood](docs/Mood.md)
 - [MoodCriteria](docs/MoodCriteria.md)
 - [MoodReason](docs/MoodReason.md)
+- [MoveExpenseRequest](docs/MoveExpenseRequest.md)
 - [NextMonthInstallments](docs/NextMonthInstallments.md)
 - [NextMonthRecurring](docs/NextMonthRecurring.md)
 - [PasswordResetRequest](docs/PasswordResetRequest.md)

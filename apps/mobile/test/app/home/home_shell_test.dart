@@ -186,6 +186,24 @@ void main() {
     expect(find.text('Gasto em Janeiro de 2027'), findsOneWidget);
   });
 
+  testWidgets('agrupa mascote e lembretes em Configurações', (tester) async {
+    await tester.pumpShell();
+    await tester.tap(find.byTooltip('Conta de Gildo Cordeiro'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lembretes'), findsNothing);
+    expect(find.text('Meu mascote'), findsNothing);
+
+    await tester.ensureVisible(find.text('Configurações'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Configurações'));
+    await tester.pumpAndSettle();
+
+    expect(appBarTitle('Configurações'), findsOneWidget);
+    expect(find.text('Aparência'), findsWidgets);
+    expect(find.text('Meu mascote'), findsOneWidget);
+    expect(find.text('Lembretes'), findsOneWidget);
+  });
+
   testWidgets('não estoura o layout numa tela de 320dp', (tester) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;

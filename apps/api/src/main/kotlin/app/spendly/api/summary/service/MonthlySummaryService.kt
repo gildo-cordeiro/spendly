@@ -11,8 +11,6 @@ import app.spendly.api.expense.repository.ExpenseInstallmentRepository
 import app.spendly.api.expense.repository.ExpenseRepository
 import app.spendly.api.recurring.domain.RecurringExpense
 import app.spendly.api.recurring.repository.RecurringExpenseRepository
-import app.spendly.api.recurring.service.FixedExpenseService
-import app.spendly.api.recurring.service.FixedIncomeService
 import app.spendly.api.sharedaccount.domain.Ownership
 import app.spendly.api.income.repository.IncomeRepository
 import app.spendly.api.user.repository.UserRepository
@@ -34,8 +32,8 @@ data class MonthlySummary(
     val byBudgetGroup: List<BudgetGroupShare>,
     val upcoming: List<UpcomingInstallment>,
     val byRegistrant: List<RegistrantShare>,
-    val incomeCents: Long?,
-    val availableBalanceCents: Long?,
+    val incomeCents: Long,
+    val availableBalanceCents: Long,
     val budget: BudgetStatus?,
     val nextMonthInstallments: NextMonthInstallments,
     val nextMonthRecurring: NextMonthRecurring,
@@ -74,15 +72,11 @@ class MonthlySummaryService(
     private val incomes: IncomeRepository,
     private val plans: MonthlyPlanRepository,
     private val recurring: RecurringExpenseRepository,
-    private val fixedExpenses: FixedExpenseService,
-    private val fixedIncomes: FixedIncomeService,
     private val users: UserRepository,
 ) {
 
     @Transactional(readOnly = true)
     fun summarize(owner: Ownership, month: YearMonth): MonthlySummary {
-        fixedExpenses.generateDue(owner, month)
-        fixedIncomes.generateDue(owner, month)
         val due = installments.findDueBetween(owner, month.atDay(1), month.atEndOfMonth())
         val upcoming = installments.findUpcomingPending(
             owner,
@@ -119,7 +113,7 @@ class MonthlySummaryService(
             upcoming = upcoming.map { UpcomingInstallment(expensesById.getValue(it.expenseId), categoryOf(it), it) },
             byRegistrant = byRegistrant,
             incomeCents = income,
-            availableBalanceCents = income?.minus(total),
+            availableBalanceCents = income - total,
             budget = spendingCeiling(owner, month, income, byGroup),
             nextMonthInstallments = nextMonthInstallments(owner, month.plusMonths(1)),
             nextMonthRecurring = nextMonthRecurring(owner, month.plusMonths(1)),
@@ -153,7 +147,9 @@ class MonthlySummaryService(
             purchases = purchases
                 .map {
                     val expense = expensesById.getValue(it.expenseId)
-                    InstallmentPurchase(expense, categoriesById.getValue(expense.categoryId), it, paidCounts[it.expenseId] ?: 0)
+                    val paidBeforeFirst = expense.firstInstallmentNumber - 1
+                    val paidCount = (paidCounts[it.expenseId] ?: 0) + paidBeforeFirst
+                    InstallmentPurchase(expense, categoriesById.getValue(expense.categoryId), it, paidCount)
                 }
                 .sortedWith(compareBy({ it.installment.dueDate }, { it.expense.description.lowercase() })),
         )

@@ -128,6 +128,55 @@ class FixedExpenseTest(
     }
 
     @Test
+    fun `editar so esta mantem a fixa e os outros meses como estao`() {
+        val id = create(gildo, "Aluguel", 150000, "${current.minusMonths(1).atDay(5)}", fixed = true)
+        val following = current.plusMonths(1)
+        mvc.get("/v1/expenses?month=$following") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$[0].expense.amountCents") { value(150000) } }
+
+        update(gildo, id, "Aluguel", 160000, "${current.minusMonths(1).atDay(5)}", fixed = true, scope = "THIS")
+
+        mvc.get("/v1/expenses/$id") { with(asUser(gildo)) }.andExpect { jsonPath("$.amountCents") { value(160000) } }
+        mvc.get("/v1/expenses?month=$current") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$[0].expense.amountCents") { value(150000) } }
+        mvc.get("/v1/expenses?month=$following") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$[0].expense.amountCents") { value(150000) } }
+        mvc.get("/v1/expenses?month=${current.plusMonths(3)}") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$[0].expense.amountCents") { value(150000) } }
+    }
+
+    @Test
+    fun `editar esta e as seguintes alcanca meses ja abertos e preserva anteriores e pagos`() {
+        val first = current.minusMonths(2)
+        val firstId = create(gildo, "Aluguel", 150000, "${first.atDay(5)}", fixed = true)
+        val middle = current.minusMonths(1)
+        val middleId = expenseIdOf(gildo, middle)
+        mvc.get("/v1/expenses?month=${current.plusMonths(2)}") { with(asUser(gildo)) }
+        val paidMonth = current.plusMonths(1)
+        val paidId = expenseIdOf(gildo, paidMonth)
+        mvc.post("/v1/expenses/$paidId/installments/1/pay") { with(asUser(gildo)) }.andExpect { status { isOk() } }
+
+        update(gildo, middleId, "Aluguel novo", 170000, "${middle.atDay(10)}", fixed = true, scope = "THIS_AND_FOLLOWING")
+
+        mvc.get("/v1/expenses/$firstId") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.amountCents") { value(150000) }
+            jsonPath("$.description") { value("Aluguel") }
+        }
+        mvc.get("/v1/expenses?month=$current") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$[0].expense.amountCents") { value(170000) }
+            jsonPath("$[0].expense.description") { value("Aluguel novo") }
+            jsonPath("$[0].installment.amountCents") { value(170000) }
+            jsonPath("$[0].installment.dueDate") { value("${current.atDay(10)}") }
+        }
+        mvc.get("/v1/expenses?month=$paidMonth") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$[0].expense.amountCents") { value(150000) } }
+        mvc.get("/v1/expenses?month=${current.plusMonths(2)}") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$[0].expense.amountCents") { value(170000) } }
+        mvc.get("/v1/expenses?month=${current.plusMonths(5)}") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$[0].expense.amountCents") { value(170000) } }
+    }
+
+    @Test
     fun `alterar sem informar fixa mantem a repeticao`() {
         val id = create(gildo, "Aluguel", 150000, "${current.minusMonths(1).atDay(5)}", fixed = true)
 
@@ -188,11 +237,17 @@ class FixedExpenseTest(
             .andExpect { jsonPath("$.length()") { value(0) } }
     }
 
+    private fun expenseIdOf(user: UUID, month: YearMonth): UUID {
+        val response = mvc.get("/v1/expenses?month=$month") { with(asUser(user)) }.andReturn().response.contentAsString
+        return UUID.fromString(json.readTree(response)[0]["expense"]["id"].asString())
+    }
+
     private fun categoryId(user: UUID, name: String = "Moradia"): UUID =
         jdbc.queryForObject<UUID>("select id from categories where user_id = ? and name = ?", user, name)!!
 
-    private fun payload(user: UUID, description: String, amountCents: Long, date: String, installments: Int, fixed: Boolean?): String {
-        val recurringField = if (fixed == null) "" else ",\"recurring\":$fixed"
+    private fun payload(user: UUID, description: String, amountCents: Long, date: String, installments: Int, fixed: Boolean?, scope: String? = null): String {
+        val recurringField = (if (fixed == null) "" else ",\"recurring\":$fixed") +
+            (if (scope == null) "" else ",\"recurringScope\":\"$scope\"")
         return """
             {"description":"$description","amountCents":$amountCents,"categoryId":"${categoryId(user)}",
              "paymentMethod":"PIX","date":"$date","installmentCount":$installments$recurringField}
@@ -208,11 +263,11 @@ class FixedExpenseTest(
         return UUID.fromString(json.readTree(response)["id"].asString())
     }
 
-    private fun update(user: UUID, id: UUID, description: String, amountCents: Long, date: String, fixed: Boolean) {
+    private fun update(user: UUID, id: UUID, description: String, amountCents: Long, date: String, fixed: Boolean, scope: String? = null) {
         mvc.put("/v1/expenses/$id") {
             with(asUser(user))
             contentType = MediaType.APPLICATION_JSON
-            content = payload(user, description, amountCents, date, installments = 1, fixed = fixed)
+            content = payload(user, description, amountCents, date, installments = 1, fixed = fixed, scope = scope)
         }.andExpect { status { isOk() } }
     }
 

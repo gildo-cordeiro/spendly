@@ -13,19 +13,27 @@ part 'expense_request.g.dart';
 /// ExpenseRequest
 ///
 /// Properties:
-/// * [amountCents] - Valor total da compra em centavos
+/// * [amountCents] - Valor em centavos; total da compra ou de cada parcela, conforme amountType
+/// * [amountType] - O que amountCents representa: TOTAL (padrão, valor da compra inteira) ou INSTALLMENT (valor de cada parcela; a API guarda o total como parcela × installmentCount e as parcelas saem todas iguais). O total não pode passar do limite do valor (VALIDATION_FAILED).
 /// * [cardId] - Cartão de crédito da compra; só vale com paymentMethod CREDIT e sem recurring (INVALID_CARD). Com cartão, a 1ª parcela vence no vencimento da fatura em que a compra entra e as demais nos vencimentos seguintes. Sem cartão, a 1ª vence na data da compra.
 /// * [categoryId] 
 /// * [date] - Data da compra
 /// * [description] 
-/// * [installmentCount] - Número de parcelas; 1 é compra à vista. A 1ª vence na data da compra e as demais nos meses seguintes; o resto da divisão em centavos fica na 1ª.
+/// * [firstInstallmentNumber] - Número da parcela em que a compra está ao ser registrada; ausente equivale a 1. Só as parcelas dessa em diante são lançadas (as anteriores já foram pagas fora do app) e a data informada é a da parcela atual, não a da compra original. Não pode passar de installmentCount (INVALID_INSTALLMENTS). O valor continua sendo o total da compra.
+/// * [installmentCount] - Número de parcelas; 1 é compra à vista. A 1ª vence na data da compra e as demais nos meses seguintes; o resto da divisão em centavos fica na 1ª. Com firstInstallmentNumber maior que 1, a data e o vencimento valem para a parcela atual.
 /// * [paymentMethod] - Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
 /// * [recurring] - Despesa fixa: repete todo mês, sem parcelas. A API gera o lançamento de cada mês e usa a fixa na previsão de compromissos do Resumo. Ausente: na criação equivale a falso e na alteração mantém o estado atual.
+/// * [recurringScope] - Só na alteração de uma despesa fixa (com recurring verdadeiro): THIS muda apenas este lançamento; THIS_AND_FOLLOWING muda este, a fixa (meses ainda não abertos) e os lançamentos seguintes já gerados sem parcela paga. Meses anteriores nunca mudam. Ausente equivale a THIS_AND_FOLLOWING.
 @BuiltValue()
 abstract class ExpenseRequest implements Built<ExpenseRequest, ExpenseRequestBuilder> {
-  /// Valor total da compra em centavos
+  /// Valor em centavos; total da compra ou de cada parcela, conforme amountType
   @BuiltValueField(wireName: r'amountCents')
   int get amountCents;
+
+  /// O que amountCents representa: TOTAL (padrão, valor da compra inteira) ou INSTALLMENT (valor de cada parcela; a API guarda o total como parcela × installmentCount e as parcelas saem todas iguais). O total não pode passar do limite do valor (VALIDATION_FAILED).
+  @BuiltValueField(wireName: r'amountType')
+  ExpenseRequestAmountTypeEnum? get amountType;
+  // enum amountTypeEnum {  TOTAL,  INSTALLMENT,  };
 
   /// Cartão de crédito da compra; só vale com paymentMethod CREDIT e sem recurring (INVALID_CARD). Com cartão, a 1ª parcela vence no vencimento da fatura em que a compra entra e as demais nos vencimentos seguintes. Sem cartão, a 1ª vence na data da compra.
   @BuiltValueField(wireName: r'cardId')
@@ -41,7 +49,11 @@ abstract class ExpenseRequest implements Built<ExpenseRequest, ExpenseRequestBui
   @BuiltValueField(wireName: r'description')
   String get description;
 
-  /// Número de parcelas; 1 é compra à vista. A 1ª vence na data da compra e as demais nos meses seguintes; o resto da divisão em centavos fica na 1ª.
+  /// Número da parcela em que a compra está ao ser registrada; ausente equivale a 1. Só as parcelas dessa em diante são lançadas (as anteriores já foram pagas fora do app) e a data informada é a da parcela atual, não a da compra original. Não pode passar de installmentCount (INVALID_INSTALLMENTS). O valor continua sendo o total da compra.
+  @BuiltValueField(wireName: r'firstInstallmentNumber')
+  int? get firstInstallmentNumber;
+
+  /// Número de parcelas; 1 é compra à vista. A 1ª vence na data da compra e as demais nos meses seguintes; o resto da divisão em centavos fica na 1ª. Com firstInstallmentNumber maior que 1, a data e o vencimento valem para a parcela atual.
   @BuiltValueField(wireName: r'installmentCount')
   int get installmentCount;
 
@@ -53,6 +65,11 @@ abstract class ExpenseRequest implements Built<ExpenseRequest, ExpenseRequestBui
   /// Despesa fixa: repete todo mês, sem parcelas. A API gera o lançamento de cada mês e usa a fixa na previsão de compromissos do Resumo. Ausente: na criação equivale a falso e na alteração mantém o estado atual.
   @BuiltValueField(wireName: r'recurring')
   bool? get recurring;
+
+  /// Só na alteração de uma despesa fixa (com recurring verdadeiro): THIS muda apenas este lançamento; THIS_AND_FOLLOWING muda este, a fixa (meses ainda não abertos) e os lançamentos seguintes já gerados sem parcela paga. Meses anteriores nunca mudam. Ausente equivale a THIS_AND_FOLLOWING.
+  @BuiltValueField(wireName: r'recurringScope')
+  ExpenseRequestRecurringScopeEnum? get recurringScope;
+  // enum recurringScopeEnum {  THIS,  THIS_AND_FOLLOWING,  };
 
   ExpenseRequest._();
 
@@ -82,6 +99,13 @@ class _$ExpenseRequestSerializer implements PrimitiveSerializer<ExpenseRequest> 
       object.amountCents,
       specifiedType: const FullType(int),
     );
+    if (object.amountType != null) {
+      yield r'amountType';
+      yield serializers.serialize(
+        object.amountType,
+        specifiedType: const FullType(ExpenseRequestAmountTypeEnum),
+      );
+    }
     if (object.cardId != null) {
       yield r'cardId';
       yield serializers.serialize(
@@ -104,6 +128,13 @@ class _$ExpenseRequestSerializer implements PrimitiveSerializer<ExpenseRequest> 
       object.description,
       specifiedType: const FullType(String),
     );
+    if (object.firstInstallmentNumber != null) {
+      yield r'firstInstallmentNumber';
+      yield serializers.serialize(
+        object.firstInstallmentNumber,
+        specifiedType: const FullType(int),
+      );
+    }
     yield r'installmentCount';
     yield serializers.serialize(
       object.installmentCount,
@@ -119,6 +150,13 @@ class _$ExpenseRequestSerializer implements PrimitiveSerializer<ExpenseRequest> 
       yield serializers.serialize(
         object.recurring,
         specifiedType: const FullType(bool),
+      );
+    }
+    if (object.recurringScope != null) {
+      yield r'recurringScope';
+      yield serializers.serialize(
+        object.recurringScope,
+        specifiedType: const FullType(ExpenseRequestRecurringScopeEnum),
       );
     }
   }
@@ -151,6 +189,14 @@ class _$ExpenseRequestSerializer implements PrimitiveSerializer<ExpenseRequest> 
           ) as int;
           result.amountCents = valueDes;
           break;
+        case r'amountType':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(ExpenseRequestAmountTypeEnum),
+          ) as ExpenseRequestAmountTypeEnum?;
+          if (valueDes == null) continue;
+          result.amountType = valueDes;
+          break;
         case r'cardId':
           final valueDes = serializers.deserialize(
             value,
@@ -180,6 +226,14 @@ class _$ExpenseRequestSerializer implements PrimitiveSerializer<ExpenseRequest> 
           ) as String;
           result.description = valueDes;
           break;
+        case r'firstInstallmentNumber':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.firstInstallmentNumber = valueDes;
+          break;
         case r'installmentCount':
           final valueDes = serializers.deserialize(
             value,
@@ -201,6 +255,14 @@ class _$ExpenseRequestSerializer implements PrimitiveSerializer<ExpenseRequest> 
           ) as bool?;
           if (valueDes == null) continue;
           result.recurring = valueDes;
+          break;
+        case r'recurringScope':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(ExpenseRequestRecurringScopeEnum),
+          ) as ExpenseRequestRecurringScopeEnum?;
+          if (valueDes == null) continue;
+          result.recurringScope = valueDes;
           break;
         default:
           unhandled.add(key);
@@ -232,6 +294,22 @@ class _$ExpenseRequestSerializer implements PrimitiveSerializer<ExpenseRequest> 
 }
 
 
+/// O que amountCents representa: TOTAL (padrão, valor da compra inteira) ou INSTALLMENT (valor de cada parcela; a API guarda o total como parcela × installmentCount e as parcelas saem todas iguais). O total não pode passar do limite do valor (VALIDATION_FAILED).
+class ExpenseRequestAmountTypeEnum extends EnumClass {
+
+  @BuiltValueEnumConst(wireName: r'TOTAL')
+  static const ExpenseRequestAmountTypeEnum TOTAL = _$expenseRequestAmountTypeEnum_TOTAL;
+  @BuiltValueEnumConst(wireName: r'INSTALLMENT')
+  static const ExpenseRequestAmountTypeEnum INSTALLMENT = _$expenseRequestAmountTypeEnum_INSTALLMENT;
+
+  static Serializer<ExpenseRequestAmountTypeEnum> get serializer => _$expenseRequestAmountTypeEnumSerializer;
+
+  const ExpenseRequestAmountTypeEnum._(String name): super(name);
+
+  static BuiltSet<ExpenseRequestAmountTypeEnum> get values => _$expenseRequestAmountTypeEnumValues;
+  static ExpenseRequestAmountTypeEnum valueOf(String name) => _$expenseRequestAmountTypeEnumValueOf(name);
+}
+
 /// Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
 class ExpenseRequestPaymentMethodEnum extends EnumClass {
 
@@ -252,5 +330,21 @@ class ExpenseRequestPaymentMethodEnum extends EnumClass {
 
   static BuiltSet<ExpenseRequestPaymentMethodEnum> get values => _$expenseRequestPaymentMethodEnumValues;
   static ExpenseRequestPaymentMethodEnum valueOf(String name) => _$expenseRequestPaymentMethodEnumValueOf(name);
+}
+
+/// Só na alteração de uma despesa fixa (com recurring verdadeiro): THIS muda apenas este lançamento; THIS_AND_FOLLOWING muda este, a fixa (meses ainda não abertos) e os lançamentos seguintes já gerados sem parcela paga. Meses anteriores nunca mudam. Ausente equivale a THIS_AND_FOLLOWING.
+class ExpenseRequestRecurringScopeEnum extends EnumClass {
+
+  @BuiltValueEnumConst(wireName: r'THIS')
+  static const ExpenseRequestRecurringScopeEnum THIS = _$expenseRequestRecurringScopeEnum_THIS;
+  @BuiltValueEnumConst(wireName: r'THIS_AND_FOLLOWING')
+  static const ExpenseRequestRecurringScopeEnum THIS_AND_FOLLOWING = _$expenseRequestRecurringScopeEnum_THIS_AND_FOLLOWING;
+
+  static Serializer<ExpenseRequestRecurringScopeEnum> get serializer => _$expenseRequestRecurringScopeEnumSerializer;
+
+  const ExpenseRequestRecurringScopeEnum._(String name): super(name);
+
+  static BuiltSet<ExpenseRequestRecurringScopeEnum> get values => _$expenseRequestRecurringScopeEnumValues;
+  static ExpenseRequestRecurringScopeEnum valueOf(String name) => _$expenseRequestRecurringScopeEnumValueOf(name);
 }
 

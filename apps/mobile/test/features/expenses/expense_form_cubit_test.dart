@@ -33,7 +33,9 @@ void main() {
 
   blocTest<ExpenseFormCubit, ExpenseFormState>(
     'carrega as categorias',
-    setUp: () => api.on(categories, (_) => (200, [categoryJson()])),
+    setUp: () => api
+      ..on(categories, (_) => (200, [categoryJson()]))
+      ..on('GET /v1/cards', (_) => (200, [cardJson()])),
     build: () => ExpenseFormCubit(repository),
     act: (cubit) => cubit.loadCategories(),
     expect: () => [
@@ -42,6 +44,11 @@ void main() {
         (s) => s.categories?.single.name,
         'categoria',
         'Alimentação',
+      ),
+      isA<ExpenseFormState>().having(
+        (s) => s.cards?.single.name,
+        'cartão',
+        'Nubank',
       ),
     ],
   );
@@ -55,7 +62,20 @@ void main() {
     act: (cubit) => cubit.loadCategories(),
     verify: (cubit) {
       expect(cubit.state.categories, hasLength(1));
-      expect(cubit.state.cards, isEmpty);
+      expect(cubit.state.cards, isNull);
+      expect(cubit.state.cardsFailed, isTrue);
+    },
+  );
+
+  blocTest<ExpenseFormCubit, ExpenseFormState>(
+    'recarrega só os cartões depois de cadastrar um',
+    setUp: () => api.on('GET /v1/cards', (_) => (200, [cardJson()])),
+    build: () => ExpenseFormCubit(repository),
+    act: (cubit) => cubit.loadCards(),
+    verify: (cubit) {
+      expect(cubit.state.cards?.single.name, 'Nubank');
+      expect(cubit.state.cardsFailed, isFalse);
+      expect(cubit.state.categories, isNull);
     },
   );
 

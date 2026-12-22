@@ -46,19 +46,45 @@ class AuthenticationService internal constructor(
     private val passwordEncoder: PasswordEncoder,
     private val accessTokens: AccessTokenIssuer,
     private val properties: TokenProperties,
+    private val throttle: LoginThrottle,
 ) {
     private val dummyPasswordHash: String = checkNotNull(passwordEncoder.encode(OpaqueTokens.generate()))
 
     @Transactional
-    fun login(email: String, password: String, deviceName: String?): AuthResult {
-        val user = users.findByEmail(normalizeEmail(email))
-        val passwordMatches =
-            password.fitsBcrypt() && passwordEncoder.matches(password, user?.passwordHash ?: dummyPasswordHash)
-        if (user == null || !passwordMatches) {
+    fun login(email: String, password: String, deviceName: String?): AuthResult =
+        startSession(verifyCredentials(email, password), deviceName)
+
+    fun verifyCredentials(email: String, password: String): User {
+        val normalized = normalizeEmail(email)
+        throttle.ensureAllowed(normalized)
+        val user = findVerified(normalized, password)
+        if (user == null) {
+            throttle.recordFailure(normalized)
             throw ApiException(ErrorCode.INVALID_CREDENTIALS)
         }
+        throttle.clear(normalized)
+        return user
+    }
+
+    private fun findVerified(normalizedEmail: String, password: String): User? {
+        val user = users.findByEmail(normalizedEmail)
+        val passwordMatches =
+            password.fitsBcrypt() && passwordEncoder.matches(password, user?.passwordHash ?: dummyPasswordHash)
+        return user?.takeIf { passwordMatches }
+    }
+
+    @Transactional(readOnly = true)
+    fun isConnectorSession(sessionId: UUID): Boolean = sessions.findByIdOrNull(sessionId)?.oauthClientId != null
+
+    @Transactional(readOnly = true)
+    fun userOf(id: UUID): User? = users.findByIdOrNull(id)
+
+    @Transactional
+    fun startSession(user: User, deviceName: String?, oauthClientId: UUID? = null): AuthResult {
         val now = Instant.now()
-        val session = sessions.save(AuthSession(user.id, deviceName?.takeIf { it.isNotBlank() }?.trim(), now))
+        val session = sessions.save(
+            AuthSession(user.id, deviceName?.takeIf { it.isNotBlank() }?.trim(), now, oauthClientId),
+        )
         return issueTokens(user, session, now)
     }
 

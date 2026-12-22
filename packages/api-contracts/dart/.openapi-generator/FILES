@@ -18,6 +18,11 @@ doc/CategoryShare.md
 doc/CategorySpending.md
 doc/ConfirmEmailRequest.md
 doc/ConfirmPasswordResetRequest.md
+doc/ConnectorAuthorizationDecision.md
+doc/ConnectorAuthorizationPreview.md
+doc/ConnectorAuthorizationRequest.md
+doc/ConnectorAuthorizationResult.md
+doc/ConnectorsApi.md
 doc/ContributionRequest.md
 doc/ErrorCode.md
 doc/Expense.md
@@ -52,6 +57,7 @@ doc/Mood.md
 doc/MoodApi.md
 doc/MoodCriteria.md
 doc/MoodReason.md
+doc/MoveExpenseRequest.md
 doc/NextMonthInstallments.md
 doc/NextMonthRecurring.md
 doc/PasswordResetRequest.md
@@ -82,6 +88,7 @@ lib/src/api/auth_api.dart
 lib/src/api/auth_web_api.dart
 lib/src/api/cards_api.dart
 lib/src/api/categories_api.dart
+lib/src/api/connectors_api.dart
 lib/src/api/expenses_api.dart
 lib/src/api/goals_api.dart
 lib/src/api/history_api.dart
@@ -109,6 +116,10 @@ lib/src/model/category_share.dart
 lib/src/model/category_spending.dart
 lib/src/model/confirm_email_request.dart
 lib/src/model/confirm_password_reset_request.dart
+lib/src/model/connector_authorization_decision.dart
+lib/src/model/connector_authorization_preview.dart
+lib/src/model/connector_authorization_request.dart
+lib/src/model/connector_authorization_result.dart
 lib/src/model/contribution_request.dart
 lib/src/model/date.dart
 lib/src/model/error_code.dart
@@ -139,6 +150,7 @@ lib/src/model/monthly_summary.dart
 lib/src/model/mood.dart
 lib/src/model/mood_criteria.dart
 lib/src/model/mood_reason.dart
+lib/src/model/move_expense_request.dart
 lib/src/model/next_month_installments.dart
 lib/src/model/next_month_recurring.dart
 lib/src/model/password_reset_request.dart

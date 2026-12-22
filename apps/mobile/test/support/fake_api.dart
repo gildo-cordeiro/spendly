@@ -124,6 +124,23 @@ class FakeReminderScheduler implements ReminderScheduler {
 
   @override
   Future<void> cancel() async {}
+
+  var reviewScheduled = false;
+  var launchedReview = false;
+  final reviewTapController = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get reviewTaps => reviewTapController.stream;
+
+  @override
+  Future<bool> launchedByReview() async => launchedReview;
+
+  @override
+  Future<void> scheduleReview(int hour, int minute) async =>
+      reviewScheduled = true;
+
+  @override
+  Future<void> cancelReview() async => reviewScheduled = false;
 }
 
 ApiClient fakeClient(FakeApi api) => ApiClient.withDio(
@@ -232,6 +249,7 @@ Map<String, Object?> expenseJson({
   'description': description,
   'amountCents': amountCents,
   'installmentCount': installmentCount,
+  'firstInstallmentNumber': 1,
   'recurring': false,
   'paymentMethod': paymentMethod,
   'date': date,
@@ -319,6 +337,7 @@ Map<String, Object?> upcomingInstallmentJson({
   'description': description,
   'number': number,
   'installmentCount': installmentCount,
+  'firstInstallmentNumber': 1,
   'amountCents': amountCents,
   'dueDate': dueDate,
   'category': category ?? categoryJson(),
@@ -424,13 +443,14 @@ Map<String, Object?> incomeJson({
   int amountCents = 500000,
   String date = '2026-12-05',
   String referenceMonth = '2026-12',
+  bool recurring = false,
 }) => {
   'id': id,
   'description': description,
   'amountCents': amountCents,
   'date': date,
   'referenceMonth': referenceMonth,
-  'recurring': false,
+  'recurring': recurring,
   'createdAt': '2026-12-05T10:00:00Z',
 };
 

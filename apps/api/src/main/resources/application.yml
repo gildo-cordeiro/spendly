@@ -1,6 +1,16 @@
 spring:
   application:
     name: spendly-api
+  ai:
+    mcp:
+      server:
+        name: spendly
+        version: 1.0.0
+        protocol: STATELESS
+        instructions: >-
+          Lança e consulta as finanças do Spendly. Pergunte se o lançamento é no perfil pessoal ou do casal
+          quando o usuário não disser. Valores em centavos. Antes de lançar compras de uma fatura, consulte
+          list_expenses para não duplicar e mostre a lista para confirmação.
   threads:
     virtual:
       enabled: true
@@ -51,6 +61,9 @@ spendly:
   auth:
     email-verification-url: ${EMAIL_VERIFICATION_URL:https://spendly-web-cgr.pages.dev/verificar-email}
     password-reset-url: ${PASSWORD_RESET_URL:https://spendly-web-cgr.pages.dev/redefinir-senha}
+  mcp:
+    consent-url: ${MCP_CONSENT_URL:}
+    public-base-url: ${MCP_PUBLIC_BASE_URL:https://spendly-api-1025715122868.southamerica-east1.run.app}
   shared-account:
     invitation-url: ${INVITATION_URL:https://spendly-web-cgr.pages.dev/convite}
   email:

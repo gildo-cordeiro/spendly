@@ -1,12 +1,13 @@
 import type { ExpenseRequest, MonthlyExpense } from '@spendly/api-client'
-import { CircleCheck, Clock, Pencil, Plus, Trash2 } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { ArrowLeftRight, CircleCheck, Clock, Pencil, Plus, Trash2 } from 'lucide-react'
+import { use, useEffect, useId, useRef, useState } from 'react'
 import type { ApiFailure } from '../../api/apiFailure'
 import { useReferenceMonth } from '../../app/useReferenceMonth'
 import { Alert, Button, Card, Select, Table, type TableColumn, TextInput } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { formatDate, todayIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
+import { type Profile, ProfileContext } from '../../profile/profileContext'
 import { formatReferenceMonth } from '../../lib/referenceMonth'
 import { useDocumentTitle } from '../auth/useDocumentTitle'
 import { ExpenseForm } from './ExpenseForm'
@@ -23,6 +24,15 @@ import { MonthTotals, MonthTotalsSkeleton, type MonthTotalsValues } from '../sum
 import { toFailure, useApiResource } from './useApiResource'
 
 export const pageSize = 20
+
+function profileName(profile: Profile) {
+  return profile === 'COUPLE' ? 'Casal' : 'Pessoal'
+}
+
+function useProfileOrDefault() {
+  const state = use(ProfileContext)
+  return { profile: state?.profile ?? 'PERSONAL', account: state?.account ?? null }
+}
 
 type Editing = { mode: 'create' } | { mode: 'edit'; row: MonthlyExpense }
 
@@ -46,6 +56,8 @@ const sortOptions: { value: SortKey; label: string }[] = [
 export function ExpensesPage() {
   useDocumentTitle('Planilha')
   const gateway = useExpensesGateway()
+  const { profile, account } = useProfileOrDefault()
+  const otherProfile = profile === 'COUPLE' ? 'PERSONAL' : 'COUPLE'
   const [month] = useReferenceMonth()
   const [filters, setFilters] = useState<ExpenseFilters>({})
   const [search, setSearch] = useState('')
@@ -54,6 +66,7 @@ export function ExpensesPage() {
   const [page, setPage] = useState(1)
   const [editing, setEditing] = useState<Editing>()
   const [deleting, setDeleting] = useState<MonthlyExpense>()
+  const [moving, setMoving] = useState<MonthlyExpense>()
   const [notice, setNotice] = useState<string>()
   const [actionError, setActionError] = useState<string>()
   const [busyRow, setBusyRow] = useState<string>()
@@ -122,6 +135,22 @@ export function ExpensesPage() {
       await gateway.createExpense(request)
       closeEditing()
       refresh('Despesa cadastrada.')
+    }
+  }
+
+  async function moveToOtherProfile(row: MonthlyExpense) {
+    const target = profile === 'COUPLE' ? 'PERSONAL' : 'COUPLE'
+    setBusyRow(rowKey(row))
+    setNotice(undefined)
+    setActionError(undefined)
+    try {
+      await gateway.moveExpense(row.expense.id, target)
+      if (editing?.mode === 'edit' && editing.row.expense.id === row.expense.id) setEditing(undefined)
+      refresh(`${row.expense.description} movida para o perfil ${profileName(target)}.`)
+    } catch (error) {
+      setActionError(toFailure(error).message)
+    } finally {
+      setBusyRow(undefined)
     }
   }
 
@@ -216,6 +245,18 @@ export function ExpensesPage() {
           >
             <Pencil className="size-4" aria-hidden="true" />
           </button>
+          {account && (
+            <button
+              type="button"
+              className={iconButtonClass}
+              aria-label={`Mover ${row.expense.description} para o ${profileName(otherProfile)}`}
+              title={`Mover para o ${profileName(otherProfile)}`}
+              disabled={busyRow === rowKey(row)}
+              onClick={() => setMoving(row)}
+            >
+              <ArrowLeftRight className="size-4" aria-hidden="true" />
+            </button>
+          )}
           <button
             type="button"
             className={cn(iconButtonClass, 'hover:bg-destructive-soft hover:text-destructive-text')}
@@ -280,6 +321,7 @@ export function ExpensesPage() {
               key={editing.mode === 'edit' ? editing.row.expense.id : 'new'}
               categories={categories.data}
               cards={cards.data}
+              cardsFailed={cards.failure !== undefined}
               expense={editing.mode === 'edit' ? editing.row.expense : undefined}
               defaultDate={defaultDateFor(month)}
               onSubmit={save}
@@ -288,6 +330,35 @@ export function ExpensesPage() {
           ) : (
             <p className="text-sm text-muted-foreground">Carregando categorias…</p>
           )}
+        </Card>
+      )}
+
+      {moving && (
+        <Card className="flex animate-in flex-col gap-4 border-accent/40 p-6 duration-300 fade-in" role="alertdialog" aria-label={`Mover ${moving.expense.description}`}>
+          <div className="flex flex-col gap-1">
+            <h2 className="text-lg font-semibold tracking-tight">Mover para o {profileName(otherProfile)}?</h2>
+            <p className="text-sm text-muted-foreground">
+              {moving.expense.description} passa a valer no perfil {profileName(otherProfile)}, com a categoria
+              {moving.expense.card ? ' e o cartão' : ''} de mesmo nome.
+              {moving.expense.card
+                ? ` Sem cartão com esse nome no ${profileName(otherProfile)}, a despesa fica sem cartão e as parcelas passam a vencer na data da compra.`
+                : ''}
+            </p>
+          </div>
+          <div className="flex flex-wrap justify-end gap-3">
+            <Button variant="secondary" onClick={() => setMoving(undefined)}>
+              Cancelar
+            </Button>
+            <Button
+              onClick={() => {
+                const row = moving
+                setMoving(undefined)
+                void moveToOtherProfile(row)
+              }}
+            >
+              Mover despesa
+            </Button>
+          </div>
         </Card>
       )}
 

@@ -6,7 +6,6 @@ import app.spendly.api.expense.domain.PaymentMethod
 import app.spendly.api.expense.repository.ExpenseInstallmentRepository
 import app.spendly.api.expense.repository.ExpenseRepository
 import app.spendly.api.income.repository.IncomeRepository
-import app.spendly.api.recurring.service.FixedIncomeService
 import app.spendly.api.sharedaccount.domain.Ownership
 import app.spendly.api.summary.service.BasisPoints
 import app.spendly.api.summary.service.CategoryShare
@@ -41,7 +40,6 @@ class HistoryService(
     private val installments: ExpenseInstallmentRepository,
     private val expenses: ExpenseRepository,
     private val incomes: IncomeRepository,
-    private val fixedIncomes: FixedIncomeService,
     private val summaries: MonthlySummaryService,
 ) {
 
@@ -51,7 +49,6 @@ class HistoryService(
             throw ApiException(ErrorCode.INVALID_PERIOD)
         }
         val due = installments.findDueBetween(owner, from.atDay(1), to.atEndOfMonth()).groupBy { YearMonth.from(it.dueDate) }
-        fixedIncomes.generateDue(owner, to)
         val incomeByMonth = incomes.findBetween(owner, from, to).groupBy { it.referenceMonth }
             .mapValues { (_, items) -> items.sumOf { it.amountCents } }
         return generateSequence(from) { it.plusMonths(1) }.takeWhile { !it.isAfter(to) }.map { month ->

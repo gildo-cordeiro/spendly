@@ -1,10 +1,11 @@
 package app.spendly.api.expense.domain
 
+import app.spendly.api.persistence.UuidEntity
+import app.spendly.api.recurring.domain.RecurringScope
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
-import jakarta.persistence.Id
 import jakarta.persistence.Table
 import java.time.Instant
 import java.time.LocalDate
@@ -17,7 +18,7 @@ class Expense(
     details: ExpenseDetails,
     now: Instant,
     sharedAccountId: UUID? = null,
-) {
+) : UuidEntity() {
     @Column(name = "registered_by", nullable = false, updatable = false)
     var registeredBy: UUID = registeredBy
         protected set
@@ -47,20 +48,20 @@ class Expense(
     var installmentCount: Int = details.installmentCount
         protected set
 
+    @Column(name = "first_installment_number", nullable = false)
+    var firstInstallmentNumber: Int = details.firstInstallmentNumber
+        protected set
+
     @Column(name = "card_id")
     var cardId: UUID? = details.cardId
         protected set
 
-    @Column(name = "shared_account_id", updatable = false)
+    @Column(name = "shared_account_id")
     var sharedAccountId: UUID? = sharedAccountId
         protected set
 
     @Column(name = "recurring_expense_id")
     var recurringExpenseId: UUID? = null
-        protected set
-
-    @Id
-    var id: UUID = UUID.randomUUID()
         protected set
 
     @Column(name = "created_at", nullable = false)
@@ -75,6 +76,13 @@ class Expense(
         this.recurringExpenseId = recurringExpenseId
     }
 
+    fun moveTo(sharedAccountId: UUID?, categoryId: UUID, cardId: UUID?, now: Instant) {
+        this.sharedAccountId = sharedAccountId
+        this.categoryId = categoryId
+        this.cardId = cardId
+        updatedAt = now
+    }
+
     fun update(details: ExpenseDetails, now: Instant) {
         categoryId = details.categoryId
         description = details.description
@@ -82,6 +90,7 @@ class Expense(
         paymentMethod = details.paymentMethod
         date = details.date
         installmentCount = details.installmentCount
+        firstInstallmentNumber = details.firstInstallmentNumber
         cardId = details.cardId
         updatedAt = now
     }
@@ -96,4 +105,6 @@ data class ExpenseDetails(
     val installmentCount: Int,
     val recurring: Boolean? = null,
     val cardId: UUID? = null,
+    val recurringScope: RecurringScope? = null,
+    val firstInstallmentNumber: Int = 1,
 )

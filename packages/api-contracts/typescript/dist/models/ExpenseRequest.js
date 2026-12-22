@@ -13,7 +13,7 @@
  * Do not edit the class manually.
  */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ExpenseRequestPaymentMethodEnum = void 0;
+exports.ExpenseRequestRecurringScopeEnum = exports.ExpenseRequestPaymentMethodEnum = exports.ExpenseRequestAmountTypeEnum = void 0;
 exports.instanceOfExpenseRequest = instanceOfExpenseRequest;
 exports.ExpenseRequestFromJSON = ExpenseRequestFromJSON;
 exports.ExpenseRequestFromJSONTyped = ExpenseRequestFromJSONTyped;
@@ -23,12 +23,26 @@ const runtime_1 = require("../runtime");
 /**
  * @export
  */
+exports.ExpenseRequestAmountTypeEnum = {
+    Total: 'TOTAL',
+    Installment: 'INSTALLMENT',
+};
+/**
+ * @export
+ */
 exports.ExpenseRequestPaymentMethodEnum = {
     Credit: 'CREDIT',
     Debit: 'DEBIT',
     Pix: 'PIX',
     Cash: 'CASH',
     Other: 'OTHER',
+};
+/**
+ * @export
+ */
+exports.ExpenseRequestRecurringScopeEnum = {
+    This: 'THIS',
+    ThisAndFollowing: 'THIS_AND_FOLLOWING',
 };
 /**
  * Check if a given object implements the ExpenseRequest interface.
@@ -57,13 +71,16 @@ function ExpenseRequestFromJSONTyped(json, ignoreDiscriminator) {
     }
     return {
         'amountCents': json['amountCents'],
+        'amountType': json['amountType'] == null ? undefined : json['amountType'],
         'cardId': json['cardId'] == null ? undefined : json['cardId'],
         'categoryId': json['categoryId'],
         'date': (json['date'] == null ? json['date'] : (0, runtime_1.parseDate)(json['date'])),
         'description': json['description'],
+        'firstInstallmentNumber': json['firstInstallmentNumber'] == null ? undefined : json['firstInstallmentNumber'],
         'installmentCount': json['installmentCount'],
         'paymentMethod': json['paymentMethod'],
         'recurring': json['recurring'] == null ? undefined : json['recurring'],
+        'recurringScope': json['recurringScope'] == null ? undefined : json['recurringScope'],
     };
 }
 function ExpenseRequestToJSON(json) {
@@ -75,12 +92,15 @@ function ExpenseRequestToJSONTyped(value, ignoreDiscriminator = false) {
     }
     return {
         'amountCents': value['amountCents'],
+        'amountType': value['amountType'],
         'cardId': value['cardId'],
         'categoryId': value['categoryId'],
         'date': value['date'] == null ? value['date'] : (0, runtime_1.serializeDate)(value['date']),
         'description': value['description'],
+        'firstInstallmentNumber': value['firstInstallmentNumber'],
         'installmentCount': value['installmentCount'],
         'paymentMethod': value['paymentMethod'],
         'recurring': value['recurring'],
+        'recurringScope': value['recurringScope'],
     };
 }

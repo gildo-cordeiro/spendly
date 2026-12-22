@@ -66,3 +66,11 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0038](0038-fixas-geradas-ao-abrir-o-mes.md) | Fixas geradas ao abrir o mês, sem limite de meses | Aceita |
 | [0039](0039-cartoes-e-fatura.md) | Cartões de crédito e data da fatura | Aceita |
 | [0040](0040-orcamento-unificado-ao-50-30-20.md) | Orçamento unificado ao 50/30/20, com a renda vinda das receitas | Aceita |
+| [0041](0041-entidades-com-id-proprio-persistable.md) | Entidades com id próprio herdam de `UuidEntity` (`Persistable`), sem `SELECT` antes do `INSERT` | Aceita |
+| [0042](0042-perfil-ativo-resolvido-em-um-lugar.md) | Perfil ativo resolvido por `@ActiveOwnership`, sem repetir `profile` nos controllers | Aceita |
+| [0043](0043-importar-despesas-das-notificacoes.md) | Importar despesas das notificações do banco (Android), via rascunhos para revisar | Aceita |
+| [0044](0044-editar-fixa-esta-ou-seguintes.md) | Editar despesa/receita fixa: só esta ou esta e as seguintes | Aceita |
+| [0045](0045-mover-despesa-entre-perfis.md) | Mover despesa entre os perfis Pessoal e Casal, mapeando categoria e cartão por nome | Aceita |
+| [0046](0046-compra-parcelada-em-andamento.md) | Compra parcelada em andamento (parcela atual) e valor informado da parcela ou do total | Aceita |
+| [0047](0047-servidor-mcp-e-login-oauth.md) | Servidor MCP na API e login OAuth próprio, reaproveitando as sessões | Aceita |
+| [0048](0048-limite-de-tentativas-de-login-no-banco.md) | Limite de tentativas de login por e-mail, guardado no banco | Aceita |

@@ -94,11 +94,14 @@ Class | Method | HTTP request | Description
 [*CategoriesApi*](doc/CategoriesApi.md) | [**listCategorySpending**](doc/CategoriesApi.md#listcategoryspending) | **GET** /v1/categories/spending | Total gasto por categoria no mês
 [*CategoriesApi*](doc/CategoriesApi.md) | [**unarchiveCategory**](doc/CategoriesApi.md#unarchivecategory) | **POST** /v1/categories/{id}/unarchive | Reativa uma categoria arquivada
 [*CategoriesApi*](doc/CategoriesApi.md) | [**updateCategory**](doc/CategoriesApi.md#updatecategory) | **PUT** /v1/categories/{id} | Altera nome, cor, ícone e grupo 50/30/20
+[*ConnectorsApi*](doc/ConnectorsApi.md) | [**decideConnectorAuthorization**](doc/ConnectorsApi.md#decideconnectorauthorization) | **POST** /v1/oauth/consent | Autoriza ou recusa o aplicativo e devolve o endereço de retorno
+[*ConnectorsApi*](doc/ConnectorsApi.md) | [**previewConnectorAuthorization**](doc/ConnectorsApi.md#previewconnectorauthorization) | **GET** /v1/oauth/consent | Mostra quem pede acesso à conta e o que será liberado
 [*ExpensesApi*](doc/ExpensesApi.md) | [**createExpense**](doc/ExpensesApi.md#createexpense) | **POST** /v1/expenses | Registra uma despesa no perfil ativo, em nome do usuário logado
 [*ExpensesApi*](doc/ExpensesApi.md) | [**deleteExpense**](doc/ExpensesApi.md#deleteexpense) | **DELETE** /v1/expenses/{id} | Exclui uma despesa e suas parcelas
 [*ExpensesApi*](doc/ExpensesApi.md) | [**getExpense**](doc/ExpensesApi.md#getexpense) | **GET** /v1/expenses/{id} | Devolve uma despesa
 [*ExpensesApi*](doc/ExpensesApi.md) | [**listDailyExpenses**](doc/ExpensesApi.md#listdailyexpenses) | **GET** /v1/expenses/daily | Lista as tarefas do dia: parcelas que vencem na data e despesas registradas nela
 [*ExpensesApi*](doc/ExpensesApi.md) | [**listExpenses**](doc/ExpensesApi.md#listexpenses) | **GET** /v1/expenses | Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
+[*ExpensesApi*](doc/ExpensesApi.md) | [**moveExpense**](doc/ExpensesApi.md#moveexpense) | **POST** /v1/expenses/{id}/move | Move a despesa do perfil ativo para o outro perfil (pessoal ou casal)
 [*ExpensesApi*](doc/ExpensesApi.md) | [**payInstallment**](doc/ExpensesApi.md#payinstallment) | **POST** /v1/expenses/{id}/installments/{number}/pay | Marca a parcela como paga
 [*ExpensesApi*](doc/ExpensesApi.md) | [**unpayInstallment**](doc/ExpensesApi.md#unpayinstallment) | **POST** /v1/expenses/{id}/installments/{number}/unpay | Volta a parcela para pendente
 [*ExpensesApi*](doc/ExpensesApi.md) | [**updateExpense**](doc/ExpensesApi.md#updateexpense) | **PUT** /v1/expenses/{id} | Altera uma despesa
@@ -148,6 +151,10 @@ Class | Method | HTTP request | Description
  - [CategorySpending](doc/CategorySpending.md)
  - [ConfirmEmailRequest](doc/ConfirmEmailRequest.md)
  - [ConfirmPasswordResetRequest](doc/ConfirmPasswordResetRequest.md)
+ - [ConnectorAuthorizationDecision](doc/ConnectorAuthorizationDecision.md)
+ - [ConnectorAuthorizationPreview](doc/ConnectorAuthorizationPreview.md)
+ - [ConnectorAuthorizationRequest](doc/ConnectorAuthorizationRequest.md)
+ - [ConnectorAuthorizationResult](doc/ConnectorAuthorizationResult.md)
  - [ContributionRequest](doc/ContributionRequest.md)
  - [ErrorCode](doc/ErrorCode.md)
  - [Expense](doc/Expense.md)
@@ -177,6 +184,7 @@ Class | Method | HTTP request | Description
  - [Mood](doc/Mood.md)
  - [MoodCriteria](doc/MoodCriteria.md)
  - [MoodReason](doc/MoodReason.md)
+ - [MoveExpenseRequest](doc/MoveExpenseRequest.md)
  - [NextMonthInstallments](doc/NextMonthInstallments.md)
  - [NextMonthRecurring](doc/NextMonthRecurring.md)
  - [PasswordResetRequest](doc/PasswordResetRequest.md)
