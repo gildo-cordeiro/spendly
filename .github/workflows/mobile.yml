@@ -16,7 +16,7 @@ on:
 
 concurrency:
   group: mobile-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -36,6 +36,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-java@v6
+        if: github.event_name != 'pull_request'
         with:
           distribution: temurin
           java-version: 17
@@ -56,6 +57,7 @@ jobs:
       - run: flutter test
 
       - name: Conferir a URL da API
+        if: github.event_name != 'pull_request'
         env:
           API_BASE_URL: ${{ vars.API_BASE_URL }}
         run: |
@@ -64,8 +66,10 @@ jobs:
             exit 1
           fi
 
+      # No PR só validamos; o APK sai depois do merge na main.
       # Uma chave fixa faz cada APK novo atualizar o instalado; com a de debug o Android recusa.
       - name: Preparar a chave de assinatura
+        if: github.event_name != 'pull_request'
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
@@ -78,6 +82,7 @@ jobs:
 
       # O Maven Central às vezes responde 429 aos runners do GitHub; tentamos de novo com espera.
       - name: Build APK
+        if: github.event_name != 'pull_request'
         env:
           API_BASE_URL: ${{ vars.API_BASE_URL }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -96,12 +101,14 @@ jobs:
           exit 1
 
       - name: Mostrar o certificado do APK
+        if: github.event_name != 'pull_request'
         run: |
           apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
           "$apksigner" verify --print-certs build/app/outputs/flutter-apk/app-release.apk \
             | grep -E "certificate (DN|SHA-256)"
 
       - uses: actions/upload-artifact@v7
+        if: github.event_name != 'pull_request'
         with:
           name: spendly-apk-${{ github.run_number }}
           path: apps/mobile/build/app/outputs/flutter-apk/app-release.apk
