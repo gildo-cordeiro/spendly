@@ -1,5 +1,6 @@
 import type { MonthlySummary } from '@spendly/api-client'
 import { Link } from 'react-router'
+import { CountUp } from '../../components/charts/CountUp'
 import { Card } from '../../components/ui'
 import { buttonVariants } from '../../components/ui/buttonVariants'
 import { cn } from '../../lib/cn'
@@ -12,7 +13,7 @@ export function BudgetOverviewCard({ summary }: { summary: MonthlySummary }) {
     return (
       <Card heading="Teto de gastos">
         <div className="flex flex-col gap-3">
-          <span className="text-3xl font-bold tabular-nums">{formatBrl(summary.totalCents)}</span>
+          <CountUp cents={summary.totalCents} className="text-3xl font-bold tabular-nums" />
           <span className="text-xs text-muted-foreground">gastos no mês</span>
           <p className="text-sm text-muted-foreground">Cadastre as receitas do mês para ver quanto já foi usado do teto de gastos (necessidades e desejos do 50/30/20).</p>
           <Link to="/planejamento" className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }), 'self-start')}>
@@ -28,7 +29,7 @@ export function BudgetOverviewCard({ summary }: { summary: MonthlySummary }) {
       <div className="flex flex-col gap-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col">
-            <span className="text-3xl font-bold tabular-nums">{formatBrl(summary.totalCents)}</span>
+            <CountUp cents={summary.totalCents} className="text-3xl font-bold tabular-nums" />
             <span className="text-sm text-muted-foreground">Gastos de {formatBrl(budget.amountCents)} de teto</span>
           </div>
           <span
@@ -49,7 +50,7 @@ export function BudgetOverviewCard({ summary }: { summary: MonthlySummary }) {
           aria-valuenow={Math.min(100, Math.round(budget.usedBasisPoints / 100))}
         >
           <div
-            className={cn('h-full rounded-full transition-[width] duration-500 ease-out', exceeded ? 'bg-destructive' : 'bg-primary')}
+            className={cn('chart-grow-x h-full rounded-full', exceeded ? 'bg-destructive' : 'bg-primary')}
             style={{ width: usageWidth(budget.usedBasisPoints) }}
           />
         </div>
@@ -69,11 +70,15 @@ export function IncomeExpenseCards({ summary }: { summary: MonthlySummary }) {
   return (
     <div className="grid grid-cols-2 gap-4">
       <Card heading="Receitas">
-        <span className="text-2xl font-bold text-success-text tabular-nums">{income === null ? '—' : formatBrl(income)}</span>
+        {income === null ? (
+          <span className="text-2xl font-bold text-success-text tabular-nums">—</span>
+        ) : (
+          <CountUp cents={income} className="text-2xl font-bold text-success-text tabular-nums" />
+        )}
         {income === null && <p className="mt-1 text-xs text-muted-foreground">Controle de receitas desligado</p>}
       </Card>
       <Card heading="Despesas">
-        <span className="text-2xl font-bold text-destructive-text tabular-nums">{formatBrl(summary.totalCents)}</span>
+        <CountUp cents={summary.totalCents} className="text-2xl font-bold text-destructive-text tabular-nums" />
       </Card>
     </div>
   )

@@ -1,9 +1,10 @@
 import type { Category, CategoryShare, MonthlySummary, RegistrantShare, UpcomingInstallment } from '@spendly/api-client'
 import { ArrowRight, CalendarClock, PieChart, Receipt, TableProperties } from 'lucide-react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { monthParam, useReferenceMonth } from '../../app/useReferenceMonth'
+import { DonutChart } from '../../components/charts/DonutChart'
 import { Card } from '../../components/ui'
 import { buttonVariants } from '../../components/ui/buttonVariants'
 import { cn } from '../../lib/cn'
@@ -100,8 +101,8 @@ function RegistrantsCard({ registrants }: { registrants: RegistrantShare[] }) {
         <p className="text-sm text-muted-foreground">Nenhuma despesa do casal neste mês.</p>
       ) : (
         <ul className="flex flex-col gap-4">
-          {registrants.map((registrant) => (
-            <li key={registrant.userId} className="flex flex-col gap-2">
+          {registrants.map((registrant, index) => (
+            <li key={registrant.userId} className="flex flex-col gap-2" style={{ '--i': index } as CSSProperties}>
               <div className="flex items-baseline justify-between gap-3">
                 <span className="truncate font-medium">{registrant.name}</span>
                 <span className="flex shrink-0 items-baseline gap-2">
@@ -111,7 +112,7 @@ function RegistrantsCard({ registrants }: { registrants: RegistrantShare[] }) {
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
                 <div
-                  className="h-full rounded-full bg-linear-to-r from-primary to-accent transition-[width] duration-500 ease-out"
+                  className="chart-grow-x h-full rounded-full bg-linear-to-r from-primary to-accent"
                   style={{ width: shareWidth(registrant.shareBasisPoints) }}
                 />
               </div>
@@ -135,9 +136,21 @@ function CategoriesCard({ summary }: { summary: MonthlySummary }) {
         />
       ) : (
         <>
+          <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <DonutChart
+              centerLabel="Categorias"
+              slices={summary.byCategory.map((share) => ({
+                key: share.category.id,
+                label: share.category.name,
+                basisPoints: share.shareBasisPoints,
+                color: hasCategoryColor(share.category.color) ? share.category.color : 'var(--primary)',
+              }))}
+            />
+            <p className="text-sm text-muted-foreground">Participação de cada categoria nas despesas do mês.</p>
+          </div>
           <ul className="flex flex-col gap-4">
-            {summary.byCategory.map((share) => (
-              <CategoryRow key={share.category.id} share={share} />
+            {summary.byCategory.map((share, index) => (
+              <CategoryRow key={share.category.id} share={share} index={index} />
             ))}
           </ul>
           <div className="mt-5 flex justify-end">
@@ -149,10 +162,10 @@ function CategoriesCard({ summary }: { summary: MonthlySummary }) {
   )
 }
 
-function CategoryRow({ share }: { share: CategoryShare }) {
+function CategoryRow({ share, index }: { share: CategoryShare; index: number }) {
   const { category } = share
   return (
-    <li className="flex flex-col gap-2">
+    <li className="flex flex-col gap-2" style={{ '--i': index } as CSSProperties}>
       <div className="flex items-baseline justify-between gap-3">
         <span className="flex min-w-0 items-center gap-2.5">
           <CategoryDot category={category} />
@@ -172,7 +185,7 @@ function CategoryRow({ share }: { share: CategoryShare }) {
       <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
         <div
           className={cn(
-            'h-full rounded-full transition-[width] duration-500 ease-out',
+            'chart-grow-x h-full rounded-full',
             !hasCategoryColor(category.color) && 'bg-linear-to-r from-primary to-accent',
           )}
           style={{ width: shareWidth(share.shareBasisPoints), ...categoryBackground(category.color) }}
@@ -205,11 +218,11 @@ function BudgetGroupsCard({ summary }: { summary: MonthlySummary }) {
           <div className="flex h-3 gap-0.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
             {groups
               .filter((group) => group.shareBasisPoints > 0)
-              .map((group) => (
+              .map((group, index) => (
                 <div
                   key={group.budgetGroup}
-                  className={cn('h-full transition-[width] duration-500 ease-out', budgetGroupTones[group.budgetGroup])}
-                  style={{ width: shareWidth(group.shareBasisPoints) }}
+                  className={cn('chart-grow-x h-full', budgetGroupTones[group.budgetGroup])}
+                  style={{ width: shareWidth(group.shareBasisPoints), '--i': index } as CSSProperties}
                 />
               ))}
           </div>
