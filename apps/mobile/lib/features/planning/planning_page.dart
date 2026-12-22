@@ -218,27 +218,42 @@ class _PlanSectionState extends State<_PlanSection> {
           ),
           const SizedBox(height: SpendlySpacing.md),
           for (final group in indicators) _GroupUsage(group: group),
+          if ((plan?.unclassifiedCents ?? 0) > 0)
+            Padding(
+              padding: const EdgeInsets.only(bottom: SpendlySpacing.md),
+              child: Text(
+                'Sem classificação: ${formatBrl(plan!.unclassifiedCents)}',
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: context.palette.textSecondary),
+              ),
+            ),
           const Divider(height: SpendlySpacing.lg),
-          InkWell(
-            onTap: () => setState(() => _adjusting = !_adjusting),
-            borderRadius: BorderRadius.circular(SpendlySpacing.radiusSm),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: SpendlySpacing.sm),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      _adjusting ? 'Fechar' : 'Ajustar percentuais',
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
+          Semantics(
+            button: true,
+            expanded: _adjusting,
+            child: InkWell(
+              onTap: () => setState(() => _adjusting = !_adjusting),
+              borderRadius: BorderRadius.circular(SpendlySpacing.radiusSm),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: SpendlySpacing.minTouchTarget,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _adjusting ? 'Fechar' : 'Ajustar percentuais',
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                       ),
                     ),
-                  ),
-                  Icon(
-                    _adjusting ? Icons.expand_less : Icons.expand_more,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                ],
+                    Icon(
+                      _adjusting ? Icons.expand_less : Icons.expand_more,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

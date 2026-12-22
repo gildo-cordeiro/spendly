@@ -147,4 +147,23 @@ void main() {
     expect(find.textContaining('Nenhuma receita em'), findsOneWidget);
     expect(find.text('Controlar receitas'), findsNothing);
   });
+
+  testWidgets('mostra o uso de cada grupo e o que está sem classificação', (
+    tester,
+  ) async {
+    api.on(
+      'GET /v1/plans/2026-12',
+      (_) => (200, planJson(unclassifiedCents: 12000)),
+    );
+
+    await pumpPage(tester);
+
+    expect(find.text('Necessidades'), findsOneWidget);
+    expect(find.text('110% usado'), findsOneWidget);
+    expect(find.text('Sem classificação: R\$ 120,00'), findsOneWidget);
+    final bars = tester.widgetList<LinearProgressIndicator>(
+      find.byType(LinearProgressIndicator),
+    );
+    expect(bars.map((bar) => bar.value), everyElement(inInclusiveRange(0, 1)));
+  });
 }

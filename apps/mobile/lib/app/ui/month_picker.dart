@@ -19,7 +19,7 @@ class MonthPicker extends StatelessWidget {
   final ReferenceMonth? min;
   final ReferenceMonth? max;
 
-  /// Mostra o mês abreviado ("dez. 2026"), para caber numa `AppBar`.
+  /// Mostra o mês abreviado ("dez. 2026"), para caber ao lado de outros controles.
   final bool compact;
 
   @override

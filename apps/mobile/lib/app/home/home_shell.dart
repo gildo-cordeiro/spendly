@@ -199,7 +199,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                   SpendlySpacing.lg,
                   SpendlySpacing.sm,
                 ),
-                child: Row(
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: SpendlySpacing.sm,
+                  runSpacing: SpendlySpacing.xs,
                   children: [
                     DecoratedBox(
                       decoration: ShapeDecoration(
@@ -213,13 +217,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                         onChanged: (month) => setState(() => _month = month),
                       ),
                     ),
-                    const SizedBox(width: SpendlySpacing.sm),
-                    const Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: ProfileSelector(compact: true),
-                      ),
-                    ),
+                    const ProfileSelector(compact: true),
                   ],
                 ),
               )
