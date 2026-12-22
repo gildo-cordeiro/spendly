@@ -136,7 +136,7 @@ class SecurityConfig {
     fun passwordEncoder(): PasswordEncoder = BCryptPasswordEncoder()
 
     @Bean
-    fun corsConfigurationSource(properties: CorsProperties): CorsConfigurationSource {
+    fun corsConfigurationSource(properties: CorsProperties, oauth: OAuthProperties): CorsConfigurationSource {
         val config = CorsConfiguration().apply {
             allowedOrigins = properties.allowedOrigins
             allowedMethods = listOf("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
@@ -144,6 +144,16 @@ class SecurityConfig {
             allowCredentials = false
             setMaxAge(Duration.ofHours(1))
         }
-        return UrlBasedCorsConfigurationSource().apply { registerCorsConfiguration("/**", config) }
+        // O navegador envia Origin ao postar o formulário de login do conector; atrás do Cloud Run a API vê http e
+        // trata a própria origem https como outra, então ela precisa constar só nesta rota.
+        val loginForm = CorsConfiguration().apply {
+            allowedOrigins = listOf(oauth.publicBaseUrl.let { "${it.scheme}://${it.authority}" })
+            allowedMethods = listOf("GET", "POST")
+            allowCredentials = false
+        }
+        return UrlBasedCorsConfigurationSource().apply {
+            registerCorsConfiguration("/oauth/authorize", loginForm)
+            registerCorsConfiguration("/**", config)
+        }
     }
 }

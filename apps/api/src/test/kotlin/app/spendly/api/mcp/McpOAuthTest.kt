@@ -140,6 +140,32 @@ class McpOAuthTest(
         }.andExpect { status { isBadRequest() }; jsonPath("$.error") { value("invalid_redirect_uri") } }
     }
 
+    @Test
+    fun `formulario de login enviado pelo navegador com Origin da propria API passa pelo CORS`() {
+        val clientId = registerClient()
+        val apiOrigin = "https://spendly-api-1025715122868.southamerica-east1.run.app"
+        mvc.post("/oauth/authorize") {
+            header("Origin", apiOrigin)
+            contentType = MediaType.APPLICATION_FORM_URLENCODED
+            content = authorizeBody(clientId) + "&email=gildo@example.com&password=senha-forte-123&action=approve"
+        }.andExpect { status { isFound() } }
+    }
+
+    @Test
+    fun `outra origem continua barrada no login e no resto da API`() {
+        val clientId = registerClient()
+        mvc.post("/oauth/authorize") {
+            header("Origin", "https://evil.example")
+            contentType = MediaType.APPLICATION_FORM_URLENCODED
+            content = authorizeBody(clientId) + "&email=gildo@example.com&password=senha-forte-123&action=approve"
+        }.andExpect { status { isForbidden() } }
+        mvc.post("/v1/auth/login") {
+            header("Origin", "https://spendly-api-1025715122868.southamerica-east1.run.app")
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"email":"gildo@example.com","password":"senha-forte-123"}"""
+        }.andExpect { status { isForbidden() } }
+    }
+
     private fun registerClient(): String {
         val body = mvc.post("/oauth/register") {
             contentType = MediaType.APPLICATION_JSON
