@@ -48,6 +48,8 @@ class McpToolsTest(
         jdbc.update("delete from recurring_expenses")
         jdbc.update("delete from recurring_incomes")
         jdbc.update("delete from monthly_plans")
+        jdbc.update("delete from goal_contributions")
+        jdbc.update("delete from goals")
         jdbc.update("delete from cards")
         jdbc.update("delete from categories")
         jdbc.update("delete from users")
@@ -57,24 +59,68 @@ class McpToolsTest(
     fun `cada ferramenta funciona com argumentos que seguem o esquema publicado`() {
         val category = categoryOf(gildo)
         val expense = """{"description":"Cafe","amountCents":900,"categoryId":"$category","paymentMethod":"PIX","date":"2026-12-10"}"""
-        val calls = mapOf(
-            "list_categories" to """{"profile":"PERSONAL","kind":"EXPENSE"}""",
-            "list_cards" to """{"profile":"PERSONAL"}""",
-            "list_expenses" to """{"profile":"PERSONAL","month":"2026-12"}""",
-            "create_expense" to """{"profile":"PERSONAL","expense":$expense}""",
-            "create_expenses" to """{"profile":"PERSONAL","items":[${expense.replace("Cafe", "Pao")}]}""",
-            "create_income" to """{"profile":"PERSONAL","description":"Salario","amountCents":500000,"date":"2026-12-05"}""",
-            "get_monthly_summary" to """{"profile":"PERSONAL","month":"2026-12"}""",
-        )
         val tools = rpc("tools/list", "{}")["result"]["tools"]
         val schemas = (0 until tools.size()).associate { tools[it]["name"].asString() to tools[it]["inputSchema"] }
-        kotlin.test.assertEquals(calls.keys, schemas.keys)
-        calls.forEach { (tool, arguments) ->
+        val exercised = mutableSetOf<String>()
+        fun run(tool: String, arguments: String): JsonNode {
             val args = json.readTree(arguments)
             kotlin.test.assertTrue(conforms(args, schemas.getValue(tool)), "$tool: $arguments fora do esquema ${schemas[tool]}")
             val result = call(tool, arguments)
             kotlin.test.assertNotEquals(true, result["isError"]?.asBoolean(), "$tool: $result")
+            exercised += tool
+            val text = result["content"][0]["text"].asString()
+            return if (text.startsWith("{") || text.startsWith("[")) json.readTree(text) else json.readTree("{}")
         }
+        val p = """"profile":"PERSONAL""""
+
+        run("list_categories", """{$p,"kind":"EXPENSE","includeArchived":true}""")
+        run("list_cards", """{$p,"includeArchived":false}""")
+        val card = run("create_card", """{$p,"name":"Itau","brand":"VISA","color":"#112233","closingDay":22,"dueDay":5,"lastDigits":"9901"}""")["id"].asString()
+        run("update_card", """{$p,"id":"$card","dueDay":6}""")
+        run("archive_card", """{$p,"id":"$card"}""")
+        run("unarchive_card", """{$p,"id":"$card"}""")
+
+        val created = run("create_category", """{$p,"name":"Pets","color":"#445566","icon":"pets","budgetGroup":"NEEDS"}""")["id"].asString()
+        run("update_category", """{$p,"id":"$created","name":"Bichos"}""")
+        run("archive_category", """{$p,"id":"$created"}""")
+        run("unarchive_category", """{$p,"id":"$created"}""")
+        run("get_category_spending", """{$p,"month":"2026-12"}""")
+        run("delete_category", """{$p,"id":"$created"}""")
+
+        val first = run("create_expense", """{$p,"expense":$expense}""")["id"].asString()
+        run("create_expenses", """{$p,"items":[${expense.replace("Cafe", "Pao")}]}""")
+        run("list_expenses", """{$p,"month":"2026-12"}""")
+        run("list_daily_expenses", """{$p,"date":"2026-12-10"}""")
+        run("get_expense", """{$p,"id":"$first"}""")
+        run("update_expense", """{$p,"id":"$first","changes":{"description":"Cafe da manha"}}""")
+        run("pay_installment", """{$p,"id":"$first","number":1}""")
+        run("unpay_installment", """{$p,"id":"$first","number":1}""")
+        run("delete_expense", """{$p,"id":"$first"}""")
+
+        val income = run("create_income", """{$p,"description":"Salario","amountCents":500000,"date":"2026-12-05"}""")["id"].asString()
+        run("list_incomes", """{$p,"month":"2026-12"}""")
+        run("update_income", """{$p,"id":"$income","amountCents":510000}""")
+        run("delete_income", """{$p,"id":"$income"}""")
+
+        run("get_monthly_summary", """{$p,"month":"2026-12"}""")
+        run("set_plan", """{$p,"month":"2026-12","needsBasisPoints":5000,"wantsBasisPoints":3000,"savingsBasisPoints":2000}""")
+        run("get_plan", """{$p,"month":"2026-12"}""")
+        run("repeat_previous_plan", """{$p,"month":"2027-01"}""")
+        run("delete_plan", """{$p,"month":"2026-12"}""")
+        run("get_history", """{$p,"from":"2026-10","to":"2026-12"}""")
+        run("get_month_distribution", """{$p,"month":"2026-12"}""")
+
+        val goal = run("create_goal", """{$p,"name":"Viagem","targetCents":1000000,"deadline":"2027-12-31"}""")["goal"]["id"].asString()
+        run("list_goals", """{$p}""")
+        run("get_goal", """{$p,"id":"$goal"}""")
+        run("update_goal", """{$p,"id":"$goal","targetCents":1200000}""")
+        val withContribution = run("add_goal_contribution", """{$p,"id":"$goal","amountCents":50000,"date":"2026-12-10"}""")
+        val contribution = withContribution["contributions"][0]["id"].asString()
+        run("remove_goal_contribution", """{$p,"id":"$goal","contributionId":"$contribution"}""")
+        run("archive_goal", """{$p,"id":"$goal"}""")
+        run("unarchive_goal", """{$p,"id":"$goal"}""")
+
+        kotlin.test.assertEquals(setOf("move_expense"), schemas.keys - exercised)
     }
 
     @Test
@@ -111,13 +157,8 @@ class McpToolsTest(
     fun `lista as ferramentas`() {
         val tools = rpc("tools/list", "{}")["result"]["tools"]
         val names = (0 until tools.size()).map { tools[it]["name"].asString() }
-        kotlin.test.assertEquals(
-            setOf(
-                "list_categories", "list_cards", "list_expenses", "create_expense", "create_expenses",
-                "create_income", "get_monthly_summary",
-            ),
-            names.toSet(),
-        )
+        kotlin.test.assertEquals(41, names.toSet().size)
+        kotlin.test.assertTrue(names.none { it.contains("password") || it.contains("session") || it.contains("invite") })
     }
 
     @Test
@@ -130,6 +171,88 @@ class McpToolsTest(
         )
         kotlin.test.assertNotEquals(true, result["isError"]?.asBoolean(), result.toString())
         kotlin.test.assertEquals(1, jdbc.queryForObject<Int>("select count(*) from expenses"))
+    }
+
+    @Test
+    fun `inclui parcelas anteriores de uma compra em andamento`() {
+        val created = call(
+            "create_expense",
+            """{"profile":"PERSONAL","expense":{"description":"Notebook","amountCents":30000,
+            "categoryId":"${categoryOf(gildo)}","paymentMethod":"CREDIT","date":"2026-12-10",
+            "installmentCount":3,"firstInstallmentNumber":3}}""",
+        )
+        val id = json.readTree(created["content"][0]["text"].asString())["id"].asString()
+        kotlin.test.assertEquals(1, jdbc.queryForObject<Int>("select count(*) from expense_installments"))
+
+        val updated = call(
+            "update_expense",
+            """{"profile":"PERSONAL","id":"$id","changes":{"firstInstallmentNumber":1,"date":"2026-10-10"}}""",
+        )
+        kotlin.test.assertNotEquals(true, updated["isError"]?.asBoolean(), updated.toString())
+        kotlin.test.assertEquals(3, jdbc.queryForObject<Int>("select count(*) from expense_installments"))
+
+        call("pay_installment", """{"profile":"PERSONAL","id":"$id","number":1}""")
+        val blocked = call("update_expense", """{"profile":"PERSONAL","id":"$id","changes":{"amountCents":999}}""")
+        kotlin.test.assertEquals(true, blocked["isError"]?.asBoolean(), blocked.toString())
+        val refused = call("delete_expense", """{"profile":"PERSONAL","id":"$id"}""")
+        kotlin.test.assertEquals(true, refused["isError"]?.asBoolean(), refused.toString())
+    }
+
+    @Test
+    fun `outro usuario nao enxerga nem altera dados alheios`() {
+        val id = json.readTree(
+            call(
+                "create_expense",
+                """{"profile":"PERSONAL","expense":{"description":"Cafe","amountCents":900,
+                "categoryId":"${categoryOf(gildo)}","paymentMethod":"PIX","date":"2026-12-10"}}""",
+            )["content"][0]["text"].asString(),
+        )["id"].asString()
+        val other = register("Outra", "outra@example.com")
+        listOf(
+            "update_expense" to """{"profile":"PERSONAL","id":"$id","changes":{"description":"X"}}""",
+            "delete_expense" to """{"profile":"PERSONAL","id":"$id"}""",
+            "get_expense" to """{"profile":"PERSONAL","id":"$id"}""",
+            "delete_category" to """{"profile":"PERSONAL","id":"${categoryOf(gildo)}"}""",
+        ).forEach { (tool, args) ->
+            val result = call(tool, args, other)
+            kotlin.test.assertEquals(true, result["isError"]?.asBoolean(), "$tool: $result")
+        }
+        kotlin.test.assertEquals(1, jdbc.queryForObject<Int>("select count(*) from expenses"))
+    }
+
+    @Test
+    fun `campos omitidos nao mudam e troca de pagamento tira o cartao`() {
+        val card = json.readTree(
+            call("create_card", """{"profile":"PERSONAL","name":"Itau","brand":"VISA","color":"#112233","closingDay":22,"dueDay":5}""")["content"][0]["text"].asString(),
+        )["id"].asString()
+        val id = json.readTree(
+            call(
+                "create_expense",
+                """{"profile":"PERSONAL","expense":{"description":"Tenis","amountCents":30000,
+                "categoryId":"${categoryOf(gildo)}","paymentMethod":"CREDIT","date":"2026-12-10","cardId":"$card"}}""",
+            )["content"][0]["text"].asString(),
+        )["id"].asString()
+        val renamed = call("update_expense", """{"profile":"PERSONAL","id":"$id","changes":{"description":"Tenis novo"}}""")
+        kotlin.test.assertNotEquals(true, renamed["isError"]?.asBoolean(), renamed.toString())
+        kotlin.test.assertEquals(30000L, jdbc.queryForObject<Long>("select amount_cents from expenses"))
+        kotlin.test.assertEquals(card, jdbc.queryForObject<UUID>("select card_id from expenses").toString())
+
+        val pix = call("update_expense", """{"profile":"PERSONAL","id":"$id","changes":{"paymentMethod":"PIX"}}""")
+        kotlin.test.assertNotEquals(true, pix["isError"]?.asBoolean(), pix.toString())
+        kotlin.test.assertEquals(0, jdbc.queryForObject<Int>("select count(*) from expenses where card_id is not null"))
+    }
+
+    @Test
+    fun `mover para o casal sem conta compartilhada e recusado`() {
+        val id = json.readTree(
+            call(
+                "create_expense",
+                """{"profile":"PERSONAL","expense":{"description":"Cafe","amountCents":900,
+                "categoryId":"${categoryOf(gildo)}","paymentMethod":"PIX","date":"2026-12-10"}}""",
+            )["content"][0]["text"].asString(),
+        )["id"].asString()
+        val result = call("move_expense", """{"profile":"PERSONAL","id":"$id","targetProfile":"COUPLE"}""")
+        kotlin.test.assertEquals(true, result["isError"]?.asBoolean(), result.toString())
     }
 
     @Test
@@ -182,12 +305,12 @@ class McpToolsTest(
         }.andExpect { status { isUnauthorized() } }
     }
 
-    private fun call(tool: String, arguments: String): JsonNode =
-        rpc("tools/call", """{"name":"$tool","arguments":$arguments}""")["result"]
+    private fun call(tool: String, arguments: String, user: UUID = gildo): JsonNode =
+        rpc("tools/call", """{"name":"$tool","arguments":$arguments}""", user)["result"]
 
-    private fun rpc(method: String, params: String): JsonNode {
+    private fun rpc(method: String, params: String, user: UUID = gildo): JsonNode {
         val body = mvc.post("/mcp") {
-            with(jwt().jwt { it.subject(gildo.toString()) })
+            with(jwt().jwt { it.subject(user.toString()) })
             contentType = MediaType.APPLICATION_JSON
             headers { set("Accept", "application/json, text/event-stream") }
             content = """{"jsonrpc":"2.0","id":1,"method":"$method","params":$params}"""
