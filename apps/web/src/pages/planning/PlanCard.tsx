@@ -56,24 +56,24 @@ export function PlanCard({ month, plan, actions }: PlanCardProps) {
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-4">
           <PlanTotals plan={plan} />
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-3 gap-3 sm:gap-4">
             <TextInput label="Necessidades (%)" inputMode="decimal" value={needs} onChange={(e) => setNeeds(e.target.value)} disabled={actions.busy} />
             <TextInput label="Desejos (%)" inputMode="decimal" value={wants} onChange={(e) => setWants(e.target.value)} disabled={actions.busy} />
             <TextInput label="Poupança (%)" inputMode="decimal" value={savings} onChange={(e) => setSavings(e.target.value)} disabled={actions.busy} />
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <Button disabled={!valid || actions.busy} onClick={save}>
               Salvar planejamento
             </Button>
             <Button
-              variant="secondary"
+              variant="ghost"
               disabled={actions.busy}
               onClick={() => actions.run(() => gateway.repeatPreviousPlan(month), 'Planejamento repetido do mês anterior.')}
             >
               Repetir do mês anterior
             </Button>
             <Button
-              variant="secondary"
+              variant="ghost"
               disabled={actions.busy}
               onClick={() => actions.run(() => gateway.setMonthlyPlan(month, {}), 'Percentuais voltaram para 50/30/20.')}
             >
@@ -81,6 +81,7 @@ export function PlanCard({ month, plan, actions }: PlanCardProps) {
             </Button>
           </div>
         </div>
+        <hr className="border-border/60" />
         {plan.incomeCents > 0 ? (
           <Indicators plan={plan} />
         ) : (
@@ -93,14 +94,16 @@ export function PlanCard({ month, plan, actions }: PlanCardProps) {
 
 function PlanTotals({ plan }: { plan: MonthlyPlan }) {
   return (
-    <dl className="grid gap-4 sm:grid-cols-2">
-      <div className="flex flex-col">
-        <dt className="text-sm text-muted-foreground">Renda do mês (soma das receitas)</dt>
+    <dl className="grid gap-3 sm:grid-cols-2">
+      <div className="flex flex-col gap-0.5 rounded-xl bg-secondary px-4 py-3">
+        <dt className="text-sm text-muted-foreground">Renda do mês</dt>
         <dd className="text-2xl font-bold tabular-nums">{formatBrl(plan.incomeCents)}</dd>
+        <dd className="text-xs text-muted-foreground">soma das receitas</dd>
       </div>
-      <div className="flex flex-col">
-        <dt className="text-sm text-muted-foreground">Teto de gastos (necessidades + desejos)</dt>
+      <div className="flex flex-col gap-0.5 rounded-xl bg-secondary px-4 py-3">
+        <dt className="text-sm text-muted-foreground">Teto de gastos</dt>
         <dd className="text-2xl font-bold tabular-nums">{formatBrl(plan.spendingCeilingCents)}</dd>
+        <dd className="text-xs text-muted-foreground">necessidades + desejos</dd>
       </div>
     </dl>
   )

@@ -23,7 +23,7 @@ export function IncomeCard({ month, incomes, categories, actions }: IncomeCardPr
   }
 
   return (
-    <Card heading="Receitas">
+    <Card heading="Receitas" className="desk:col-span-2">
       <div className="flex flex-col gap-4">
         {incomes.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nenhuma receita neste mês. Use o botão + para lançar uma.</p>
