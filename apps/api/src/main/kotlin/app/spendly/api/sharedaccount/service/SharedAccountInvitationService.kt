@@ -127,9 +127,11 @@ class SharedAccountInvitationService internal constructor(
     private fun usable(userId: UUID, token: String): SharedAccountInvitation {
         val invitation = invitations.findByTokenHash(OpaqueTokens.hash(token))
             ?: throw ApiException(ErrorCode.INVALID_INVITATION)
+        val user = user(userId)
         val valid = invitation.status == InvitationStatus.PENDING &&
             invitation.expiresAt.isAfter(Instant.now()) &&
-            invitation.email == normalizeEmail(user(userId).email)
+            user.isEmailVerified &&
+            invitation.email == normalizeEmail(user.email)
         if (!valid) throw ApiException(ErrorCode.INVALID_INVITATION)
         return invitation
     }
