@@ -4,14 +4,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendly_api/spendly_api.dart';
 
-import '../../app/ui/ui.dart';
 import '../../core/api/api_failure.dart';
 import '../../core/date/reference_month.dart';
 import '../../core/expenses/expense_repository.dart';
-import '../../core/format/money_format.dart';
 import '../../core/notification_import/notification_import_service.dart';
 import '../expenses/expense_actions.dart';
 import '../notification_import/notification_import_page.dart';
+import 'notifications_page.dart';
 
 class NotificationsBell extends StatefulWidget {
   const NotificationsBell({this.service, this.now = DateTime.now, super.key});
@@ -28,6 +27,7 @@ class _NotificationsBellState extends State<NotificationsBell>
   StreamSubscription<void>? _importUpdates;
   StreamSubscription<void>? _expenseChanges;
   var _request = 0;
+  final _version = ValueNotifier(0);
   var _toReview = 0;
   var _dueToday = <MonthlyExpense>[];
 
@@ -53,6 +53,7 @@ class _NotificationsBellState extends State<NotificationsBell>
   void dispose() {
     unawaited(_importUpdates?.cancel());
     unawaited(_expenseChanges?.cancel());
+    _version.dispose();
     super.dispose();
   }
 
@@ -80,30 +81,32 @@ class _NotificationsBellState extends State<NotificationsBell>
         _toReview = toReview;
         _dueToday = due;
       });
+      _version.value++;
     }
   }
 
   Future<void> _open() async {
     await _load();
     if (!mounted) return;
-    final choice = await showModalBottomSheet<_Choice>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (_) =>
-          _NotificationsSheet(toReview: _toReview, dueToday: _dueToday),
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => ListenableBuilder(
+          listenable: _version,
+          builder: (_, _) => NotificationsPage(
+            toReview: _toReview,
+            dueToday: _dueToday,
+            onOpenReview: _openReview,
+            onOpenExpense: openExpenseDetails,
+          ),
+        ),
+      ),
     );
-    if (!mounted) return;
-    switch (choice) {
-      case _OpenReview():
-        final service = widget.service;
-        if (service != null) {
-          await NotificationImportPage.open(context, service);
-        }
-      case _OpenExpense(:final expense):
-        openExpenseDetails(expense);
-      case null:
-        break;
+  }
+
+  Future<void> _openReview() async {
+    final service = widget.service;
+    if (service != null) {
+      await NotificationImportPage.open(context, service);
     }
   }
 
@@ -116,86 +119,6 @@ class _NotificationsBellState extends State<NotificationsBell>
         isLabelVisible: _count > 0,
         label: Text('$_count'),
         child: const Icon(Icons.notifications_outlined),
-      ),
-    );
-  }
-}
-
-sealed class _Choice {
-  const _Choice();
-}
-
-class _OpenReview extends _Choice {
-  const _OpenReview();
-}
-
-class _OpenExpense extends _Choice {
-  const _OpenExpense(this.expense);
-
-  final Expense expense;
-}
-
-class _NotificationsSheet extends StatelessWidget {
-  const _NotificationsSheet({required this.toReview, required this.dueToday});
-
-  final int toReview;
-  final List<MonthlyExpense> dueToday;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final empty = toReview == 0 && dueToday.isEmpty;
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          SpendlySpacing.xl,
-          0,
-          SpendlySpacing.xl,
-          SpendlySpacing.lg,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Notificações', style: textTheme.titleMedium),
-            const SizedBox(height: SpendlySpacing.sm),
-            if (empty)
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: SpendlySpacing.lg,
-                ),
-                child: Text(
-                  'Nada novo por aqui.',
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: context.palette.textSecondary,
-                  ),
-                ),
-              ),
-            if (toReview > 0)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.fact_check_outlined),
-                title: const Text('Para revisar'),
-                subtitle: Text(
-                  toReview == 1
-                      ? '1 compra lida das notificações do banco'
-                      : '$toReview compras lidas das notificações do banco',
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).pop(const _OpenReview()),
-              ),
-            for (final item in dueToday)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.event_outlined),
-                title: Text('Vence hoje: ${item.expense.description}'),
-                subtitle: Text(formatBrl(item.installment.amountCents)),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () =>
-                    Navigator.of(context).pop(_OpenExpense(item.expense)),
-              ),
-          ],
-        ),
       ),
     );
   }
