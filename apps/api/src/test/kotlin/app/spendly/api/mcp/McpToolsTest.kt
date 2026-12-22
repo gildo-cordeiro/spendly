@@ -44,9 +44,67 @@ class McpToolsTest(
         jdbc.update("delete from email_verification_tokens")
         jdbc.update("delete from expense_installments")
         jdbc.update("delete from expenses")
+        jdbc.update("delete from incomes")
+        jdbc.update("delete from recurring_expenses")
+        jdbc.update("delete from recurring_incomes")
+        jdbc.update("delete from monthly_plans")
         jdbc.update("delete from cards")
         jdbc.update("delete from categories")
         jdbc.update("delete from users")
+    }
+
+    @Test
+    fun `cada ferramenta funciona com argumentos que seguem o esquema publicado`() {
+        val category = categoryOf(gildo)
+        val expense = """{"description":"Cafe","amountCents":900,"categoryId":"$category","paymentMethod":"PIX","date":"2026-12-10"}"""
+        val calls = mapOf(
+            "list_categories" to """{"profile":"PERSONAL","kind":"EXPENSE"}""",
+            "list_cards" to """{"profile":"PERSONAL"}""",
+            "list_expenses" to """{"profile":"PERSONAL","month":"2026-12"}""",
+            "create_expense" to """{"profile":"PERSONAL","expense":$expense}""",
+            "create_expenses" to """{"profile":"PERSONAL","items":[${expense.replace("Cafe", "Pao")}]}""",
+            "create_income" to """{"profile":"PERSONAL","description":"Salario","amountCents":500000,"date":"2026-12-05"}""",
+            "get_monthly_summary" to """{"profile":"PERSONAL","month":"2026-12"}""",
+        )
+        val tools = rpc("tools/list", "{}")["result"]["tools"]
+        val schemas = (0 until tools.size()).associate { tools[it]["name"].asString() to tools[it]["inputSchema"] }
+        kotlin.test.assertEquals(calls.keys, schemas.keys)
+        calls.forEach { (tool, arguments) ->
+            val args = json.readTree(arguments)
+            kotlin.test.assertTrue(conforms(args, schemas.getValue(tool)), "$tool: $arguments fora do esquema ${schemas[tool]}")
+            val result = call(tool, arguments)
+            kotlin.test.assertNotEquals(true, result["isError"]?.asBoolean(), "$tool: $result")
+        }
+    }
+
+    @Test
+    fun `mes invalido responde erro claro`() {
+        val result = call("list_expenses", """{"profile":"PERSONAL","month":"dezembro"}""")
+        kotlin.test.assertEquals(true, result["isError"]?.asBoolean())
+    }
+
+    private fun conforms(value: JsonNode, schema: JsonNode): Boolean {
+        schema["anyOf"]?.let { options -> return (0 until options.size()).any { conforms(value, options[it]) } }
+        val declared = schema["type"]
+        val types = when {
+            declared == null -> return true
+            declared.isArray -> (0 until declared.size()).map { declared[it].asString() }
+            else -> listOf(declared.asString())
+        }
+        return types.any { type ->
+            when (type) {
+                "null" -> value.isNull
+                "string" -> value.isString && (schema["enum"]?.let { e -> (0 until e.size()).any { e[it].asString() == value.asString() } } ?: true)
+                "integer" -> value.isIntegralNumber
+                "number" -> value.isNumber
+                "boolean" -> value.isBoolean
+                "array" -> value.isArray && (0 until value.size()).all { conforms(value[it], schema["items"] ?: return@all true) }
+                "object" -> value.isObject && value.propertyNames().all { name ->
+                    schema["properties"]?.get(name)?.let { conforms(value[name], it) } ?: true
+                } && (schema["required"]?.let { req -> (0 until req.size()).all { value.has(req[it].asString()) } } ?: true)
+                else -> false
+            }
+        }
     }
 
     @Test
