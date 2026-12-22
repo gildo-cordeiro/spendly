@@ -12,6 +12,10 @@ workflow manualmente (**Actions → Run workflow**) na `main`. Depois de cadastr
 | `mobile.yml` | `apps/mobile/**` | analyze, formatação, testes | APK assinado com a chave fixa, como artefato do workflow, só após o merge na `main` (o PR roda só formatação, analyze e testes) |
 | `supabase-keepalive.yml` | agenda (a cada 3 dias) ou manual | — | `GET /health` da API |
 
+O build da imagem da API usa Buildx com cache de camadas no GitHub Actions (gratuito), então as
+dependências do Gradle só são baixadas de novo quando os arquivos de build mudam. Se o download
+ainda falhar (limite 429 do Maven Central), o deploy espera 1 minuto e tenta mais uma vez.
+
 Os jobs de deploy verificam se a configuração existe. Enquanto ela não for cadastrada,
 eles são pulados com um aviso, sem falhar o workflow.
 
