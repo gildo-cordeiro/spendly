@@ -15,8 +15,10 @@ login OAuth 2.1 (PKCE, registro dinâmico de cliente e refresh token). Tudo prec
 - **MCP dentro da API**, em `/mcp`, com Spring AI MCP Server (transporte stateless, sem sessão em memória, que combina
   com o Cloud Run escalando a zero). As ferramentas ficam no pacote `mcp` e chamam os mesmos serviços dos controllers, então
   as regras financeiras continuam só na API.
-- **Ferramentas da 1ª versão:** `list_categories`, `list_cards`, `list_expenses`, `create_expense`, `create_expenses`
-  (lote atômico, para as compras de uma fatura), `create_income` e `get_monthly_summary`. Editar e excluir ficam fora.
+- **Ferramentas:** a 1ª versão só lançava e consultava. A pedido do Gildo, o conector passou a fazer o que o app faz:
+  editar e excluir despesas e receitas, pagar parcela, mover entre perfis, categorias, cartões, planejamento 50/30/20,
+  histórico e metas (lista em [docs/mcp.md](../mcp.md)). Senha, sessões e vínculo da conta do casal ficam fora, por
+  segurança. Todas chamam os mesmos serviços dos controllers, então as regras (parcela paga bloqueia, permissões) valem igual.
 - **Perfil em cada chamada.** `profile` (`PERSONAL` ou `COUPLE`) é obrigatório nas ferramentas; sem ele a chamada falha e a
   IA pergunta. Valores sempre em centavos. A IA lê a fatura; a API só recebe as compras já extraídas, e `list_expenses`
   permite checar o que já foi lançado (inclusive por notificação do banco) antes de salvar.

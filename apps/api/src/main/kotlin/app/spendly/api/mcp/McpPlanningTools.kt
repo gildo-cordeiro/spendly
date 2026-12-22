@@ -1,0 +1,246 @@
+package app.spendly.api.mcp
+
+import app.spendly.api.goal.service.GoalService
+import app.spendly.api.goal.web.ContributionRequest
+import app.spendly.api.goal.web.GoalDetailResponse
+import app.spendly.api.goal.web.GoalRequest
+import app.spendly.api.goal.web.GoalResponse
+import app.spendly.api.history.service.HistoryService
+import app.spendly.api.history.web.MonthDistributionResponse
+import app.spendly.api.history.web.MonthPointResponse
+import app.spendly.api.planning.service.PlanningService
+import app.spendly.api.planning.web.MonthlyPlanResponse
+import app.spendly.api.planning.web.PlanRequest
+import app.spendly.api.recurring.service.FixedGeneration
+import app.spendly.api.sharedaccount.domain.Profile
+import jakarta.validation.Validator
+import java.time.LocalDate
+import java.util.UUID
+import org.springframework.ai.mcp.annotation.McpTool
+import org.springframework.ai.mcp.annotation.McpToolParam
+import org.springframework.stereotype.Component
+import org.springframework.transaction.annotation.Transactional
+
+@Component
+internal class McpPlanningTools(
+    private val ownership: McpOwnership,
+    private val planning: PlanningService,
+    private val history: HistoryService,
+    private val goals: GoalService,
+    private val generation: FixedGeneration,
+    private val validator: Validator,
+) {
+
+    @McpTool(
+        name = "get_plan",
+        description = "Planejamento 50/30/20 do mês: planejado, usado e restante por grupo, calculado pela API.",
+        annotations = McpTool.McpAnnotations(readOnlyHint = true),
+    )
+    @Transactional
+    fun getPlan(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+        @McpToolParam(description = MONTH_HELP) month: String,
+    ): MonthlyPlanResponse {
+        val owner = ownership.resolve(profile)
+        val reference = parseMonth(month)
+        generation.ensureGenerated(owner, reference)
+        return MonthlyPlanResponse.from(planning.indicators(owner, reference))
+    }
+
+    @McpTool(
+        name = "set_plan",
+        description = "Define os percentuais do mês em pontos-base (10000 = 100%); os três somam 10000. Sem os " +
+            "três, vale 50/30/20 (5000, 3000, 2000).",
+        annotations = McpTool.McpAnnotations(readOnlyHint = false, destructiveHint = false, idempotentHint = true),
+    )
+    @Transactional
+    fun setPlan(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+        @McpToolParam(description = MONTH_HELP) month: String,
+        @McpToolParam(description = "Necessidades em pontos-base", required = false) needsBasisPoints: Int?,
+        @McpToolParam(description = "Desejos em pontos-base", required = false) wantsBasisPoints: Int?,
+        @McpToolParam(description = "Poupança em pontos-base", required = false) savingsBasisPoints: Int?,
+    ): MonthlyPlanResponse {
+        val owner = ownership.resolve(profile)
+        val reference = parseMonth(month)
+        generation.ensureGenerated(owner, reference)
+        val request = PlanRequest(needsBasisPoints, wantsBasisPoints, savingsBasisPoints).validated(validator)
+        return MonthlyPlanResponse.from(planning.set(owner, reference, request.toDetails()))
+    }
+
+    @McpTool(
+        name = "repeat_previous_plan",
+        description = "Copia para o mês os percentuais do mês anterior.",
+        annotations = McpTool.McpAnnotations(readOnlyHint = false, destructiveHint = false, idempotentHint = true),
+    )
+    @Transactional
+    fun repeatPreviousPlan(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+        @McpToolParam(description = MONTH_HELP) month: String,
+    ): MonthlyPlanResponse {
+        val owner = ownership.resolve(profile)
+        val reference = parseMonth(month)
+        generation.ensureGenerated(owner, reference)
+        return MonthlyPlanResponse.from(planning.repeatPrevious(owner, reference))
+    }
+
+    @McpTool(
+        name = "delete_plan",
+        description = "Remove o planejamento do mês (volta ao padrão 50/30/20).",
+        annotations = McpTool.McpAnnotations(readOnlyHint = false, destructiveHint = true, idempotentHint = true),
+    )
+    @Transactional
+    fun deletePlan(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+        @McpToolParam(description = MONTH_HELP) month: String,
+    ): String {
+        planning.remove(ownership.resolve(profile), parseMonth(month))
+        return "Planejamento removido."
+    }
+
+    @McpTool(
+        name = "get_history",
+        description = "Série mês a mês (receitas, despesas e saldo) de um período, calculada pela API.",
+        annotations = McpTool.McpAnnotations(readOnlyHint = true),
+    )
+    @Transactional
+    fun getHistory(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+        @McpToolParam(description = "Primeiro mês, AAAA-MM") from: String,
+        @McpToolParam(description = "Último mês, AAAA-MM") to: String,
+    ): List<MonthPointResponse> {
+        val owner = ownership.resolve(profile)
+        val end = parseMonth(to)
+        generation.ensureGenerated(owner, end)
+        return history.series(owner, parseMonth(from), end).map(MonthPointResponse::from)
+    }
+
+    @McpTool(
+        name = "get_month_distribution",
+        description = "Distribuição do mês por categoria e forma de pagamento, calculada pela API.",
+        annotations = McpTool.McpAnnotations(readOnlyHint = true),
+    )
+    @Transactional
+    fun getMonthDistribution(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+        @McpToolParam(description = MONTH_HELP) month: String,
+    ): MonthDistributionResponse {
+        val owner = ownership.resolve(profile)
+        val reference = parseMonth(month)
+        generation.ensureGenerated(owner, reference)
+        return MonthDistributionResponse.from(history.distribution(owner, reference))
+    }
+
+    @McpTool(
+        name = "list_goals",
+        description = "Lista as metas com valor guardado, quanto falta e progresso.",
+        annotations = McpTool.McpAnnotations(readOnlyHint = true),
+    )
+    @Transactional(readOnly = true)
+    fun listGoals(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+        @McpToolParam(description = "true inclui as arquivadas", required = false) includeArchived: Boolean?,
+    ): List<GoalResponse> =
+        goals.list(ownership.resolve(profile), includeArchived == true).map(GoalResponse::from)
+
+    @McpTool(
+        name = "get_goal",
+        description = "Devolve uma meta com seus aportes.",
+        annotations = McpTool.McpAnnotations(readOnlyHint = true),
+    )
+    @Transactional(readOnly = true)
+    fun getGoal(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+        @McpToolParam(description = "Id da meta") id: UUID,
+    ): GoalDetailResponse = GoalDetailResponse.from(goals.get(ownership.resolve(profile), id))
+
+    @McpTool(
+        name = "create_goal",
+        description = "Cria uma meta. Valor em centavos; prazo opcional.",
+        annotations = McpTool.McpAnnotations(readOnlyHint = false, destructiveHint = false, idempotentHint = false),
+    )
+    @Transactional
+    fun createGoal(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+        @McpToolParam(description = "Nome da meta") name: String?,
+        @McpToolParam(description = "Valor da meta em centavos") targetCents: Long?,
+        @McpToolParam(description = "Prazo AAAA-MM-DD", required = false) deadline: LocalDate?,
+    ): GoalDetailResponse {
+        val request = GoalRequest(name, targetCents, deadline).validated(validator)
+        return GoalDetailResponse.from(goals.create(ownership.resolve(profile), request.toDetails()))
+    }
+
+    @McpTool(
+        name = "update_goal",
+        description = "Altera uma meta. Informe só o que muda.",
+        annotations = McpTool.McpAnnotations(readOnlyHint = false, destructiveHint = false, idempotentHint = true),
+    )
+    @Transactional
+    fun updateGoal(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+        @McpToolParam(description = "Id da meta") id: UUID,
+        @McpToolParam(description = "Novo nome", required = false) name: String?,
+        @McpToolParam(description = "Novo valor em centavos", required = false) targetCents: Long?,
+        @McpToolParam(description = "Novo prazo AAAA-MM-DD; não dá para remover o prazo por aqui", required = false) deadline: LocalDate?,
+    ): GoalDetailResponse {
+        val owner = ownership.resolve(profile)
+        val current = goals.get(owner, id).progress
+        val request = GoalRequest(
+            name ?: current.goal.name,
+            targetCents ?: current.goal.targetCents,
+            deadline ?: current.goal.deadline,
+        ).validated(validator)
+        return GoalDetailResponse.from(goals.update(owner, id, request.toDetails()))
+    }
+
+    @McpTool(
+        name = "archive_goal",
+        description = "Arquiva uma meta.",
+        annotations = McpTool.McpAnnotations(readOnlyHint = false, destructiveHint = false, idempotentHint = true),
+    )
+    @Transactional
+    fun archiveGoal(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+        @McpToolParam(description = "Id da meta") id: UUID,
+    ): GoalDetailResponse = GoalDetailResponse.from(goals.archive(ownership.resolve(profile), id))
+
+    @McpTool(
+        name = "unarchive_goal",
+        description = "Reativa uma meta arquivada.",
+        annotations = McpTool.McpAnnotations(readOnlyHint = false, destructiveHint = false, idempotentHint = true),
+    )
+    @Transactional
+    fun unarchiveGoal(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+        @McpToolParam(description = "Id da meta") id: UUID,
+    ): GoalDetailResponse = GoalDetailResponse.from(goals.unarchive(ownership.resolve(profile), id))
+
+    @McpTool(
+        name = "add_goal_contribution",
+        description = "Registra um aporte (valor em centavos) numa meta.",
+        annotations = McpTool.McpAnnotations(readOnlyHint = false, destructiveHint = false, idempotentHint = false),
+    )
+    @Transactional
+    fun addGoalContribution(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+        @McpToolParam(description = "Id da meta") id: UUID,
+        @McpToolParam(description = "Valor do aporte em centavos") amountCents: Long?,
+        @McpToolParam(description = "Data do aporte AAAA-MM-DD") date: LocalDate?,
+    ): GoalDetailResponse {
+        val request = ContributionRequest(amountCents, date).validated(validator)
+        return GoalDetailResponse.from(goals.contribute(ownership.resolve(profile), id, request.amount(), request.day()))
+    }
+
+    @McpTool(
+        name = "remove_goal_contribution",
+        description = "Remove um aporte de uma meta. Confirme com o usuário antes.",
+        annotations = McpTool.McpAnnotations(readOnlyHint = false, destructiveHint = true, idempotentHint = true),
+    )
+    @Transactional
+    fun removeGoalContribution(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+        @McpToolParam(description = "Id da meta") id: UUID,
+        @McpToolParam(description = "Id do aporte") contributionId: UUID,
+    ): GoalDetailResponse =
+        GoalDetailResponse.from(goals.removeContribution(ownership.resolve(profile), id, contributionId))
+}

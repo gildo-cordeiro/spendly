@@ -23,13 +23,14 @@ import app.spendly.api.summary.service.MonthlySummaryService
 import app.spendly.api.summary.web.MonthlySummaryResponse
 import jakarta.validation.Validator
 import java.time.LocalDate
-import java.time.YearMonth
 import org.springframework.ai.mcp.annotation.McpTool
 import org.springframework.ai.mcp.annotation.McpToolParam
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 
 private const val MAX_BATCH = 100
+
+internal const val PROFILE_HELP = "Perfil: PERSONAL (pessoal) ou COUPLE (casal). Pergunte ao usuário se ele não disse."
 
 @Component
 internal class SpendlyMcpTools(
@@ -55,8 +56,10 @@ internal class SpendlyMcpTools(
     fun listCategories(
         @McpToolParam(description = PROFILE_HELP) profile: Profile?,
         @McpToolParam(description = "EXPENSE (padrão) ou INCOME", required = false) kind: CategoryKind?,
-    ): List<CategoryResponse> =
-        categories.list(ownership.resolve(profile), false, kind ?: CategoryKind.EXPENSE).map(CategoryResponse::from)
+        @McpToolParam(description = "true inclui as arquivadas", required = false) includeArchived: Boolean?,
+    ): List<CategoryResponse> = categories.list(
+        ownership.resolve(profile), includeArchived == true, kind ?: CategoryKind.EXPENSE,
+    ).map(CategoryResponse::from)
 
     @McpTool(
         name = "list_cards",
@@ -65,8 +68,10 @@ internal class SpendlyMcpTools(
         annotations = McpTool.McpAnnotations(readOnlyHint = true),
     )
     @Transactional(readOnly = true)
-    fun listCards(@McpToolParam(description = PROFILE_HELP) profile: Profile?): List<CardResponse> =
-        cards.list(ownership.resolve(profile), false).map(CardResponse::from)
+    fun listCards(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+        @McpToolParam(description = "true inclui os arquivados", required = false) includeArchived: Boolean?,
+    ): List<CardResponse> = cards.list(ownership.resolve(profile), includeArchived == true).map(CardResponse::from)
 
     @McpTool(
         name = "list_expenses",
@@ -139,9 +144,11 @@ internal class SpendlyMcpTools(
         @McpToolParam(description = "Valor em centavos") amountCents: Long?,
         @McpToolParam(description = "Data em que a receita entrou, AAAA-MM-DD") date: LocalDate?,
         @McpToolParam(description = "Categoria de receita", required = false) categoryId: java.util.UUID?,
+        @McpToolParam(description = "true para receita fixa, que se repete todo mês", required = false)
+        recurring: Boolean?,
     ): IncomeResponse {
         val owner = ownership.resolve(profile)
-        val request = IncomeRequest(description, amountCents, date, null, categoryId)
+        val request = IncomeRequest(description, amountCents, date, null, categoryId, recurring)
         return IncomeResponse.from(incomes.create(owner, request.validated(validator).toDetails()))
     }
 
@@ -161,10 +168,6 @@ internal class SpendlyMcpTools(
         generation.ensureGenerated(owner, reference)
         return MonthlySummaryResponse.from(summaries.summarize(owner, reference))
     }
-
-    private fun parseMonth(raw: String): YearMonth =
-        runCatching { YearMonth.parse(raw.trim()) }
-            .getOrElse { throw ApiException(ErrorCode.VALIDATION_FAILED, "Mês inválido: use AAAA-MM, por exemplo 2026-12.") }
 
     private fun rejectDuplicates(owner: Ownership, details: List<ExpenseDetails>) {
         val repeated = details.withIndex().filter { (index, item) ->
@@ -190,10 +193,9 @@ internal class SpendlyMcpTools(
 
     private companion object {
         const val CONFIRM_HELP = "true só depois de o usuário confirmar que a compra parecida já lançada é outra"
-        const val PROFILE_HELP = "Perfil: PERSONAL (pessoal) ou COUPLE (casal). Pergunte ao usuário se ele não disse."
         const val EXPENSE_HELP = "Campos: description, amountCents (centavos), categoryId (de list_categories), " +
             "paymentMethod, date (AAAA-MM-DD, da compra), installmentCount (1 à vista), firstInstallmentNumber " +
             "(parcela atual, se em andamento), amountIsPerInstallment (true se amountCents é o valor de cada " +
-            "parcela), cardId (só com CREDIT)."
+            "parcela), cardId (só com CREDIT), recurring (true para despesa fixa, que se repete todo mês)."
     }
 }
