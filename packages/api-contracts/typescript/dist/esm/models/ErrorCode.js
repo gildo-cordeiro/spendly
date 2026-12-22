@@ -41,6 +41,7 @@ export const ErrorCode = {
     AlreadyInSharedAccount: 'ALREADY_IN_SHARED_ACCOUNT',
     SharedAccountFull: 'SHARED_ACCOUNT_FULL',
     GoalArchived: 'GOAL_ARCHIVED',
+    TooManyLoginAttempts: 'TOO_MANY_LOGIN_ATTEMPTS',
     InvitationTooSoon: 'INVITATION_TOO_SOON',
     InvalidInvitation: 'INVALID_INVITATION',
     InvalidPasswordResetToken: 'INVALID_PASSWORD_RESET_TOKEN',

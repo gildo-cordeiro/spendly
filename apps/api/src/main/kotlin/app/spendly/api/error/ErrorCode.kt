@@ -98,6 +98,11 @@ enum class ErrorCode(val status: HttpStatus, val title: String, val defaultDetai
         "Meta arquivada",
         "Esta meta está arquivada. Reative-a para registrar aportes.",
     ),
+    TOO_MANY_LOGIN_ATTEMPTS(
+        HttpStatus.TOO_MANY_REQUESTS,
+        "Muitas tentativas de login",
+        "Muitas tentativas com senha errada. Aguarde alguns minutos e tente de novo.",
+    ),
     INVITATION_TOO_SOON(
         HttpStatus.TOO_MANY_REQUESTS,
         "Convite enviado há pouco",
