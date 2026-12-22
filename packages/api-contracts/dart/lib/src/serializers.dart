@@ -19,6 +19,7 @@ import 'package:spendly_api/src/model/auth_tokens.dart';
 import 'package:spendly_api/src/model/budget_group_share.dart';
 import 'package:spendly_api/src/model/budget_status.dart';
 import 'package:spendly_api/src/model/card.dart';
+import 'package:spendly_api/src/model/card_invoice.dart';
 import 'package:spendly_api/src/model/card_request.dart';
 import 'package:spendly_api/src/model/category.dart';
 import 'package:spendly_api/src/model/category_request.dart';
@@ -89,6 +90,7 @@ part 'serializers.g.dart';
   BudgetGroupShare,
   BudgetStatus,
   Card,
+  CardInvoice,
   CardRequest,
   Category,
   CategoryRequest,

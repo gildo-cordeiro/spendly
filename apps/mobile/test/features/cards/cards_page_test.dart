@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendly/app/theme/spendly_theme.dart';
+import 'package:spendly/core/date/reference_month.dart';
 import 'package:spendly/core/expenses/expense_repository.dart';
 import 'package:spendly/features/cards/cards_page.dart';
 
@@ -81,6 +82,62 @@ void main() {
       findsOneWidget,
     );
     expect(api.requestsTo('POST /v1/cards/$nubankId/archive'), hasLength(1));
+  });
+
+  testWidgets('marca a fatura do mês como paga', (tester) async {
+    final month = ReferenceMonth.fromDate(DateTime.now());
+    api.on(
+      'POST /v1/cards/$nubankId/invoices/${month.toApi()}/pay',
+      (_) => (
+        200,
+        {'cardId': nubankId, 'month': month.toApi(), 'installmentCount': 2},
+      ),
+    );
+    await pumpPage(tester);
+
+    await tester.tap(find.byTooltip('Pagar fatura Nubank'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.widgetWithText(ListTile, month.label),
+        matching: find.text('Pagar'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Fatura de ${month.label} do cartão Nubank marcada como paga.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('desfaz o pagamento da fatura do mês', (tester) async {
+    final month = ReferenceMonth.fromDate(DateTime.now());
+    api.on(
+      'POST /v1/cards/$nubankId/invoices/${month.toApi()}/unpay',
+      (_) => (
+        200,
+        {'cardId': nubankId, 'month': month.toApi(), 'installmentCount': 2},
+      ),
+    );
+    await pumpPage(tester);
+
+    await tester.tap(find.byTooltip('Pagar fatura Nubank'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.widgetWithText(ListTile, month.label),
+        matching: find.text('Desfazer'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Pagamento da fatura de ${month.label} do cartão Nubank desfeito.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('cadastra um cartão pelo formulário', (tester) async {

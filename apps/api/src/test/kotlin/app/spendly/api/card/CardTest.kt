@@ -2,6 +2,7 @@ package app.spendly.api.card
 
 import app.spendly.api.TestcontainersConfig
 import java.util.UUID
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -197,6 +198,59 @@ class CardTest(
             jsonPath("$.code") { value("EXPENSE_HAS_PAID_INSTALLMENTS") }
         }
     }
+
+    @Test
+    fun `pagar a fatura marca so as parcelas do cartao que vencem no mes`() {
+        val nubank = createCard(gildo, card("Nubank", closingDay = 25, dueDay = 5)).id()
+        val inter = createCard(gildo, card("Inter", closingDay = 25, dueDay = 5, lastDigits = "9999")).id()
+        val doNubank = createExpense(gildo, nubank, date = "2026-12-10", installmentCount = 2).id()
+        val doInter = createExpense(gildo, inter, date = "2026-12-10").id()
+        val semCartao = createExpense(gildo, null, date = "2026-12-10", paymentMethod = "PIX").id()
+
+        mvc.post("/v1/cards/$nubank/invoices/2027-01/pay") { with(asUser(gildo)) }.andExpect {
+            status { isOk() }
+            jsonPath("$.installmentCount") { value(1) }
+            jsonPath("$.month") { value("2027-01") }
+        }
+        assertThat(paidNumbers(doNubank)).containsExactly(1)
+        assertThat(paidNumbers(doInter)).isEmpty()
+        assertThat(paidNumbers(semCartao)).isEmpty()
+
+        mvc.post("/v1/cards/$nubank/invoices/2027-01/pay") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.installmentCount") { value(0) } }
+        mvc.post("/v1/cards/$nubank/invoices/2027-01/unpay") { with(asUser(gildo)) }
+            .andExpect { status { isOk() } }
+        assertThat(paidNumbers(doNubank)).isEmpty()
+    }
+
+    @Test
+    fun `desfazer a fatura nao volta para pendente a parcela que ja estava paga`() {
+        val nubank = createCard(gildo, card("Nubank", closingDay = 25, dueDay = 5)).id()
+        val antes = createExpense(gildo, nubank, date = "2026-12-10").id()
+        val depois = createExpense(gildo, nubank, date = "2026-12-12").id()
+        mvc.post("/v1/expenses/$antes/installments/1/pay") { with(asUser(gildo)) }
+
+        mvc.post("/v1/cards/$nubank/invoices/2027-01/pay") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.installmentCount") { value(1) } }
+        mvc.post("/v1/cards/$nubank/invoices/2027-01/unpay") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.installmentCount") { value(1) } }
+
+        assertThat(paidNumbers(antes)).containsExactly(1)
+        assertThat(paidNumbers(depois)).isEmpty()
+    }
+
+    @Test
+    fun `pagar fatura de cartao de outro usuario responde NOT_FOUND`() {
+        val cardId = createCard(gildo, card("Nubank")).id()
+        mvc.post("/v1/cards/$cardId/invoices/2027-01/pay") { with(asUser(other)) }.andExpect { status { isNotFound() } }
+    }
+
+    private fun paidNumbers(expenseId: UUID): List<Int> =
+        jdbc.queryForList(
+            "select number from expense_installments where expense_id = ? and paid_at is not null order by number",
+            Int::class.java,
+            expenseId,
+        ).filterNotNull()
 
     private fun card(name: String, closingDay: Int = 25, dueDay: Int = 5, lastDigits: String = "1234") =
         """{"name":"$name","brand":"MASTERCARD","lastDigits":"$lastDigits","color":"#5275D8",

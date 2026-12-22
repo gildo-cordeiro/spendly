@@ -1,7 +1,8 @@
 import type { Card, CardRequest } from '@spendly/api-client'
-import { Archive, ArchiveArrowUp, CreditCard, Pencil, Plus } from 'lucide-react'
+import { Archive, ArchiveArrowUp, CreditCard, Pencil, Plus, ReceiptText } from 'lucide-react'
 import { useState } from 'react'
-import { Alert, Button, Card as Panel } from '../../components/ui'
+import { Alert, Button, Card as Panel, MonthPicker } from '../../components/ui'
+import { currentReferenceMonth, formatReferenceMonth } from '../../lib/referenceMonth'
 import { useDocumentTitle } from '../auth/useDocumentTitle'
 import { ErrorMessage } from '../ErrorMessage'
 import { useExpensesGateway } from '../expenses/expensesGateway'
@@ -21,6 +22,7 @@ export function CardsPage() {
   const [notice, setNotice] = useState<string>()
   const [actionError, setActionError] = useState<string>()
   const [busyCard, setBusyCard] = useState<string>()
+  const [paying, setPaying] = useState<{ card: Card; month: string }>()
   const cards = useApiResource('cards:all', () => gateway.listCards(true))
 
   const sorted = [...(cards.data ?? [])].sort((a, b) => collator.compare(a.name, b.name))
@@ -57,6 +59,36 @@ export function CardsPage() {
     }
   }
 
+  async function changeInvoice(paid: boolean) {
+    if (!paying) return
+    const { card, month } = paying
+    setBusyCard(card.id)
+    setNotice(undefined)
+    setActionError(undefined)
+    try {
+      const invoice = paid ? await gateway.payCardInvoice(card.id, month) : await gateway.unpayCardInvoice(card.id, month)
+      setPaying(undefined)
+      const label = formatReferenceMonth(month)
+      if (invoice.installmentCount === 0) {
+        setNotice(
+          paid
+            ? `Nada a marcar na fatura de ${label} do cartão ${card.name}: sem compras ou já paga.`
+            : `Nada a desfazer na fatura de ${label} do cartão ${card.name}.`,
+        )
+      } else {
+        setNotice(
+          paid
+            ? `Fatura de ${label} do cartão ${card.name} marcada como paga.`
+            : `Pagamento da fatura de ${label} do cartão ${card.name} desfeito.`,
+        )
+      }
+    } catch (error) {
+      setActionError(toFailure(error).message)
+    } finally {
+      setBusyCard(undefined)
+    }
+  }
+
   function renderRows(items: Card[]) {
     return (
       <ul className="-mx-2 flex flex-col">
@@ -77,6 +109,14 @@ export function CardsPage() {
                 {cardBrandLabels[card.brand]} · fecha dia {card.closingDay} · vence dia {card.dueDay}
               </span>
             </span>
+            {!card.archived && (
+              <Button
+                variant="ghost"
+                aria-label={`Pagar fatura ${card.name}`}
+                icon={<ReceiptText aria-hidden="true" />}
+                onClick={() => setPaying({ card, month: currentReferenceMonth() })}
+              />
+            )}
             {!card.archived && (
               <Button
                 variant="ghost"
@@ -125,6 +165,29 @@ export function CardsPage() {
             onSubmit={save}
             onCancel={() => setEditing(undefined)}
           />
+        </Panel>
+      )}
+
+      {paying && (
+        <Panel
+          heading={`Pagar fatura de ${paying.card.name}`}
+          className="animate-in border-accent/40 p-6 duration-300 fade-in slide-in-from-top-2"
+        >
+          <p className="mb-4 text-sm text-muted-foreground">
+            Escolha o mês de vencimento. As compras do cartão nessa fatura passam a constar como pagas.
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <MonthPicker value={paying.month} onChange={(month) => setPaying({ ...paying, month })} />
+            <Button disabled={busyCard === paying.card.id} onClick={() => changeInvoice(true)}>
+              Marcar fatura como paga
+            </Button>
+            <Button variant="ghost" disabled={busyCard === paying.card.id} onClick={() => changeInvoice(false)}>
+              Desfazer pagamento
+            </Button>
+            <Button variant="ghost" onClick={() => setPaying(undefined)}>
+              Cancelar
+            </Button>
+          </div>
         </Panel>
       )}
 

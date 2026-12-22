@@ -11,6 +11,7 @@
  */
 import * as runtime from '../runtime';
 import { type Card } from '../models/Card';
+import { type CardInvoice } from '../models/CardInvoice';
 import { type CardRequest } from '../models/CardRequest';
 export interface ArchiveCardRequest {
     /**
@@ -52,6 +53,20 @@ export interface ListCardsRequest {
      */
     profile?: ListCardsProfileEnum;
 }
+export interface PayCardInvoiceRequest {
+    /**
+     *
+     */
+    id: string;
+    /**
+     *
+     */
+    month: string;
+    /**
+     *
+     */
+    profile?: PayCardInvoiceProfileEnum;
+}
 export interface UnarchiveCardRequest {
     /**
      *
@@ -61,6 +76,20 @@ export interface UnarchiveCardRequest {
      *
      */
     profile?: UnarchiveCardProfileEnum;
+}
+export interface UnpayCardInvoiceRequest {
+    /**
+     *
+     */
+    id: string;
+    /**
+     *
+     */
+    month: string;
+    /**
+     *
+     */
+    profile?: UnpayCardInvoiceProfileEnum;
 }
 export interface UpdateCardRequest {
     /**
@@ -133,6 +162,20 @@ export declare class CardsApi extends runtime.BaseAPI {
      */
     listCards(requestParameters?: ListCardsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Card>>;
     /**
+     * Creates request options for payCardInvoice without sending the request
+     */
+    payCardInvoiceRequestOpts(requestParameters: PayCardInvoiceRequest): Promise<runtime.RequestOpts>;
+    /**
+     * A fatura é identificada pelo mês de vencimento (AAAA-MM). Parcelas que já estavam pagas ficam como estão; installmentCount é quantas parcelas passaram a pagas (0 se nenhuma).
+     * Marca como pagas as parcelas do cartão que vencem no mês da fatura
+     */
+    payCardInvoiceRaw(requestParameters: PayCardInvoiceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CardInvoice>>;
+    /**
+     * A fatura é identificada pelo mês de vencimento (AAAA-MM). Parcelas que já estavam pagas ficam como estão; installmentCount é quantas parcelas passaram a pagas (0 se nenhuma).
+     * Marca como pagas as parcelas do cartão que vencem no mês da fatura
+     */
+    payCardInvoice(requestParameters: PayCardInvoiceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CardInvoice>;
+    /**
      * Creates request options for unarchiveCard without sending the request
      */
     unarchiveCardRequestOpts(requestParameters: UnarchiveCardRequest): Promise<runtime.RequestOpts>;
@@ -144,6 +187,20 @@ export declare class CardsApi extends runtime.BaseAPI {
      * Reativa um cartão arquivado
      */
     unarchiveCard(requestParameters: UnarchiveCardRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Card>;
+    /**
+     * Creates request options for unpayCardInvoice without sending the request
+     */
+    unpayCardInvoiceRequestOpts(requestParameters: UnpayCardInvoiceRequest): Promise<runtime.RequestOpts>;
+    /**
+     * Volta para pendente só as parcelas que o pagamento da fatura marcou; as que já estavam pagas antes continuam pagas. installmentCount é quantas voltaram a pendentes.
+     * Desfaz o pagamento da fatura do mês
+     */
+    unpayCardInvoiceRaw(requestParameters: UnpayCardInvoiceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CardInvoice>>;
+    /**
+     * Volta para pendente só as parcelas que o pagamento da fatura marcou; as que já estavam pagas antes continuam pagas. installmentCount é quantas voltaram a pendentes.
+     * Desfaz o pagamento da fatura do mês
+     */
+    unpayCardInvoice(requestParameters: UnpayCardInvoiceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CardInvoice>;
     /**
      * Creates request options for updateCard without sending the request
      */
@@ -194,11 +251,27 @@ export type ListCardsProfileEnum = typeof ListCardsProfileEnum[keyof typeof List
 /**
  * @export
  */
+export declare const PayCardInvoiceProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type PayCardInvoiceProfileEnum = typeof PayCardInvoiceProfileEnum[keyof typeof PayCardInvoiceProfileEnum];
+/**
+ * @export
+ */
 export declare const UnarchiveCardProfileEnum: {
     readonly Personal: "PERSONAL";
     readonly Couple: "COUPLE";
 };
 export type UnarchiveCardProfileEnum = typeof UnarchiveCardProfileEnum[keyof typeof UnarchiveCardProfileEnum];
+/**
+ * @export
+ */
+export declare const UnpayCardInvoiceProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type UnpayCardInvoiceProfileEnum = typeof UnpayCardInvoiceProfileEnum[keyof typeof UnpayCardInvoiceProfileEnum];
 /**
  * @export
  */

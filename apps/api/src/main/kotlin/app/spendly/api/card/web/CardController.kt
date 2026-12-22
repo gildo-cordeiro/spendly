@@ -1,5 +1,6 @@
 package app.spendly.api.card.web
 
+import app.spendly.api.card.service.CardInvoiceService
 import app.spendly.api.card.service.CardService
 import app.spendly.api.sharedaccount.domain.Ownership
 import app.spendly.api.sharedaccount.web.ActiveOwnership
@@ -7,6 +8,7 @@ import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
+import java.time.YearMonth
 import java.util.UUID
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -26,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController
 @SecurityRequirement(name = "bearerAuth")
 internal class CardController(
     private val cards: CardService,
+    private val invoices: CardInvoiceService,
 ) {
 
     @GetMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
@@ -85,4 +88,30 @@ internal class CardController(
         @ActiveOwnership owner: Ownership,
         @PathVariable id: UUID,
     ): CardResponse = CardResponse.from(cards.unarchive(owner, id))
+
+    @PostMapping(path = ["/{id}/invoices/{month}/pay"], produces = [MediaType.APPLICATION_JSON_VALUE])
+    @Operation(
+        operationId = "payCardInvoice",
+        summary = "Marca como pagas as parcelas do cartão que vencem no mês da fatura",
+        description = "A fatura é identificada pelo mês de vencimento (AAAA-MM). Parcelas que já estavam pagas " +
+            "ficam como estão; installmentCount é quantas parcelas passaram a pagas (0 se nenhuma).",
+    )
+    fun payInvoice(
+        @ActiveOwnership owner: Ownership,
+        @PathVariable id: UUID,
+        @PathVariable month: YearMonth,
+    ): CardInvoiceResponse = CardInvoiceResponse(id, month, invoices.setPaid(owner, id, month, paid = true))
+
+    @PostMapping(path = ["/{id}/invoices/{month}/unpay"], produces = [MediaType.APPLICATION_JSON_VALUE])
+    @Operation(
+        operationId = "unpayCardInvoice",
+        summary = "Desfaz o pagamento da fatura do mês",
+        description = "Volta para pendente só as parcelas que o pagamento da fatura marcou; as que já estavam " +
+            "pagas antes continuam pagas. installmentCount é quantas voltaram a pendentes.",
+    )
+    fun unpayInvoice(
+        @ActiveOwnership owner: Ownership,
+        @PathVariable id: UUID,
+        @PathVariable month: YearMonth,
+    ): CardInvoiceResponse = CardInvoiceResponse(id, month, invoices.setPaid(owner, id, month, paid = false))
 }

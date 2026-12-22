@@ -49,4 +49,12 @@ interface ExpenseInstallmentRepository : JpaRepository<ExpenseInstallment, UUID>
         """,
     )
     fun findUpcomingPending(owner: Ownership, after: LocalDate, page: Pageable): List<ExpenseInstallment>
+
+    @Query(
+        """
+        select i from ExpenseInstallment i, Expense e
+        where e.id = i.expenseId and $EXPENSE_OWNED and e.cardId = :cardId and i.dueDate between :start and :end
+        """,
+    )
+    fun findOfCardDueBetween(owner: Ownership, cardId: UUID, start: LocalDate, end: LocalDate): List<ExpenseInstallment>
 }

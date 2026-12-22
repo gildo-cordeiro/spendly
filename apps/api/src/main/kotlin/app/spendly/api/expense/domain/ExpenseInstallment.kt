@@ -35,6 +35,10 @@ class ExpenseInstallment(
     var paidAt: Instant? = null
         protected set
 
+    @Column(name = "paid_with_invoice", nullable = false)
+    var paidWithInvoice: Boolean = false
+        protected set
+
     val isPaid: Boolean
         get() = paidAt != null
 
@@ -42,7 +46,21 @@ class ExpenseInstallment(
         if (paidAt == null) paidAt = now
     }
 
+    fun markPaidWithInvoice(now: Instant): Boolean {
+        if (paidAt != null) return false
+        paidAt = now
+        paidWithInvoice = true
+        return true
+    }
+
+    fun markPendingIfPaidWithInvoice(): Boolean {
+        if (!paidWithInvoice) return false
+        markPending()
+        return true
+    }
+
     fun markPending() {
         paidAt = null
+        paidWithInvoice = false
     }
 }

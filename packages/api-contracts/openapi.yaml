@@ -581,6 +581,102 @@ paths:
       summary: Arquiva o cartão
       tags:
       - cards
+  /v1/cards/{id}/invoices/{month}/pay:
+    post:
+      description: A fatura é identificada pelo mês de vencimento (AAAA-MM). Parcelas
+        que já estavam pagas ficam como estão; installmentCount é quantas parcelas
+        passaram a pagas (0 se nenhuma).
+      operationId: payCardInvoice
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: month
+        required: true
+        schema:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CardInvoice"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Marca como pagas as parcelas do cartão que vencem no mês da fatura
+      tags:
+      - cards
+  /v1/cards/{id}/invoices/{month}/unpay:
+    post:
+      description: Volta para pendente só as parcelas que o pagamento da fatura marcou;
+        as que já estavam pagas antes continuam pagas. installmentCount é quantas
+        voltaram a pendentes.
+      operationId: unpayCardInvoice
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: month
+        required: true
+        schema:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CardInvoice"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Desfaz o pagamento da fatura do mês
+      tags:
+      - cards
   /v1/cards/{id}/unarchive:
     post:
       operationId: unarchiveCard
@@ -2671,6 +2767,24 @@ components:
       - dueDay
       - id
       - name
+    CardInvoice:
+      type: object
+      properties:
+        cardId:
+          type: string
+          format: uuid
+        installmentCount:
+          type: integer
+          format: int32
+          description: Quantidade de parcelas da fatura que mudaram de situação
+        month:
+          type: string
+          description: Mês de vencimento da fatura (AAAA-MM)
+          example: 2026-12
+      required:
+      - cardId
+      - installmentCount
+      - month
     CardRequest:
       type: object
       properties:
