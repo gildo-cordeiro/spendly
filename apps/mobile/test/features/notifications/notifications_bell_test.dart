@@ -1,6 +1,8 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendly/app/theme/spendly_theme.dart';
+import 'package:spendly/core/expenses/expense_repository.dart';
 import 'package:spendly/core/notification_import/bank.dart';
 import 'package:spendly/core/notification_import/bank_notification.dart';
 import 'package:spendly/core/notification_import/notification_import_service.dart';
@@ -9,6 +11,7 @@ import 'package:spendly/core/notification_import/notification_source.dart';
 import 'package:spendly/core/notification_import/purchase_draft.dart';
 import 'package:spendly/features/notification_import/notification_import_page.dart';
 import 'package:spendly/features/notifications/notifications_bell.dart';
+import '../../support/fake_api.dart';
 
 class _Source implements NotificationSource {
   @override
@@ -57,16 +60,30 @@ PurchaseDraft _draft(String id) => PurchaseDraft(
   date: DateTime(2026, 12, 21),
 );
 
-Future<void> _pump(WidgetTester tester, List<PurchaseDraft> pending) async {
+final _today = DateTime(2026, 12, 10, 9);
+
+Future<void> _pump(
+  WidgetTester tester, {
+  List<PurchaseDraft> pending = const [],
+  List<Map<String, Object?>> daily = const [],
+}) async {
+  final api = FakeApi()
+    ..on('GET /v1/expenses/daily', (_) => (200, daily));
+  final repository = ExpenseRepository(await signedInRepository(api));
   final service = NotificationImportService(
     source: _Source(),
     store: _Store(pending),
   );
   await tester.pumpWidget(
-    MaterialApp(
-      theme: SpendlyTheme.light(),
-      home: Scaffold(
-        appBar: AppBar(actions: [NotificationsBell(service: service)]),
+    RepositoryProvider.value(
+      value: repository,
+      child: MaterialApp(
+        theme: SpendlyTheme.light(),
+        home: Scaffold(
+          appBar: AppBar(
+            actions: [NotificationsBell(service: service, now: () => _today)],
+          ),
+        ),
       ),
     ),
   );
@@ -74,18 +91,18 @@ Future<void> _pump(WidgetTester tester, List<PurchaseDraft> pending) async {
 }
 
 void main() {
-  testWidgets('sem pendências mostra o sino sem contagem', (tester) async {
-    await _pump(tester, []);
+  testWidgets('sem avisos mostra o sino sem contagem', (tester) async {
+    await _pump(tester);
 
+    expect(find.text('0'), findsNothing);
     await tester.tap(find.byIcon(Icons.notifications_outlined));
     await tester.pumpAndSettle();
 
     expect(find.text('Nada novo por aqui.'), findsOneWidget);
-    expect(find.text('Para revisar'), findsNothing);
   });
 
   testWidgets('mostra a contagem e abre a revisão ao tocar', (tester) async {
-    await _pump(tester, [_draft('a'), _draft('b')]);
+    await _pump(tester, pending: [_draft('a'), _draft('b')]);
 
     expect(find.text('2'), findsOneWidget);
 
@@ -100,5 +117,36 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(NotificationImportPage), findsOneWidget);
+  });
+
+  testWidgets('lista o que vence hoje e abre a despesa ao tocar', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      daily: [
+        monthlyExpenseJson(expenseJson(date: '2026-12-10')),
+        monthlyExpenseJson(
+          expenseJson(
+            id: 'e0000000-0000-4000-8000-000000000002',
+            description: 'Já paga',
+            installments: [installmentJson(dueDate: '2026-12-10', paid: true)],
+          ),
+        ),
+      ],
+    );
+
+    expect(find.text('1'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.notifications_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('Vence hoje: Mercado'), findsOneWidget);
+    expect(find.textContaining('Já paga'), findsNothing);
+
+    await tester.tap(find.text('Vence hoje: Mercado'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Vence hoje: Mercado'), findsNothing);
+    expect(find.text('Mercado'), findsWidgets);
   });
 }

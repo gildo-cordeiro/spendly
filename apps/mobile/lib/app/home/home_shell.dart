@@ -190,8 +190,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             ],
           ),
           actions: [
-            if (widget.notificationImport case final service?)
-              NotificationsBell(service: service),
+            NotificationsBell(service: widget.notificationImport),
             if (_destination.usesMonth)
               MonthPicker(
                 value: _month,
