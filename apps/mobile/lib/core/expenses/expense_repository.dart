@@ -131,6 +131,11 @@ class ExpenseRepository {
         ),
       );
 
+  Future<List<CardInvoiceSummary>> listCardInvoices() => _auth.authorized(
+    (api, headers) =>
+        api.getCardsApi().listCardInvoices(profile: _profile, headers: headers),
+  );
+
   Future<CardInvoice> setCardInvoicePaid(
     String id,
     ReferenceMonth month, {

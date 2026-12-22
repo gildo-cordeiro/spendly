@@ -2,7 +2,6 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { RouterProvider, createMemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../api/apiFailure'
-import { currentReferenceMonth } from '../../lib/referenceMonth'
 import { AuthProvider } from '../../auth/AuthProvider'
 import { signedInSession } from '../../test/fakeAuth'
 import { fakeExpensesGateway, nubank } from '../../test/fakeExpenses'
@@ -77,19 +76,27 @@ describe('CardsPage', () => {
     expect(await screen.findByText(/Cartão Nubank arquivado/)).toBeTruthy()
   })
 
-  it('marca a fatura do mês como paga', async () => {
+  it('mostra a fatura em aberto ao lado do cartão e marca como paga após confirmar', async () => {
     const gateway = renderPage()
-    fireEvent.click(await screen.findByRole('button', { name: 'Pagar fatura Nubank' }))
-    fireEvent.click(await screen.findByRole('button', { name: 'Marcar fatura como paga' }))
-    await waitFor(() => expect(gateway.payCardInvoice).toHaveBeenCalledWith(nubank.id, currentReferenceMonth()))
+    expect(await screen.findByText(/Fatura de/)).toBeTruthy()
+    expect(screen.getByText(/R\$\s*1\.842,30/)).toBeTruthy()
+    fireEvent.click(await screen.findByRole('button', { name: /Pagar fatura de Janeiro de 2027 do Nubank/ }))
+    expect(gateway.payCardInvoice).not.toHaveBeenCalled()
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirmar' }))
+    await waitFor(() => expect(gateway.payCardInvoice).toHaveBeenCalledWith(nubank.id, '2027-01'))
     expect(await screen.findByText(/marcada como paga/)).toBeTruthy()
   })
 
-  it('desfaz o pagamento da fatura do mês', async () => {
-    const gateway = renderPage()
-    fireEvent.click(await screen.findByRole('button', { name: 'Pagar fatura Nubank' }))
-    fireEvent.click(await screen.findByRole('button', { name: 'Desfazer pagamento' }))
-    await waitFor(() => expect(gateway.unpayCardInvoice).toHaveBeenCalledWith(nubank.id, currentReferenceMonth()))
+  it('mostra a fatura paga com Desfazer', async () => {
+    const gateway = renderPage(
+      fakeExpensesGateway({
+        listCardInvoices: vi.fn(async () => [
+          { cardId: nubank.id, month: '2026-12', dueDate: new Date(2026, 11, 5), amountCents: 56000, paid: true },
+        ]),
+      }),
+    )
+    fireEvent.click(await screen.findByRole('button', { name: 'Desfazer' }))
+    await waitFor(() => expect(gateway.unpayCardInvoice).toHaveBeenCalledWith(nubank.id, '2026-12'))
     expect(await screen.findByText(/desfeito/)).toBeTruthy()
   })
 })

@@ -15,11 +15,13 @@ final class CardsState extends Equatable {
   const CardsState({
     this.status = CardsStatus.loading,
     this.cards,
+    this.invoices = const [],
     this.message,
   });
 
   final CardsStatus status;
   final List<Card>? cards;
+  final List<CardInvoiceSummary> invoices;
   final String? message;
 
   List<Card> get active => [
@@ -32,8 +34,13 @@ final class CardsState extends Equatable {
       if (card.archived) card,
   ];
 
+  List<CardInvoiceSummary> invoicesOf(Card card) => [
+    for (final invoice in invoices)
+      if (invoice.cardId == card.id) invoice,
+  ];
+
   @override
-  List<Object?> get props => [status, cards, message];
+  List<Object?> get props => [status, cards, invoices, message];
 }
 
 class CardsCubit extends Cubit<CardsState> with SafeEmit<CardsState> {
@@ -48,11 +55,19 @@ class CardsCubit extends Cubit<CardsState> with SafeEmit<CardsState> {
   Future<void> load() async {
     final request = ++_request;
     final kept = state.cards;
-    safeEmit(CardsState(cards: kept));
+    final keptInvoices = state.invoices;
+    safeEmit(CardsState(cards: kept, invoices: keptInvoices));
     try {
       final cards = await _repository.listCards(includeArchived: true);
+      final invoices = await _loadInvoices(keptInvoices);
       if (request == _request) {
-        safeEmit(CardsState(status: CardsStatus.loaded, cards: cards));
+        safeEmit(
+          CardsState(
+            status: CardsStatus.loaded,
+            cards: cards,
+            invoices: invoices,
+          ),
+        );
       }
     } on ApiFailure catch (failure) {
       if (request == _request) {
@@ -60,10 +75,21 @@ class CardsCubit extends Cubit<CardsState> with SafeEmit<CardsState> {
           CardsState(
             status: CardsStatus.failed,
             cards: kept,
+            invoices: keptInvoices,
             message: failure.message,
           ),
         );
       }
+    }
+  }
+
+  Future<List<CardInvoiceSummary>> _loadInvoices(
+    List<CardInvoiceSummary> fallback,
+  ) async {
+    try {
+      return await _repository.listCardInvoices();
+    } on ApiFailure {
+      return fallback;
     }
   }
 
@@ -80,21 +106,17 @@ class CardsCubit extends Cubit<CardsState> with SafeEmit<CardsState> {
 
   Future<String> setInvoicePaid(
     Card card,
-    ReferenceMonth month, {
+    CardInvoiceSummary invoice, {
     required bool paid,
   }) async {
     try {
-      final invoice = await _repository.setCardInvoicePaid(
+      await _repository.setCardInvoicePaid(
         card.id,
-        month,
+        ReferenceMonth.parse(invoice.month),
         paid: paid,
       );
-      final label = '${month.label} do cartão ${card.name}';
-      if (invoice.installmentCount == 0) {
-        return paid
-            ? 'Nada a marcar na fatura de $label: sem compras ou já paga.'
-            : 'Nada a desfazer na fatura de $label.';
-      }
+      final label =
+          '${ReferenceMonth.parse(invoice.month).label} do cartão ${card.name}';
       return paid
           ? 'Fatura de $label marcada como paga.'
           : 'Pagamento da fatura de $label desfeito.';

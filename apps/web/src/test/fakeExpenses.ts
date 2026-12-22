@@ -148,6 +148,9 @@ export function fakeExpensesGateway(overrides: Partial<ExpensesGateway> = {}) {
     updateCard: vi.fn<ExpensesGateway['updateCard']>(async () => nubank),
     archiveCard: vi.fn<ExpensesGateway['archiveCard']>(async () => ({ ...nubank, archived: true })),
     unarchiveCard: vi.fn<ExpensesGateway['unarchiveCard']>(async () => nubank),
+    listCardInvoices: vi.fn<ExpensesGateway['listCardInvoices']>(async () => [
+      { cardId: nubank.id, month: '2027-01', dueDate: new Date(2027, 0, 5), amountCents: 184230, paid: false },
+    ]),
     payCardInvoice: vi.fn<ExpensesGateway['payCardInvoice']>(async (cardId, month) => ({ cardId, month, installmentCount: 2 })),
     unpayCardInvoice: vi.fn<ExpensesGateway['unpayCardInvoice']>(async (cardId, month) => ({ cardId, month, installmentCount: 2 })),
     categorySpending: vi.fn<ExpensesGateway['categorySpending']>(async () => []),
