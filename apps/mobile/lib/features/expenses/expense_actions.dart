@@ -84,6 +84,33 @@ mixin ExpenseActions<T extends StatefulWidget> on State<T> {
 
   Future<void> moveExpense(Expense expense, String targetProfile) async {
     final repository = context.read<ExpenseRepository>();
+    final destination = profileLabel(targetProfile);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('Mover para o $destination?'),
+        content: Text(
+          '"${expense.description}" passa a valer no perfil $destination, com '
+          'a categoria de mesmo nome${expense.card == null ? '' : ' e o cartão '
+                    'de mesmo nome'}. ${expense.card == null ? '' : 'Sem cartão '
+                    'com esse nome no $destination, a despesa fica sem cartão e '
+                    'as parcelas passam a vencer na data da compra.'}',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Mover'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
     String message;
     try {
       await repository.move(expense.id, targetProfile: targetProfile);

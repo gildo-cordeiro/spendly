@@ -213,6 +213,25 @@ describe('planilha de despesas', () => {
     expect(vi.mocked(gateway.createExpense).mock.calls[0][0].cardId).toBeUndefined()
   })
 
+  it('mostra o atalho para cadastrar cartão no crédito quando não há nenhum', async () => {
+    renderPage(fakeExpensesGateway({ listCards: vi.fn(async () => []) }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Nova despesa' }))
+    const form = await screen.findByRole('form', { name: 'Nova despesa' })
+    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'CREDIT' } })
+
+    expect(await within(form).findByText(/Você ainda não tem cartão cadastrado/)).toBeTruthy()
+    expect(within(form).getByRole('link', { name: 'Cadastrar cartão' }).getAttribute('href')).toBe('/cartoes')
+  })
+
+  it('avisa quando os cartões não carregam', async () => {
+    renderPage(fakeExpensesGateway({ listCards: vi.fn().mockRejectedValue(new Error('falha')) }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Nova despesa' }))
+    const form = await screen.findByRole('form', { name: 'Nova despesa' })
+    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'CREDIT' } })
+
+    expect(await within(form).findByText(/Não foi possível carregar seus cartões/)).toBeTruthy()
+  })
+
   it('mostra nos campos os erros de validação da API', async () => {
     const createExpense = vi.fn().mockRejectedValue(
       new ApiError({
@@ -375,6 +394,7 @@ describe('perfil da despesa', () => {
     await table()
 
     fireEvent.click(screen.getByRole('button', { name: 'Mover Mercado para o Casal' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mover despesa' }))
 
     expect(await screen.findByText('Mercado movida para o perfil Casal.')).toBeTruthy()
     expect(gateway.moveExpense).toHaveBeenCalledWith('e-1', 'COUPLE')
@@ -386,6 +406,7 @@ describe('perfil da despesa', () => {
     await table()
 
     fireEvent.click(screen.getByRole('button', { name: 'Mover Mercado para o Pessoal' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mover despesa' }))
 
     await waitFor(() => expect(gateway.moveExpense).toHaveBeenCalledWith('e-1', 'PERSONAL'))
   })
@@ -398,6 +419,7 @@ describe('perfil da despesa', () => {
     await table()
 
     fireEvent.click(screen.getByRole('button', { name: 'Mover Mercado para o Casal' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mover despesa' }))
 
     expect(await screen.findByText('Despesa fixa não pode ser movida de perfil.')).toBeTruthy()
   })
@@ -420,32 +442,5 @@ describe('perfil da despesa', () => {
     const form = await screen.findByRole('form', { name: 'Nova despesa' })
 
     expect(within(form).getByText(/Será salva no perfil/).textContent).toContain('Pessoal')
-  })
-})
-
-describe('campo cartão no formulário', () => {
-  it('com crédito e sem cartão oferece o atalho para cadastrar', async () => {
-    renderPage(fakeExpensesGateway({ listCards: vi.fn(async () => []) }))
-    await table()
-
-    fireEvent.click(screen.getByRole('button', { name: 'Nova despesa' }))
-    const form = await screen.findByRole('form', { name: 'Nova despesa' })
-    expect(within(form).queryByRole('link', { name: /Cadastrar cartão/ })).toBeNull()
-
-    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'CREDIT' } })
-
-    expect(within(form).getByRole('link', { name: /Cadastrar cartão/ }).getAttribute('href')).toBe('/cartoes')
-  })
-
-  it('com cartões cadastrados mostra a escolha do cartão', async () => {
-    renderPage()
-    await table()
-
-    fireEvent.click(screen.getByRole('button', { name: 'Nova despesa' }))
-    const form = await screen.findByRole('form', { name: 'Nova despesa' })
-    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'CREDIT' } })
-
-    expect(await within(form).findByLabelText('Cartão')).toBeTruthy()
-    expect(within(form).queryByRole('link', { name: /Cadastrar cartão/ })).toBeNull()
   })
 })

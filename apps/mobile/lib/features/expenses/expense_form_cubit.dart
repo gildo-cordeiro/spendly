@@ -10,30 +10,41 @@ import '../auth/submission_state.dart';
 final class ExpenseFormState extends Equatable {
   const ExpenseFormState({
     this.categories,
-    this.cards = const [],
+    this.cards,
+    this.cardsFailed = false,
     this.categoriesError,
     this.submission = const SubmissionState(),
   });
 
   final List<Category>? categories;
-  final List<Card> cards;
+  final List<Card>? cards;
+  final bool cardsFailed;
   final String? categoriesError;
   final SubmissionState submission;
 
   ExpenseFormState copyWith({
     List<Category>? categories,
     List<Card>? cards,
+    bool? cardsFailed,
+    bool clearCards = false,
     String? categoriesError,
     SubmissionState? submission,
   }) => ExpenseFormState(
     categories: categories ?? this.categories,
-    cards: cards ?? this.cards,
+    cards: clearCards ? null : (cards ?? this.cards),
+    cardsFailed: cardsFailed ?? this.cardsFailed,
     categoriesError: categoriesError ?? this.categoriesError,
     submission: submission ?? this.submission,
   );
 
   @override
-  List<Object?> get props => [categories, cards, categoriesError, submission];
+  List<Object?> get props => [
+    categories,
+    cards,
+    cardsFailed,
+    categoriesError,
+    submission,
+  ];
 }
 
 class ExpenseFormCubit extends Cubit<ExpenseFormState>
@@ -59,21 +70,24 @@ class ExpenseFormCubit extends Cubit<ExpenseFormState>
     try {
       final categories = await _repository.listCategories();
       safeEmit(state.copyWith(categories: categories));
-      safeEmit(state.copyWith(cards: await _loadCards()));
+      final cards = await _loadCards();
+      safeEmit(state.copyWith(cards: cards, cardsFailed: cards == null));
     } on ApiFailure catch (failure) {
       safeEmit(state.copyWith(categoriesError: failure.message));
     }
   }
 
-  Future<void> reloadCards() async {
-    safeEmit(state.copyWith(cards: await _loadCards()));
+  Future<void> loadCards() async {
+    safeEmit(state.copyWith(cardsFailed: false, clearCards: true));
+    final cards = await _loadCards();
+    safeEmit(state.copyWith(cards: cards, cardsFailed: cards == null));
   }
 
-  Future<List<Card>> _loadCards() async {
+  Future<List<Card>?> _loadCards() async {
     try {
       return await _repository.listCards();
     } on ApiFailure {
-      return const [];
+      return null;
     }
   }
 

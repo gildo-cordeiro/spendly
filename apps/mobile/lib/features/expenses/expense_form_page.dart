@@ -8,8 +8,8 @@ import '../../core/expenses/expense_repository.dart';
 import '../../core/format/date_format.dart';
 import '../../core/notification_import/purchase_draft.dart';
 import '../auth/submission_state.dart';
-import '../cards/card_form_page.dart';
 import '../cards/card_labels.dart';
+import '../cards/cards_page.dart';
 import 'category_picker.dart';
 import 'expense_form_cubit.dart';
 import 'expense_labels.dart';
@@ -133,18 +133,6 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
     );
   }
 
-  Future<void> _registerCard() async {
-    final cubit = context.read<ExpenseFormCubit>();
-    await CardFormPage.open(context);
-    if (!mounted) return;
-    await cubit.reloadCards();
-    if (!mounted) return;
-    final cards = cubit.state.cards;
-    if (cards.length == 1) {
-      setState(() => _cardId = cards.single.id);
-    }
-  }
-
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -173,12 +161,12 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
     return null;
   }
 
-  String? _cardFromDraft(List<Card> cards) {
+  String? _cardFromDraft(List<Card>? cards) {
     final digits = widget.draft?.cardLastDigits;
     if (digits == null) {
       return null;
     }
-    for (final card in cards) {
+    for (final card in cards ?? const <Card>[]) {
       if (card.lastDigits == digits) {
         return card.id;
       }
@@ -186,11 +174,12 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
     return null;
   }
 
-  List<Card> _cardsFor(List<Card> cards) {
+  List<Card> _cardsFor(List<Card>? cards) {
     final current = widget.expense?.card;
+    final loaded = cards ?? const <Card>[];
     return [
-      ...cards,
-      if (current != null && !cards.any((card) => card.id == current.id))
+      ...loaded,
+      if (current != null && !loaded.any((card) => card.id == current.id))
         current,
     ];
   }
@@ -301,11 +290,10 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                           setState(() => _paymentMethod = method),
                     ),
                     gap,
-                    if (_usesCard &&
-                        state.categories != null &&
-                        _cardsFor(state.cards).isEmpty) ...[
-                      _NoCardShortcut(
-                        onPressed: enabled ? _registerCard : null,
+                    if (_usesCard && _cardsFor(state.cards).isEmpty) ...[
+                      _NoCardNotice(
+                        loading: state.cards == null && !state.cardsFailed,
+                        failed: state.cardsFailed,
                       ),
                       gap,
                     ],
@@ -430,31 +418,40 @@ class _ProfileNotice extends StatelessWidget {
   }
 }
 
-class _NoCardShortcut extends StatelessWidget {
-  const _NoCardShortcut({required this.onPressed});
+class _NoCardNotice extends StatelessWidget {
+  const _NoCardNotice({required this.loading, required this.failed});
 
-  final VoidCallback? onPressed;
+  final bool loading;
+  final bool failed;
 
   @override
   Widget build(BuildContext context) {
+    final secondary = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(color: context.palette.textSecondary);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const FieldLabel('Cartão'),
-        const SizedBox(height: SpendlySpacing.sm),
-        Text(
-          'Nenhum cartão cadastrado neste perfil. Com cartão, as parcelas '
-          'vencem nas datas da fatura.',
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: context.palette.textSecondary),
-        ),
-        const SizedBox(height: SpendlySpacing.sm),
-        SpendlyButton.secondary(
-          label: 'Cadastrar cartão',
-          icon: Icons.add_card,
-          expand: true,
-          onPressed: onPressed,
-        ),
+        const SizedBox(height: SpendlySpacing.xs),
+        if (loading)
+          const LinearProgressIndicator(semanticsLabel: 'Carregando cartões')
+        else if (failed) ...[
+          Text('Não foi possível carregar seus cartões.', style: secondary),
+          TextButton(
+            onPressed: context.read<ExpenseFormCubit>().loadCards,
+            child: const Text('Tentar de novo'),
+          ),
+        ] else ...[
+          Text('Você ainda não tem cartão cadastrado.', style: secondary),
+          TextButton(
+            onPressed: () async {
+              final cubit = context.read<ExpenseFormCubit>();
+              await CardsPage.open(context);
+              await cubit.loadCards();
+            },
+            child: const Text('Cadastrar cartão'),
+          ),
+        ],
       ],
     );
   }

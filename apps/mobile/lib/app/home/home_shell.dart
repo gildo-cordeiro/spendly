@@ -12,16 +12,14 @@ import '../../features/auth/email_verification_banner.dart';
 import '../../features/cards/cards_page.dart';
 import '../../features/categories/categories_page.dart';
 import '../../features/goals/goals_page.dart';
-import '../../features/mascot/mascot_page.dart';
 import '../../features/monthly_sheet/monthly_sheet_page.dart';
-import '../../features/notification_import/notification_import_page.dart';
 import '../../features/planning/planning_page.dart';
-import '../../features/reminders/reminders_page.dart';
 import '../../features/shared_account/accept_invitation_page.dart';
 import '../../features/shared_account/invite_page.dart';
 import '../../features/shared_account/no_couple_view.dart';
 import '../../features/shared_account/profile_cubit.dart';
 import '../../features/shared_account/profile_selector.dart';
+import '../../features/settings/settings_page.dart';
 import '../../features/shared_account/shared_account_page.dart';
 import '../../features/summary/summary_page.dart';
 import '../../features/tasks/tasks_page.dart';
@@ -165,15 +163,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             onOpenCategories: () => CategoriesPage.open(context, month: _month),
             onOpenCards: () => CardsPage.open(context),
             onOpenGoals: () => GoalsPage.open(context),
-            onOpenMascot: () => MascotPage.open(context),
-            onOpenReminders: () => RemindersPage.open(context),
             onOpenSharedAccount: _openSharedAccount,
-            onOpenNotificationImport: widget.notificationImport == null
-                ? null
-                : () => NotificationImportPage.open(
-                    context,
-                    widget.notificationImport!,
-                  ),
+            onOpenSettings: () => SettingsPage.open(
+              context,
+              notificationImport: widget.notificationImport,
+            ),
           ),
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
