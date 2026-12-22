@@ -39,6 +39,7 @@ export declare const ErrorCode: {
     readonly AlreadyInSharedAccount: "ALREADY_IN_SHARED_ACCOUNT";
     readonly SharedAccountFull: "SHARED_ACCOUNT_FULL";
     readonly GoalArchived: "GOAL_ARCHIVED";
+    readonly InvalidOauthRequest: "INVALID_OAUTH_REQUEST";
     readonly TooManyLoginAttempts: "TOO_MANY_LOGIN_ATTEMPTS";
     readonly InvitationTooSoon: "INVITATION_TOO_SOON";
     readonly InvalidInvitation: "INVALID_INVITATION";

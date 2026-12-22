@@ -45,6 +45,8 @@ Em **Settings → Secrets and variables → Actions**.
 | `ANDROID_KEY_ALIAS` | Alias da chave no keystore (`spendly`) |
 | `BREVO_API_KEY` | Chave de API v3 do Brevo (plano gratuito, 300 e-mails/dia). Opcional: sem ela a API só registra os e-mails no log |
 
+Variable (opcional): `MCP_CONSENT_URL`, endereço da tela `/autorizar` da web (ver [mcp.md](mcp.md)); defina depois do deploy da web.
+
 Variable (não secreta): `BREVO_SENDER_EMAIL`, o remetente verificado no Brevo (obrigatória quando `BREVO_API_KEY` existe).
 
 ### Chave de assinatura do APK

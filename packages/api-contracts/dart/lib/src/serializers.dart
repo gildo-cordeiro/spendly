@@ -26,6 +26,10 @@ import 'package:spendly_api/src/model/category_share.dart';
 import 'package:spendly_api/src/model/category_spending.dart';
 import 'package:spendly_api/src/model/confirm_email_request.dart';
 import 'package:spendly_api/src/model/confirm_password_reset_request.dart';
+import 'package:spendly_api/src/model/connector_authorization_decision.dart';
+import 'package:spendly_api/src/model/connector_authorization_preview.dart';
+import 'package:spendly_api/src/model/connector_authorization_request.dart';
+import 'package:spendly_api/src/model/connector_authorization_result.dart';
 import 'package:spendly_api/src/model/contribution_request.dart';
 import 'package:spendly_api/src/model/error_code.dart';
 import 'package:spendly_api/src/model/expense.dart';
@@ -92,6 +96,10 @@ part 'serializers.g.dart';
   CategorySpending,
   ConfirmEmailRequest,
   ConfirmPasswordResetRequest,
+  ConnectorAuthorizationDecision,
+  ConnectorAuthorizationPreview,
+  ConnectorAuthorizationRequest,
+  ConnectorAuthorizationResult,
   ContributionRequest,
   ErrorCode,
   Expense,
@@ -231,6 +239,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(SharedAccountMember)]),
         () => ListBuilder<SharedAccountMember>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(String)]),
+        () => ListBuilder<String>(),
       )
       ..add(const OneOfSerializer())
       ..add(const AnyOfSerializer())

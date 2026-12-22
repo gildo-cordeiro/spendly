@@ -74,12 +74,17 @@ class AuthenticationService internal constructor(
     }
 
     @Transactional(readOnly = true)
+    fun isConnectorSession(sessionId: UUID): Boolean = sessions.findByIdOrNull(sessionId)?.oauthClientId != null
+
+    @Transactional(readOnly = true)
     fun userOf(id: UUID): User? = users.findByIdOrNull(id)
 
     @Transactional
-    fun startSession(user: User, deviceName: String?): AuthResult {
+    fun startSession(user: User, deviceName: String?, oauthClientId: UUID? = null): AuthResult {
         val now = Instant.now()
-        val session = sessions.save(AuthSession(user.id, deviceName?.takeIf { it.isNotBlank() }?.trim(), now))
+        val session = sessions.save(
+            AuthSession(user.id, deviceName?.takeIf { it.isNotBlank() }?.trim(), now, oauthClientId),
+        )
         return issueTokens(user, session, now)
     }
 
