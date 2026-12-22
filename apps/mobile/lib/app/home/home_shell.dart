@@ -15,6 +15,7 @@ import '../../features/goals/goals_page.dart';
 import '../../features/mascot/mascot_page.dart';
 import '../../features/monthly_sheet/monthly_sheet_page.dart';
 import '../../features/notification_import/notification_import_page.dart';
+import '../../features/notifications/notifications_bell.dart';
 import '../../features/planning/planning_page.dart';
 import '../../features/reminders/reminders_page.dart';
 import '../../features/shared_account/accept_invitation_page.dart';
@@ -189,6 +190,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             ],
           ),
           actions: [
+            if (widget.notificationImport case final service?)
+              NotificationsBell(service: service),
             if (_destination.usesMonth)
               MonthPicker(
                 value: _month,

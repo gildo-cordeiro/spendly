@@ -20,6 +20,7 @@ Registrar cada compra à mão é o maior atrito do app (issue #223). Os bancos j
   salva pela API como qualquer outra. Valor em centavos inteiros, sem ponto flutuante.
 - Nada vira despesa sozinho: o rascunho fica fora de totais e orçamento até o usuário confirmar no formulário.
 - Havendo rascunhos, um lembrete local único (20h por padrão, ajustável em Lembretes; America/Fortaleza) avisa e, ao tocar, abre a revisão para revisar; sem rascunhos ele é cancelado.
+- O app tem um sino de notificações na barra do topo (Android, quando a importação existe). O selo mostra quantas compras estão "Para revisar"; ao tocar, a folha lista a pendência e, ao tocar nela, abre a tela de revisão. Novos tipos de aviso entram na mesma folha.
 - Notificações já vistas ficam registradas (até 300) para que um rascunho descartado não volte ao reler as notificações
   ativas.
 - O interpretador (`PurchaseParser`) é genérico: exige palavra de compra, descarta entradas (recebido, estorno,
