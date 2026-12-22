@@ -32,7 +32,7 @@ export function Switch({ label, description, checked, onChange, disabled, border
       <span
         aria-hidden="true"
         className={cn(
-          'relative mt-px h-6 w-10 shrink-0 rounded-full bg-input transition-colors',
+          'relative mt-px h-6 w-10 shrink-0 rounded-full bg-muted-foreground/40 transition-colors',
           'after:absolute after:left-[3px] after:top-[3px] after:size-[18px] after:rounded-full after:bg-white after:shadow-sm after:transition-transform',
           'peer-checked:bg-primary peer-checked:after:translate-x-4',
           'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring',
