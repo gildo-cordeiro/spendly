@@ -45,9 +45,37 @@ final BuiltSet<ExpenseRequestPaymentMethodEnum>
   _$expenseRequestPaymentMethodEnum_OTHER,
 ]);
 
+const ExpenseRequestRecurringScopeEnum _$expenseRequestRecurringScopeEnum_THIS =
+    const ExpenseRequestRecurringScopeEnum._('THIS');
+const ExpenseRequestRecurringScopeEnum
+    _$expenseRequestRecurringScopeEnum_THIS_AND_FOLLOWING =
+    const ExpenseRequestRecurringScopeEnum._('THIS_AND_FOLLOWING');
+
+ExpenseRequestRecurringScopeEnum _$expenseRequestRecurringScopeEnumValueOf(
+    String name) {
+  switch (name) {
+    case 'THIS':
+      return _$expenseRequestRecurringScopeEnum_THIS;
+    case 'THIS_AND_FOLLOWING':
+      return _$expenseRequestRecurringScopeEnum_THIS_AND_FOLLOWING;
+    default:
+      throw ArgumentError(name);
+  }
+}
+
+final BuiltSet<ExpenseRequestRecurringScopeEnum>
+    _$expenseRequestRecurringScopeEnumValues = BuiltSet<
+        ExpenseRequestRecurringScopeEnum>(const <ExpenseRequestRecurringScopeEnum>[
+  _$expenseRequestRecurringScopeEnum_THIS,
+  _$expenseRequestRecurringScopeEnum_THIS_AND_FOLLOWING,
+]);
+
 Serializer<ExpenseRequestPaymentMethodEnum>
     _$expenseRequestPaymentMethodEnumSerializer =
     _$ExpenseRequestPaymentMethodEnumSerializer();
+Serializer<ExpenseRequestRecurringScopeEnum>
+    _$expenseRequestRecurringScopeEnumSerializer =
+    _$ExpenseRequestRecurringScopeEnumSerializer();
 
 class _$ExpenseRequestPaymentMethodEnumSerializer
     implements PrimitiveSerializer<ExpenseRequestPaymentMethodEnum> {
@@ -85,6 +113,36 @@ class _$ExpenseRequestPaymentMethodEnumSerializer
           _fromWire[serialized] ?? (serialized is String ? serialized : ''));
 }
 
+class _$ExpenseRequestRecurringScopeEnumSerializer
+    implements PrimitiveSerializer<ExpenseRequestRecurringScopeEnum> {
+  static const Map<String, Object> _toWire = const <String, Object>{
+    'THIS': 'THIS',
+    'THIS_AND_FOLLOWING': 'THIS_AND_FOLLOWING',
+  };
+  static const Map<Object, String> _fromWire = const <Object, String>{
+    'THIS': 'THIS',
+    'THIS_AND_FOLLOWING': 'THIS_AND_FOLLOWING',
+  };
+
+  @override
+  final Iterable<Type> types = const <Type>[ExpenseRequestRecurringScopeEnum];
+  @override
+  final String wireName = 'ExpenseRequestRecurringScopeEnum';
+
+  @override
+  Object serialize(
+          Serializers serializers, ExpenseRequestRecurringScopeEnum object,
+          {FullType specifiedType = FullType.unspecified}) =>
+      _toWire[object.name] ?? object.name;
+
+  @override
+  ExpenseRequestRecurringScopeEnum deserialize(
+          Serializers serializers, Object serialized,
+          {FullType specifiedType = FullType.unspecified}) =>
+      ExpenseRequestRecurringScopeEnum.valueOf(
+          _fromWire[serialized] ?? (serialized is String ? serialized : ''));
+}
+
 class _$ExpenseRequest extends ExpenseRequest {
   @override
   final int amountCents;
@@ -102,6 +160,8 @@ class _$ExpenseRequest extends ExpenseRequest {
   final ExpenseRequestPaymentMethodEnum paymentMethod;
   @override
   final bool? recurring;
+  @override
+  final ExpenseRequestRecurringScopeEnum? recurringScope;
 
   factory _$ExpenseRequest([void Function(ExpenseRequestBuilder)? updates]) =>
       (ExpenseRequestBuilder()..update(updates))._build();
@@ -114,7 +174,8 @@ class _$ExpenseRequest extends ExpenseRequest {
       required this.description,
       required this.installmentCount,
       required this.paymentMethod,
-      this.recurring})
+      this.recurring,
+      this.recurringScope})
       : super._();
   @override
   ExpenseRequest rebuild(void Function(ExpenseRequestBuilder) updates) =>
@@ -134,7 +195,8 @@ class _$ExpenseRequest extends ExpenseRequest {
         description == other.description &&
         installmentCount == other.installmentCount &&
         paymentMethod == other.paymentMethod &&
-        recurring == other.recurring;
+        recurring == other.recurring &&
+        recurringScope == other.recurringScope;
   }
 
   @override
@@ -148,6 +210,7 @@ class _$ExpenseRequest extends ExpenseRequest {
     _$hash = $jc(_$hash, installmentCount.hashCode);
     _$hash = $jc(_$hash, paymentMethod.hashCode);
     _$hash = $jc(_$hash, recurring.hashCode);
+    _$hash = $jc(_$hash, recurringScope.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -162,7 +225,8 @@ class _$ExpenseRequest extends ExpenseRequest {
           ..add('description', description)
           ..add('installmentCount', installmentCount)
           ..add('paymentMethod', paymentMethod)
-          ..add('recurring', recurring))
+          ..add('recurring', recurring)
+          ..add('recurringScope', recurringScope))
         .toString();
   }
 }
@@ -205,6 +269,12 @@ class ExpenseRequestBuilder
   bool? get recurring => _$this._recurring;
   set recurring(bool? recurring) => _$this._recurring = recurring;
 
+  ExpenseRequestRecurringScopeEnum? _recurringScope;
+  ExpenseRequestRecurringScopeEnum? get recurringScope =>
+      _$this._recurringScope;
+  set recurringScope(ExpenseRequestRecurringScopeEnum? recurringScope) =>
+      _$this._recurringScope = recurringScope;
+
   ExpenseRequestBuilder() {
     ExpenseRequest._defaults(this);
   }
@@ -220,6 +290,7 @@ class ExpenseRequestBuilder
       _installmentCount = $v.installmentCount;
       _paymentMethod = $v.paymentMethod;
       _recurring = $v.recurring;
+      _recurringScope = $v.recurringScope;
       _$v = null;
     }
     return this;
@@ -255,6 +326,7 @@ class ExpenseRequestBuilder
           paymentMethod: BuiltValueNullFieldError.checkNotNull(
               paymentMethod, r'ExpenseRequest', 'paymentMethod'),
           recurring: recurring,
+          recurringScope: recurringScope,
         );
     replace(_$result);
     return _$result;

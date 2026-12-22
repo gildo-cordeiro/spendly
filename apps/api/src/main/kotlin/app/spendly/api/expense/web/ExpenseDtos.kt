@@ -7,6 +7,7 @@ import app.spendly.api.expense.domain.ExpenseDetails
 import app.spendly.api.expense.domain.ExpenseInstallment
 import app.spendly.api.expense.domain.PaymentMethod
 import app.spendly.api.expense.service.MonthlyExpense
+import app.spendly.api.recurring.domain.RecurringScope
 import app.spendly.api.sharedaccount.domain.Profile
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.Max
@@ -49,6 +50,12 @@ data class ExpenseRequest(
             "seguintes. Sem cartão, a 1ª vence na data da compra.",
     )
     val cardId: UUID? = null,
+    @field:Schema(
+        description = "Só na alteração de uma despesa fixa (com recurring verdadeiro): THIS muda apenas este " +
+            "lançamento; THIS_AND_FOLLOWING muda este, a fixa (meses ainda não abertos) e os lançamentos " +
+            "seguintes já gerados sem parcela paga. Meses anteriores nunca mudam. Ausente equivale a THIS_AND_FOLLOWING.",
+    )
+    val recurringScope: RecurringScope? = null,
 ) {
     fun toDetails() = ExpenseDetails(
         description!!.trim(),
@@ -59,6 +66,7 @@ data class ExpenseRequest(
         installmentCount!!,
         recurring,
         cardId,
+        recurringScope,
     )
 }
 

@@ -51,6 +51,10 @@ export interface ExpenseRequest {
      * Despesa fixa: repete todo mês, sem parcelas. A API gera o lançamento de cada mês e usa a fixa na previsão de compromissos do Resumo. Ausente: na criação equivale a falso e na alteração mantém o estado atual.
      */
     recurring?: boolean;
+    /**
+     * Só na alteração de uma despesa fixa (com recurring verdadeiro): THIS muda apenas este lançamento; THIS_AND_FOLLOWING muda este, a fixa (meses ainda não abertos) e os lançamentos seguintes já gerados sem parcela paga. Meses anteriores nunca mudam. Ausente equivale a THIS_AND_FOLLOWING.
+     */
+    recurringScope?: ExpenseRequestRecurringScopeEnum;
 }
 
 
@@ -65,6 +69,15 @@ export const ExpenseRequestPaymentMethodEnum = {
     Other: 'OTHER',
 } as const;
 export type ExpenseRequestPaymentMethodEnum = typeof ExpenseRequestPaymentMethodEnum[keyof typeof ExpenseRequestPaymentMethodEnum];
+
+/**
+ * @export
+ */
+export const ExpenseRequestRecurringScopeEnum = {
+    This: 'THIS',
+    ThisAndFollowing: 'THIS_AND_FOLLOWING',
+} as const;
+export type ExpenseRequestRecurringScopeEnum = typeof ExpenseRequestRecurringScopeEnum[keyof typeof ExpenseRequestRecurringScopeEnum];
 
 
 /**
@@ -98,6 +111,7 @@ export function ExpenseRequestFromJSONTyped(json: any, ignoreDiscriminator: bool
         'installmentCount': json['installmentCount'],
         'paymentMethod': json['paymentMethod'],
         'recurring': json['recurring'] == null ? undefined : json['recurring'],
+        'recurringScope': json['recurringScope'] == null ? undefined : json['recurringScope'],
     };
 }
 
@@ -120,6 +134,7 @@ export function ExpenseRequestToJSONTyped(value?: ExpenseRequest | null, ignoreD
         'installmentCount': value['installmentCount'],
         'paymentMethod': value['paymentMethod'],
         'recurring': value['recurring'],
+        'recurringScope': value['recurringScope'],
     };
 }
 

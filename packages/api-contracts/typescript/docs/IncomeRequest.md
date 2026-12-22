@@ -11,6 +11,7 @@ Name | Type
 `date` | Date
 `description` | string
 `recurring` | boolean
+`recurringScope` | string
 `referenceMonth` | string
 
 ## Example
@@ -25,6 +26,7 @@ const example = {
   "date": null,
   "description": null,
   "recurring": null,
+  "recurringScope": null,
   "referenceMonth": 2026-12,
 } satisfies IncomeRequest
 

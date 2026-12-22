@@ -441,13 +441,14 @@ Map<String, Object?> incomeJson({
   int amountCents = 500000,
   String date = '2026-12-05',
   String referenceMonth = '2026-12',
+  bool recurring = false,
 }) => {
   'id': id,
   'description': description,
   'amountCents': amountCents,
   'date': date,
   'referenceMonth': referenceMonth,
-  'recurring': false,
+  'recurring': recurring,
   'createdAt': '2026-12-05T10:00:00Z',
 };
 

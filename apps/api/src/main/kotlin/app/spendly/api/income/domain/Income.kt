@@ -2,6 +2,7 @@ package app.spendly.api.income.domain
 
 import app.spendly.api.config.YearMonthConverter
 import app.spendly.api.persistence.UuidEntity
+import app.spendly.api.recurring.domain.RecurringScope
 import jakarta.persistence.Column
 import jakarta.persistence.Convert
 import jakarta.persistence.Entity
@@ -81,4 +82,5 @@ data class IncomeDetails(
     val referenceMonth: YearMonth,
     val categoryId: UUID? = null,
     val recurring: Boolean? = null,
+    val recurringScope: RecurringScope? = null,
 )

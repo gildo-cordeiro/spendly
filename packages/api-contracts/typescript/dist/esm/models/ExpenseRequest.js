@@ -23,6 +23,13 @@ export const ExpenseRequestPaymentMethodEnum = {
     Other: 'OTHER',
 };
 /**
+ * @export
+ */
+export const ExpenseRequestRecurringScopeEnum = {
+    This: 'THIS',
+    ThisAndFollowing: 'THIS_AND_FOLLOWING',
+};
+/**
  * Check if a given object implements the ExpenseRequest interface.
  */
 export function instanceOfExpenseRequest(value) {
@@ -56,6 +63,7 @@ export function ExpenseRequestFromJSONTyped(json, ignoreDiscriminator) {
         'installmentCount': json['installmentCount'],
         'paymentMethod': json['paymentMethod'],
         'recurring': json['recurring'] == null ? undefined : json['recurring'],
+        'recurringScope': json['recurringScope'] == null ? undefined : json['recurringScope'],
     };
 }
 export function ExpenseRequestToJSON(json) {
@@ -74,5 +82,6 @@ export function ExpenseRequestToJSONTyped(value, ignoreDiscriminator = false) {
         'installmentCount': value['installmentCount'],
         'paymentMethod': value['paymentMethod'],
         'recurring': value['recurring'],
+        'recurringScope': value['recurringScope'],
     };
 }

@@ -284,6 +284,46 @@ describe('planilha de despesas', () => {
     })
   })
 
+  it('pergunta se a edição de uma despesa fixa vale só para esta ou também para as seguintes', async () => {
+    const aluguel = expense({ id: 'e-fixa', description: 'Aluguel', recurring: true })
+    const gateway = renderPage(fakeExpensesGateway({ listExpenses: vi.fn(async () => [monthly(aluguel)]) }))
+    await table()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Editar Aluguel' }))
+    const form = await screen.findByRole('form', { name: 'Editar despesa' })
+    fireEvent.change(within(form).getByLabelText('Descrição'), { target: { value: 'Aluguel novo' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
+
+    const dialog = await screen.findByRole('alertdialog', { name: 'Editar despesa fixa' })
+    expect(gateway.updateExpense).not.toHaveBeenCalled()
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+    expect(screen.getByLabelText('Descrição')).toHaveProperty('value', 'Aluguel novo')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar despesa' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Esta e as seguintes' }))
+
+    expect(await screen.findByText('Despesa atualizada.')).toBeTruthy()
+    expect(gateway.updateExpense).toHaveBeenCalledWith(
+      'e-fixa',
+      expect.objectContaining({ description: 'Aluguel novo', recurring: true, recurringScope: 'THIS_AND_FOLLOWING' }),
+    )
+  })
+
+  it('manda só esta quando a pessoa escolhe esse caminho', async () => {
+    const aluguel = expense({ id: 'e-fixa', description: 'Aluguel', recurring: true })
+    const gateway = renderPage(fakeExpensesGateway({ listExpenses: vi.fn(async () => [monthly(aluguel)]) }))
+    await table()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Editar Aluguel' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Salvar despesa' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Só esta' }))
+
+    await waitFor(() =>
+      expect(gateway.updateExpense).toHaveBeenCalledWith('e-fixa', expect.objectContaining({ recurringScope: 'THIS' })),
+    )
+  })
+
   it('cadastra uma despesa fixa pelo formulário e recusa fixa parcelada', async () => {
     const gateway = renderPage()
     await table()

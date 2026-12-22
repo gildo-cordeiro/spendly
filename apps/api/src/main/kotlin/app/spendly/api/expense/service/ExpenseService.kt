@@ -115,7 +115,7 @@ class ExpenseService(
         }
         expense.update(details, Instant.now())
         if (replanned) createInstallments(expense, owner)
-        fixedExpenses.sync(owner, expense, details.recurring)
+        fixedExpenses.sync(owner, expense, details.recurring, details.recurringScope)
         return expense
     }
 

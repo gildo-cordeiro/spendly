@@ -47,6 +47,10 @@ export interface ExpenseRequest {
      * Despesa fixa: repete todo mês, sem parcelas. A API gera o lançamento de cada mês e usa a fixa na previsão de compromissos do Resumo. Ausente: na criação equivale a falso e na alteração mantém o estado atual.
      */
     recurring?: boolean;
+    /**
+     * Só na alteração de uma despesa fixa (com recurring verdadeiro): THIS muda apenas este lançamento; THIS_AND_FOLLOWING muda este, a fixa (meses ainda não abertos) e os lançamentos seguintes já gerados sem parcela paga. Meses anteriores nunca mudam. Ausente equivale a THIS_AND_FOLLOWING.
+     */
+    recurringScope?: ExpenseRequestRecurringScopeEnum;
 }
 /**
  * @export
@@ -59,6 +63,14 @@ export declare const ExpenseRequestPaymentMethodEnum: {
     readonly Other: "OTHER";
 };
 export type ExpenseRequestPaymentMethodEnum = typeof ExpenseRequestPaymentMethodEnum[keyof typeof ExpenseRequestPaymentMethodEnum];
+/**
+ * @export
+ */
+export declare const ExpenseRequestRecurringScopeEnum: {
+    readonly This: "THIS";
+    readonly ThisAndFollowing: "THIS_AND_FOLLOWING";
+};
+export type ExpenseRequestRecurringScopeEnum = typeof ExpenseRequestRecurringScopeEnum[keyof typeof ExpenseRequestRecurringScopeEnum];
 /**
  * Check if a given object implements the ExpenseRequest interface.
  */
