@@ -63,13 +63,15 @@ PurchaseDraft _draft(String id) => PurchaseDraft(
 
 final _today = DateTime(2026, 12, 10, 9);
 
+late ExpenseRepository repository;
+late FakeApi api;
+
 Future<void> _pump(
   WidgetTester tester, {
   List<PurchaseDraft> pending = const [],
   List<Map<String, Object?>> daily = const [],
 }) async {
-  final api = FakeApi()..on('GET /v1/expenses/daily', (_) => (200, daily));
-  final repository = ExpenseRepository(await signedInRepository(api));
+  api.on('GET /v1/expenses/daily', (_) => (200, daily));
   final service = NotificationImportService(
     source: _Source(),
     store: _Store(pending),
