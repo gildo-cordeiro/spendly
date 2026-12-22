@@ -55,9 +55,9 @@ internal class ExpenseController(
     @GetMapping(path = ["/daily"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
         operationId = "listDailyExpenses",
-        summary = "Lista as tarefas do dia: parcelas que vencem na data e despesas registradas nela",
-        description = "Registro no dia é contado no fuso America/Fortaleza. Despesa registrada no dia sem parcela " +
-            "vencendo nele vem com a 1ª parcela. Da compra mais recente para a mais antiga.",
+        summary = "Lista as tarefas do dia: parcelas que vencem na data e despesas compradas nela",
+        description = "O dia de registro não conta: só a data da compra e o vencimento. Despesa comprada na data " +
+            "sem parcela vencendo nela vem com a 1ª parcela. Da compra mais recente para a mais antiga.",
     )
     fun daily(
         @ActiveOwnership owner: Ownership,

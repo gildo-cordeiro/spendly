@@ -102,7 +102,7 @@ void main() {
   });
 
   testWidgets(
-    'despesa registrada hoje que vence em outro dia mostra o motivo',
+    'despesa comprada hoje que vence em outro dia mostra o vencimento',
     (tester) async {
       api.on(
         list,
@@ -119,7 +119,7 @@ void main() {
       await pumpTasks(tester);
 
       expect(find.text('Conta de luz'), findsOneWidget);
-      expect(find.text('Registrada hoje · vence 30/11/2026'), findsOneWidget);
+      expect(find.text('Comprada hoje · vence 30/11/2026'), findsOneWidget);
       expect(api.requestsTo(list).single.queryParameters['date'], '2026-12-10');
     },
   );

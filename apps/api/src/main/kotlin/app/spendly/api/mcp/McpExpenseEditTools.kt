@@ -39,7 +39,7 @@ internal class McpExpenseEditTools(
 
     @McpTool(
         name = "list_daily_expenses",
-        description = "Lista as despesas do dia: o que vence na data e o que foi registrado nela.",
+        description = "Lista as despesas do dia: o que vence na data e o que foi comprado nela.",
         annotations = McpTool.McpAnnotations(readOnlyHint = true),
     )
     @Transactional

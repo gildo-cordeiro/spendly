@@ -1190,9 +1190,9 @@ paths:
       - expenses
   /v1/expenses/daily:
     get:
-      description: Registro no dia é contado no fuso America/Fortaleza. Despesa registrada
-        no dia sem parcela vencendo nele vem com a 1ª parcela. Da compra mais recente
-        para a mais antiga.
+      description: "O dia de registro não conta: só a data da compra e o vencimento.\
+        \ Despesa comprada na data sem parcela vencendo nela vem com a 1ª parcela.\
+        \ Da compra mais recente para a mais antiga."
       operationId: listDailyExpenses
       parameters:
       - in: query
@@ -1228,7 +1228,7 @@ paths:
           description: Erro em Problem Details (RFC 9457)
       security:
       - bearerAuth: []
-      summary: "Lista as tarefas do dia: parcelas que vencem na data e despesas registradas\
+      summary: "Lista as tarefas do dia: parcelas que vencem na data e despesas compradas\
         \ nela"
       tags:
       - expenses

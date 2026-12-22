@@ -28,7 +28,7 @@ final class TasksState extends Equatable {
 }
 
 /// Tarefas do dia: a API devolve as parcelas que vencem hoje e as despesas
-/// registradas hoje.
+/// compradas hoje, mesmo que o cadastro tenha sido em outro dia.
 class TasksCubit extends Cubit<TasksState> with SafeEmit<TasksState> {
   TasksCubit(this._repository, this._now)
     : super(TasksState(day: _now().toDate())) {
