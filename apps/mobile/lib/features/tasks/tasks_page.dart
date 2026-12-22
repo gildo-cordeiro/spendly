@@ -160,7 +160,7 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
               item: item,
               note: item.installment.dueDate == state.day
                   ? null
-                  : 'Registrada hoje · vence '
+                  : 'Comprada hoje · vence '
                         '${formatDate(item.installment.dueDate)}',
               onTap: () => openExpenseDetails(item.expense),
             ),

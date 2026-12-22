@@ -7,7 +7,6 @@ import app.spendly.api.category.domain.CategoryDetails
 import app.spendly.api.category.domain.CategoryKind
 import app.spendly.api.category.repository.CategoryRepository
 import app.spendly.api.category.service.CategoryService
-import app.spendly.api.config.UserTimeZone
 import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
 import app.spendly.api.expense.domain.Expense
@@ -66,12 +65,8 @@ class ExpenseService(
     @Transactional(readOnly = true)
     fun daily(owner: Ownership, date: LocalDate): List<MonthlyExpense> {
         val dueOnDate = installments.findDueBetween(owner, date, date).associateBy { it.expenseId }
-        val registeredIds = expenses.findIdsRegisteredBetween(
-            owner,
-            date.atStartOfDay(UserTimeZone.zone).toInstant(),
-            date.plusDays(1).atStartOfDay(UserTimeZone.zone).toInstant(),
-        )
-        val firstInstallments = installments.findFirstOfEach(registeredIds - dueOnDate.keys)
+        val purchasedIds = expenses.findIdsPurchasedOn(owner, date)
+        val firstInstallments = installments.findFirstOfEach(purchasedIds - dueOnDate.keys)
             .associateBy { it.expenseId }
         val installmentOf = dueOnDate + firstInstallments
         if (installmentOf.isEmpty()) return emptyList()
