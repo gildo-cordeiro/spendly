@@ -73,6 +73,10 @@ export interface Expense {
      */
     description: string;
     /**
+     * Número da primeira parcela lançada; maior que 1 quando a compra entrou já em andamento
+     */
+    firstInstallmentNumber: number;
+    /**
      * 
      */
     id: string;
@@ -121,6 +125,7 @@ export function instanceOfExpense(value: object): value is Expense {
     if (!('createdAt' in value) || value['createdAt'] === undefined) return false;
     if (!('date' in value) || value['date'] === undefined) return false;
     if (!('description' in value) || value['description'] === undefined) return false;
+    if (!('firstInstallmentNumber' in value) || value['firstInstallmentNumber'] === undefined) return false;
     if (!('id' in value) || value['id'] === undefined) return false;
     if (!('installmentCount' in value) || value['installmentCount'] === undefined) return false;
     if (!('installments' in value) || value['installments'] === undefined) return false;
@@ -146,6 +151,7 @@ export function ExpenseFromJSONTyped(json: any, ignoreDiscriminator: boolean): E
         'createdAt': (json['createdAt'] == null ? json['createdAt'] : parseDateTime(json['createdAt'])),
         'date': (json['date'] == null ? json['date'] : parseDate(json['date'])),
         'description': json['description'],
+        'firstInstallmentNumber': json['firstInstallmentNumber'],
         'id': json['id'],
         'installmentCount': json['installmentCount'],
         'installments': ((json['installments'] as Array<any>).map(InstallmentFromJSON)),
@@ -172,6 +178,7 @@ export function ExpenseToJSONTyped(value?: Expense | null, ignoreDiscriminator: 
         'createdAt': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),
         'date': value['date'] == null ? value['date'] : serializeDate(value['date']),
         'description': value['description'],
+        'firstInstallmentNumber': value['firstInstallmentNumber'],
         'id': value['id'],
         'installmentCount': value['installmentCount'],
         'installments': ((value['installments'] as Array<any>).map(InstallmentToJSON)),

@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.context.annotation.Import
+import org.hamcrest.Matchers.contains
 import org.springframework.http.MediaType
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.jdbc.core.queryForObject
@@ -96,6 +97,21 @@ class CardTest(
         val id = createCard(gildo, card("Nubank")).id()
         mvc.get("/v1/cards/$id") { with(asUser(other)) }.andExpect { status { isNotFound() } }
         mvc.get("/v1/cards") { with(asUser(other)) }.andExpect { jsonPath("$.length()") { value(0) } }
+    }
+
+    @Test
+    fun `compra em andamento no cartao conta a fatura a partir da parcela atual`() {
+        val cardId = createCard(gildo, card("Nubank", closingDay = 25, dueDay = 5)).id()
+        mvc.post("/v1/expenses") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = expenseBody(cardId, date = "2026-12-26", installmentCount = 6, firstInstallmentNumber = 5)
+        }.andExpect {
+            status { isCreated() }
+            jsonPath("$.installments[*].number") { value(contains(5, 6)) }
+            jsonPath("$.installments[0].dueDate") { value("2027-02-05") }
+            jsonPath("$.installments[1].dueDate") { value("2027-03-05") }
+        }
     }
 
     @Test
@@ -191,9 +207,11 @@ class CardTest(
         date: String = "2026-12-10",
         installmentCount: Int = 1,
         paymentMethod: String = "CREDIT",
+        firstInstallmentNumber: Int = 1,
     ) = """
         {"description":"Notebook","amountCents":30000,"categoryId":"${categoryOf(gildo)}",
-         "paymentMethod":"$paymentMethod","date":"$date","installmentCount":$installmentCount
+         "paymentMethod":"$paymentMethod","date":"$date","installmentCount":$installmentCount,
+         "firstInstallmentNumber":$firstInstallmentNumber
          ${cardId?.let { ""","cardId":"$it"""" } ?: ""}}
     """
 

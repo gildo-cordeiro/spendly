@@ -2838,6 +2838,11 @@ components:
           format: date
         description:
           type: string
+        firstInstallmentNumber:
+          type: integer
+          format: int32
+          description: Número da primeira parcela lançada; maior que 1 quando a compra
+            entrou já em andamento
         id:
           type: string
           format: uuid
@@ -2869,6 +2874,7 @@ components:
       - createdAt
       - date
       - description
+      - firstInstallmentNumber
       - id
       - installmentCount
       - installments
@@ -2893,10 +2899,21 @@ components:
         amountCents:
           type: integer
           format: int64
-          description: Valor total da compra em centavos
+          description: "Valor em centavos; total da compra ou de cada parcela, conforme\
+            \ amountType"
           example: 12990
           exclusiveMinimum: 0
           maximum: 100000000000
+        amountType:
+          type: string
+          description: "O que amountCents representa: TOTAL (padrão, valor da compra\
+            \ inteira) ou INSTALLMENT (valor de cada parcela; a API guarda o total\
+            \ como parcela × installmentCount e as parcelas saem todas iguais). O\
+            \ total não pode passar do limite do valor (VALIDATION_FAILED)."
+          enum:
+          - TOTAL
+          - INSTALLMENT
+          example: INSTALLMENT
         cardId:
           type: string
           format: uuid
@@ -2915,12 +2932,24 @@ components:
           type: string
           maxLength: 120
           minLength: 0
+        firstInstallmentNumber:
+          type: integer
+          format: int32
+          description: "Número da parcela em que a compra está ao ser registrada;\
+            \ ausente equivale a 1. Só as parcelas dessa em diante são lançadas (as\
+            \ anteriores já foram pagas fora do app) e a data informada é a da parcela\
+            \ atual, não a da compra original. Não pode passar de installmentCount\
+            \ (INVALID_INSTALLMENTS). O valor continua sendo o total da compra."
+          example: 4
+          maximum: 60
+          minimum: 1
         installmentCount:
           type: integer
           format: int32
-          description: Número de parcelas; 1 é compra à vista. A 1ª vence na data
-            da compra e as demais nos meses seguintes; o resto da divisão em centavos
-            fica na 1ª.
+          description: "Número de parcelas; 1 é compra à vista. A 1ª vence na data\
+            \ da compra e as demais nos meses seguintes; o resto da divisão em centavos\
+            \ fica na 1ª. Com firstInstallmentNumber maior que 1, a data e o vencimento\
+            \ valem para a parcela atual."
           example: 1
           maximum: 60
           minimum: 1

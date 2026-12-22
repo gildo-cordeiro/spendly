@@ -92,8 +92,15 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
   late Date _date =
       widget.expense?.date ?? widget.draft?.date.toDate() ?? widget.initialDate;
   late int _installmentCount = widget.expense?.installmentCount ?? 1;
+  late int _firstInstallmentNumber =
+      widget.expense?.firstInstallmentNumber ?? 1;
+  bool _amountIsInstallment = false;
   late bool _recurring = widget.expense?.recurring ?? false;
   late String? _cardId = widget.expense?.card?.id;
+
+  bool get _isInstallmentPurchase => _installmentCount > 1 && !_recurring;
+
+  bool get _inProgress => _isInstallmentPurchase && _firstInstallmentNumber > 1;
 
   bool get _usesCard => _paymentMethod == 'CREDIT' && !_recurring;
 
@@ -137,6 +144,14 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
           )
           ..date = _date
           ..installmentCount = _installmentCount
+          ..firstInstallmentNumber = _isInstallmentPurchase
+              ? _firstInstallmentNumber
+              : null
+          ..amountType = _isInstallmentPurchase
+              ? (_amountIsInstallment
+                    ? ExpenseRequestAmountTypeEnum.INSTALLMENT
+                    : ExpenseRequestAmountTypeEnum.TOTAL)
+              : null
           ..recurring = _recurring
           ..recurringScope = scope
           ..cardId = _usesCard
@@ -272,7 +287,9 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                     ),
                     gap,
                     MoneyField(
-                      label: 'Valor total',
+                      label: _isInstallmentPurchase && _amountIsInstallment
+                          ? 'Valor da parcela'
+                          : 'Valor total',
                       initialCents: _amountCents,
                       onChanged: (cents) => _amountCents = cents,
                       validator: _validateAmount,
@@ -340,6 +357,9 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                     ],
                     _DateField(
                       date: _date,
+                      label: _inProgress
+                          ? 'Data da parcela atual'
+                          : 'Data da compra',
                       errorText: fieldErrors['date'],
                       onTap: enabled && !locked ? _pickDate : null,
                     ),
@@ -359,11 +379,63 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                           ),
                       ],
                       onChanged: enabled && !locked && !_recurring
-                          ? (count) =>
-                                setState(() => _installmentCount = count ?? 1)
+                          ? (count) => setState(() {
+                              _installmentCount = count ?? 1;
+                              if (_firstInstallmentNumber > _installmentCount) {
+                                _firstInstallmentNumber = 1;
+                              }
+                            })
                           : null,
                     ),
                     gap,
+                    if (_isInstallmentPurchase) ...[
+                      DropdownButtonFormField<bool>(
+                        initialValue: _amountIsInstallment,
+                        decoration: const InputDecoration(
+                          labelText: 'O valor informado é',
+                          helperText:
+                              'Se for o da parcela, o total é calculado pelo '
+                              'número de parcelas.',
+                        ),
+                        items: const [
+                          DropdownMenuItem(
+                            value: false,
+                            child: Text('Total da compra'),
+                          ),
+                          DropdownMenuItem(
+                            value: true,
+                            child: Text('Valor de cada parcela'),
+                          ),
+                        ],
+                        onChanged: enabled && !locked
+                            ? (value) => setState(
+                                () => _amountIsInstallment = value ?? false,
+                              )
+                            : null,
+                      ),
+                      gap,
+                      DropdownButtonFormField<int>(
+                        key: ValueKey('first-$_installmentCount'),
+                        initialValue: _firstInstallmentNumber,
+                        decoration: InputDecoration(
+                          labelText: 'Parcela atual',
+                          helperText:
+                              'Em qual parcela você está. Só da atual em '
+                              'diante é lançado.',
+                          errorText: fieldErrors['firstInstallmentNumber'],
+                        ),
+                        items: [
+                          for (var n = 1; n <= _installmentCount; n++)
+                            DropdownMenuItem(value: n, child: Text('$n')),
+                        ],
+                        onChanged: enabled && !locked
+                            ? (value) => setState(
+                                () => _firstInstallmentNumber = value ?? 1,
+                              )
+                            : null,
+                      ),
+                      gap,
+                    ],
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       title: const Text('Despesa fixa'),
@@ -523,9 +595,15 @@ class _CategoryField extends StatelessWidget {
 }
 
 class _DateField extends StatelessWidget {
-  const _DateField({required this.date, required this.onTap, this.errorText});
+  const _DateField({
+    required this.date,
+    required this.label,
+    required this.onTap,
+    this.errorText,
+  });
 
   final Date date;
+  final String label;
   final VoidCallback? onTap;
   final String? errorText;
 
@@ -535,14 +613,14 @@ class _DateField extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: onTap != null,
-      label: 'Data da compra, $formatted',
+      label: '$label, $formatted',
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(SpendlySpacing.radiusSm),
         child: InputDecorator(
           decoration: InputDecoration(
-            labelText: 'Data da compra',
+            labelText: label,
             errorText: errorText,
             enabled: onTap != null,
             suffixIcon: const Icon(Icons.calendar_today_outlined),

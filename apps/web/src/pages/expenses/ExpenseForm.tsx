@@ -13,6 +13,11 @@ const maxDescription = 120
 const maxAmountCents = 100_000_000_000
 const maxInstallments = 60
 
+const amountTypeOptions = [
+  { value: 'TOTAL', label: 'Total da compra' },
+  { value: 'INSTALLMENT', label: 'Valor de cada parcela' },
+]
+
 type ExpenseFormProps = {
   categories: Category[]
   cards?: Card[]
@@ -30,6 +35,7 @@ const fieldNames = [
   'paymentMethod',
   'date',
   'installmentCount',
+  'firstInstallmentNumber',
   'cardId',
 ] as const
 
@@ -43,6 +49,8 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
   const [paymentMethod, setPaymentMethod] = useState<string>(expense?.paymentMethod ?? '')
   const [date, setDate] = useState(expense ? toIsoDate(expense.date) : defaultDate)
   const [installmentCount, setInstallmentCount] = useState(String(expense?.installmentCount ?? 1))
+  const [firstInstallmentNumber, setFirstInstallmentNumber] = useState(String(expense?.firstInstallmentNumber ?? 1))
+  const [amountType, setAmountType] = useState<'TOTAL' | 'INSTALLMENT'>('TOTAL')
   const [cardId, setCardId] = useState(expense?.card?.id ?? '')
   const [recurring, setRecurring] = useState(expense?.recurring ?? false)
   const [errors, setErrors] = useState<FieldErrors>({})
@@ -65,6 +73,9 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
     categoryOptions.push({ value: expense.category.id, label: `${expense.category.name} (arquivada)` })
   }
 
+  const installmentsCount = Number(installmentCount)
+  const isInstallmentPurchase = Number.isInteger(installmentsCount) && installmentsCount > 1 && !recurring
+  const inProgress = isInstallmentPurchase && Number(firstInstallmentNumber) > 1
   const usesCard = paymentMethod === 'CREDIT' && !recurring
   const cardOptions = (cards ?? [])
     .filter((card) => !card.archived)
@@ -89,6 +100,10 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
       found.installmentCount = `Use um número de 1 a ${maxInstallments}.`
     }
     if (recurring && count !== 1) found.installmentCount = 'Despesa fixa é à vista: use 1 parcela.'
+    const current = isInstallmentPurchase ? Number(firstInstallmentNumber) : 1
+    if (!found.installmentCount && (!Number.isInteger(current) || current < 1 || current > count)) {
+      found.firstInstallmentNumber = `Use um número de 1 a ${count}.`
+    }
     setErrors(found)
     setFormError(undefined)
     if (
@@ -107,6 +122,8 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
       paymentMethod,
       date: parsedDate,
       installmentCount: count,
+      firstInstallmentNumber: current > 1 ? current : undefined,
+      amountType: isInstallmentPurchase ? amountType : undefined,
       recurring,
       cardId: usesCard && cardId !== '' ? cardId : undefined,
     }
@@ -180,7 +197,7 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
           error={errors.description}
         />
         <MoneyInput
-          label="Valor total"
+          label={isInstallmentPurchase && amountType === 'INSTALLMENT' ? 'Valor da parcela' : 'Valor total'}
           valueCents={amountCents}
           onChange={setAmountCents}
           error={errors.amountCents}
@@ -231,7 +248,7 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
           </div>
         )}
         <TextInput
-          label="Data da compra"
+          label={inProgress ? 'Data da parcela atual' : 'Data da compra'}
           type="date"
           value={date}
           onChange={(event) => setDate(event.target.value)}
@@ -250,6 +267,30 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
           hint="1 para compra à vista. A 1ª parcela vence na data da compra."
           disabled={hasPaidInstallments}
         />
+        {isInstallmentPurchase && (
+          <>
+            <Select
+              label="O valor informado é"
+              options={amountTypeOptions}
+              value={amountType}
+              onChange={(event) => setAmountType(event.target.value === 'INSTALLMENT' ? 'INSTALLMENT' : 'TOTAL')}
+              disabled={hasPaidInstallments}
+              hint="Se for o da parcela, o total é calculado pelo número de parcelas."
+            />
+            <TextInput
+              label="Parcela atual"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={installmentsCount}
+              value={firstInstallmentNumber}
+              onChange={(event) => setFirstInstallmentNumber(event.target.value)}
+              error={errors.firstInstallmentNumber}
+              hint="Em qual parcela você está. Só da atual em diante é lançado; a data é a dessa parcela."
+              disabled={hasPaidInstallments}
+            />
+          </>
+        )}
       </div>
       <label className="flex items-start gap-3 rounded-xl border border-border/70 p-3 text-sm">
         <input

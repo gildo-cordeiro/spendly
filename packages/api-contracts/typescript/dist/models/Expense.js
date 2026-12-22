@@ -48,6 +48,8 @@ function instanceOfExpense(value) {
         return false;
     if (!('description' in value) || value['description'] === undefined)
         return false;
+    if (!('firstInstallmentNumber' in value) || value['firstInstallmentNumber'] === undefined)
+        return false;
     if (!('id' in value) || value['id'] === undefined)
         return false;
     if (!('installmentCount' in value) || value['installmentCount'] === undefined)
@@ -76,6 +78,7 @@ function ExpenseFromJSONTyped(json, ignoreDiscriminator) {
         'createdAt': (json['createdAt'] == null ? json['createdAt'] : (0, runtime_1.parseDateTime)(json['createdAt'])),
         'date': (json['date'] == null ? json['date'] : (0, runtime_1.parseDate)(json['date'])),
         'description': json['description'],
+        'firstInstallmentNumber': json['firstInstallmentNumber'],
         'id': json['id'],
         'installmentCount': json['installmentCount'],
         'installments': (json['installments'].map(Installment_1.InstallmentFromJSON)),
@@ -98,6 +101,7 @@ function ExpenseToJSONTyped(value, ignoreDiscriminator = false) {
         'createdAt': value['createdAt'] == null ? value['createdAt'] : (0, runtime_1.serializeDateTime)(value['createdAt']),
         'date': value['date'] == null ? value['date'] : (0, runtime_1.serializeDate)(value['date']),
         'description': value['description'],
+        'firstInstallmentNumber': value['firstInstallmentNumber'],
         'id': value['id'],
         'installmentCount': value['installmentCount'],
         'installments': (value['installments'].map(Installment_1.InstallmentToJSON)),

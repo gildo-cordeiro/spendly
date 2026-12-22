@@ -14,6 +14,7 @@ Name | Type | Description | Notes
 **createdAt** | [**DateTime**](DateTime.md) |  | 
 **date** | [**Date**](Date.md) |  | 
 **description** | **String** |  | 
+**firstInstallmentNumber** | **int** | Número da primeira parcela lançada; maior que 1 quando a compra entrou já em andamento | 
 **id** | **String** |  | 
 **installmentCount** | **int** |  | 
 **installments** | [**BuiltList&lt;Installment&gt;**](Installment.md) | Parcelas em ordem; compra à vista tem uma só | 

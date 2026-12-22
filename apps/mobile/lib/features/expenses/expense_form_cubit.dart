@@ -59,6 +59,7 @@ class ExpenseFormCubit extends Cubit<ExpenseFormState>
     'paymentMethod',
     'date',
     'installmentCount',
+    'firstInstallmentNumber',
     'cardId',
   };
 

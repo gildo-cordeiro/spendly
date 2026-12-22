@@ -12,6 +12,7 @@ Name | Type
 `createdAt` | Date
 `date` | Date
 `description` | string
+`firstInstallmentNumber` | number
 `id` | string
 `installmentCount` | number
 `installments` | [Array&lt;Installment&gt;](Installment.md)
@@ -32,6 +33,7 @@ const example = {
   "createdAt": null,
   "date": null,
   "description": null,
+  "firstInstallmentNumber": null,
   "id": null,
   "installmentCount": null,
   "installments": null,

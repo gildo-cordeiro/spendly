@@ -71,7 +71,7 @@ class ExpenseService(
             date.atStartOfDay(UserTimeZone.zone).toInstant(),
             date.plusDays(1).atStartOfDay(UserTimeZone.zone).toInstant(),
         )
-        val firstInstallments = installments.findByExpenseIdInAndNumber(registeredIds - dueOnDate.keys, 1)
+        val firstInstallments = installments.findFirstOfEach(registeredIds - dueOnDate.keys)
             .associateBy { it.expenseId }
         val installmentOf = dueOnDate + firstInstallments
         if (installmentOf.isEmpty()) return emptyList()
@@ -107,6 +107,7 @@ class ExpenseService(
         val replanned = expense.amountCents != details.amountCents ||
             expense.date != details.date ||
             expense.installmentCount != details.installmentCount ||
+            expense.firstInstallmentNumber != details.firstInstallmentNumber ||
             expense.cardId != details.cardId
         if (replanned) {
             ensureNoPaidInstallment(expense)
@@ -187,13 +188,19 @@ class ExpenseService(
     private fun createInstallments(expense: Expense, owner: Ownership) {
         val card = expense.cardId?.let { cards.findOwned(it, owner) }
         val plan = if (card == null) {
-            InstallmentPlan.of(expense.amountCents, expense.installmentCount, expense.date)
+            InstallmentPlan.of(
+                expense.amountCents,
+                expense.installmentCount,
+                expense.date,
+                firstNumber = expense.firstInstallmentNumber,
+            )
         } else {
             InstallmentPlan.of(
                 expense.amountCents,
                 expense.installmentCount,
                 InvoiceCalendar.firstDueDate(expense.date, card.closingDay, card.dueDay),
                 card.dueDay,
+                expense.firstInstallmentNumber,
             )
         }
         installments.saveAll(plan.map { ExpenseInstallment(expense.id, it) })
@@ -221,7 +228,9 @@ class ExpenseService(
     }
 
     private fun ensureInstallmentsCoverAmount(details: ExpenseDetails) {
-        if (details.amountCents < details.installmentCount) throw ApiException(ErrorCode.INVALID_INSTALLMENTS)
+        if (details.amountCents < details.installmentCount || details.firstInstallmentNumber > details.installmentCount) {
+            throw ApiException(ErrorCode.INVALID_INSTALLMENTS)
+        }
     }
 
     private fun ensureNoPaidInstallment(expense: Expense) {

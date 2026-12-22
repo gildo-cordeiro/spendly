@@ -15,6 +15,13 @@ import { parseDate, serializeDate } from '../runtime';
 /**
  * @export
  */
+export const ExpenseRequestAmountTypeEnum = {
+    Total: 'TOTAL',
+    Installment: 'INSTALLMENT',
+};
+/**
+ * @export
+ */
 export const ExpenseRequestPaymentMethodEnum = {
     Credit: 'CREDIT',
     Debit: 'DEBIT',
@@ -56,10 +63,12 @@ export function ExpenseRequestFromJSONTyped(json, ignoreDiscriminator) {
     }
     return {
         'amountCents': json['amountCents'],
+        'amountType': json['amountType'] == null ? undefined : json['amountType'],
         'cardId': json['cardId'] == null ? undefined : json['cardId'],
         'categoryId': json['categoryId'],
         'date': (json['date'] == null ? json['date'] : parseDate(json['date'])),
         'description': json['description'],
+        'firstInstallmentNumber': json['firstInstallmentNumber'] == null ? undefined : json['firstInstallmentNumber'],
         'installmentCount': json['installmentCount'],
         'paymentMethod': json['paymentMethod'],
         'recurring': json['recurring'] == null ? undefined : json['recurring'],
@@ -75,10 +84,12 @@ export function ExpenseRequestToJSONTyped(value, ignoreDiscriminator = false) {
     }
     return {
         'amountCents': value['amountCents'],
+        'amountType': value['amountType'],
         'cardId': value['cardId'],
         'categoryId': value['categoryId'],
         'date': value['date'] == null ? value['date'] : serializeDate(value['date']),
         'description': value['description'],
+        'firstInstallmentNumber': value['firstInstallmentNumber'],
         'installmentCount': value['installmentCount'],
         'paymentMethod': value['paymentMethod'],
         'recurring': value['recurring'],
