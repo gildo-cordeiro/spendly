@@ -185,19 +185,44 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           ),
           actions: [
             NotificationsBell(service: widget.notificationImport),
-            if (_destination.usesMonth)
-              MonthPicker(
-                value: _month,
-                compact: true,
-                onChanged: (month) => setState(() => _month = month),
-              ),
             const SizedBox(width: SpendlySpacing.xs),
           ],
         ),
         body: Column(
           children: [
             if (!user.emailVerified) EmailVerificationBanner(email: user.email),
-            const ProfileSelector(),
+            if (_destination.usesMonth)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  SpendlySpacing.lg,
+                  SpendlySpacing.xs,
+                  SpendlySpacing.lg,
+                  SpendlySpacing.sm,
+                ),
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: SpendlySpacing.sm,
+                  runSpacing: SpendlySpacing.xs,
+                  children: [
+                    DecoratedBox(
+                      decoration: ShapeDecoration(
+                        shape: StadiumBorder(
+                          side: BorderSide(color: context.palette.border),
+                        ),
+                      ),
+                      child: MonthPicker(
+                        value: _month,
+                        compact: true,
+                        onChanged: (month) => setState(() => _month = month),
+                      ),
+                    ),
+                    const ProfileSelector(compact: true),
+                  ],
+                ),
+              )
+            else
+              const ProfileSelector(),
             Expanded(
               child: Stack(
                 children: [

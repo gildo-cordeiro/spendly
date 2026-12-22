@@ -135,6 +135,7 @@ class _PlanSectionState extends State<_PlanSection> {
   late final TextEditingController _needs;
   late final TextEditingController _wants;
   late final TextEditingController _savings;
+  var _adjusting = false;
 
   @override
   void initState() {
@@ -183,8 +184,87 @@ class _PlanSectionState extends State<_PlanSection> {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<PlanningCubit>();
     final enabled = !widget.state.busy;
+    final plan = widget.state.plan;
+    final indicators = [
+      for (final group in plan?.groups ?? const <GroupIndicator>[])
+        if (group.budgetGroup != GroupIndicatorBudgetGroupEnum.UNCLASSIFIED)
+          group,
+    ];
+    return SpendlyCard(
+      title: 'Método 50/30/20',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _PlanTotal(
+                  label: 'Renda do mês',
+                  hint: 'soma das receitas',
+                  cents: plan?.incomeCents ?? 0,
+                ),
+              ),
+              const SizedBox(width: SpendlySpacing.sm),
+              Expanded(
+                child: _PlanTotal(
+                  label: 'Teto de gastos',
+                  hint: 'necessidades + desejos',
+                  cents: plan?.spendingCeilingCents ?? 0,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: SpendlySpacing.md),
+          for (final group in indicators) _GroupUsage(group: group),
+          if ((plan?.unclassifiedCents ?? 0) > 0)
+            Padding(
+              padding: const EdgeInsets.only(bottom: SpendlySpacing.md),
+              child: Text(
+                'Sem classificação: ${formatBrl(plan!.unclassifiedCents)}',
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: context.palette.textSecondary),
+              ),
+            ),
+          const Divider(height: SpendlySpacing.lg),
+          Semantics(
+            button: true,
+            expanded: _adjusting,
+            child: InkWell(
+              onTap: () => setState(() => _adjusting = !_adjusting),
+              borderRadius: BorderRadius.circular(SpendlySpacing.radiusSm),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: SpendlySpacing.minTouchTarget,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _adjusting ? 'Fechar' : 'Ajustar percentuais',
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      _adjusting ? Icons.expand_less : Icons.expand_more,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (_adjusting) _editor(enabled),
+        ],
+      ),
+    );
+  }
+
+  Widget _editor(bool enabled) {
+    final cubit = context.read<PlanningCubit>();
     final percentFormatters = [
       FilteringTextInputFormatter.allow(RegExp(r'[0-9,.]')),
     ];
@@ -199,81 +279,183 @@ class _PlanSectionState extends State<_PlanSection> {
             inputFormatters: percentFormatters,
           ),
         );
-    final plan = widget.state.plan;
-    return SpendlyCard(
-      title: 'Método 50/30/20',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _PlanTotal(
-            label: 'Renda do mês (soma das receitas)',
-            cents: plan?.incomeCents ?? 0,
-          ),
-          const SizedBox(height: SpendlySpacing.sm),
-          _PlanTotal(
-            label: 'Teto de gastos (necessidades + desejos)',
-            cents: plan?.spendingCeilingCents ?? 0,
-          ),
-          const SizedBox(height: SpendlySpacing.md),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              percentField('Necessidades', _needs),
-              const SizedBox(width: SpendlySpacing.sm),
-              percentField('Desejos', _wants),
-              const SizedBox(width: SpendlySpacing.sm),
-              percentField('Poupança', _savings),
-            ],
-          ),
-          const SizedBox(height: SpendlySpacing.md),
-          SpendlyButton(
-            label: 'Salvar planejamento',
-            onPressed: enabled ? _save : null,
-          ),
-          const SizedBox(height: SpendlySpacing.sm),
-          Wrap(
-            spacing: SpendlySpacing.sm,
-            children: [
-              TextButton(
-                onPressed: enabled ? cubit.repeatPlan : null,
-                child: const Text('Repetir do mês anterior'),
-              ),
-              TextButton(
-                onPressed: enabled ? cubit.restoreDefaultPlan : null,
-                child: const Text('Restaurar 50/30/20'),
-              ),
-            ],
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: SpendlySpacing.sm),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            percentField('Necessidades', _needs),
+            const SizedBox(width: SpendlySpacing.sm),
+            percentField('Desejos', _wants),
+            const SizedBox(width: SpendlySpacing.sm),
+            percentField('Poupança', _savings),
+          ],
+        ),
+        const SizedBox(height: SpendlySpacing.md),
+        SpendlyButton(
+          label: 'Salvar planejamento',
+          onPressed: enabled ? _save : null,
+        ),
+        const SizedBox(height: SpendlySpacing.xs),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            TextButton(
+              onPressed: enabled ? cubit.repeatPlan : null,
+              child: const Text('Repetir do mês anterior'),
+            ),
+            TextButton(
+              onPressed: enabled ? cubit.restoreDefaultPlan : null,
+              child: const Text('Restaurar 50/30/20'),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
 
 class _PlanTotal extends StatelessWidget {
-  const _PlanTotal({required this.label, required this.cents});
+  const _PlanTotal({
+    required this.label,
+    required this.hint,
+    required this.cents,
+  });
 
   final String label;
+  final String hint;
   final int cents;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: textTheme.bodyMedium?.copyWith(
-              color: context.palette.textSecondary,
+    final secondary = textTheme.bodySmall?.copyWith(
+      color: context.palette.textSecondary,
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.palette.accentSurface,
+        borderRadius: BorderRadius.circular(SpendlySpacing.radiusMd),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(SpendlySpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: secondary),
+            const SizedBox(height: SpendlySpacing.xs),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                formatBrl(cents),
+                style: textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
+            const SizedBox(height: SpendlySpacing.xs),
+            Text(hint, style: secondary),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GroupUsage extends StatelessWidget {
+  const _GroupUsage({required this.group});
+
+  final GroupIndicator group;
+
+  static String _name(GroupIndicatorBudgetGroupEnum group) => switch (group) {
+    GroupIndicatorBudgetGroupEnum.NEEDS => 'Necessidades',
+    GroupIndicatorBudgetGroupEnum.WANTS => 'Desejos',
+    _ => 'Poupança',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final palette = context.palette;
+    final color = switch (group.status) {
+      GroupIndicatorStatusEnum.EXCEEDED => palette.danger,
+      GroupIndicatorStatusEnum.NEAR_LIMIT => palette.warning,
+      _ => palette.primary,
+    };
+    final used = '${percentFieldText(group.usedBasisPoints)}% usado';
+    final secondary = textTheme.bodySmall?.copyWith(
+      color: palette.textSecondary,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: SpendlySpacing.md),
+      child: Semantics(
+        container: true,
+        label:
+            '${_name(group.budgetGroup)}, '
+            '${percentFieldText(group.basisPoints)}%, $used',
+        child: ExcludeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _name(group.budgetGroup),
+                      style: textTheme.titleSmall,
+                    ),
+                  ),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: palette.accentSurface,
+                      borderRadius: BorderRadius.circular(
+                        SpendlySpacing.radiusPill,
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: SpendlySpacing.sm,
+                        vertical: 2,
+                      ),
+                      child: Text(
+                        '${percentFieldText(group.basisPoints)}%',
+                        style: textTheme.labelMedium?.copyWith(
+                          color: palette.onAccentSurface,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: SpendlySpacing.xs),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${formatBrl(group.usedCents)} de '
+                      '${formatBrl(group.plannedCents)}',
+                      style: secondary,
+                    ),
+                  ),
+                  Text(used, style: secondary?.copyWith(color: color)),
+                ],
+              ),
+              const SizedBox(height: SpendlySpacing.xs),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(SpendlySpacing.radiusPill),
+                child: LinearProgressIndicator(
+                  value: (group.usedBasisPoints / 10000).clamp(0.0, 1.0),
+                  minHeight: 7,
+                  color: color,
+                  backgroundColor: palette.accentSurface,
+                ),
+              ),
+            ],
           ),
         ),
-        Text(
-          formatBrl(cents),
-          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -337,27 +519,76 @@ class _IncomeSection extends StatelessWidget {
               ),
             ),
           for (final income in state.incomes)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(income.description),
-              subtitle: Text(formatDate(income.date)),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(formatBrl(income.amountCents)),
-                  IconButton(
-                    tooltip: 'Excluir ${income.description}',
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: enabled
-                        ? () => _confirmDelete(context, income)
-                        : null,
-                  ),
-                ],
-              ),
+            _IncomeRow(
+              income: income,
               onTap: enabled ? () => _openForm(context, income) : null,
+              onDelete: enabled ? () => _confirmDelete(context, income) : null,
             ),
         ],
       ),
+    );
+  }
+}
+
+class _IncomeRow extends StatelessWidget {
+  const _IncomeRow({
+    required this.income,
+    required this.onTap,
+    required this.onDelete,
+  });
+
+  final Income income;
+  final VoidCallback? onTap;
+  final VoidCallback? onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      children: [
+        Divider(height: 1, color: context.palette.border),
+        InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.only(left: SpendlySpacing.xs),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: SpendlySpacing.md,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(income.description, style: textTheme.titleSmall),
+                        Text(
+                          formatDate(income.date),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: context.palette.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: SpendlySpacing.sm),
+                Text(
+                  formatBrl(income.amountCents),
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Excluir ${income.description}',
+                  icon: const Icon(Icons.delete_outline, size: 20),
+                  onPressed: onDelete,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
