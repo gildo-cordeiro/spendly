@@ -98,6 +98,11 @@ enum class ErrorCode(val status: HttpStatus, val title: String, val defaultDetai
         "Meta arquivada",
         "Esta meta está arquivada. Reative-a para registrar aportes.",
     ),
+    INVALID_OAUTH_REQUEST(
+        HttpStatus.BAD_REQUEST,
+        "Pedido de conexão inválido",
+        "O pedido de conexão do aplicativo é inválido ou foi alterado.",
+    ),
     INVITATION_TOO_SOON(
         HttpStatus.TOO_MANY_REQUESTS,
         "Convite enviado há pouco",

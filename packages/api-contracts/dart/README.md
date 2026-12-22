@@ -94,6 +94,8 @@ Class | Method | HTTP request | Description
 [*CategoriesApi*](doc/CategoriesApi.md) | [**listCategorySpending**](doc/CategoriesApi.md#listcategoryspending) | **GET** /v1/categories/spending | Total gasto por categoria no mês
 [*CategoriesApi*](doc/CategoriesApi.md) | [**unarchiveCategory**](doc/CategoriesApi.md#unarchivecategory) | **POST** /v1/categories/{id}/unarchive | Reativa uma categoria arquivada
 [*CategoriesApi*](doc/CategoriesApi.md) | [**updateCategory**](doc/CategoriesApi.md#updatecategory) | **PUT** /v1/categories/{id} | Altera nome, cor, ícone e grupo 50/30/20
+[*ConnectorsApi*](doc/ConnectorsApi.md) | [**decideConnectorAuthorization**](doc/ConnectorsApi.md#decideconnectorauthorization) | **POST** /v1/oauth/consent | Autoriza ou recusa o aplicativo e devolve o endereço de retorno
+[*ConnectorsApi*](doc/ConnectorsApi.md) | [**previewConnectorAuthorization**](doc/ConnectorsApi.md#previewconnectorauthorization) | **GET** /v1/oauth/consent | Mostra quem pede acesso à conta e o que será liberado
 [*ExpensesApi*](doc/ExpensesApi.md) | [**createExpense**](doc/ExpensesApi.md#createexpense) | **POST** /v1/expenses | Registra uma despesa no perfil ativo, em nome do usuário logado
 [*ExpensesApi*](doc/ExpensesApi.md) | [**deleteExpense**](doc/ExpensesApi.md#deleteexpense) | **DELETE** /v1/expenses/{id} | Exclui uma despesa e suas parcelas
 [*ExpensesApi*](doc/ExpensesApi.md) | [**getExpense**](doc/ExpensesApi.md#getexpense) | **GET** /v1/expenses/{id} | Devolve uma despesa
@@ -149,6 +151,10 @@ Class | Method | HTTP request | Description
  - [CategorySpending](doc/CategorySpending.md)
  - [ConfirmEmailRequest](doc/ConfirmEmailRequest.md)
  - [ConfirmPasswordResetRequest](doc/ConfirmPasswordResetRequest.md)
+ - [ConnectorAuthorizationDecision](doc/ConnectorAuthorizationDecision.md)
+ - [ConnectorAuthorizationPreview](doc/ConnectorAuthorizationPreview.md)
+ - [ConnectorAuthorizationRequest](doc/ConnectorAuthorizationRequest.md)
+ - [ConnectorAuthorizationResult](doc/ConnectorAuthorizationResult.md)
  - [ContributionRequest](doc/ContributionRequest.md)
  - [ErrorCode](doc/ErrorCode.md)
  - [Expense](doc/Expense.md)

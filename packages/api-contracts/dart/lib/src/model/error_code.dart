@@ -61,6 +61,8 @@ class ErrorCode extends EnumClass {
   static const ErrorCode SHARED_ACCOUNT_FULL = _$SHARED_ACCOUNT_FULL;
   @BuiltValueEnumConst(wireName: r'GOAL_ARCHIVED')
   static const ErrorCode GOAL_ARCHIVED = _$GOAL_ARCHIVED;
+  @BuiltValueEnumConst(wireName: r'INVALID_OAUTH_REQUEST')
+  static const ErrorCode INVALID_OAUTH_REQUEST = _$INVALID_OAUTH_REQUEST;
   @BuiltValueEnumConst(wireName: r'INVITATION_TOO_SOON')
   static const ErrorCode INVITATION_TOO_SOON = _$INVITATION_TOO_SOON;
   @BuiltValueEnumConst(wireName: r'INVALID_INVITATION')

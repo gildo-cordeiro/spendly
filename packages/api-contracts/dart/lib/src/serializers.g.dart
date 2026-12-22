@@ -27,6 +27,10 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(CategorySpending.serializer)
       ..add(ConfirmEmailRequest.serializer)
       ..add(ConfirmPasswordResetRequest.serializer)
+      ..add(ConnectorAuthorizationDecision.serializer)
+      ..add(ConnectorAuthorizationPreview.serializer)
+      ..add(ConnectorAuthorizationRequest.serializer)
+      ..add(ConnectorAuthorizationResult.serializer)
       ..add(ContributionRequest.serializer)
       ..add(ErrorCode.serializer)
       ..add(Expense.serializer)
@@ -138,7 +142,10 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(
               BuiltList, const [const FullType(SharedAccountMember)]),
-          () => ListBuilder<SharedAccountMember>()))
+          () => ListBuilder<SharedAccountMember>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>()))
     .build();
 
 // ignore_for_file: deprecated_member_use_from_same_package,type=lint

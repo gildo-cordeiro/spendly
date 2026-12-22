@@ -18,7 +18,7 @@ import org.springframework.web.util.UriComponentsBuilder
 
 @Hidden
 @Controller
-internal class OAuthController(private val oauth: OAuthService) {
+internal class OAuthController(private val oauth: OAuthService, private val properties: OAuthProperties) {
 
     @PostMapping("/oauth/register", consumes = [MediaType.APPLICATION_JSON_VALUE])
     @ResponseBody
@@ -42,7 +42,16 @@ internal class OAuthController(private val oauth: OAuthService) {
         @RequestParam params: Map<String, String>,
     ): ResponseEntity<String> {
         val request = validate(params)
-        return html(OAuthPages.login(request, null, null))
+        val consent = properties.consentUrl ?: return html(OAuthPages.login(request, null, null))
+        val url = UriComponentsBuilder.fromUri(consent)
+            .queryParam("clientId", request.clientId)
+            .queryParam("redirectUri", request.redirectUri)
+            .queryParam("responseType", "code")
+            .queryParam("codeChallenge", request.codeChallenge)
+            .queryParam("codeChallengeMethod", "S256")
+            .apply { request.state?.let { queryParam("state", it) } }
+            .encode().build().toUriString()
+        return redirectTo(url)
     }
 
     @PostMapping("/oauth/authorize", consumes = [MediaType.APPLICATION_FORM_URLENCODED_VALUE])
@@ -100,15 +109,11 @@ internal class OAuthController(private val oauth: OAuthService) {
         params["state"]?.takeIf { it.isNotEmpty() },
     )
 
-    private fun redirect(request: AuthorizationRequest, vararg extra: Pair<String, String>): ResponseEntity<String> {
-        val builder = UriComponentsBuilder.fromUriString(request.redirectUri)
-        extra.forEach { (name, value) -> builder.queryParam(name, value) }
-        request.state?.let { builder.queryParam("state", it) }
-        return ResponseEntity.status(HttpStatus.FOUND)
-            .header(HttpHeaders.LOCATION, builder.encode().build().toUriString())
-            .cacheControl(CacheControl.noStore())
-            .build()
-    }
+    private fun redirect(request: AuthorizationRequest, vararg extra: Pair<String, String>): ResponseEntity<String> =
+        redirectTo(request.redirectUrl(*extra))
+
+    private fun redirectTo(url: String): ResponseEntity<String> =
+        ResponseEntity.status(HttpStatus.FOUND).header(HttpHeaders.LOCATION, url).cacheControl(CacheControl.noStore()).build()
 
     private fun html(body: String, status: HttpStatus = HttpStatus.OK): ResponseEntity<String> =
         ResponseEntity.status(status).contentType(MediaType.TEXT_HTML).cacheControl(CacheControl.noStore()).body(body)

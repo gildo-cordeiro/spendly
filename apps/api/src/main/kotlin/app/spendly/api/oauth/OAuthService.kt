@@ -13,6 +13,7 @@ import java.util.UUID
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.web.util.UriComponentsBuilder
 
 private val CODE_TTL: Duration = Duration.ofSeconds(60)
 private const val MAX_REDIRECT_URIS = 5
@@ -30,6 +31,13 @@ data class AuthorizationRequest(
     val codeChallenge: String,
     val state: String?,
 )
+
+fun AuthorizationRequest.redirectUrl(vararg extra: Pair<String, String>): String {
+    val builder = UriComponentsBuilder.fromUriString(redirectUri)
+    extra.forEach { (name, value) -> builder.queryParam(name, value) }
+    state?.let { builder.queryParam("state", it) }
+    return builder.encode().build().toUriString()
+}
 
 data class OAuthTokens(
     val accessToken: String,
@@ -79,15 +87,20 @@ internal class OAuthService(
     }
 
     @Transactional
-    fun approve(request: AuthorizationRequest, email: String, password: String): String {
-        val user = authentication.verifyCredentials(email, password)
+    fun approve(request: AuthorizationRequest, email: String, password: String): String =
+        issueCode(request, authentication.verifyCredentials(email, password).id)
+
+    @Transactional
+    fun approve(request: AuthorizationRequest, userId: UUID): String = issueCode(request, userId)
+
+    private fun issueCode(request: AuthorizationRequest, userId: UUID): String {
         val now = Instant.now()
         val code = OpaqueTokens.generate()
         codes.save(
             OAuthAuthorizationCode(
                 OpaqueTokens.hash(code),
                 request.clientId,
-                user.id,
+                userId,
                 request.redirectUri,
                 request.codeChallenge,
                 now.plus(CODE_TTL),
