@@ -22,6 +22,8 @@ A geração das fixas só ia até o mês atual, então uma receita ou despesa fi
 - Os controllers chamam `FixedGeneration.ensureGenerated` antes de qualquer serviço de leitura. A geração roda em
   transação própria e não pode ficar dentro de uma `@Transactional(readOnly = true)`, que seguraria uma segunda
   conexão do pool por requisição (issue #209).
+- Reabrir um mês futuro já gerado não faz nada: a checagem procura fixa ativa sem linha em `recurring_occurrences`
+  para o mês (`existsMissingOccurrence`), em vez de olhar só `last_generated_month` (issue #210).
 - Só há um teto de sanidade de 120 meses à frente, para uma consulta com mês absurdo não gravar lançamentos.
 
 ## Consequências
