@@ -117,6 +117,7 @@ void main() {
       hasLength(1),
     );
 
+    await openAdjust(tester);
     await tester.tap(find.text('Restaurar 50/30/20'));
     await tester.pumpAndSettle();
     expect(api.requestsTo('PUT /v1/plans/2026-12').single.data, isEmpty);
