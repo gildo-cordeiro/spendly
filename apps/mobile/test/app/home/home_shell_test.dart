@@ -193,6 +193,8 @@ void main() {
     expect(find.text('Lembretes'), findsNothing);
     expect(find.text('Meu mascote'), findsNothing);
 
+    await tester.ensureVisible(find.text('Configurações'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Configurações'));
     await tester.pumpAndSettle();
 
