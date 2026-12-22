@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
-import { Alert, Button, Card } from '../../components/ui'
+import { Alert, Button, Card, Switch } from '../../components/ui'
 import { Companion } from '../../mascot/Companion'
 import { useDocumentTitle } from '../auth/useDocumentTitle'
 import { ErrorMessage } from '../ErrorMessage'
@@ -103,15 +103,7 @@ export function GoalsPage() {
         </Alert>
       )}
       {creating && <GoalForm busy={busy} onSave={create} onCancel={() => setCreating(false)} />}
-      <label className="flex cursor-pointer items-center gap-3 text-sm">
-        <input
-          type="checkbox"
-          className="size-4 accent-primary"
-          checked={includeArchived}
-          onChange={(event) => setIncludeArchived(event.target.checked)}
-        />
-        Mostrar arquivadas
-      </label>
+      <Switch label="Mostrar arquivadas" checked={includeArchived} onChange={setIncludeArchived} />
       {content}
     </div>
   )

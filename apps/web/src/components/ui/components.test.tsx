@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { Button, Card, CategoryChip, MoneyInput, MonthPicker, Select, Table, TextInput } from '.'
+import { Button, Card, CategoryChip, MoneyInput, MonthPicker, Select, Switch, Table, TextInput } from '.'
 import { chooseOption } from '../../test/select'
 
 describe('Button', () => {
@@ -292,5 +292,22 @@ describe('Table', () => {
     )
 
     expect(screen.getByRole('cell', { name: 'Nenhuma despesa.' })).toBeTruthy()
+  })
+})
+
+describe('Switch', () => {
+  it('é um interruptor com nome e devolve o novo estado', () => {
+    const onChange = vi.fn()
+    render(<Switch label="Mostrar arquivadas" checked={false} onChange={onChange} />)
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Mostrar arquivadas' }))
+
+    expect(onChange).toHaveBeenCalledWith(true)
+  })
+
+  it('desabilitado fica inoperante para o teclado e o leitor de tela', () => {
+    render(<Switch label="Fixa" checked disabled onChange={vi.fn()} />)
+
+    expect(screen.getByRole('switch', { name: 'Fixa' })).toHaveProperty('disabled', true)
   })
 })
