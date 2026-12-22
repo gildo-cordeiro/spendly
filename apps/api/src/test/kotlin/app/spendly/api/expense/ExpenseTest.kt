@@ -1,7 +1,9 @@
 package app.spendly.api.expense
 
 import app.spendly.api.TestcontainersConfig
+import jakarta.persistence.EntityManagerFactory
 import java.util.UUID
+import org.hibernate.SessionFactory
 import org.assertj.core.api.Assertions.assertThat
 import org.hamcrest.Matchers.contains
 import org.hamcrest.Matchers.empty
@@ -33,6 +35,7 @@ class ExpenseTest(
     @Autowired private val mvc: MockMvc,
     @Autowired private val jdbc: JdbcTemplate,
     @Autowired private val json: ObjectMapper,
+    @Autowired private val entityManagerFactory: EntityManagerFactory,
 ) {
     private lateinit var gildo: UUID
     private lateinit var other: UUID
@@ -209,6 +212,22 @@ class ExpenseTest(
         create(gildo, expense(categoryOf(gildo, "Lazer"), paymentMethod = "BOLETO")).andExpect {
             status { isBadRequest() }
         }
+    }
+
+    @Test
+    fun `cada parcela nova custa um unico insert, sem select antes`() {
+        val statistics = entityManagerFactory.unwrap(SessionFactory::class.java).statistics.apply { isStatisticsEnabled = true }
+        val category = categoryOf(gildo, "Compras pessoais")
+        fun statementsToCreate(installments: Int): Long {
+            statistics.clear()
+            create(gildo, expense(category, amountCents = 120000, installmentCount = installments)).andExpect { status { isCreated() } }
+            return statistics.prepareStatementCount
+        }
+
+        val single = statementsToCreate(1)
+        val twelve = statementsToCreate(12)
+
+        assertThat(twelve - single).isEqualTo(11)
     }
 
     @Test

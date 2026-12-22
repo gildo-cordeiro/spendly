@@ -1,10 +1,10 @@
 package app.spendly.api.sharedaccount.domain
 
+import app.spendly.api.persistence.UuidEntity
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
-import jakarta.persistence.Id
 import jakarta.persistence.Table
 import java.time.Instant
 import java.util.UUID
@@ -18,7 +18,7 @@ class SharedAccountInvitation(
     tokenHash: String,
     now: Instant,
     expiresAt: Instant,
-) {
+) : UuidEntity() {
     @Column(name = "shared_account_id", nullable = false, updatable = false)
     var sharedAccountId: UUID = sharedAccountId
         protected set
@@ -42,10 +42,6 @@ class SharedAccountInvitation(
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     var status: InvitationStatus = InvitationStatus.PENDING
-        protected set
-
-    @Id
-    var id: UUID = UUID.randomUUID()
         protected set
 
     @Column(name = "created_at", nullable = false, updatable = false)

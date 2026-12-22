@@ -1,10 +1,10 @@
 package app.spendly.api.income.domain
 
 import app.spendly.api.config.YearMonthConverter
+import app.spendly.api.persistence.UuidEntity
 import jakarta.persistence.Column
 import jakarta.persistence.Convert
 import jakarta.persistence.Entity
-import jakarta.persistence.Id
 import jakarta.persistence.Table
 import java.time.Instant
 import java.time.LocalDate
@@ -18,7 +18,7 @@ class Income(
     details: IncomeDetails,
     now: Instant,
     sharedAccountId: UUID? = null,
-) {
+) : UuidEntity() {
     @Column(name = "user_id", nullable = false, updatable = false)
     var userId: UUID = userId
         protected set
@@ -50,10 +50,6 @@ class Income(
 
     @Column(name = "shared_account_id", updatable = false)
     var sharedAccountId: UUID? = sharedAccountId
-        protected set
-
-    @Id
-    var id: UUID = UUID.randomUUID()
         protected set
 
     @Column(name = "created_at", nullable = false)

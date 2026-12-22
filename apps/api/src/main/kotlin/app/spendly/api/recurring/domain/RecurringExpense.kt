@@ -1,10 +1,10 @@
 package app.spendly.api.recurring.domain
 
+import app.spendly.api.persistence.UuidEntity
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
-import jakarta.persistence.Id
 import jakarta.persistence.Table
 import app.spendly.api.expense.domain.PaymentMethod
 import java.time.Instant
@@ -20,7 +20,7 @@ class RecurringExpense(
     now: Instant,
     firstMonth: YearMonth,
     sharedAccountId: UUID? = null,
-) {
+) : UuidEntity() {
     @Column(name = "user_id", nullable = false, updatable = false)
     var userId: UUID = userId
         protected set
@@ -56,10 +56,6 @@ class RecurringExpense(
 
     @Column(nullable = false)
     var active: Boolean = true
-        protected set
-
-    @Id
-    var id: UUID = UUID.randomUUID()
         protected set
 
     @Column(name = "created_at", nullable = false)

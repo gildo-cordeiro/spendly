@@ -1,8 +1,8 @@
 package app.spendly.api.goal.domain
 
+import app.spendly.api.persistence.UuidEntity
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
-import jakarta.persistence.Id
 import jakarta.persistence.Table
 import java.time.Instant
 import java.time.LocalDate
@@ -16,7 +16,7 @@ class GoalContribution(
     amountCents: Long,
     date: LocalDate,
     now: Instant,
-) {
+) : UuidEntity() {
     @Column(name = "goal_id", nullable = false, updatable = false)
     var goalId: UUID = goalId
         protected set
@@ -31,10 +31,6 @@ class GoalContribution(
 
     @Column(name = "contribution_date", nullable = false, updatable = false)
     var date: LocalDate = date
-        protected set
-
-    @Id
-    var id: UUID = UUID.randomUUID()
         protected set
 
     @Column(name = "created_at", nullable = false)
