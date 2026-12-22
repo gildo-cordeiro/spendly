@@ -77,11 +77,12 @@ internal class SpendlyMcpTools(
     @Transactional
     fun listExpenses(
         @McpToolParam(description = PROFILE_HELP) profile: Profile?,
-        @McpToolParam(description = "Mês no formato AAAA-MM, por exemplo 2026-12") month: YearMonth,
+        @McpToolParam(description = "Mês no formato AAAA-MM, por exemplo 2026-12") month: String,
     ): List<MonthlyExpenseResponse> {
         val owner = ownership.resolve(profile)
-        generation.ensureGenerated(owner, month)
-        return responses.ofMonth(expenses.list(owner, month, null, null))
+        val reference = parseMonth(month)
+        generation.ensureGenerated(owner, reference)
+        return responses.ofMonth(expenses.list(owner, reference, null, null))
     }
 
     @McpTool(
@@ -153,12 +154,17 @@ internal class SpendlyMcpTools(
     @Transactional
     fun getMonthlySummary(
         @McpToolParam(description = PROFILE_HELP) profile: Profile?,
-        @McpToolParam(description = "Mês no formato AAAA-MM") month: YearMonth,
+        @McpToolParam(description = "Mês no formato AAAA-MM, por exemplo 2026-12") month: String,
     ): MonthlySummaryResponse {
         val owner = ownership.resolve(profile)
-        generation.ensureGenerated(owner, month)
-        return MonthlySummaryResponse.from(summaries.summarize(owner, month))
+        val reference = parseMonth(month)
+        generation.ensureGenerated(owner, reference)
+        return MonthlySummaryResponse.from(summaries.summarize(owner, reference))
     }
+
+    private fun parseMonth(raw: String): YearMonth =
+        runCatching { YearMonth.parse(raw.trim()) }
+            .getOrElse { throw ApiException(ErrorCode.VALIDATION_FAILED, "Mês inválido: use AAAA-MM, por exemplo 2026-12.") }
 
     private fun rejectDuplicates(owner: Ownership, details: List<ExpenseDetails>) {
         val repeated = details.withIndex().filter { (index, item) ->
