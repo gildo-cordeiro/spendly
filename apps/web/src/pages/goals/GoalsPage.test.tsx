@@ -129,7 +129,7 @@ describe('metas', () => {
     renderPage(gateway)
     await screen.findByText('Viagem')
     expect(gateway.list).toHaveBeenLastCalledWith(false)
-    fireEvent.click(screen.getByLabelText('Mostrar arquivadas'))
+    fireEvent.click(screen.getByRole('switch', { name: 'Mostrar arquivadas' }))
     await waitFor(() => expect(gateway.list).toHaveBeenLastCalledWith(true))
   })
 

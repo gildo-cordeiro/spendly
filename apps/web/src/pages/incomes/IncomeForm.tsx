@@ -2,7 +2,7 @@ import type { Category, Income, IncomeRequest } from '@spendly/api-client'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { type RecurringChoice, RecurringScopeDialog } from '../recurring/RecurringScopeDialog'
 import { ApiError, failureMessages } from '../../api/apiFailure'
-import { Alert, Button, MoneyInput, Select, TextInput } from '../../components/ui'
+import { Alert, Button, MoneyInput, Select, Switch, TextInput } from '../../components/ui'
 import { fromIsoDate, toIsoDate } from '../../lib/dates'
 
 const maxDescription = 120
@@ -133,18 +133,13 @@ export function IncomeForm({ categories, income, defaultDate, onSubmit, onCancel
           error={errors.date}
         />
       </div>
-      <label className="flex items-start gap-3 rounded-xl border border-border/70 p-3 text-sm">
-        <input
-          type="checkbox"
-          className="mt-0.5 size-4 accent-primary"
-          checked={recurring}
-          onChange={(event) => setRecurring(event.target.checked)}
-        />
-        <span className="flex flex-col">
-          <span className="font-medium">Receita fixa</span>
-          <span className="text-xs text-muted-foreground">Repete todo mês, no mesmo dia.</span>
-        </span>
-      </label>
+      <Switch
+        bordered
+        label="Receita fixa"
+        description="Repete todo mês, no mesmo dia."
+        checked={recurring}
+        onChange={setRecurring}
+      />
       <div className="flex flex-wrap justify-end gap-3 border-t border-border/70 pt-5">
         <Button variant="secondary" onClick={onCancel} disabled={submitting}>
           Cancelar

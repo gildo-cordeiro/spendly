@@ -377,7 +377,7 @@ describe('planilha de despesas', () => {
     await chooseOption(within(form).getByLabelText('Categoria'), food.id)
     await chooseOption(within(form).getByLabelText('Forma de pagamento'), 'PIX')
     fireEvent.change(within(form).getByLabelText('Data da compra'), { target: { value: '2026-12-05' } })
-    fireEvent.click(within(form).getByRole('checkbox', { name: /Despesa fixa/ }))
+    fireEvent.click(within(form).getByRole('switch', { name: /Despesa fixa/ }))
     fireEvent.change(within(form).getByLabelText('Parcelas'), { target: { value: '3' } })
     fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
 

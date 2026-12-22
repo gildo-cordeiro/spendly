@@ -2,7 +2,7 @@ import type { Card, Category, Expense, ExpenseRequest } from '@spendly/api-clien
 import { type FormEvent, use, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError, failureMessages } from '../../api/apiFailure'
-import { Alert, Button, MoneyInput, Select, TextInput } from '../../components/ui'
+import { Alert, Button, MoneyInput, Select, Switch, TextInput } from '../../components/ui'
 import { fromIsoDate, toIsoDate } from '../../lib/dates'
 import { ProfileContext } from '../../profile/profileContext'
 import { type RecurringChoice, RecurringScopeDialog } from '../recurring/RecurringScopeDialog'
@@ -292,20 +292,13 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
           </>
         )}
       </div>
-      <label className="flex items-start gap-3 rounded-xl border border-border/70 p-3 text-sm">
-        <input
-          type="checkbox"
-          className="mt-0.5 size-4 accent-primary"
-          checked={recurring}
-          onChange={(event) => setRecurring(event.target.checked)}
-        />
-        <span className="flex flex-col">
-          <span className="font-medium">Despesa fixa</span>
-          <span className="text-xs text-muted-foreground">
-            Repete todo mês, no mesmo dia, e entra na previsão de compromissos do Resumo. Só à vista.
-          </span>
-        </span>
-      </label>
+      <Switch
+        bordered
+        label="Despesa fixa"
+        description="Repete todo mês, no mesmo dia, e entra na previsão de compromissos do Resumo. Só à vista."
+        checked={recurring}
+        onChange={setRecurring}
+      />
       <div className="flex flex-wrap justify-end gap-3 border-t border-border/70 pt-5">
         <Button variant="secondary" onClick={onCancel} disabled={submitting}>
           Cancelar
