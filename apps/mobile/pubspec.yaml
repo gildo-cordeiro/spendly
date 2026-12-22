@@ -10,7 +10,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  material_ui: ^1.1.0
+  material_ui: ^1.14.0
   dio: ^5.9.0
   spendly_api:
     path: ../../packages/api-contracts/dart
