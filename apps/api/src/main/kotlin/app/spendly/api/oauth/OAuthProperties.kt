@@ -1,0 +1,13 @@
+package app.spendly.api.oauth
+
+import java.net.URI
+import org.springframework.boot.context.properties.ConfigurationProperties
+
+@ConfigurationProperties(prefix = "spendly.mcp")
+class OAuthProperties(publicBaseUrl: URI?) {
+    val publicBaseUrl: URI = requireNotNull(publicBaseUrl?.takeIf { it.isAbsolute }) {
+        "spendly.mcp.public-base-url precisa ser uma URL absoluta."
+    }
+
+    fun url(path: String): String = publicBaseUrl.toString().trimEnd('/') + path
+}

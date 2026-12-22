@@ -1,0 +1,129 @@
+package app.spendly.api.mcp
+
+import app.spendly.api.TestcontainersConfig
+import java.util.UUID
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.context.annotation.Import
+import org.springframework.http.MediaType
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.jdbc.core.queryForObject
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.post
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Import(TestcontainersConfig::class)
+class McpToolsTest(
+    @Autowired private val mvc: MockMvc,
+    @Autowired private val jdbc: JdbcTemplate,
+    @Autowired private val json: ObjectMapper,
+) {
+    private lateinit var gildo: UUID
+
+    @BeforeEach
+    fun setUp() {
+        cleanUp()
+        gildo = register("Gildo", "gildo@example.com")
+    }
+
+    @AfterEach
+    fun cleanUp() {
+        jdbc.update("delete from refresh_tokens")
+        jdbc.update("delete from auth_sessions")
+        jdbc.update("delete from email_verification_tokens")
+        jdbc.update("delete from expense_installments")
+        jdbc.update("delete from expenses")
+        jdbc.update("delete from cards")
+        jdbc.update("delete from categories")
+        jdbc.update("delete from users")
+    }
+
+    @Test
+    fun `lista as ferramentas`() {
+        val tools = rpc("tools/list", "{}")["result"]["tools"]
+        val names = (0 until tools.size()).map { tools[it]["name"].asString() }
+        kotlin.test.assertEquals(
+            setOf(
+                "list_categories", "list_cards", "list_expenses", "create_expense", "create_expenses",
+                "create_income", "get_monthly_summary",
+            ),
+            names.toSet(),
+        )
+    }
+
+    @Test
+    fun `lanca uma despesa parcelada no perfil pessoal`() {
+        val result = call(
+            "create_expense",
+            """{"profile":"PERSONAL","expense":{"description":"Notebook","amountCents":30000,
+            "categoryId":"${categoryOf(gildo)}","paymentMethod":"CREDIT","date":"2026-12-10",
+            "installmentCount":3,"firstInstallmentNumber":2}}""",
+        )
+        kotlin.test.assertNotEquals(true, result["isError"]?.asBoolean(), result.toString())
+        kotlin.test.assertEquals(1, jdbc.queryForObject<Int>("select count(*) from expenses"))
+    }
+
+    @Test
+    fun `lote e tudo ou nada`() {
+        val category = categoryOf(gildo)
+        val good = """{"description":"Mercado","amountCents":4590,"categoryId":"$category","paymentMethod":"PIX","date":"2026-12-10"}"""
+        val bad = """{"description":"","amountCents":4590,"categoryId":"$category","paymentMethod":"PIX","date":"2026-12-10"}"""
+
+        val failed = call("create_expenses", """{"profile":"PERSONAL","items":[$good,$bad]}""")
+        kotlin.test.assertEquals(true, failed["isError"]?.asBoolean(), failed.toString())
+        kotlin.test.assertEquals(0, jdbc.queryForObject<Int>("select count(*) from expenses"))
+
+        val ok = call("create_expenses", """{"profile":"PERSONAL","items":[$good,$good]}""")
+        kotlin.test.assertNotEquals(true, ok["isError"]?.asBoolean(), ok.toString())
+        kotlin.test.assertEquals(2, jdbc.queryForObject<Int>("select count(*) from expenses"))
+    }
+
+    @Test
+    fun `perfil do casal sem conta compartilhada e recusado`() {
+        val result = call("list_cards", """{"profile":"COUPLE"}""")
+        kotlin.test.assertEquals(true, result["isError"]?.asBoolean(), result.toString())
+    }
+
+    @Test
+    fun `sem token o endpoint responde 401`() {
+        mvc.post("/mcp") {
+            contentType = MediaType.APPLICATION_JSON
+            accept = MediaType.APPLICATION_JSON
+            content = """{"jsonrpc":"2.0","id":1,"method":"tools/list"}"""
+        }.andExpect { status { isUnauthorized() } }
+    }
+
+    private fun call(tool: String, arguments: String): JsonNode =
+        rpc("tools/call", """{"name":"$tool","arguments":$arguments}""")["result"]
+
+    private fun rpc(method: String, params: String): JsonNode {
+        val body = mvc.post("/mcp") {
+            with(jwt().jwt { it.subject(gildo.toString()) })
+            contentType = MediaType.APPLICATION_JSON
+            headers { set("Accept", "application/json, text/event-stream") }
+            content = """{"jsonrpc":"2.0","id":1,"method":"$method","params":$params}"""
+        }.andReturn().response.contentAsString
+        return json.readTree(body)
+    }
+
+    private fun register(name: String, email: String): UUID {
+        val body = mvc.post("/v1/auth/register") {
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"name": "$name", "email": "$email", "password": "senha-forte-123"}"""
+        }.andExpect { status { isCreated() } }.andReturn().response.contentAsString
+        return UUID.fromString(json.readTree(body)["id"].asString())
+    }
+
+    private fun categoryOf(user: UUID): UUID =
+        checkNotNull(jdbc.queryForObject<UUID>("select id from categories where user_id = ? and name = 'Lazer'", user))
+}
