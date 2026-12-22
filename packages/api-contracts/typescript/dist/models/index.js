@@ -22,6 +22,7 @@ __exportStar(require("./BudgetGroupShare"), exports);
 __exportStar(require("./BudgetStatus"), exports);
 __exportStar(require("./Card"), exports);
 __exportStar(require("./CardInvoice"), exports);
+__exportStar(require("./CardInvoiceSummary"), exports);
 __exportStar(require("./CardRequest"), exports);
 __exportStar(require("./Category"), exports);
 __exportStar(require("./CategoryRequest"), exports);

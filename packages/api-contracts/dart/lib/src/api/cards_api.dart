@@ -13,6 +13,7 @@ import 'package:spendly_api/src/api_util.dart';
 import 'package:spendly_api/src/model/api_problem.dart';
 import 'package:spendly_api/src/model/card.dart';
 import 'package:spendly_api/src/model/card_invoice.dart';
+import 'package:spendly_api/src/model/card_invoice_summary.dart';
 import 'package:spendly_api/src/model/card_request.dart';
 
 class CardsApi {
@@ -297,6 +298,92 @@ class CardsApi {
     }
 
     return Response<Card>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Lista as faturas dos cartões ativos do perfil ativo
+  /// Traz as faturas com vencimento até o próximo vencimento de cada cartão que ainda têm parcela pendente (as atrasadas inclusive) e as pagas desde o mês passado, para poder desfazer. O mês da fatura é o do vencimento das parcelas; o valor é a soma delas. Ordem: cartão e mês.
+  ///
+  /// Parameters:
+  /// * [profile] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [BuiltList<CardInvoiceSummary>] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<BuiltList<CardInvoiceSummary>>> listCardInvoices({ 
+    String? profile = 'PERSONAL',
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/cards/invoices';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
+    };
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    BuiltList<CardInvoiceSummary>? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(BuiltList, [FullType(CardInvoiceSummary)]),
+      ) as BuiltList<CardInvoiceSummary>;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<BuiltList<CardInvoiceSummary>>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

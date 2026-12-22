@@ -20,6 +20,7 @@ import 'package:spendly_api/src/model/budget_group_share.dart';
 import 'package:spendly_api/src/model/budget_status.dart';
 import 'package:spendly_api/src/model/card.dart';
 import 'package:spendly_api/src/model/card_invoice.dart';
+import 'package:spendly_api/src/model/card_invoice_summary.dart';
 import 'package:spendly_api/src/model/card_request.dart';
 import 'package:spendly_api/src/model/category.dart';
 import 'package:spendly_api/src/model/category_request.dart';
@@ -91,6 +92,7 @@ part 'serializers.g.dart';
   BudgetStatus,
   Card,
   CardInvoice,
+  CardInvoiceSummary,
   CardRequest,
   Category,
   CategoryRequest,
@@ -225,6 +227,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Card)]),
         () => ListBuilder<Card>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(CardInvoiceSummary)]),
+        () => ListBuilder<CardInvoiceSummary>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(CategoryShare)]),

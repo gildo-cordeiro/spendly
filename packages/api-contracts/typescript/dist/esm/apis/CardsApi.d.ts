@@ -12,6 +12,7 @@
 import * as runtime from '../runtime';
 import { type Card } from '../models/Card';
 import { type CardInvoice } from '../models/CardInvoice';
+import { type CardInvoiceSummary } from '../models/CardInvoiceSummary';
 import { type CardRequest } from '../models/CardRequest';
 export interface ArchiveCardRequest {
     /**
@@ -42,6 +43,12 @@ export interface GetCardRequest {
      *
      */
     profile?: GetCardProfileEnum;
+}
+export interface ListCardInvoicesRequest {
+    /**
+     *
+     */
+    profile?: ListCardInvoicesProfileEnum;
 }
 export interface ListCardsRequest {
     /**
@@ -150,6 +157,20 @@ export declare class CardsApi extends runtime.BaseAPI {
      */
     getCard(requestParameters: GetCardRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Card>;
     /**
+     * Creates request options for listCardInvoices without sending the request
+     */
+    listCardInvoicesRequestOpts(requestParameters: ListCardInvoicesRequest): Promise<runtime.RequestOpts>;
+    /**
+     * Traz as faturas com vencimento até o próximo vencimento de cada cartão que ainda têm parcela pendente (as atrasadas inclusive) e as pagas desde o mês passado, para poder desfazer. O mês da fatura é o do vencimento das parcelas; o valor é a soma delas. Ordem: cartão e mês.
+     * Lista as faturas dos cartões ativos do perfil ativo
+     */
+    listCardInvoicesRaw(requestParameters: ListCardInvoicesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<CardInvoiceSummary>>>;
+    /**
+     * Traz as faturas com vencimento até o próximo vencimento de cada cartão que ainda têm parcela pendente (as atrasadas inclusive) e as pagas desde o mês passado, para poder desfazer. O mês da fatura é o do vencimento das parcelas; o valor é a soma delas. Ordem: cartão e mês.
+     * Lista as faturas dos cartões ativos do perfil ativo
+     */
+    listCardInvoices(requestParameters?: ListCardInvoicesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<CardInvoiceSummary>>;
+    /**
      * Creates request options for listCards without sending the request
      */
     listCardsRequestOpts(requestParameters: ListCardsRequest): Promise<runtime.RequestOpts>;
@@ -240,6 +261,14 @@ export declare const GetCardProfileEnum: {
     readonly Couple: "COUPLE";
 };
 export type GetCardProfileEnum = typeof GetCardProfileEnum[keyof typeof GetCardProfileEnum];
+/**
+ * @export
+ */
+export declare const ListCardInvoicesProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type ListCardInvoicesProfileEnum = typeof ListCardInvoicesProfileEnum[keyof typeof ListCardInvoicesProfileEnum];
 /**
  * @export
  */

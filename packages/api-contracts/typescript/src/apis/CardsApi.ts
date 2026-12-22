@@ -29,6 +29,11 @@ import {
     CardInvoiceToJSON,
 } from '../models/CardInvoice';
 import {
+    type CardInvoiceSummary,
+    CardInvoiceSummaryFromJSON,
+    CardInvoiceSummaryToJSON,
+} from '../models/CardInvoiceSummary';
+import {
     type CardRequest,
     CardRequestFromJSON,
     CardRequestToJSON,
@@ -65,6 +70,13 @@ export interface GetCardRequest {
      * 
      */
     profile?: GetCardProfileEnum;
+}
+
+export interface ListCardInvoicesRequest {
+    /**
+     * 
+     */
+    profile?: ListCardInvoicesProfileEnum;
 }
 
 export interface ListCardsRequest {
@@ -313,6 +325,57 @@ export class CardsApi extends runtime.BaseAPI {
      */
     async getCard(requestParameters: GetCardRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Card> {
         const response = await this.getCardRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for listCardInvoices without sending the request
+     */
+    async listCardInvoicesRequestOpts(requestParameters: ListCardInvoicesRequest): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/cards/invoices`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Traz as faturas com vencimento até o próximo vencimento de cada cartão que ainda têm parcela pendente (as atrasadas inclusive) e as pagas desde o mês passado, para poder desfazer. O mês da fatura é o do vencimento das parcelas; o valor é a soma delas. Ordem: cartão e mês.
+     * Lista as faturas dos cartões ativos do perfil ativo
+     */
+    async listCardInvoicesRaw(requestParameters: ListCardInvoicesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<CardInvoiceSummary>>> {
+        const requestOptions = await this.listCardInvoicesRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(CardInvoiceSummaryFromJSON));
+    }
+
+    /**
+     * Traz as faturas com vencimento até o próximo vencimento de cada cartão que ainda têm parcela pendente (as atrasadas inclusive) e as pagas desde o mês passado, para poder desfazer. O mês da fatura é o do vencimento das parcelas; o valor é a soma delas. Ordem: cartão e mês.
+     * Lista as faturas dos cartões ativos do perfil ativo
+     */
+    async listCardInvoices(requestParameters: ListCardInvoicesRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<CardInvoiceSummary>> {
+        const response = await this.listCardInvoicesRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -655,6 +718,14 @@ export const GetCardProfileEnum = {
     Couple: 'COUPLE',
 } as const;
 export type GetCardProfileEnum = typeof GetCardProfileEnum[keyof typeof GetCardProfileEnum];
+/**
+ * @export
+ */
+export const ListCardInvoicesProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type ListCardInvoicesProfileEnum = typeof ListCardInvoicesProfileEnum[keyof typeof ListCardInvoicesProfileEnum];
 /**
  * @export
  */

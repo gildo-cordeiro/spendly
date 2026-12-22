@@ -68,6 +68,7 @@ All URIs are relative to *http://localhost*
 *CardsApi* | [**archiveCard**](docs/CardsApi.md#archivecard) | **POST** /v1/cards/{id}/archive | Arquiva o cartão
 *CardsApi* | [**createCard**](docs/CardsApi.md#createcard) | **POST** /v1/cards | Cadastra um cartão
 *CardsApi* | [**getCard**](docs/CardsApi.md#getcard) | **GET** /v1/cards/{id} | Devolve um cartão do perfil ativo
+*CardsApi* | [**listCardInvoices**](docs/CardsApi.md#listcardinvoices) | **GET** /v1/cards/invoices | Lista as faturas dos cartões ativos do perfil ativo
 *CardsApi* | [**listCards**](docs/CardsApi.md#listcards) | **GET** /v1/cards | Lista os cartões do perfil ativo, em ordem alfabética
 *CardsApi* | [**payCardInvoice**](docs/CardsApi.md#paycardinvoice) | **POST** /v1/cards/{id}/invoices/{month}/pay | Marca como pagas as parcelas do cartão que vencem no mês da fatura
 *CardsApi* | [**unarchiveCard**](docs/CardsApi.md#unarchivecard) | **POST** /v1/cards/{id}/unarchive | Reativa um cartão arquivado
@@ -132,6 +133,7 @@ All URIs are relative to *http://localhost*
 - [BudgetStatus](docs/BudgetStatus.md)
 - [Card](docs/Card.md)
 - [CardInvoice](docs/CardInvoice.md)
+- [CardInvoiceSummary](docs/CardInvoiceSummary.md)
 - [CardRequest](docs/CardRequest.md)
 - [Category](docs/Category.md)
 - [CategoryRequest](docs/CategoryRequest.md)
