@@ -354,7 +354,7 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                       second: _DateField(
                         date: _date,
                         label: _inProgress
-                            ? 'Data da parcela'
+                            ? 'Data da parcela atual'
                             : 'Data da compra',
                         errorText: fieldErrors['date'],
                         onTap: enabled && !locked ? _pickDate : null,
@@ -615,7 +615,7 @@ class _DateField extends StatelessWidget {
             enabled: onTap != null,
             suffixIcon: const Icon(Icons.calendar_today_outlined),
           ),
-          child: Text(formatted),
+          child: Text(formatted, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
       ),
     );
@@ -623,8 +623,8 @@ class _DateField extends StatelessWidget {
 }
 
 class _FieldPair extends StatelessWidget {
-  static const _minPairWidth = 340.0;
-  static const _maxPairTextScale = 1.3;
+  static const _minPairWidth = 300.0;
+  static const _maxPairTextScale = 1.15;
 
   const _FieldPair({this.first, this.second});
 
@@ -638,25 +638,28 @@ class _FieldPair extends StatelessWidget {
       return fields.single;
     }
     final fitsSideBySide =
-        MediaQuery.sizeOf(context).width >= _minPairWidth &&
         MediaQuery.textScalerOf(context).scale(1) <= _maxPairTextScale;
-    if (!fitsSideBySide) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          fields.first,
-          const SizedBox(height: SpendlySpacing.lg),
-          fields.last,
-        ],
-      );
-    }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(child: fields.first),
-        const SizedBox(width: SpendlySpacing.md),
-        Expanded(child: fields.last),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (!fitsSideBySide || constraints.maxWidth < _minPairWidth) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              fields.first,
+              const SizedBox(height: SpendlySpacing.lg),
+              fields.last,
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: fields.first),
+            const SizedBox(width: SpendlySpacing.md),
+            Expanded(child: fields.last),
+          ],
+        );
+      },
     );
   }
 }

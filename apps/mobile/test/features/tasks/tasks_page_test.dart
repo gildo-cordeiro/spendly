@@ -295,7 +295,7 @@ void main() {
     );
     await tester.tap(find.text('8'));
     await tester.pumpAndSettle();
-    expect(find.text('Data da parcela'), findsOneWidget);
+    expect(find.text('Data da parcela atual'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Salvar despesa'));
     await tester.tap(find.text('Salvar despesa'));
