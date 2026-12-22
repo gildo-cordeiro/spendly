@@ -280,10 +280,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Parcela atual'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Total da compra'));
-    await tester.tap(find.text('Total da compra'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Valor de cada parcela').last);
+    await tester.ensureVisible(find.text('Valor da parcela'));
+    await tester.tap(find.text('Valor da parcela'));
     await tester.pumpAndSettle();
     await tester.enterText(field('Valor da parcela'), '100000');
 

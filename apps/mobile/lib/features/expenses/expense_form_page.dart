@@ -308,6 +308,7 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                     gap,
                     ChoiceField(
                       label: 'Forma de pagamento',
+                      hideLabel: true,
                       options: [
                         for (final MapEntry(:key, :value)
                             in paymentMethodLabels.entries)
@@ -328,98 +329,101 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                       ),
                       gap,
                     ],
-                    if (_usesCard && _cardsFor(state.cards).isNotEmpty) ...[
-                      SpendlySelectField<String?>(
-                        label: 'Cartão',
-                        value: _cardId ?? _cardFromDraft(state.cards),
-                        errorText: fieldErrors['cardId'],
-                        helperText:
-                            'Com cartão, as parcelas vencem nas '
-                            'datas da fatura.',
-                        options: [
-                          const SelectOption<String?>(
-                            value: null,
-                            label: 'Sem cartão',
-                          ),
-                          for (final card in _cardsFor(state.cards))
-                            SelectOption<String?>(
-                              value: card.id,
-                              label: cardLabel(card),
-                            ),
-                        ],
-                        onChanged: enabled
-                            ? (id) => setState(() => _cardId = id)
-                            : null,
+                    _FieldPair(
+                      first: _usesCard && _cardsFor(state.cards).isNotEmpty
+                          ? SpendlySelectField<String?>(
+                              label: 'Cartão',
+                              value: _cardId ?? _cardFromDraft(state.cards),
+                              errorText: fieldErrors['cardId'],
+                              options: [
+                                const SelectOption<String?>(
+                                  value: null,
+                                  label: 'Sem cartão',
+                                ),
+                                for (final card in _cardsFor(state.cards))
+                                  SelectOption<String?>(
+                                    value: card.id,
+                                    label: cardLabel(card),
+                                  ),
+                              ],
+                              onChanged: enabled
+                                  ? (id) => setState(() => _cardId = id)
+                                  : null,
+                            )
+                          : null,
+                      second: _DateField(
+                        date: _date,
+                        label: _inProgress
+                            ? 'Data da parcela atual'
+                            : 'Data da compra',
+                        errorText: fieldErrors['date'],
+                        onTap: enabled && !locked ? _pickDate : null,
                       ),
-                      gap,
-                    ],
-                    _DateField(
-                      date: _date,
-                      label: _inProgress
-                          ? 'Data da parcela atual'
-                          : 'Data da compra',
-                      errorText: fieldErrors['date'],
-                      onTap: enabled && !locked ? _pickDate : null,
                     ),
                     gap,
-                    SpendlySelectField<int>(
-                      label: 'Parcelas',
-                      value: _installmentCount,
-                      helperText: 'A 1ª parcela vence na data da compra.',
-                      errorText: fieldErrors['installmentCount'],
-                      options: [
-                        for (var count = 1; count <= _maxInstallments; count++)
-                          SelectOption(
-                            value: count,
-                            label: count == 1 ? 'À vista' : '${count}x',
-                          ),
-                      ],
-                      onChanged: enabled && !locked && !_recurring
-                          ? (count) => setState(() {
-                              _installmentCount = count;
-                              if (_firstInstallmentNumber > _installmentCount) {
-                                _firstInstallmentNumber = 1;
-                              }
-                            })
+                    _FieldPair(
+                      first: SpendlySelectField<int>(
+                        label: 'Parcelas',
+                        value: _installmentCount,
+                        errorText: fieldErrors['installmentCount'],
+                        options: [
+                          for (
+                            var count = 1;
+                            count <= _maxInstallments;
+                            count++
+                          )
+                            SelectOption(
+                              value: count,
+                              label: count == 1 ? 'À vista' : '${count}x',
+                            ),
+                        ],
+                        onChanged: enabled && !locked && !_recurring
+                            ? (count) => setState(() {
+                                _installmentCount = count;
+                                if (_firstInstallmentNumber >
+                                    _installmentCount) {
+                                  _firstInstallmentNumber = 1;
+                                }
+                              })
+                            : null,
+                      ),
+                      second: _isInstallmentPurchase
+                          ? SpendlySelectField<int>(
+                              label: 'Parcela atual',
+                              value: _firstInstallmentNumber,
+                              errorText: fieldErrors['firstInstallmentNumber'],
+                              options: [
+                                for (var n = 1; n <= _installmentCount; n++)
+                                  SelectOption(value: n, label: '$n'),
+                              ],
+                              onChanged: enabled && !locked
+                                  ? (value) => setState(
+                                      () => _firstInstallmentNumber = value,
+                                    )
+                                  : null,
+                            )
                           : null,
                     ),
                     gap,
                     if (_isInstallmentPurchase) ...[
-                      SpendlySelectField<bool>(
+                      ChoiceField(
                         label: 'O valor informado é',
-                        value: _amountIsInstallment,
-                        helperText:
-                            'Se for o da parcela, o total é calculado pelo '
-                            'número de parcelas.',
+                        hideLabel: true,
                         options: const [
-                          SelectOption(value: false, label: 'Total da compra'),
-                          SelectOption(
-                            value: true,
-                            label: 'Valor de cada parcela',
+                          ChoiceOption(
+                            value: 'total',
+                            label: 'Total da compra',
+                          ),
+                          ChoiceOption(
+                            value: 'installment',
+                            label: 'Valor da parcela',
                           ),
                         ],
-                        onChanged: enabled && !locked
-                            ? (value) =>
-                                  setState(() => _amountIsInstallment = value)
-                            : null,
-                      ),
-                      gap,
-                      SpendlySelectField<int>(
-                        label: 'Parcela atual',
-                        value: _firstInstallmentNumber,
-                        helperText:
-                            'Em qual parcela você está. Só da atual em '
-                            'diante é lançado.',
-                        errorText: fieldErrors['firstInstallmentNumber'],
-                        options: [
-                          for (var n = 1; n <= _installmentCount; n++)
-                            SelectOption(value: n, label: '$n'),
-                        ],
-                        onChanged: enabled && !locked
-                            ? (value) => setState(
-                                () => _firstInstallmentNumber = value,
-                              )
-                            : null,
+                        value: _amountIsInstallment ? 'installment' : 'total',
+                        enabled: enabled && !locked,
+                        onChanged: (value) => setState(
+                          () => _amountIsInstallment = value == 'installment',
+                        ),
                       ),
                       gap,
                     ],
@@ -427,8 +431,7 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                       contentPadding: EdgeInsets.zero,
                       title: const Text('Despesa fixa'),
                       subtitle: const Text(
-                        'Repete todo mês, no mesmo dia, e entra na previsão '
-                        'do Resumo. Só à vista.',
+                        'Repete todo mês, no mesmo dia. Só à vista.',
                       ),
                       value: _recurring,
                       onChanged: enabled
@@ -612,9 +615,51 @@ class _DateField extends StatelessWidget {
             enabled: onTap != null,
             suffixIcon: const Icon(Icons.calendar_today_outlined),
           ),
-          child: Text(formatted),
+          child: Text(formatted, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
       ),
+    );
+  }
+}
+
+class _FieldPair extends StatelessWidget {
+  static const _minPairWidth = 300.0;
+  static const _maxPairTextScale = 1.15;
+
+  const _FieldPair({this.first, this.second});
+
+  final Widget? first;
+  final Widget? second;
+
+  @override
+  Widget build(BuildContext context) {
+    final fields = [?first, ?second];
+    if (fields.length == 1) {
+      return fields.single;
+    }
+    final fitsSideBySide =
+        MediaQuery.textScalerOf(context).scale(1) <= _maxPairTextScale;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (!fitsSideBySide || constraints.maxWidth < _minPairWidth) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              fields.first,
+              const SizedBox(height: SpendlySpacing.lg),
+              fields.last,
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: fields.first),
+            const SizedBox(width: SpendlySpacing.md),
+            Expanded(child: fields.last),
+          ],
+        );
+      },
     );
   }
 }
@@ -638,10 +683,12 @@ class ChoiceField extends StatelessWidget {
     this.requiredMessage,
     this.errorText,
     this.enabled = true,
+    this.hideLabel = false,
     super.key,
   });
 
   final String label;
+  final bool hideLabel;
   final List<ChoiceOption> options;
   final String? value;
   final ValueChanged<String> onChanged;
@@ -674,8 +721,10 @@ class ChoiceField extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              FieldLabel(label),
-              const SizedBox(height: SpendlySpacing.sm),
+              if (!hideLabel) ...[
+                FieldLabel(label),
+                const SizedBox(height: SpendlySpacing.sm),
+              ],
               if (options.length <= _maxSideBySide)
                 Row(
                   children: [
