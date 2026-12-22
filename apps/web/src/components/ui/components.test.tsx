@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { Button, Card, CategoryChip, MoneyInput, MonthPicker, Select, Table, TextInput } from '.'
+import { chooseOption } from '../../test/select'
 
 describe('Button', () => {
   it('é do tipo button por padrão e chama onClick', () => {
@@ -106,24 +107,63 @@ describe('MoneyInput', () => {
 })
 
 describe('Select', () => {
-  it('mostra as opções e informa a escolha', () => {
+  const options = [
+    { value: 'pix', label: 'Pix' },
+    { value: 'credit', label: 'Cartão de crédito', color: '#5487cc' },
+  ]
+
+  it('mostra o placeholder e informa a escolha', async () => {
     const onChange = vi.fn()
+    render(<Select label="Forma de pagamento" placeholder="Selecione" options={options} value="" onChange={onChange} />)
+
+    const trigger = screen.getByRole('combobox', { name: 'Forma de pagamento' })
+    expect(trigger.textContent).toContain('Selecione')
+
+    await chooseOption(trigger, 'credit')
+
+    expect(onChange).toHaveBeenCalledWith({ target: { value: 'credit' } })
+  })
+
+  it('lista as opções e marca a escolhida', async () => {
+    render(<Select label="Forma de pagamento" options={options} value="pix" />)
+
+    const trigger = screen.getByRole('combobox', { name: 'Forma de pagamento' })
+    expect(trigger.textContent).toContain('Pix')
+    fireEvent.keyDown(trigger, { key: 'Enter' })
+
+    const items = await screen.findAllByRole('option')
+    expect(items.map((item) => item.textContent)).toEqual(['Pix', 'Cartão de crédito'])
+    expect(items[0].getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('abre a lista dentro do diálogo que contém o campo', async () => {
     render(
-      <Select
-        label="Forma de pagamento"
-        placeholder="Selecione"
-        options={[
-          { value: 'pix', label: 'Pix' },
-          { value: 'credit', label: 'Cartão de crédito' },
-        ]}
-        onChange={onChange}
-      />,
+      <dialog open>
+        <Select label="Categoria" options={options} value="pix" />
+      </dialog>,
     )
 
-    fireEvent.change(screen.getByLabelText('Forma de pagamento'), { target: { value: 'credit' } })
+    fireEvent.keyDown(screen.getByRole('combobox', { name: 'Categoria' }), { key: 'Enter' })
 
-    expect(screen.getAllByRole('option')).toHaveLength(3)
-    expect(onChange).toHaveBeenCalledOnce()
+    const listbox = await screen.findByRole('listbox')
+    expect(listbox.closest('dialog')).not.toBeNull()
+  })
+
+  it('liga o erro ao campo', () => {
+    render(<Select label="Categoria" options={options} value="" error="Escolha uma categoria." />)
+
+    const trigger = screen.getByRole('combobox', { name: 'Categoria' })
+    expect(trigger.getAttribute('aria-invalid')).toBe('true')
+    expect(trigger.getAttribute('aria-describedby')).toBe(`${trigger.id}-error`)
+  })
+
+  it('escolher o placeholder devolve texto vazio', async () => {
+    const onChange = vi.fn()
+    render(<Select label="Categoria" placeholder="Todas" options={options} value="pix" onChange={onChange} />)
+
+    await chooseOption(screen.getByRole('combobox', { name: 'Categoria' }), '')
+
+    expect(onChange).toHaveBeenCalledWith({ target: { value: '' } })
   })
 })
 

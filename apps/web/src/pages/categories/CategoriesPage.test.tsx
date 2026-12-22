@@ -8,6 +8,7 @@ import { signedInSession } from '../../test/fakeAuth'
 import { fakeExpensesGateway, food, transport } from '../../test/fakeExpenses'
 import { ExpensesGatewayContext } from '../expenses/expensesGateway'
 import { CategoriesPage } from './CategoriesPage'
+import { chooseOption } from '../../test/select'
 
 const leisure: Category = {
   id: 'c-leisure',
@@ -259,13 +260,15 @@ describe('categorias', () => {
     const dialog = await screen.findByRole('alertdialog', { name: 'Excluir Alimentação?' })
     await within(dialog).findByText(/Esta categoria tem despesas/)
     const destination = within(dialog).getByLabelText('Mover despesas para')
-    const options = within(destination).getAllByRole('option').map((option) => option.textContent)
+    fireEvent.keyDown(destination, { key: 'Enter' })
+    const options = (await screen.findAllByRole('option')).map((option) => option.textContent)
+    await chooseOption(destination, '')
     expect(options).toEqual(['Selecione', 'Lazer', 'Transporte'])
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Mover e excluir' }))
     expect(within(dialog).getByText('Escolha para onde vão as despesas.')).toBeTruthy()
 
-    fireEvent.change(destination, { target: { value: 'c-transport' } })
+    await chooseOption(destination, 'c-transport')
     fireEvent.click(within(dialog).getByRole('button', { name: 'Mover e excluir' }))
     await waitFor(() => expect(gateway.deleteCategory).toHaveBeenLastCalledWith('c-food', 'c-transport'))
     expect(await screen.findByText('Despesas movidas para Transporte e categoria Alimentação excluída.')).toBeTruthy()

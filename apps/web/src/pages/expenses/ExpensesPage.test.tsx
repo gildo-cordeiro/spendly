@@ -7,6 +7,7 @@ import { signedInSession } from '../../test/fakeAuth'
 import { expense, fakeExpensesGateway, food, monthly, nubank, summary, tvInstallments } from '../../test/fakeExpenses'
 import { ExpensesGatewayContext } from './expensesGateway'
 import { ExpensesPage, pageSize } from './ExpensesPage'
+import { chooseOption } from '../../test/select'
 
 function renderPage(gateway = fakeExpensesGateway(), path = '/planilha?mes=2026-12') {
   const router = createMemoryRouter([{ path: '/planilha', element: <ExpensesPage /> }], { initialEntries: [path] })
@@ -93,7 +94,7 @@ describe('planilha de despesas', () => {
     const gateway = renderPage()
     await table()
 
-    fireEvent.change(screen.getByLabelText('Forma de pagamento'), { target: { value: 'CREDIT' } })
+    await chooseOption(screen.getByLabelText('Forma de pagamento'), 'CREDIT')
 
     await waitFor(() =>
       expect(gateway.listExpenses).toHaveBeenLastCalledWith('2026-12', { paymentMethod: 'CREDIT' }),
@@ -110,7 +111,7 @@ describe('planilha de despesas', () => {
     renderPage()
     await table()
 
-    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'paid' } })
+    await chooseOption(screen.getByLabelText('Status'), 'paid')
 
     expect(screen.getByRole('cell', { name: 'Nenhuma despesa com esses filtros.' })).toBeTruthy()
   })
@@ -158,8 +159,8 @@ describe('planilha de despesas', () => {
 
     fireEvent.change(within(form).getByLabelText('Descrição'), { target: { value: ' Geladeira ' } })
     fireEvent.change(within(form).getByLabelText('Valor total'), { target: { value: '250000' } })
-    fireEvent.change(within(form).getByLabelText('Categoria'), { target: { value: food.id } })
-    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'CREDIT' } })
+    await chooseOption(within(form).getByLabelText('Categoria'), food.id)
+    await chooseOption(within(form).getByLabelText('Forma de pagamento'), 'CREDIT')
     fireEvent.change(within(form).getByLabelText('Data da compra'), { target: { value: '2026-12-10' } })
     fireEvent.change(within(form).getByLabelText('Parcelas'), { target: { value: '10' } })
     fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
@@ -185,11 +186,11 @@ describe('planilha de despesas', () => {
     const form = await screen.findByRole('form', { name: 'Nova despesa' })
 
     expect(within(form).queryByLabelText('Cartão')).toBeNull()
-    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'CREDIT' } })
-    fireEvent.change(await within(form).findByLabelText('Cartão'), { target: { value: nubank.id } })
+    await chooseOption(within(form).getByLabelText('Forma de pagamento'), 'CREDIT')
+    await chooseOption(await within(form).findByLabelText('Cartão'), nubank.id)
     fireEvent.change(within(form).getByLabelText('Descrição'), { target: { value: 'Notebook' } })
     fireEvent.change(within(form).getByLabelText('Valor total'), { target: { value: '300000' } })
-    fireEvent.change(within(form).getByLabelText('Categoria'), { target: { value: food.id } })
+    await chooseOption(within(form).getByLabelText('Categoria'), food.id)
     fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
 
     await waitFor(() => expect(gateway.createExpense).toHaveBeenCalled())
@@ -200,12 +201,12 @@ describe('planilha de despesas', () => {
     const gateway = renderPage()
     fireEvent.click(await screen.findByRole('button', { name: 'Nova despesa' }))
     const form = await screen.findByRole('form', { name: 'Nova despesa' })
-    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'CREDIT' } })
-    fireEvent.change(await within(form).findByLabelText('Cartão'), { target: { value: nubank.id } })
-    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'PIX' } })
+    await chooseOption(within(form).getByLabelText('Forma de pagamento'), 'CREDIT')
+    await chooseOption(await within(form).findByLabelText('Cartão'), nubank.id)
+    await chooseOption(within(form).getByLabelText('Forma de pagamento'), 'PIX')
     fireEvent.change(within(form).getByLabelText('Descrição'), { target: { value: 'Mercado' } })
     fireEvent.change(within(form).getByLabelText('Valor total'), { target: { value: '5000' } })
-    fireEvent.change(within(form).getByLabelText('Categoria'), { target: { value: food.id } })
+    await chooseOption(within(form).getByLabelText('Categoria'), food.id)
     fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
 
     await waitFor(() => expect(gateway.createExpense).toHaveBeenCalled())
@@ -228,8 +229,8 @@ describe('planilha de despesas', () => {
 
     fireEvent.change(within(form).getByLabelText('Descrição'), { target: { value: 'Mercado' } })
     fireEvent.change(within(form).getByLabelText('Valor total'), { target: { value: '1000' } })
-    fireEvent.change(within(form).getByLabelText('Categoria'), { target: { value: food.id } })
-    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'PIX' } })
+    await chooseOption(within(form).getByLabelText('Categoria'), food.id)
+    await chooseOption(within(form).getByLabelText('Forma de pagamento'), 'PIX')
     fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
 
     expect(await within(form).findByText('Descrição muito longa.')).toBeTruthy()
@@ -272,8 +273,8 @@ describe('planilha de despesas', () => {
     const form = await screen.findByRole('form', { name: 'Nova despesa' })
     fireEvent.change(within(form).getByLabelText('Descrição'), { target: { value: 'Aluguel' } })
     fireEvent.change(within(form).getByLabelText('Valor total'), { target: { value: '150000' } })
-    fireEvent.change(within(form).getByLabelText('Categoria'), { target: { value: food.id } })
-    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'PIX' } })
+    await chooseOption(within(form).getByLabelText('Categoria'), food.id)
+    await chooseOption(within(form).getByLabelText('Forma de pagamento'), 'PIX')
     fireEvent.change(within(form).getByLabelText('Data da compra'), { target: { value: '2026-12-05' } })
     fireEvent.click(within(form).getByRole('checkbox', { name: /Despesa fixa/ }))
     fireEvent.change(within(form).getByLabelText('Parcelas'), { target: { value: '3' } })

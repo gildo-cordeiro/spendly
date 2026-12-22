@@ -8,6 +8,7 @@ import { fakeExpensesGateway, food } from '../test/fakeExpenses'
 
 const salaryCategory = { ...food, id: 'c-salary', name: 'Salário', kind: 'INCOME' as const }
 import { QuickAdd } from './QuickAdd'
+import { chooseOption } from '../test/select'
 
 function renderQuickAdd(
   gateway = fakeExpensesGateway({ listCategories: vi.fn(async (_archived, kind) => (kind === 'INCOME' ? [salaryCategory] : [food])) }),
@@ -45,7 +46,7 @@ describe('QuickAdd', () => {
     expect(gateway.listCategories).toHaveBeenCalledWith(false, 'INCOME')
     fireEvent.change(within(form).getByLabelText('Descrição'), { target: { value: 'Salário' } })
     fireEvent.change(within(form).getByLabelText('Valor'), { target: { value: '500000' } })
-    fireEvent.change(within(form).getByLabelText('Categoria'), { target: { value: salaryCategory.id } })
+    await chooseOption(within(form).getByLabelText('Categoria'), salaryCategory.id)
     fireEvent.click(within(form).getByLabelText(/Receita fixa/))
     fireEvent.click(within(form).getByRole('button', { name: 'Salvar receita' }))
 

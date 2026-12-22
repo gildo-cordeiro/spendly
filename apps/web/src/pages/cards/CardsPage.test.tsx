@@ -7,6 +7,7 @@ import { signedInSession } from '../../test/fakeAuth'
 import { fakeExpensesGateway, nubank } from '../../test/fakeExpenses'
 import { ExpensesGatewayContext } from '../expenses/expensesGateway'
 import { CardsPage } from './CardsPage'
+import { chooseOption } from '../../test/select'
 
 function renderPage(gateway = fakeExpensesGateway()) {
   const router = createMemoryRouter([{ path: '/cartoes', element: <CardsPage /> }], { initialEntries: ['/cartoes'] })
@@ -37,7 +38,7 @@ describe('CardsPage', () => {
     expect(gateway.createCard).not.toHaveBeenCalled()
 
     fireEvent.change(within(form).getByLabelText('Apelido'), { target: { value: ' Inter ' } })
-    fireEvent.change(within(form).getByLabelText('Bandeira'), { target: { value: 'VISA' } })
+    await chooseOption(within(form).getByLabelText('Bandeira'), 'VISA')
     fireEvent.change(within(form).getByLabelText('Dia de fechamento'), { target: { value: '10' } })
     fireEvent.change(within(form).getByLabelText('Dia de vencimento'), { target: { value: '17' } })
     fireEvent.click(within(form).getByRole('button', { name: 'Salvar cartão' }))
@@ -61,7 +62,7 @@ describe('CardsPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Novo cartão' }))
     const form = await screen.findByRole('form', { name: 'Novo cartão' })
     fireEvent.change(within(form).getByLabelText('Apelido'), { target: { value: 'Nubank' } })
-    fireEvent.change(within(form).getByLabelText('Bandeira'), { target: { value: 'ELO' } })
+    await chooseOption(within(form).getByLabelText('Bandeira'), 'ELO')
     fireEvent.change(within(form).getByLabelText('Dia de fechamento'), { target: { value: '10' } })
     fireEvent.change(within(form).getByLabelText('Dia de vencimento'), { target: { value: '17' } })
     fireEvent.click(within(form).getByRole('button', { name: 'Salvar cartão' }))

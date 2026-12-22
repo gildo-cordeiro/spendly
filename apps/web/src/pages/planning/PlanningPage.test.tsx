@@ -7,6 +7,7 @@ import { signedInSession } from '../../test/fakeAuth'
 import { fakeExpensesGateway, food, plan, salary } from '../../test/fakeExpenses'
 import { ExpensesGatewayContext } from '../expenses/expensesGateway'
 import { PlanningPage } from './PlanningPage'
+import { chooseOption } from '../../test/select'
 
 function renderPage(gateway = fakeExpensesGateway()) {
   const router = createMemoryRouter([{ path: '/planejamento', element: <PlanningPage /> }], {
@@ -141,7 +142,7 @@ describe('planejamento', () => {
   it('reclassifica a categoria de grupo', async () => {
     const gateway = renderPage()
     const select = await screen.findByLabelText('Alimentação')
-    fireEvent.change(select, { target: { value: 'WANTS' } })
+    await chooseOption(select, 'WANTS')
     await waitFor(() =>
       expect(gateway.updateCategory).toHaveBeenCalledWith(food.id, expect.objectContaining({ budgetGroup: 'WANTS', name: food.name })),
     )
