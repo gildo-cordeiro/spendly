@@ -77,6 +77,8 @@ class McpToolsTest(
         run("list_cards", """{$p,"includeArchived":false}""")
         val card = run("create_card", """{$p,"name":"Itau","brand":"VISA","color":"#112233","closingDay":22,"dueDay":5,"lastDigits":"9901"}""")["id"].asString()
         run("update_card", """{$p,"id":"$card","dueDay":6}""")
+        run("pay_card_invoice", """{$p,"id":"$card","month":"2026-12"}""")
+        run("unpay_card_invoice", """{$p,"id":"$card","month":"2026-12"}""")
         run("archive_card", """{$p,"id":"$card"}""")
         run("unarchive_card", """{$p,"id":"$card"}""")
 
@@ -157,7 +159,7 @@ class McpToolsTest(
     fun `lista as ferramentas`() {
         val tools = rpc("tools/list", "{}")["result"]["tools"]
         val names = (0 until tools.size()).map { tools[it]["name"].asString() }
-        kotlin.test.assertEquals(41, names.toSet().size)
+        kotlin.test.assertEquals(43, names.toSet().size)
         kotlin.test.assertTrue(names.none { it.contains("password") || it.contains("session") || it.contains("invite") })
     }
 

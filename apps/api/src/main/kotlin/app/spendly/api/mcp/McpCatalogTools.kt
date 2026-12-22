@@ -1,7 +1,9 @@
 package app.spendly.api.mcp
 
 import app.spendly.api.card.domain.CardBrand
+import app.spendly.api.card.service.CardInvoiceService
 import app.spendly.api.card.service.CardService
+import app.spendly.api.card.web.CardInvoiceResponse
 import app.spendly.api.card.web.CardRequest
 import app.spendly.api.card.web.CardResponse
 import app.spendly.api.category.domain.BudgetGroup
@@ -25,6 +27,7 @@ internal class McpCatalogTools(
     private val ownership: McpOwnership,
     private val categories: CategoryService,
     private val cards: CardService,
+    private val invoices: CardInvoiceService,
     private val generation: FixedGeneration,
     private val validator: Validator,
 ) {
@@ -183,4 +186,34 @@ internal class McpCatalogTools(
         @McpToolParam(description = PROFILE_HELP) profile: Profile?,
         @McpToolParam(description = "Id do cartão") id: UUID,
     ): CardResponse = CardResponse.from(cards.unarchive(ownership.resolve(profile), id))
+
+    @McpTool(
+        name = "pay_card_invoice",
+        description = "Marca como pagas todas as parcelas do cartão que vencem no mês da fatura. A fatura é " +
+            "identificada pelo mês de vencimento. Parcelas já pagas ficam como estão; installmentCount diz " +
+            "quantas passaram a pagas.",
+        annotations = McpTool.McpAnnotations(readOnlyHint = false, destructiveHint = false, idempotentHint = true),
+    )
+    @Transactional
+    fun payCardInvoice(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+        @McpToolParam(description = "Id do cartão") id: UUID,
+        @McpToolParam(description = "Mês de vencimento da fatura, AAAA-MM") month: String,
+    ): CardInvoiceResponse = setInvoicePaid(profile, id, month, paid = true)
+
+    @McpTool(
+        name = "unpay_card_invoice",
+        description = "Desfaz o pagamento da fatura do mês: volta a pendente só as parcelas que o pagamento da " +
+            "fatura marcou; as que já estavam pagas antes continuam pagas.",
+        annotations = McpTool.McpAnnotations(readOnlyHint = false, destructiveHint = false, idempotentHint = true),
+    )
+    @Transactional
+    fun unpayCardInvoice(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+        @McpToolParam(description = "Id do cartão") id: UUID,
+        @McpToolParam(description = "Mês de vencimento da fatura, AAAA-MM") month: String,
+    ): CardInvoiceResponse = setInvoicePaid(profile, id, month, paid = false)
+
+    private fun setInvoicePaid(profile: Profile?, id: UUID, month: String, paid: Boolean) =
+        CardInvoiceResponse(id, parseMonth(month), invoices.setPaid(ownership.resolve(profile), id, parseMonth(month), paid))
 }
