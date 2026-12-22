@@ -9,6 +9,7 @@ import '../../core/format/date_format.dart';
 import '../../core/notification_import/purchase_draft.dart';
 import '../auth/submission_state.dart';
 import '../cards/card_labels.dart';
+import '../cards/cards_page.dart';
 import 'category_picker.dart';
 import 'expense_form_cubit.dart';
 import 'expense_labels.dart';
@@ -160,12 +161,12 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
     return null;
   }
 
-  String? _cardFromDraft(List<Card> cards) {
+  String? _cardFromDraft(List<Card>? cards) {
     final digits = widget.draft?.cardLastDigits;
     if (digits == null) {
       return null;
     }
-    for (final card in cards) {
+    for (final card in cards ?? const <Card>[]) {
       if (card.lastDigits == digits) {
         return card.id;
       }
@@ -173,11 +174,12 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
     return null;
   }
 
-  List<Card> _cardsFor(List<Card> cards) {
+  List<Card> _cardsFor(List<Card>? cards) {
     final current = widget.expense?.card;
+    final loaded = cards ?? const <Card>[];
     return [
-      ...cards,
-      if (current != null && !cards.any((card) => card.id == current.id))
+      ...loaded,
+      if (current != null && !loaded.any((card) => card.id == current.id))
         current,
     ];
   }
@@ -281,6 +283,13 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                           setState(() => _paymentMethod = method),
                     ),
                     gap,
+                    if (_usesCard && _cardsFor(state.cards).isEmpty) ...[
+                      _NoCardNotice(
+                        loading: state.cards == null && !state.cardsFailed,
+                        failed: state.cardsFailed,
+                      ),
+                      gap,
+                    ],
                     if (_usesCard && _cardsFor(state.cards).isNotEmpty) ...[
                       DropdownButtonFormField<String?>(
                         initialValue: _cardId ?? _cardFromDraft(state.cards),
@@ -364,6 +373,45 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
           ),
         );
       },
+    );
+  }
+}
+
+class _NoCardNotice extends StatelessWidget {
+  const _NoCardNotice({required this.loading, required this.failed});
+
+  final bool loading;
+  final bool failed;
+
+  @override
+  Widget build(BuildContext context) {
+    final secondary = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(color: context.palette.textSecondary);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const FieldLabel('Cartão'),
+        const SizedBox(height: SpendlySpacing.xs),
+        if (loading)
+          const LinearProgressIndicator(semanticsLabel: 'Carregando cartões')
+        else if (failed) ...[
+          Text('Não foi possível carregar seus cartões.', style: secondary),
+          TextButton(
+            onPressed: context.read<ExpenseFormCubit>().loadCards,
+            child: const Text('Tentar de novo'),
+          ),
+        ] else ...[
+          Text('Você ainda não tem cartão cadastrado.', style: secondary),
+          TextButton(
+            onPressed: () async {
+              final cubit = context.read<ExpenseFormCubit>();
+              await CardsPage.open(context);
+              await cubit.loadCards();
+            },
+            child: const Text('Cadastrar cartão'),
+          ),
+        ],
+      ],
     );
   }
 }

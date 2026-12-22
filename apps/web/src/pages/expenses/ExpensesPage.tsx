@@ -280,6 +280,7 @@ export function ExpensesPage() {
               key={editing.mode === 'edit' ? editing.row.expense.id : 'new'}
               categories={categories.data}
               cards={cards.data}
+              cardsFailed={cards.failure !== undefined}
               expense={editing.mode === 'edit' ? editing.row.expense : undefined}
               defaultDate={defaultDateFor(month)}
               onSubmit={save}
