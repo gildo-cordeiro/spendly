@@ -6,7 +6,7 @@ import app.spendly.api.user.domain.Mascot
 import app.spendly.api.user.domain.MascotCharacter
 import app.spendly.api.user.domain.MascotColor
 import app.spendly.api.user.domain.User
-import app.spendly.api.user.repository.UserRepository
+import app.spendly.api.user.service.UserAccountService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
@@ -15,12 +15,9 @@ import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Pattern
-import java.time.Instant
-import org.springframework.data.repository.findByIdOrNull
 import org.springframework.http.MediaType
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.oauth2.jwt.Jwt
-import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -61,25 +58,19 @@ private fun User.toPreferences() = PreferencesResponse(
 @RequestMapping("/account/preferences")
 @Tag(name = "account")
 @SecurityRequirement(name = "bearerAuth")
-internal class PreferencesController(private val users: UserRepository) {
+internal class PreferencesController(private val accounts: UserAccountService) {
 
     @GetMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
-    @Transactional(readOnly = true)
     @Operation(operationId = "getPreferences", summary = "Devolve as preferências do usuário logado")
-    fun get(@AuthenticationPrincipal jwt: Jwt): PreferencesResponse =
-        find(jwt).toPreferences()
+    fun get(@AuthenticationPrincipal jwt: Jwt): PreferencesResponse = accounts.find(jwt.userId).toPreferences()
 
     @PutMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
-    @Transactional
     @Operation(operationId = "updatePreferences", summary = "Altera as preferências do usuário logado")
     fun update(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody request: PreferencesRequest): PreferencesResponse {
         if (request.mascot == null) {
             throw ApiException(ErrorCode.VALIDATION_FAILED, "Envie ao menos uma preferência.")
         }
-        val user = find(jwt)
-        val now = Instant.now()
-        request.mascot?.let { user.changeMascot(it.toMascot(), now) }
-        return user.toPreferences()
+        return accounts.changeMascot(jwt.userId, request.mascot.toMascot()).toPreferences()
     }
 
     private fun MascotPreferenceRequest.toMascot(): Mascot {
@@ -87,6 +78,4 @@ internal class PreferencesController(private val users: UserRepository) {
             ?: throw ApiException(ErrorCode.VALIDATION_FAILED, "Cor fora das opções oficiais do Spendly.")
         return Mascot(character!!, chosen)
     }
-
-    private fun find(jwt: Jwt): User = users.findByIdOrNull(jwt.userId) ?: throw ApiException(ErrorCode.UNAUTHORIZED)
 }
