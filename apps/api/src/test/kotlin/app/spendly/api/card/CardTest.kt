@@ -47,6 +47,8 @@ class CardTest(
         jdbc.update("delete from email_verification_tokens")
         jdbc.update("delete from expense_installments")
         jdbc.update("delete from expenses")
+        jdbc.update("delete from recurring_occurrences")
+        jdbc.update("delete from recurring_expenses")
         jdbc.update("delete from cards")
         jdbc.update("delete from categories")
         jdbc.update("delete from users")
@@ -141,16 +143,27 @@ class CardTest(
     }
 
     @Test
-    fun `fixa nao aceita cartao e arquivar depois nao impede editar a despesa`() {
-        val cardId = createCard(gildo, card("Nubank")).id()
+    fun `fixa no cartao gera as proximas ocorrencias na fatura do cartao`() {
+        val cardId = createCard(gildo, card("Nubank", closingDay = 25, dueDay = 28)).id()
+        val month = java.time.YearMonth.now().plusMonths(2)
+        val start = java.time.YearMonth.now().atDay(10)
         mvc.post("/v1/expenses") {
             with(asUser(gildo))
             contentType = MediaType.APPLICATION_JSON
-            content = expenseBody(cardId).replace("\"installmentCount\":1", "\"installmentCount\":1,\"recurring\":true")
-        }.andExpect {
-            status { isBadRequest() }
-            jsonPath("$.code") { value("INVALID_CARD") }
+            content = expenseBody(cardId, date = start.toString())
+                .replace("\"installmentCount\":1", "\"installmentCount\":1,\"recurring\":true")
+        }.andExpect { status { isCreated() } }
+
+        mvc.get("/v1/expenses?month=$month") { with(asUser(gildo)) }.andExpect {
+            status { isOk() }
+            jsonPath("$[0].expense.card.id") { value(cardId.toString()) }
+            jsonPath("$[0].installment.dueDate") { value(month.atDay(28).toString()) }
         }
+    }
+
+    @Test
+    fun `arquivar o cartao depois nao impede editar a despesa`() {
+        val cardId = createCard(gildo, card("Nubank")).id()
         val expenseId = createExpense(gildo, cardId).id()
         mvc.post("/v1/cards/$cardId/archive") { with(asUser(gildo)) }
         mvc.put("/v1/expenses/$expenseId") {

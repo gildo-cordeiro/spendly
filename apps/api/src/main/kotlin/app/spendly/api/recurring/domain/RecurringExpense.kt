@@ -46,6 +46,10 @@ class RecurringExpense(
     var paymentMethod: PaymentMethod = details.paymentMethod
         protected set
 
+    @Column(name = "card_id")
+    var cardId: UUID? = details.cardId
+        protected set
+
     @Column(name = "last_generated_month", nullable = false)
     var lastGeneratedMonth: LocalDate = firstMonth.atDay(1)
         protected set
@@ -72,6 +76,7 @@ class RecurringExpense(
         amountCents = details.amountCents
         paymentMethod = details.paymentMethod
         dayOfMonth = details.dayOfMonth
+        cardId = details.cardId
         updatedAt = now
     }
 
@@ -96,4 +101,5 @@ data class RecurringExpenseDetails(
     val categoryId: UUID,
     val paymentMethod: PaymentMethod,
     val dayOfMonth: Int,
+    val cardId: UUID? = null,
 )

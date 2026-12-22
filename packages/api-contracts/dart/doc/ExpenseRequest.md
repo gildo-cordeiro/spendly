@@ -9,7 +9,7 @@ import 'package:spendly_api/api.dart';
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **amountCents** | **int** | Valor total da compra em centavos | 
-**cardId** | **String** | Cartão de crédito da compra; só vale com paymentMethod CREDIT e sem recurring (INVALID_CARD). Com cartão, a 1ª parcela vence no vencimento da fatura em que a compra entra e as demais nos vencimentos seguintes. Sem cartão, a 1ª vence na data da compra. | [optional] 
+**cardId** | **String** | Cartão de crédito da compra; só vale com paymentMethod CREDIT (INVALID_CARD). Com cartão, a 1ª parcela vence no vencimento da fatura em que a compra entra e as demais nos vencimentos seguintes. Sem cartão, a 1ª vence na data da compra. | [optional] 
 **categoryId** | **String** |  | 
 **date** | [**Date**](Date.md) | Data da compra | 
 **description** | **String** |  | 
