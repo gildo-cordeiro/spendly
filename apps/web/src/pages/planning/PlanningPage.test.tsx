@@ -37,9 +37,9 @@ describe('planejamento', () => {
 
   it('mostra a renda e o teto de gastos vindos da API, sem campo para digitar a renda', async () => {
     renderPage(fakeExpensesGateway({ monthlyPlan: vi.fn(async () => plan()) }))
-    const income = await screen.findByText('Renda do mês (soma das receitas)')
+    const income = await screen.findByText('Renda do mês')
     expect(income.nextElementSibling?.textContent).toMatch(/^R\$\s5\.000,00$/)
-    const ceiling = screen.getByText('Teto de gastos (necessidades + desejos)')
+    const ceiling = screen.getByText('Teto de gastos')
     expect(ceiling.nextElementSibling?.textContent).toMatch(/^R\$\s4\.000,00$/)
   })
 
@@ -140,8 +140,10 @@ describe('planejamento', () => {
 
   it('reclassifica a categoria de grupo', async () => {
     const gateway = renderPage()
-    const select = await screen.findByLabelText('Alimentação')
-    fireEvent.change(select, { target: { value: 'WANTS' } })
+    const toggle = await screen.findByRole('button', { name: /Ajustar grupos|Ocultar/ })
+    if (toggle.getAttribute('aria-expanded') === 'false') fireEvent.click(toggle)
+    const group = await screen.findByRole('radiogroup', { name: 'Alimentação' })
+    fireEvent.click(within(group).getByRole('radio', { name: 'Desejos' }))
     await waitFor(() =>
       expect(gateway.updateCategory).toHaveBeenCalledWith(food.id, expect.objectContaining({ budgetGroup: 'WANTS', name: food.name })),
     )

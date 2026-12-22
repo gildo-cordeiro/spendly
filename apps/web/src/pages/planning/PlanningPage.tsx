@@ -73,7 +73,7 @@ export function PlanningPage() {
     content = <p className="text-sm text-muted-foreground">Carregando planejamento…</p>
   } else {
     content = (
-      <div className="grid gap-6 desk:grid-cols-2" aria-busy={resource.loading || undefined}>
+      <div className="grid items-start gap-6 desk:grid-cols-2" aria-busy={resource.loading || undefined}>
         <PlanCard key={`plan:${month}:${JSON.stringify(data.plan)}`} month={month} plan={data.plan} actions={actions} />
         <IncomeCard month={month} incomes={data.incomes} categories={data.incomeCategories} actions={actions} />
         <CategoryGroupsCard categories={data.categories} actions={actions} />
@@ -86,7 +86,7 @@ export function PlanningPage() {
       <PageHeader
         title="Planejamento"
         eyebrow={formatReferenceMonth(month)}
-        description="Receitas do mês e método 50/30/20: a renda é a soma das receitas, e o teto de gastos é necessidades mais desejos. Os valores calculados vêm da API."
+        description="Defina como a renda do mês se divide entre necessidades, desejos e poupança."
       />
       {notice && (
         <Alert tone={notice.tone} role={notice.tone === 'error' ? 'alert' : 'status'}>
