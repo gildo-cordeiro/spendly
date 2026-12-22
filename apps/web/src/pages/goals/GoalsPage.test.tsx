@@ -83,6 +83,7 @@ describe('metas', () => {
     renderPage(gateway)
     await screen.findByText('Viagem')
     fireEvent.click(screen.getByRole('button', { name: 'Nova meta' }))
+    expect(screen.getByRole('dialog', { name: 'Nova meta' })).toBeTruthy()
     fireEvent.change(screen.getByLabelText('Nome da meta'), { target: { value: 'Reserva' } })
     fireEvent.change(screen.getByLabelText('Valor da meta'), { target: { value: '500000' } })
     fireEvent.click(screen.getByRole('button', { name: 'Salvar meta' }))
@@ -90,9 +91,26 @@ describe('metas', () => {
     expect(await screen.findByText('Meta criada.')).toBeTruthy()
   })
 
+  it('mostra o erro dentro do modal quando criar a meta falha', async () => {
+    const gateway = fakeGateway({
+      create: vi.fn(async () => {
+        throw new ApiError({ kind: 'request', message: 'Meta inválida.', code: undefined })
+      }),
+    })
+    renderPage(gateway)
+    await screen.findByText('Viagem')
+    fireEvent.click(screen.getByRole('button', { name: 'Nova meta' }))
+    const dialog = screen.getByRole('dialog', { name: 'Nova meta' })
+    fireEvent.change(within(dialog).getByLabelText('Nome da meta'), { target: { value: 'Reserva' } })
+    fireEvent.change(within(dialog).getByLabelText('Valor da meta'), { target: { value: '500000' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Salvar meta' }))
+    expect(await within(dialog).findByText('Meta inválida.')).toBeTruthy()
+  })
+
   it('registra um aporte', async () => {
     const gateway = fakeGateway()
     renderPage(gateway)
+    fireEvent.click(await screen.findByRole('button', { name: 'Novo aporte' }))
     const form = await screen.findByRole('form', { name: 'Novo aporte em Viagem' })
     fireEvent.change(within(form).getByLabelText('Valor do aporte'), { target: { value: '5000' } })
     fireEvent.click(within(form).getByRole('button', { name: 'Registrar aporte' }))

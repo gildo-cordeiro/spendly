@@ -3,6 +3,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { type RecurringChoice, RecurringScopeDialog } from '../recurring/RecurringScopeDialog'
 import { ApiError, failureMessages } from '../../api/apiFailure'
 import { Alert, Button, MoneyInput, Select, Switch, TextInput } from '../../components/ui'
+import { useModalBusy } from '../../components/ui/modalBusy'
 import { fromIsoDate, toIsoDate } from '../../lib/dates'
 
 const maxDescription = 120
@@ -29,6 +30,7 @@ export function IncomeForm({ categories, income, defaultDate, onSubmit, onCancel
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string>()
   const [submitting, setSubmitting] = useState(false)
+  useModalBusy(submitting)
   const [pending, setPending] = useState<IncomeRequest>()
   const titleRef = useRef<HTMLHeadingElement>(null)
 
@@ -99,7 +101,7 @@ export function IncomeForm({ categories, income, defaultDate, onSubmit, onCancel
       />
     )}
     <form className={pending ? 'hidden' : 'flex flex-col gap-5'} onSubmit={handleSubmit} aria-label={title} noValidate>
-      <h2 ref={titleRef} className="text-lg font-semibold tracking-tight outline-none" tabIndex={-1}>
+      <h2 ref={titleRef} className="sr-only" tabIndex={-1}>
         {title}
       </h2>
       {formError && (
@@ -140,7 +142,7 @@ export function IncomeForm({ categories, income, defaultDate, onSubmit, onCancel
         checked={recurring}
         onChange={setRecurring}
       />
-      <div className="flex flex-wrap justify-end gap-3 border-t border-border/70 pt-5">
+      <div className="form-actions">
         <Button variant="secondary" onClick={onCancel} disabled={submitting}>
           Cancelar
         </Button>

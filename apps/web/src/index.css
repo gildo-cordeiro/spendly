@@ -250,6 +250,24 @@
   animation: details-backdrop-out 0.18s ease-in forwards;
 }
 
+.details-modal-wide {
+  width: min(40rem, calc(100% - 2rem));
+}
+
+.form-actions {
+  position: sticky;
+  bottom: -1.5rem;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin: 0 -1.25rem -1.5rem;
+  padding: 0.875rem 1.25rem;
+  border-top: 1px solid var(--border);
+  background: var(--card);
+}
+
 .details-modal-header {
   position: relative;
   display: flex;

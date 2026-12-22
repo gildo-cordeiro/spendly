@@ -3,7 +3,7 @@ import { Archive, ArchiveArrowUp, ChevronDown, Pencil, Plus, Trash2 } from 'luci
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import type { ApiFailure } from '../../api/apiFailure'
 import { useReferenceMonth } from '../../app/useReferenceMonth'
-import { Alert, Button, Card } from '../../components/ui'
+import { Alert, Button, Card, DetailsModal } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { formatBrl } from '../../lib/money'
 import { formatReferenceMonth } from '../../lib/referenceMonth'
@@ -195,7 +195,12 @@ export function CategoriesPage() {
       </div>
 
       {editing && (
-        <Card className="animate-in border-accent/40 p-6 duration-300 fade-in slide-in-from-top-2">
+        <DetailsModal
+          title={editing.mode === 'edit' ? 'Editar categoria' : 'Nova categoria'}
+          subtitle={editing.mode === 'edit' ? editing.category.name : 'Organize seus gastos e receitas'}
+          wide
+          onClose={() => setEditing(undefined)}
+        >
           <CategoryForm
             key={editing.mode === 'edit' ? editing.category.id : 'new'}
             category={editing.mode === 'edit' ? editing.category : undefined}
@@ -205,7 +210,7 @@ export function CategoriesPage() {
               restoreFocus()
             }}
           />
-        </Card>
+        </DetailsModal>
       )}
 
       {deleting && (

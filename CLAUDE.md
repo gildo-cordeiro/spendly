@@ -71,6 +71,8 @@ O workflow `pr-checks` (`.github/workflows/pr-checks.yml`) falha o PR quando o n
 não segue o padrão. O PR usa o template `.github/pull_request_template.md`: preencha
 `Closes #<nº>`, resumo, apps afetados, como testar e o checklist (contrato OpenAPI, ADR,
 testes e agente de revisão do app).
+- Web: tudo que se adiciona ou edita (meta, aporte, categoria, cartão, despesa, receita, convite)
+  abre em modal com `DetailsModal` e a linha de ações `form-actions`; não crie formulário inline.
 - Cores da marca: use os tokens (`apps/web/src/index.css`,
   `apps/mobile/lib/app/theme/spendly_colors.dart`), nunca hex solto.
 - Flutter: importe `package:material_ui/material_ui.dart`.

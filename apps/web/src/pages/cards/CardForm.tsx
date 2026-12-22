@@ -2,6 +2,7 @@ import type { Card, CardRequest } from '@spendly/api-client'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { ApiError, failureMessages } from '../../api/apiFailure'
 import { Alert, Button, Select, TextInput } from '../../components/ui'
+import { useModalBusy } from '../../components/ui/modalBusy'
 import { categoryColorOptions } from '../categories/categoryAppearance'
 import { cardBrandOptions, isCardBrand } from './cardLabels'
 
@@ -32,6 +33,7 @@ export function CardForm({ card, onSubmit, onCancel }: CardFormProps) {
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string>()
   const [submitting, setSubmitting] = useState(false)
+  useModalBusy(submitting)
   const titleRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
@@ -87,7 +89,7 @@ export function CardForm({ card, onSubmit, onCancel }: CardFormProps) {
   const title = card ? 'Editar cartão' : 'Novo cartão'
   return (
     <form className="flex flex-col gap-5" onSubmit={handleSubmit} aria-label={title} noValidate>
-      <h2 ref={titleRef} className="text-lg font-semibold tracking-tight outline-none" tabIndex={-1}>
+      <h2 ref={titleRef} className="sr-only" tabIndex={-1}>
         {title}
       </h2>
       {formError && (
@@ -154,7 +156,7 @@ export function CardForm({ card, onSubmit, onCancel }: CardFormProps) {
           error={errors.dueDay}
         />
       </div>
-      <div className="flex flex-wrap justify-end gap-3 border-t border-border/70 pt-5">
+      <div className="form-actions">
         <Button variant="secondary" onClick={onCancel} disabled={submitting}>
           Cancelar
         </Button>

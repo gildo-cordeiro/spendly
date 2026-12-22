@@ -55,6 +55,7 @@ describe('seletor de perfil', () => {
 describe('conta compartilhada', () => {
   it('convida por e-mail e valida o formato', async () => {
     const { gateway } = renderAt('/conta-compartilhada')
+    fireEvent.click(await screen.findByRole('button', { name: 'Convidar por e-mail' }))
     const field = await screen.findByLabelText('E-mail de quem vai entrar')
     fireEvent.change(field, { target: { value: 'invalido' } })
     fireEvent.click(screen.getByRole('button', { name: 'Enviar convite' }))

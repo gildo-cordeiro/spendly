@@ -33,4 +33,17 @@ describe('DetailsModal', () => {
     expect(document.activeElement).toBe(trigger)
     trigger.remove()
   })
+
+  it('não fecha enquanto está ocupado', async () => {
+    const onClose = vi.fn()
+    render(
+      <DetailsModal title="Parcelas" busy onClose={onClose}>
+        <p>Conteúdo</p>
+      </DetailsModal>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }))
+    fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }))
+    await new Promise((resolve) => setTimeout(resolve, 250))
+    expect(onClose).not.toHaveBeenCalled()
+  })
 })

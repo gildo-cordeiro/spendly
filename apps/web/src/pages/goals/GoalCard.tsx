@@ -1,7 +1,7 @@
 import type { Goal, GoalContribution } from '@spendly/api-client'
-import { Archive, ArchiveRestore, ChevronDown, ChevronUp, Pencil, Trash2 } from 'lucide-react'
+import { Archive, ArchiveRestore, ChevronDown, ChevronUp, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { Button, Card, MoneyInput, TextInput } from '../../components/ui'
+import { Alert, Button, Card, DetailsModal, MoneyInput, TextInput } from '../../components/ui'
 import { formatDate, fromIsoDate, todayIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
 import { statusLabels } from './goalLabels'
@@ -14,6 +14,7 @@ type GoalCardProps = { goal: Goal; actions: GoalsActions }
 export function GoalCard({ goal, actions }: GoalCardProps) {
   const gateway = useGoalsGateway()
   const [editing, setEditing] = useState(false)
+  const [contributing, setContributing] = useState(false)
   const [contributions, setContributions] = useState<GoalContribution[]>()
   const percent = Math.min(100, Math.floor(goal.progressBasisPoints / 100))
 
@@ -85,8 +86,36 @@ export function GoalCard({ goal, actions }: GoalCardProps) {
             </span>
           </p>
         </div>
-        {editing && <GoalForm initial={goal} busy={actions.busy} onSave={save} onCancel={() => setEditing(false)} />}
-        {!goal.archived && <ContributionForm goal={goal} actions={actions} onDone={() => setContributions(undefined)} />}
+        {editing && (
+          <DetailsModal title="Editar meta" subtitle={goal.name} busy={actions.busy} onClose={() => setEditing(false)}>
+            <GoalForm initial={goal} busy={actions.busy} error={actions.error} onSave={save} onCancel={() => setEditing(false)} />
+          </DetailsModal>
+        )}
+        {contributing && (
+          <DetailsModal
+            title="Novo aporte"
+            subtitle={`${goal.name} · ${formatBrl(goal.savedCents)} de ${formatBrl(goal.targetCents)}`}
+            busy={actions.busy}
+            onClose={() => setContributing(false)}
+          >
+            <ContributionForm
+              goal={goal}
+              actions={actions}
+              onDone={() => {
+                setContributing(false)
+                setContributions(undefined)
+              }}
+              onCancel={() => setContributing(false)}
+            />
+          </DetailsModal>
+        )}
+        {!goal.archived && (
+          <div>
+            <Button variant="secondary" size="sm" icon={<Plus aria-hidden="true" />} disabled={actions.busy} onClick={() => setContributing(true)}>
+              Novo aporte
+            </Button>
+          </div>
+        )}
         <div>
           <Button
             variant="ghost"
@@ -107,9 +136,9 @@ export function GoalCard({ goal, actions }: GoalCardProps) {
   )
 }
 
-type ContributionFormProps = { goal: Goal; actions: GoalsActions; onDone: () => void }
+type ContributionFormProps = { goal: Goal; actions: GoalsActions; onDone: () => void; onCancel: () => void }
 
-function ContributionForm({ goal, actions, onDone }: ContributionFormProps) {
+function ContributionForm({ goal, actions, onDone, onCancel }: ContributionFormProps) {
   const gateway = useGoalsGateway()
   const [cents, setCents] = useState<number | null>(null)
   const [date, setDate] = useState(todayIsoDate())
@@ -117,7 +146,7 @@ function ContributionForm({ goal, actions, onDone }: ContributionFormProps) {
   const valid = cents !== null && cents > 0 && parsed !== null
   return (
     <form
-      className="flex flex-wrap items-end gap-3"
+      className="flex flex-col gap-4"
       aria-label={`Novo aporte em ${goal.name}`}
       onSubmit={async (event) => {
         event.preventDefault()
@@ -130,11 +159,17 @@ function ContributionForm({ goal, actions, onDone }: ContributionFormProps) {
         }
       }}
     >
+      {actions.error && <Alert tone="error" role="alert">{actions.error}</Alert>}
       <MoneyInput label="Valor do aporte" valueCents={cents} onChange={setCents} />
       <TextInput label="Data" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
-      <Button type="submit" variant="secondary" disabled={!valid || actions.busy}>
-        Registrar aporte
-      </Button>
+      <div className="form-actions">
+        <Button variant="secondary" onClick={onCancel}>
+          Cancelar
+        </Button>
+        <Button type="submit" disabled={!valid || actions.busy}>
+          Registrar aporte
+        </Button>
+      </div>
     </form>
   )
 }
