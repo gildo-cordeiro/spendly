@@ -6,6 +6,30 @@ part of 'expense_request.dart';
 // BuiltValueGenerator
 // **************************************************************************
 
+const ExpenseRequestAmountTypeEnum _$expenseRequestAmountTypeEnum_TOTAL =
+    const ExpenseRequestAmountTypeEnum._('TOTAL');
+const ExpenseRequestAmountTypeEnum _$expenseRequestAmountTypeEnum_INSTALLMENT =
+    const ExpenseRequestAmountTypeEnum._('INSTALLMENT');
+
+ExpenseRequestAmountTypeEnum _$expenseRequestAmountTypeEnumValueOf(
+    String name) {
+  switch (name) {
+    case 'TOTAL':
+      return _$expenseRequestAmountTypeEnum_TOTAL;
+    case 'INSTALLMENT':
+      return _$expenseRequestAmountTypeEnum_INSTALLMENT;
+    default:
+      throw ArgumentError(name);
+  }
+}
+
+final BuiltSet<ExpenseRequestAmountTypeEnum>
+    _$expenseRequestAmountTypeEnumValues =
+    BuiltSet<ExpenseRequestAmountTypeEnum>(const <ExpenseRequestAmountTypeEnum>[
+  _$expenseRequestAmountTypeEnum_TOTAL,
+  _$expenseRequestAmountTypeEnum_INSTALLMENT,
+]);
+
 const ExpenseRequestPaymentMethodEnum _$expenseRequestPaymentMethodEnum_CREDIT =
     const ExpenseRequestPaymentMethodEnum._('CREDIT');
 const ExpenseRequestPaymentMethodEnum _$expenseRequestPaymentMethodEnum_DEBIT =
@@ -70,12 +94,44 @@ final BuiltSet<ExpenseRequestRecurringScopeEnum>
   _$expenseRequestRecurringScopeEnum_THIS_AND_FOLLOWING,
 ]);
 
+Serializer<ExpenseRequestAmountTypeEnum>
+    _$expenseRequestAmountTypeEnumSerializer =
+    _$ExpenseRequestAmountTypeEnumSerializer();
 Serializer<ExpenseRequestPaymentMethodEnum>
     _$expenseRequestPaymentMethodEnumSerializer =
     _$ExpenseRequestPaymentMethodEnumSerializer();
 Serializer<ExpenseRequestRecurringScopeEnum>
     _$expenseRequestRecurringScopeEnumSerializer =
     _$ExpenseRequestRecurringScopeEnumSerializer();
+
+class _$ExpenseRequestAmountTypeEnumSerializer
+    implements PrimitiveSerializer<ExpenseRequestAmountTypeEnum> {
+  static const Map<String, Object> _toWire = const <String, Object>{
+    'TOTAL': 'TOTAL',
+    'INSTALLMENT': 'INSTALLMENT',
+  };
+  static const Map<Object, String> _fromWire = const <Object, String>{
+    'TOTAL': 'TOTAL',
+    'INSTALLMENT': 'INSTALLMENT',
+  };
+
+  @override
+  final Iterable<Type> types = const <Type>[ExpenseRequestAmountTypeEnum];
+  @override
+  final String wireName = 'ExpenseRequestAmountTypeEnum';
+
+  @override
+  Object serialize(Serializers serializers, ExpenseRequestAmountTypeEnum object,
+          {FullType specifiedType = FullType.unspecified}) =>
+      _toWire[object.name] ?? object.name;
+
+  @override
+  ExpenseRequestAmountTypeEnum deserialize(
+          Serializers serializers, Object serialized,
+          {FullType specifiedType = FullType.unspecified}) =>
+      ExpenseRequestAmountTypeEnum.valueOf(
+          _fromWire[serialized] ?? (serialized is String ? serialized : ''));
+}
 
 class _$ExpenseRequestPaymentMethodEnumSerializer
     implements PrimitiveSerializer<ExpenseRequestPaymentMethodEnum> {
@@ -147,6 +203,8 @@ class _$ExpenseRequest extends ExpenseRequest {
   @override
   final int amountCents;
   @override
+  final ExpenseRequestAmountTypeEnum? amountType;
+  @override
   final String? cardId;
   @override
   final String categoryId;
@@ -154,6 +212,8 @@ class _$ExpenseRequest extends ExpenseRequest {
   final Date date;
   @override
   final String description;
+  @override
+  final int? firstInstallmentNumber;
   @override
   final int installmentCount;
   @override
@@ -168,10 +228,12 @@ class _$ExpenseRequest extends ExpenseRequest {
 
   _$ExpenseRequest._(
       {required this.amountCents,
+      this.amountType,
       this.cardId,
       required this.categoryId,
       required this.date,
       required this.description,
+      this.firstInstallmentNumber,
       required this.installmentCount,
       required this.paymentMethod,
       this.recurring,
@@ -189,10 +251,12 @@ class _$ExpenseRequest extends ExpenseRequest {
     if (identical(other, this)) return true;
     return other is ExpenseRequest &&
         amountCents == other.amountCents &&
+        amountType == other.amountType &&
         cardId == other.cardId &&
         categoryId == other.categoryId &&
         date == other.date &&
         description == other.description &&
+        firstInstallmentNumber == other.firstInstallmentNumber &&
         installmentCount == other.installmentCount &&
         paymentMethod == other.paymentMethod &&
         recurring == other.recurring &&
@@ -203,10 +267,12 @@ class _$ExpenseRequest extends ExpenseRequest {
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, amountCents.hashCode);
+    _$hash = $jc(_$hash, amountType.hashCode);
     _$hash = $jc(_$hash, cardId.hashCode);
     _$hash = $jc(_$hash, categoryId.hashCode);
     _$hash = $jc(_$hash, date.hashCode);
     _$hash = $jc(_$hash, description.hashCode);
+    _$hash = $jc(_$hash, firstInstallmentNumber.hashCode);
     _$hash = $jc(_$hash, installmentCount.hashCode);
     _$hash = $jc(_$hash, paymentMethod.hashCode);
     _$hash = $jc(_$hash, recurring.hashCode);
@@ -219,10 +285,12 @@ class _$ExpenseRequest extends ExpenseRequest {
   String toString() {
     return (newBuiltValueToStringHelper(r'ExpenseRequest')
           ..add('amountCents', amountCents)
+          ..add('amountType', amountType)
           ..add('cardId', cardId)
           ..add('categoryId', categoryId)
           ..add('date', date)
           ..add('description', description)
+          ..add('firstInstallmentNumber', firstInstallmentNumber)
           ..add('installmentCount', installmentCount)
           ..add('paymentMethod', paymentMethod)
           ..add('recurring', recurring)
@@ -239,6 +307,11 @@ class ExpenseRequestBuilder
   int? get amountCents => _$this._amountCents;
   set amountCents(int? amountCents) => _$this._amountCents = amountCents;
 
+  ExpenseRequestAmountTypeEnum? _amountType;
+  ExpenseRequestAmountTypeEnum? get amountType => _$this._amountType;
+  set amountType(ExpenseRequestAmountTypeEnum? amountType) =>
+      _$this._amountType = amountType;
+
   String? _cardId;
   String? get cardId => _$this._cardId;
   set cardId(String? cardId) => _$this._cardId = cardId;
@@ -254,6 +327,11 @@ class ExpenseRequestBuilder
   String? _description;
   String? get description => _$this._description;
   set description(String? description) => _$this._description = description;
+
+  int? _firstInstallmentNumber;
+  int? get firstInstallmentNumber => _$this._firstInstallmentNumber;
+  set firstInstallmentNumber(int? firstInstallmentNumber) =>
+      _$this._firstInstallmentNumber = firstInstallmentNumber;
 
   int? _installmentCount;
   int? get installmentCount => _$this._installmentCount;
@@ -283,10 +361,12 @@ class ExpenseRequestBuilder
     final $v = _$v;
     if ($v != null) {
       _amountCents = $v.amountCents;
+      _amountType = $v.amountType;
       _cardId = $v.cardId;
       _categoryId = $v.categoryId;
       _date = $v.date;
       _description = $v.description;
+      _firstInstallmentNumber = $v.firstInstallmentNumber;
       _installmentCount = $v.installmentCount;
       _paymentMethod = $v.paymentMethod;
       _recurring = $v.recurring;
@@ -314,6 +394,7 @@ class ExpenseRequestBuilder
         _$ExpenseRequest._(
           amountCents: BuiltValueNullFieldError.checkNotNull(
               amountCents, r'ExpenseRequest', 'amountCents'),
+          amountType: amountType,
           cardId: cardId,
           categoryId: BuiltValueNullFieldError.checkNotNull(
               categoryId, r'ExpenseRequest', 'categoryId'),
@@ -321,6 +402,7 @@ class ExpenseRequestBuilder
               date, r'ExpenseRequest', 'date'),
           description: BuiltValueNullFieldError.checkNotNull(
               description, r'ExpenseRequest', 'description'),
+          firstInstallmentNumber: firstInstallmentNumber,
           installmentCount: BuiltValueNullFieldError.checkNotNull(
               installmentCount, r'ExpenseRequest', 'installmentCount'),
           paymentMethod: BuiltValueNullFieldError.checkNotNull(

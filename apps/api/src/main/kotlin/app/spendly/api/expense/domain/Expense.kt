@@ -48,6 +48,10 @@ class Expense(
     var installmentCount: Int = details.installmentCount
         protected set
 
+    @Column(name = "first_installment_number", nullable = false)
+    var firstInstallmentNumber: Int = details.firstInstallmentNumber
+        protected set
+
     @Column(name = "card_id")
     var cardId: UUID? = details.cardId
         protected set
@@ -86,6 +90,7 @@ class Expense(
         paymentMethod = details.paymentMethod
         date = details.date
         installmentCount = details.installmentCount
+        firstInstallmentNumber = details.firstInstallmentNumber
         cardId = details.cardId
         updatedAt = now
     }
@@ -101,4 +106,5 @@ data class ExpenseDetails(
     val recurring: Boolean? = null,
     val cardId: UUID? = null,
     val recurringScope: RecurringScope? = null,
+    val firstInstallmentNumber: Int = 1,
 )

@@ -20,9 +20,13 @@ import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime }
  */
 export interface ExpenseRequest {
     /**
-     * Valor total da compra em centavos
+     * Valor em centavos; total da compra ou de cada parcela, conforme amountType
      */
     amountCents: number;
+    /**
+     * O que amountCents representa: TOTAL (padrão, valor da compra inteira) ou INSTALLMENT (valor de cada parcela; a API guarda o total como parcela × installmentCount e as parcelas saem todas iguais). O total não pode passar do limite do valor (VALIDATION_FAILED).
+     */
+    amountType?: ExpenseRequestAmountTypeEnum;
     /**
      * Cartão de crédito da compra; só vale com paymentMethod CREDIT e sem recurring (INVALID_CARD). Com cartão, a 1ª parcela vence no vencimento da fatura em que a compra entra e as demais nos vencimentos seguintes. Sem cartão, a 1ª vence na data da compra.
      */
@@ -40,7 +44,11 @@ export interface ExpenseRequest {
      */
     description: string;
     /**
-     * Número de parcelas; 1 é compra à vista. A 1ª vence na data da compra e as demais nos meses seguintes; o resto da divisão em centavos fica na 1ª.
+     * Número da parcela em que a compra está ao ser registrada; ausente equivale a 1. Só as parcelas dessa em diante são lançadas (as anteriores já foram pagas fora do app) e a data informada é a da parcela atual, não a da compra original. Não pode passar de installmentCount (INVALID_INSTALLMENTS). O valor continua sendo o total da compra.
+     */
+    firstInstallmentNumber?: number;
+    /**
+     * Número de parcelas; 1 é compra à vista. A 1ª vence na data da compra e as demais nos meses seguintes; o resto da divisão em centavos fica na 1ª. Com firstInstallmentNumber maior que 1, a data e o vencimento valem para a parcela atual.
      */
     installmentCount: number;
     /**
@@ -57,6 +65,15 @@ export interface ExpenseRequest {
     recurringScope?: ExpenseRequestRecurringScopeEnum;
 }
 
+
+/**
+ * @export
+ */
+export const ExpenseRequestAmountTypeEnum = {
+    Total: 'TOTAL',
+    Installment: 'INSTALLMENT',
+} as const;
+export type ExpenseRequestAmountTypeEnum = typeof ExpenseRequestAmountTypeEnum[keyof typeof ExpenseRequestAmountTypeEnum];
 
 /**
  * @export
@@ -104,10 +121,12 @@ export function ExpenseRequestFromJSONTyped(json: any, ignoreDiscriminator: bool
     return {
         
         'amountCents': json['amountCents'],
+        'amountType': json['amountType'] == null ? undefined : json['amountType'],
         'cardId': json['cardId'] == null ? undefined : json['cardId'],
         'categoryId': json['categoryId'],
         'date': (json['date'] == null ? json['date'] : parseDate(json['date'])),
         'description': json['description'],
+        'firstInstallmentNumber': json['firstInstallmentNumber'] == null ? undefined : json['firstInstallmentNumber'],
         'installmentCount': json['installmentCount'],
         'paymentMethod': json['paymentMethod'],
         'recurring': json['recurring'] == null ? undefined : json['recurring'],
@@ -127,10 +146,12 @@ export function ExpenseRequestToJSONTyped(value?: ExpenseRequest | null, ignoreD
     return {
         
         'amountCents': value['amountCents'],
+        'amountType': value['amountType'],
         'cardId': value['cardId'],
         'categoryId': value['categoryId'],
         'date': value['date'] == null ? value['date'] : serializeDate(value['date']),
         'description': value['description'],
+        'firstInstallmentNumber': value['firstInstallmentNumber'],
         'installmentCount': value['installmentCount'],
         'paymentMethod': value['paymentMethod'],
         'recurring': value['recurring'],

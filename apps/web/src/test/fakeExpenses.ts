@@ -34,6 +34,7 @@ export function expense(overrides: Partial<Expense> = {}): Expense {
     paymentMethod: 'PIX',
     date: new Date(2026, 11, 5),
     installmentCount: 1,
+    firstInstallmentNumber: 1,
     recurring: false,
     installments: [{ number: 1, amountCents: 23450, dueDate: new Date(2026, 11, 5), paid: false }],
     registeredBy: { id: 'u-1', name: 'Gildo' },

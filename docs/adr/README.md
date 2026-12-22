@@ -71,3 +71,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0043](0043-importar-despesas-das-notificacoes.md) | Importar despesas das notificações do banco (Android), via rascunhos para revisar | Aceita |
 | [0044](0044-editar-fixa-esta-ou-seguintes.md) | Editar despesa/receita fixa: só esta ou esta e as seguintes | Aceita |
 | [0045](0045-mover-despesa-entre-perfis.md) | Mover despesa entre os perfis Pessoal e Casal, mapeando categoria e cartão por nome | Aceita |
+| [0046](0046-compra-parcelada-em-andamento.md) | Compra parcelada em andamento (parcela atual) e valor informado da parcela ou do total | Aceita |

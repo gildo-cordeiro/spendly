@@ -243,6 +243,58 @@ void main() {
     expect(body['installmentCount'], 1);
   });
 
+  testWidgets('pergunta se o valor é da parcela e manda a parcela atual', (
+    tester,
+  ) async {
+    api.on(list, (_) => (200, <Object>[]));
+    api.on(create, (_) => (201, expenseJson()));
+    await pumpTasks(tester);
+
+    await tester.tap(find.byTooltip('Adicionar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Despesa'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Descrição'), 'Sofá');
+    await tester.tap(find.byType(CategoryPickerField));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Alimentação'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pix'));
+    await tester.pump();
+    expect(find.text('Parcela atual'), findsNothing);
+
+    await tester.ensureVisible(find.text('À vista'));
+    await tester.tap(find.text('À vista'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('10x').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Parcela atual'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Total da compra'));
+    await tester.tap(find.text('Total da compra'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Valor de cada parcela').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Valor da parcela'), '100000');
+
+    await tester.ensureVisible(find.text('Parcela atual'));
+    await tester.tap(find.text('1').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('8').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Data da parcela atual'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Salvar despesa'));
+    await tester.tap(find.text('Salvar despesa'));
+    await tester.pumpAndSettle();
+
+    final body = api.requestsTo(create).single.data as Map<String, dynamic>;
+    expect(body['amountCents'], 100000);
+    expect(body['installmentCount'], 10);
+    expect(body['firstInstallmentNumber'], 8);
+    expect(body['amountType'], 'INSTALLMENT');
+  });
+
   testWidgets('abre os detalhes e edita a despesa', (tester) async {
     api.on(list, (_) => (200, [monthlyExpenseJson(expenseJson())]));
     api.on(update, (_) => (200, expenseJson(description: 'Feira')));

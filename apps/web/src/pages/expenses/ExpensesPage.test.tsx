@@ -173,11 +173,51 @@ describe('planilha de despesas', () => {
       paymentMethod: 'CREDIT',
       date: new Date(2026, 11, 10),
       installmentCount: 10,
+      amountType: 'TOTAL',
       recurring: false,
     })
     expect(screen.queryByRole('form', { name: 'Nova despesa' })).toBeNull()
     await waitFor(() => expect(gateway.listExpenses).toHaveBeenCalledTimes(2))
     expect(gateway.monthlySummary).toHaveBeenCalledTimes(2)
+  })
+
+  it('pergunta se o valor é da parcela e aceita compra já em andamento', async () => {
+    const gateway = renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Nova despesa' }))
+    const form = await screen.findByRole('form', { name: 'Nova despesa' })
+    expect(within(form).queryByLabelText('Parcela atual')).toBeNull()
+
+    fireEvent.change(within(form).getByLabelText('Descrição'), { target: { value: 'Sofá' } })
+    fireEvent.change(within(form).getByLabelText('Categoria'), { target: { value: food.id } })
+    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'PIX' } })
+    fireEvent.change(within(form).getByLabelText('Data da compra'), { target: { value: '2026-12-10' } })
+    fireEvent.change(within(form).getByLabelText('Parcelas'), { target: { value: '10' } })
+    fireEvent.change(within(form).getByLabelText('O valor informado é'), { target: { value: 'INSTALLMENT' } })
+    fireEvent.change(within(form).getByLabelText('Parcela atual'), { target: { value: '8' } })
+    fireEvent.change(within(form).getByLabelText('Valor da parcela'), { target: { value: '100000' } })
+    expect(within(form).getByLabelText('Data da parcela atual')).toBeTruthy()
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
+
+    await waitFor(() => expect(gateway.createExpense).toHaveBeenCalledTimes(1))
+    expect(gateway.createExpense).toHaveBeenCalledWith(
+      expect.objectContaining({
+        amountCents: 100000,
+        installmentCount: 10,
+        firstInstallmentNumber: 8,
+        amountType: 'INSTALLMENT',
+      }),
+    )
+  })
+
+  it('recusa parcela atual maior que o número de parcelas', async () => {
+    const gateway = renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Nova despesa' }))
+    const form = await screen.findByRole('form', { name: 'Nova despesa' })
+    fireEvent.change(within(form).getByLabelText('Parcelas'), { target: { value: '3' } })
+    fireEvent.change(within(form).getByLabelText('Parcela atual'), { target: { value: '4' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
+    expect(await within(form).findByText('Use um número de 1 a 3.')).toBeTruthy()
+    expect(gateway.createExpense).not.toHaveBeenCalled()
   })
 
   it('oferece o cartão só no crédito e envia o cartão escolhido', async () => {
@@ -280,6 +320,7 @@ describe('planilha de despesas', () => {
       paymentMethod: 'CREDIT',
       date: new Date(2026, 9, 20),
       installmentCount: 3,
+      amountType: 'TOTAL',
       recurring: false,
     })
   })

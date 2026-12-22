@@ -44,6 +44,10 @@ export interface Expense {
      */
     description: string;
     /**
+     * Número da primeira parcela lançada; maior que 1 quando a compra entrou já em andamento
+     */
+    firstInstallmentNumber: number;
+    /**
      *
      */
     id: string;

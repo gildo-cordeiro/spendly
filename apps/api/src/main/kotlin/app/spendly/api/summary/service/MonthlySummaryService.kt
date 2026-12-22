@@ -147,7 +147,9 @@ class MonthlySummaryService(
             purchases = purchases
                 .map {
                     val expense = expensesById.getValue(it.expenseId)
-                    InstallmentPurchase(expense, categoriesById.getValue(expense.categoryId), it, paidCounts[it.expenseId] ?: 0)
+                    val paidBeforeFirst = expense.firstInstallmentNumber - 1
+                    val paidCount = (paidCounts[it.expenseId] ?: 0) + paidBeforeFirst
+                    InstallmentPurchase(expense, categoriesById.getValue(expense.categoryId), it, paidCount)
                 }
                 .sortedWith(compareBy({ it.installment.dueDate }, { it.expense.description.lowercase() })),
         )

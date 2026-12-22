@@ -95,6 +95,8 @@ class _$Expense extends Expense {
   @override
   final String description;
   @override
+  final int firstInstallmentNumber;
+  @override
   final String id;
   @override
   final int installmentCount;
@@ -117,6 +119,7 @@ class _$Expense extends Expense {
       required this.createdAt,
       required this.date,
       required this.description,
+      required this.firstInstallmentNumber,
       required this.id,
       required this.installmentCount,
       required this.installments,
@@ -141,6 +144,7 @@ class _$Expense extends Expense {
         createdAt == other.createdAt &&
         date == other.date &&
         description == other.description &&
+        firstInstallmentNumber == other.firstInstallmentNumber &&
         id == other.id &&
         installmentCount == other.installmentCount &&
         installments == other.installments &&
@@ -158,6 +162,7 @@ class _$Expense extends Expense {
     _$hash = $jc(_$hash, createdAt.hashCode);
     _$hash = $jc(_$hash, date.hashCode);
     _$hash = $jc(_$hash, description.hashCode);
+    _$hash = $jc(_$hash, firstInstallmentNumber.hashCode);
     _$hash = $jc(_$hash, id.hashCode);
     _$hash = $jc(_$hash, installmentCount.hashCode);
     _$hash = $jc(_$hash, installments.hashCode);
@@ -177,6 +182,7 @@ class _$Expense extends Expense {
           ..add('createdAt', createdAt)
           ..add('date', date)
           ..add('description', description)
+          ..add('firstInstallmentNumber', firstInstallmentNumber)
           ..add('id', id)
           ..add('installmentCount', installmentCount)
           ..add('installments', installments)
@@ -213,6 +219,11 @@ class ExpenseBuilder implements Builder<Expense, ExpenseBuilder> {
   String? _description;
   String? get description => _$this._description;
   set description(String? description) => _$this._description = description;
+
+  int? _firstInstallmentNumber;
+  int? get firstInstallmentNumber => _$this._firstInstallmentNumber;
+  set firstInstallmentNumber(int? firstInstallmentNumber) =>
+      _$this._firstInstallmentNumber = firstInstallmentNumber;
 
   String? _id;
   String? get id => _$this._id;
@@ -257,6 +268,7 @@ class ExpenseBuilder implements Builder<Expense, ExpenseBuilder> {
       _createdAt = $v.createdAt;
       _date = $v.date;
       _description = $v.description;
+      _firstInstallmentNumber = $v.firstInstallmentNumber;
       _id = $v.id;
       _installmentCount = $v.installmentCount;
       _installments = $v.installments.toBuilder();
@@ -296,6 +308,8 @@ class ExpenseBuilder implements Builder<Expense, ExpenseBuilder> {
                 BuiltValueNullFieldError.checkNotNull(date, r'Expense', 'date'),
             description: BuiltValueNullFieldError.checkNotNull(
                 description, r'Expense', 'description'),
+            firstInstallmentNumber: BuiltValueNullFieldError.checkNotNull(
+                firstInstallmentNumber, r'Expense', 'firstInstallmentNumber'),
             id: BuiltValueNullFieldError.checkNotNull(id, r'Expense', 'id'),
             installmentCount: BuiltValueNullFieldError.checkNotNull(
                 installmentCount, r'Expense', 'installmentCount'),

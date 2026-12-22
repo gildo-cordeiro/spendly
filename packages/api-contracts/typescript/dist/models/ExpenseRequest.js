@@ -13,13 +13,20 @@
  * Do not edit the class manually.
  */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ExpenseRequestRecurringScopeEnum = exports.ExpenseRequestPaymentMethodEnum = void 0;
+exports.ExpenseRequestRecurringScopeEnum = exports.ExpenseRequestPaymentMethodEnum = exports.ExpenseRequestAmountTypeEnum = void 0;
 exports.instanceOfExpenseRequest = instanceOfExpenseRequest;
 exports.ExpenseRequestFromJSON = ExpenseRequestFromJSON;
 exports.ExpenseRequestFromJSONTyped = ExpenseRequestFromJSONTyped;
 exports.ExpenseRequestToJSON = ExpenseRequestToJSON;
 exports.ExpenseRequestToJSONTyped = ExpenseRequestToJSONTyped;
 const runtime_1 = require("../runtime");
+/**
+ * @export
+ */
+exports.ExpenseRequestAmountTypeEnum = {
+    Total: 'TOTAL',
+    Installment: 'INSTALLMENT',
+};
 /**
  * @export
  */
@@ -64,10 +71,12 @@ function ExpenseRequestFromJSONTyped(json, ignoreDiscriminator) {
     }
     return {
         'amountCents': json['amountCents'],
+        'amountType': json['amountType'] == null ? undefined : json['amountType'],
         'cardId': json['cardId'] == null ? undefined : json['cardId'],
         'categoryId': json['categoryId'],
         'date': (json['date'] == null ? json['date'] : (0, runtime_1.parseDate)(json['date'])),
         'description': json['description'],
+        'firstInstallmentNumber': json['firstInstallmentNumber'] == null ? undefined : json['firstInstallmentNumber'],
         'installmentCount': json['installmentCount'],
         'paymentMethod': json['paymentMethod'],
         'recurring': json['recurring'] == null ? undefined : json['recurring'],
@@ -83,10 +92,12 @@ function ExpenseRequestToJSONTyped(value, ignoreDiscriminator = false) {
     }
     return {
         'amountCents': value['amountCents'],
+        'amountType': value['amountType'],
         'cardId': value['cardId'],
         'categoryId': value['categoryId'],
         'date': value['date'] == null ? value['date'] : (0, runtime_1.serializeDate)(value['date']),
         'description': value['description'],
+        'firstInstallmentNumber': value['firstInstallmentNumber'],
         'installmentCount': value['installmentCount'],
         'paymentMethod': value['paymentMethod'],
         'recurring': value['recurring'],
