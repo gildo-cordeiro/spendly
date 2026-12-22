@@ -9,6 +9,7 @@ All URIs are relative to *http://localhost*
 | [**getExpense**](ExpensesApi.md#getexpense) | **GET** /v1/expenses/{id} | Devolve uma despesa |
 | [**listDailyExpenses**](ExpensesApi.md#listdailyexpenses) | **GET** /v1/expenses/daily | Lista as tarefas do dia: parcelas que vencem na data e despesas registradas nela |
 | [**listExpenses**](ExpensesApi.md#listexpenses) | **GET** /v1/expenses | Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga |
+| [**moveExpense**](ExpensesApi.md#moveexpenseoperation) | **POST** /v1/expenses/{id}/move | Move a despesa do perfil ativo para o outro perfil (pessoal ou casal) |
 | [**payInstallment**](ExpensesApi.md#payinstallment) | **POST** /v1/expenses/{id}/installments/{number}/pay | Marca a parcela como paga |
 | [**unpayInstallment**](ExpensesApi.md#unpayinstallment) | **POST** /v1/expenses/{id}/installments/{number}/unpay | Volta a parcela para pendente |
 | [**updateExpense**](ExpensesApi.md#updateexpense) | **PUT** /v1/expenses/{id} | Altera uma despesa |
@@ -382,6 +383,84 @@ example().catch(console.error);
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+| **0** | Erro em Problem Details (RFC 9457) |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## moveExpense
+
+> Expense moveExpense(id, moveExpenseRequest, profile)
+
+Move a despesa do perfil ativo para o outro perfil (pessoal ou casal)
+
+Mantém valor, data, parcelas e status de pagamento. A categoria e o cartão passam a ser os do perfil de destino (veja o corpo). Despesa do casal só pode ser movida por quem a registrou (FORBIDDEN); despesa fixa não se move (CONFLICT); sem conta compartilhada o destino casal responde FORBIDDEN. Trocar o cartão refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma estiver paga.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  ExpensesApi,
+} from '@spendly/api-client';
+import type { MoveExpenseOperationRequest } from '@spendly/api-client';
+
+async function example() {
+  console.log("🚀 Testing @spendly/api-client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearerAuth
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new ExpensesApi(config);
+
+  const body = {
+    // string
+    id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // MoveExpenseRequest
+    moveExpenseRequest: ...,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
+  } satisfies MoveExpenseOperationRequest;
+
+  try {
+    const data = await api.moveExpense(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **moveExpenseRequest** | [MoveExpenseRequest](MoveExpenseRequest.md) |  | |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
+
+### Return type
+
+[**Expense**](Expense.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
 - **Accept**: `application/json`, `application/problem+json`
 
 

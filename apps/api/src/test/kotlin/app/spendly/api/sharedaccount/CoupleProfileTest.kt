@@ -63,6 +63,7 @@ class CoupleProfileTest(
     fun clean() {
         jdbc.update("delete from expense_installments")
         jdbc.update("delete from expenses")
+        jdbc.update("delete from cards")
         jdbc.update("delete from incomes")
         jdbc.update("delete from monthly_plans")
         jdbc.update("delete from categories")
@@ -287,6 +288,131 @@ class CoupleProfileTest(
             jsonPath("$.groups[0].usedCents") { value(90000) }
         }
     }
+
+    @Test
+    fun `move a despesa do pessoal para o casal usando a categoria de mesmo nome`() {
+        val personal = categoryOf(gildo, "PERSONAL", "Moradia")
+        val id = expenseId(expense(gildo, "PERSONAL", personal, "Aluguel", 150000))
+
+        mvc.post("/v1/expenses/$id/move") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"targetProfile":"COUPLE"}"""
+        }.andExpect {
+            status { isOk() }
+            jsonPath("$.category.id") { value(categoryOf(gildo, "COUPLE", "Moradia").toString()) }
+            jsonPath("$.amountCents") { value(150000) }
+        }
+
+        mvc.get("/v1/expenses?month=2026-12") { with(asUser(gildo)) }.andExpect { jsonPath("$.length()") { value(0) } }
+        mvc.get("/v1/expenses?month=2026-12&profile=COUPLE") { with(asUser(parceira)) }.andExpect {
+            jsonPath("$.length()") { value(1) }
+            jsonPath("$[0].expense.registeredBy.name") { value("Gildo") }
+        }
+    }
+
+    @Test
+    fun `mover cria no destino a categoria que nao existe la e traz de volta ao pessoal`() {
+        category(gildo, "PERSONAL", "Pets").andExpect { status { isCreated() } }
+        val id = expenseId(expense(gildo, "PERSONAL", categoryOf(gildo, "PERSONAL", "Pets"), "Ração", 8000))
+
+        move(gildo, "PERSONAL", id, "COUPLE").andExpect { status { isOk() } }
+        val created = categoryOf(gildo, "COUPLE", "Pets")
+        mvc.get("/v1/expenses/$id?profile=COUPLE") { with(asUser(parceira)) }.andExpect {
+            jsonPath("$.category.id") { value(created.toString()) }
+        }
+
+        move(gildo, "COUPLE", id, "PERSONAL").andExpect {
+            status { isOk() }
+            jsonPath("$.category.id") { value(categoryOf(gildo, "PERSONAL", "Pets").toString()) }
+        }
+        mvc.get("/v1/expenses?month=2026-12") { with(asUser(gildo)) }.andExpect { jsonPath("$.length()") { value(1) } }
+    }
+
+    @Test
+    fun `so quem registrou tira a despesa do casal, e mover exige perfil diferente e conta`() {
+        val couple = categoryOf(gildo, "COUPLE", "Moradia")
+        val id = expenseId(expense(gildo, "COUPLE", couple, "Aluguel", 150000))
+
+        move(parceira, "COUPLE", id, "PERSONAL").andExpect { status { isForbidden() } }
+        move(gildo, "COUPLE", id, "COUPLE").andExpect { status { isBadRequest() } }
+        move(intrusa, "PERSONAL", id, "COUPLE").andExpect { status { isForbidden() } }
+        move(gildo, "COUPLE", id, "PERSONAL").andExpect { status { isOk() } }
+    }
+
+    @Test
+    fun `mover aceita categoria escolhida e recusa a que e do perfil de origem`() {
+        val personal = categoryOf(gildo, "PERSONAL", "Moradia")
+        val id = expenseId(expense(gildo, "PERSONAL", personal, "Aluguel", 150000))
+
+        move(gildo, "PERSONAL", id, "COUPLE", ""","categoryId":"$personal"""").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("INVALID_CATEGORY") }
+        }
+        val lazer = categoryOf(gildo, "COUPLE", "Lazer")
+        move(gildo, "PERSONAL", id, "COUPLE", ""","categoryId":"$lazer"""").andExpect {
+            status { isOk() }
+            jsonPath("$.category.id") { value(lazer.toString()) }
+        }
+    }
+
+    @Test
+    fun `mover leva o cartao de mesmo nome e sem correspondente deixa a despesa sem cartao`() {
+        val coupleCard = card(gildo, "COUPLE", "Nubank", dueDay = 20)
+        val personalCard = card(gildo, "PERSONAL", "Nubank", dueDay = 5)
+        val lonelyCard = card(gildo, "PERSONAL", "Inter", dueDay = 5)
+        val categoryId = categoryOf(gildo, "PERSONAL", "Moradia")
+
+        val withMatch = expenseId(creditExpense(categoryId, personalCard))
+        move(gildo, "PERSONAL", withMatch, "COUPLE").andExpect {
+            status { isOk() }
+            jsonPath("$.card.id") { value(coupleCard.toString()) }
+            jsonPath("$.installments[0].dueDate") { value("2027-01-20") }
+        }
+
+        val withoutMatch = expenseId(creditExpense(categoryId, lonelyCard))
+        move(gildo, "PERSONAL", withoutMatch, "COUPLE").andExpect {
+            status { isOk() }
+            jsonPath("$.card") { doesNotExist() }
+            jsonPath("$.installments[0].dueDate") { value("2026-12-10") }
+        }
+
+        val paid = expenseId(creditExpense(categoryId, lonelyCard))
+        mvc.post("/v1/expenses/$paid/installments/1/pay") { with(asUser(gildo)) }.andExpect { status { isOk() } }
+        move(gildo, "PERSONAL", paid, "COUPLE").andExpect {
+            status { isConflict() }
+            jsonPath("$.code") { value("EXPENSE_HAS_PAID_INSTALLMENTS") }
+        }
+    }
+
+    private fun card(user: UUID, profile: String, name: String, dueDay: Int): UUID {
+        val body = mvc.post("/v1/cards?profile=$profile") {
+            with(asUser(user))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"name":"$name","brand":"VISA","color":"#5275D8","closingDay":25,"dueDay":$dueDay}"""
+        }.andExpect { status { isCreated() } }.andReturn().response.contentAsString
+        return UUID.fromString(json.readTree(body)["id"].asString())
+    }
+
+    private fun creditExpense(categoryId: UUID, cardId: UUID) =
+        mvc.post("/v1/expenses") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """
+                {"description":"Notebook","amountCents":30000,"categoryId":"$categoryId","paymentMethod":"CREDIT",
+                 "date":"2026-12-10","installmentCount":1,"cardId":"$cardId"}
+            """
+        }
+
+    private fun expenseId(result: ResultActionsDsl): String =
+        json.readTree(result.andReturn().response.contentAsString)["id"].asString()
+
+    private fun move(user: UUID, profile: String, id: String, target: String, extra: String = "") =
+        mvc.post("/v1/expenses/$id/move?profile=$profile") {
+            with(asUser(user))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"targetProfile":"$target"$extra}"""
+        }
 
     private fun income(user: UUID, profile: String, description: String, amountCents: Long) =
         mvc.post("/v1/incomes?profile=$profile") {

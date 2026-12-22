@@ -99,6 +99,7 @@ Class | Method | HTTP request | Description
 [*ExpensesApi*](doc/ExpensesApi.md) | [**getExpense**](doc/ExpensesApi.md#getexpense) | **GET** /v1/expenses/{id} | Devolve uma despesa
 [*ExpensesApi*](doc/ExpensesApi.md) | [**listDailyExpenses**](doc/ExpensesApi.md#listdailyexpenses) | **GET** /v1/expenses/daily | Lista as tarefas do dia: parcelas que vencem na data e despesas registradas nela
 [*ExpensesApi*](doc/ExpensesApi.md) | [**listExpenses**](doc/ExpensesApi.md#listexpenses) | **GET** /v1/expenses | Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
+[*ExpensesApi*](doc/ExpensesApi.md) | [**moveExpense**](doc/ExpensesApi.md#moveexpense) | **POST** /v1/expenses/{id}/move | Move a despesa do perfil ativo para o outro perfil (pessoal ou casal)
 [*ExpensesApi*](doc/ExpensesApi.md) | [**payInstallment**](doc/ExpensesApi.md#payinstallment) | **POST** /v1/expenses/{id}/installments/{number}/pay | Marca a parcela como paga
 [*ExpensesApi*](doc/ExpensesApi.md) | [**unpayInstallment**](doc/ExpensesApi.md#unpayinstallment) | **POST** /v1/expenses/{id}/installments/{number}/unpay | Volta a parcela para pendente
 [*ExpensesApi*](doc/ExpensesApi.md) | [**updateExpense**](doc/ExpensesApi.md#updateexpense) | **PUT** /v1/expenses/{id} | Altera uma despesa
@@ -177,6 +178,7 @@ Class | Method | HTTP request | Description
  - [Mood](doc/Mood.md)
  - [MoodCriteria](doc/MoodCriteria.md)
  - [MoodReason](doc/MoodReason.md)
+ - [MoveExpenseRequest](doc/MoveExpenseRequest.md)
  - [NextMonthInstallments](doc/NextMonthInstallments.md)
  - [NextMonthRecurring](doc/NextMonthRecurring.md)
  - [PasswordResetRequest](doc/PasswordResetRequest.md)

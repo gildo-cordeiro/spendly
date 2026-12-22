@@ -17,6 +17,8 @@ class ExpenseRepository {
 
   var _profile = 'PERSONAL';
 
+  var coupleAvailable = false;
+
   String get profile => _profile;
 
   void useProfile(String profile) {
@@ -205,6 +207,22 @@ class ExpenseRepository {
       (api, headers) => api.getExpensesApi().updateExpense(
         id: id,
         expenseRequest: request,
+        profile: _profile,
+        headers: headers,
+      ),
+    ),
+  );
+
+  Future<Expense> move(String id, {required String targetProfile}) => _changing(
+    _auth.authorized(
+      (api, headers) => api.getExpensesApi().moveExpense(
+        id: id,
+        moveExpenseRequest: MoveExpenseRequest(
+          (b) => b
+            ..targetProfile = MoveExpenseRequestTargetProfileEnum.valueOf(
+              targetProfile,
+            ),
+        ),
         profile: _profile,
         headers: headers,
       ),

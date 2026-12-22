@@ -51,7 +51,7 @@ class Expense(
     var cardId: UUID? = details.cardId
         protected set
 
-    @Column(name = "shared_account_id", updatable = false)
+    @Column(name = "shared_account_id")
     var sharedAccountId: UUID? = sharedAccountId
         protected set
 
@@ -69,6 +69,13 @@ class Expense(
 
     fun linkToRecurring(recurringExpenseId: UUID?) {
         this.recurringExpenseId = recurringExpenseId
+    }
+
+    fun moveTo(sharedAccountId: UUID?, categoryId: UUID, cardId: UUID?, now: Instant) {
+        this.sharedAccountId = sharedAccountId
+        this.categoryId = categoryId
+        this.cardId = cardId
+        updatedAt = now
     }
 
     fun update(details: ExpenseDetails, now: Instant) {

@@ -84,6 +84,7 @@ All URIs are relative to *http://localhost*
 *ExpensesApi* | [**getExpense**](docs/ExpensesApi.md#getexpense) | **GET** /v1/expenses/{id} | Devolve uma despesa
 *ExpensesApi* | [**listDailyExpenses**](docs/ExpensesApi.md#listdailyexpenses) | **GET** /v1/expenses/daily | Lista as tarefas do dia: parcelas que vencem na data e despesas registradas nela
 *ExpensesApi* | [**listExpenses**](docs/ExpensesApi.md#listexpenses) | **GET** /v1/expenses | Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
+*ExpensesApi* | [**moveExpense**](docs/ExpensesApi.md#moveexpenseoperation) | **POST** /v1/expenses/{id}/move | Move a despesa do perfil ativo para o outro perfil (pessoal ou casal)
 *ExpensesApi* | [**payInstallment**](docs/ExpensesApi.md#payinstallment) | **POST** /v1/expenses/{id}/installments/{number}/pay | Marca a parcela como paga
 *ExpensesApi* | [**unpayInstallment**](docs/ExpensesApi.md#unpayinstallment) | **POST** /v1/expenses/{id}/installments/{number}/unpay | Volta a parcela para pendente
 *ExpensesApi* | [**updateExpense**](docs/ExpensesApi.md#updateexpense) | **PUT** /v1/expenses/{id} | Altera uma despesa
@@ -162,6 +163,7 @@ All URIs are relative to *http://localhost*
 - [Mood](docs/Mood.md)
 - [MoodCriteria](docs/MoodCriteria.md)
 - [MoodReason](docs/MoodReason.md)
+- [MoveExpenseRequest](docs/MoveExpenseRequest.md)
 - [NextMonthInstallments](docs/NextMonthInstallments.md)
 - [NextMonthRecurring](docs/NextMonthRecurring.md)
 - [PasswordResetRequest](docs/PasswordResetRequest.md)

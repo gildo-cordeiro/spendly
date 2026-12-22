@@ -1,12 +1,13 @@
 import type { ExpenseRequest, MonthlyExpense } from '@spendly/api-client'
-import { CircleCheck, Clock, Pencil, Plus, Trash2 } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { ArrowLeftRight, CircleCheck, Clock, Pencil, Plus, Trash2 } from 'lucide-react'
+import { use, useEffect, useId, useRef, useState } from 'react'
 import type { ApiFailure } from '../../api/apiFailure'
 import { useReferenceMonth } from '../../app/useReferenceMonth'
 import { Alert, Button, Card, Select, Table, type TableColumn, TextInput } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { formatDate, todayIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
+import { type Profile, ProfileContext } from '../../profile/profileContext'
 import { formatReferenceMonth } from '../../lib/referenceMonth'
 import { useDocumentTitle } from '../auth/useDocumentTitle'
 import { ExpenseForm } from './ExpenseForm'
@@ -23,6 +24,15 @@ import { MonthTotals, MonthTotalsSkeleton, type MonthTotalsValues } from '../sum
 import { toFailure, useApiResource } from './useApiResource'
 
 export const pageSize = 20
+
+function profileName(profile: Profile) {
+  return profile === 'COUPLE' ? 'Casal' : 'Pessoal'
+}
+
+function useProfileOrDefault() {
+  const state = use(ProfileContext)
+  return { profile: state?.profile ?? 'PERSONAL', account: state?.account ?? null }
+}
 
 type Editing = { mode: 'create' } | { mode: 'edit'; row: MonthlyExpense }
 
@@ -46,6 +56,8 @@ const sortOptions: { value: SortKey; label: string }[] = [
 export function ExpensesPage() {
   useDocumentTitle('Planilha')
   const gateway = useExpensesGateway()
+  const { profile, account } = useProfileOrDefault()
+  const otherProfile = profile === 'COUPLE' ? 'PERSONAL' : 'COUPLE'
   const [month] = useReferenceMonth()
   const [filters, setFilters] = useState<ExpenseFilters>({})
   const [search, setSearch] = useState('')
@@ -75,6 +87,12 @@ export function ExpensesPage() {
   const summary = useApiResource(`summary:${month}`, () => gateway.monthlySummary(month))
   const categories = useApiResource('categories', () => gateway.listCategories())
   const cards = useApiResource('cards', () => gateway.listCards())
+
+  useEffect(() => {
+    if (!editing) return
+    window.addEventListener('focus', cards.reload)
+    return () => window.removeEventListener('focus', cards.reload)
+  }, [editing, cards.reload])
 
   const monthName = formatReferenceMonth(month).toLocaleLowerCase('pt-BR')
   const visible = sortExpenses(filterExpenses(expenses.data ?? [], search, status), sort)
@@ -122,6 +140,22 @@ export function ExpensesPage() {
       await gateway.createExpense(request)
       closeEditing()
       refresh('Despesa cadastrada.')
+    }
+  }
+
+  async function moveToOtherProfile(row: MonthlyExpense) {
+    const target = profile === 'COUPLE' ? 'PERSONAL' : 'COUPLE'
+    setBusyRow(rowKey(row))
+    setNotice(undefined)
+    setActionError(undefined)
+    try {
+      await gateway.moveExpense(row.expense.id, target)
+      if (editing?.mode === 'edit' && editing.row.expense.id === row.expense.id) setEditing(undefined)
+      refresh(`${row.expense.description} movida para o perfil ${profileName(target)}.`)
+    } catch (error) {
+      setActionError(toFailure(error).message)
+    } finally {
+      setBusyRow(undefined)
     }
   }
 
@@ -216,6 +250,18 @@ export function ExpensesPage() {
           >
             <Pencil className="size-4" aria-hidden="true" />
           </button>
+          {account && (
+            <button
+              type="button"
+              className={iconButtonClass}
+              aria-label={`Mover ${row.expense.description} para o ${profileName(otherProfile)}`}
+              title={`Mover para o ${profileName(otherProfile)}`}
+              disabled={busyRow === rowKey(row)}
+              onClick={() => void moveToOtherProfile(row)}
+            >
+              <ArrowLeftRight className="size-4" aria-hidden="true" />
+            </button>
+          )}
           <button
             type="button"
             className={cn(iconButtonClass, 'hover:bg-destructive-soft hover:text-destructive-text')}

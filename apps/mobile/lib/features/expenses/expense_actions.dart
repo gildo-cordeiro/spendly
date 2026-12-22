@@ -82,7 +82,23 @@ mixin ExpenseActions<T extends StatefulWidget> on State<T> {
     }
   }
 
+  Future<void> moveExpense(Expense expense, String targetProfile) async {
+    final repository = context.read<ExpenseRepository>();
+    String message;
+    try {
+      await repository.move(expense.id, targetProfile: targetProfile);
+      message = 'Despesa movida para o ${profileLabel(targetProfile)}.';
+    } on ApiFailure catch (failure) {
+      message = failure.message;
+    }
+    if (mounted) {
+      showMessage(message);
+    }
+  }
+
   void openExpenseDetails(Expense expense) {
+    final repository = context.read<ExpenseRepository>();
+    final target = repository.profile == 'COUPLE' ? 'PERSONAL' : 'COUPLE';
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -96,6 +112,13 @@ mixin ExpenseActions<T extends StatefulWidget> on State<T> {
         onDelete: () {
           Navigator.of(sheetContext).pop();
           confirmDeleteExpense(expense);
+        },
+        moveLabel: repository.coupleAvailable
+            ? 'Mover para o ${profileLabel(target)}'
+            : null,
+        onMove: () {
+          Navigator.of(sheetContext).pop();
+          moveExpense(expense, target);
         },
       ),
     );

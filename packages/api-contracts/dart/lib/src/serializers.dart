@@ -55,6 +55,7 @@ import 'package:spendly_api/src/model/monthly_summary.dart';
 import 'package:spendly_api/src/model/mood.dart';
 import 'package:spendly_api/src/model/mood_criteria.dart';
 import 'package:spendly_api/src/model/mood_reason.dart';
+import 'package:spendly_api/src/model/move_expense_request.dart';
 import 'package:spendly_api/src/model/next_month_installments.dart';
 import 'package:spendly_api/src/model/next_month_recurring.dart';
 import 'package:spendly_api/src/model/password_reset_request.dart';
@@ -120,6 +121,7 @@ part 'serializers.g.dart';
   Mood,
   MoodCriteria,
   MoodReason,
+  MoveExpenseRequest,
   NextMonthInstallments,
   NextMonthRecurring,
   PasswordResetRequest,

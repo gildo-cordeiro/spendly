@@ -13,6 +13,7 @@ import * as runtime from '../runtime';
 import { type Expense } from '../models/Expense';
 import { type ExpenseRequest } from '../models/ExpenseRequest';
 import { type MonthlyExpense } from '../models/MonthlyExpense';
+import { type MoveExpenseRequest } from '../models/MoveExpenseRequest';
 export interface CreateExpenseRequest {
     /**
      *
@@ -70,6 +71,20 @@ export interface ListExpensesRequest {
      *
      */
     profile?: ListExpensesProfileEnum;
+}
+export interface MoveExpenseOperationRequest {
+    /**
+     *
+     */
+    id: string;
+    /**
+     *
+     */
+    moveExpenseRequest: MoveExpenseRequest;
+    /**
+     *
+     */
+    profile?: MoveExpenseOperationProfileEnum;
 }
 export interface PayInstallmentRequest {
     /**
@@ -186,6 +201,20 @@ export declare class ExpensesApi extends runtime.BaseAPI {
      */
     listExpenses(requestParameters: ListExpensesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<MonthlyExpense>>;
     /**
+     * Creates request options for moveExpense without sending the request
+     */
+    moveExpenseRequestOpts(requestParameters: MoveExpenseOperationRequest): Promise<runtime.RequestOpts>;
+    /**
+     * Mantém valor, data, parcelas e status de pagamento. A categoria e o cartão passam a ser os do perfil de destino (veja o corpo). Despesa do casal só pode ser movida por quem a registrou (FORBIDDEN); despesa fixa não se move (CONFLICT); sem conta compartilhada o destino casal responde FORBIDDEN. Trocar o cartão refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma estiver paga.
+     * Move a despesa do perfil ativo para o outro perfil (pessoal ou casal)
+     */
+    moveExpenseRaw(requestParameters: MoveExpenseOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Expense>>;
+    /**
+     * Mantém valor, data, parcelas e status de pagamento. A categoria e o cartão passam a ser os do perfil de destino (veja o corpo). Despesa do casal só pode ser movida por quem a registrou (FORBIDDEN); despesa fixa não se move (CONFLICT); sem conta compartilhada o destino casal responde FORBIDDEN. Trocar o cartão refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma estiver paga.
+     * Move a despesa do perfil ativo para o outro perfil (pessoal ou casal)
+     */
+    moveExpense(requestParameters: MoveExpenseOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Expense>;
+    /**
      * Creates request options for payInstallment without sending the request
      */
     payInstallmentRequestOpts(requestParameters: PayInstallmentRequest): Promise<runtime.RequestOpts>;
@@ -275,6 +304,14 @@ export declare const ListExpensesProfileEnum: {
     readonly Couple: "COUPLE";
 };
 export type ListExpensesProfileEnum = typeof ListExpensesProfileEnum[keyof typeof ListExpensesProfileEnum];
+/**
+ * @export
+ */
+export declare const MoveExpenseOperationProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type MoveExpenseOperationProfileEnum = typeof MoveExpenseOperationProfileEnum[keyof typeof MoveExpenseOperationProfileEnum];
 /**
  * @export
  */

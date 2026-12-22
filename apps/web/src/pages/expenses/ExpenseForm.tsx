@@ -1,8 +1,9 @@
 import type { Card, Category, Expense, ExpenseRequest } from '@spendly/api-client'
-import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { type FormEvent, use, useEffect, useRef, useState } from 'react'
 import { ApiError, failureMessages } from '../../api/apiFailure'
 import { Alert, Button, MoneyInput, Select, TextInput } from '../../components/ui'
 import { fromIsoDate, toIsoDate } from '../../lib/dates'
+import { ProfileContext } from '../../profile/profileContext'
 import { cardLabel } from '../cards/cardLabels'
 import { isPaymentMethod, paymentMethodOptions } from './expenseLabels'
 
@@ -32,7 +33,7 @@ const fieldNames = [
 type FieldName = (typeof fieldNames)[number]
 type FieldErrors = Partial<Record<FieldName, string>>
 
-export function ExpenseForm({ categories, cards = [], expense, defaultDate, onSubmit, onCancel }: ExpenseFormProps) {
+export function ExpenseForm({ categories, cards, expense, defaultDate, onSubmit, onCancel }: ExpenseFormProps) {
   const [description, setDescription] = useState(expense?.description ?? '')
   const [amountCents, setAmountCents] = useState<number | null>(expense?.amountCents ?? null)
   const [categoryId, setCategoryId] = useState(expense?.category.id ?? '')
@@ -45,6 +46,7 @@ export function ExpenseForm({ categories, cards = [], expense, defaultDate, onSu
   const [formError, setFormError] = useState<string>()
   const [submitting, setSubmitting] = useState(false)
   const titleRef = useRef<HTMLHeadingElement>(null)
+  const profileState = use(ProfileContext)
 
   useEffect(() => {
     titleRef.current?.focus()
@@ -60,7 +62,7 @@ export function ExpenseForm({ categories, cards = [], expense, defaultDate, onSu
   }
 
   const usesCard = paymentMethod === 'CREDIT' && !recurring
-  const cardOptions = cards
+  const cardOptions = (cards ?? [])
     .filter((card) => !card.archived)
     .map((card) => ({ value: card.id, label: cardLabel(card) }))
   if (expense?.card && !cardOptions.some((option) => option.value === expense.card?.id)) {
@@ -132,6 +134,12 @@ export function ExpenseForm({ categories, cards = [], expense, defaultDate, onSu
           {formError}
         </Alert>
       )}
+      {profileState?.account && (
+        <p className="text-sm text-muted-foreground">
+          {expense ? 'Perfil: ' : 'Será salva no perfil '}
+          <strong className="font-semibold text-foreground">{profileState.profile === 'COUPLE' ? 'Casal' : 'Pessoal'}</strong>
+        </p>
+      )}
       {hasPaidInstallments && (
         <Alert>Esta despesa tem parcelas pagas: valor, data e número de parcelas não podem mudar.</Alert>
       )}
@@ -177,6 +185,22 @@ export function ExpenseForm({ categories, cards = [], expense, defaultDate, onSu
             error={errors.cardId}
             hint="Com cartão, as parcelas vencem nas datas da fatura."
           />
+        )}
+        {usesCard && cards !== undefined && cardOptions.length === 0 && (
+          <div className="flex flex-col gap-1.5">
+            <span className="text-sm font-medium">Cartão</span>
+            <p className="text-xs text-muted-foreground">
+              Nenhum cartão cadastrado neste perfil. Com cartão, as parcelas vencem nas datas da fatura.
+            </p>
+            <a
+              className="w-fit text-sm font-medium text-primary underline underline-offset-4"
+              href="/cartoes"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Cadastrar cartão (abre em outra aba; a lista atualiza ao voltar)
+            </a>
+          </div>
         )}
         <TextInput
           label="Data da compra"

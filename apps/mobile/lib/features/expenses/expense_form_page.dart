@@ -8,6 +8,7 @@ import '../../core/expenses/expense_repository.dart';
 import '../../core/format/date_format.dart';
 import '../../core/notification_import/purchase_draft.dart';
 import '../auth/submission_state.dart';
+import '../cards/card_form_page.dart';
 import '../cards/card_labels.dart';
 import 'category_picker.dart';
 import 'expense_form_cubit.dart';
@@ -132,6 +133,18 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
     );
   }
 
+  Future<void> _registerCard() async {
+    final cubit = context.read<ExpenseFormCubit>();
+    await CardFormPage.open(context);
+    if (!mounted) return;
+    await cubit.reloadCards();
+    if (!mounted) return;
+    final cards = cubit.state.cards;
+    if (cards.length == 1) {
+      setState(() => _cardId = cards.single.id);
+    }
+  }
+
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -226,6 +239,13 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                       FormAlert(submission.message!),
                       gap,
                     ],
+                    if (context.read<ExpenseRepository>().coupleAvailable) ...[
+                      _ProfileNotice(
+                        profile: context.read<ExpenseRepository>().profile,
+                        editing: widget.expense != null,
+                      ),
+                      gap,
+                    ],
                     if (locked) ...[
                       Text(
                         'Esta despesa tem parcelas pagas: valor, data e número '
@@ -281,6 +301,14 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                           setState(() => _paymentMethod = method),
                     ),
                     gap,
+                    if (_usesCard &&
+                        state.categories != null &&
+                        _cardsFor(state.cards).isEmpty) ...[
+                      _NoCardShortcut(
+                        onPressed: enabled ? _registerCard : null,
+                      ),
+                      gap,
+                    ],
                     if (_usesCard && _cardsFor(state.cards).isNotEmpty) ...[
                       DropdownButtonFormField<String?>(
                         initialValue: _cardId ?? _cardFromDraft(state.cards),
@@ -364,6 +392,70 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
           ),
         );
       },
+    );
+  }
+}
+
+class _ProfileNotice extends StatelessWidget {
+  const _ProfileNotice({required this.profile, required this.editing});
+
+  final String profile;
+  final bool editing;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = profileLabel(profile);
+    return Semantics(
+      container: true,
+      label: editing ? 'Perfil da despesa: $label' : 'Será salva em: $label',
+      excludeSemantics: true,
+      child: Row(
+        children: [
+          Icon(
+            profile == 'COUPLE' ? Icons.favorite_border : Icons.person_outline,
+            size: 18,
+            color: context.palette.primary,
+          ),
+          const SizedBox(width: SpendlySpacing.sm),
+          Expanded(
+            child: Text(
+              editing ? 'Perfil: $label' : 'Será salva no perfil $label',
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: context.palette.textSecondary),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NoCardShortcut extends StatelessWidget {
+  const _NoCardShortcut({required this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const FieldLabel('Cartão'),
+        const SizedBox(height: SpendlySpacing.sm),
+        Text(
+          'Nenhum cartão cadastrado neste perfil. Com cartão, as parcelas '
+          'vencem nas datas da fatura.',
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: context.palette.textSecondary),
+        ),
+        const SizedBox(height: SpendlySpacing.sm),
+        SpendlyButton.secondary(
+          label: 'Cadastrar cartão',
+          icon: Icons.add_card,
+          expand: true,
+          onPressed: onPressed,
+        ),
+      ],
     );
   }
 }

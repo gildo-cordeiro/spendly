@@ -15,6 +15,8 @@ const create = 'POST /v1/expenses';
 const expenseId = 'e0000000-0000-4000-8000-000000000001';
 const update = 'PUT /v1/expenses/$expenseId';
 const remove = 'DELETE /v1/expenses/$expenseId';
+const move = 'POST /v1/expenses/$expenseId/move';
+const cards = 'GET /v1/cards';
 
 void main() {
   late FakeApi api;
@@ -384,5 +386,87 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('move a despesa para o outro perfil pelos detalhes', (
+    tester,
+  ) async {
+    repository.coupleAvailable = true;
+    api.on(list, (_) => (200, [monthlyExpenseJson(expenseJson())]));
+    api.on(move, (_) => (200, expenseJson()));
+    await pumpTasks(tester);
+
+    await tester.tap(find.text('Mercado'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Mover para o Casal'));
+    await tester.tap(find.text('Mover para o Casal'));
+    await tester.pumpAndSettle();
+
+    final body = api.requestsTo(move).single.data as Map<String, dynamic>;
+    expect(body, {'targetProfile': 'COUPLE'});
+    expect(find.text('Despesa movida para o Casal.'), findsOneWidget);
+  });
+
+  testWidgets('sem conta compartilhada não oferece mover a despesa', (
+    tester,
+  ) async {
+    api.on(list, (_) => (200, [monthlyExpenseJson(expenseJson())]));
+    await pumpTasks(tester);
+
+    await tester.tap(find.text('Mercado'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Mover para'), findsNothing);
+  });
+
+  testWidgets('o formulário avisa em que perfil a despesa será salva', (
+    tester,
+  ) async {
+    repository.coupleAvailable = true;
+    api.on(list, (_) => (200, <Object>[]));
+    await pumpTasks(tester);
+
+    await tester.tap(find.byTooltip('Adicionar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Despesa'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Será salva no perfil Pessoal'), findsOneWidget);
+  });
+
+  testWidgets('com crédito e sem cartão oferece cadastrar um', (tester) async {
+    api.on(list, (_) => (200, <Object>[]));
+    api.on(cards, (_) => (200, <Object>[]));
+    await pumpTasks(tester);
+
+    await tester.tap(find.byTooltip('Adicionar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Despesa'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cadastrar cartão'), findsNothing);
+
+    await tester.tap(find.text('Crédito'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Cadastrar cartão'));
+
+    expect(find.text('Cadastrar cartão'), findsOneWidget);
+  });
+
+  testWidgets('com crédito e cartões cadastrados mostra a escolha', (
+    tester,
+  ) async {
+    api.on(list, (_) => (200, <Object>[]));
+    api.on(cards, (_) => (200, [cardJson()]));
+    await pumpTasks(tester);
+
+    await tester.tap(find.byTooltip('Adicionar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Despesa'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Crédito'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cadastrar cartão'), findsNothing);
+    expect(find.text('Cartão'), findsWidgets);
   });
 }

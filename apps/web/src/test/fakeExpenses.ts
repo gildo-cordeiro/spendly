@@ -155,6 +155,7 @@ export function fakeExpensesGateway(overrides: Partial<ExpensesGateway> = {}) {
     deleteCategory: vi.fn<ExpensesGateway['deleteCategory']>(async () => undefined),
     createExpense: vi.fn<ExpensesGateway['createExpense']>(async () => expense()),
     updateExpense: vi.fn<ExpensesGateway['updateExpense']>(async () => expense()),
+    moveExpense: vi.fn<ExpensesGateway['moveExpense']>(async () => expense()),
     deleteExpense: vi.fn<ExpensesGateway['deleteExpense']>(async () => undefined),
     payInstallment: vi.fn<ExpensesGateway['payInstallment']>(async () => expense()),
     unpayInstallment: vi.fn<ExpensesGateway['unpayInstallment']>(async () => expense()),

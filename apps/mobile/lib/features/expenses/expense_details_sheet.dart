@@ -11,12 +11,16 @@ class ExpenseDetailsSheet extends StatelessWidget {
     required this.expense,
     required this.onEdit,
     required this.onDelete,
+    this.moveLabel,
+    this.onMove,
     super.key,
   });
 
   final Expense expense;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final String? moveLabel;
+  final VoidCallback? onMove;
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +73,15 @@ class ExpenseDetailsSheet extends StatelessWidget {
               expand: true,
               onPressed: onEdit,
             ),
+            if (moveLabel != null && onMove != null) ...[
+              const SizedBox(height: SpendlySpacing.sm),
+              SpendlyButton.secondary(
+                label: moveLabel!,
+                icon: Icons.swap_horiz,
+                expand: true,
+                onPressed: onMove,
+              ),
+            ],
             const SizedBox(height: SpendlySpacing.sm),
             SpendlyButton.secondary(
               label: 'Excluir',

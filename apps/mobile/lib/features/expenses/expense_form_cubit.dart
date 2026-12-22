@@ -65,6 +65,10 @@ class ExpenseFormCubit extends Cubit<ExpenseFormState>
     }
   }
 
+  Future<void> reloadCards() async {
+    safeEmit(state.copyWith(cards: await _loadCards()));
+  }
+
   Future<List<Card>> _loadCards() async {
     try {
       return await _repository.listCards();
