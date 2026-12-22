@@ -2,12 +2,14 @@ package app.spendly.api.card.web
 
 import app.spendly.api.card.service.CardInvoiceService
 import app.spendly.api.card.service.CardService
+import app.spendly.api.config.UserTimeZone
 import app.spendly.api.sharedaccount.domain.Ownership
 import app.spendly.api.sharedaccount.web.ActiveOwnership
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
+import java.time.LocalDate
 import java.time.YearMonth
 import java.util.UUID
 import org.springframework.http.HttpStatus
@@ -38,6 +40,17 @@ internal class CardController(
         @RequestParam(defaultValue = "false") includeArchived: Boolean,
     ): List<CardResponse> =
         cards.list(owner, includeArchived).map(CardResponse::from)
+
+    @GetMapping(path = ["/invoices"], produces = [MediaType.APPLICATION_JSON_VALUE])
+    @Operation(
+        operationId = "listCardInvoices",
+        summary = "Lista as faturas dos cartões ativos do perfil ativo",
+        description = "Traz as faturas com vencimento até o próximo vencimento de cada cartão que ainda têm parcela " +
+            "pendente (as atrasadas inclusive) e as pagas desde o mês passado, para poder desfazer. O mês " +
+            "da fatura é o do vencimento das parcelas; o valor é a soma delas. Ordem: cartão e mês.",
+    )
+    fun listInvoices(@ActiveOwnership owner: Ownership): List<CardInvoiceSummaryResponse> =
+        invoices.list(owner, LocalDate.now(UserTimeZone.zone)).map(CardInvoiceSummaryResponse::from)
 
     @PostMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
     @ResponseStatus(HttpStatus.CREATED)

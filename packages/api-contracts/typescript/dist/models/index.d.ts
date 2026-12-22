@@ -4,6 +4,7 @@ export * from './BudgetGroupShare';
 export * from './BudgetStatus';
 export * from './Card';
 export * from './CardInvoice';
+export * from './CardInvoiceSummary';
 export * from './CardRequest';
 export * from './Category';
 export * from './CategoryRequest';

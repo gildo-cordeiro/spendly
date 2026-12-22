@@ -5,6 +5,7 @@ import 'package:spendly_api/spendly_api.dart';
 import '../../app/ui/ui.dart';
 import '../../core/date/reference_month.dart';
 import '../../core/expenses/expense_repository.dart';
+import '../../core/format/money_format.dart';
 import '../expenses/expense_labels.dart';
 import 'card_form_page.dart';
 import 'card_labels.dart';
@@ -61,57 +62,121 @@ class CardsView extends StatelessWidget {
     }
   }
 
-  Future<void> _changeInvoice(BuildContext context, Card card) async {
-    final current = ReferenceMonth.fromDate(DateTime.now());
-    final months = [current.previous, current, current.next, current.next.next];
-    final choice = await showDialog<(ReferenceMonth, bool)>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: Text('Pagar fatura de ${card.name}'),
-        children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(
-              SpendlySpacing.lg,
-              0,
-              SpendlySpacing.lg,
-              SpendlySpacing.sm,
-            ),
-            child: Text('Escolha o mês de vencimento da fatura.'),
+  Future<void> _setInvoicePaid(
+    BuildContext context,
+    Card card,
+    CardInvoiceSummary invoice, {
+    required bool paid,
+  }) async {
+    final month = ReferenceMonth.parse(invoice.month);
+    if (paid) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text('Pagar fatura de ${month.label}?'),
+          content: Text(
+            'Marcar a fatura de ${card.name} (${formatBrl(invoice.amountCents)}) '
+            'como paga?',
           ),
-          for (final option in months)
-            ListTile(
-              title: Text(option.label),
-              subtitle: Row(
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop((option, true)),
-                    child: const Text('Pagar'),
-                  ),
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop((option, false)),
-                    child: const Text('Desfazer'),
-                  ),
-                ],
-              ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Cancelar'),
             ),
-        ],
-      ),
-    );
-    if (choice == null || !context.mounted) {
-      return;
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Confirmar'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !context.mounted) {
+        return;
+      }
     }
     final message = await context.read<CardsCubit>().setInvoicePaid(
       card,
-      choice.$1,
-      paid: choice.$2,
+      invoice,
+      paid: paid,
     );
     if (context.mounted) {
       _showMessage(context, message);
     }
   }
 
+  Widget _invoiceStrip(
+    BuildContext context,
+    Card card,
+    CardInvoiceSummary invoice,
+  ) {
+    final palette = context.palette;
+    final month = ReferenceMonth.parse(invoice.month);
+    final due = invoice.dueDate;
+    final dueLabel =
+        '${due.day.toString().padLeft(2, '0')}/'
+        '${due.month.toString().padLeft(2, '0')}';
+    if (invoice.paid) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: SpendlySpacing.sm),
+        child: Row(
+          children: [
+            Icon(Icons.check_circle_outline, size: 18, color: palette.success),
+            const SizedBox(width: SpendlySpacing.sm),
+            Expanded(
+              child: Text(
+                'Fatura de ${month.shortLabel} paga · '
+                '${formatBrl(invoice.amountCents)}',
+              ),
+            ),
+            TextButton(
+              onPressed: () =>
+                  _setInvoicePaid(context, card, invoice, paid: false),
+              child: const Text('Desfazer'),
+            ),
+          ],
+        ),
+      );
+    }
+    final now = DateTime.now();
+    final overdue = DateTime(
+      due.year,
+      due.month,
+      due.day,
+    ).isBefore(DateTime(now.year, now.month, now.day));
+    return Container(
+      margin: const EdgeInsets.only(bottom: SpendlySpacing.sm),
+      padding: const EdgeInsets.fromLTRB(
+        SpendlySpacing.md,
+        SpendlySpacing.sm,
+        SpendlySpacing.sm,
+        SpendlySpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: (overdue ? palette.danger : palette.textSecondary).withValues(
+          alpha: 0.12,
+        ),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              'Fatura ${month.shortLabel} · ${overdue ? 'venceu' : 'vence'} '
+              '$dueLabel\n${formatBrl(invoice.amountCents)}',
+            ),
+          ),
+          FilledButton(
+            onPressed: () =>
+                _setInvoicePaid(context, card, invoice, paid: true),
+            child: const Text('Pagar'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _tile(BuildContext context, Card card) {
-    return ListTile(
+    final tile = ListTile(
       contentPadding: EdgeInsets.zero,
       leading: Icon(
         Icons.credit_card_outlined,
@@ -120,27 +185,26 @@ class CardsView extends StatelessWidget {
       title: Text(cardLabel(card)),
       subtitle: Text(cardSchedule(card)),
       onTap: card.archived ? null : () => _openForm(context, card),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (!card.archived)
-            IconButton(
-              tooltip: 'Pagar fatura ${card.name}',
-              icon: const Icon(Icons.receipt_long_outlined),
-              onPressed: () => _changeInvoice(context, card),
-            ),
-          IconButton(
-            tooltip: card.archived
-                ? 'Reativar ${card.name}'
-                : 'Arquivar ${card.name}',
-            icon: Icon(
-              card.archived ? Icons.unarchive_outlined : Icons.archive_outlined,
-            ),
-            onPressed: () =>
-                _setArchived(context, card, archived: !card.archived),
-          ),
-        ],
+      trailing: IconButton(
+        tooltip: card.archived
+            ? 'Reativar ${card.name}'
+            : 'Arquivar ${card.name}',
+        icon: Icon(
+          card.archived ? Icons.unarchive_outlined : Icons.archive_outlined,
+        ),
+        onPressed: () => _setArchived(context, card, archived: !card.archived),
       ),
+    );
+    if (card.archived) {
+      return tile;
+    }
+    final invoices = context.watch<CardsCubit>().state.invoicesOf(card);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        tile,
+        for (final invoice in invoices) _invoiceStrip(context, card, invoice),
+      ],
     );
   }
 

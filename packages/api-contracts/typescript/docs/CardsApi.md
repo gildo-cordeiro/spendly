@@ -7,6 +7,7 @@ All URIs are relative to *http://localhost*
 | [**archiveCard**](CardsApi.md#archivecard) | **POST** /v1/cards/{id}/archive | Arquiva o cartão |
 | [**createCard**](CardsApi.md#createcard) | **POST** /v1/cards | Cadastra um cartão |
 | [**getCard**](CardsApi.md#getcard) | **GET** /v1/cards/{id} | Devolve um cartão do perfil ativo |
+| [**listCardInvoices**](CardsApi.md#listcardinvoices) | **GET** /v1/cards/invoices | Lista as faturas dos cartões ativos do perfil ativo |
 | [**listCards**](CardsApi.md#listcards) | **GET** /v1/cards | Lista os cartões do perfil ativo, em ordem alfabética |
 | [**payCardInvoice**](CardsApi.md#paycardinvoice) | **POST** /v1/cards/{id}/invoices/{month}/pay | Marca como pagas as parcelas do cartão que vencem no mês da fatura |
 | [**unarchiveCard**](CardsApi.md#unarchivecard) | **POST** /v1/cards/{id}/unarchive | Reativa um cartão arquivado |
@@ -218,6 +219,78 @@ example().catch(console.error);
 ### Return type
 
 [**Card**](Card.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+| **0** | Erro em Problem Details (RFC 9457) |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## listCardInvoices
+
+> Array&lt;CardInvoiceSummary&gt; listCardInvoices(profile)
+
+Lista as faturas dos cartões ativos do perfil ativo
+
+Traz as faturas com vencimento até o próximo vencimento de cada cartão que ainda têm parcela pendente (as atrasadas inclusive) e as pagas desde o mês passado, para poder desfazer. O mês da fatura é o do vencimento das parcelas; o valor é a soma delas. Ordem: cartão e mês.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  CardsApi,
+} from '@spendly/api-client';
+import type { ListCardInvoicesRequest } from '@spendly/api-client';
+
+async function example() {
+  console.log("🚀 Testing @spendly/api-client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearerAuth
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new CardsApi(config);
+
+  const body = {
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
+  } satisfies ListCardInvoicesRequest;
+
+  try {
+    const data = await api.listCardInvoices(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
+
+### Return type
+
+[**Array&lt;CardInvoiceSummary&gt;**](CardInvoiceSummary.md)
 
 ### Authorization
 

@@ -3,6 +3,7 @@ package app.spendly.api.card.web
 import app.spendly.api.card.domain.Card
 import app.spendly.api.card.domain.CardBrand
 import app.spendly.api.card.domain.CardDetails
+import app.spendly.api.card.service.CardInvoice
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
@@ -10,6 +11,7 @@ import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
+import java.time.LocalDate
 import java.time.YearMonth
 import java.util.UUID
 
@@ -72,3 +74,20 @@ data class CardInvoiceResponse(
     @field:Schema(description = "Quantidade de parcelas da fatura que mudaram de situação")
     val installmentCount: Int,
 )
+
+@Schema(name = "CardInvoiceSummary")
+data class CardInvoiceSummaryResponse(
+    val cardId: UUID,
+    @field:Schema(type = "string", example = "2026-12", description = "Mês de vencimento da fatura (AAAA-MM)")
+    val month: YearMonth,
+    val dueDate: LocalDate,
+    @field:Schema(description = "Soma das parcelas da fatura, em centavos")
+    val amountCents: Long,
+    @field:Schema(description = "Verdadeiro quando todas as parcelas da fatura estão pagas")
+    val paid: Boolean,
+) {
+    companion object {
+        fun from(invoice: CardInvoice) =
+            CardInvoiceSummaryResponse(invoice.cardId, invoice.month, invoice.dueDate, invoice.amountCents, invoice.paid)
+    }
+}

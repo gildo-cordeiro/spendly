@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendly/app/theme/spendly_theme.dart';
-import 'package:spendly/core/date/reference_month.dart';
 import 'package:spendly/core/expenses/expense_repository.dart';
 import 'package:spendly/features/cards/cards_page.dart';
 
@@ -84,57 +83,84 @@ void main() {
     expect(api.requestsTo('POST /v1/cards/$nubankId/archive'), hasLength(1));
   });
 
-  testWidgets('marca a fatura do mês como paga', (tester) async {
-    final month = ReferenceMonth.fromDate(DateTime.now());
-    api.on(
-      'POST /v1/cards/$nubankId/invoices/${month.toApi()}/pay',
-      (_) => (
-        200,
-        {'cardId': nubankId, 'month': month.toApi(), 'installmentCount': 2},
-      ),
-    );
+  testWidgets('mostra a fatura em aberto e marca como paga após confirmar', (
+    tester,
+  ) async {
+    api
+      ..on(
+        'GET /v1/cards/invoices',
+        (_) => (
+          200,
+          [
+            {
+              'cardId': nubankId,
+              'month': '2027-01',
+              'dueDate': '2027-01-05',
+              'amountCents': 184230,
+              'paid': false,
+            },
+          ],
+        ),
+      )
+      ..on(
+        'POST /v1/cards/$nubankId/invoices/2027-01/pay',
+        (_) => (
+          200,
+          {'cardId': nubankId, 'month': '2027-01', 'installmentCount': 2},
+        ),
+      );
     await pumpPage(tester);
 
-    await tester.tap(find.byTooltip('Pagar fatura Nubank'));
+    expect(find.textContaining('R\$ 1.842,30'), findsWidgets);
+    await tester.tap(find.text('Pagar'));
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(
-        of: find.widgetWithText(ListTile, month.label),
-        matching: find.text('Pagar'),
-      ),
-    );
+    await tester.tap(find.text('Confirmar'));
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Fatura de ${month.label} do cartão Nubank marcada como paga.'),
+      api.requestsTo('POST /v1/cards/$nubankId/invoices/2027-01/pay'),
+      hasLength(1),
+    );
+    expect(
+      find.text(
+        'Fatura de Janeiro de 2027 do cartão Nubank marcada como paga.',
+      ),
       findsOneWidget,
     );
   });
 
-  testWidgets('desfaz o pagamento da fatura do mês', (tester) async {
-    final month = ReferenceMonth.fromDate(DateTime.now());
-    api.on(
-      'POST /v1/cards/$nubankId/invoices/${month.toApi()}/unpay',
-      (_) => (
-        200,
-        {'cardId': nubankId, 'month': month.toApi(), 'installmentCount': 2},
-      ),
-    );
+  testWidgets('fatura paga mostra Desfazer', (tester) async {
+    api
+      ..on(
+        'GET /v1/cards/invoices',
+        (_) => (
+          200,
+          [
+            {
+              'cardId': nubankId,
+              'month': '2026-12',
+              'dueDate': '2026-12-05',
+              'amountCents': 56000,
+              'paid': true,
+            },
+          ],
+        ),
+      )
+      ..on(
+        'POST /v1/cards/$nubankId/invoices/2026-12/unpay',
+        (_) => (
+          200,
+          {'cardId': nubankId, 'month': '2026-12', 'installmentCount': 1},
+        ),
+      );
     await pumpPage(tester);
 
-    await tester.tap(find.byTooltip('Pagar fatura Nubank'));
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(
-        of: find.widgetWithText(ListTile, month.label),
-        matching: find.text('Desfazer'),
-      ),
-    );
+    await tester.tap(find.text('Desfazer'));
     await tester.pumpAndSettle();
 
     expect(
       find.text(
-        'Pagamento da fatura de ${month.label} do cartão Nubank desfeito.',
+        'Pagamento da fatura de Dezembro de 2026 do cartão Nubank desfeito.',
       ),
       findsOneWidget,
     );

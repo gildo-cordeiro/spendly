@@ -22,10 +22,11 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UpdateCardProfileEnum = exports.UnpayCardInvoiceProfileEnum = exports.UnarchiveCardProfileEnum = exports.PayCardInvoiceProfileEnum = exports.ListCardsProfileEnum = exports.GetCardProfileEnum = exports.CreateCardProfileEnum = exports.ArchiveCardProfileEnum = exports.CardsApi = void 0;
+exports.UpdateCardProfileEnum = exports.UnpayCardInvoiceProfileEnum = exports.UnarchiveCardProfileEnum = exports.PayCardInvoiceProfileEnum = exports.ListCardsProfileEnum = exports.ListCardInvoicesProfileEnum = exports.GetCardProfileEnum = exports.CreateCardProfileEnum = exports.ArchiveCardProfileEnum = exports.CardsApi = void 0;
 const runtime = require("../runtime");
 const Card_1 = require("../models/Card");
 const CardInvoice_1 = require("../models/CardInvoice");
+const CardInvoiceSummary_1 = require("../models/CardInvoiceSummary");
 const CardRequest_1 = require("../models/CardRequest");
 /**
  *
@@ -180,6 +181,53 @@ class CardsApi extends runtime.BaseAPI {
     getCard(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
             const response = yield this.getCardRaw(requestParameters, initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
+     * Creates request options for listCardInvoices without sending the request
+     */
+    listCardInvoicesRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
+            const headerParameters = {};
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/cards/invoices`;
+            return {
+                path: urlPath,
+                method: 'GET',
+                headers: headerParameters,
+                query: queryParameters,
+            };
+        });
+    }
+    /**
+     * Traz as faturas com vencimento até o próximo vencimento de cada cartão que ainda têm parcela pendente (as atrasadas inclusive) e as pagas desde o mês passado, para poder desfazer. O mês da fatura é o do vencimento das parcelas; o valor é a soma delas. Ordem: cartão e mês.
+     * Lista as faturas dos cartões ativos do perfil ativo
+     */
+    listCardInvoicesRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.listCardInvoicesRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(CardInvoiceSummary_1.CardInvoiceSummaryFromJSON));
+        });
+    }
+    /**
+     * Traz as faturas com vencimento até o próximo vencimento de cada cartão que ainda têm parcela pendente (as atrasadas inclusive) e as pagas desde o mês passado, para poder desfazer. O mês da fatura é o do vencimento das parcelas; o valor é a soma delas. Ordem: cartão e mês.
+     * Lista as faturas dos cartões ativos do perfil ativo
+     */
+    listCardInvoices() {
+        return __awaiter(this, arguments, void 0, function* (requestParameters = {}, initOverrides) {
+            const response = yield this.listCardInvoicesRaw(requestParameters, initOverrides);
             return yield response.value();
         });
     }
@@ -466,6 +514,13 @@ exports.CreateCardProfileEnum = {
  * @export
  */
 exports.GetCardProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+exports.ListCardInvoicesProfileEnum = {
     Personal: 'PERSONAL',
     Couple: 'COUPLE',
 };

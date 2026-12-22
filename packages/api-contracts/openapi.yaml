@@ -458,6 +458,44 @@ paths:
       summary: Cadastra um cartão
       tags:
       - cards
+  /v1/cards/invoices:
+    get:
+      description: "Traz as faturas com vencimento até o próximo vencimento de cada\
+        \ cartão que ainda têm parcela pendente (as atrasadas inclusive) e as pagas\
+        \ desde o mês passado, para poder desfazer. O mês da fatura é o do vencimento\
+        \ das parcelas; o valor é a soma delas. Ordem: cartão e mês."
+      operationId: listCardInvoices
+      parameters:
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CardInvoiceSummary"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Lista as faturas dos cartões ativos do perfil ativo
+      tags:
+      - cards
   /v1/cards/{id}:
     get:
       operationId: getCard
@@ -2785,6 +2823,32 @@ components:
       - cardId
       - installmentCount
       - month
+    CardInvoiceSummary:
+      type: object
+      properties:
+        amountCents:
+          type: integer
+          format: int64
+          description: "Soma das parcelas da fatura, em centavos"
+        cardId:
+          type: string
+          format: uuid
+        dueDate:
+          type: string
+          format: date
+        month:
+          type: string
+          description: Mês de vencimento da fatura (AAAA-MM)
+          example: 2026-12
+        paid:
+          type: boolean
+          description: Verdadeiro quando todas as parcelas da fatura estão pagas
+      required:
+      - amountCents
+      - cardId
+      - dueDate
+      - month
+      - paid
     CardRequest:
       type: object
       properties:
