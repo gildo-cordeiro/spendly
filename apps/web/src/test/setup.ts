@@ -9,3 +9,16 @@ vi.stubGlobal('matchMedia', (query: string) => ({
 }))
 
 afterEach(cleanup)
+
+// jsdom não tem captura de ponteiro nem ResizeObserver, que o Radix usa.
+if (typeof Element !== 'undefined') {
+  Element.prototype.hasPointerCapture ??= () => false
+  Element.prototype.setPointerCapture ??= () => undefined
+  Element.prototype.releasePointerCapture ??= () => undefined
+  Element.prototype.scrollIntoView ??= () => undefined
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+}

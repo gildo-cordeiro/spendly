@@ -34,6 +34,7 @@ fonte única das cores.
 
 ## Consequências
 
+- O `Select` usa `@radix-ui/react-select` (lista no estilo shadcn, issue #280), mantendo `label`, `options`, `value` e `onChange(event.target.value)`. Em diálogos nativos (`<dialog>`), a lista abre dentro do próprio diálogo.
 - Sem CSS Modules na web; estilos ficam nas classes dos componentes.
 - Cores novas viram token em `src/index.css` antes de serem usadas.
 - (Paleta substituída pelo ADR 0027.) A paleta da marca (azul `#5275D8`, lilás `#A995E8`, navy `#202A44`, lilás claro `#F1EEFA`,

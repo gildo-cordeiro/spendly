@@ -39,7 +39,7 @@ export function IncomeForm({ categories, income, defaultDate, onSubmit, onCancel
 
   const categoryOptions = categories
     .filter((category) => !category.archived || category.id === income?.categoryId)
-    .map((category) => ({ value: category.id, label: category.archived ? `${category.name} (arquivada)` : category.name }))
+    .map((category) => ({ value: category.id, label: category.archived ? `${category.name} (arquivada)` : category.name, color: category.color }))
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

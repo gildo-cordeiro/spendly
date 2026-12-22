@@ -99,7 +99,7 @@ export function DeleteCategoryDialog({ category, destinations, onCancel, onDelet
           <Select
             label="Mover despesas para"
             placeholder="Selecione"
-            options={destinations.map((candidate) => ({ value: candidate.id, label: candidate.name }))}
+            options={destinations.map((candidate) => ({ value: candidate.id, label: candidate.name, color: candidate.color }))}
             value={destination}
             onChange={(event) => setDestination(event.target.value)}
             error={destinationError}

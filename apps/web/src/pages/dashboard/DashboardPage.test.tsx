@@ -11,6 +11,7 @@ import { fakeMascotGateway } from '../../test/fakeMascot'
 import { MascotGatewayContext } from '../../mascot/mascotGateway'
 import { ExpensesGatewayContext } from '../expenses/expensesGateway'
 import { DashboardPage } from './DashboardPage'
+import { chooseOption } from '../../test/select'
 
 const filledSummary = summary({
   byCategory: [
@@ -329,7 +330,7 @@ describe('dashboard', () => {
     expect(within(comparison).getByText('R$ 800,00')).toBeTruthy()
     expect(within(card).getByRole('table', { name: 'Histórico financeiro por mês' })).toBeTruthy()
 
-    fireEvent.change(within(card).getByLabelText('Período'), { target: { value: '12' } })
+    await chooseOption(within(card).getByLabelText('Período'), '12')
     await waitFor(() => expect(gateway.monthlyHistory).toHaveBeenLastCalledWith('2026-01', '2026-12'))
   })
 

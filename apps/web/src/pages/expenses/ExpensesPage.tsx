@@ -405,6 +405,7 @@ export function ExpensesPage() {
           options={(categories.data ?? []).map((category) => ({
             value: category.id,
             label: category.archived ? `${category.name} (arquivada)` : category.name,
+            color: category.color,
           }))}
           value={filters.categoryId ?? ''}
           onChange={(event) => updateFilters({ ...filters, categoryId: event.target.value || undefined })}

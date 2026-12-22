@@ -68,9 +68,9 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
   const hasPaidInstallments = expense?.installments.some((installment) => installment.paid) ?? false
   const categoryOptions = categories
     .filter((category) => !category.archived)
-    .map((category) => ({ value: category.id, label: category.name }))
+    .map((category) => ({ value: category.id, label: category.name, color: category.color }))
   if (expense && !categoryOptions.some((option) => option.value === expense.category.id)) {
-    categoryOptions.push({ value: expense.category.id, label: `${expense.category.name} (arquivada)` })
+    categoryOptions.push({ value: expense.category.id, label: `${expense.category.name} (arquivada)`, color: expense.category.color })
   }
 
   const installmentsCount = Number(installmentCount)
