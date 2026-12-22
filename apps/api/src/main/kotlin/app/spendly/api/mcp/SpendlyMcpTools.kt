@@ -5,7 +5,12 @@ import app.spendly.api.card.web.CardResponse
 import app.spendly.api.category.domain.CategoryKind
 import app.spendly.api.category.service.CategoryService
 import app.spendly.api.category.web.CategoryResponse
+import app.spendly.api.expense.domain.ExpenseDetails
+import app.spendly.api.expense.repository.ExpenseRepository
+import app.spendly.api.error.ApiException
+import app.spendly.api.error.ErrorCode
 import app.spendly.api.expense.service.ExpenseService
+import app.spendly.api.sharedaccount.domain.Ownership
 import app.spendly.api.expense.web.ExpenseResponse
 import app.spendly.api.expense.web.ExpenseResponses
 import app.spendly.api.expense.web.MonthlyExpenseResponse
@@ -32,6 +37,7 @@ internal class SpendlyMcpTools(
     private val categories: CategoryService,
     private val cards: CardService,
     private val expenses: ExpenseService,
+    private val expenseRepository: ExpenseRepository,
     private val responses: ExpenseResponses,
     private val incomes: IncomeService,
     private val summaries: MonthlySummaryService,
@@ -88,9 +94,12 @@ internal class SpendlyMcpTools(
     fun createExpense(
         @McpToolParam(description = PROFILE_HELP) profile: Profile?,
         @McpToolParam(description = EXPENSE_HELP) expense: ExpenseInput,
+        @McpToolParam(description = CONFIRM_HELP, required = false) confirmDuplicates: Boolean?,
     ): ExpenseResponse {
         val owner = ownership.resolve(profile)
-        return responses.of(expenses.create(owner, expense.toValidRequest(validator).toDetails()))
+        val details = expense.toValidRequest(validator).toDetails()
+        if (confirmDuplicates != true) rejectDuplicates(owner, listOf(details))
+        return responses.of(expenses.create(owner, details))
     }
 
     @McpTool(
@@ -105,6 +114,7 @@ internal class SpendlyMcpTools(
     fun createExpenses(
         @McpToolParam(description = PROFILE_HELP) profile: Profile?,
         @McpToolParam(description = "De 1 a $MAX_BATCH despesas. $EXPENSE_HELP") items: List<ExpenseInput>,
+        @McpToolParam(description = CONFIRM_HELP, required = false) confirmDuplicates: Boolean?,
     ): List<ExpenseResponse> {
         require(items.isNotEmpty() && items.size <= MAX_BATCH) { "Informe de 1 a $MAX_BATCH despesas." }
         val owner = ownership.resolve(profile)
@@ -112,6 +122,7 @@ internal class SpendlyMcpTools(
             runCatching { item.toValidRequest(validator).toDetails() }
                 .getOrElse { throw IllegalArgumentException("Despesa ${index + 1}: ${it.message}", it) }
         }
+        if (confirmDuplicates != true) rejectDuplicates(owner, details)
         return responses.of(details.map { expenses.create(owner, it) })
     }
 
@@ -149,7 +160,30 @@ internal class SpendlyMcpTools(
         return MonthlySummaryResponse.from(summaries.summarize(owner, month))
     }
 
+    private fun rejectDuplicates(owner: Ownership, details: List<ExpenseDetails>) {
+        val repeated = details.withIndex().filter { (index, item) ->
+            details.take(index).any { it.sameAs(item) } || expenseRepository.existsSimilar(
+                owner, item.date, item.amountCents, item.paymentMethod, item.description,
+            )
+        }
+        if (repeated.isNotEmpty()) {
+            val list = repeated.joinToString("; ") { (index, item) ->
+                "${index + 1} (${item.description}, ${item.amountCents} centavos, ${item.date})"
+            }
+            throw ApiException(
+                ErrorCode.CONFLICT,
+                "Possível duplicidade: $list já existe(m) ou se repete(m) neste pedido. Mostre ao usuário e, " +
+                    "se ele confirmar que são compras diferentes, repita com confirmDuplicates=true.",
+            )
+        }
+    }
+
+    private fun ExpenseDetails.sameAs(other: ExpenseDetails) =
+        date == other.date && amountCents == other.amountCents && paymentMethod == other.paymentMethod &&
+            description.equals(other.description, ignoreCase = true)
+
     private companion object {
+        const val CONFIRM_HELP = "true só depois de o usuário confirmar que a compra parecida já lançada é outra"
         const val PROFILE_HELP = "Perfil: PERSONAL (pessoal) ou COUPLE (casal). Pergunte ao usuário se ele não disse."
         const val EXPENSE_HELP = "Campos: description, amountCents (centavos), categoryId (de list_categories), " +
             "paymentMethod, date (AAAA-MM-DD, da compra), installmentCount (1 à vista), firstInstallmentNumber " +
