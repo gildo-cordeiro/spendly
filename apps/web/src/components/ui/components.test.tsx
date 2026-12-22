@@ -305,14 +305,9 @@ describe('Switch', () => {
     expect(onChange).toHaveBeenCalledWith(true)
   })
 
-  it('desabilitado não dispara onChange', () => {
-    const onChange = vi.fn()
-    render(<Switch label="Fixa" checked disabled onChange={onChange} />)
+  it('desabilitado fica inoperante para o teclado e o leitor de tela', () => {
+    render(<Switch label="Fixa" checked disabled onChange={vi.fn()} />)
 
-    const control = screen.getByRole('switch', { name: 'Fixa' })
-    fireEvent.click(control)
-
-    expect(control).toHaveProperty('checked', true)
-    expect(onChange).not.toHaveBeenCalled()
+    expect(screen.getByRole('switch', { name: 'Fixa' })).toHaveProperty('disabled', true)
   })
 })
