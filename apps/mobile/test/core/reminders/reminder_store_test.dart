@@ -24,6 +24,8 @@ void main() {
       hour: 9,
       minute: 30,
       frequency: ReminderFrequency.weekly,
+      reviewHour: 21,
+      reviewMinute: 15,
     );
     await store.write(settings);
 

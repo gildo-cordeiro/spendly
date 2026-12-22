@@ -6,6 +6,7 @@ import 'package:spendly_api/spendly_api.dart';
 import '../../app/ui/ui.dart';
 import '../../core/expenses/expense_repository.dart';
 import '../../core/format/date_format.dart';
+import '../../core/notification_import/purchase_draft.dart';
 import '../auth/submission_state.dart';
 import '../cards/card_labels.dart';
 import 'category_picker.dart';
@@ -13,21 +14,31 @@ import 'expense_form_cubit.dart';
 import 'expense_labels.dart';
 
 class ExpenseFormPage extends StatelessWidget {
-  const ExpenseFormPage({required this.initialDate, this.expense, super.key});
+  const ExpenseFormPage({
+    required this.initialDate,
+    this.expense,
+    this.draft,
+    super.key,
+  });
 
   final Date initialDate;
   final Expense? expense;
+  final PurchaseDraft? draft;
 
   static Future<bool?> open(
     BuildContext context, {
     required Date initialDate,
     Expense? expense,
+    PurchaseDraft? draft,
   }) {
     return Navigator.of(context).push<bool>(
       MaterialPageRoute(
         fullscreenDialog: true,
-        builder: (_) =>
-            ExpenseFormPage(initialDate: initialDate, expense: expense),
+        builder: (_) => ExpenseFormPage(
+          initialDate: initialDate,
+          expense: expense,
+          draft: draft,
+        ),
       ),
     );
   }
@@ -39,16 +50,26 @@ class ExpenseFormPage extends StatelessWidget {
         context.read<ExpenseRepository>(),
         expenseId: expense?.id,
       )..loadCategories(),
-      child: ExpenseFormView(initialDate: initialDate, expense: expense),
+      child: ExpenseFormView(
+        initialDate: initialDate,
+        expense: expense,
+        draft: draft,
+      ),
     );
   }
 }
 
 class ExpenseFormView extends StatefulWidget {
-  const ExpenseFormView({required this.initialDate, this.expense, super.key});
+  const ExpenseFormView({
+    required this.initialDate,
+    this.expense,
+    this.draft,
+    super.key,
+  });
 
   final Date initialDate;
   final Expense? expense;
+  final PurchaseDraft? draft;
 
   @override
   State<ExpenseFormView> createState() => _ExpenseFormViewState();
@@ -60,12 +81,15 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
 
   final _formKey = GlobalKey<FormState>();
   late final _description = TextEditingController(
-    text: widget.expense?.description ?? '',
+    text: widget.expense?.description ?? widget.draft?.description ?? '',
   );
-  late int? _amountCents = widget.expense?.amountCents;
+  late int? _amountCents =
+      widget.expense?.amountCents ?? widget.draft?.amountCents;
   late String? _categoryId = widget.expense?.category.id;
-  late String? _paymentMethod = widget.expense?.paymentMethod.name;
-  late Date _date = widget.expense?.date ?? widget.initialDate;
+  late String? _paymentMethod =
+      widget.expense?.paymentMethod.name ?? widget.draft?.paymentMethod;
+  late Date _date =
+      widget.expense?.date ?? widget.draft?.date.toDate() ?? widget.initialDate;
   late int _installmentCount = widget.expense?.installmentCount ?? 1;
   late bool _recurring = widget.expense?.recurring ?? false;
   late String? _cardId = widget.expense?.card?.id;
@@ -100,7 +124,10 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
           ..date = _date
           ..installmentCount = _installmentCount
           ..recurring = _recurring
-          ..cardId = _usesCard ? _cardId : null,
+          ..cardId = _usesCard
+              ? _cardId ??
+                    _cardFromDraft(context.read<ExpenseFormCubit>().state.cards)
+              : null,
       ),
     );
   }
@@ -129,6 +156,19 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
   String? _validateAmount(int? cents) {
     if (cents == null || cents <= 0) {
       return 'Informe um valor maior que zero.';
+    }
+    return null;
+  }
+
+  String? _cardFromDraft(List<Card> cards) {
+    final digits = widget.draft?.cardLastDigits;
+    if (digits == null) {
+      return null;
+    }
+    for (final card in cards) {
+      if (card.lastDigits == digits) {
+        return card.id;
+      }
     }
     return null;
   }
@@ -243,7 +283,7 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                     gap,
                     if (_usesCard && _cardsFor(state.cards).isNotEmpty) ...[
                       DropdownButtonFormField<String?>(
-                        initialValue: _cardId,
+                        initialValue: _cardId ?? _cardFromDraft(state.cards),
                         decoration: InputDecoration(
                           labelText: 'Cartão',
                           errorText: fieldErrors['cardId'],

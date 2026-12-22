@@ -124,6 +124,23 @@ class FakeReminderScheduler implements ReminderScheduler {
 
   @override
   Future<void> cancel() async {}
+
+  var reviewScheduled = false;
+  var launchedReview = false;
+  final reviewTapController = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get reviewTaps => reviewTapController.stream;
+
+  @override
+  Future<bool> launchedByReview() async => launchedReview;
+
+  @override
+  Future<void> scheduleReview(int hour, int minute) async =>
+      reviewScheduled = true;
+
+  @override
+  Future<void> cancelReview() async => reviewScheduled = false;
 }
 
 ApiClient fakeClient(FakeApi api) => ApiClient.withDio(

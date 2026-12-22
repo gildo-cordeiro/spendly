@@ -35,6 +35,16 @@ void main() {
     expect(scheduler.scheduled.single.enabled, isTrue);
   });
 
+  test('muda o horário do aviso de revisão e guarda', () async {
+    final cubit = build();
+    await cubit.load();
+    await cubit.setReviewTime(21, 30);
+
+    expect(cubit.state.settings.reviewTimeLabel, '21:30');
+    expect(store.settings.reviewHour, 21);
+    expect(scheduler.scheduled.single.reviewMinute, 30);
+  });
+
   test('sem permissão não ativa nem agenda', () async {
     scheduler.permitted = false;
     final cubit = build();

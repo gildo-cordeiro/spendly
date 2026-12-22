@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io' show Platform;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
@@ -5,6 +8,9 @@ import 'core/api/api_client.dart';
 import 'core/auth/auth_repository.dart';
 import 'core/auth/refresh_token_store.dart';
 import 'core/date/reference_month.dart';
+import 'core/notification_import/notification_import_service.dart';
+import 'core/notification_import/notification_import_store.dart';
+import 'core/notification_import/notification_source.dart';
 import 'core/preferences/theme_mode_store.dart';
 import 'core/reminders/reminder_scheduler.dart';
 import 'core/reminders/reminder_store.dart';
@@ -29,6 +35,23 @@ Future<void> main() async {
       themeModeStore: themeModeStore,
       reminderStore: reminderStore,
       reminderScheduler: reminderScheduler,
+      notificationImport: Platform.isAndroid
+          ? NotificationImportService(
+              source: const AndroidNotificationSource(),
+              store: PreferencesNotificationImportStore(),
+              onPendingChanged: (count) => unawaited(
+                (count > 0
+                        ? reminderStore.read().then(
+                            (settings) => reminderScheduler.scheduleReview(
+                              settings.reviewHour,
+                              settings.reviewMinute,
+                            ),
+                          )
+                        : reminderScheduler.cancelReview())
+                    .catchError((_) {}),
+              ),
+            )
+          : null,
       initialThemeMode: themeMode ?? ThemeMode.system,
     ),
   );

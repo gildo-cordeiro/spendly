@@ -44,6 +44,26 @@ class _RemindersView extends StatelessWidget {
     }
   }
 
+  Future<void> _pickReviewTime(
+    BuildContext context,
+    ReminderSettings settings,
+  ) async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(
+        hour: settings.reviewHour,
+        minute: settings.reviewMinute,
+      ),
+      helpText: 'Horário do aviso de revisão',
+    );
+    if (picked != null && context.mounted) {
+      await context.read<RemindersCubit>().setReviewTime(
+        picked.hour,
+        picked.minute,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = context.watch<RemindersCubit>().state;
@@ -107,6 +127,18 @@ class _RemindersView extends StatelessWidget {
                     ],
                   ),
                 ],
+                const SizedBox(height: SpendlySpacing.md),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.download_for_offline_outlined),
+                  title: const Text('Aviso para revisar compras do banco'),
+                  subtitle: Text(
+                    '${settings.reviewTimeLabel}, só quando houver '
+                    'compras para revisar',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _pickReviewTime(context, settings),
+                ),
               ],
             ),
     );
