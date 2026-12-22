@@ -189,11 +189,11 @@ describe('planilha de despesas', () => {
     expect(within(form).queryByLabelText('Parcela atual')).toBeNull()
 
     fireEvent.change(within(form).getByLabelText('Descrição'), { target: { value: 'Sofá' } })
-    fireEvent.change(within(form).getByLabelText('Categoria'), { target: { value: food.id } })
-    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'PIX' } })
+    await chooseOption(within(form).getByLabelText('Categoria'), food.id)
+    await chooseOption(within(form).getByLabelText('Forma de pagamento'), 'PIX')
     fireEvent.change(within(form).getByLabelText('Data da compra'), { target: { value: '2026-12-10' } })
     fireEvent.change(within(form).getByLabelText('Parcelas'), { target: { value: '10' } })
-    fireEvent.change(within(form).getByLabelText('O valor informado é'), { target: { value: 'INSTALLMENT' } })
+    await chooseOption(within(form).getByLabelText('O valor informado é'), 'INSTALLMENT')
     fireEvent.change(within(form).getByLabelText('Parcela atual'), { target: { value: '8' } })
     fireEvent.change(within(form).getByLabelText('Valor da parcela'), { target: { value: '100000' } })
     expect(within(form).getByLabelText('Data da parcela atual')).toBeTruthy()
@@ -258,7 +258,7 @@ describe('planilha de despesas', () => {
     renderPage(fakeExpensesGateway({ listCards: vi.fn(async () => []) }))
     fireEvent.click(await screen.findByRole('button', { name: 'Nova despesa' }))
     const form = await screen.findByRole('form', { name: 'Nova despesa' })
-    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'CREDIT' } })
+    await chooseOption(within(form).getByLabelText('Forma de pagamento'), 'CREDIT')
 
     expect(await within(form).findByText(/Você ainda não tem cartão cadastrado/)).toBeTruthy()
     expect(within(form).getByRole('link', { name: 'Cadastrar cartão' }).getAttribute('href')).toBe('/cartoes')
@@ -268,7 +268,7 @@ describe('planilha de despesas', () => {
     renderPage(fakeExpensesGateway({ listCards: vi.fn().mockRejectedValue(new Error('falha')) }))
     fireEvent.click(await screen.findByRole('button', { name: 'Nova despesa' }))
     const form = await screen.findByRole('form', { name: 'Nova despesa' })
-    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'CREDIT' } })
+    await chooseOption(within(form).getByLabelText('Forma de pagamento'), 'CREDIT')
 
     expect(await within(form).findByText(/Não foi possível carregar seus cartões/)).toBeTruthy()
   })
