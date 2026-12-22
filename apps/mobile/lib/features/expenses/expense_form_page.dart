@@ -329,24 +329,22 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                       gap,
                     ],
                     if (_usesCard && _cardsFor(state.cards).isNotEmpty) ...[
-                      DropdownButtonFormField<String?>(
-                        initialValue: _cardId ?? _cardFromDraft(state.cards),
-                        decoration: InputDecoration(
-                          labelText: 'Cartão',
-                          errorText: fieldErrors['cardId'],
-                          helperText:
-                              'Com cartão, as parcelas vencem nas '
-                              'datas da fatura.',
-                        ),
-                        items: [
-                          const DropdownMenuItem<String?>(
+                      SpendlySelectField<String?>(
+                        label: 'Cartão',
+                        value: _cardId ?? _cardFromDraft(state.cards),
+                        errorText: fieldErrors['cardId'],
+                        helperText:
+                            'Com cartão, as parcelas vencem nas '
+                            'datas da fatura.',
+                        options: [
+                          const SelectOption<String?>(
                             value: null,
-                            child: Text('Sem cartão'),
+                            label: 'Sem cartão',
                           ),
                           for (final card in _cardsFor(state.cards))
-                            DropdownMenuItem<String?>(
+                            SelectOption<String?>(
                               value: card.id,
-                              child: Text(cardLabel(card)),
+                              label: cardLabel(card),
                             ),
                         ],
                         onChanged: enabled
@@ -364,23 +362,21 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                       onTap: enabled && !locked ? _pickDate : null,
                     ),
                     gap,
-                    DropdownButtonFormField<int>(
-                      initialValue: _installmentCount,
-                      decoration: InputDecoration(
-                        labelText: 'Parcelas',
-                        helperText: 'A 1ª parcela vence na data da compra.',
-                        errorText: fieldErrors['installmentCount'],
-                      ),
-                      items: [
+                    SpendlySelectField<int>(
+                      label: 'Parcelas',
+                      value: _installmentCount,
+                      helperText: 'A 1ª parcela vence na data da compra.',
+                      errorText: fieldErrors['installmentCount'],
+                      options: [
                         for (var count = 1; count <= _maxInstallments; count++)
-                          DropdownMenuItem(
+                          SelectOption(
                             value: count,
-                            child: Text(count == 1 ? 'À vista' : '${count}x'),
+                            label: count == 1 ? 'À vista' : '${count}x',
                           ),
                       ],
                       onChanged: enabled && !locked && !_recurring
                           ? (count) => setState(() {
-                              _installmentCount = count ?? 1;
+                              _installmentCount = count;
                               if (_firstInstallmentNumber > _installmentCount) {
                                 _firstInstallmentNumber = 1;
                               }
@@ -389,48 +385,39 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                     ),
                     gap,
                     if (_isInstallmentPurchase) ...[
-                      DropdownButtonFormField<bool>(
-                        initialValue: _amountIsInstallment,
-                        decoration: const InputDecoration(
-                          labelText: 'O valor informado é',
-                          helperText:
-                              'Se for o da parcela, o total é calculado pelo '
-                              'número de parcelas.',
-                        ),
-                        items: const [
-                          DropdownMenuItem(
-                            value: false,
-                            child: Text('Total da compra'),
-                          ),
-                          DropdownMenuItem(
+                      SpendlySelectField<bool>(
+                        label: 'O valor informado é',
+                        value: _amountIsInstallment,
+                        helperText:
+                            'Se for o da parcela, o total é calculado pelo '
+                            'número de parcelas.',
+                        options: const [
+                          SelectOption(value: false, label: 'Total da compra'),
+                          SelectOption(
                             value: true,
-                            child: Text('Valor de cada parcela'),
+                            label: 'Valor de cada parcela',
                           ),
                         ],
                         onChanged: enabled && !locked
-                            ? (value) => setState(
-                                () => _amountIsInstallment = value ?? false,
-                              )
+                            ? (value) =>
+                                  setState(() => _amountIsInstallment = value)
                             : null,
                       ),
                       gap,
-                      DropdownButtonFormField<int>(
-                        key: ValueKey('first-$_installmentCount'),
-                        initialValue: _firstInstallmentNumber,
-                        decoration: InputDecoration(
-                          labelText: 'Parcela atual',
-                          helperText:
-                              'Em qual parcela você está. Só da atual em '
-                              'diante é lançado.',
-                          errorText: fieldErrors['firstInstallmentNumber'],
-                        ),
-                        items: [
+                      SpendlySelectField<int>(
+                        label: 'Parcela atual',
+                        value: _firstInstallmentNumber,
+                        helperText:
+                            'Em qual parcela você está. Só da atual em '
+                            'diante é lançado.',
+                        errorText: fieldErrors['firstInstallmentNumber'],
+                        options: [
                           for (var n = 1; n <= _installmentCount; n++)
-                            DropdownMenuItem(value: n, child: Text('$n')),
+                            SelectOption(value: n, label: '$n'),
                         ],
                         onChanged: enabled && !locked
                             ? (value) => setState(
-                                () => _firstInstallmentNumber = value ?? 1,
+                                () => _firstInstallmentNumber = value,
                               )
                             : null,
                       ),

@@ -92,11 +92,11 @@ void main() {
     await tester.ensureVisible(find.bySemanticsLabel('Verde'));
     await tester.tap(find.bySemanticsLabel('Verde'));
     await tester.pump();
-    await tester.tap(find.byType(DropdownButtonFormField<int>).first);
+    await tester.tap(find.text('Dia de fechamento'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Dia 10').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(DropdownButtonFormField<int>).last);
+    await tester.tap(find.text('Dia de vencimento'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Dia 3').last);
     await tester.pumpAndSettle();
