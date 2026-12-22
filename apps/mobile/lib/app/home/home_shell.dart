@@ -213,8 +213,13 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                         onChanged: (month) => setState(() => _month = month),
                       ),
                     ),
-                    const Spacer(),
-                    const ProfileSelector(compact: true),
+                    const SizedBox(width: SpendlySpacing.sm),
+                    const Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: ProfileSelector(compact: true),
+                      ),
+                    ),
                   ],
                 ),
               )

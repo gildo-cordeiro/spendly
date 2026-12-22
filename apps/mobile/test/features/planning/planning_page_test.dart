@@ -38,6 +38,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> openAdjust(WidgetTester tester) async {
+    await tester.tap(find.text('Ajustar percentuais'));
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('mostra renda e teto vindos da API e salva o 50/30/20 padrão', (
     tester,
   ) async {
@@ -47,15 +52,15 @@ void main() {
 
     await pumpPage(tester);
     expect(find.text('Planejamento de Dezembro de 2026'), findsOneWidget);
-    expect(find.text('Renda do mês (soma das receitas)'), findsOneWidget);
+    expect(find.text('Renda do mês'), findsOneWidget);
+    expect(find.text('soma das receitas'), findsOneWidget);
     expect(find.text('R\$ 5.000,00'), findsOneWidget);
-    expect(
-      find.text('Teto de gastos (necessidades + desejos)'),
-      findsOneWidget,
-    );
+    expect(find.text('Teto de gastos'), findsOneWidget);
     expect(find.text('R\$ 4.000,00'), findsOneWidget);
     expect(find.widgetWithText(TextFormField, 'Renda do mês'), findsNothing);
+    expect(find.text('Salvar planejamento'), findsNothing);
 
+    await openAdjust(tester);
     await tester.tap(find.text('Salvar planejamento'));
     await tester.pumpAndSettle();
 
@@ -73,6 +78,7 @@ void main() {
     api.on('PUT /v1/plans/2026-12', (_) => (200, planJson()));
 
     await pumpPage(tester);
+    await openAdjust(tester);
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Necessidades'),
       '60',
@@ -103,6 +109,7 @@ void main() {
       ..on('PUT /v1/plans/2026-12', (_) => (200, planJson()));
 
     await pumpPage(tester);
+    await openAdjust(tester);
     await tester.tap(find.text('Repetir do mês anterior'));
     await tester.pumpAndSettle();
     expect(
