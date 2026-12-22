@@ -26,10 +26,7 @@ void main() {
         value: repository,
         child: MaterialApp(
           theme: SpendlyTheme.light(),
-          home: IncomeFormPage(
-            initialDate: Date(2026, 12, 14),
-            income: income,
-          ),
+          home: IncomeFormPage(initialDate: Date(2026, 12, 14), income: income),
         ),
       ),
     );

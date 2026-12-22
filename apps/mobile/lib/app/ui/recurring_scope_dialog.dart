@@ -17,9 +17,8 @@ Future<RecurringChoice?> askRecurringChoice(
           child: const Text('Só esta'),
         ),
         SimpleDialogOption(
-          onPressed: () => Navigator.of(
-            dialogContext,
-          ).pop(RecurringChoice.thisAndFollowing),
+          onPressed: () =>
+              Navigator.of(dialogContext).pop(RecurringChoice.thisAndFollowing),
           child: const Text('Esta e as seguintes'),
         ),
         SimpleDialogOption(
