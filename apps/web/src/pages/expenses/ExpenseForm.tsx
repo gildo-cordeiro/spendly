@@ -61,7 +61,7 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
     categoryOptions.push({ value: expense.category.id, label: `${expense.category.name} (arquivada)` })
   }
 
-  const usesCard = paymentMethod === 'CREDIT'
+  const usesCard = paymentMethod === 'CREDIT' && !recurring
   const cardOptions = (cards ?? [])
     .filter((card) => !card.archived)
     .map((card) => ({ value: card.id, label: cardLabel(card) }))

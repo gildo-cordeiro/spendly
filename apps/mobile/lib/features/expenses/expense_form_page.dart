@@ -95,7 +95,7 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
   late bool _recurring = widget.expense?.recurring ?? false;
   late String? _cardId = widget.expense?.card?.id;
 
-  bool get _usesCard => _paymentMethod == 'CREDIT';
+  bool get _usesCard => _paymentMethod == 'CREDIT' && !_recurring;
 
   bool get _hasPaidInstallments =>
       widget.expense?.installments.any((installment) => installment.paid) ??

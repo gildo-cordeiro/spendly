@@ -231,22 +231,6 @@ describe('planilha de despesas', () => {
     expect(await within(form).findByText(/Não foi possível carregar seus cartões/)).toBeTruthy()
   })
 
-  it('mantém o campo Cartão com a despesa fixa ligada', async () => {
-    const gateway = renderPage()
-    fireEvent.click(await screen.findByRole('button', { name: 'Nova despesa' }))
-    const form = await screen.findByRole('form', { name: 'Nova despesa' })
-    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'CREDIT' } })
-    fireEvent.click(within(form).getByLabelText(/Despesa fixa/))
-    fireEvent.change(await within(form).findByLabelText('Cartão'), { target: { value: nubank.id } })
-    fireEvent.change(within(form).getByLabelText('Descrição'), { target: { value: 'Streaming' } })
-    fireEvent.change(within(form).getByLabelText('Valor total'), { target: { value: '3990' } })
-    fireEvent.change(within(form).getByLabelText('Categoria'), { target: { value: food.id } })
-    fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
-
-    await waitFor(() => expect(gateway.createExpense).toHaveBeenCalled())
-    expect(gateway.createExpense).toHaveBeenCalledWith(expect.objectContaining({ recurring: true, cardId: nubank.id }))
-  })
-
   it('mostra nos campos os erros de validação da API', async () => {
     const createExpense = vi.fn().mockRejectedValue(
       new ApiError({

@@ -1,7 +1,5 @@
 package app.spendly.api.expense.service
 
-import app.spendly.api.card.domain.Card
-import app.spendly.api.card.domain.InvoiceCalendar
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -22,18 +20,6 @@ object InstallmentPlan {
             )
         }
     }
-
-    fun forPurchase(totalCents: Long, count: Int, purchaseDate: LocalDate, card: Card?): List<PlannedInstallment> =
-        if (card == null) {
-            of(totalCents, count, purchaseDate)
-        } else {
-            of(
-                totalCents,
-                count,
-                InvoiceCalendar.firstDueDate(purchaseDate, card.closingDay, card.dueDay),
-                card.dueDay,
-            )
-        }
 
     private fun dueDateOf(firstDueDate: LocalDate, dueDay: Int?, number: Int): LocalDate {
         if (dueDay == null) return firstDueDate.plusMonths(number - 1L)

@@ -1,6 +1,5 @@
 package app.spendly.api.recurring.service
 
-import app.spendly.api.card.repository.CardRepository
 import app.spendly.api.config.UserTimeZone
 import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
@@ -17,7 +16,6 @@ import app.spendly.api.sharedaccount.domain.Ownership
 import java.time.Instant
 import java.time.YearMonth
 import org.slf4j.LoggerFactory
-import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.TransactionDefinition
@@ -27,7 +25,6 @@ import org.springframework.transaction.support.TransactionTemplate
 @Service
 class FixedExpenseService(
     private val recurring: RecurringExpenseRepository,
-    private val cards: CardRepository,
     private val expenses: ExpenseRepository,
     private val installments: ExpenseInstallmentRepository,
     private val occurrences: RecurringOccurrences,
@@ -93,7 +90,6 @@ class FixedExpenseService(
 
     private fun createOccurrence(fixed: RecurringExpense, month: YearMonth, owner: Ownership, now: Instant) {
         if (!occurrences.claim(RecurringOccurrences.Kind.EXPENSE, fixed.id, month)) return
-        val card = fixed.cardId?.let(cards::findByIdOrNull)
         val details = ExpenseDetails(
             description = fixed.description,
             amountCents = fixed.amountCents,
@@ -101,14 +97,12 @@ class FixedExpenseService(
             paymentMethod = fixed.paymentMethod,
             date = fixed.dueDateIn(month),
             installmentCount = 1,
-            cardId = card?.id,
         )
         val expense = Expense(fixed.userId, details, now, owner.sharedAccountId)
         expense.linkToRecurring(fixed.id)
         expenses.save(expense)
         installments.saveAll(
-            InstallmentPlan.forPurchase(expense.amountCents, 1, expense.date, card)
-                .map { ExpenseInstallment(expense.id, it) },
+            InstallmentPlan.of(expense.amountCents, 1, expense.date).map { ExpenseInstallment(expense.id, it) },
         )
     }
 
@@ -119,7 +113,6 @@ class FixedExpenseService(
             categoryId = expense.categoryId,
             paymentMethod = expense.paymentMethod,
             dayOfMonth = expense.date.dayOfMonth,
-            cardId = expense.cardId,
         )
         val saved = recurring.save(
             RecurringExpense(expense.registeredBy, details, Instant.now(), YearMonth.from(expense.date), owner.sharedAccountId),
@@ -147,7 +140,6 @@ class FixedExpenseService(
             categoryId = expense.categoryId,
             paymentMethod = expense.paymentMethod,
             dayOfMonth = if (sameDay) fixed.dayOfMonth else expense.date.dayOfMonth,
-            cardId = expense.cardId,
         )
     }
 }
