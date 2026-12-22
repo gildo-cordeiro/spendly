@@ -13,6 +13,13 @@
  */
 import { parseDate, serializeDate } from '../runtime';
 /**
+ * @export
+ */
+export const IncomeRequestRecurringScopeEnum = {
+    This: 'THIS',
+    ThisAndFollowing: 'THIS_AND_FOLLOWING',
+};
+/**
  * Check if a given object implements the IncomeRequest interface.
  */
 export function instanceOfIncomeRequest(value) {
@@ -37,6 +44,7 @@ export function IncomeRequestFromJSONTyped(json, ignoreDiscriminator) {
         'date': (json['date'] == null ? json['date'] : parseDate(json['date'])),
         'description': json['description'],
         'recurring': json['recurring'] == null ? undefined : json['recurring'],
+        'recurringScope': json['recurringScope'] == null ? undefined : json['recurringScope'],
         'referenceMonth': json['referenceMonth'] == null ? undefined : json['referenceMonth'],
     };
 }
@@ -53,6 +61,7 @@ export function IncomeRequestToJSONTyped(value, ignoreDiscriminator = false) {
         'date': value['date'] == null ? value['date'] : serializeDate(value['date']),
         'description': value['description'],
         'recurring': value['recurring'],
+        'recurringScope': value['recurringScope'],
         'referenceMonth': value['referenceMonth'],
     };
 }

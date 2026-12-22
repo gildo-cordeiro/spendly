@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:spendly_api/src/model/date.dart';
+import 'package:built_collection/built_collection.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -17,6 +18,7 @@ part 'income_request.g.dart';
 /// * [date] - Data em que a receita entrou
 /// * [description] 
 /// * [recurring] - Receita fixa, que se repete todo mês; sem o campo, a alteração mantém o que já existe
+/// * [recurringScope] - Só na alteração de uma receita fixa (com recurring verdadeiro): THIS muda apenas este lançamento; THIS_AND_FOLLOWING muda este, a fixa (meses ainda não abertos) e os lançamentos seguintes já gerados. Meses anteriores nunca mudam. Ausente equivale a THIS_AND_FOLLOWING.
 /// * [referenceMonth] - Mês do orçamento a que a receita pertence; sem ele, vale o mês da data
 @BuiltValue()
 abstract class IncomeRequest implements Built<IncomeRequest, IncomeRequestBuilder> {
@@ -38,6 +40,11 @@ abstract class IncomeRequest implements Built<IncomeRequest, IncomeRequestBuilde
   /// Receita fixa, que se repete todo mês; sem o campo, a alteração mantém o que já existe
   @BuiltValueField(wireName: r'recurring')
   bool? get recurring;
+
+  /// Só na alteração de uma receita fixa (com recurring verdadeiro): THIS muda apenas este lançamento; THIS_AND_FOLLOWING muda este, a fixa (meses ainda não abertos) e os lançamentos seguintes já gerados. Meses anteriores nunca mudam. Ausente equivale a THIS_AND_FOLLOWING.
+  @BuiltValueField(wireName: r'recurringScope')
+  IncomeRequestRecurringScopeEnum? get recurringScope;
+  // enum recurringScopeEnum {  THIS,  THIS_AND_FOLLOWING,  };
 
   /// Mês do orçamento a que a receita pertence; sem ele, vale o mês da data
   @BuiltValueField(wireName: r'referenceMonth')
@@ -93,6 +100,13 @@ class _$IncomeRequestSerializer implements PrimitiveSerializer<IncomeRequest> {
       yield serializers.serialize(
         object.recurring,
         specifiedType: const FullType(bool),
+      );
+    }
+    if (object.recurringScope != null) {
+      yield r'recurringScope';
+      yield serializers.serialize(
+        object.recurringScope,
+        specifiedType: const FullType(IncomeRequestRecurringScopeEnum),
       );
     }
     if (object.referenceMonth != null) {
@@ -162,6 +176,14 @@ class _$IncomeRequestSerializer implements PrimitiveSerializer<IncomeRequest> {
           if (valueDes == null) continue;
           result.recurring = valueDes;
           break;
+        case r'recurringScope':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(IncomeRequestRecurringScopeEnum),
+          ) as IncomeRequestRecurringScopeEnum?;
+          if (valueDes == null) continue;
+          result.recurringScope = valueDes;
+          break;
         case r'referenceMonth':
           final valueDes = serializers.deserialize(
             value,
@@ -199,4 +221,20 @@ class _$IncomeRequestSerializer implements PrimitiveSerializer<IncomeRequest> {
   }
 }
 
+
+/// Só na alteração de uma receita fixa (com recurring verdadeiro): THIS muda apenas este lançamento; THIS_AND_FOLLOWING muda este, a fixa (meses ainda não abertos) e os lançamentos seguintes já gerados. Meses anteriores nunca mudam. Ausente equivale a THIS_AND_FOLLOWING.
+class IncomeRequestRecurringScopeEnum extends EnumClass {
+
+  @BuiltValueEnumConst(wireName: r'THIS')
+  static const IncomeRequestRecurringScopeEnum THIS = _$incomeRequestRecurringScopeEnum_THIS;
+  @BuiltValueEnumConst(wireName: r'THIS_AND_FOLLOWING')
+  static const IncomeRequestRecurringScopeEnum THIS_AND_FOLLOWING = _$incomeRequestRecurringScopeEnum_THIS_AND_FOLLOWING;
+
+  static Serializer<IncomeRequestRecurringScopeEnum> get serializer => _$incomeRequestRecurringScopeEnumSerializer;
+
+  const IncomeRequestRecurringScopeEnum._(String name): super(name);
+
+  static BuiltSet<IncomeRequestRecurringScopeEnum> get values => _$incomeRequestRecurringScopeEnumValues;
+  static IncomeRequestRecurringScopeEnum valueOf(String name) => _$incomeRequestRecurringScopeEnumValueOf(name);
+}
 

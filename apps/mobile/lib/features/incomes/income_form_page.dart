@@ -71,8 +71,21 @@ class _IncomeFormViewState extends State<IncomeFormView> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) {
+      return;
+    }
+    IncomeRequestRecurringScopeEnum? scope;
+    if (widget.income?.recurring == true && _recurring) {
+      final choice = await askRecurringChoice(context, noun: 'receita');
+      if (choice == null || !mounted) {
+        return;
+      }
+      scope = choice == RecurringChoice.onlyThis
+          ? IncomeRequestRecurringScopeEnum.THIS
+          : IncomeRequestRecurringScopeEnum.THIS_AND_FOLLOWING;
+    }
+    if (!mounted) {
       return;
     }
     context.read<IncomeFormCubit>().submit(
@@ -82,7 +95,8 @@ class _IncomeFormViewState extends State<IncomeFormView> {
           ..amountCents = _amountCents
           ..date = _date
           ..categoryId = _categoryId
-          ..recurring = _recurring,
+          ..recurring = _recurring
+          ..recurringScope = scope,
       ),
     );
   }

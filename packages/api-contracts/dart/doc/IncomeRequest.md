@@ -13,6 +13,7 @@ Name | Type | Description | Notes
 **date** | [**Date**](Date.md) | Data em que a receita entrou | 
 **description** | **String** |  | 
 **recurring** | **bool** | Receita fixa, que se repete todo mês; sem o campo, a alteração mantém o que já existe | [optional] 
+**recurringScope** | **String** | Só na alteração de uma receita fixa (com recurring verdadeiro): THIS muda apenas este lançamento; THIS_AND_FOLLOWING muda este, a fixa (meses ainda não abertos) e os lançamentos seguintes já gerados. Meses anteriores nunca mudam. Ausente equivale a THIS_AND_FOLLOWING. | [optional] 
 **referenceMonth** | **String** | Mês do orçamento a que a receita pertence; sem ele, vale o mês da data | [optional] 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

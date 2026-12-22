@@ -2939,6 +2939,15 @@ components:
             \ lançamento de cada mês e usa a fixa na previsão de compromissos do Resumo.\
             \ Ausente: na criação equivale a falso e na alteração mantém o estado\
             \ atual."
+        recurringScope:
+          type: string
+          description: "Só na alteração de uma despesa fixa (com recurring verdadeiro):\
+            \ THIS muda apenas este lançamento; THIS_AND_FOLLOWING muda este, a fixa\
+            \ (meses ainda não abertos) e os lançamentos seguintes já gerados sem\
+            \ parcela paga. Meses anteriores nunca mudam. Ausente equivale a THIS_AND_FOLLOWING."
+          enum:
+          - THIS
+          - THIS_AND_FOLLOWING
       required:
       - amountCents
       - categoryId
@@ -3182,6 +3191,15 @@ components:
           type: boolean
           description: "Receita fixa, que se repete todo mês; sem o campo, a alteraç\
             ão mantém o que já existe"
+        recurringScope:
+          type: string
+          description: "Só na alteração de uma receita fixa (com recurring verdadeiro):\
+            \ THIS muda apenas este lançamento; THIS_AND_FOLLOWING muda este, a fixa\
+            \ (meses ainda não abertos) e os lançamentos seguintes já gerados. Meses\
+            \ anteriores nunca mudam. Ausente equivale a THIS_AND_FOLLOWING."
+          enum:
+          - THIS
+          - THIS_AND_FOLLOWING
         referenceMonth:
           type: string
           description: "Mês do orçamento a que a receita pertence; sem ele, vale o\

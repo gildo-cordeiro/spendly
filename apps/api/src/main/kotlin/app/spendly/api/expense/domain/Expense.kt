@@ -1,6 +1,7 @@
 package app.spendly.api.expense.domain
 
 import app.spendly.api.persistence.UuidEntity
+import app.spendly.api.recurring.domain.RecurringScope
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
@@ -99,4 +100,5 @@ data class ExpenseDetails(
     val installmentCount: Int,
     val recurring: Boolean? = null,
     val cardId: UUID? = null,
+    val recurringScope: RecurringScope? = null,
 )

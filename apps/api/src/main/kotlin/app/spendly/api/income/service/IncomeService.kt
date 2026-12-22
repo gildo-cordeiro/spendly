@@ -41,7 +41,7 @@ class IncomeService(
         val income = find(owner, id)
         ensureUsableCategory(owner, details.categoryId, current = income.categoryId)
         income.update(details, Instant.now())
-        fixedIncomes.sync(owner, income, details.recurring)
+        fixedIncomes.sync(owner, income, details.recurring, details.recurringScope)
         return income
     }
 

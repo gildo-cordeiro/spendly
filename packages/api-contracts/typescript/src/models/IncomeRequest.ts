@@ -40,10 +40,25 @@ export interface IncomeRequest {
      */
     recurring?: boolean;
     /**
+     * Só na alteração de uma receita fixa (com recurring verdadeiro): THIS muda apenas este lançamento; THIS_AND_FOLLOWING muda este, a fixa (meses ainda não abertos) e os lançamentos seguintes já gerados. Meses anteriores nunca mudam. Ausente equivale a THIS_AND_FOLLOWING.
+     */
+    recurringScope?: IncomeRequestRecurringScopeEnum;
+    /**
      * Mês do orçamento a que a receita pertence; sem ele, vale o mês da data
      */
     referenceMonth?: string;
 }
+
+
+/**
+ * @export
+ */
+export const IncomeRequestRecurringScopeEnum = {
+    This: 'THIS',
+    ThisAndFollowing: 'THIS_AND_FOLLOWING',
+} as const;
+export type IncomeRequestRecurringScopeEnum = typeof IncomeRequestRecurringScopeEnum[keyof typeof IncomeRequestRecurringScopeEnum];
+
 
 /**
  * Check if a given object implements the IncomeRequest interface.
@@ -70,6 +85,7 @@ export function IncomeRequestFromJSONTyped(json: any, ignoreDiscriminator: boole
         'date': (json['date'] == null ? json['date'] : parseDate(json['date'])),
         'description': json['description'],
         'recurring': json['recurring'] == null ? undefined : json['recurring'],
+        'recurringScope': json['recurringScope'] == null ? undefined : json['recurringScope'],
         'referenceMonth': json['referenceMonth'] == null ? undefined : json['referenceMonth'],
     };
 }
@@ -90,6 +106,7 @@ export function IncomeRequestToJSONTyped(value?: IncomeRequest | null, ignoreDis
         'date': value['date'] == null ? value['date'] : serializeDate(value['date']),
         'description': value['description'],
         'recurring': value['recurring'],
+        'recurringScope': value['recurringScope'],
         'referenceMonth': value['referenceMonth'],
     };
 }

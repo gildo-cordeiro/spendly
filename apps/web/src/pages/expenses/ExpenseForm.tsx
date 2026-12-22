@@ -5,6 +5,7 @@ import { ApiError, failureMessages } from '../../api/apiFailure'
 import { Alert, Button, MoneyInput, Select, TextInput } from '../../components/ui'
 import { fromIsoDate, toIsoDate } from '../../lib/dates'
 import { ProfileContext } from '../../profile/profileContext'
+import { type RecurringChoice, RecurringScopeDialog } from '../recurring/RecurringScopeDialog'
 import { cardLabel } from '../cards/cardLabels'
 import { isPaymentMethod, paymentMethodOptions } from './expenseLabels'
 
@@ -47,6 +48,7 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string>()
   const [submitting, setSubmitting] = useState(false)
+  const [pending, setPending] = useState<ExpenseRequest>()
   const titleRef = useRef<HTMLHeadingElement>(null)
   const profileState = use(ProfileContext)
 
@@ -98,19 +100,33 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
       return
     }
 
+    const request: ExpenseRequest = {
+      description: description.trim(),
+      amountCents,
+      categoryId,
+      paymentMethod,
+      date: parsedDate,
+      installmentCount: count,
+      recurring,
+      cardId: usesCard && cardId !== '' ? cardId : undefined,
+    }
+    if (expense?.recurring && recurring) {
+      setPending(request)
+      return
+    }
+    await send(request)
+  }
+
+  async function choose(request: ExpenseRequest, choice: RecurringChoice) {
+    await send({ ...request, recurringScope: choice })
+  }
+
+  async function send(request: ExpenseRequest) {
     setSubmitting(true)
     try {
-      await onSubmit({
-        description: description.trim(),
-        amountCents,
-        categoryId,
-        paymentMethod,
-        date: parsedDate,
-        installmentCount: count,
-        recurring,
-        cardId: usesCard && cardId !== '' ? cardId : undefined,
-      })
+      await onSubmit(request)
     } catch (error) {
+      setPending(undefined)
       setSubmitting(false)
       if (error instanceof ApiError && error.failure.kind === 'validation') {
         const fromApi: FieldErrors = {}
@@ -127,7 +143,16 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
 
   const title = expense ? 'Editar despesa' : 'Nova despesa'
   return (
-    <form className="flex flex-col gap-5" onSubmit={handleSubmit} aria-label={title} noValidate>
+    <>
+    {pending && (
+      <RecurringScopeDialog
+        noun="despesa"
+        busy={submitting}
+        onChoose={(choice) => void choose(pending, choice)}
+        onCancel={() => setPending(undefined)}
+      />
+    )}
+    <form className={pending ? 'hidden' : 'flex flex-col gap-5'} onSubmit={handleSubmit} aria-label={title} noValidate>
       <h2 ref={titleRef} className="text-lg font-semibold tracking-tight outline-none" tabIndex={-1}>
         {title}
       </h2>
@@ -249,6 +274,7 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
         </Button>
       </div>
     </form>
+    </>
   )
 }
 

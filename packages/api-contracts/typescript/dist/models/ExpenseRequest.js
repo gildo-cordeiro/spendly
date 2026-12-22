@@ -13,7 +13,7 @@
  * Do not edit the class manually.
  */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ExpenseRequestPaymentMethodEnum = void 0;
+exports.ExpenseRequestRecurringScopeEnum = exports.ExpenseRequestPaymentMethodEnum = void 0;
 exports.instanceOfExpenseRequest = instanceOfExpenseRequest;
 exports.ExpenseRequestFromJSON = ExpenseRequestFromJSON;
 exports.ExpenseRequestFromJSONTyped = ExpenseRequestFromJSONTyped;
@@ -29,6 +29,13 @@ exports.ExpenseRequestPaymentMethodEnum = {
     Pix: 'PIX',
     Cash: 'CASH',
     Other: 'OTHER',
+};
+/**
+ * @export
+ */
+exports.ExpenseRequestRecurringScopeEnum = {
+    This: 'THIS',
+    ThisAndFollowing: 'THIS_AND_FOLLOWING',
 };
 /**
  * Check if a given object implements the ExpenseRequest interface.
@@ -64,6 +71,7 @@ function ExpenseRequestFromJSONTyped(json, ignoreDiscriminator) {
         'installmentCount': json['installmentCount'],
         'paymentMethod': json['paymentMethod'],
         'recurring': json['recurring'] == null ? undefined : json['recurring'],
+        'recurringScope': json['recurringScope'] == null ? undefined : json['recurringScope'],
     };
 }
 function ExpenseRequestToJSON(json) {
@@ -82,5 +90,6 @@ function ExpenseRequestToJSONTyped(value, ignoreDiscriminator = false) {
         'installmentCount': value['installmentCount'],
         'paymentMethod': value['paymentMethod'],
         'recurring': value['recurring'],
+        'recurringScope': value['recurringScope'],
     };
 }

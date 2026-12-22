@@ -21,6 +21,7 @@ part 'expense_request.g.dart';
 /// * [installmentCount] - Número de parcelas; 1 é compra à vista. A 1ª vence na data da compra e as demais nos meses seguintes; o resto da divisão em centavos fica na 1ª.
 /// * [paymentMethod] - Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
 /// * [recurring] - Despesa fixa: repete todo mês, sem parcelas. A API gera o lançamento de cada mês e usa a fixa na previsão de compromissos do Resumo. Ausente: na criação equivale a falso e na alteração mantém o estado atual.
+/// * [recurringScope] - Só na alteração de uma despesa fixa (com recurring verdadeiro): THIS muda apenas este lançamento; THIS_AND_FOLLOWING muda este, a fixa (meses ainda não abertos) e os lançamentos seguintes já gerados sem parcela paga. Meses anteriores nunca mudam. Ausente equivale a THIS_AND_FOLLOWING.
 @BuiltValue()
 abstract class ExpenseRequest implements Built<ExpenseRequest, ExpenseRequestBuilder> {
   /// Valor total da compra em centavos
@@ -53,6 +54,11 @@ abstract class ExpenseRequest implements Built<ExpenseRequest, ExpenseRequestBui
   /// Despesa fixa: repete todo mês, sem parcelas. A API gera o lançamento de cada mês e usa a fixa na previsão de compromissos do Resumo. Ausente: na criação equivale a falso e na alteração mantém o estado atual.
   @BuiltValueField(wireName: r'recurring')
   bool? get recurring;
+
+  /// Só na alteração de uma despesa fixa (com recurring verdadeiro): THIS muda apenas este lançamento; THIS_AND_FOLLOWING muda este, a fixa (meses ainda não abertos) e os lançamentos seguintes já gerados sem parcela paga. Meses anteriores nunca mudam. Ausente equivale a THIS_AND_FOLLOWING.
+  @BuiltValueField(wireName: r'recurringScope')
+  ExpenseRequestRecurringScopeEnum? get recurringScope;
+  // enum recurringScopeEnum {  THIS,  THIS_AND_FOLLOWING,  };
 
   ExpenseRequest._();
 
@@ -119,6 +125,13 @@ class _$ExpenseRequestSerializer implements PrimitiveSerializer<ExpenseRequest> 
       yield serializers.serialize(
         object.recurring,
         specifiedType: const FullType(bool),
+      );
+    }
+    if (object.recurringScope != null) {
+      yield r'recurringScope';
+      yield serializers.serialize(
+        object.recurringScope,
+        specifiedType: const FullType(ExpenseRequestRecurringScopeEnum),
       );
     }
   }
@@ -202,6 +215,14 @@ class _$ExpenseRequestSerializer implements PrimitiveSerializer<ExpenseRequest> 
           if (valueDes == null) continue;
           result.recurring = valueDes;
           break;
+        case r'recurringScope':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(ExpenseRequestRecurringScopeEnum),
+          ) as ExpenseRequestRecurringScopeEnum?;
+          if (valueDes == null) continue;
+          result.recurringScope = valueDes;
+          break;
         default:
           unhandled.add(key);
           unhandled.add(value);
@@ -252,5 +273,21 @@ class ExpenseRequestPaymentMethodEnum extends EnumClass {
 
   static BuiltSet<ExpenseRequestPaymentMethodEnum> get values => _$expenseRequestPaymentMethodEnumValues;
   static ExpenseRequestPaymentMethodEnum valueOf(String name) => _$expenseRequestPaymentMethodEnumValueOf(name);
+}
+
+/// Só na alteração de uma despesa fixa (com recurring verdadeiro): THIS muda apenas este lançamento; THIS_AND_FOLLOWING muda este, a fixa (meses ainda não abertos) e os lançamentos seguintes já gerados sem parcela paga. Meses anteriores nunca mudam. Ausente equivale a THIS_AND_FOLLOWING.
+class ExpenseRequestRecurringScopeEnum extends EnumClass {
+
+  @BuiltValueEnumConst(wireName: r'THIS')
+  static const ExpenseRequestRecurringScopeEnum THIS = _$expenseRequestRecurringScopeEnum_THIS;
+  @BuiltValueEnumConst(wireName: r'THIS_AND_FOLLOWING')
+  static const ExpenseRequestRecurringScopeEnum THIS_AND_FOLLOWING = _$expenseRequestRecurringScopeEnum_THIS_AND_FOLLOWING;
+
+  static Serializer<ExpenseRequestRecurringScopeEnum> get serializer => _$expenseRequestRecurringScopeEnumSerializer;
+
+  const ExpenseRequestRecurringScopeEnum._(String name): super(name);
+
+  static BuiltSet<ExpenseRequestRecurringScopeEnum> get values => _$expenseRequestRecurringScopeEnumValues;
+  static ExpenseRequestRecurringScopeEnum valueOf(String name) => _$expenseRequestRecurringScopeEnumValueOf(name);
 }
 

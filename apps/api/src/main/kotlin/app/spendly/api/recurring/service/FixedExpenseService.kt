@@ -11,6 +11,7 @@ import app.spendly.api.expense.repository.ExpenseRepository
 import app.spendly.api.expense.service.InstallmentPlan
 import app.spendly.api.recurring.domain.RecurringExpense
 import app.spendly.api.recurring.domain.RecurringExpenseDetails
+import app.spendly.api.recurring.domain.RecurringScope
 import app.spendly.api.recurring.repository.RecurringExpenseRepository
 import app.spendly.api.sharedaccount.domain.Ownership
 import java.time.Instant
@@ -70,12 +71,13 @@ class FixedExpenseService(
     }
 
     @Transactional
-    fun sync(owner: Ownership, expense: Expense, fixed: Boolean?) {
+    fun sync(owner: Ownership, expense: Expense, fixed: Boolean?, scope: RecurringScope? = null) {
         val linked = expense.recurringExpenseId?.let { recurring.findOwnedForUpdate(it, owner) }
         when {
             fixed == null -> Unit
             fixed && expense.installmentCount != 1 -> throw ApiException(ErrorCode.INVALID_INSTALLMENTS)
-            fixed && linked != null -> linked.update(detailsOf(expense, linked), Instant.now())
+            fixed && linked != null && scope == RecurringScope.THIS -> Unit
+            fixed && linked != null -> updateFromHere(linked, expense)
             fixed -> link(owner, expense)
             linked != null -> stop(linked, expense)
         }
@@ -103,6 +105,37 @@ class FixedExpenseService(
         expenses.save(expense)
         installments.saveAll(
             InstallmentPlan.of(expense.amountCents, 1, expense.date).map { ExpenseInstallment(expense.id, it) },
+        )
+    }
+
+    private fun updateFromHere(fixed: RecurringExpense, expense: Expense) {
+        val now = Instant.now()
+        fixed.update(detailsOf(expense, fixed), now)
+        val followingIds = expenses.findUnpaidAfter(fixed.id, YearMonth.from(expense.date).atEndOfMonth())
+        if (followingIds.isEmpty()) return
+        val replanned = mutableListOf<Expense>()
+        expenses.findAllById(followingIds).forEach { following ->
+            val date = fixed.dueDateIn(YearMonth.from(following.date))
+            if (following.amountCents != fixed.amountCents || following.date != date) replanned.add(following)
+            following.update(
+                ExpenseDetails(
+                    description = fixed.description,
+                    amountCents = fixed.amountCents,
+                    categoryId = fixed.categoryId,
+                    paymentMethod = fixed.paymentMethod,
+                    date = date,
+                    installmentCount = 1,
+                ),
+                now,
+            )
+        }
+        if (replanned.isEmpty()) return
+        installments.deleteByExpenseIdIn(replanned.map { it.id })
+        installments.flush()
+        installments.saveAll(
+            replanned.flatMap { following ->
+                InstallmentPlan.of(following.amountCents, 1, following.date).map { ExpenseInstallment(following.id, it) }
+            },
         )
     }
 

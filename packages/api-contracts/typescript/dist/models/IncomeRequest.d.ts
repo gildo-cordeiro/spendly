@@ -36,10 +36,22 @@ export interface IncomeRequest {
      */
     recurring?: boolean;
     /**
+     * Só na alteração de uma receita fixa (com recurring verdadeiro): THIS muda apenas este lançamento; THIS_AND_FOLLOWING muda este, a fixa (meses ainda não abertos) e os lançamentos seguintes já gerados. Meses anteriores nunca mudam. Ausente equivale a THIS_AND_FOLLOWING.
+     */
+    recurringScope?: IncomeRequestRecurringScopeEnum;
+    /**
      * Mês do orçamento a que a receita pertence; sem ele, vale o mês da data
      */
     referenceMonth?: string;
 }
+/**
+ * @export
+ */
+export declare const IncomeRequestRecurringScopeEnum: {
+    readonly This: "THIS";
+    readonly ThisAndFollowing: "THIS_AND_FOLLOWING";
+};
+export type IncomeRequestRecurringScopeEnum = typeof IncomeRequestRecurringScopeEnum[keyof typeof IncomeRequestRecurringScopeEnum];
 /**
  * Check if a given object implements the IncomeRequest interface.
  */

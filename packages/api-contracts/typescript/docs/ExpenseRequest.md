@@ -14,6 +14,7 @@ Name | Type
 `installmentCount` | number
 `paymentMethod` | string
 `recurring` | boolean
+`recurringScope` | string
 
 ## Example
 
@@ -30,6 +31,7 @@ const example = {
   "installmentCount": 1,
   "paymentMethod": null,
   "recurring": null,
+  "recurringScope": null,
 } satisfies ExpenseRequest
 
 console.log(example)

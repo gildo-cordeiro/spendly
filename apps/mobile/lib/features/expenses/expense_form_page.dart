@@ -107,10 +107,23 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate() ||
         _categoryId == null ||
         _paymentMethod == null) {
+      return;
+    }
+    ExpenseRequestRecurringScopeEnum? scope;
+    if (widget.expense?.recurring == true && _recurring) {
+      final choice = await askRecurringChoice(context, noun: 'despesa');
+      if (choice == null || !mounted) {
+        return;
+      }
+      scope = choice == RecurringChoice.onlyThis
+          ? ExpenseRequestRecurringScopeEnum.THIS
+          : ExpenseRequestRecurringScopeEnum.THIS_AND_FOLLOWING;
+    }
+    if (!mounted) {
       return;
     }
     context.read<ExpenseFormCubit>().submit(
@@ -125,6 +138,7 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
           ..date = _date
           ..installmentCount = _installmentCount
           ..recurring = _recurring
+          ..recurringScope = scope
           ..cardId = _usesCard
               ? _cardId ??
                     _cardFromDraft(context.read<ExpenseFormCubit>().state.cards)

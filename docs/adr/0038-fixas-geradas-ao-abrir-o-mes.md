@@ -30,6 +30,7 @@ A geração das fixas só ia até o mês atual, então uma receita ou despesa fi
 
 - A ocorrência é gravada na primeira abertura do mês, então pagar, editar ou excluir usam os fluxos de sempre; não há
   lançamento "virtual" sem id.
-- Alterar a fixa vale para os meses ainda não abertos; ocorrências já gravadas mantêm seus valores.
+- Alterar a fixa vale para os meses ainda não abertos; ocorrências já gravadas mantêm seus valores, a menos que a
+  edição peça "esta e as seguintes" ([0044](0044-editar-fixa-esta-ou-seguintes.md)).
 - Uma projeção sem gravar nada (calculada em cada leitura) exigiria somar fixas projetadas em todos os agregados
   (resumo, plano, histórico, humor) e um id para a ocorrência; fica como evolução possível.
