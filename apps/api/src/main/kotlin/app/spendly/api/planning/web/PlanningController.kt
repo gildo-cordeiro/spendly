@@ -1,6 +1,7 @@
 package app.spendly.api.planning.web
 
 import app.spendly.api.planning.service.PlanningService
+import app.spendly.api.recurring.service.FixedGeneration
 import app.spendly.api.sharedaccount.domain.Profile
 import app.spendly.api.sharedaccount.service.ProfileResolver
 import app.spendly.api.user.web.userId
@@ -28,7 +29,11 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/plans")
 @Tag(name = "plans")
 @SecurityRequirement(name = "bearerAuth")
-internal class PlanningController(private val planning: PlanningService, private val profiles: ProfileResolver) {
+internal class PlanningController(
+    private val planning: PlanningService,
+    private val profiles: ProfileResolver,
+    private val generation: FixedGeneration,
+) {
 
     @GetMapping(path = ["/{month}"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
@@ -41,8 +46,11 @@ internal class PlanningController(private val planning: PlanningService, private
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable month: YearMonth,
         @RequestParam(defaultValue = "PERSONAL") profile: Profile,
-    ): MonthlyPlanResponse =
-        MonthlyPlanResponse.from(planning.indicators(profiles.resolve(jwt.userId, profile), month))
+    ): MonthlyPlanResponse {
+        val owner = profiles.resolve(jwt.userId, profile)
+        generation.ensureGenerated(owner, month)
+        return MonthlyPlanResponse.from(planning.indicators(owner, month))
+    }
 
     @PutMapping(path = ["/{month}"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
@@ -56,7 +64,11 @@ internal class PlanningController(private val planning: PlanningService, private
         @PathVariable month: YearMonth,
         @Valid @RequestBody request: PlanRequest,
         @RequestParam(defaultValue = "PERSONAL") profile: Profile,
-    ): MonthlyPlanResponse = MonthlyPlanResponse.from(planning.set(profiles.resolve(jwt.userId, profile), month, request.toDetails()))
+    ): MonthlyPlanResponse {
+        val owner = profiles.resolve(jwt.userId, profile)
+        generation.ensureGenerated(owner, month)
+        return MonthlyPlanResponse.from(planning.set(owner, month, request.toDetails()))
+    }
 
     @PostMapping(path = ["/{month}/repeat-previous"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
@@ -68,8 +80,11 @@ internal class PlanningController(private val planning: PlanningService, private
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable month: YearMonth,
         @RequestParam(defaultValue = "PERSONAL") profile: Profile,
-    ): MonthlyPlanResponse =
-        MonthlyPlanResponse.from(planning.repeatPrevious(profiles.resolve(jwt.userId, profile), month))
+    ): MonthlyPlanResponse {
+        val owner = profiles.resolve(jwt.userId, profile)
+        generation.ensureGenerated(owner, month)
+        return MonthlyPlanResponse.from(planning.repeatPrevious(owner, month))
+    }
 
     @DeleteMapping("/{month}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

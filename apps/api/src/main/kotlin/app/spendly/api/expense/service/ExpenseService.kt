@@ -44,7 +44,6 @@ class ExpenseService(
         categoryId: UUID?,
         paymentMethod: PaymentMethod?,
     ): List<MonthlyExpense> {
-        fixedExpenses.generateDue(owner, month)
         val dueInMonth = installments.findDueBetween(owner, month.atDay(1), month.atEndOfMonth())
             .associateBy { it.expenseId }
         if (dueInMonth.isEmpty()) return emptyList()
@@ -60,7 +59,6 @@ class ExpenseService(
 
     @Transactional(readOnly = true)
     fun daily(owner: Ownership, date: LocalDate): List<MonthlyExpense> {
-        fixedExpenses.generateDue(owner)
         val dueOnDate = installments.findDueBetween(owner, date, date).associateBy { it.expenseId }
         val registeredIds = expenses.findIdsRegisteredBetween(
             owner,

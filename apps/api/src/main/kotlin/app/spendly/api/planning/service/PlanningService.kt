@@ -6,7 +6,6 @@ import app.spendly.api.error.ErrorCode
 import app.spendly.api.income.repository.IncomeRepository
 import app.spendly.api.planning.domain.PlanDetails
 import app.spendly.api.planning.repository.MonthlyPlanRepository
-import app.spendly.api.recurring.service.FixedIncomeService
 import app.spendly.api.sharedaccount.domain.Ownership
 import app.spendly.api.summary.service.MonthlySummaryService
 import java.time.Instant
@@ -44,12 +43,10 @@ class PlanningService(
     private val plans: MonthlyPlanRepository,
     private val summaries: MonthlySummaryService,
     private val incomes: IncomeRepository,
-    private val fixedIncomes: FixedIncomeService,
 ) {
 
     @Transactional(readOnly = true)
     fun indicators(owner: Ownership, month: YearMonth): PlanIndicators {
-        fixedIncomes.generateDue(owner, month)
         val income = incomes.totalOfMonth(owner, month)
         val details = plans.findForMonth(owner, month)?.details ?: PlanDetails.DEFAULT
         val spent = summaries.summarize(owner, month).byBudgetGroup.associate { it.group to it.totalCents }

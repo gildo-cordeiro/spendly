@@ -2,6 +2,7 @@ package app.spendly.api.expense.web
 
 import app.spendly.api.expense.domain.PaymentMethod
 import app.spendly.api.expense.service.ExpenseService
+import app.spendly.api.recurring.service.FixedGeneration
 import app.spendly.api.sharedaccount.domain.Profile
 import app.spendly.api.sharedaccount.service.ProfileResolver
 import app.spendly.api.user.web.userId
@@ -35,6 +36,7 @@ internal class ExpenseController(
     private val expenses: ExpenseService,
     private val responses: ExpenseResponses,
     private val profiles: ProfileResolver,
+    private val generation: FixedGeneration,
 ) {
 
     @GetMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
@@ -50,8 +52,11 @@ internal class ExpenseController(
         @RequestParam(required = false) categoryId: UUID?,
         @RequestParam(required = false) paymentMethod: PaymentMethod?,
         @RequestParam(defaultValue = "PERSONAL") profile: Profile,
-    ): List<MonthlyExpenseResponse> =
-        responses.ofMonth(expenses.list(profiles.resolve(jwt.userId, profile), month, categoryId, paymentMethod))
+    ): List<MonthlyExpenseResponse> {
+        val owner = profiles.resolve(jwt.userId, profile)
+        generation.ensureGenerated(owner, month)
+        return responses.ofMonth(expenses.list(owner, month, categoryId, paymentMethod))
+    }
 
     @GetMapping(path = ["/daily"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
@@ -64,8 +69,11 @@ internal class ExpenseController(
         @AuthenticationPrincipal jwt: Jwt,
         @RequestParam date: LocalDate,
         @RequestParam(defaultValue = "PERSONAL") profile: Profile,
-    ): List<MonthlyExpenseResponse> =
-        responses.ofMonth(expenses.daily(profiles.resolve(jwt.userId, profile), date))
+    ): List<MonthlyExpenseResponse> {
+        val owner = profiles.resolve(jwt.userId, profile)
+        generation.ensureGenerated(owner)
+        return responses.ofMonth(expenses.daily(owner, date))
+    }
 
     @PostMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
     @ResponseStatus(HttpStatus.CREATED)

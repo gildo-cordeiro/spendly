@@ -1,5 +1,6 @@
 package app.spendly.api.summary.web
 
+import app.spendly.api.recurring.service.FixedGeneration
 import app.spendly.api.sharedaccount.domain.Profile
 import app.spendly.api.sharedaccount.service.ProfileResolver
 import app.spendly.api.summary.service.MonthlySummaryService
@@ -24,6 +25,7 @@ import org.springframework.web.bind.annotation.RestController
 internal class MonthlySummaryController(
     private val summaries: MonthlySummaryService,
     private val profiles: ProfileResolver,
+    private val generation: FixedGeneration,
 ) {
 
     @GetMapping(path = ["/{month}"], produces = [MediaType.APPLICATION_JSON_VALUE])
@@ -38,6 +40,9 @@ internal class MonthlySummaryController(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable month: YearMonth,
         @RequestParam(defaultValue = "PERSONAL") profile: Profile,
-    ): MonthlySummaryResponse =
-        MonthlySummaryResponse.from(summaries.summarize(profiles.resolve(jwt.userId, profile), month))
+    ): MonthlySummaryResponse {
+        val owner = profiles.resolve(jwt.userId, profile)
+        generation.ensureGenerated(owner, month)
+        return MonthlySummaryResponse.from(summaries.summarize(owner, month))
+    }
 }
