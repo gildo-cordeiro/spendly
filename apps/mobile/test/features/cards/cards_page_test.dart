@@ -10,6 +10,11 @@ import '../../support/fake_api.dart';
 const list = 'GET /v1/cards';
 const nubankId = 'd0000000-0000-4000-8000-000000000001';
 
+final sheetScrollable = find.descendant(
+  of: find.byType(BottomSheet),
+  matching: find.byType(Scrollable),
+);
+
 void main() {
   late FakeApi api;
   late ExpenseRepository repository;
@@ -94,11 +99,21 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Dia de fechamento'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Dia 10').last);
+    await tester.scrollUntilVisible(
+      find.text('Dia 10'),
+      100,
+      scrollable: sheetScrollable,
+    );
+    await tester.tap(find.text('Dia 10'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Dia de vencimento'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Dia 3').last);
+    await tester.scrollUntilVisible(
+      find.text('Dia 3'),
+      100,
+      scrollable: sheetScrollable,
+    );
+    await tester.tap(find.text('Dia 3'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Salvar cartão'));
     await tester.pumpAndSettle();

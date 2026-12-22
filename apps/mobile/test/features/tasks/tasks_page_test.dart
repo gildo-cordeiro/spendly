@@ -18,6 +18,11 @@ const remove = 'DELETE /v1/expenses/$expenseId';
 const move = 'POST /v1/expenses/$expenseId/move';
 const cards = 'GET /v1/cards';
 
+final sheetScrollable = find.descendant(
+  of: find.byType(BottomSheet),
+  matching: find.byType(Scrollable),
+);
+
 void main() {
   late FakeApi api;
   late ExpenseRepository repository;
@@ -266,7 +271,12 @@ void main() {
     await tester.ensureVisible(find.text('À vista'));
     await tester.tap(find.text('À vista'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('10x').last);
+    await tester.scrollUntilVisible(
+      find.text('10x'),
+      100,
+      scrollable: sheetScrollable,
+    );
+    await tester.tap(find.text('10x'));
     await tester.pumpAndSettle();
     expect(find.text('Parcela atual'), findsOneWidget);
 
@@ -280,7 +290,12 @@ void main() {
     await tester.ensureVisible(find.text('Parcela atual'));
     await tester.tap(find.text('1').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('8').last);
+    await tester.scrollUntilVisible(
+      find.text('8'),
+      100,
+      scrollable: sheetScrollable,
+    );
+    await tester.tap(find.text('8'));
     await tester.pumpAndSettle();
     expect(find.text('Data da parcela atual'), findsOneWidget);
 
