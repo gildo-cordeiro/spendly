@@ -90,11 +90,7 @@ void main() {
       'POST /v1/cards/$nubankId/invoices/${month.toApi()}/pay',
       (_) => (
         200,
-        {
-          'cardId': nubankId,
-          'month': month.toApi(),
-          'installmentCount': 2,
-        },
+        {'cardId': nubankId, 'month': month.toApi(), 'installmentCount': 2},
       ),
     );
     await pumpPage(tester);
@@ -121,11 +117,7 @@ void main() {
       'POST /v1/cards/$nubankId/invoices/${month.toApi()}/unpay',
       (_) => (
         200,
-        {
-          'cardId': nubankId,
-          'month': month.toApi(),
-          'installmentCount': 2,
-        },
+        {'cardId': nubankId, 'month': month.toApi(), 'installmentCount': 2},
       ),
     );
     await pumpPage(tester);
@@ -141,7 +133,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Pagamento da fatura de ${month.label} do cartão Nubank desfeito.'),
+      find.text(
+        'Pagamento da fatura de ${month.label} do cartão Nubank desfeito.',
+      ),
       findsOneWidget,
     );
   });
