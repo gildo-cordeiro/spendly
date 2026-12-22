@@ -16,13 +16,14 @@ class NotificationImportService {
   });
 
   static const _maxSeen = 300;
+  static const _pollInterval = Duration(seconds: 15);
 
   final NotificationSource _source;
   final NotificationImportStore _store;
   final PurchaseParser _parser;
   final void Function(int count)? _onPendingChanged;
   final _updates = StreamController<void>.broadcast();
-  StreamSubscription<BankNotification>? _subscription;
+  Timer? _timer;
   Future<void> _queue = Future.value();
 
   Stream<void> get updates => _updates.stream;
@@ -44,19 +45,23 @@ class NotificationImportService {
     final banks = await _store.readBanks();
     final permitted = await _source.hasPermission();
     _onPendingChanged?.call((await _store.readPending()).length);
-    final active = banks.isNotEmpty && permitted
-        ? await _source.activeNotifications()
-        : null;
-    await _subscription?.cancel();
-    _subscription = null;
-    if (active == null) {
+    _timer?.cancel();
+    _timer = null;
+    if (banks.isEmpty || !permitted) {
       return;
     }
-    _subscription = _source.notifications.listen(
-      (notification) => _enqueue([notification]),
-      onError: (_) {},
-    );
-    _enqueue(active);
+    await _source.setPackages({for (final bank in banks) bank.packageName});
+    _timer = Timer.periodic(_pollInterval, (_) => unawaited(refresh()));
+    await refresh();
+  }
+
+  Future<void> refresh() async {
+    try {
+      final notifications = await _source.drain();
+      await _enqueue(notifications);
+    } on Object {
+      return;
+    }
   }
 
   Future<void> dismiss(String id) => _enqueueTask(() async {
@@ -71,7 +76,7 @@ class NotificationImportService {
   });
 
   Future<void> dispose() async {
-    await _subscription?.cancel();
+    _timer?.cancel();
     await _updates.close();
   }
 

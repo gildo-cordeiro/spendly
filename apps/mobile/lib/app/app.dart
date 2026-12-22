@@ -14,6 +14,7 @@ import '../core/reminders/reminder_store.dart';
 import '../features/expenses/expense_form_page.dart';
 import '../features/expenses/expense_labels.dart' show defaultExpenseDate;
 import '../features/auth/login_page.dart';
+import '../features/notification_import/notification_import_page.dart';
 import '../features/auth/session_cubit.dart';
 import '../features/auth/session_views.dart';
 import '../features/shared_account/profile_cubit.dart';
@@ -91,6 +92,8 @@ class _SpendlyView extends StatefulWidget {
 class _SpendlyViewState extends State<_SpendlyView> {
   final _navigatorKey = GlobalKey<NavigatorState>();
   StreamSubscription<void>? _reminderTaps;
+  StreamSubscription<void>? _reviewTaps;
+  var _reviewTapPending = false;
   var _reminderTapPending = false;
 
   @override
@@ -99,12 +102,16 @@ class _SpendlyViewState extends State<_SpendlyView> {
     _reminderTaps = widget.reminderScheduler.taps.listen(
       (_) => _openExpenseFromReminder(),
     );
+    _reviewTaps = widget.reminderScheduler.reviewTaps.listen(
+      (_) => _openReview(),
+    );
     unawaited(_checkLaunchedByReminder());
   }
 
   @override
   void dispose() {
     unawaited(_reminderTaps?.cancel());
+    unawaited(_reviewTaps?.cancel());
     super.dispose();
   }
 
@@ -112,10 +119,25 @@ class _SpendlyViewState extends State<_SpendlyView> {
     try {
       if (await widget.reminderScheduler.launchedByReminder()) {
         _openExpenseFromReminder();
+      } else if (await widget.reminderScheduler.launchedByReview()) {
+        _openReview();
       }
     } on Exception {
       return;
     }
+  }
+
+  void _openReview() {
+    final service = widget.notificationImport;
+    if (!mounted || service == null) return;
+    if (context.read<SessionCubit>().state is! SignedIn) {
+      _reviewTapPending = true;
+      return;
+    }
+    _reviewTapPending = false;
+    final navigatorContext = _navigatorKey.currentContext;
+    if (navigatorContext == null) return;
+    unawaited(NotificationImportPage.open(navigatorContext, service));
   }
 
   void _openExpenseFromReminder() {
@@ -156,6 +178,9 @@ class _SpendlyViewState extends State<_SpendlyView> {
           _navigatorKey.currentState?.popUntil((route) => route.isFirst);
           if (state is SignedIn && _reminderTapPending) {
             _openExpenseFromReminder();
+          }
+          if (state is SignedIn && _reviewTapPending) {
+            _openReview();
           }
         },
         child: child,

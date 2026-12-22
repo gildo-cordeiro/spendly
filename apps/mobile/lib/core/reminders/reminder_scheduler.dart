@@ -22,8 +22,14 @@ abstract interface class ReminderScheduler {
 
   Future<void> cancel();
 
-  /// Avisa às 20h, uma única vez, que há compras do banco para revisar.
-  Future<void> scheduleReview();
+  /// Dispara quando o usuário toca no aviso de compras do banco para revisar.
+  Stream<void> get reviewTaps;
+
+  Future<bool> launchedByReview();
+
+  /// Avisa, uma única vez, na próxima [hour]:[minute], que há compras do banco
+  /// para revisar.
+  Future<void> scheduleReview(int hour, int minute);
 
   Future<void> cancelReview();
 }
@@ -39,16 +45,20 @@ class LocalNotificationsScheduler implements ReminderScheduler {
   static const _channelId = 'expense_reminders';
   static const _dailyId = 1;
   static const _reviewId = 21;
-  static const _reviewHour = 20;
+  static const _reviewPayload = 'review';
   static const _weekdayIds = [11, 12, 13, 14, 15];
   static const _weeklyWeekday = DateTime.sunday;
 
   final FlutterLocalNotificationsPlugin _plugin;
   final _taps = StreamController<void>.broadcast();
+  final _reviewTaps = StreamController<void>.broadcast();
   Future<void>? _initialization;
 
   @override
   Stream<void> get taps => _taps.stream;
+
+  @override
+  Stream<void> get reviewTaps => _reviewTaps.stream;
 
   Future<void> _ensureInitialized() => _initialization ??= _initialize();
 
@@ -59,7 +69,8 @@ class LocalNotificationsScheduler implements ReminderScheduler {
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       ),
-      onDidReceiveNotificationResponse: (_) => _taps.add(null),
+      onDidReceiveNotificationResponse: (response) =>
+          (response.payload == _reviewPayload ? _reviewTaps : _taps).add(null),
     );
   }
 
@@ -67,7 +78,16 @@ class LocalNotificationsScheduler implements ReminderScheduler {
   Future<bool> launchedByReminder() async {
     await _ensureInitialized();
     final details = await _plugin.getNotificationAppLaunchDetails();
-    return details?.didNotificationLaunchApp ?? false;
+    return (details?.didNotificationLaunchApp ?? false) &&
+        details?.notificationResponse?.payload != _reviewPayload;
+  }
+
+  @override
+  Future<bool> launchedByReview() async {
+    await _ensureInitialized();
+    final details = await _plugin.getNotificationAppLaunchDetails();
+    return (details?.didNotificationLaunchApp ?? false) &&
+        details?.notificationResponse?.payload == _reviewPayload;
   }
 
   AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
@@ -98,6 +118,12 @@ class LocalNotificationsScheduler implements ReminderScheduler {
   @override
   Future<void> schedule(ReminderSettings settings) async {
     await cancel();
+    final reviewPending = (await _plugin.pendingNotificationRequests()).any(
+      (request) => request.id == _reviewId,
+    );
+    if (reviewPending) {
+      await scheduleReview(settings.reviewHour, settings.reviewMinute);
+    }
     if (!settings.enabled) return;
     switch (settings.frequency) {
       case ReminderFrequency.daily:
@@ -112,14 +138,15 @@ class LocalNotificationsScheduler implements ReminderScheduler {
   }
 
   @override
-  Future<void> scheduleReview() async {
+  Future<void> scheduleReview(int hour, int minute) async {
     await _ensureInitialized();
     await _plugin.zonedSchedule(
       id: _reviewId,
       title: title,
       body: 'Você tem compras do banco para revisar no Spendly.',
+      payload: _reviewPayload,
       scheduledDate: _nextOccurrence(
-        const ReminderSettings(hour: _reviewHour, minute: 0),
+        ReminderSettings(hour: hour, minute: minute),
         null,
       ),
       notificationDetails: const NotificationDetails(

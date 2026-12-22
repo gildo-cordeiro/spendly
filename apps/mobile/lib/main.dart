@@ -41,7 +41,12 @@ Future<void> main() async {
               store: PreferencesNotificationImportStore(),
               onPendingChanged: (count) => unawaited(
                 (count > 0
-                        ? reminderScheduler.scheduleReview()
+                        ? reminderStore.read().then(
+                            (settings) => reminderScheduler.scheduleReview(
+                              settings.reviewHour,
+                              settings.reviewMinute,
+                            ),
+                          )
                         : reminderScheduler.cancelReview())
                     .catchError((_) {}),
               ),

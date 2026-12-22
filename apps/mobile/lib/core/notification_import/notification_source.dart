@@ -1,5 +1,4 @@
-import 'package:notification_listener_service/notification_event.dart';
-import 'package:notification_listener_service/notification_listener_service.dart';
+import 'package:flutter/services.dart';
 
 import 'bank_notification.dart';
 
@@ -8,43 +7,50 @@ abstract interface class NotificationSource {
 
   Future<bool> requestPermission();
 
-  Stream<BankNotification> get notifications;
+  Future<void> setPackages(Set<String> packageNames);
 
-  Future<List<BankNotification>> activeNotifications();
+  /// Devolve e esvazia o que o serviço nativo guardou, mais as notificações
+  /// ainda na bandeja, só dos pacotes definidos em [setPackages].
+  Future<List<BankNotification>> drain();
 }
 
 class AndroidNotificationSource implements NotificationSource {
   const AndroidNotificationSource();
 
-  @override
-  Future<bool> hasPermission() =>
-      NotificationListenerService.isPermissionGranted();
+  static const _channel = MethodChannel('app.spendly/notification_import');
 
   @override
-  Future<bool> requestPermission() =>
-      NotificationListenerService.requestPermission();
+  Future<bool> hasPermission() async =>
+      await _channel.invokeMethod<bool>('hasPermission') ?? false;
 
   @override
-  Stream<BankNotification> get notifications => NotificationListenerService
-      .notificationsStream
-      .where((event) => !event.hasRemoved && !event.onGoing)
-      .map(_toNotification);
-
-  @override
-  Future<List<BankNotification>> activeNotifications() async {
-    final events = await NotificationListenerService.getActiveNotifications();
-    return [
-      for (final event in events)
-        if (!event.onGoing) _toNotification(event),
-    ];
+  Future<bool> requestPermission() async {
+    await _channel.invokeMethod<void>('requestPermission');
+    return hasPermission();
   }
 
-  BankNotification _toNotification(ServiceNotificationEvent event) {
-    return BankNotification(
-      packageName: event.packageName,
-      title: event.title,
-      text: event.content,
-      postedAt: DateTime.fromMillisecondsSinceEpoch(event.timestamp),
-    );
+  @override
+  Future<void> setPackages(Set<String> packageNames) {
+    return _channel.invokeMethod<void>('setPackages', {
+      'packages': packageNames.toList(),
+    });
+  }
+
+  @override
+  Future<List<BankNotification>> drain() async {
+    final items =
+        await _channel.invokeListMethod<Map<Object?, Object?>>('drain') ??
+        const [];
+    return [
+      for (final item in items)
+        BankNotification(
+          packageName: item['packageName']! as String,
+          title: item['title']! as String,
+          text: item['text']! as String,
+          postedAt: DateTime.fromMillisecondsSinceEpoch(
+            item['postedAt']! as int,
+          ),
+        ),
+    ];
   }
 }

@@ -74,6 +74,9 @@ class RemindersCubit extends Cubit<RemindersState> {
   Future<void> setTime(int hour, int minute) =>
       _apply(state.settings.copyWith(hour: hour, minute: minute));
 
+  Future<void> setReviewTime(int hour, int minute) =>
+      _apply(state.settings.copyWith(reviewHour: hour, reviewMinute: minute));
+
   Future<void> setFrequency(ReminderFrequency frequency) =>
       _apply(state.settings.copyWith(frequency: frequency));
 

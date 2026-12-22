@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendly/core/notification_import/bank.dart';
 import 'package:spendly/core/notification_import/bank_notification.dart';
@@ -10,8 +8,8 @@ import 'package:spendly/core/notification_import/purchase_draft.dart';
 
 class FakeSource implements NotificationSource {
   bool permitted = true;
-  List<BankNotification> active = [];
-  final controller = StreamController<BankNotification>.broadcast();
+  Set<String> packages = {};
+  List<BankNotification> queue = [];
 
   @override
   Future<bool> hasPermission() async => permitted;
@@ -20,10 +18,15 @@ class FakeSource implements NotificationSource {
   Future<bool> requestPermission() async => permitted;
 
   @override
-  Stream<BankNotification> get notifications => controller.stream;
+  Future<void> setPackages(Set<String> packageNames) async =>
+      packages = packageNames;
 
   @override
-  Future<List<BankNotification>> activeNotifications() async => active;
+  Future<List<BankNotification>> drain() async {
+    final items = queue;
+    queue = [];
+    return items;
+  }
 }
 
 class MemoryStore implements NotificationImportStore {
@@ -79,30 +82,41 @@ void main() {
 
   tearDown(() => service.dispose());
 
-  test('guarda compras que chegam enquanto escuta', () async {
+  test('importa o que o serviço nativo guardou e define os pacotes', () async {
+    source.queue = [purchase(1)];
     await service.start();
-    source.controller.add(purchase(1));
     await settle();
 
+    expect(source.packages, {'com.nu.production'});
     expect((await service.pending()).single.amountCents, 1700);
   });
 
-  test('importa as notificações ativas ao iniciar, sem duplicar', () async {
-    source.active = [purchase(1), purchase(1)];
+  test('não duplica a mesma notificação', () async {
+    source.queue = [purchase(1), purchase(1)];
     await service.start();
     await settle();
-    await service.start();
+    source.queue = [purchase(1)];
+    await service.refresh();
     await settle();
 
     expect(await service.pending(), hasLength(1));
   });
 
+  test('compras iguais em horários diferentes ficam separadas', () async {
+    source.queue = [purchase(1), purchase(2)];
+    await service.start();
+    await settle();
+
+    expect(await service.pending(), hasLength(2));
+  });
+
   test('descartada não volta na próxima leitura', () async {
-    source.active = [purchase(1)];
+    source.queue = [purchase(1)];
     await service.start();
     await settle();
     await service.dismiss((await service.pending()).single.id);
-    await service.start();
+    source.queue = [purchase(1)];
+    await service.refresh();
     await settle();
 
     expect(await service.pending(), isEmpty);
@@ -115,7 +129,7 @@ void main() {
       store: store,
       onPendingChanged: counts.add,
     );
-    source.active = [purchase(1), purchase(2)];
+    source.queue = [purchase(1), purchase(2)];
     await service.start();
     await settle();
     await service.dismiss((await service.pending()).first.id);
@@ -123,16 +137,17 @@ void main() {
     expect(counts, [0, 2, 1]);
   });
 
-  test('ignora bancos desligados e não escuta sem permissão', () async {
-    source.active = [purchase(1, package: 'com.itau')];
+  test('ignora bancos desligados e não lê sem permissão', () async {
+    source.queue = [purchase(1, package: 'com.itau')];
     await service.start();
     await settle();
     expect(await service.pending(), isEmpty);
 
     source.permitted = false;
-    source.active = [purchase(2)];
+    source.queue = [purchase(2)];
     await service.start();
     await settle();
+    expect(source.queue, isNotEmpty);
     expect(await service.pending(), isEmpty);
   });
 }
