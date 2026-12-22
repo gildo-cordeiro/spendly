@@ -4,6 +4,9 @@ import 'package:spendly_api/spendly_api.dart';
 import '../../app/theme/spendly_palette.dart';
 import '../../core/date/reference_month.dart';
 
+String profileLabel(String profile) =>
+    profile == 'COUPLE' ? 'Casal' : 'Pessoal';
+
 const paymentMethodLabels = {
   'CREDIT': 'Crédito',
   'DEBIT': 'Débito',

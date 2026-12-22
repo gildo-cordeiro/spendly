@@ -65,6 +65,7 @@ export 'package:spendly_api/src/model/monthly_summary.dart';
 export 'package:spendly_api/src/model/mood.dart';
 export 'package:spendly_api/src/model/mood_criteria.dart';
 export 'package:spendly_api/src/model/mood_reason.dart';
+export 'package:spendly_api/src/model/move_expense_request.dart';
 export 'package:spendly_api/src/model/next_month_installments.dart';
 export 'package:spendly_api/src/model/next_month_recurring.dart';
 export 'package:spendly_api/src/model/password_reset_request.dart';

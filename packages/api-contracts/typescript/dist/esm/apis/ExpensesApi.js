@@ -24,6 +24,7 @@ import * as runtime from '../runtime';
 import { ExpenseFromJSON, } from '../models/Expense';
 import { ExpenseRequestToJSON, } from '../models/ExpenseRequest';
 import { MonthlyExpenseFromJSON, } from '../models/MonthlyExpense';
+import { MoveExpenseRequestToJSON, } from '../models/MoveExpenseRequest';
 /**
  *
  */
@@ -292,6 +293,62 @@ export class ExpensesApi extends runtime.BaseAPI {
         });
     }
     /**
+     * Creates request options for moveExpense without sending the request
+     */
+    moveExpenseRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['id'] == null) {
+                throw new runtime.RequiredError('id', 'Required parameter "id" was null or undefined when calling moveExpense().');
+            }
+            if (requestParameters['moveExpenseRequest'] == null) {
+                throw new runtime.RequiredError('moveExpenseRequest', 'Required parameter "moveExpenseRequest" was null or undefined when calling moveExpense().');
+            }
+            const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
+            const headerParameters = {};
+            headerParameters['Content-Type'] = 'application/json';
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/expenses/{id}/move`;
+            urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+            return {
+                path: urlPath,
+                method: 'POST',
+                headers: headerParameters,
+                query: queryParameters,
+                body: MoveExpenseRequestToJSON(requestParameters['moveExpenseRequest']),
+            };
+        });
+    }
+    /**
+     * Mantém valor, data, parcelas e status de pagamento. A categoria e o cartão passam a ser os do perfil de destino (veja o corpo). Despesa do casal só pode ser movida por quem a registrou (FORBIDDEN); despesa fixa não se move (CONFLICT); sem conta compartilhada o destino casal responde FORBIDDEN. Trocar o cartão refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma estiver paga.
+     * Move a despesa do perfil ativo para o outro perfil (pessoal ou casal)
+     */
+    moveExpenseRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.moveExpenseRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => ExpenseFromJSON(jsonValue));
+        });
+    }
+    /**
+     * Mantém valor, data, parcelas e status de pagamento. A categoria e o cartão passam a ser os do perfil de destino (veja o corpo). Despesa do casal só pode ser movida por quem a registrou (FORBIDDEN); despesa fixa não se move (CONFLICT); sem conta compartilhada o destino casal responde FORBIDDEN. Trocar o cartão refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma estiver paga.
+     * Move a despesa do perfil ativo para o outro perfil (pessoal ou casal)
+     */
+    moveExpense(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.moveExpenseRaw(requestParameters, initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
      * Creates request options for payInstallment without sending the request
      */
     payInstallmentRequestOpts(requestParameters) {
@@ -496,6 +553,13 @@ export const ListExpensesPaymentMethodEnum = {
  * @export
  */
 export const ListExpensesProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const MoveExpenseOperationProfileEnum = {
     Personal: 'PERSONAL',
     Couple: 'COUPLE',
 };

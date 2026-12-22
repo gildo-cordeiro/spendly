@@ -15,6 +15,7 @@ import 'package:spendly_api/src/model/date.dart';
 import 'package:spendly_api/src/model/expense.dart';
 import 'package:spendly_api/src/model/expense_request.dart';
 import 'package:spendly_api/src/model/monthly_expense.dart';
+import 'package:spendly_api/src/model/move_expense_request.dart';
 
 class ExpensesApi {
 
@@ -454,6 +455,117 @@ class ExpensesApi {
     }
 
     return Response<BuiltList<MonthlyExpense>>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Move a despesa do perfil ativo para o outro perfil (pessoal ou casal)
+  /// Mantém valor, data, parcelas e status de pagamento. A categoria e o cartão passam a ser os do perfil de destino (veja o corpo). Despesa do casal só pode ser movida por quem a registrou (FORBIDDEN); despesa fixa não se move (CONFLICT); sem conta compartilhada o destino casal responde FORBIDDEN. Trocar o cartão refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma estiver paga.
+  ///
+  /// Parameters:
+  /// * [id] 
+  /// * [moveExpenseRequest] 
+  /// * [profile] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [Expense] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<Expense>> moveExpense({ 
+    required String id,
+    required MoveExpenseRequest moveExpenseRequest,
+    String? profile = 'PERSONAL',
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/expenses/{id}/move'.replaceAll('{' r'id' '}', Uri.encodeComponent(encodeQueryParameter(_serializers, id, const FullType(String)).toString()),);
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
+    };
+
+    dynamic _bodyData;
+
+    try {
+      const _type = FullType(MoveExpenseRequest);
+      _bodyData = _serializers.serialize(moveExpenseRequest, specifiedType: _type);
+
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+          queryParameters: _queryParameters,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    Expense? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(Expense),
+      ) as Expense;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<Expense>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

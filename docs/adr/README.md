@@ -69,3 +69,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0041](0041-entidades-com-id-proprio-persistable.md) | Entidades com id próprio herdam de `UuidEntity` (`Persistable`), sem `SELECT` antes do `INSERT` | Aceita |
 | [0042](0042-perfil-ativo-resolvido-em-um-lugar.md) | Perfil ativo resolvido por `@ActiveOwnership`, sem repetir `profile` nos controllers | Aceita |
 | [0043](0043-importar-despesas-das-notificacoes.md) | Importar despesas das notificações do banco (Android), via rascunhos para revisar | Aceita |
+| [0045](0045-mover-despesa-entre-perfis.md) | Mover despesa entre os perfis Pessoal e Casal, mapeando categoria e cartão por nome | Aceita |

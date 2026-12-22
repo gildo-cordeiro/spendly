@@ -39,6 +39,7 @@ export * from './MonthlySummary';
 export * from './Mood';
 export * from './MoodCriteria';
 export * from './MoodReason';
+export * from './MoveExpenseRequest';
 export * from './NextMonthInstallments';
 export * from './NextMonthRecurring';
 export * from './PasswordResetRequest';

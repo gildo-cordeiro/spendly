@@ -52,6 +52,7 @@ doc/Mood.md
 doc/MoodApi.md
 doc/MoodCriteria.md
 doc/MoodReason.md
+doc/MoveExpenseRequest.md
 doc/NextMonthInstallments.md
 doc/NextMonthRecurring.md
 doc/PasswordResetRequest.md
@@ -139,6 +140,7 @@ lib/src/model/monthly_summary.dart
 lib/src/model/mood.dart
 lib/src/model/mood_criteria.dart
 lib/src/model/mood_reason.dart
+lib/src/model/move_expense_request.dart
 lib/src/model/next_month_installments.dart
 lib/src/model/next_month_recurring.dart
 lib/src/model/password_reset_request.dart

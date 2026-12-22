@@ -1,9 +1,10 @@
 import type { Card, Category, Expense, ExpenseRequest } from '@spendly/api-client'
-import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { type FormEvent, use, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError, failureMessages } from '../../api/apiFailure'
 import { Alert, Button, MoneyInput, Select, TextInput } from '../../components/ui'
 import { fromIsoDate, toIsoDate } from '../../lib/dates'
+import { ProfileContext } from '../../profile/profileContext'
 import { cardLabel } from '../cards/cardLabels'
 import { isPaymentMethod, paymentMethodOptions } from './expenseLabels'
 
@@ -47,6 +48,7 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
   const [formError, setFormError] = useState<string>()
   const [submitting, setSubmitting] = useState(false)
   const titleRef = useRef<HTMLHeadingElement>(null)
+  const profileState = use(ProfileContext)
 
   useEffect(() => {
     titleRef.current?.focus()
@@ -133,6 +135,12 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
         <Alert tone="error" role="alert">
           {formError}
         </Alert>
+      )}
+      {profileState?.account && (
+        <p className="text-sm text-muted-foreground">
+          {expense ? 'Perfil: ' : 'Será salva no perfil '}
+          <strong className="font-semibold text-foreground">{profileState.profile === 'COUPLE' ? 'Casal' : 'Pessoal'}</strong>
+        </p>
       )}
       {hasPaidInstallments && (
         <Alert>Esta despesa tem parcelas pagas: valor, data e número de parcelas não podem mudar.</Alert>

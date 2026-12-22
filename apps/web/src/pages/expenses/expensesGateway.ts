@@ -55,6 +55,7 @@ export type ExpensesGateway = {
   deleteCategory(id: string, moveExpensesTo?: string): Promise<void>
   createExpense(request: ExpenseRequest): Promise<Expense>
   updateExpense(id: string, request: ExpenseRequest): Promise<Expense>
+  moveExpense(id: string, targetProfile: Profile): Promise<Expense>
   deleteExpense(id: string): Promise<void>
   payInstallment(id: string, number: number): Promise<Expense>
   unpayInstallment(id: string, number: number): Promise<Expense>
@@ -118,6 +119,8 @@ export function apiExpensesGateway(session: AuthSession, profile: Profile = 'PER
     deleteCategory: (id, moveExpensesTo) => categories((api) => api.deleteCategory({ id, moveExpensesTo })),
     createExpense: (request) => expenses((api) => api.createExpense({ expenseRequest: request })),
     updateExpense: (id, request) => expenses((api) => api.updateExpense({ id, expenseRequest: request })),
+    moveExpense: (id, targetProfile) =>
+      expenses((api) => api.moveExpense({ id, moveExpenseRequest: { targetProfile } })),
     deleteExpense: (id) => expenses((api) => api.deleteExpense({ id })),
     payInstallment: (id, number) => expenses((api) => api.payInstallment({ id, number })),
     unpayInstallment: (id, number) => expenses((api) => api.unpayInstallment({ id, number })),

@@ -7,6 +7,7 @@ import app.spendly.api.expense.domain.ExpenseDetails
 import app.spendly.api.expense.domain.ExpenseInstallment
 import app.spendly.api.expense.domain.PaymentMethod
 import app.spendly.api.expense.service.MonthlyExpense
+import app.spendly.api.sharedaccount.domain.Profile
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
@@ -60,6 +61,21 @@ data class ExpenseRequest(
         cardId,
     )
 }
+
+data class MoveExpenseRequest(
+    @field:NotNull @field:Schema(description = "Perfil de destino; precisa ser diferente do perfil ativo")
+    val targetProfile: Profile?,
+    @field:Schema(
+        description = "Categoria de despesa do perfil de destino. Ausente: usa a de mesmo nome no destino e, se " +
+            "não houver, cria uma igual (nome, cor, ícone e grupo 50/30/20).",
+    )
+    val categoryId: UUID? = null,
+    @field:Schema(
+        description = "Cartão do perfil de destino. Ausente: usa o de mesmo nome no destino; sem correspondente, " +
+            "a despesa fica sem cartão e as parcelas passam a vencer na data da compra.",
+    )
+    val cardId: UUID? = null,
+)
 
 @Schema(name = "ExpenseAuthor", description = "Quem registrou a despesa")
 data class ExpenseAuthorResponse(val id: UUID, val name: String)

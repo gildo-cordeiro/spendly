@@ -228,6 +228,13 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                       FormAlert(submission.message!),
                       gap,
                     ],
+                    if (context.read<ExpenseRepository>().coupleAvailable) ...[
+                      _ProfileNotice(
+                        profile: context.read<ExpenseRepository>().profile,
+                        editing: widget.expense != null,
+                      ),
+                      gap,
+                    ],
                     if (locked) ...[
                       Text(
                         'Esta despesa tem parcelas pagas: valor, data e número '
@@ -373,6 +380,40 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
           ),
         );
       },
+    );
+  }
+}
+
+class _ProfileNotice extends StatelessWidget {
+  const _ProfileNotice({required this.profile, required this.editing});
+
+  final String profile;
+  final bool editing;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = profileLabel(profile);
+    return Semantics(
+      container: true,
+      label: editing ? 'Perfil da despesa: $label' : 'Será salva em: $label',
+      excludeSemantics: true,
+      child: Row(
+        children: [
+          Icon(
+            profile == 'COUPLE' ? Icons.favorite_border : Icons.person_outline,
+            size: 18,
+            color: context.palette.primary,
+          ),
+          const SizedBox(width: SpendlySpacing.sm),
+          Expanded(
+            child: Text(
+              editing ? 'Perfil: $label' : 'Será salva no perfil $label',
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: context.palette.textSecondary),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

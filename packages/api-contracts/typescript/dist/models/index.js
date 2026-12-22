@@ -57,6 +57,7 @@ __exportStar(require("./MonthlySummary"), exports);
 __exportStar(require("./Mood"), exports);
 __exportStar(require("./MoodCriteria"), exports);
 __exportStar(require("./MoodReason"), exports);
+__exportStar(require("./MoveExpenseRequest"), exports);
 __exportStar(require("./NextMonthInstallments"), exports);
 __exportStar(require("./NextMonthRecurring"), exports);
 __exportStar(require("./PasswordResetRequest"), exports);

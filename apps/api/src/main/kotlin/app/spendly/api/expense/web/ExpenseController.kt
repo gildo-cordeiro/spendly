@@ -101,6 +101,22 @@ internal class ExpenseController(
         @Valid @RequestBody request: ExpenseRequest,
     ): ExpenseResponse = responses.of(expenses.update(owner, id, request.toDetails()))
 
+    @PostMapping(path = ["/{id}/move"], produces = [MediaType.APPLICATION_JSON_VALUE])
+    @Operation(
+        operationId = "moveExpense",
+        summary = "Move a despesa do perfil ativo para o outro perfil (pessoal ou casal)",
+        description = "Mantém valor, data, parcelas e status de pagamento. A categoria e o cartão passam a ser os do " +
+            "perfil de destino (veja o corpo). Despesa do casal só pode ser movida por quem a registrou " +
+            "(FORBIDDEN); despesa fixa não se move (CONFLICT); sem conta compartilhada o destino casal responde " +
+            "FORBIDDEN. Trocar o cartão refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma " +
+            "estiver paga.",
+    )
+    fun move(
+        @ActiveOwnership owner: Ownership,
+        @PathVariable id: UUID,
+        @Valid @RequestBody request: MoveExpenseRequest,
+    ): ExpenseResponse = responses.of(expenses.move(owner, id, request.targetProfile!!, request.categoryId, request.cardId))
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(

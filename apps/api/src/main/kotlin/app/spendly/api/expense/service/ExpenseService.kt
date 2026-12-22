@@ -3,8 +3,10 @@ package app.spendly.api.expense.service
 import app.spendly.api.card.domain.Card
 import app.spendly.api.card.domain.InvoiceCalendar
 import app.spendly.api.card.repository.CardRepository
+import app.spendly.api.category.domain.CategoryDetails
 import app.spendly.api.category.domain.CategoryKind
 import app.spendly.api.category.repository.CategoryRepository
+import app.spendly.api.category.service.CategoryService
 import app.spendly.api.config.UserTimeZone
 import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
@@ -17,6 +19,8 @@ import app.spendly.api.expense.repository.ExpenseInstallmentRepository
 import app.spendly.api.expense.repository.ExpenseRepository
 import app.spendly.api.recurring.service.FixedExpenseService
 import app.spendly.api.sharedaccount.domain.Ownership
+import app.spendly.api.sharedaccount.domain.Profile
+import app.spendly.api.sharedaccount.service.ProfileResolver
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -35,6 +39,8 @@ class ExpenseService(
     private val categories: CategoryRepository,
     private val cards: CardRepository,
     private val fixedExpenses: FixedExpenseService,
+    private val categoryService: CategoryService,
+    private val profiles: ProfileResolver,
 ) {
 
     @Transactional(readOnly = true)
@@ -114,6 +120,30 @@ class ExpenseService(
     }
 
     @Transactional
+    fun move(owner: Ownership, id: UUID, targetProfile: Profile, categoryId: UUID?, cardId: UUID?): Expense {
+        if (targetProfile == owner.profile) throw ApiException(ErrorCode.BAD_REQUEST, "A despesa já está neste perfil.")
+        val target = profiles.resolve(owner.userId, targetProfile)
+        val expense = findForUpdate(owner, id)
+        if (!owner.personal && expense.registeredBy != owner.userId) {
+            throw ApiException(ErrorCode.FORBIDDEN, "Só quem registrou a despesa do casal pode movê-la.")
+        }
+        if (expense.recurringExpenseId != null) {
+            throw ApiException(ErrorCode.CONFLICT, "Despesa fixa não pode ser movida de perfil.")
+        }
+        val newCategoryId = categoryIn(owner, target, expense.categoryId, categoryId)
+        val newCardId = cardIn(owner, target, expense.cardId, cardId, expense.paymentMethod)
+        val replanned = expense.cardId != newCardId
+        if (replanned) {
+            ensureNoPaidInstallment(expense)
+            installments.deleteByExpenseId(expense.id)
+            installments.flush()
+        }
+        expense.moveTo(target.sharedAccountId, newCategoryId, newCardId, Instant.now())
+        if (replanned) createInstallments(expense, target)
+        return expense
+    }
+
+    @Transactional
     fun delete(owner: Ownership, id: UUID) {
         val expense = findForUpdate(owner, id)
         ensureNoPaidInstallment(expense)
@@ -130,6 +160,28 @@ class ExpenseService(
             ?: throw ApiException(ErrorCode.NOT_FOUND)
         if (paid) installment.markPaid(Instant.now()) else installment.markPending()
         return expense
+    }
+
+    private fun categoryIn(source: Ownership, target: Ownership, current: UUID, requested: UUID?): UUID {
+        if (requested != null) {
+            ensureUsableCategory(target, requested, current = null)
+            return requested
+        }
+        val original = categories.findOwned(current, source) ?: throw ApiException(ErrorCode.INVALID_CATEGORY)
+        val sameName = categories.findActiveOwned(target, CategoryKind.EXPENSE)
+            .firstOrNull { it.name.equals(original.name, ignoreCase = true) }
+        val details = CategoryDetails(original.name, original.color, original.icon, original.budgetGroup)
+        return (sameName ?: categoryService.create(target, details)).id
+    }
+
+    private fun cardIn(source: Ownership, target: Ownership, current: UUID?, requested: UUID?, method: PaymentMethod): UUID? {
+        if (requested != null) {
+            val card = cards.findOwned(requested, target)
+            if (method != PaymentMethod.CREDIT || card == null || card.isArchived) throw ApiException(ErrorCode.INVALID_CARD)
+            return requested
+        }
+        val original = current?.let { cards.findOwned(it, source) } ?: return null
+        return cards.findActiveOwned(target).firstOrNull { it.name.equals(original.name, ignoreCase = true) }?.id
     }
 
     private fun createInstallments(expense: Expense, owner: Ownership) {

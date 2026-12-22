@@ -3,6 +3,7 @@ import { RouterProvider, createMemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../api/apiFailure'
 import { AuthProvider } from '../../auth/AuthProvider'
+import { ProfileContext, type ProfileState } from '../../profile/profileContext'
 import { signedInSession } from '../../test/fakeAuth'
 import { expense, fakeExpensesGateway, food, monthly, nubank, summary, tvInstallments } from '../../test/fakeExpenses'
 import { ExpensesGatewayContext } from './expensesGateway'
@@ -357,5 +358,89 @@ describe('planilha de despesas', () => {
     expect(await screen.findByText('Parcela de Mercado marcada como paga.')).toBeTruthy()
     expect(gateway.payInstallment).toHaveBeenCalledWith('e-1', 1)
     expect(await screen.findByText('R$ 469,06')).toBeTruthy()
+  })
+})
+
+const coupleAccount = { id: 'acc-1', name: 'Casa', members: [] } as unknown as NonNullable<ProfileState['account']>
+
+function renderWithProfile(gateway: ReturnType<typeof fakeExpensesGateway>, state: Partial<ProfileState>) {
+  const router = createMemoryRouter([{ path: '/planilha', element: <ExpensesPage /> }], {
+    initialEntries: ['/planilha?mes=2026-12'],
+  })
+  const profile: ProfileState = {
+    profile: 'PERSONAL',
+    selected: 'PERSONAL',
+    account: coupleAccount,
+    loaded: true,
+    select: vi.fn(),
+    reload: vi.fn(async () => undefined),
+    ...state,
+  }
+  render(
+    <AuthProvider session={signedInSession()}>
+      <ProfileContext value={profile}>
+        <ExpensesGatewayContext value={gateway}>
+          <RouterProvider router={router} />
+        </ExpensesGatewayContext>
+      </ProfileContext>
+    </AuthProvider>,
+  )
+}
+
+describe('perfil da despesa', () => {
+  it('move a despesa para o outro perfil e recarrega a planilha', async () => {
+    const gateway = fakeExpensesGateway()
+    renderWithProfile(gateway, {})
+    await table()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mover Mercado para o Casal' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mover despesa' }))
+
+    expect(await screen.findByText('Mercado movida para o perfil Casal.')).toBeTruthy()
+    expect(gateway.moveExpense).toHaveBeenCalledWith('e-1', 'COUPLE')
+  })
+
+  it('no perfil do casal o destino é o pessoal', async () => {
+    const gateway = fakeExpensesGateway()
+    renderWithProfile(gateway, { profile: 'COUPLE', selected: 'COUPLE' })
+    await table()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mover Mercado para o Pessoal' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mover despesa' }))
+
+    await waitFor(() => expect(gateway.moveExpense).toHaveBeenCalledWith('e-1', 'PERSONAL'))
+  })
+
+  it('mostra o motivo quando a API recusa a mudança de perfil', async () => {
+    const moveExpense = vi.fn().mockRejectedValue(
+      new ApiError({ kind: 'request', message: 'Despesa fixa não pode ser movida de perfil.', code: 'CONFLICT' }),
+    )
+    renderWithProfile(fakeExpensesGateway({ moveExpense }), {})
+    await table()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mover Mercado para o Casal' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mover despesa' }))
+
+    expect(await screen.findByText('Despesa fixa não pode ser movida de perfil.')).toBeTruthy()
+  })
+
+  it('sem conta compartilhada não oferece mover nem mostra o perfil no formulário', async () => {
+    renderWithProfile(fakeExpensesGateway(), { account: null })
+    await table()
+
+    expect(screen.queryByRole('button', { name: /Mover Mercado/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Nova despesa' }))
+    await screen.findByRole('form', { name: 'Nova despesa' })
+    expect(screen.queryByText(/Será salva no perfil/)).toBeNull()
+  })
+
+  it('o formulário avisa em que perfil a despesa será salva', async () => {
+    renderWithProfile(fakeExpensesGateway(), {})
+    await table()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Nova despesa' }))
+    const form = await screen.findByRole('form', { name: 'Nova despesa' })
+
+    expect(within(form).getByText(/Será salva no perfil/).textContent).toContain('Pessoal')
   })
 })

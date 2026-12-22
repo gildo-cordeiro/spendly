@@ -33,6 +33,11 @@ import {
     MonthlyExpenseFromJSON,
     MonthlyExpenseToJSON,
 } from '../models/MonthlyExpense';
+import {
+    type MoveExpenseRequest,
+    MoveExpenseRequestFromJSON,
+    MoveExpenseRequestToJSON,
+} from '../models/MoveExpenseRequest';
 
 export interface CreateExpenseRequest {
     /**
@@ -95,6 +100,21 @@ export interface ListExpensesRequest {
      * 
      */
     profile?: ListExpensesProfileEnum;
+}
+
+export interface MoveExpenseOperationRequest {
+    /**
+     * 
+     */
+    id: string;
+    /**
+     * 
+     */
+    moveExpenseRequest: MoveExpenseRequest;
+    /**
+     * 
+     */
+    profile?: MoveExpenseOperationProfileEnum;
 }
 
 export interface PayInstallmentRequest {
@@ -456,6 +476,75 @@ export class ExpensesApi extends runtime.BaseAPI {
     }
 
     /**
+     * Creates request options for moveExpense without sending the request
+     */
+    async moveExpenseRequestOpts(requestParameters: MoveExpenseOperationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling moveExpense().'
+            );
+        }
+
+        if (requestParameters['moveExpenseRequest'] == null) {
+            throw new runtime.RequiredError(
+                'moveExpenseRequest',
+                'Required parameter "moveExpenseRequest" was null or undefined when calling moveExpense().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/expenses/{id}/move`;
+        urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: MoveExpenseRequestToJSON(requestParameters['moveExpenseRequest']),
+        };
+    }
+
+    /**
+     * Mantém valor, data, parcelas e status de pagamento. A categoria e o cartão passam a ser os do perfil de destino (veja o corpo). Despesa do casal só pode ser movida por quem a registrou (FORBIDDEN); despesa fixa não se move (CONFLICT); sem conta compartilhada o destino casal responde FORBIDDEN. Trocar o cartão refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma estiver paga.
+     * Move a despesa do perfil ativo para o outro perfil (pessoal ou casal)
+     */
+    async moveExpenseRaw(requestParameters: MoveExpenseOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Expense>> {
+        const requestOptions = await this.moveExpenseRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ExpenseFromJSON(jsonValue));
+    }
+
+    /**
+     * Mantém valor, data, parcelas e status de pagamento. A categoria e o cartão passam a ser os do perfil de destino (veja o corpo). Despesa do casal só pode ser movida por quem a registrou (FORBIDDEN); despesa fixa não se move (CONFLICT); sem conta compartilhada o destino casal responde FORBIDDEN. Trocar o cartão refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS se alguma estiver paga.
+     * Move a despesa do perfil ativo para o outro perfil (pessoal ou casal)
+     */
+    async moveExpense(requestParameters: MoveExpenseOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Expense> {
+        const response = await this.moveExpenseRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Creates request options for payInstallment without sending the request
      */
     async payInstallmentRequestOpts(requestParameters: PayInstallmentRequest): Promise<runtime.RequestOpts> {
@@ -707,6 +796,14 @@ export const ListExpensesProfileEnum = {
     Couple: 'COUPLE',
 } as const;
 export type ListExpensesProfileEnum = typeof ListExpensesProfileEnum[keyof typeof ListExpensesProfileEnum];
+/**
+ * @export
+ */
+export const MoveExpenseOperationProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type MoveExpenseOperationProfileEnum = typeof MoveExpenseOperationProfileEnum[keyof typeof MoveExpenseOperationProfileEnum];
 /**
  * @export
  */

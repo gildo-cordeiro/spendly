@@ -1306,6 +1306,56 @@ paths:
       summary: Volta a parcela para pendente
       tags:
       - expenses
+  /v1/expenses/{id}/move:
+    post:
+      description: "Mantém valor, data, parcelas e status de pagamento. A categoria\
+        \ e o cartão passam a ser os do perfil de destino (veja o corpo). Despesa\
+        \ do casal só pode ser movida por quem a registrou (FORBIDDEN); despesa fixa\
+        \ não se move (CONFLICT); sem conta compartilhada o destino casal responde\
+        \ FORBIDDEN. Trocar o cartão refaz as parcelas e responde EXPENSE_HAS_PAID_INSTALLMENTS\
+        \ se alguma estiver paga."
+      operationId: moveExpense
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MoveExpenseRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Expense"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Move a despesa do perfil ativo para o outro perfil (pessoal ou casal)
+      tags:
+      - expenses
   /v1/goals:
     get:
       description: Por padrão sem as arquivadas. O progresso vem da soma dos aportes
@@ -3572,6 +3622,29 @@ components:
       required:
       - code
       - message
+    MoveExpenseRequest:
+      type: object
+      properties:
+        cardId:
+          type: string
+          format: uuid
+          description: "Cartão do perfil de destino. Ausente: usa o de mesmo nome\
+            \ no destino; sem correspondente, a despesa fica sem cartão e as parcelas\
+            \ passam a vencer na data da compra."
+        categoryId:
+          type: string
+          format: uuid
+          description: "Categoria de despesa do perfil de destino. Ausente: usa a\
+            \ de mesmo nome no destino e, se não houver, cria uma igual (nome, cor,\
+            \ ícone e grupo 50/30/20)."
+        targetProfile:
+          type: string
+          description: Perfil de destino; precisa ser diferente do perfil ativo
+          enum:
+          - PERSONAL
+          - COUPLE
+      required:
+      - targetProfile
     NextMonthInstallments:
       type: object
       properties:

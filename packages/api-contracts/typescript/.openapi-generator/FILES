@@ -51,6 +51,7 @@ docs/Mood.md
 docs/MoodApi.md
 docs/MoodCriteria.md
 docs/MoodReason.md
+docs/MoveExpenseRequest.md
 docs/NextMonthInstallments.md
 docs/NextMonthRecurring.md
 docs/PasswordResetRequest.md
@@ -131,6 +132,7 @@ src/models/MonthlySummary.ts
 src/models/Mood.ts
 src/models/MoodCriteria.ts
 src/models/MoodReason.ts
+src/models/MoveExpenseRequest.ts
 src/models/NextMonthInstallments.ts
 src/models/NextMonthRecurring.ts
 src/models/PasswordResetRequest.ts
