@@ -213,8 +213,8 @@ export class ExpensesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Registro no dia é contado no fuso America/Fortaleza. Despesa registrada no dia sem parcela vencendo nele vem com a 1ª parcela. Da compra mais recente para a mais antiga.
-     * Lista as tarefas do dia: parcelas que vencem na data e despesas registradas nela
+     * O dia de registro não conta: só a data da compra e o vencimento. Despesa comprada na data sem parcela vencendo nela vem com a 1ª parcela. Da compra mais recente para a mais antiga.
+     * Lista as tarefas do dia: parcelas que vencem na data e despesas compradas nela
      */
     listDailyExpensesRaw(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -224,8 +224,8 @@ export class ExpensesApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Registro no dia é contado no fuso America/Fortaleza. Despesa registrada no dia sem parcela vencendo nele vem com a 1ª parcela. Da compra mais recente para a mais antiga.
-     * Lista as tarefas do dia: parcelas que vencem na data e despesas registradas nela
+     * O dia de registro não conta: só a data da compra e o vencimento. Despesa comprada na data sem parcela vencendo nela vem com a 1ª parcela. Da compra mais recente para a mais antiga.
+     * Lista as tarefas do dia: parcelas que vencem na data e despesas compradas nela
      */
     listDailyExpenses(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {

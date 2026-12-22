@@ -7,7 +7,7 @@ All URIs are relative to *http://localhost*
 | [**createExpense**](ExpensesApi.md#createexpense) | **POST** /v1/expenses | Registra uma despesa no perfil ativo, em nome do usuário logado |
 | [**deleteExpense**](ExpensesApi.md#deleteexpense) | **DELETE** /v1/expenses/{id} | Exclui uma despesa e suas parcelas |
 | [**getExpense**](ExpensesApi.md#getexpense) | **GET** /v1/expenses/{id} | Devolve uma despesa |
-| [**listDailyExpenses**](ExpensesApi.md#listdailyexpenses) | **GET** /v1/expenses/daily | Lista as tarefas do dia: parcelas que vencem na data e despesas registradas nela |
+| [**listDailyExpenses**](ExpensesApi.md#listdailyexpenses) | **GET** /v1/expenses/daily | Lista as tarefas do dia: parcelas que vencem na data e despesas compradas nela |
 | [**listExpenses**](ExpensesApi.md#listexpenses) | **GET** /v1/expenses | Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga |
 | [**moveExpense**](ExpensesApi.md#moveexpenseoperation) | **POST** /v1/expenses/{id}/move | Move a despesa do perfil ativo para o outro perfil (pessoal ou casal) |
 | [**payInstallment**](ExpensesApi.md#payinstallment) | **POST** /v1/expenses/{id}/installments/{number}/pay | Marca a parcela como paga |
@@ -243,9 +243,9 @@ example().catch(console.error);
 
 > Array&lt;MonthlyExpense&gt; listDailyExpenses(date, profile)
 
-Lista as tarefas do dia: parcelas que vencem na data e despesas registradas nela
+Lista as tarefas do dia: parcelas que vencem na data e despesas compradas nela
 
-Registro no dia é contado no fuso America/Fortaleza. Despesa registrada no dia sem parcela vencendo nele vem com a 1ª parcela. Da compra mais recente para a mais antiga.
+O dia de registro não conta: só a data da compra e o vencimento. Despesa comprada na data sem parcela vencendo nela vem com a 1ª parcela. Da compra mais recente para a mais antiga.
 
 ### Example
 

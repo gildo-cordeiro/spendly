@@ -102,7 +102,7 @@ void main() {
   });
 
   testWidgets(
-    'despesa comprada hoje que vence em outro dia mostra o motivo',
+    'despesa comprada hoje que vence em outro dia mostra o vencimento',
     (tester) async {
       api.on(
         list,
