@@ -27,6 +27,7 @@ class _NotificationsBellState extends State<NotificationsBell>
     with ExpenseActions {
   StreamSubscription<void>? _importUpdates;
   StreamSubscription<void>? _expenseChanges;
+  var _request = 0;
   var _toReview = 0;
   var _dueToday = <MonthlyExpense>[];
 
@@ -56,6 +57,7 @@ class _NotificationsBellState extends State<NotificationsBell>
   }
 
   Future<void> _load() async {
+    final request = ++_request;
     final repository = context.read<ExpenseRepository>();
     final today = widget.now().toDate();
     var toReview = _toReview;
@@ -73,7 +75,7 @@ class _NotificationsBellState extends State<NotificationsBell>
     } on ApiFailure {
       due = _dueToday;
     }
-    if (mounted) {
+    if (mounted && request == _request) {
       setState(() {
         _toReview = toReview;
         _dueToday = due;
