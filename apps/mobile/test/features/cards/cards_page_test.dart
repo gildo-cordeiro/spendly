@@ -97,6 +97,7 @@ void main() {
     await tester.ensureVisible(find.bySemanticsLabel('Verde'));
     await tester.tap(find.bySemanticsLabel('Verde'));
     await tester.pump();
+    await tester.ensureVisible(find.text('Dia de fechamento'));
     await tester.tap(find.text('Dia de fechamento'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
@@ -106,6 +107,7 @@ void main() {
     );
     await tester.tap(find.text('Dia 10'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Dia de vencimento'));
     await tester.tap(find.text('Dia de vencimento'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
