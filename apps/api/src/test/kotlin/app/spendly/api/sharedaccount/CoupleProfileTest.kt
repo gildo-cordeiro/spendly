@@ -103,6 +103,20 @@ class CoupleProfileTest(
     }
 
     @Test
+    fun `profile ausente ou vazio vale pessoal e profile desconhecido e rejeitado`() {
+        mvc.get("/v1/categories") { with(asUser(gildo)) }.andExpect { status { isOk() } }
+        mvc.get("/v1/categories?profile=") { with(asUser(gildo)) }.andExpect {
+            status { isOk() }
+            jsonPath("$.length()") { value(13) }
+        }
+        mvc.get("/v1/categories?profile=XYZ") { with(asUser(gildo)) }.andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("VALIDATION_FAILED") }
+            jsonPath("$.errors[0].field") { value("profile") }
+        }
+    }
+
+    @Test
     fun `quem nao participa de uma conta nao acessa o perfil do casal`() {
         mvc.get("/v1/categories?profile=COUPLE") { with(asUser(intrusa)) }.andExpect { status { isForbidden() } }
         mvc.get("/v1/expenses?month=2026-12&profile=COUPLE") { with(asUser(intrusa)) }.andExpect { status { isForbidden() } }

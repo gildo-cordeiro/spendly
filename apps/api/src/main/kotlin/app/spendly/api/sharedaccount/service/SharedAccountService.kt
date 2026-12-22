@@ -55,6 +55,7 @@ class SharedAccountService(
     @Transactional
     fun leave(userId: UUID) {
         val membership = members.findByUserId(userId) ?: throw ApiException(ErrorCode.NOT_FOUND)
+        accounts.lockById(membership.sharedAccountId)
         invitations.cancelPendingBy(membership.sharedAccountId, userId, Instant.now())
         members.delete(membership)
         members.flush()
