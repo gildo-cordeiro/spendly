@@ -1,5 +1,6 @@
 import type { Card, Category, Expense, ExpenseRequest } from '@spendly/api-client'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import { ApiError, failureMessages } from '../../api/apiFailure'
 import { Alert, Button, MoneyInput, Select, TextInput } from '../../components/ui'
 import { fromIsoDate, toIsoDate } from '../../lib/dates'
@@ -13,6 +14,7 @@ const maxInstallments = 60
 type ExpenseFormProps = {
   categories: Category[]
   cards?: Card[]
+  cardsFailed?: boolean
   expense?: Expense
   defaultDate: string
   onSubmit: (request: ExpenseRequest) => Promise<void>
@@ -32,7 +34,7 @@ const fieldNames = [
 type FieldName = (typeof fieldNames)[number]
 type FieldErrors = Partial<Record<FieldName, string>>
 
-export function ExpenseForm({ categories, cards = [], expense, defaultDate, onSubmit, onCancel }: ExpenseFormProps) {
+export function ExpenseForm({ categories, cards, cardsFailed = false, expense, defaultDate, onSubmit, onCancel }: ExpenseFormProps) {
   const [description, setDescription] = useState(expense?.description ?? '')
   const [amountCents, setAmountCents] = useState<number | null>(expense?.amountCents ?? null)
   const [categoryId, setCategoryId] = useState(expense?.category.id ?? '')
@@ -60,7 +62,7 @@ export function ExpenseForm({ categories, cards = [], expense, defaultDate, onSu
   }
 
   const usesCard = paymentMethod === 'CREDIT' && !recurring
-  const cardOptions = cards
+  const cardOptions = (cards ?? [])
     .filter((card) => !card.archived)
     .map((card) => ({ value: card.id, label: cardLabel(card) }))
   if (expense?.card && !cardOptions.some((option) => option.value === expense.card?.id)) {
@@ -177,6 +179,23 @@ export function ExpenseForm({ categories, cards = [], expense, defaultDate, onSu
             error={errors.cardId}
             hint="Com cartão, as parcelas vencem nas datas da fatura."
           />
+        )}
+        {usesCard && cardOptions.length === 0 && (
+          <div className="flex flex-col gap-1 text-sm" role="status">
+            <span className="font-medium">Cartão</span>
+            {cardsFailed ? (
+              <span className="text-muted-foreground">Não foi possível carregar seus cartões. Recarregue a página.</span>
+            ) : cards === undefined ? (
+              <span className="text-muted-foreground">Carregando cartões…</span>
+            ) : (
+              <span className="text-muted-foreground">
+                Você ainda não tem cartão cadastrado.{' '}
+                <Link to="/cartoes" onClick={onCancel} className="font-medium text-primary underline underline-offset-2">
+                  Cadastrar cartão
+                </Link>
+              </span>
+            )}
+          </div>
         )}
         <TextInput
           label="Data da compra"

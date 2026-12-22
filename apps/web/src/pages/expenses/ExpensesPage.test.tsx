@@ -212,6 +212,25 @@ describe('planilha de despesas', () => {
     expect(vi.mocked(gateway.createExpense).mock.calls[0][0].cardId).toBeUndefined()
   })
 
+  it('mostra o atalho para cadastrar cartão no crédito quando não há nenhum', async () => {
+    renderPage(fakeExpensesGateway({ listCards: vi.fn(async () => []) }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Nova despesa' }))
+    const form = await screen.findByRole('form', { name: 'Nova despesa' })
+    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'CREDIT' } })
+
+    expect(await within(form).findByText(/Você ainda não tem cartão cadastrado/)).toBeTruthy()
+    expect(within(form).getByRole('link', { name: 'Cadastrar cartão' }).getAttribute('href')).toBe('/cartoes')
+  })
+
+  it('avisa quando os cartões não carregam', async () => {
+    renderPage(fakeExpensesGateway({ listCards: vi.fn().mockRejectedValue(new Error('falha')) }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Nova despesa' }))
+    const form = await screen.findByRole('form', { name: 'Nova despesa' })
+    fireEvent.change(within(form).getByLabelText('Forma de pagamento'), { target: { value: 'CREDIT' } })
+
+    expect(await within(form).findByText(/Não foi possível carregar seus cartões/)).toBeTruthy()
+  })
+
   it('mostra nos campos os erros de validação da API', async () => {
     const createExpense = vi.fn().mockRejectedValue(
       new ApiError({

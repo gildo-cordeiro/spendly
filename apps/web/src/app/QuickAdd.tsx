@@ -151,6 +151,7 @@ function QuickAddDialog({ kind, onClose, onSaved }: QuickAddDialogProps) {
       <ExpenseForm
         categories={categories.data}
         cards={cards.data}
+        cardsFailed={cards.failure !== undefined}
         defaultDate={defaultDateFor(month)}
         onSubmit={(request) => submit(async () => void (await gateway.createExpense(request)), 'Despesa cadastrada.')}
         onCancel={onClose}
