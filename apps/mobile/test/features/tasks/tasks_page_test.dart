@@ -288,7 +288,7 @@ void main() {
     await tester.enterText(field('Valor da parcela'), '100000');
 
     await tester.ensureVisible(find.text('Parcela atual'));
-    await tester.tap(find.text('1').last);
+    await tester.tap(find.text('Parcela atual'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('8'),

@@ -48,10 +48,9 @@ class SpendlySelectField<T> extends StatelessWidget {
         value: value,
       ),
     );
-    if (picked != null) {
-      field.didChange(picked.value);
-      onChanged?.call(picked.value);
-    }
+    if (picked == null || !context.mounted) return;
+    field.didChange(picked.value);
+    onChanged?.call(picked.value);
   }
 
   @override
