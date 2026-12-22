@@ -11,7 +11,8 @@ import type { PlanningActions } from './PlanningPage'
 const wideScreen = '(min-width: 900px)'
 const collator = new Intl.Collator('pt-BR', { sensitivity: 'base' })
 
-const groupInitials: Record<BudgetGroup, string> = { NEEDS: 'N', WANTS: 'D', SAVINGS: 'P', UNCLASSIFIED: '–' }
+const selectableGroups = ['NEEDS', 'WANTS', 'SAVINGS'] as const
+const groupInitials = { NEEDS: 'N', WANTS: 'D', SAVINGS: 'P' } as const
 
 export function CategoryGroupsCard({ categories, actions }: { categories: Category[]; actions: PlanningActions }) {
   const gateway = useExpensesGateway()
@@ -62,7 +63,7 @@ export function CategoryGroupsCard({ categories, actions }: { categories: Catego
           <>
             <p className="text-sm text-muted-foreground">
               O grupo define em qual parte do 50/30/20 os gastos da categoria entram.{' '}
-              {budgetGroups.map((group) => `${groupInitials[group]} ${budgetGroupLabels[group]}`).join(' · ')}.
+              {selectableGroups.map((group) => `${groupInitials[group]} ${budgetGroupLabels[group]}`).join(' · ')}.
             </p>
             {active.length === 0 && <p className="text-sm text-muted-foreground">Nenhuma categoria ativa.</p>}
             <ul className="grid gap-x-8 gap-y-1 desk:grid-cols-2">
@@ -72,21 +73,20 @@ export function CategoryGroupsCard({ categories, actions }: { categories: Catego
                     <CategoryBadge icon={category.icon} color={category.color} className="size-8 rounded-lg [&_svg]:size-4" />
                     <span className="truncate">{category.name}</span>
                   </span>
-                  <div role="radiogroup" aria-label={category.name} className="flex shrink-0 rounded-full bg-secondary p-0.5">
-                    {budgetGroups.map((group) => {
+                  <div role="group" aria-label={category.name} className="flex shrink-0 rounded-full bg-secondary p-0.5">
+                    {selectableGroups.map((group) => {
                       const selected = category.budgetGroup === group
                       return (
                         <button
                           key={group}
                           type="button"
-                          role="radio"
-                          aria-checked={selected}
+                          aria-pressed={selected}
                           aria-label={budgetGroupLabels[group]}
                           title={budgetGroupLabels[group]}
                           disabled={actions.busy}
                           onClick={() => move(category, group)}
                           className={cn(
-                            'size-8 cursor-pointer rounded-full text-xs font-semibold text-muted-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed',
+                            'size-8 cursor-pointer rounded-full text-xs font-semibold text-secondary-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed',
                             selected && 'bg-card text-primary shadow-xs',
                           )}
                         >

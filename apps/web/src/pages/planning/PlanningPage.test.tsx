@@ -142,8 +142,8 @@ describe('planejamento', () => {
     const gateway = renderPage()
     const toggle = await screen.findByRole('button', { name: /Ajustar grupos|Ocultar/ })
     if (toggle.getAttribute('aria-expanded') === 'false') fireEvent.click(toggle)
-    const group = await screen.findByRole('radiogroup', { name: 'Alimentação' })
-    fireEvent.click(within(group).getByRole('radio', { name: 'Desejos' }))
+    const group = await screen.findByRole('group', { name: 'Alimentação' })
+    fireEvent.click(within(group).getByRole('button', { name: 'Desejos' }))
     await waitFor(() =>
       expect(gateway.updateCategory).toHaveBeenCalledWith(food.id, expect.objectContaining({ budgetGroup: 'WANTS', name: food.name })),
     )
