@@ -26,6 +26,9 @@ Para desconectar, revogue a sessão "Claude (...)" na lista de sessões do Spend
 Toda ferramenta recebe `profile` (`PERSONAL` ou `COUPLE`). Valores em centavos. Compra parcelada em andamento (ex.: 3 de
 10): `installmentCount` 10 e `firstInstallmentNumber` 3. Editar e excluir não existem nesta versão.
 
+As ferramentas de lançar recusam compra igual a uma já lançada (mesma descrição, valor, data e pagamento) até o usuário
+confirmar (`confirmDuplicates`). O login erra 5 vezes e bloqueia o e-mail por 15 minutos ([ADR 0048](adr/0048-limite-de-tentativas-de-login-no-banco.md)).
+
 ## Configuração
 
 | Variável | Para quê |

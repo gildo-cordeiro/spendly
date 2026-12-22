@@ -38,6 +38,7 @@ class McpToolsTest(
 
     @AfterEach
     fun cleanUp() {
+        jdbc.update("delete from login_attempts")
         jdbc.update("delete from refresh_tokens")
         jdbc.update("delete from auth_sessions")
         jdbc.update("delete from email_verification_tokens")
@@ -83,8 +84,28 @@ class McpToolsTest(
         kotlin.test.assertEquals(true, failed["isError"]?.asBoolean(), failed.toString())
         kotlin.test.assertEquals(0, jdbc.queryForObject<Int>("select count(*) from expenses"))
 
-        val ok = call("create_expenses", """{"profile":"PERSONAL","items":[$good,$good]}""")
+        val other = good.replace("Mercado", "Farmacia")
+        val ok = call("create_expenses", """{"profile":"PERSONAL","items":[$good,$other]}""")
         kotlin.test.assertNotEquals(true, ok["isError"]?.asBoolean(), ok.toString())
+        kotlin.test.assertEquals(2, jdbc.queryForObject<Int>("select count(*) from expenses"))
+    }
+
+    @Test
+    fun `recusa compra parecida ate o usuario confirmar`() {
+        val category = categoryOf(gildo)
+        val item = """{"description":"Mercado","amountCents":4590,"categoryId":"$category","paymentMethod":"PIX","date":"2026-12-10"}"""
+        val args = """{"profile":"PERSONAL","expense":$item}"""
+
+        kotlin.test.assertNotEquals(true, call("create_expense", args)["isError"]?.asBoolean())
+        val repeated = call("create_expense", args)
+        kotlin.test.assertEquals(true, repeated["isError"]?.asBoolean(), repeated.toString())
+        kotlin.test.assertEquals(1, jdbc.queryForObject<Int>("select count(*) from expenses"))
+
+        val twice = call("create_expenses", """{"profile":"PERSONAL","items":[$item.replace]}""".replace("$item.replace", "${item.replace("Mercado", "Padaria")},${item.replace("Mercado", "Padaria")}"))
+        kotlin.test.assertEquals(true, twice["isError"]?.asBoolean(), twice.toString())
+
+        val confirmed = call("create_expense", """{"profile":"PERSONAL","expense":$item,"confirmDuplicates":true}""")
+        kotlin.test.assertNotEquals(true, confirmed["isError"]?.asBoolean(), confirmed.toString())
         kotlin.test.assertEquals(2, jdbc.queryForObject<Int>("select count(*) from expenses"))
     }
 

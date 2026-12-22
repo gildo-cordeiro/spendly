@@ -17,6 +17,15 @@ function requestFrom(params: URLSearchParams): ConnectorAuthorizationRequest | u
   return { clientId, redirectUri, responseType, codeChallenge, codeChallengeMethod, state: params.get('state') ?? undefined }
 }
 
+function isSafeDestination(url: string, host: string): boolean {
+  try {
+    const parsed = new URL(url)
+    return (parsed.protocol === 'https:' || parsed.hostname === 'localhost') && parsed.host === host
+  } catch {
+    return false
+  }
+}
+
 const invalidRequest = 'Este pedido de conexão está incompleto. Volte ao aplicativo e tente conectar de novo.'
 
 export function AuthorizeConnectorPage() {
@@ -41,11 +50,17 @@ export function AuthorizeConnectorPage() {
   }, [gateway, request])
 
   async function answer(approve: boolean) {
-    if (!request) return
+    if (!request || !preview) return
     setBusy(approve ? 'approve' : 'deny')
     setError(undefined)
     try {
-      window.location.assign(await gateway.decide(request, approve))
+      const destination = await gateway.decide(request, approve)
+      if (!isSafeDestination(destination, preview.redirectHost)) {
+        setError('A resposta do servidor não bate com o endereço mostrado. Nada foi enviado ao aplicativo.')
+        setBusy(undefined)
+        return
+      }
+      window.location.assign(destination)
     } catch (failure) {
       setError(toFailure(failure).message)
       setBusy(undefined)
@@ -63,6 +78,11 @@ export function AuthorizeConnectorPage() {
           <Alert tone="error" role="alert">
             {error}
           </Alert>
+        )}
+        {!preview && !error && (
+          <p className="text-sm text-muted-foreground" role="status">
+            Carregando pedido…
+          </p>
         )}
         {preview && (
           <>

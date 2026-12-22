@@ -13,6 +13,7 @@ internal class AuthSession(
     userId: UUID,
     deviceName: String?,
     now: Instant,
+    oauthClientId: UUID? = null,
 ) : UuidEntity() {
     @Column(name = "user_id", nullable = false)
     var userId: UUID = userId
@@ -20,6 +21,10 @@ internal class AuthSession(
 
     @Column(name = "device_name")
     var deviceName: String? = deviceName
+        protected set
+
+    @Column(name = "oauth_client_id")
+    var oauthClientId: UUID? = oauthClientId
         protected set
 
     @Column(name = "created_at", nullable = false)

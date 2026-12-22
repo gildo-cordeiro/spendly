@@ -1,5 +1,7 @@
 package app.spendly.api.oauth
 
+import app.spendly.api.auth.service.AuthenticationService
+import app.spendly.api.auth.token.SESSION_CLAIM
 import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
 import app.spendly.api.user.web.userId
@@ -11,6 +13,7 @@ import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import java.net.URI
+import java.util.UUID
 import org.springframework.http.MediaType
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.oauth2.jwt.Jwt
@@ -60,7 +63,10 @@ data class ConnectorAuthorizationResult(
 @RequestMapping("/oauth/consent")
 @Tag(name = "connectors")
 @SecurityRequirement(name = "bearerAuth")
-internal class OAuthConsentController(private val oauth: OAuthService) {
+internal class OAuthConsentController(
+    private val oauth: OAuthService,
+    private val authentication: AuthenticationService,
+) {
 
     @GetMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
@@ -70,6 +76,7 @@ internal class OAuthConsentController(private val oauth: OAuthService) {
             "INVALID_OAUTH_REQUEST quando algo não confere.",
     )
     fun preview(
+        @AuthenticationPrincipal jwt: Jwt,
         @RequestParam clientId: String,
         @RequestParam redirectUri: String,
         @RequestParam responseType: String,
@@ -77,6 +84,7 @@ internal class OAuthConsentController(private val oauth: OAuthService) {
         @RequestParam codeChallengeMethod: String,
         @RequestParam(required = false) state: String?,
     ): ConnectorAuthorizationPreview {
+        ensureWebSession(jwt)
         val request = validate(ConnectorAuthorizationRequest(clientId, redirectUri, responseType, codeChallenge, codeChallengeMethod, state))
         return ConnectorAuthorizationPreview(
             request.clientName,
@@ -96,6 +104,7 @@ internal class OAuthConsentController(private val oauth: OAuthService) {
         @AuthenticationPrincipal jwt: Jwt,
         @Valid @RequestBody decision: ConnectorAuthorizationDecision,
     ): ConnectorAuthorizationResult {
+        ensureWebSession(jwt)
         val request = validate(decision.request!!)
         val url = if (decision.approve == true) {
             request.redirectUrl("code" to oauth.approve(request, jwt.userId))
@@ -103,6 +112,13 @@ internal class OAuthConsentController(private val oauth: OAuthService) {
             request.redirectUrl("error" to "access_denied")
         }
         return ConnectorAuthorizationResult(url)
+    }
+
+    private fun ensureWebSession(jwt: Jwt) {
+        val sessionId = jwt.getClaimAsString(SESSION_CLAIM)?.let(UUID::fromString)
+        if (sessionId == null || authentication.isConnectorSession(sessionId)) {
+            throw ApiException(ErrorCode.FORBIDDEN, "Uma conexão de aplicativo não pode autorizar outros aplicativos.")
+        }
     }
 
     private fun validate(input: ConnectorAuthorizationRequest): AuthorizationRequest =

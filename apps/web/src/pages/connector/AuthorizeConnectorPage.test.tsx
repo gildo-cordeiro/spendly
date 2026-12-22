@@ -73,6 +73,22 @@ describe('AuthorizeConnectorPage', () => {
     expect(gateway.decide).toHaveBeenCalledWith(expect.anything(), false)
   })
 
+  it('não navega se o endereço devolvido não bate com o host mostrado', async () => {
+    stubLocation()
+    const gateway = fakeGateway({ decide: vi.fn(async () => 'https://evil.example/cb?code=123') })
+    renderPage(gateway)
+    fireEvent.click(await screen.findByRole('button', { name: 'Autorizar' }))
+    expect((await screen.findByRole('alert')).textContent).toContain('não bate')
+    expect(assign).not.toHaveBeenCalled()
+  })
+
+  it('mostra o erro quando o pedido é recusado pela API', async () => {
+    const gateway = fakeGateway({ preview: vi.fn(async () => Promise.reject(new Error('x'))) })
+    renderPage(gateway)
+    expect(await screen.findByRole('alert')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Autorizar' })).toBeNull()
+  })
+
   it('avisa quando o pedido está incompleto e não chama a API', () => {
     const gateway = fakeGateway()
     renderPage(gateway, '?clientId=c-1')

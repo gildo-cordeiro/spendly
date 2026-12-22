@@ -19,6 +19,7 @@ private val CODE_TTL: Duration = Duration.ofSeconds(60)
 private const val MAX_REDIRECT_URIS = 5
 private const val MAX_URI_LENGTH = 500
 private const val MAX_NAME_LENGTH = 100
+private const val MAX_STATE_LENGTH = 500
 private val LOOPBACK_HOSTS = setOf("localhost", "127.0.0.1", "[::1]")
 private val CHALLENGE_FORMAT = Regex("^[A-Za-z0-9_-]{43}$")
 
@@ -79,6 +80,9 @@ internal class OAuthService(
         if (redirectUri == null || redirectUri !in client.redirectUris) {
             throw OAuthException("invalid_request", "redirect_uri não registrado para este aplicativo.")
         }
+        if (state != null && state.length > MAX_STATE_LENGTH) {
+            throw OAuthException("invalid_request", "state excede $MAX_STATE_LENGTH caracteres.")
+        }
         if (responseType != "code") throw OAuthException("unsupported_response_type", "Só response_type=code é aceito.")
         if (codeChallengeMethod != "S256" || codeChallenge == null || !CHALLENGE_FORMAT.matches(codeChallenge)) {
             throw OAuthException("invalid_request", "PKCE com code_challenge_method=S256 é obrigatório.")
@@ -125,7 +129,7 @@ internal class OAuthService(
         }
         stored.consume(now)
         val user = authentication.userOf(stored.userId) ?: throw OAuthException("invalid_grant", "Usuário não existe mais.")
-        return authentication.startSession(user, "Claude (${client.name})".take(MAX_NAME_LENGTH)).toTokens(now)
+        return authentication.startSession(user, "Claude (${client.name})".take(MAX_NAME_LENGTH), client.id).toTokens(now)
     }
 
     @Transactional

@@ -1,6 +1,7 @@
 package app.spendly.api.oauth
 
 import app.spendly.api.error.ApiException
+import app.spendly.api.error.ErrorCode
 import io.swagger.v3.oas.annotations.Hidden
 import org.springframework.http.CacheControl
 import org.springframework.http.HttpHeaders
@@ -66,8 +67,14 @@ internal class OAuthController(private val oauth: OAuthService, private val prop
         return try {
             val code = oauth.approve(request, email, params["password"].orEmpty())
             redirect(request, "code" to code)
-        } catch (_: ApiException) {
-            html(OAuthPages.login(request, email, "E-mail ou senha incorretos."), HttpStatus.UNAUTHORIZED)
+        } catch (ex: ApiException) {
+            when (ex.code) {
+                ErrorCode.INVALID_CREDENTIALS ->
+                    html(OAuthPages.login(request, email, "E-mail ou senha incorretos."), HttpStatus.UNAUTHORIZED)
+                ErrorCode.TOO_MANY_LOGIN_ATTEMPTS ->
+                    html(OAuthPages.login(request, email, ex.message), HttpStatus.TOO_MANY_REQUESTS)
+                else -> throw ex
+            }
         }
     }
 

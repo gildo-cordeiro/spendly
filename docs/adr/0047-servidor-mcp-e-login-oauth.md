@@ -28,7 +28,7 @@ login OAuth 2.1 (PKCE, registro dinâmico de cliente e refresh token). Tudo prec
 - **Tela de autorização na web** (`/autorizar`, `apps/web`): com `MCP_CONSENT_URL` definida, `GET /oauth/authorize` valida o
   pedido e redireciona para a web, que usa a sessão normal do Spendly (ou o login de sempre) e mostra o nome do
   aplicativo, o host de retorno e o que será liberado, com **Autorizar** e **Recusar**. A decisão vai para
-  `GET/POST /v1/oauth/consent` (JWT do usuário, no contrato OpenAPI); ter sessão aberta não autoriza nada, só o clique. A
+  `GET/POST /v1/oauth/consent` (JWT do usuário, no contrato OpenAPI); ter sessão aberta não autoriza nada, só o clique. `auth_sessions.oauth_client_id` (V28) marca a sessão de um conector, e essa sessão não pode autorizar outros aplicativos. A
   página de e-mail e senha da própria API continua como fallback enquanto a variável estiver vazia (API e web têm deploys
   separados) e serve a clientes sem navegador com sessão. A tela leva `X-Frame-Options: DENY` e `frame-ancestors 'none'`.
 - Os endpoints OAuth respondem no formato do RFC 6749 (`error` e `error_description`), não em `ProblemDetail`, porque os

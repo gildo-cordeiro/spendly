@@ -103,6 +103,11 @@ enum class ErrorCode(val status: HttpStatus, val title: String, val defaultDetai
         "Pedido de conexão inválido",
         "O pedido de conexão do aplicativo é inválido ou foi alterado.",
     ),
+    TOO_MANY_LOGIN_ATTEMPTS(
+        HttpStatus.TOO_MANY_REQUESTS,
+        "Muitas tentativas de login",
+        "Muitas tentativas com senha errada. Aguarde alguns minutos e tente de novo.",
+    ),
     INVITATION_TOO_SOON(
         HttpStatus.TOO_MANY_REQUESTS,
         "Convite enviado há pouco",

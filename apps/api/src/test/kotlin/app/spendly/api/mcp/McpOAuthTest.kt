@@ -47,9 +47,9 @@ class McpOAuthTest(
     @AfterEach
     fun cleanUp() {
         jdbc.update("delete from oauth_authorization_codes")
-        jdbc.update("delete from oauth_clients")
         jdbc.update("delete from refresh_tokens")
         jdbc.update("delete from auth_sessions")
+        jdbc.update("delete from oauth_clients")
         jdbc.update("delete from email_verification_tokens")
         jdbc.update("delete from expense_installments")
         jdbc.update("delete from expenses")
