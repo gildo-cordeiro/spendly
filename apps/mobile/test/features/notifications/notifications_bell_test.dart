@@ -11,6 +11,7 @@ import 'package:spendly/core/notification_import/notification_source.dart';
 import 'package:spendly/core/notification_import/purchase_draft.dart';
 import 'package:spendly/features/notification_import/notification_import_page.dart';
 import 'package:spendly/features/notifications/notifications_bell.dart';
+import 'package:spendly/features/notifications/notifications_page.dart';
 
 import '../../support/fake_api.dart';
 
@@ -105,6 +106,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.notifications_outlined));
     await tester.pumpAndSettle();
 
+    expect(find.byType(NotificationsPage), findsOneWidget);
     expect(find.text('Nada novo por aqui.'), findsOneWidget);
   });
 
@@ -153,7 +155,6 @@ void main() {
     await tester.tap(find.text('Vence hoje: Mercado'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Vence hoje: Mercado'), findsNothing);
-    expect(find.text('Mercado'), findsWidgets);
+    expect(find.text('Editar'), findsOneWidget);
   });
 }
