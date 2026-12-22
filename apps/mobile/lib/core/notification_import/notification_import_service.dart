@@ -41,18 +41,22 @@ class NotificationImportService {
   }
 
   Future<void> start() async {
+    final banks = await _store.readBanks();
+    final permitted = await _source.hasPermission();
+    _onPendingChanged?.call((await _store.readPending()).length);
+    final active = banks.isNotEmpty && permitted
+        ? await _source.activeNotifications()
+        : null;
     await _subscription?.cancel();
     _subscription = null;
-    final banks = await _store.readBanks();
-    if (banks.isEmpty || !await _source.hasPermission()) {
+    if (active == null) {
       return;
     }
-    _onPendingChanged?.call((await _store.readPending()).length);
     _subscription = _source.notifications.listen(
       (notification) => _enqueue([notification]),
       onError: (_) {},
     );
-    _enqueue(await _source.activeNotifications());
+    _enqueue(active);
   }
 
   Future<void> dismiss(String id) => _enqueueTask(() async {

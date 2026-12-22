@@ -124,7 +124,10 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
           ..date = _date
           ..installmentCount = _installmentCount
           ..recurring = _recurring
-          ..cardId = _usesCard ? _cardId : null,
+          ..cardId = _usesCard
+              ? _cardId ??
+                    _cardFromDraft(context.read<ExpenseFormCubit>().state.cards)
+              : null,
       ),
     );
   }
@@ -279,14 +282,8 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                     ),
                     gap,
                     if (_usesCard && _cardsFor(state.cards).isNotEmpty) ...[
-                      Builder(
-                        builder: (_) {
-                          _cardId ??= _cardFromDraft(state.cards);
-                          return const SizedBox.shrink();
-                        },
-                      ),
                       DropdownButtonFormField<String?>(
-                        initialValue: _cardId,
+                        initialValue: _cardId ?? _cardFromDraft(state.cards),
                         decoration: InputDecoration(
                           labelText: 'Cartão',
                           errorText: fieldErrors['cardId'],
