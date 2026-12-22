@@ -58,10 +58,9 @@ void main() {
     await pumpPage(tester);
 
     expect(find.text('Nubank •••• 1234'), findsOneWidget);
-    expect(
-      find.text('Mastercard · fecha dia 25 · vence dia 5'),
-      findsOneWidget,
-    );
+    expect(find.text('Mastercard'), findsOneWidget);
+    expect(find.text('Fecha dia 25'), findsOneWidget);
+    expect(find.text('Vence dia 5'), findsOneWidget);
     expect(find.text('Arquivados (1)'), findsOneWidget);
     expect(find.text('Inter'), findsNothing);
   });

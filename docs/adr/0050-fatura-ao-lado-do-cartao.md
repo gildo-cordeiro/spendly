@@ -16,7 +16,7 @@ cartão, enquanto a fatura não foi paga.
 - Entram as faturas com vencimento até o próximo vencimento do cartão (`InvoiceCalendar.nextDueDate`, fuso
   America/Fortaleza) que ainda têm parcela pendente, atrasadas inclusive, e as pagas a partir do mês passado, para
   permitir o desfazer. Parcelas dos meses seguintes não aparecem.
-- Web e app mostram, abaixo do cartão, uma faixa por fatura: em aberto (mês, vencimento, valor e "Pagar", com
+- Web e app mostram, junto do cartão, uma linha por fatura (no app, dentro do bloco do cartão, com fechamento e vencimento em etiquetas e a fatura paga numa linha compacta): em aberto (mês, vencimento, valor e "Pagar", com
   confirmação), atrasada (em vermelho) ou paga ("✓ paga" e "Desfazer"). O ícone de recibo e a escolha de mês saem.
 - Os endpoints `pay` e `unpay` por mês (0049) continuam os mesmos.
 

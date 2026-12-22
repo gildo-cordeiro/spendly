@@ -104,107 +104,200 @@ class CardsView extends StatelessWidget {
     }
   }
 
-  Widget _invoiceStrip(
+  Widget _paidInvoice(
     BuildContext context,
     Card card,
     CardInvoiceSummary invoice,
   ) {
     final palette = context.palette;
+    final textTheme = Theme.of(context).textTheme;
+    final month = ReferenceMonth.parse(invoice.month).shortLabel;
+    final amount = formatBrl(invoice.amountCents).replaceAll(' ', '\u00A0');
+    return Row(
+      children: [
+        Icon(Icons.check_circle_outline, size: 18, color: palette.success),
+        const SizedBox(width: SpendlySpacing.sm),
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              style: textTheme.bodySmall?.copyWith(
+                color: palette.textSecondary,
+              ),
+              children: [
+                TextSpan(
+                  text: '${month[0].toUpperCase()}${month.substring(1)}',
+                ),
+                const TextSpan(text: ' · paga · '),
+                TextSpan(
+                  text: amount,
+                  style: TextStyle(
+                    color: palette.textPrimary,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        TextButton(
+          onPressed: () => _setInvoicePaid(context, card, invoice, paid: false),
+          child: const Text('Desfazer'),
+        ),
+      ],
+    );
+  }
+
+  Widget _openInvoice(
+    BuildContext context,
+    Card card,
+    CardInvoiceSummary invoice,
+  ) {
+    final palette = context.palette;
+    final textTheme = Theme.of(context).textTheme;
     final month = ReferenceMonth.parse(invoice.month);
     final due = invoice.dueDate;
     final dueLabel =
         '${due.day.toString().padLeft(2, '0')}/'
         '${due.month.toString().padLeft(2, '0')}';
-    if (invoice.paid) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: SpendlySpacing.sm),
-        child: Row(
-          children: [
-            Icon(Icons.check_circle_outline, size: 18, color: palette.success),
-            const SizedBox(width: SpendlySpacing.sm),
-            Expanded(
-              child: Text(
-                'Fatura de ${month.shortLabel} paga · '
-                '${formatBrl(invoice.amountCents)}',
-              ),
-            ),
-            TextButton(
-              onPressed: () =>
-                  _setInvoicePaid(context, card, invoice, paid: false),
-              child: const Text('Desfazer'),
-            ),
-          ],
-        ),
-      );
-    }
     final now = DateTime.now();
     final overdue = DateTime(
       due.year,
       due.month,
       due.day,
     ).isBefore(DateTime(now.year, now.month, now.day));
+    final highlight = overdue ? palette.danger : palette.textPrimary;
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Fatura ${month.shortLabel} · '
+                '${overdue ? 'venceu' : 'vence'} $dueLabel',
+                style: textTheme.bodySmall?.copyWith(
+                  color: overdue ? palette.danger : palette.textSecondary,
+                  fontWeight: overdue ? FontWeight.w600 : null,
+                ),
+              ),
+              Text(
+                formatBrl(invoice.amountCents),
+                softWrap: false,
+                style: textTheme.titleLarge?.copyWith(
+                  color: highlight,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: SpendlySpacing.md),
+        FilledButton(
+          onPressed: () => _setInvoicePaid(context, card, invoice, paid: true),
+          child: const Text('Pagar'),
+        ),
+      ],
+    );
+  }
+
+  Widget _scheduleChip(BuildContext context, String label) {
+    final palette = context.palette;
     return Container(
-      margin: const EdgeInsets.only(bottom: SpendlySpacing.sm),
-      padding: const EdgeInsets.fromLTRB(
-        SpendlySpacing.md,
-        SpendlySpacing.sm,
-        SpendlySpacing.sm,
-        SpendlySpacing.sm,
+      padding: const EdgeInsets.symmetric(
+        horizontal: SpendlySpacing.md,
+        vertical: SpendlySpacing.xs,
       ),
       decoration: BoxDecoration(
-        color: (overdue ? palette.danger : palette.textSecondary).withValues(
-          alpha: 0.12,
-        ),
-        borderRadius: BorderRadius.circular(12),
+        color: palette.accentSurface,
+        borderRadius: BorderRadius.circular(SpendlySpacing.radiusPill),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              'Fatura ${month.shortLabel} · ${overdue ? 'venceu' : 'vence'} '
-              '$dueLabel\n${formatBrl(invoice.amountCents)}',
-            ),
-          ),
-          FilledButton(
-            onPressed: () =>
-                _setInvoicePaid(context, card, invoice, paid: true),
-            child: const Text('Pagar'),
-          ),
-        ],
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.bodySmall
+            ?.copyWith(color: palette.onAccentSurface),
       ),
     );
   }
 
   Widget _tile(BuildContext context, Card card) {
-    final tile = ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(
-        Icons.credit_card_outlined,
-        color: categoryColor(context, card.color),
-      ),
-      title: Text(cardLabel(card)),
-      subtitle: Text(cardSchedule(card)),
-      onTap: card.archived ? null : () => _openForm(context, card),
-      trailing: IconButton(
-        tooltip: card.archived
-            ? 'Reativar ${card.name}'
-            : 'Arquivar ${card.name}',
-        icon: Icon(
-          card.archived ? Icons.unarchive_outlined : Icons.archive_outlined,
-        ),
-        onPressed: () => _setArchived(context, card, archived: !card.archived),
-      ),
+    final palette = context.palette;
+    final textTheme = Theme.of(context).textTheme;
+    final accent = categoryColor(context, card.color);
+    final invoices = card.archived
+        ? const <CardInvoiceSummary>[]
+        : context.watch<CardsCubit>().state.invoicesOf(card);
+    final divider = Divider(
+      height: SpendlySpacing.lg * 2,
+      color: palette.border,
     );
-    if (card.archived) {
-      return tile;
-    }
-    final invoices = context.watch<CardsCubit>().state.invoicesOf(card);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        tile,
-        for (final invoice in invoices) _invoiceStrip(context, card, invoice),
-      ],
+    return SpendlyCard(
+      padding: const EdgeInsets.all(SpendlySpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(SpendlySpacing.radiusSm),
+            onTap: card.archived ? null : () => _openForm(context, card),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(
+                      SpendlySpacing.radiusSm,
+                    ),
+                  ),
+                  child: Icon(Icons.credit_card_outlined, color: accent),
+                ),
+                const SizedBox(width: SpendlySpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(cardLabel(card), style: textTheme.titleSmall),
+                      Text(
+                        cardBrandLabels[card.brand.name] ?? card.brand.name,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: palette.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: card.archived
+                      ? 'Reativar ${card.name}'
+                      : 'Arquivar ${card.name}',
+                  icon: Icon(
+                    card.archived
+                        ? Icons.unarchive_outlined
+                        : Icons.archive_outlined,
+                  ),
+                  onPressed: () =>
+                      _setArchived(context, card, archived: !card.archived),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: SpendlySpacing.sm),
+          Wrap(
+            spacing: SpendlySpacing.sm,
+            runSpacing: SpendlySpacing.xs,
+            children: [
+              _scheduleChip(context, 'Fecha dia ${card.closingDay}'),
+              _scheduleChip(context, 'Vence dia ${card.dueDay}'),
+            ],
+          ),
+          for (final invoice in invoices) ...[
+            divider,
+            invoice.paid
+                ? _paidInvoice(context, card, invoice)
+                : _openInvoice(context, card, invoice),
+          ],
+        ],
+      ),
     );
   }
 
