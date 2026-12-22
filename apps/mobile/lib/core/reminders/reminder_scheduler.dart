@@ -21,6 +21,11 @@ abstract interface class ReminderScheduler {
   Future<void> schedule(ReminderSettings settings);
 
   Future<void> cancel();
+
+  /// Avisa às 20h, uma única vez, que há compras do banco para revisar.
+  Future<void> scheduleReview();
+
+  Future<void> cancelReview();
 }
 
 class LocalNotificationsScheduler implements ReminderScheduler {
@@ -33,6 +38,8 @@ class LocalNotificationsScheduler implements ReminderScheduler {
 
   static const _channelId = 'expense_reminders';
   static const _dailyId = 1;
+  static const _reviewId = 21;
+  static const _reviewHour = 20;
   static const _weekdayIds = [11, 12, 13, 14, 15];
   static const _weeklyWeekday = DateTime.sunday;
 
@@ -102,6 +109,35 @@ class LocalNotificationsScheduler implements ReminderScheduler {
       case ReminderFrequency.weekly:
         await _scheduleAt(_dailyId, settings, _weeklyWeekday);
     }
+  }
+
+  @override
+  Future<void> scheduleReview() async {
+    await _ensureInitialized();
+    await _plugin.zonedSchedule(
+      id: _reviewId,
+      title: title,
+      body: 'Você tem compras do banco para revisar no Spendly.',
+      scheduledDate: _nextOccurrence(
+        const ReminderSettings(hour: _reviewHour, minute: 0),
+        null,
+      ),
+      notificationDetails: const NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channelId,
+          'Lembretes de despesas',
+          channelDescription:
+              'Lembra de registrar as despesas do dia no Spendly.',
+        ),
+      ),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+    );
+  }
+
+  @override
+  Future<void> cancelReview() async {
+    await _ensureInitialized();
+    await _plugin.cancel(id: _reviewId);
   }
 
   Future<void> _scheduleAt(int id, ReminderSettings settings, int? weekday) {

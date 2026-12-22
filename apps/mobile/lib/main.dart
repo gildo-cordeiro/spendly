@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:material_ui/material_ui.dart';
@@ -38,6 +39,12 @@ Future<void> main() async {
           ? NotificationImportService(
               source: const AndroidNotificationSource(),
               store: PreferencesNotificationImportStore(),
+              onPendingChanged: (count) => unawaited(
+                (count > 0
+                        ? reminderScheduler.scheduleReview()
+                        : reminderScheduler.cancelReview())
+                    .catchError((_) {}),
+              ),
             )
           : null,
       initialThemeMode: themeMode ?? ThemeMode.system,

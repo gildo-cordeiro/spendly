@@ -108,6 +108,21 @@ void main() {
     expect(await service.pending(), isEmpty);
   });
 
+  test('avisa a quantidade para revisar ao chegar e ao descartar', () async {
+    final counts = <int>[];
+    service = NotificationImportService(
+      source: source,
+      store: store,
+      onPendingChanged: counts.add,
+    );
+    source.active = [purchase(1), purchase(2)];
+    await service.start();
+    await settle();
+    await service.dismiss((await service.pending()).first.id);
+
+    expect(counts, [0, 2, 1]);
+  });
+
   test('ignora bancos desligados e não escuta sem permissão', () async {
     source.active = [purchase(1, package: 'com.itau')];
     await service.start();

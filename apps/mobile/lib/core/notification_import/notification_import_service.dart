@@ -12,6 +12,7 @@ class NotificationImportService {
     required this._source,
     required this._store,
     this._parser = const PurchaseParser(),
+    this._onPendingChanged,
   });
 
   static const _maxSeen = 300;
@@ -19,6 +20,7 @@ class NotificationImportService {
   final NotificationSource _source;
   final NotificationImportStore _store;
   final PurchaseParser _parser;
+  final void Function(int count)? _onPendingChanged;
   final _updates = StreamController<void>.broadcast();
   StreamSubscription<BankNotification>? _subscription;
   Future<void> _queue = Future.value();
@@ -45,6 +47,7 @@ class NotificationImportService {
     if (banks.isEmpty || !await _source.hasPermission()) {
       return;
     }
+    _onPendingChanged?.call((await _store.readPending()).length);
     _subscription = _source.notifications.listen(
       (notification) => _enqueue([notification]),
       onError: (_) {},
@@ -54,10 +57,12 @@ class NotificationImportService {
 
   Future<void> dismiss(String id) => _enqueueTask(() async {
     final pending = await _store.readPending();
-    await _store.writePending([
+    final remaining = [
       for (final draft in pending)
         if (draft.id != id) draft,
-    ]);
+    ];
+    await _store.writePending(remaining);
+    _onPendingChanged?.call(remaining.length);
     _updates.add(null);
   });
 
@@ -93,6 +98,7 @@ class NotificationImportService {
       return;
     }
     await _store.writePending([...pending, ...added]);
+    _onPendingChanged?.call(pending.length + added.length);
     final allSeen = [...seen, ...added.map((draft) => draft.id)];
     await _store.writeSeenIds(
       allSeen.length > _maxSeen
