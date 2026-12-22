@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { ModalBusyContext } from './modalBusy'
+import { type ReactNode, useEffect, useCallback, useId, useLayoutEffect, useRef, useState } from 'react'
 
 const CLOSE_DURATION_MS = 180
 
@@ -7,21 +8,31 @@ interface DetailsModalProps {
   title: string
   subtitle?: string
   onClose: () => void
+  wide?: boolean
+  busy?: boolean
   children: ReactNode
 }
 
-export function DetailsModal({ title, subtitle, onClose, children }: DetailsModalProps) {
+export function DetailsModal({ title, subtitle, wide, busy = false, onClose, children }: DetailsModalProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const onCloseRef = useRef(onClose)
   const opener = useRef<Element | null>(null)
   const [closing, setClosing] = useState(false)
+  const innerBusy = useRef(false)
+  const busyRef = useRef(busy)
+  useEffect(() => {
+    busyRef.current = busy
+  })
+  const setInnerBusy = useCallback((value: boolean) => {
+    innerBusy.current = value
+  }, [])
 
   useEffect(() => {
     onCloseRef.current = onClose
   })
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = dialogRef.current
     if (!dialog || dialog.open) return
     opener.current = document.activeElement
@@ -30,24 +41,37 @@ export function DetailsModal({ title, subtitle, onClose, children }: DetailsModa
   }, [])
 
   useEffect(() => {
+    const trigger = opener
+    return () => {
+      const target =
+        trigger.current instanceof HTMLElement && trigger.current.isConnected
+          ? trigger.current
+          : document.querySelector<HTMLElement>('h1')
+      target?.focus()
+    }
+  }, [])
+
+  useEffect(() => {
     if (!closing) return
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const timer = window.setTimeout(() => {
       dialogRef.current?.close?.()
       onCloseRef.current()
-      if (opener.current instanceof HTMLElement) opener.current.focus()
     }, reduceMotion ? 0 : CLOSE_DURATION_MS)
     return () => window.clearTimeout(timer)
   }, [closing])
 
-  const requestClose = () => setClosing(true)
+  const requestClose = () => {
+    if (busyRef.current || innerBusy.current) return
+    setClosing(true)
+  }
 
   return (
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
       data-closing={closing || undefined}
-      className="details-modal"
+      className={wide ? 'details-modal details-modal-wide' : 'details-modal'}
       onCancel={(event) => {
         event.preventDefault()
         requestClose()
@@ -70,7 +94,9 @@ export function DetailsModal({ title, subtitle, onClose, children }: DetailsModa
           <X className="size-4" aria-hidden="true" />
         </button>
       </header>
-      <div className="details-modal-body">{children}</div>
+      <ModalBusyContext.Provider value={setInnerBusy}>
+        <div className="details-modal-body">{children}</div>
+      </ModalBusyContext.Provider>
     </dialog>
   )
 }

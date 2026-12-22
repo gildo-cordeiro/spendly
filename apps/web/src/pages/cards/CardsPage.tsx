@@ -1,7 +1,7 @@
 import type { Card, CardInvoiceSummary, CardRequest } from '@spendly/api-client'
 import { Archive, ArchiveArrowUp, CreditCard, Pencil, Plus } from 'lucide-react'
 import { useState } from 'react'
-import { Alert, Button, Card as Panel } from '../../components/ui'
+import { Alert, Button, Card as Panel, DetailsModal } from '../../components/ui'
 import { toIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
 import { formatReferenceMonth } from '../../lib/referenceMonth'
@@ -205,14 +205,18 @@ export function CardsPage() {
       </div>
 
       {editing && (
-        <Panel className="animate-in border-accent/40 p-6 duration-300 fade-in slide-in-from-top-2">
+        <DetailsModal
+          title={editing.mode === 'edit' ? 'Editar cartão' : 'Novo cartão'}
+          subtitle={editing.mode === 'edit' ? editing.card.name : 'Fechamento e vencimento da fatura'}
+          onClose={() => setEditing(undefined)}
+        >
           <CardForm
             key={editing.mode === 'edit' ? editing.card.id : 'new'}
             card={editing.mode === 'edit' ? editing.card : undefined}
             onSubmit={save}
             onCancel={() => setEditing(undefined)}
           />
-        </Panel>
+        </DetailsModal>
       )}
 
       {cards.failure ? (

@@ -3,7 +3,7 @@ import { ArrowLeftRight, CircleCheck, Clock, Pencil, Plus, Trash2 } from 'lucide
 import { use, useEffect, useId, useRef, useState } from 'react'
 import type { ApiFailure } from '../../api/apiFailure'
 import { useReferenceMonth } from '../../app/useReferenceMonth'
-import { Alert, Button, Card, Select, Table, type TableColumn, TextInput } from '../../components/ui'
+import { Alert, Button, Card, DetailsModal, Select, Table, type TableColumn, TextInput } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { formatDate, todayIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
@@ -313,7 +313,12 @@ export function ExpensesPage() {
       </div>
 
       {editing && (
-        <Card className="animate-in border-accent/40 p-6 duration-300 fade-in slide-in-from-top-2">
+        <DetailsModal
+          title={editing.mode === 'edit' ? 'Editar despesa' : 'Nova despesa'}
+          subtitle={editing.mode === 'edit' ? editing.row.expense.description : formatReferenceMonth(month)}
+          wide
+          onClose={() => setEditing(undefined)}
+        >
           {categories.failure ? (
             <ErrorMessage failure={categories.failure} onRetry={categories.reload} />
           ) : categories.data ? (
@@ -330,7 +335,7 @@ export function ExpensesPage() {
           ) : (
             <p className="text-sm text-muted-foreground">Carregando categorias…</p>
           )}
-        </Card>
+        </DetailsModal>
       )}
 
       {moving && (

@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
-import { Alert, Button, Card, Switch } from '../../components/ui'
+import { Alert, Button, Card, DetailsModal, Switch } from '../../components/ui'
 import { Companion } from '../../mascot/Companion'
 import { useDocumentTitle } from '../auth/useDocumentTitle'
 import { ErrorMessage } from '../ErrorMessage'
@@ -13,6 +13,7 @@ import { useGoalsGateway } from './goalsGateway'
 export type GoalsActions = {
   run: (action: () => Promise<unknown>, successMessage: string | undefined) => Promise<boolean>
   busy: boolean
+  error: string | undefined
 }
 
 export function GoalsPage() {
@@ -27,6 +28,7 @@ export function GoalsPage() {
 
   const actions: GoalsActions = {
     busy,
+    error: notice?.tone === 'error' ? notice.text : undefined,
     run: async (action, successMessage) => {
       setBusy(true)
       setNotice(undefined)
@@ -86,7 +88,7 @@ export function GoalsPage() {
         title="Metas"
         description="Guarde para o que importa. Os aportes são registrados por você e o progresso vem da API."
         actions={
-          <Button icon={<Plus aria-hidden="true" />} onClick={() => setCreating(true)} disabled={creating}>
+          <Button icon={<Plus aria-hidden="true" />} onClick={() => setCreating(true)}>
             Nova meta
           </Button>
         }
@@ -102,7 +104,11 @@ export function GoalsPage() {
           {notice.text}
         </Alert>
       )}
-      {creating && <GoalForm busy={busy} onSave={create} onCancel={() => setCreating(false)} />}
+      {creating && (
+        <DetailsModal title="Nova meta" subtitle="Guarde para o que importa" busy={busy} onClose={() => setCreating(false)}>
+          <GoalForm busy={busy} error={actions.error} onSave={create} onCancel={() => setCreating(false)} />
+        </DetailsModal>
+      )}
       <Switch label="Mostrar arquivadas" checked={includeArchived} onChange={setIncludeArchived} />
       {content}
     </div>

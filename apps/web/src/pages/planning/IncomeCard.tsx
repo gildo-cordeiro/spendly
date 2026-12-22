@@ -1,7 +1,7 @@
 import type { Category, Income, IncomeRequest } from '@spendly/api-client'
 import { Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { Button, Card } from '../../components/ui'
+import { Button, Card, DetailsModal } from '../../components/ui'
 import { toIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
 import { useExpensesGateway } from '../expenses/expensesGateway'
@@ -61,7 +61,7 @@ export function IncomeCard({ month, incomes, categories, actions }: IncomeCardPr
           </ul>
         )}
         {editing && (
-          <div className="rounded-xl border border-border/70 p-4">
+          <DetailsModal title="Editar receita" subtitle={editing.description} wide onClose={() => setEditing(undefined)}>
             <IncomeForm
               key={editing.id}
               categories={categories}
@@ -72,7 +72,7 @@ export function IncomeCard({ month, incomes, categories, actions }: IncomeCardPr
               }}
               onCancel={() => setEditing(undefined)}
             />
-          </div>
+          </DetailsModal>
         )}
       </div>
     </Card>

@@ -28,6 +28,14 @@ em `docs/architecture.md`; comandos em `docs/development.md`; deploy em `docs/de
 - Visual moderno e calmo: fundo `background` com brilho suave, cartões `card` com
   `shadow-card`, ação principal `primary`, lilás (`secondary`/`accent`) para ênfase e seleção.
   Transições curtas; `prefers-reduced-motion` já é respeitado globalmente.
+- **Tudo que se adiciona ou edita abre em modal** (decisão do Gildo, 2026-12-22): nova/editar
+  meta, aporte, categoria, cartão, despesa, receita, convite do casal e o botão "+". Use
+  `DetailsModal` (`src/components/ui`), o mesmo do "ver detalhes" do dashboard: título e
+  subtítulo no cabeçalho, formulário no corpo e, no fim do `<form>`, a linha de ações com a
+  classe `form-actions` (rodapé fixo com Cancelar e Salvar). `wide` para formulários longos.
+  No celular vira folha que sobe de baixo. Editar usa o mesmo formulário e o mesmo modal de
+  criar. Formulário inline numa página não é mais o padrão. Confirmações (excluir, arquivar)
+  continuam fora desta regra.
 
 ## O front não calcula regra financeira
 

@@ -1,7 +1,7 @@
 import type { SharedAccountInvitation } from '@spendly/api-client'
-import { LogOut, Mail } from 'lucide-react'
+import { LogOut, Mail, Plus } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
-import { Alert, Button, Card, TextInput } from '../../components/ui'
+import { Alert, Button, Card, DetailsModal, TextInput } from '../../components/ui'
 import { formatDate } from '../../lib/dates'
 import { initials } from '../../lib/initials'
 import { useProfile } from '../../profile/profileContext'
@@ -25,20 +25,23 @@ export function SharedAccountPage() {
   const [emailError, setEmailError] = useState<string>()
   const [message, setMessage] = useState<{ tone: 'success' | 'error'; text: string }>()
   const [busy, setBusy] = useState<string>()
+  const [inviting, setInviting] = useState(false)
   const [confirmingLeave, setConfirmingLeave] = useState(false)
 
   const pending = (invitations.data ?? []).filter((invitation) => invitation.status === 'PENDING')
   const members = account?.members ?? []
   const hasVacancy = !invitations.loading && !invitations.failure && members.length + pending.length < maxMembers
 
-  async function run(key: string, task: () => Promise<void>, success?: string) {
+  async function run(key: string, task: () => Promise<void>, success?: string): Promise<boolean> {
     setBusy(key)
     setMessage(undefined)
     try {
       await task()
       if (success) setMessage({ tone: 'success', text: success })
+      return true
     } catch (error) {
       setMessage({ tone: 'error', text: toFailure(error).message })
+      return false
     } finally {
       setBusy(undefined)
     }
@@ -52,7 +55,7 @@ export function SharedAccountPage() {
       return
     }
     setEmailError(undefined)
-    await run(
+    const sent = await run(
       'invite',
       async () => {
         await gateway.invite(address)
@@ -62,6 +65,7 @@ export function SharedAccountPage() {
       },
       'Convite enviado.',
     )
+    if (sent) setInviting(false)
   }
 
   function resend(invitation: SharedAccountInvitation) {
@@ -95,6 +99,13 @@ export function SharedAccountPage() {
       <PageHeader
         title="Conta compartilhada"
         description="O perfil Casal tem no máximo 2 pessoas, com as mesmas permissões."
+        actions={
+          hasVacancy ? (
+            <Button icon={<Plus aria-hidden="true" />} onClick={() => setInviting(true)}>
+              {account ? 'Convidar alguém' : 'Convidar por e-mail'}
+            </Button>
+          ) : undefined
+        }
       />
       {message && (
         <Alert tone={message.tone} role={message.tone === 'error' ? 'alert' : 'status'}>
@@ -155,12 +166,20 @@ export function SharedAccountPage() {
         </Card>
       )}
 
-      {hasVacancy && (
-        <Card heading={account ? 'Convidar alguém' : 'Convidar por e-mail'}>
-          <form className="flex max-w-lg flex-col gap-4" onSubmit={invite} noValidate>
+      {inviting && (
+        <DetailsModal
+          title={account ? 'Convidar alguém' : 'Convidar por e-mail'}
+          subtitle="A pessoa recebe um link para aceitar"
+          busy={busy === 'invite'}
+          onClose={() => {
+            setInviting(false)
+            setEmailError(undefined)
+          }}
+        >
+          <form className="flex flex-col gap-4" onSubmit={invite} aria-label="Convidar por e-mail" noValidate>
+            {message?.tone === 'error' && <Alert tone="error" role="alert">{message.text}</Alert>}
             <p className="text-sm text-muted-foreground">
-              A pessoa recebe um link para aceitar. Seus dados pessoais não são compartilhados: só o que for registrado
-              no perfil Casal.
+              Seus dados pessoais não são compartilhados: só o que for registrado no perfil Casal.
             </p>
             <TextInput
               label="E-mail de quem vai entrar"
@@ -170,13 +189,16 @@ export function SharedAccountPage() {
               error={emailError}
               onChange={(event) => setEmail(event.target.value)}
             />
-            <div>
+            <div className="form-actions">
+              <Button variant="secondary" onClick={() => setInviting(false)} disabled={busy === 'invite'}>
+                Cancelar
+              </Button>
               <Button type="submit" loading={busy === 'invite'} disabled={busy !== undefined}>
                 Enviar convite
               </Button>
             </div>
           </form>
-        </Card>
+        </DetailsModal>
       )}
 
       {account && (

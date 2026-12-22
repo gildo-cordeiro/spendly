@@ -1,7 +1,7 @@
 import type { Category } from '@spendly/api-client'
 import { ArrowDownLeft, ArrowUpRight, Plus } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
-import { Button } from '../components/ui'
+import { Button, DetailsModal } from '../components/ui'
 import { cn } from '../lib/cn'
 import { todayIsoDate } from '../lib/dates'
 import { ErrorMessage } from '../pages/ErrorMessage'
@@ -9,6 +9,7 @@ import { ExpenseForm } from '../pages/expenses/ExpenseForm'
 import { useExpensesGateway } from '../pages/expenses/expensesGateway'
 import { useApiResource } from '../pages/expenses/useApiResource'
 import { IncomeForm } from '../pages/incomes/IncomeForm'
+import { formatReferenceMonth } from '../lib/referenceMonth'
 import { useReferenceMonth } from './useReferenceMonth'
 
 type Kind = 'expense' | 'income'
@@ -107,28 +108,14 @@ function QuickAddDialog({ kind, onClose, onSaved }: QuickAddDialogProps) {
   const gateway = useExpensesGateway()
   const [month] = useReferenceMonth()
   const openedId = useId()
-  const dialogRef = useRef<HTMLDialogElement>(null)
-  const saving = useRef(false)
   const categories = useApiResource<Category[]>(`quick-add:${kind}:${openedId}`, () =>
     gateway.listCategories(false, kind === 'income' ? 'INCOME' : 'EXPENSE'),
   )
 
   const cards = useApiResource(`quick-add-cards:${openedId}`, () => gateway.listCards())
 
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog || dialog.open) return
-    if (typeof dialog.showModal === 'function') dialog.showModal()
-    else dialog.setAttribute('open', '')
-  }, [])
-
   async function submit(save: () => Promise<void>, message: string) {
-    saving.current = true
-    try {
-      await save()
-    } finally {
-      saving.current = false
-    }
+    await save()
     onSaved(message)
   }
 
@@ -160,16 +147,13 @@ function QuickAddDialog({ kind, onClose, onSaved }: QuickAddDialogProps) {
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-label={kind === 'income' ? 'Nova receita' : 'Nova despesa'}
-      className="m-auto w-full max-w-2xl rounded-2xl border border-border/70 bg-card p-6 text-card-foreground shadow-card backdrop:bg-overlay backdrop:backdrop-blur-[2px]"
-      onCancel={(event) => {
-        event.preventDefault()
-        if (!saving.current) onClose()
-      }}
+    <DetailsModal
+      title={kind === 'income' ? 'Nova receita' : 'Nova despesa'}
+      subtitle={formatReferenceMonth(month)}
+      wide
+      onClose={onClose}
     >
       {content}
-    </dialog>
+    </DetailsModal>
   )
 }
