@@ -12,6 +12,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.context.annotation.Import
 import org.springframework.http.MediaType
 import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.jdbc.core.queryForList
+import org.springframework.jdbc.core.queryForObject
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.web.servlet.MockMvc
@@ -71,6 +73,47 @@ class CoupleProfileTest(
         jdbc.update("delete from auth_sessions")
         jdbc.update("delete from email_verification_tokens")
         jdbc.update("delete from users")
+    }
+
+    @Test
+    fun `quando a ultima pessoa sai, a conta e os registros do casal sao apagados e os pessoais ficam`() {
+        val couple = categoryOf(gildo, "COUPLE", "Moradia")
+        expense(gildo, "COUPLE", couple, "Aluguel", 150000).andExpect { status { isCreated() } }
+        income(gildo, "COUPLE", "Salário", 500000).andExpect { status { isCreated() } }
+        val personal = categoryOf(gildo, "PERSONAL", "Moradia")
+        expense(gildo, "PERSONAL", personal, "Cinema", 5000).andExpect { status { isCreated() } }
+
+        mvc.delete("/v1/shared-account/membership") { with(asUser(parceira)) }.andExpect { status { isNoContent() } }
+        check(jdbc.queryForObject<Long>("select count(*) from expenses where shared_account_id is not null")!! == 1L)
+
+        mvc.delete("/v1/shared-account/membership") { with(asUser(gildo)) }.andExpect { status { isNoContent() } }
+
+        val tables = jdbc.queryForList<String>(
+            "select table_name from information_schema.columns " +
+                "where table_schema = 'public' and column_name = 'shared_account_id'",
+        )
+        check(tables.containsAll(listOf("expenses", "incomes", "categories", "goals", "cards", "monthly_plans")))
+        tables.forEach {
+            check(jdbc.queryForObject<Long>("select count(*) from $it where shared_account_id is not null")!! == 0L) {
+                "sobrou registro do casal em $it"
+            }
+        }
+        check(jdbc.queryForObject<Long>("select count(*) from shared_accounts")!! == 0L)
+        check(jdbc.queryForObject<Long>("select count(*) from expenses where description = 'Cinema'")!! == 1L)
+    }
+
+    @Test
+    fun `profile ausente ou vazio vale pessoal e profile desconhecido e rejeitado`() {
+        mvc.get("/v1/categories") { with(asUser(gildo)) }.andExpect { status { isOk() } }
+        mvc.get("/v1/categories?profile=") { with(asUser(gildo)) }.andExpect {
+            status { isOk() }
+            jsonPath("$.length()") { value(13) }
+        }
+        mvc.get("/v1/categories?profile=XYZ") { with(asUser(gildo)) }.andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("VALIDATION_FAILED") }
+            jsonPath("$.errors[0].field") { value("profile") }
+        }
     }
 
     @Test

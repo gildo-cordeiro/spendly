@@ -20,8 +20,9 @@ no resumo conjunto.
 - Qualquer integrante pode desfazer o vínculo quando quiser (#42). Quem sai perde o acesso ao perfil do casal e
   mantém o pessoal intacto; os registros do casal, inclusive os que a pessoa registrou, ficam com quem permanece,
   que pode convidar outra pessoa. Assim o histórico financeiro é preservado. Os convites pendentes feitos por
-  quem sai são cancelados. Se a última pessoa sai, a conta fica sem integrantes e os registros ficam guardados,
-  sem acesso (`DELETE /v1/shared-account/membership`, #42).
+  quem sai são cancelados. Se a última pessoa sai, a conta e todos os registros do casal são apagados na mesma
+  transação (`DELETE /v1/shared-account/membership`, #42; decisão do Gildo em 2026-12-21, issue #220). Contas já órfãs
+  antes dessa mudança não são apagadas automaticamente.
 - `categories`, `expenses`, `incomes` e `budgets` ganham `shared_account_id` opcional: nulo é pessoal, preenchido
   é da conta compartilhada. O usuário que registrou continua gravado (`user_id`/`registered_by`), então todo
   registro tem um responsável.
