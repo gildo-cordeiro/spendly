@@ -1,6 +1,10 @@
 package app.spendly.api.card
 
 import app.spendly.api.TestcontainersConfig
+import app.spendly.api.card.service.CardInvoiceService
+import app.spendly.api.sharedaccount.domain.Ownership
+import java.time.LocalDate
+import java.time.YearMonth
 import java.util.UUID
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
@@ -31,6 +35,7 @@ class CardTest(
     @Autowired private val mvc: MockMvc,
     @Autowired private val jdbc: JdbcTemplate,
     @Autowired private val json: ObjectMapper,
+    @Autowired private val invoices: CardInvoiceService,
 ) {
     private lateinit var gildo: UUID
     private lateinit var other: UUID
@@ -237,6 +242,25 @@ class CardTest(
 
         assertThat(paidNumbers(antes)).containsExactly(1)
         assertThat(paidNumbers(depois)).isEmpty()
+    }
+
+    @Test
+    fun `lista faturas em aberto ate o proximo vencimento e a paga recente`() {
+        val nubank = createCard(gildo, card("Nubank", closingDay = 25, dueDay = 5)).id()
+        createExpense(gildo, nubank, date = "2026-11-10")
+        createExpense(gildo, nubank, date = "2026-12-10")
+        createExpense(gildo, nubank, date = "2026-12-26")
+        val today = LocalDate.parse("2026-12-22")
+        val owner = Ownership(gildo, null)
+
+        val before = invoices.list(owner, today)
+        assertThat(before.map { it.month }).containsExactly(YearMonth.parse("2026-12"), YearMonth.parse("2027-01"))
+        assertThat(before.map { it.paid }).containsOnly(false)
+        assertThat(before.map { it.amountCents }).containsOnly(30000L)
+        assertThat(before.map { it.dueDate.toString() }).containsExactly("2026-12-05", "2027-01-05")
+
+        invoices.setPaid(owner, nubank, YearMonth.parse("2026-12"), paid = true)
+        assertThat(invoices.list(owner, today).map { it.paid }).containsExactly(true, false)
     }
 
     @Test

@@ -41,4 +41,15 @@ class InvoiceCalendarTest {
         val plan = InstallmentPlan.of(30000, 3, LocalDate.parse("2027-01-31"), dueDay = 31)
         assertThat(plan.map { it.dueDate.toString() }).containsExactly("2027-01-31", "2027-02-28", "2027-03-31")
     }
+
+    @Test
+    fun `proximo vencimento e hoje ou o do mes seguinte, com dia 31 ajustado`() {
+        fun next(today: String, dueDay: Int) = InvoiceCalendar.nextDueDate(LocalDate.parse(today), dueDay).toString()
+
+        assertThat(next("2026-12-05", 5)).isEqualTo("2026-12-05")
+        assertThat(next("2026-12-06", 5)).isEqualTo("2027-01-05")
+        assertThat(next("2026-12-22", 31)).isEqualTo("2026-12-31")
+        assertThat(next("2027-01-31", 10)).isEqualTo("2027-02-10")
+        assertThat(next("2027-02-01", 31)).isEqualTo("2027-02-28")
+    }
 }

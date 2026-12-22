@@ -3,6 +3,7 @@ package app.spendly.api.expense.repository
 import app.spendly.api.expense.domain.Expense
 import app.spendly.api.expense.domain.ExpenseInstallment
 import app.spendly.api.sharedaccount.domain.Ownership
+import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 import org.springframework.data.domain.Pageable
@@ -57,4 +58,16 @@ interface ExpenseInstallmentRepository : JpaRepository<ExpenseInstallment, UUID>
         """,
     )
     fun findOfCardDueBetween(owner: Ownership, cardId: UUID, start: LocalDate, end: LocalDate): List<ExpenseInstallment>
+
+    @Query(
+        """
+        select new app.spendly.api.expense.repository.CardInstallment(e.cardId, i.dueDate, i.amountCents, i.paidAt)
+        from ExpenseInstallment i, Expense e
+        where e.id = i.expenseId and $EXPENSE_OWNED and e.cardId is not null and i.dueDate <= :end
+          and (i.paidAt is null or i.dueDate >= :paidFrom)
+        """,
+    )
+    fun findCardInstallments(owner: Ownership, end: LocalDate, paidFrom: LocalDate): List<CardInstallment>
 }
+
+data class CardInstallment(val cardId: UUID, val dueDate: LocalDate, val amountCents: Long, val paidAt: Instant?)
