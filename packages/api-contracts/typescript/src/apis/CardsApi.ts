@@ -24,6 +24,11 @@ import {
     CardToJSON,
 } from '../models/Card';
 import {
+    type CardInvoice,
+    CardInvoiceFromJSON,
+    CardInvoiceToJSON,
+} from '../models/CardInvoice';
+import {
     type CardRequest,
     CardRequestFromJSON,
     CardRequestToJSON,
@@ -73,6 +78,21 @@ export interface ListCardsRequest {
     profile?: ListCardsProfileEnum;
 }
 
+export interface PayCardInvoiceRequest {
+    /**
+     * 
+     */
+    id: string;
+    /**
+     * 
+     */
+    month: string;
+    /**
+     * 
+     */
+    profile?: PayCardInvoiceProfileEnum;
+}
+
 export interface UnarchiveCardRequest {
     /**
      * 
@@ -82,6 +102,21 @@ export interface UnarchiveCardRequest {
      * 
      */
     profile?: UnarchiveCardProfileEnum;
+}
+
+export interface UnpayCardInvoiceRequest {
+    /**
+     * 
+     */
+    id: string;
+    /**
+     * 
+     */
+    month: string;
+    /**
+     * 
+     */
+    profile?: UnpayCardInvoiceProfileEnum;
 }
 
 export interface UpdateCardRequest {
@@ -335,6 +370,73 @@ export class CardsApi extends runtime.BaseAPI {
     }
 
     /**
+     * Creates request options for payCardInvoice without sending the request
+     */
+    async payCardInvoiceRequestOpts(requestParameters: PayCardInvoiceRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling payCardInvoice().'
+            );
+        }
+
+        if (requestParameters['month'] == null) {
+            throw new runtime.RequiredError(
+                'month',
+                'Required parameter "month" was null or undefined when calling payCardInvoice().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/cards/{id}/invoices/{month}/pay`;
+        urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace('{month}', encodeURIComponent(String(requestParameters['month'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * A fatura é identificada pelo mês de vencimento (AAAA-MM). Parcelas que já estavam pagas ficam como estão; installmentCount é quantas parcelas passaram a pagas (0 se nenhuma).
+     * Marca como pagas as parcelas do cartão que vencem no mês da fatura
+     */
+    async payCardInvoiceRaw(requestParameters: PayCardInvoiceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CardInvoice>> {
+        const requestOptions = await this.payCardInvoiceRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => CardInvoiceFromJSON(jsonValue));
+    }
+
+    /**
+     * A fatura é identificada pelo mês de vencimento (AAAA-MM). Parcelas que já estavam pagas ficam como estão; installmentCount é quantas parcelas passaram a pagas (0 se nenhuma).
+     * Marca como pagas as parcelas do cartão que vencem no mês da fatura
+     */
+    async payCardInvoice(requestParameters: PayCardInvoiceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CardInvoice> {
+        const response = await this.payCardInvoiceRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Creates request options for unarchiveCard without sending the request
      */
     async unarchiveCardRequestOpts(requestParameters: UnarchiveCardRequest): Promise<runtime.RequestOpts> {
@@ -388,6 +490,73 @@ export class CardsApi extends runtime.BaseAPI {
      */
     async unarchiveCard(requestParameters: UnarchiveCardRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Card> {
         const response = await this.unarchiveCardRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for unpayCardInvoice without sending the request
+     */
+    async unpayCardInvoiceRequestOpts(requestParameters: UnpayCardInvoiceRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling unpayCardInvoice().'
+            );
+        }
+
+        if (requestParameters['month'] == null) {
+            throw new runtime.RequiredError(
+                'month',
+                'Required parameter "month" was null or undefined when calling unpayCardInvoice().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/cards/{id}/invoices/{month}/unpay`;
+        urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace('{month}', encodeURIComponent(String(requestParameters['month'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Volta para pendente só as parcelas que o pagamento da fatura marcou; as que já estavam pagas antes continuam pagas. installmentCount é quantas voltaram a pendentes.
+     * Desfaz o pagamento da fatura do mês
+     */
+    async unpayCardInvoiceRaw(requestParameters: UnpayCardInvoiceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CardInvoice>> {
+        const requestOptions = await this.unpayCardInvoiceRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => CardInvoiceFromJSON(jsonValue));
+    }
+
+    /**
+     * Volta para pendente só as parcelas que o pagamento da fatura marcou; as que já estavam pagas antes continuam pagas. installmentCount é quantas voltaram a pendentes.
+     * Desfaz o pagamento da fatura do mês
+     */
+    async unpayCardInvoice(requestParameters: UnpayCardInvoiceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CardInvoice> {
+        const response = await this.unpayCardInvoiceRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -497,11 +666,27 @@ export type ListCardsProfileEnum = typeof ListCardsProfileEnum[keyof typeof List
 /**
  * @export
  */
+export const PayCardInvoiceProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type PayCardInvoiceProfileEnum = typeof PayCardInvoiceProfileEnum[keyof typeof PayCardInvoiceProfileEnum];
+/**
+ * @export
+ */
 export const UnarchiveCardProfileEnum = {
     Personal: 'PERSONAL',
     Couple: 'COUPLE',
 } as const;
 export type UnarchiveCardProfileEnum = typeof UnarchiveCardProfileEnum[keyof typeof UnarchiveCardProfileEnum];
+/**
+ * @export
+ */
+export const UnpayCardInvoiceProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type UnpayCardInvoiceProfileEnum = typeof UnpayCardInvoiceProfileEnum[keyof typeof UnpayCardInvoiceProfileEnum];
 /**
  * @export
  */

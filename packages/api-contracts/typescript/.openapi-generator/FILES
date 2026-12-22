@@ -8,6 +8,7 @@ docs/AuthWebApi.md
 docs/BudgetGroupShare.md
 docs/BudgetStatus.md
 docs/Card.md
+docs/CardInvoice.md
 docs/CardRequest.md
 docs/CardsApi.md
 docs/CategoriesApi.md
@@ -102,6 +103,7 @@ src/models/AuthTokens.ts
 src/models/BudgetGroupShare.ts
 src/models/BudgetStatus.ts
 src/models/Card.ts
+src/models/CardInvoice.ts
 src/models/CardRequest.ts
 src/models/Category.ts
 src/models/CategoryRequest.ts

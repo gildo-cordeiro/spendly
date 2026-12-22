@@ -69,7 +69,9 @@ All URIs are relative to *http://localhost*
 *CardsApi* | [**createCard**](docs/CardsApi.md#createcard) | **POST** /v1/cards | Cadastra um cartão
 *CardsApi* | [**getCard**](docs/CardsApi.md#getcard) | **GET** /v1/cards/{id} | Devolve um cartão do perfil ativo
 *CardsApi* | [**listCards**](docs/CardsApi.md#listcards) | **GET** /v1/cards | Lista os cartões do perfil ativo, em ordem alfabética
+*CardsApi* | [**payCardInvoice**](docs/CardsApi.md#paycardinvoice) | **POST** /v1/cards/{id}/invoices/{month}/pay | Marca como pagas as parcelas do cartão que vencem no mês da fatura
 *CardsApi* | [**unarchiveCard**](docs/CardsApi.md#unarchivecard) | **POST** /v1/cards/{id}/unarchive | Reativa um cartão arquivado
+*CardsApi* | [**unpayCardInvoice**](docs/CardsApi.md#unpaycardinvoice) | **POST** /v1/cards/{id}/invoices/{month}/unpay | Desfaz o pagamento da fatura do mês
 *CardsApi* | [**updateCard**](docs/CardsApi.md#updatecard) | **PUT** /v1/cards/{id} | Altera um cartão
 *CategoriesApi* | [**archiveCategory**](docs/CategoriesApi.md#archivecategory) | **POST** /v1/categories/{id}/archive | Arquiva a categoria
 *CategoriesApi* | [**createCategory**](docs/CategoriesApi.md#createcategory) | **POST** /v1/categories | Cria uma categoria
@@ -129,6 +131,7 @@ All URIs are relative to *http://localhost*
 - [BudgetGroupShare](docs/BudgetGroupShare.md)
 - [BudgetStatus](docs/BudgetStatus.md)
 - [Card](docs/Card.md)
+- [CardInvoice](docs/CardInvoice.md)
 - [CardRequest](docs/CardRequest.md)
 - [Category](docs/Category.md)
 - [CategoryRequest](docs/CategoryRequest.md)

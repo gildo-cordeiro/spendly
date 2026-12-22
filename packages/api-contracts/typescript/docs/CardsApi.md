@@ -8,7 +8,9 @@ All URIs are relative to *http://localhost*
 | [**createCard**](CardsApi.md#createcard) | **POST** /v1/cards | Cadastra um cartão |
 | [**getCard**](CardsApi.md#getcard) | **GET** /v1/cards/{id} | Devolve um cartão do perfil ativo |
 | [**listCards**](CardsApi.md#listcards) | **GET** /v1/cards | Lista os cartões do perfil ativo, em ordem alfabética |
+| [**payCardInvoice**](CardsApi.md#paycardinvoice) | **POST** /v1/cards/{id}/invoices/{month}/pay | Marca como pagas as parcelas do cartão que vencem no mês da fatura |
 | [**unarchiveCard**](CardsApi.md#unarchivecard) | **POST** /v1/cards/{id}/unarchive | Reativa um cartão arquivado |
+| [**unpayCardInvoice**](CardsApi.md#unpaycardinvoice) | **POST** /v1/cards/{id}/invoices/{month}/unpay | Desfaz o pagamento da fatura do mês |
 | [**updateCard**](CardsApi.md#updatecard) | **PUT** /v1/cards/{id} | Altera um cartão |
 
 
@@ -309,6 +311,84 @@ example().catch(console.error);
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## payCardInvoice
+
+> CardInvoice payCardInvoice(id, month, profile)
+
+Marca como pagas as parcelas do cartão que vencem no mês da fatura
+
+A fatura é identificada pelo mês de vencimento (AAAA-MM). Parcelas que já estavam pagas ficam como estão; installmentCount é quantas parcelas passaram a pagas (0 se nenhuma).
+
+### Example
+
+```ts
+import {
+  Configuration,
+  CardsApi,
+} from '@spendly/api-client';
+import type { PayCardInvoiceRequest } from '@spendly/api-client';
+
+async function example() {
+  console.log("🚀 Testing @spendly/api-client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearerAuth
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new CardsApi(config);
+
+  const body = {
+    // string
+    id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // string
+    month: 2026-12,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
+  } satisfies PayCardInvoiceRequest;
+
+  try {
+    const data = await api.payCardInvoice(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **month** | `string` |  | [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
+
+### Return type
+
+[**CardInvoice**](CardInvoice.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+| **0** | Erro em Problem Details (RFC 9457) |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## unarchiveCard
 
 > Card unarchiveCard(id, profile)
@@ -362,6 +442,84 @@ example().catch(console.error);
 ### Return type
 
 [**Card**](Card.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+| **0** | Erro em Problem Details (RFC 9457) |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## unpayCardInvoice
+
+> CardInvoice unpayCardInvoice(id, month, profile)
+
+Desfaz o pagamento da fatura do mês
+
+Volta para pendente só as parcelas que o pagamento da fatura marcou; as que já estavam pagas antes continuam pagas. installmentCount é quantas voltaram a pendentes.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  CardsApi,
+} from '@spendly/api-client';
+import type { UnpayCardInvoiceRequest } from '@spendly/api-client';
+
+async function example() {
+  console.log("🚀 Testing @spendly/api-client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearerAuth
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new CardsApi(config);
+
+  const body = {
+    // string
+    id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // string
+    month: 2026-12,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
+  } satisfies UnpayCardInvoiceRequest;
+
+  try {
+    const data = await api.unpayCardInvoice(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **month** | `string` |  | [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
+
+### Return type
+
+[**CardInvoice**](CardInvoice.md)
 
 ### Authorization
 

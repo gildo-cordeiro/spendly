@@ -84,7 +84,9 @@ Class | Method | HTTP request | Description
 [*CardsApi*](doc/CardsApi.md) | [**createCard**](doc/CardsApi.md#createcard) | **POST** /v1/cards | Cadastra um cartão
 [*CardsApi*](doc/CardsApi.md) | [**getCard**](doc/CardsApi.md#getcard) | **GET** /v1/cards/{id} | Devolve um cartão do perfil ativo
 [*CardsApi*](doc/CardsApi.md) | [**listCards**](doc/CardsApi.md#listcards) | **GET** /v1/cards | Lista os cartões do perfil ativo, em ordem alfabética
+[*CardsApi*](doc/CardsApi.md) | [**payCardInvoice**](doc/CardsApi.md#paycardinvoice) | **POST** /v1/cards/{id}/invoices/{month}/pay | Marca como pagas as parcelas do cartão que vencem no mês da fatura
 [*CardsApi*](doc/CardsApi.md) | [**unarchiveCard**](doc/CardsApi.md#unarchivecard) | **POST** /v1/cards/{id}/unarchive | Reativa um cartão arquivado
+[*CardsApi*](doc/CardsApi.md) | [**unpayCardInvoice**](doc/CardsApi.md#unpaycardinvoice) | **POST** /v1/cards/{id}/invoices/{month}/unpay | Desfaz o pagamento da fatura do mês
 [*CardsApi*](doc/CardsApi.md) | [**updateCard**](doc/CardsApi.md#updatecard) | **PUT** /v1/cards/{id} | Altera um cartão
 [*CategoriesApi*](doc/CategoriesApi.md) | [**archiveCategory**](doc/CategoriesApi.md#archivecategory) | **POST** /v1/categories/{id}/archive | Arquiva a categoria
 [*CategoriesApi*](doc/CategoriesApi.md) | [**createCategory**](doc/CategoriesApi.md#createcategory) | **POST** /v1/categories | Cria uma categoria
@@ -144,6 +146,7 @@ Class | Method | HTTP request | Description
  - [BudgetGroupShare](doc/BudgetGroupShare.md)
  - [BudgetStatus](doc/BudgetStatus.md)
  - [Card](doc/Card.md)
+ - [CardInvoice](doc/CardInvoice.md)
  - [CardRequest](doc/CardRequest.md)
  - [Category](doc/Category.md)
  - [CategoryRequest](doc/CategoryRequest.md)

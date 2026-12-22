@@ -22,6 +22,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 };
 import * as runtime from '../runtime';
 import { CardFromJSON, } from '../models/Card';
+import { CardInvoiceFromJSON, } from '../models/CardInvoice';
 import { CardRequestToJSON, } from '../models/CardRequest';
 /**
  *
@@ -228,6 +229,61 @@ export class CardsApi extends runtime.BaseAPI {
         });
     }
     /**
+     * Creates request options for payCardInvoice without sending the request
+     */
+    payCardInvoiceRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['id'] == null) {
+                throw new runtime.RequiredError('id', 'Required parameter "id" was null or undefined when calling payCardInvoice().');
+            }
+            if (requestParameters['month'] == null) {
+                throw new runtime.RequiredError('month', 'Required parameter "month" was null or undefined when calling payCardInvoice().');
+            }
+            const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
+            const headerParameters = {};
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/cards/{id}/invoices/{month}/pay`;
+            urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+            urlPath = urlPath.replace('{month}', encodeURIComponent(String(requestParameters['month'])));
+            return {
+                path: urlPath,
+                method: 'POST',
+                headers: headerParameters,
+                query: queryParameters,
+            };
+        });
+    }
+    /**
+     * A fatura é identificada pelo mês de vencimento (AAAA-MM). Parcelas que já estavam pagas ficam como estão; installmentCount é quantas parcelas passaram a pagas (0 se nenhuma).
+     * Marca como pagas as parcelas do cartão que vencem no mês da fatura
+     */
+    payCardInvoiceRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.payCardInvoiceRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => CardInvoiceFromJSON(jsonValue));
+        });
+    }
+    /**
+     * A fatura é identificada pelo mês de vencimento (AAAA-MM). Parcelas que já estavam pagas ficam como estão; installmentCount é quantas parcelas passaram a pagas (0 se nenhuma).
+     * Marca como pagas as parcelas do cartão que vencem no mês da fatura
+     */
+    payCardInvoice(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.payCardInvoiceRaw(requestParameters, initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
      * Creates request options for unarchiveCard without sending the request
      */
     unarchiveCardRequestOpts(requestParameters) {
@@ -273,6 +329,61 @@ export class CardsApi extends runtime.BaseAPI {
     unarchiveCard(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
             const response = yield this.unarchiveCardRaw(requestParameters, initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
+     * Creates request options for unpayCardInvoice without sending the request
+     */
+    unpayCardInvoiceRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['id'] == null) {
+                throw new runtime.RequiredError('id', 'Required parameter "id" was null or undefined when calling unpayCardInvoice().');
+            }
+            if (requestParameters['month'] == null) {
+                throw new runtime.RequiredError('month', 'Required parameter "month" was null or undefined when calling unpayCardInvoice().');
+            }
+            const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
+            const headerParameters = {};
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/cards/{id}/invoices/{month}/unpay`;
+            urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+            urlPath = urlPath.replace('{month}', encodeURIComponent(String(requestParameters['month'])));
+            return {
+                path: urlPath,
+                method: 'POST',
+                headers: headerParameters,
+                query: queryParameters,
+            };
+        });
+    }
+    /**
+     * Volta para pendente só as parcelas que o pagamento da fatura marcou; as que já estavam pagas antes continuam pagas. installmentCount é quantas voltaram a pendentes.
+     * Desfaz o pagamento da fatura do mês
+     */
+    unpayCardInvoiceRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.unpayCardInvoiceRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => CardInvoiceFromJSON(jsonValue));
+        });
+    }
+    /**
+     * Volta para pendente só as parcelas que o pagamento da fatura marcou; as que já estavam pagas antes continuam pagas. installmentCount é quantas voltaram a pendentes.
+     * Desfaz o pagamento da fatura do mês
+     */
+    unpayCardInvoice(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.unpayCardInvoiceRaw(requestParameters, initOverrides);
             return yield response.value();
         });
     }
@@ -364,7 +475,21 @@ export const ListCardsProfileEnum = {
 /**
  * @export
  */
+export const PayCardInvoiceProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
 export const UnarchiveCardProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const UnpayCardInvoiceProfileEnum = {
     Personal: 'PERSONAL',
     Couple: 'COUPLE',
 };

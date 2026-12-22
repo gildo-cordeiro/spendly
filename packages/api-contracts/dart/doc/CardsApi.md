@@ -13,7 +13,9 @@ Method | HTTP request | Description
 [**createCard**](CardsApi.md#createcard) | **POST** /v1/cards | Cadastra um cartão
 [**getCard**](CardsApi.md#getcard) | **GET** /v1/cards/{id} | Devolve um cartão do perfil ativo
 [**listCards**](CardsApi.md#listcards) | **GET** /v1/cards | Lista os cartões do perfil ativo, em ordem alfabética
+[**payCardInvoice**](CardsApi.md#paycardinvoice) | **POST** /v1/cards/{id}/invoices/{month}/pay | Marca como pagas as parcelas do cartão que vencem no mês da fatura
 [**unarchiveCard**](CardsApi.md#unarchivecard) | **POST** /v1/cards/{id}/unarchive | Reativa um cartão arquivado
+[**unpayCardInvoice**](CardsApi.md#unpaycardinvoice) | **POST** /v1/cards/{id}/invoices/{month}/unpay | Desfaz o pagamento da fatura do mês
 [**updateCard**](CardsApi.md#updatecard) | **PUT** /v1/cards/{id} | Altera um cartão
 
 
@@ -193,6 +195,53 @@ Name | Type | Description  | Notes
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **payCardInvoice**
+> CardInvoice payCardInvoice(id, month, profile)
+
+Marca como pagas as parcelas do cartão que vencem no mês da fatura
+
+A fatura é identificada pelo mês de vencimento (AAAA-MM). Parcelas que já estavam pagas ficam como estão; installmentCount é quantas parcelas passaram a pagas (0 se nenhuma).
+
+### Example
+```dart
+import 'package:spendly_api/api.dart';
+
+final api = SpendlyApi().getCardsApi();
+final String id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final String month = 2026-12; // String | 
+final String profile = profile_example; // String | 
+
+try {
+    final response = api.payCardInvoice(id, month, profile);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling CardsApi->payCardInvoice: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  | 
+ **month** | **String**|  | 
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
+
+### Return type
+
+[**CardInvoice**](CardInvoice.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json, application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **unarchiveCard**
 > Card unarchiveCard(id, profile)
 
@@ -224,6 +273,53 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**Card**](Card.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json, application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **unpayCardInvoice**
+> CardInvoice unpayCardInvoice(id, month, profile)
+
+Desfaz o pagamento da fatura do mês
+
+Volta para pendente só as parcelas que o pagamento da fatura marcou; as que já estavam pagas antes continuam pagas. installmentCount é quantas voltaram a pendentes.
+
+### Example
+```dart
+import 'package:spendly_api/api.dart';
+
+final api = SpendlyApi().getCardsApi();
+final String id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final String month = 2026-12; // String | 
+final String profile = profile_example; // String | 
+
+try {
+    final response = api.unpayCardInvoice(id, month, profile);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling CardsApi->unpayCardInvoice: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  | 
+ **month** | **String**|  | 
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
+
+### Return type
+
+[**CardInvoice**](CardInvoice.md)
 
 ### Authorization
 
