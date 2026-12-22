@@ -102,6 +102,7 @@ function CommitmentCard({
         {expandable && (
           <button
             type="button"
+            aria-haspopup="dialog"
             onClick={() => setOpen(true)}
             className="flex items-center gap-1 self-start rounded-lg text-sm font-medium text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >

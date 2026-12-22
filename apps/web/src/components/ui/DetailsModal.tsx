@@ -13,11 +13,18 @@ interface DetailsModalProps {
 export function DetailsModal({ title, subtitle, onClose, children }: DetailsModalProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const onCloseRef = useRef(onClose)
+  const opener = useRef<Element | null>(null)
   const [closing, setClosing] = useState(false)
+
+  useEffect(() => {
+    onCloseRef.current = onClose
+  })
 
   useEffect(() => {
     const dialog = dialogRef.current
     if (!dialog || dialog.open) return
+    opener.current = document.activeElement
     if (typeof dialog.showModal === 'function') dialog.showModal()
     else dialog.setAttribute('open', '')
   }, [])
@@ -25,9 +32,13 @@ export function DetailsModal({ title, subtitle, onClose, children }: DetailsModa
   useEffect(() => {
     if (!closing) return
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const timer = window.setTimeout(onClose, reduceMotion ? 0 : CLOSE_DURATION_MS)
+    const timer = window.setTimeout(() => {
+      dialogRef.current?.close?.()
+      onCloseRef.current()
+      if (opener.current instanceof HTMLElement) opener.current.focus()
+    }, reduceMotion ? 0 : CLOSE_DURATION_MS)
     return () => window.clearTimeout(timer)
-  }, [closing, onClose])
+  }, [closing])
 
   const requestClose = () => setClosing(true)
 

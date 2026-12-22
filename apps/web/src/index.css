@@ -220,6 +220,7 @@
   display: none;
   width: min(32rem, calc(100% - 2rem));
   max-height: min(80vh, 40rem);
+  max-height: min(80dvh, 40rem);
   flex-direction: column;
   overflow: hidden;
   padding: 0;
@@ -312,6 +313,7 @@ body:has(.details-modal[open]) {
     width: 100%;
     max-width: none;
     max-height: 85vh;
+    max-height: 85dvh;
     border-radius: 1.25rem 1.25rem 0 0;
   }
 
@@ -337,5 +339,12 @@ body:has(.details-modal[open]) {
     margin-left: -1.125rem;
     border-radius: 9999px;
     background: var(--border);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .details-modal,
+  .details-modal::backdrop {
+    animation: none !important;
   }
 }
