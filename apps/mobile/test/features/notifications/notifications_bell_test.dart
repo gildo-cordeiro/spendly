@@ -11,6 +11,7 @@ import 'package:spendly/core/notification_import/notification_source.dart';
 import 'package:spendly/core/notification_import/purchase_draft.dart';
 import 'package:spendly/features/notification_import/notification_import_page.dart';
 import 'package:spendly/features/notifications/notifications_bell.dart';
+
 import '../../support/fake_api.dart';
 
 class _Source implements NotificationSource {
@@ -67,8 +68,7 @@ Future<void> _pump(
   List<PurchaseDraft> pending = const [],
   List<Map<String, Object?>> daily = const [],
 }) async {
-  final api = FakeApi()
-    ..on('GET /v1/expenses/daily', (_) => (200, daily));
+  final api = FakeApi()..on('GET /v1/expenses/daily', (_) => (200, daily));
   final repository = ExpenseRepository(await signedInRepository(api));
   final service = NotificationImportService(
     source: _Source(),

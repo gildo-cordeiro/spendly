@@ -14,11 +14,7 @@ import '../expenses/expense_actions.dart';
 import '../notification_import/notification_import_page.dart';
 
 class NotificationsBell extends StatefulWidget {
-  const NotificationsBell({
-    this.service,
-    this.now = DateTime.now,
-    super.key,
-  });
+  const NotificationsBell({this.service, this.now = DateTime.now, super.key});
 
   final NotificationImportService? service;
   final DateTime Function() now;
@@ -72,8 +68,7 @@ class _NotificationsBellState extends State<NotificationsBell>
     try {
       due = [
         for (final item in await repository.listDay(today))
-          if (item.installment.dueDate == today && !item.installment.paid)
-            item,
+          if (item.installment.dueDate == today && !item.installment.paid) item,
       ];
     } on ApiFailure {
       due = _dueToday;
@@ -93,10 +88,8 @@ class _NotificationsBellState extends State<NotificationsBell>
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (_) => _NotificationsSheet(
-        toReview: _toReview,
-        dueToday: _dueToday,
-      ),
+      builder: (_) =>
+          _NotificationsSheet(toReview: _toReview, dueToday: _dueToday),
     );
     if (!mounted) return;
     switch (choice) {
