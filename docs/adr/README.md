@@ -74,3 +74,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0046](0046-compra-parcelada-em-andamento.md) | Compra parcelada em andamento (parcela atual) e valor informado da parcela ou do total | Aceita |
 | [0047](0047-servidor-mcp-e-login-oauth.md) | Servidor MCP na API e login OAuth próprio, reaproveitando as sessões | Aceita |
 | [0048](0048-limite-de-tentativas-de-login-no-banco.md) | Limite de tentativas de login por e-mail, guardado no banco | Aceita |
+| [0049](0049-pagar-fatura-do-cartao.md) | Pagar a fatura do cartão de uma vez, marcando as parcelas do mês de vencimento | Aceita |

@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { RouterProvider, createMemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../api/apiFailure'
+import { currentReferenceMonth } from '../../lib/referenceMonth'
 import { AuthProvider } from '../../auth/AuthProvider'
 import { signedInSession } from '../../test/fakeAuth'
 import { fakeExpensesGateway, nubank } from '../../test/fakeExpenses'
@@ -73,5 +74,21 @@ describe('CardsPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Arquivar Nubank' }))
     await waitFor(() => expect(gateway.archiveCard).toHaveBeenCalledWith(nubank.id))
     expect(await screen.findByText(/Cartão Nubank arquivado/)).toBeTruthy()
+  })
+
+  it('marca a fatura do mês como paga', async () => {
+    const gateway = renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Pagar fatura Nubank' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Marcar fatura como paga' }))
+    await waitFor(() => expect(gateway.payCardInvoice).toHaveBeenCalledWith(nubank.id, currentReferenceMonth()))
+    expect(await screen.findByText(/marcada como paga/)).toBeTruthy()
+  })
+
+  it('desfaz o pagamento da fatura do mês', async () => {
+    const gateway = renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Pagar fatura Nubank' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Desfazer pagamento' }))
+    await waitFor(() => expect(gateway.unpayCardInvoice).toHaveBeenCalledWith(nubank.id, currentReferenceMonth()))
+    expect(await screen.findByText(/desfeito/)).toBeTruthy()
   })
 })

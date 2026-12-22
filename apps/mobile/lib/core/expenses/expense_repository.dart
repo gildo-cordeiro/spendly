@@ -131,6 +131,28 @@ class ExpenseRepository {
         ),
       );
 
+  Future<CardInvoice> setCardInvoicePaid(
+    String id,
+    ReferenceMonth month, {
+    required bool paid,
+  }) => _changing(
+    _auth.authorized(
+      (api, headers) => paid
+          ? api.getCardsApi().payCardInvoice(
+              id: id,
+              month: month.toApi(),
+              profile: _profile,
+              headers: headers,
+            )
+          : api.getCardsApi().unpayCardInvoice(
+              id: id,
+              month: month.toApi(),
+              profile: _profile,
+              headers: headers,
+            ),
+    ),
+  );
+
   Future<List<CategorySpending>> categorySpending(ReferenceMonth month) async {
     final spending = await _auth.authorized(
       (api, headers) => api.getCategoriesApi().listCategorySpending(

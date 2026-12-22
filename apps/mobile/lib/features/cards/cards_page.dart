@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart' hide Card;
 import 'package:spendly_api/spendly_api.dart';
 
 import '../../app/ui/ui.dart';
+import '../../core/date/reference_month.dart';
 import '../../core/expenses/expense_repository.dart';
 import '../expenses/expense_labels.dart';
 import 'card_form_page.dart';
@@ -60,6 +61,55 @@ class CardsView extends StatelessWidget {
     }
   }
 
+  Future<void> _changeInvoice(BuildContext context, Card card) async {
+    final current = ReferenceMonth.fromDate(DateTime.now());
+    final months = [current.previous, current, current.next, current.next.next];
+    final choice = await showDialog<(ReferenceMonth, bool)>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text('Pagar fatura de ${card.name}'),
+        children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(
+              SpendlySpacing.lg,
+              0,
+              SpendlySpacing.lg,
+              SpendlySpacing.sm,
+            ),
+            child: Text('Escolha o mês de vencimento da fatura.'),
+          ),
+          for (final option in months)
+            ListTile(
+              title: Text(option.label),
+              subtitle: Row(
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop((option, true)),
+                    child: const Text('Pagar'),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop((option, false)),
+                    child: const Text('Desfazer'),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+    if (choice == null || !context.mounted) {
+      return;
+    }
+    final message = await context.read<CardsCubit>().setInvoicePaid(
+      card,
+      choice.$1,
+      paid: choice.$2,
+    );
+    if (context.mounted) {
+      _showMessage(context, message);
+    }
+  }
+
   Widget _tile(BuildContext context, Card card) {
     return ListTile(
       contentPadding: EdgeInsets.zero,
@@ -70,14 +120,26 @@ class CardsView extends StatelessWidget {
       title: Text(cardLabel(card)),
       subtitle: Text(cardSchedule(card)),
       onTap: card.archived ? null : () => _openForm(context, card),
-      trailing: IconButton(
-        tooltip: card.archived
-            ? 'Reativar ${card.name}'
-            : 'Arquivar ${card.name}',
-        icon: Icon(
-          card.archived ? Icons.unarchive_outlined : Icons.archive_outlined,
-        ),
-        onPressed: () => _setArchived(context, card, archived: !card.archived),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!card.archived)
+            IconButton(
+              tooltip: 'Pagar fatura ${card.name}',
+              icon: const Icon(Icons.receipt_long_outlined),
+              onPressed: () => _changeInvoice(context, card),
+            ),
+          IconButton(
+            tooltip: card.archived
+                ? 'Reativar ${card.name}'
+                : 'Arquivar ${card.name}',
+            icon: Icon(
+              card.archived ? Icons.unarchive_outlined : Icons.archive_outlined,
+            ),
+            onPressed: () =>
+                _setArchived(context, card, archived: !card.archived),
+          ),
+        ],
       ),
     );
   }

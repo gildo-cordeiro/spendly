@@ -10,6 +10,7 @@ import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
+import java.time.YearMonth
 import java.util.UUID
 
 private const val COLOR_PATTERN = "^#[0-9A-Fa-f]{6}$"
@@ -62,3 +63,12 @@ data class CardResponse(
         )
     }
 }
+
+@Schema(name = "CardInvoice")
+data class CardInvoiceResponse(
+    val cardId: UUID,
+    @field:Schema(type = "string", example = "2026-12", description = "Mês de vencimento da fatura (AAAA-MM)")
+    val month: YearMonth,
+    @field:Schema(description = "Quantidade de parcelas da fatura que mudaram de situação")
+    val installmentCount: Int,
+)

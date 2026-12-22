@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:spendly_api/spendly_api.dart';
 
 import '../../core/api/api_failure.dart';
+import '../../core/date/reference_month.dart';
 import '../../core/expenses/expense_repository.dart';
 import '../auth/safe_emit.dart';
 
@@ -72,6 +73,31 @@ class CardsCubit extends Cubit<CardsState> with SafeEmit<CardsState> {
       return archived
           ? 'Cartão arquivado. As compras dele continuam no histórico.'
           : 'Cartão reativado.';
+    } on ApiFailure catch (failure) {
+      return failure.message;
+    }
+  }
+
+  Future<String> setInvoicePaid(
+    Card card,
+    ReferenceMonth month, {
+    required bool paid,
+  }) async {
+    try {
+      final invoice = await _repository.setCardInvoicePaid(
+        card.id,
+        month,
+        paid: paid,
+      );
+      final label = '${month.label} do cartão ${card.name}';
+      if (invoice.installmentCount == 0) {
+        return paid
+            ? 'Nada a marcar na fatura de $label: sem compras ou já paga.'
+            : 'Nada a desfazer na fatura de $label.';
+      }
+      return paid
+          ? 'Fatura de $label marcada como paga.'
+          : 'Pagamento da fatura de $label desfeito.';
     } on ApiFailure catch (failure) {
       return failure.message;
     }
