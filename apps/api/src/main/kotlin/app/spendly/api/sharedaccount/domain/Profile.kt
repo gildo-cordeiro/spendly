@@ -13,6 +13,8 @@ data class Ownership(val userId: UUID, val sharedAccountId: UUID?) {
 
     val personal: Boolean get() = sharedAccountId == null
 
+    val profile: Profile get() = if (personal) Profile.PERSONAL else Profile.COUPLE
+
     val accountKey: UUID get() = sharedAccountId ?: NO_ACCOUNT
 
     companion object {

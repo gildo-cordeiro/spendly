@@ -106,11 +106,11 @@ export interface ListGoalsRequest {
     /**
      * 
      */
-    profile?: ListGoalsProfileEnum;
+    includeArchived?: boolean;
     /**
      * 
      */
-    includeArchived?: boolean;
+    profile?: ListGoalsProfileEnum;
 }
 
 export interface UnarchiveGoalRequest {
@@ -455,12 +455,12 @@ export class GoalsApi extends runtime.BaseAPI {
     async listGoalsRequestOpts(requestParameters: ListGoalsRequest): Promise<runtime.RequestOpts> {
         const queryParameters: any = {};
 
-        if (requestParameters['profile'] != null) {
-            queryParameters['profile'] = requestParameters['profile'];
-        }
-
         if (requestParameters['includeArchived'] != null) {
             queryParameters['includeArchived'] = requestParameters['includeArchived'];
+        }
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};

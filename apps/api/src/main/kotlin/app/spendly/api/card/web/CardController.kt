@@ -1,9 +1,8 @@
 package app.spendly.api.card.web
 
 import app.spendly.api.card.service.CardService
-import app.spendly.api.sharedaccount.domain.Profile
-import app.spendly.api.sharedaccount.service.ProfileResolver
-import app.spendly.api.user.web.userId
+import app.spendly.api.sharedaccount.domain.Ownership
+import app.spendly.api.sharedaccount.web.ActiveOwnership
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -11,8 +10,6 @@ import jakarta.validation.Valid
 import java.util.UUID
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
-import org.springframework.security.core.annotation.AuthenticationPrincipal
-import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -29,17 +26,15 @@ import org.springframework.web.bind.annotation.RestController
 @SecurityRequirement(name = "bearerAuth")
 internal class CardController(
     private val cards: CardService,
-    private val profiles: ProfileResolver,
 ) {
 
     @GetMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(operationId = "listCards", summary = "Lista os cartões do perfil ativo, em ordem alfabética")
     fun list(
-        @AuthenticationPrincipal jwt: Jwt,
+        @ActiveOwnership owner: Ownership,
         @RequestParam(defaultValue = "false") includeArchived: Boolean,
-        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
     ): List<CardResponse> =
-        cards.list(profiles.resolve(jwt.userId, profile), includeArchived).map(CardResponse::from)
+        cards.list(owner, includeArchived).map(CardResponse::from)
 
     @PostMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
     @ResponseStatus(HttpStatus.CREATED)
@@ -49,18 +44,16 @@ internal class CardController(
         description = "O nome não pode repetir o de outro cartão ativo do mesmo perfil (CARD_NAME_TAKEN).",
     )
     fun create(
-        @AuthenticationPrincipal jwt: Jwt,
-        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
+        @ActiveOwnership owner: Ownership,
         @Valid @RequestBody request: CardRequest,
-    ): CardResponse = CardResponse.from(cards.create(profiles.resolve(jwt.userId, profile), request.toDetails()))
+    ): CardResponse = CardResponse.from(cards.create(owner, request.toDetails()))
 
     @GetMapping(path = ["/{id}"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(operationId = "getCard", summary = "Devolve um cartão do perfil ativo")
     fun get(
-        @AuthenticationPrincipal jwt: Jwt,
+        @ActiveOwnership owner: Ownership,
         @PathVariable id: UUID,
-        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
-    ): CardResponse = CardResponse.from(cards.get(profiles.resolve(jwt.userId, profile), id))
+    ): CardResponse = CardResponse.from(cards.get(owner, id))
 
     @PutMapping(path = ["/{id}"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
@@ -70,11 +63,10 @@ internal class CardController(
             "geradas mantêm suas datas.",
     )
     fun update(
-        @AuthenticationPrincipal jwt: Jwt,
+        @ActiveOwnership owner: Ownership,
         @PathVariable id: UUID,
-        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
         @Valid @RequestBody request: CardRequest,
-    ): CardResponse = CardResponse.from(cards.update(profiles.resolve(jwt.userId, profile), id, request.toDetails()))
+    ): CardResponse = CardResponse.from(cards.update(owner, id, request.toDetails()))
 
     @PostMapping(path = ["/{id}/archive"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(
@@ -83,16 +75,14 @@ internal class CardController(
         description = "Some da lista padrão e de novas despesas, mas o histórico continua ligado a ele.",
     )
     fun archive(
-        @AuthenticationPrincipal jwt: Jwt,
+        @ActiveOwnership owner: Ownership,
         @PathVariable id: UUID,
-        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
-    ): CardResponse = CardResponse.from(cards.archive(profiles.resolve(jwt.userId, profile), id))
+    ): CardResponse = CardResponse.from(cards.archive(owner, id))
 
     @PostMapping(path = ["/{id}/unarchive"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(operationId = "unarchiveCard", summary = "Reativa um cartão arquivado")
     fun unarchive(
-        @AuthenticationPrincipal jwt: Jwt,
+        @ActiveOwnership owner: Ownership,
         @PathVariable id: UUID,
-        @RequestParam(defaultValue = "PERSONAL") profile: Profile,
-    ): CardResponse = CardResponse.from(cards.unarchive(profiles.resolve(jwt.userId, profile), id))
+    ): CardResponse = CardResponse.from(cards.unarchive(owner, id))
 }

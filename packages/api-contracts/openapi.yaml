@@ -1313,6 +1313,12 @@ paths:
       operationId: listGoals
       parameters:
       - in: query
+        name: includeArchived
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - in: query
         name: profile
         required: false
         schema:
@@ -1322,12 +1328,6 @@ paths:
           enum:
           - PERSONAL
           - COUPLE
-      - in: query
-        name: includeArchived
-        required: false
-        schema:
-          type: boolean
-          default: false
       responses:
         "200":
           content:
