@@ -18,7 +18,7 @@ internal object OAuthPages {
             "Conectar ao Spendly",
             """
             <h1>Conectar ao Spendly</h1>
-            <p><strong>${esc(request.clientName)}</strong> quer lançar e consultar despesas e receitas na sua conta.
+            <p><strong>${esc(request.clientName)}</strong> (retorno para <strong>${esc(java.net.URI(request.redirectUri).authority)}</strong>) quer lançar e consultar despesas e receitas na sua conta.
             Você pode desconectar quando quiser, na lista de sessões do Spendly.</p>
             $errorBlock
             <form method="post" action="/oauth/authorize">

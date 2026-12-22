@@ -21,7 +21,7 @@ login OAuth 2.1 (PKCE, registro dinâmico de cliente e refresh token). Tudo prec
   IA pergunta. Valores sempre em centavos. A IA lê a fatura; a API só recebe as compras já extraídas, e `list_expenses`
   permite checar o que já foi lançado (inclusive por notificação do banco) antes de salvar.
 - **Login OAuth próprio**, no pacote `oauth`, reaproveitando as sessões do ADR 0009: `/.well-known/oauth-*`,
-  `POST /oauth/register` (cliente público, só redirect `https` ou localhost), `/oauth/authorize` (tela de e-mail e senha
+  `POST /oauth/register` (cliente público, só redirect `https` de hosts permitidos (`spendly.mcp.allowed-redirect-hosts`: claude.ai, claude.com e chatgpt.com) ou localhost), `/oauth/authorize` (tela de e-mail e senha
   da própria API, PKCE `S256` obrigatório), `/oauth/token` (`authorization_code` e `refresh_token`). Cada conexão cria uma
   `auth_session` chamada "Claude (…)", com o mesmo JWT e refresh com rotação do app. Desconectar é revogar a sessão na
   lista de sessões. Código de autorização: 60 s, uso único, guardado só como hash (V26).
@@ -39,3 +39,6 @@ login OAuth 2.1 (PKCE, registro dinâmico de cliente e refresh token). Tudo prec
 - Os lançamentos pedidos passam pela IA (e pelo provedor dela), não só pelo Spendly.
 - Outras IAs (ChatGPT, Gemini) devem conectar com o mesmo servidor quando liberarem conector próprio; pode haver ajuste no
   login.
+- O token do OAuth é o JWT comum da API, sem escopo próprio, e o refresh não é amarrado ao cliente que o recebeu. Escopo
+  `mcp` e vínculo cliente-sessão, limite por IP, limpeza de clientes e códigos expirados e chave de idempotência nos
+  lançamentos ficam como follow-up.

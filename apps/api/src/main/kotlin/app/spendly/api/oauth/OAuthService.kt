@@ -35,13 +35,16 @@ data class OAuthTokens(
     val accessToken: String,
     val expiresInSeconds: Long,
     val refreshToken: String,
-)
+) {
+    override fun toString() = "OAuthTokens[expiresInSeconds=$expiresInSeconds]"
+}
 
 @Service
 internal class OAuthService(
     private val clients: OAuthClientRepository,
     private val codes: OAuthAuthorizationCodeRepository,
     private val authentication: AuthenticationService,
+    private val properties: OAuthProperties,
 ) {
 
     @Transactional
@@ -49,7 +52,7 @@ internal class OAuthService(
         val cleanName = name?.trim()?.takeIf { it.isNotEmpty() }?.take(MAX_NAME_LENGTH) ?: "Aplicativo"
         val uris = redirectUris.orEmpty().map { it.trim() }
         if (uris.isEmpty() || uris.size > MAX_REDIRECT_URIS || !uris.all(::isAcceptableRedirect)) {
-            throw OAuthException("invalid_redirect_uri", "redirect_uris deve ter de 1 a $MAX_REDIRECT_URIS URLs https (ou localhost).")
+            throw OAuthException("invalid_redirect_uri", "redirect_uris deve ter de 1 a $MAX_REDIRECT_URIS URLs https de hosts permitidos (ou localhost).")
         }
         return clients.save(OAuthClient(cleanName, uris.distinct(), Instant.now()))
     }
@@ -142,6 +145,7 @@ internal class OAuthService(
         if (raw.length > MAX_URI_LENGTH) return false
         val uri = runCatching { URI(raw) }.getOrNull() ?: return false
         if (!uri.isAbsolute || uri.fragment != null || uri.userInfo != null || uri.host == null) return false
-        return uri.scheme == "https" || (uri.scheme == "http" && uri.host in LOOPBACK_HOSTS)
+        return (uri.scheme == "https" && uri.host.lowercase() in properties.allowedRedirectHosts) ||
+            (uri.scheme == "http" && uri.host in LOOPBACK_HOSTS)
     }
 }
