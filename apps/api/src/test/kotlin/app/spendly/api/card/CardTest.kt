@@ -250,7 +250,7 @@ class CardTest(
             "select number from expense_installments where expense_id = ? and paid_at is not null order by number",
             Int::class.java,
             expenseId,
-        )
+        ).filterNotNull()
 
     private fun card(name: String, closingDay: Int = 25, dueDay: Int = 5, lastDigits: String = "1234") =
         """{"name":"$name","brand":"MASTERCARD","lastDigits":"$lastDigits","color":"#5275D8",
