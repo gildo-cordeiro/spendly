@@ -214,3 +214,128 @@
     animation: none;
   }
 }
+
+.details-modal {
+  margin: auto;
+  display: none;
+  width: min(32rem, calc(100% - 2rem));
+  max-height: min(80vh, 40rem);
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  border-radius: 1.25rem;
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: 0 24px 60px -12px rgb(var(--shadow-color) / 30%);
+}
+
+.details-modal[open] {
+  display: flex;
+  animation: details-in 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.details-modal[data-closing] {
+  animation: details-out 0.18s ease-in forwards;
+}
+
+.details-modal::backdrop {
+  background: var(--overlay);
+  backdrop-filter: blur(2px);
+  animation: chart-fade 0.24s ease-out;
+}
+
+.details-modal[data-closing]::backdrop {
+  animation: details-backdrop-out 0.18s ease-in forwards;
+}
+
+.details-modal-header {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.25rem 1.25rem 0.875rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.details-modal-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 1.25rem 1.5rem;
+  background:
+    linear-gradient(var(--card) 30%, transparent) top / 100% 1.5rem no-repeat local,
+    linear-gradient(transparent, var(--card) 70%) bottom / 100% 1.5rem no-repeat local,
+    linear-gradient(rgb(var(--shadow-color) / 12%), transparent) top / 100% 0.625rem no-repeat scroll,
+    linear-gradient(transparent, rgb(var(--shadow-color) / 12%)) bottom / 100% 0.625rem no-repeat scroll;
+}
+
+body:has(.details-modal[open]) {
+  overflow: hidden;
+}
+
+@keyframes details-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}
+
+@keyframes details-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+@keyframes details-backdrop-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes details-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes details-sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@media (max-width: 640px) {
+  .details-modal {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 85vh;
+    border-radius: 1.25rem 1.25rem 0 0;
+  }
+
+  .details-modal[open] {
+    animation: details-sheet-in 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .details-modal[data-closing] {
+    animation: details-sheet-out 0.2s ease-in forwards;
+  }
+
+  .details-modal-header {
+    padding-top: 1.5rem;
+  }
+
+  .details-modal-header::before {
+    content: '';
+    position: absolute;
+    top: 0.5rem;
+    left: 50%;
+    width: 2.25rem;
+    height: 0.25rem;
+    margin-left: -1.125rem;
+    border-radius: 9999px;
+    background: var(--border);
+  }
+}
