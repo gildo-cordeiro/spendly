@@ -25,7 +25,7 @@ antigo.
   Despesa fixa não se move (`CONFLICT`). Destino igual ao perfil de origem é `BAD_REQUEST`; destino casal sem conta
   compartilhada é `FORBIDDEN`.
 - App e web mostram, no formulário da despesa, em qual perfil ela será salva (só para quem tem conta compartilhada) e
-  oferecem "Mover para o Casal/Pessoal" na própria despesa.
+  oferecem "Mover para o Casal/Pessoal" na própria despesa, com confirmação que avisa quando o cartão pode se perder.
 
 ## Consequências
 
