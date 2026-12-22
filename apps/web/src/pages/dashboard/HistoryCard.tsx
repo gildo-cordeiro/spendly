@@ -1,6 +1,7 @@
 import type { MonthPoint } from '@spendly/api-client'
 import { LineChart } from 'lucide-react'
-import { useState } from 'react'
+import { type CSSProperties, useState } from 'react'
+import { TrendLine } from '../../components/charts/TrendLine'
 import { Card, Select } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { formatBrl } from '../../lib/money'
@@ -67,18 +68,25 @@ function HistoryContent({ points, selected }: { points: MonthPoint[]; selected: 
         <LegendItem tone="bg-primary" label="Despesas" />
         {hasIncome && <LegendItem tone="bg-accent" label="Receitas" />}
       </ul>
-      <div className="flex h-48 items-end gap-2 border-b border-border/70" role="img" aria-label={chartDescription(points, hasIncome, selected)}>
-        {points.map((point) => (
-          <div key={point.month} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-1">
+      <div className="group/chart flex h-48 items-end gap-2 border-b border-border/70" role="img" aria-label={chartDescription(points, hasIncome, selected)}>
+        {points.map((point, index) => (
+          <div key={point.month} className="group/month relative flex h-full transition-opacity duration-200 group-hover/chart:[&:not(:hover)]:opacity-40 min-w-0 flex-1 flex-col justify-end gap-1">
+            <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 -translate-x-1/2 translate-y-1 rounded-lg bg-foreground px-2 py-1 text-xs whitespace-nowrap text-background opacity-0 transition-all duration-200 group-hover/month:translate-y-0 group-hover/month:opacity-100">
+              {formatReferenceMonth(point.month)}: despesas {formatBrl(point.expensesCents)}
+              {hasIncome && `, receitas ${money(point.incomeCents)}`}
+            </span>
             <div className="flex flex-1 items-end justify-center gap-1">
               <div
-                className={cn('w-full max-w-6 rounded-t-md bg-primary transition-[height] duration-500', point.month === selected && 'ring-2 ring-ring ring-offset-1')}
-                style={{ height: heightOf(point.expensesCents, highest) }}
+                className={cn(
+                  'chart-grow-y w-full max-w-6 rounded-t-md bg-linear-to-b from-primary/80 to-primary',
+                  point.month === selected && 'ring-2 ring-ring ring-offset-1',
+                )}
+                style={{ height: heightOf(point.expensesCents, highest), '--i': index } as CSSProperties}
               />
               {hasIncome && (
                 <div
-                  className="w-full max-w-6 rounded-t-md bg-accent transition-[height] duration-500"
-                  style={{ height: heightOf(point.incomeCents ?? 0, highest) }}
+                  className="chart-grow-y w-full max-w-6 rounded-t-md bg-linear-to-b from-accent/80 to-accent"
+                  style={{ height: heightOf(point.incomeCents ?? 0, highest), '--i': index, '--d': '60ms' } as CSSProperties}
                 />
               )}
             </div>
@@ -92,6 +100,20 @@ function HistoryContent({ points, selected }: { points: MonthPoint[]; selected: 
           </span>
         ))}
       </div>
+
+      {hasIncome && points.length > 1 && (
+        <section aria-label="Saldo mensal" className="flex flex-col gap-2">
+          <h3 className="text-sm font-semibold">Saldo mensal</h3>
+          <TrendLine
+            points={points.map((point) => ({
+              key: point.month,
+              label: shortLabel(point.month),
+              value: point.balanceCents ?? null,
+              display: money(point.balanceCents),
+            }))}
+          />
+        </section>
+      )}
 
       {current && previous && <Comparison current={current} previous={previous} hasIncome={hasIncome} />}
 

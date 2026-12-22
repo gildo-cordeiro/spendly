@@ -1,5 +1,6 @@
 import type { MonthlyPlan } from '@spendly/api-client'
 import { CreditCard } from 'lucide-react'
+import type { CSSProperties } from 'react'
 import { Card } from '../../components/ui'
 import { formatBrl } from '../../lib/money'
 import { type ReferenceMonth } from '../../lib/referenceMonth'
@@ -27,8 +28,8 @@ export function PaymentMethodCard({ month }: { month: ReferenceMonth }) {
         </p>
       ) : (
         <ul className="flex flex-col gap-4">
-          {shares.map((share) => (
-            <li key={share.paymentMethod} className="flex flex-col gap-2">
+          {shares.map((share, index) => (
+            <li key={share.paymentMethod} className="flex flex-col gap-2" style={{ '--i': index } as CSSProperties}>
               <div className="flex items-baseline justify-between gap-3">
                 <span className="font-medium">{paymentMethodLabels[share.paymentMethod]}</span>
                 <span className="flex flex-col items-end">
@@ -37,7 +38,7 @@ export function PaymentMethodCard({ month }: { month: ReferenceMonth }) {
                 </span>
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                <div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: shareWidth(share.shareBasisPoints) }} />
+                <div className="chart-grow-x h-full rounded-full bg-accent" style={{ width: shareWidth(share.shareBasisPoints) }} />
               </div>
             </li>
           ))}

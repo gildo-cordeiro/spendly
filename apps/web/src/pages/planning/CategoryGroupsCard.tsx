@@ -1,43 +1,105 @@
 import type { Category } from '@spendly/api-client'
-import { Card, Select } from '../../components/ui'
-import { budgetGroupLabels, budgetGroups } from '../categories/categoryAppearance'
+import { ChevronDown } from 'lucide-react'
+import { useState } from 'react'
+import { Card } from '../../components/ui'
+import { cn } from '../../lib/cn'
+import { CategoryBadge } from '../categories/CategoryBadge'
+import { type BudgetGroup, budgetGroupLabels, budgetGroups } from '../categories/categoryAppearance'
 import { useExpensesGateway } from '../expenses/expensesGateway'
 import type { PlanningActions } from './PlanningPage'
 
+const wideScreen = '(min-width: 900px)'
 const collator = new Intl.Collator('pt-BR', { sensitivity: 'base' })
-const options = budgetGroups.map((group) => ({ value: group, label: budgetGroupLabels[group] }))
+
+const selectableGroups = ['NEEDS', 'WANTS', 'SAVINGS'] as const
+const groupInitials = { NEEDS: 'N', WANTS: 'D', SAVINGS: 'P' } as const
 
 export function CategoryGroupsCard({ categories, actions }: { categories: Category[]; actions: PlanningActions }) {
   const gateway = useExpensesGateway()
+  const [open, setOpen] = useState(() => window.matchMedia?.(wideScreen).matches ?? false)
   const active = categories.filter((category) => !category.archived).sort((a, b) => collator.compare(a.name, b.name))
+
+  function move(category: Category, budgetGroup: BudgetGroup) {
+    if (budgetGroup === category.budgetGroup) return
+    actions.run(
+      () =>
+        gateway.updateCategory(category.id, {
+          name: category.name,
+          color: category.color,
+          icon: category.icon,
+          budgetGroup,
+        }),
+      `${category.name} agora está em ${budgetGroupLabels[budgetGroup]}.`,
+    )
+  }
+
   return (
-    <Card heading="Categorias por grupo">
+    <Card heading="Categorias por grupo" className="desk:col-span-2">
       <div className="flex flex-col gap-4">
-        <p className="text-sm text-muted-foreground">
-          O grupo define em qual parte do 50/30/20 os gastos da categoria entram. Mudar o grupo atualiza os indicadores.
-        </p>
-        {active.length === 0 && <p className="text-sm text-muted-foreground">Nenhuma categoria ativa.</p>}
-        {active.map((category) => (
-          <Select
-            key={category.id}
-            label={category.name}
-            options={options}
-            value={category.budgetGroup}
-            disabled={actions.busy}
-            onChange={(event) =>
-              actions.run(
-                () =>
-                  gateway.updateCategory(category.id, {
-                    name: category.name,
-                    color: category.color,
-                    icon: category.icon,
-                    budgetGroup: event.target.value as Category['budgetGroup'],
-                  }),
-                `${category.name} agora está em ${budgetGroupLabels[event.target.value as Category['budgetGroup']]}.`,
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <ul className="flex flex-wrap gap-2 text-sm" aria-label="Categorias em cada grupo">
+            {budgetGroups.map((group) => {
+              const count = active.filter((category) => category.budgetGroup === group).length
+              return (
+                count > 0 && (
+                  <li key={group} className="rounded-full bg-secondary px-3 py-1 text-secondary-foreground">
+                    {budgetGroupLabels[group]} <span className="font-semibold tabular-nums">{count}</span>
+                  </li>
+                )
               )
-            }
-          />
-        ))}
+            })}
+          </ul>
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen((value) => !value)}
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm font-medium text-primary outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {open ? 'Ocultar' : 'Ajustar grupos'}
+            <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} aria-hidden="true" />
+          </button>
+        </div>
+        {open && (
+          <>
+            <p className="text-sm text-muted-foreground">
+              O grupo define em qual parte do 50/30/20 os gastos da categoria entram.{' '}
+              {selectableGroups.map((group) => `${groupInitials[group]} ${budgetGroupLabels[group]}`).join(' · ')}.
+            </p>
+            {active.length === 0 && <p className="text-sm text-muted-foreground">Nenhuma categoria ativa.</p>}
+            <ul className="grid gap-x-8 gap-y-1 desk:grid-cols-2">
+              {active.map((category) => (
+                <li key={category.id} className="flex items-center justify-between gap-3 border-b border-border/60 py-2">
+                  <span className="flex min-w-0 items-center gap-3 text-sm font-medium">
+                    <CategoryBadge icon={category.icon} color={category.color} className="size-8 rounded-lg [&_svg]:size-4" />
+                    <span className="truncate">{category.name}</span>
+                  </span>
+                  <div role="group" aria-label={category.name} className="flex shrink-0 rounded-full bg-secondary p-0.5">
+                    {selectableGroups.map((group) => {
+                      const selected = category.budgetGroup === group
+                      return (
+                        <button
+                          key={group}
+                          type="button"
+                          aria-pressed={selected}
+                          aria-label={budgetGroupLabels[group]}
+                          title={budgetGroupLabels[group]}
+                          disabled={actions.busy}
+                          onClick={() => move(category, group)}
+                          className={cn(
+                            'size-8 cursor-pointer rounded-full text-xs font-semibold text-secondary-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed',
+                            selected && 'bg-card text-primary shadow-xs',
+                          )}
+                        >
+                          {groupInitials[group]}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
     </Card>
   )

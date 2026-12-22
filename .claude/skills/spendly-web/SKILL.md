@@ -65,6 +65,10 @@ API. O front só exibe, ordena, filtra e valida formato.
   restante), despesas por categoria, por forma de pagamento, comparação entre meses, receitas e
   despesas. Gráficos com título, legenda, valores visíveis e descrição acessível; não dependa só
   de cor.
+- Gráficos sem biblioteca, em CSS e SVG (`src/components/charts`: `DonutChart`, `TrendLine`,
+  `CountUp`). A entrada anima pelas classes `chart-grow-x`, `chart-grow-y`, `chart-ring`,
+  `chart-draw` e `chart-fade` de `index.css`, com escalonamento por `--i`. Toda animação
+  respeita `prefers-reduced-motion`; os testes simulam movimento reduzido em `src/test/setup.ts`.
 - Planilha financeira: data, descrição, categoria, forma de pagamento, valor total, parcela
   (n de N) e valor do mês, responsável, escopo pessoal/compartilhado. Busca, filtros,
   ordenação, paginação; confirmação em ações destrutivas. Em tela estreita, linhas viram cartões
