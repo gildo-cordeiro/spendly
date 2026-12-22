@@ -20,4 +20,4 @@ Configuração só por variáveis de ambiente: `DB_URL`, `DB_USERNAME`, `DB_PASS
 
 ## Estrutura de pacotes
 
-Um pacote por feature em `src/main/kotlin/app/spendly/api`, com subpacotes por camada (`web`, `service`, `domain`, `repository`; `auth` também `token` e `event`). `config`, `error` e `email` ficam planos. Detalhes no [ADR 0019](../../docs/adr/0019-pacotes-da-api-por-feature-e-camada.md).
+Um pacote por feature em `src/main/kotlin/app/spendly/api`, com subpacotes por camada (`web`, `service`, `domain`, `repository`; `auth` também `token` e `event`). `config`, `error` e `email` ficam planos. `mcp` (ferramentas) e `oauth` (login do conector) seguem o [ADR 0047](../../docs/adr/0047-servidor-mcp-e-login-oauth.md). Detalhes no [ADR 0019](../../docs/adr/0019-pacotes-da-api-por-feature-e-camada.md).
