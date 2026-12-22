@@ -117,6 +117,7 @@ void main() {
     );
     await tester.tap(find.text('Dia 3'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Salvar cartão'));
     await tester.tap(find.text('Salvar cartão'));
     await tester.pumpAndSettle();
 
