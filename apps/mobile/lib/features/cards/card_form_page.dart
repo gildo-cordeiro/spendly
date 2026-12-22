@@ -102,17 +102,15 @@ class _CardFormViewState extends State<CardFormView> {
     required ValueChanged<int?> onChanged,
     String? helper,
   }) {
-    return DropdownButtonFormField<int>(
-      initialValue: value,
-      decoration: InputDecoration(
-        labelText: label,
-        helperText: helper,
-        errorText: errorText,
-      ),
+    return SpendlySelectField<int>(
+      label: label,
+      helperText: helper,
+      errorText: errorText,
+      value: value,
       validator: (day) => day == null ? 'Escolha o dia.' : null,
-      items: [
+      options: [
         for (var day = 1; day <= 31; day++)
-          DropdownMenuItem(value: day, child: Text('Dia $day')),
+          SelectOption(value: day, label: 'Dia $day'),
       ],
       onChanged: enabled ? onChanged : null,
     );
