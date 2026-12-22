@@ -239,7 +239,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **listGoals**
-> BuiltList<Goal> listGoals(profile, includeArchived)
+> BuiltList<Goal> listGoals(includeArchived, profile)
 
 Lista as metas do perfil ativo, da mais recente para a mais antiga
 
@@ -250,11 +250,11 @@ Por padrão sem as arquivadas. O progresso vem da soma dos aportes manuais.
 import 'package:spendly_api/api.dart';
 
 final api = SpendlyApi().getGoalsApi();
-final String profile = profile_example; // String | 
 final bool includeArchived = true; // bool | 
+final String profile = profile_example; // String | 
 
 try {
-    final response = api.listGoals(profile, includeArchived);
+    final response = api.listGoals(includeArchived, profile);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling GoalsApi->listGoals: $e\n');
@@ -265,8 +265,8 @@ try {
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **profile** | **String**|  | [optional] [default to 'PERSONAL']
  **includeArchived** | **bool**|  | [optional] [default to false]
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
 
 ### Return type
 

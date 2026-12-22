@@ -3,8 +3,8 @@ package app.spendly.api.recurring.repository
 import app.spendly.api.recurring.domain.RecurringExpense
 import app.spendly.api.sharedaccount.domain.Ownership
 import jakarta.persistence.LockModeType
-import java.time.LocalDate
 import java.time.Instant
+import java.time.LocalDate
 import java.util.UUID
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Lock
@@ -46,6 +46,23 @@ interface RecurringExpenseRepository : JpaRepository<RecurringExpense, UUID> {
             "and r.lastGeneratedMonth < :currentMonth",
     )
     fun existsDueForGeneration(owner: Ownership, currentMonth: LocalDate): Boolean
+
+    @Query(
+        """
+        select exists (
+          select 1 from recurring_expenses r
+          where ((:#{#owner.personal} = true and r.shared_account_id is null and r.user_id = :#{#owner.userId})
+            or r.shared_account_id = :#{#owner.accountKey})
+            and r.active = true and r.last_generated_month < :month
+            and not exists (
+              select 1 from recurring_occurrences o
+              where o.kind = 'EXPENSE' and o.recurring_id = r.id and o.month = :month
+            )
+        )
+        """,
+        nativeQuery = true,
+    )
+    fun existsMissingOccurrence(owner: Ownership, month: LocalDate): Boolean
 
     @Modifying
     @Query("update RecurringExpense r set r.categoryId = :to, r.updatedAt = :now where r.categoryId = :from")

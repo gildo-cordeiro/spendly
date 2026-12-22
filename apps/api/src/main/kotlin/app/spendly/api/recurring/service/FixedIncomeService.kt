@@ -36,7 +36,7 @@ class FixedIncomeService(
             if (recurring.existsDueForGeneration(owner, current.atDay(1))) {
                 ownTransaction.executeWithoutResult { catchUp(owner, current) }
             }
-            if (target > current && recurring.existsDueForGeneration(owner, target.atDay(1))) {
+            if (target > current && recurring.existsMissingOccurrence(owner, target.atDay(1))) {
                 ownTransaction.executeWithoutResult { generateMonth(owner, target) }
             }
         } catch (e: RuntimeException) {

@@ -76,11 +76,11 @@ export interface ListGoalsRequest {
     /**
      *
      */
-    profile?: ListGoalsProfileEnum;
+    includeArchived?: boolean;
     /**
      *
      */
-    includeArchived?: boolean;
+    profile?: ListGoalsProfileEnum;
 }
 export interface UnarchiveGoalRequest {
     /**

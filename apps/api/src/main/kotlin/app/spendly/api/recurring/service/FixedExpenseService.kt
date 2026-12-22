@@ -15,8 +15,8 @@ import app.spendly.api.recurring.repository.RecurringExpenseRepository
 import app.spendly.api.sharedaccount.domain.Ownership
 import java.time.Instant
 import java.time.YearMonth
-import org.springframework.stereotype.Service
 import org.slf4j.LoggerFactory
+import org.springframework.stereotype.Service
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.TransactionDefinition
 import org.springframework.transaction.annotation.Transactional
@@ -42,7 +42,7 @@ class FixedExpenseService(
             if (recurring.existsDueForGeneration(owner, current.atDay(1))) {
                 ownTransaction.executeWithoutResult { catchUp(owner, current) }
             }
-            if (target > current && recurring.existsDueForGeneration(owner, target.atDay(1))) {
+            if (target > current && recurring.existsMissingOccurrence(owner, target.atDay(1))) {
                 ownTransaction.executeWithoutResult { generateMonth(owner, target) }
             }
         } catch (e: RuntimeException) {

@@ -1,10 +1,10 @@
 package app.spendly.api.user.domain
 
+import app.spendly.api.persistence.UuidEntity
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
-import jakarta.persistence.Id
 import jakarta.persistence.Table
 import java.time.Instant
 import java.util.UUID
@@ -16,7 +16,7 @@ class User(
     email: String,
     passwordHash: String,
     now: Instant,
-) {
+) : UuidEntity() {
     @Column(nullable = false)
     var name: String = name
         protected set
@@ -35,10 +35,6 @@ class User(
 
     @Column(name = "mascot_color")
     private var mascotColorHex: String? = null
-
-    @Id
-    var id: UUID = UUID.randomUUID()
-        protected set
 
     @Column(name = "email_verified_at")
     var emailVerifiedAt: Instant? = null

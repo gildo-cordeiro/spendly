@@ -66,4 +66,6 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0038](0038-fixas-geradas-ao-abrir-o-mes.md) | Fixas geradas ao abrir o mês, sem limite de meses | Aceita |
 | [0039](0039-cartoes-e-fatura.md) | Cartões de crédito e data da fatura | Aceita |
 | [0040](0040-orcamento-unificado-ao-50-30-20.md) | Orçamento unificado ao 50/30/20, com a renda vinda das receitas | Aceita |
-| [0041](0041-importar-despesas-das-notificacoes.md) | Importar despesas das notificações do banco (Android), via rascunhos para revisar | Aceita |
+| [0041](0041-entidades-com-id-proprio-persistable.md) | Entidades com id próprio herdam de `UuidEntity` (`Persistable`), sem `SELECT` antes do `INSERT` | Aceita |
+| [0042](0042-perfil-ativo-resolvido-em-um-lugar.md) | Perfil ativo resolvido por `@ActiveOwnership`, sem repetir `profile` nos controllers | Aceita |
+| [0043](0043-importar-despesas-das-notificacoes.md) | Importar despesas das notificações do banco (Android), via rascunhos para revisar | Aceita |

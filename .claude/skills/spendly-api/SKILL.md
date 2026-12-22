@@ -55,8 +55,9 @@ Pacotes por feature e, dentro dela, por camada ([ADR 0019](../../../docs/adr/001
   springdoc fica desligado no `application.yml` para isso.
 - DTOs de resposta: `data class` com tipos não anuláveis; o springdoc marca como `required`.
 - Entidades JPA: classe comum (não `data class`), `val` no construtor para o que não muda,
-  `var` com `protected set` para o que muda, `@Id` com `UUID.randomUUID()`. Métodos de domínio
+  `var` com `protected set` para o que muda, herdando de `UuidEntity` (traz o `@Id`, ADR 0041). Métodos de domínio
   na entidade (`revoke`, `markEmailVerified`), não setters públicos.
+- Endpoint por perfil (pessoal ou casal) recebe `@ActiveOwnership owner: Ownership` no lugar de `profile` e do JWT (ADR 0042).
 - Sobrescreva `toString` em DTOs e eventos que carregam senha, token ou e-mail.
 - `@ConfigurationProperties` com construtor e `require(...)` para validar na subida.
 - Testes: nomes com crases em pt-BR ou inglês descritivo, injeção por construtor com

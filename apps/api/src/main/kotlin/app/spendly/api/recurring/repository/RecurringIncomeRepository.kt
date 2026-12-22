@@ -30,6 +30,23 @@ interface RecurringIncomeRepository : JpaRepository<RecurringIncome, UUID> {
     )
     fun existsDueForGeneration(owner: Ownership, currentMonth: LocalDate): Boolean
 
+    @Query(
+        """
+        select exists (
+          select 1 from recurring_incomes r
+          where ((:#{#owner.personal} = true and r.shared_account_id is null and r.user_id = :#{#owner.userId})
+            or r.shared_account_id = :#{#owner.accountKey})
+            and r.active = true and r.last_generated_month < :month
+            and not exists (
+              select 1 from recurring_occurrences o
+              where o.kind = 'INCOME' and o.recurring_id = r.id and o.month = :month
+            )
+        )
+        """,
+        nativeQuery = true,
+    )
+    fun existsMissingOccurrence(owner: Ownership, month: LocalDate): Boolean
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select r from RecurringIncome r where r.id = :id and $RECURRING_INCOME_OWNED")
     fun findOwnedForUpdate(id: UUID, owner: Ownership): RecurringIncome?

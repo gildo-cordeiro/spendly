@@ -27,11 +27,11 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
         respond(problem(ex.code, ex.message ?: ex.code.defaultDetail))
 
     @ExceptionHandler(AuthenticationException::class)
-    fun handleAuthentication(ex: AuthenticationException): ResponseEntity<ProblemDetail> =
+    fun handleAuthentication(): ResponseEntity<ProblemDetail> =
         respond(problem(ErrorCode.UNAUTHORIZED))
 
     @ExceptionHandler(AccessDeniedException::class)
-    fun handleAccessDenied(ex: AccessDeniedException): ResponseEntity<ProblemDetail> =
+    fun handleAccessDenied(): ResponseEntity<ProblemDetail> =
         respond(problem(ErrorCode.FORBIDDEN))
 
     @ExceptionHandler(Exception::class)

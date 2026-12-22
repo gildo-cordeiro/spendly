@@ -19,6 +19,11 @@ A geração das fixas só ia até o mês atual, então uma receita ou despesa fi
   desmarcado) são apagadas, desde que sem parcela paga; as demais viram lançamentos comuns e nada novo é gerado.
 - `recurring_occurrences` convive com `last_generated_month`: o marcador cobre os meses abertos adiante, e a data
   cobre tudo até o mês atual. A marcação é atômica (`insert ... on conflict do nothing`), sem depender de lock.
+- Os controllers chamam `FixedGeneration.ensureGenerated` antes de qualquer serviço de leitura. A geração roda em
+  transação própria e não pode ficar dentro de uma `@Transactional(readOnly = true)`, que seguraria uma segunda
+  conexão do pool por requisição (issue #209).
+- Reabrir um mês futuro já gerado não faz nada: a checagem procura fixa ativa sem linha em `recurring_occurrences`
+  para o mês (`existsMissingOccurrence`), em vez de olhar só `last_generated_month` (issue #210).
 - Só há um teto de sanidade de 120 meses à frente, para uma consulta com mês absurdo não gravar lançamentos.
 
 ## Consequências
