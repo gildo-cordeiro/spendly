@@ -91,6 +91,11 @@ Future<void> _pump(
 }
 
 void main() {
+  setUp(() async {
+    api = FakeApi();
+    repository = ExpenseRepository(await signedInRepository(api));
+  });
+
   testWidgets('sem avisos mostra o sino sem contagem', (tester) async {
     await _pump(tester);
 
