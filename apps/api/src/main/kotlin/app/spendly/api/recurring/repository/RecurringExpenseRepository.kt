@@ -3,8 +3,8 @@ package app.spendly.api.recurring.repository
 import app.spendly.api.recurring.domain.RecurringExpense
 import app.spendly.api.sharedaccount.domain.Ownership
 import jakarta.persistence.LockModeType
-import java.time.LocalDate
 import java.time.Instant
+import java.time.LocalDate
 import java.util.UUID
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Lock
