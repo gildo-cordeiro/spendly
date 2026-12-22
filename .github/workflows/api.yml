@@ -62,9 +62,16 @@ jobs:
             exit 1
           fi
 
+      - uses: docker/setup-buildx-action@v4
+        if: github.event_name == 'pull_request'
+
       - name: Build da imagem (sem push)
         if: github.event_name == 'pull_request'
-        run: docker build -t spendly-api:pr .
+        uses: docker/build-push-action@v7
+        with:
+          context: apps/api
+          push: false
+          cache-from: type=gha,scope=api-image
 
   deploy:
     needs: test
@@ -117,23 +124,44 @@ jobs:
       - uses: google-github-actions/setup-gcloud@v3
         if: steps.config.outputs.ready == 'true'
 
-      - name: Build e push da imagem
+      - name: Definir imagem
         if: steps.config.outputs.ready == 'true'
+        run: echo "IMAGE=$REGION-docker.pkg.dev/$PROJECT_ID/spendly/$SERVICE:${GITHUB_SHA}" >> "$GITHUB_ENV"
+
+      - name: Autenticar Docker no Artifact Registry
+        if: steps.config.outputs.ready == 'true'
+        run: gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+
+      - uses: docker/setup-buildx-action@v4
+        if: steps.config.outputs.ready == 'true'
+
+      - name: Build e push da imagem
+        id: build
+        continue-on-error: true
+        if: steps.config.outputs.ready == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: apps/api
+          push: true
+          tags: ${{ env.IMAGE }}
+          cache-from: type=gha,scope=api-image
+          cache-to: type=gha,scope=api-image,mode=max
+
+      - name: Aguardar antes de tentar de novo
+        if: steps.config.outputs.ready == 'true' && steps.build.outcome == 'failure'
         run: |
-          IMAGE="$REGION-docker.pkg.dev/$PROJECT_ID/spendly/$SERVICE:${GITHUB_SHA}"
-          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
-          for attempt in 1 2 3; do
-            if docker build -t "$IMAGE" apps/api; then
-              break
-            fi
-            if [ "$attempt" -eq 3 ]; then
-              exit 1
-            fi
-            echo "::warning::Build da imagem falhou (tentativa $attempt de 3); nova tentativa em $((attempt * 60))s."
-            sleep $((attempt * 60))
-          done
-          docker push "$IMAGE"
-          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+          echo "::warning::Build da imagem falhou (provável limite de downloads do Maven Central); nova tentativa em 60s."
+          sleep 60
+
+      - name: Build e push da imagem (nova tentativa)
+        if: steps.config.outputs.ready == 'true' && steps.build.outcome == 'failure'
+        uses: docker/build-push-action@v7
+        with:
+          context: apps/api
+          push: true
+          tags: ${{ env.IMAGE }}
+          cache-from: type=gha,scope=api-image
+          cache-to: type=gha,scope=api-image,mode=max
 
       - uses: google-github-actions/deploy-cloudrun@v3
         if: steps.config.outputs.ready == 'true'
