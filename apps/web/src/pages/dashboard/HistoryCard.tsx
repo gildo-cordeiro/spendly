@@ -1,8 +1,8 @@
 import type { MonthPoint } from '@spendly/api-client'
-import { LineChart } from 'lucide-react'
+import { ChevronRight, LineChart } from 'lucide-react'
 import { type CSSProperties, useState } from 'react'
 import { TrendLine } from '../../components/charts/TrendLine'
-import { Card, Select } from '../../components/ui'
+import { Card, DetailsModal, Select } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { formatBrl } from '../../lib/money'
 import { addMonths, formatReferenceMonth, type ReferenceMonth } from '../../lib/referenceMonth'
@@ -57,6 +57,7 @@ export function HistoryCard({ month }: { month: ReferenceMonth }) {
 }
 
 function HistoryContent({ points, selected }: { points: MonthPoint[]; selected: string }) {
+  const [tableOpen, setTableOpen] = useState(false)
   const hasIncome = points.some((point) => point.incomeCents != null)
   const highest = Math.max(...points.map((point) => Math.max(point.expensesCents, point.incomeCents ?? 0)))
   const current = points.find((point) => point.month === selected)
@@ -117,36 +118,44 @@ function HistoryContent({ points, selected }: { points: MonthPoint[]; selected: 
 
       {current && previous && <Comparison current={current} previous={previous} hasIncome={hasIncome} />}
 
-      <details className="group rounded-xl border border-border/70 px-4 py-3">
-        <summary className="cursor-pointer text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          Consultar histórico mês a mês
-        </summary>
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full text-sm tabular-nums">
-            <caption className="sr-only">Histórico financeiro por mês</caption>
-            <thead>
-              <tr className="text-left text-muted-foreground">
-                <th scope="col" className="py-1.5 pr-3 font-medium">Mês</th>
-                <th scope="col" className="py-1.5 pr-3 text-right font-medium">Despesas</th>
-                <th scope="col" className="py-1.5 pr-3 text-right font-medium">Pago</th>
-                {hasIncome && <th scope="col" className="py-1.5 pr-3 text-right font-medium">Receitas</th>}
-                {hasIncome && <th scope="col" className="py-1.5 text-right font-medium">Saldo</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {[...points].reverse().map((point) => (
-                <tr key={point.month} className="border-t border-border/60">
-                  <th scope="row" className="py-1.5 pr-3 text-left font-medium">{formatReferenceMonth(point.month)}</th>
-                  <td className="py-1.5 pr-3 text-right">{formatBrl(point.expensesCents)}</td>
-                  <td className="py-1.5 pr-3 text-right">{formatBrl(point.paidCents)}</td>
-                  {hasIncome && <td className="py-1.5 pr-3 text-right">{money(point.incomeCents)}</td>}
-                  {hasIncome && <td className="py-1.5 text-right">{money(point.balanceCents)}</td>}
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        onClick={() => setTableOpen(true)}
+        className="flex items-center gap-1 self-start rounded-lg text-sm font-medium text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        Consultar histórico mês a mês
+        <ChevronRight className="size-4" aria-hidden="true" />
+      </button>
+      {tableOpen && (
+        <DetailsModal title="Histórico mês a mês" onClose={() => setTableOpen(false)}>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm tabular-nums">
+              <caption className="sr-only">Histórico financeiro por mês</caption>
+              <thead>
+                <tr className="text-left text-muted-foreground">
+                  <th scope="col" className="py-1.5 pr-3 font-medium">Mês</th>
+                  <th scope="col" className="py-1.5 pr-3 text-right font-medium">Despesas</th>
+                  <th scope="col" className="py-1.5 pr-3 text-right font-medium">Pago</th>
+                  {hasIncome && <th scope="col" className="py-1.5 pr-3 text-right font-medium">Receitas</th>}
+                  {hasIncome && <th scope="col" className="py-1.5 text-right font-medium">Saldo</th>}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
+              </thead>
+              <tbody>
+                {[...points].reverse().map((point) => (
+                  <tr key={point.month} className="border-t border-border/60">
+                    <th scope="row" className="py-1.5 pr-3 text-left font-medium">{formatReferenceMonth(point.month)}</th>
+                    <td className="py-1.5 pr-3 text-right">{formatBrl(point.expensesCents)}</td>
+                    <td className="py-1.5 pr-3 text-right">{formatBrl(point.paidCents)}</td>
+                    {hasIncome && <td className="py-1.5 pr-3 text-right">{money(point.incomeCents)}</td>}
+                    {hasIncome && <td className="py-1.5 text-right">{money(point.balanceCents)}</td>}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </DetailsModal>
+      )}
     </>
   )
 }

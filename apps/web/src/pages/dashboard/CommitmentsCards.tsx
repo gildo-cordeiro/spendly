@@ -1,8 +1,8 @@
 import type { InstallmentPurchase, MonthlyPlan, MonthlySummary } from '@spendly/api-client'
-import { AlertTriangle, ChevronDown } from 'lucide-react'
+import { AlertTriangle, ChevronRight } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { Link } from 'react-router'
-import { Card } from '../../components/ui'
+import { Card, DetailsModal } from '../../components/ui'
 import { buttonVariants } from '../../components/ui/buttonVariants'
 import { cn } from '../../lib/cn'
 import { toIsoDate } from '../../lib/dates'
@@ -29,6 +29,7 @@ export function CommitmentsSection({ summary }: { summary: MonthlySummary }) {
       <div className="grid items-start gap-4 sm:grid-cols-2">
         <CommitmentCard
           heading="Parcelas"
+          monthName={monthName}
           totalCents={installments.totalCents}
           summaryText={
             purchaseCount === 0
@@ -45,6 +46,7 @@ export function CommitmentsSection({ summary }: { summary: MonthlySummary }) {
         </CommitmentCard>
         <CommitmentCard
           heading="Despesas fixas"
+          monthName={monthName}
           totalCents={recurring.totalCents}
           summaryText={
             recurringCount === 0
@@ -78,12 +80,14 @@ export function CommitmentsSection({ summary }: { summary: MonthlySummary }) {
 
 function CommitmentCard({
   heading,
+  monthName,
   totalCents,
   summaryText,
   expandable,
   children,
 }: {
   heading: string
+  monthName: string
   totalCents: number
   summaryText: string
   expandable: boolean
@@ -98,15 +102,19 @@ function CommitmentCard({
         {expandable && (
           <button
             type="button"
-            aria-expanded={open}
-            onClick={() => setOpen((value) => !value)}
+            aria-haspopup="dialog"
+            onClick={() => setOpen(true)}
             className="flex items-center gap-1 self-start rounded-lg text-sm font-medium text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            {open ? 'Ocultar detalhes' : 'Ver detalhes'}
-            <ChevronDown className={cn('size-4 transition-transform duration-200', open && 'rotate-180')} aria-hidden="true" />
+            Ver detalhes
+            <ChevronRight className="size-4" aria-hidden="true" />
           </button>
         )}
-        {open && <div className="mt-2">{children}</div>}
+        {open && (
+          <DetailsModal title={heading} subtitle={`${monthName} · ${formatBrl(totalCents)}`} onClose={() => setOpen(false)}>
+            {children}
+          </DetailsModal>
+        )}
       </div>
     </Card>
   )

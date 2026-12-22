@@ -140,6 +140,11 @@ describe('dashboard', () => {
     expect(text(card)).toContain('6ª parcela')
     expect(within(card).getByRole('progressbar', { name: /5 de 10 parcelas pagas/ })).toBeTruthy()
     expect(within(card).getByText('Aluguel')).toBeTruthy()
+
+    const dialogs = within(card).getAllByRole('dialog')
+    fireEvent.click(within(dialogs[0]).getByRole('button', { name: 'Fechar' }))
+    await waitFor(() => expect(within(card).getAllByRole('dialog')).toHaveLength(1))
+    expect(within(card).queryByText('Celular')).toBeNull()
   })
 
   it('avisa quando não há compromissos no próximo mês', async () => {
@@ -328,6 +333,7 @@ describe('dashboard', () => {
     expect(within(card).getByRole('img').getAttribute('aria-label')).toMatch(/receitas R\$\s5\.000,00/)
     const comparison = await within(card).findByRole('region', { name: 'Comparação com o mês anterior' })
     expect(within(comparison).getByText('R$ 800,00')).toBeTruthy()
+    fireEvent.click(within(card).getByRole('button', { name: /Consultar histórico mês a mês/ }))
     expect(within(card).getByRole('table', { name: 'Histórico financeiro por mês' })).toBeTruthy()
 
     await chooseOption(within(card).getByLabelText('Período'), '12')
@@ -338,7 +344,8 @@ describe('dashboard', () => {
     const points = [monthPoint({ incomeCents: null, balanceCents: null })]
     renderPage(fakeExpensesGateway({ monthlyHistory: vi.fn(async () => points) }))
     const card = await screen.findByRole('region', { name: 'Receitas e despesas' })
-    await within(card).findByRole('table', { name: 'Histórico financeiro por mês' }, { timeout: 2000 })
+    fireEvent.click(await within(card).findByRole('button', { name: /Consultar histórico mês a mês/ }, { timeout: 2000 }))
+    await within(card).findByRole('table', { name: 'Histórico financeiro por mês' })
     expect(within(card).queryByText('Receitas')).toBeNull()
     expect(within(card).queryByText('Saldo')).toBeNull()
   })
