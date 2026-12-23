@@ -316,7 +316,7 @@ example().catch(console.error);
 
 ## listExpenses
 
-> Array&lt;MonthlyExpense&gt; listExpenses(month, categoryId, paymentMethod, profile)
+> Array&lt;MonthlyExpense&gt; listExpenses(month, categoryId, paymentMethod, cardId, withoutCard, profile)
 
 Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
 
@@ -346,6 +346,10 @@ async function example() {
     categoryId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
     // 'CREDIT' | 'DEBIT' | 'PIX' | 'CASH' | 'OTHER' (optional)
     paymentMethod: paymentMethod_example,
+    // string (optional)
+    cardId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // boolean (optional)
+    withoutCard: true,
     // 'PERSONAL' | 'COUPLE' (optional)
     profile: profile_example,
   } satisfies ListExpensesRequest;
@@ -370,6 +374,8 @@ example().catch(console.error);
 | **month** | `string` |  | [Defaults to `undefined`] |
 | **categoryId** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **paymentMethod** | `CREDIT`, `DEBIT`, `PIX`, `CASH`, `OTHER` |  | [Optional] [Defaults to `undefined`] [Enum: CREDIT, DEBIT, PIX, CASH, OTHER] |
+| **cardId** | `string` |  | [Optional] [Defaults to `undefined`] |
+| **withoutCard** | `boolean` |  | [Optional] [Defaults to `undefined`] |
 | **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type

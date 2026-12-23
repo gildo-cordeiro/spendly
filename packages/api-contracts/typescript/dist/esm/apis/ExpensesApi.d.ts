@@ -70,6 +70,14 @@ export interface ListExpensesRequest {
     /**
      *
      */
+    cardId?: string;
+    /**
+     *
+     */
+    withoutCard?: boolean;
+    /**
+     *
+     */
     profile?: ListExpensesProfileEnum;
 }
 export interface MoveExpenseOperationRequest {

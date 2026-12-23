@@ -251,6 +251,12 @@ export class ExpensesApi extends runtime.BaseAPI {
             if (requestParameters['paymentMethod'] != null) {
                 queryParameters['paymentMethod'] = requestParameters['paymentMethod'];
             }
+            if (requestParameters['cardId'] != null) {
+                queryParameters['cardId'] = requestParameters['cardId'];
+            }
+            if (requestParameters['withoutCard'] != null) {
+                queryParameters['withoutCard'] = requestParameters['withoutCard'];
+            }
             if (requestParameters['profile'] != null) {
                 queryParameters['profile'] = requestParameters['profile'];
             }
