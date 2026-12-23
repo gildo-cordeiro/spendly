@@ -44,6 +44,10 @@ export interface IncomeRequest {
      */
     recurringScope?: IncomeRequestRecurringScopeEnum;
     /**
+     * Só com recurring verdadeiro: mês (AAAA-MM) do último lançamento da receita fixa; depois dele a fixa não gera mais lançamentos. Ausente: sem fim. Na alteração com THIS_AND_FOLLOWING, ausente remove o limite. Não pode ser anterior ao mês da data (VALIDATION_FAILED).
+     */
+    recurringUntil?: string;
+    /**
      * Mês do orçamento a que a receita pertence; sem ele, vale o mês da data
      */
     referenceMonth?: string;
@@ -86,6 +90,7 @@ export function IncomeRequestFromJSONTyped(json: any, ignoreDiscriminator: boole
         'description': json['description'],
         'recurring': json['recurring'] == null ? undefined : json['recurring'],
         'recurringScope': json['recurringScope'] == null ? undefined : json['recurringScope'],
+        'recurringUntil': json['recurringUntil'] == null ? undefined : json['recurringUntil'],
         'referenceMonth': json['referenceMonth'] == null ? undefined : json['referenceMonth'],
     };
 }
@@ -107,6 +112,7 @@ export function IncomeRequestToJSONTyped(value?: IncomeRequest | null, ignoreDis
         'description': value['description'],
         'recurring': value['recurring'],
         'recurringScope': value['recurringScope'],
+        'recurringUntil': value['recurringUntil'],
         'referenceMonth': value['referenceMonth'],
     };
 }

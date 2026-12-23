@@ -3194,6 +3194,11 @@ components:
         recurring:
           type: boolean
           description: "Despesa fixa, que se repete todo mês"
+        recurringUntil:
+          type: string
+          description: Mês (AAAA-MM) da última cobrança da despesa fixa; ausente quando
+            não tem fim
+          example: 2027-12
         registeredBy:
           $ref: "#/components/schemas/ExpenseAuthor"
       required:
@@ -3305,6 +3310,14 @@ components:
           enum:
           - THIS
           - THIS_AND_FOLLOWING
+        recurringUntil:
+          type: string
+          description: "Só com recurring verdadeiro: mês (AAAA-MM) da última cobranç\
+            a da despesa fixa; depois dele a fixa não gera mais lançamentos nem entra\
+            \ na previsão. Ausente: sem fim. Na alteração com THIS_AND_FOLLOWING,\
+            \ ausente remove o limite. Não pode ser anterior ao mês da data (VALIDATION_FAILED)."
+          example: 2027-12
+          pattern: "^\\d{4}-\\d{2}$"
       required:
       - amountCents
       - categoryId
@@ -3510,6 +3523,11 @@ components:
         recurring:
           type: boolean
           description: "Receita fixa, que se repete todo mês"
+        recurringUntil:
+          type: string
+          description: Mês (AAAA-MM) do último lançamento da receita fixa; ausente
+            quando não tem fim
+          example: 2027-12
         referenceMonth:
           type: string
           example: 2026-12
@@ -3557,6 +3575,14 @@ components:
           enum:
           - THIS
           - THIS_AND_FOLLOWING
+        recurringUntil:
+          type: string
+          description: "Só com recurring verdadeiro: mês (AAAA-MM) do último lanç\
+            amento da receita fixa; depois dele a fixa não gera mais lançamentos.\
+            \ Ausente: sem fim. Na alteração com THIS_AND_FOLLOWING, ausente remove\
+            \ o limite. Não pode ser anterior ao mês da data (VALIDATION_FAILED)."
+          example: 2027-12
+          pattern: "^\\d{4}-\\d{2}$"
         referenceMonth:
           type: string
           description: "Mês do orçamento a que a receita pertence; sem ele, vale o\

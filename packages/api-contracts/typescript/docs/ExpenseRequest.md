@@ -17,6 +17,7 @@ Name | Type
 `paymentMethod` | string
 `recurring` | boolean
 `recurringScope` | string
+`recurringUntil` | string
 
 ## Example
 
@@ -36,6 +37,7 @@ const example = {
   "paymentMethod": null,
   "recurring": null,
   "recurringScope": null,
+  "recurringUntil": 2027-12,
 } satisfies ExpenseRequest
 
 console.log(example)

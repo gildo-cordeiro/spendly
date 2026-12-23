@@ -222,6 +222,8 @@ class _$ExpenseRequest extends ExpenseRequest {
   final bool? recurring;
   @override
   final ExpenseRequestRecurringScopeEnum? recurringScope;
+  @override
+  final String? recurringUntil;
 
   factory _$ExpenseRequest([void Function(ExpenseRequestBuilder)? updates]) =>
       (ExpenseRequestBuilder()..update(updates))._build();
@@ -237,7 +239,8 @@ class _$ExpenseRequest extends ExpenseRequest {
       required this.installmentCount,
       required this.paymentMethod,
       this.recurring,
-      this.recurringScope})
+      this.recurringScope,
+      this.recurringUntil})
       : super._();
   @override
   ExpenseRequest rebuild(void Function(ExpenseRequestBuilder) updates) =>
@@ -260,7 +263,8 @@ class _$ExpenseRequest extends ExpenseRequest {
         installmentCount == other.installmentCount &&
         paymentMethod == other.paymentMethod &&
         recurring == other.recurring &&
-        recurringScope == other.recurringScope;
+        recurringScope == other.recurringScope &&
+        recurringUntil == other.recurringUntil;
   }
 
   @override
@@ -277,6 +281,7 @@ class _$ExpenseRequest extends ExpenseRequest {
     _$hash = $jc(_$hash, paymentMethod.hashCode);
     _$hash = $jc(_$hash, recurring.hashCode);
     _$hash = $jc(_$hash, recurringScope.hashCode);
+    _$hash = $jc(_$hash, recurringUntil.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -294,7 +299,8 @@ class _$ExpenseRequest extends ExpenseRequest {
           ..add('installmentCount', installmentCount)
           ..add('paymentMethod', paymentMethod)
           ..add('recurring', recurring)
-          ..add('recurringScope', recurringScope))
+          ..add('recurringScope', recurringScope)
+          ..add('recurringUntil', recurringUntil))
         .toString();
   }
 }
@@ -353,6 +359,11 @@ class ExpenseRequestBuilder
   set recurringScope(ExpenseRequestRecurringScopeEnum? recurringScope) =>
       _$this._recurringScope = recurringScope;
 
+  String? _recurringUntil;
+  String? get recurringUntil => _$this._recurringUntil;
+  set recurringUntil(String? recurringUntil) =>
+      _$this._recurringUntil = recurringUntil;
+
   ExpenseRequestBuilder() {
     ExpenseRequest._defaults(this);
   }
@@ -371,6 +382,7 @@ class ExpenseRequestBuilder
       _paymentMethod = $v.paymentMethod;
       _recurring = $v.recurring;
       _recurringScope = $v.recurringScope;
+      _recurringUntil = $v.recurringUntil;
       _$v = null;
     }
     return this;
@@ -409,6 +421,7 @@ class ExpenseRequestBuilder
               paymentMethod, r'ExpenseRequest', 'paymentMethod'),
           recurring: recurring,
           recurringScope: recurringScope,
+          recurringUntil: recurringUntil,
         );
     replace(_$result);
     return _$result;

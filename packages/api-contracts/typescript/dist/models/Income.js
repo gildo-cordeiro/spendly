@@ -54,6 +54,7 @@ function IncomeFromJSONTyped(json, ignoreDiscriminator) {
         'description': json['description'],
         'id': json['id'],
         'recurring': json['recurring'],
+        'recurringUntil': json['recurringUntil'] == null ? undefined : json['recurringUntil'],
         'referenceMonth': json['referenceMonth'],
     };
 }
@@ -72,6 +73,7 @@ function IncomeToJSONTyped(value, ignoreDiscriminator = false) {
         'description': value['description'],
         'id': value['id'],
         'recurring': value['recurring'],
+        'recurringUntil': value['recurringUntil'],
         'referenceMonth': value['referenceMonth'],
     };
 }

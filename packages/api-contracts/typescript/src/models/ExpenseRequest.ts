@@ -63,6 +63,10 @@ export interface ExpenseRequest {
      * Só na alteração de uma despesa fixa (com recurring verdadeiro): THIS muda apenas este lançamento; THIS_AND_FOLLOWING muda este, a fixa (meses ainda não abertos) e os lançamentos seguintes já gerados sem parcela paga. Meses anteriores nunca mudam. Ausente equivale a THIS_AND_FOLLOWING.
      */
     recurringScope?: ExpenseRequestRecurringScopeEnum;
+    /**
+     * Só com recurring verdadeiro: mês (AAAA-MM) da última cobrança da despesa fixa; depois dele a fixa não gera mais lançamentos nem entra na previsão. Ausente: sem fim. Na alteração com THIS_AND_FOLLOWING, ausente remove o limite. Não pode ser anterior ao mês da data (VALIDATION_FAILED).
+     */
+    recurringUntil?: string;
 }
 
 
@@ -131,6 +135,7 @@ export function ExpenseRequestFromJSONTyped(json: any, ignoreDiscriminator: bool
         'paymentMethod': json['paymentMethod'],
         'recurring': json['recurring'] == null ? undefined : json['recurring'],
         'recurringScope': json['recurringScope'] == null ? undefined : json['recurringScope'],
+        'recurringUntil': json['recurringUntil'] == null ? undefined : json['recurringUntil'],
     };
 }
 
@@ -156,6 +161,7 @@ export function ExpenseRequestToJSONTyped(value?: ExpenseRequest | null, ignoreD
         'paymentMethod': value['paymentMethod'],
         'recurring': value['recurring'],
         'recurringScope': value['recurringScope'],
+        'recurringUntil': value['recurringUntil'],
     };
 }
 

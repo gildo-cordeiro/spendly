@@ -19,6 +19,7 @@ part 'income_request.g.dart';
 /// * [description] 
 /// * [recurring] - Receita fixa, que se repete todo mês; sem o campo, a alteração mantém o que já existe
 /// * [recurringScope] - Só na alteração de uma receita fixa (com recurring verdadeiro): THIS muda apenas este lançamento; THIS_AND_FOLLOWING muda este, a fixa (meses ainda não abertos) e os lançamentos seguintes já gerados. Meses anteriores nunca mudam. Ausente equivale a THIS_AND_FOLLOWING.
+/// * [recurringUntil] - Só com recurring verdadeiro: mês (AAAA-MM) do último lançamento da receita fixa; depois dele a fixa não gera mais lançamentos. Ausente: sem fim. Na alteração com THIS_AND_FOLLOWING, ausente remove o limite. Não pode ser anterior ao mês da data (VALIDATION_FAILED).
 /// * [referenceMonth] - Mês do orçamento a que a receita pertence; sem ele, vale o mês da data
 @BuiltValue()
 abstract class IncomeRequest implements Built<IncomeRequest, IncomeRequestBuilder> {
@@ -45,6 +46,10 @@ abstract class IncomeRequest implements Built<IncomeRequest, IncomeRequestBuilde
   @BuiltValueField(wireName: r'recurringScope')
   IncomeRequestRecurringScopeEnum? get recurringScope;
   // enum recurringScopeEnum {  THIS,  THIS_AND_FOLLOWING,  };
+
+  /// Só com recurring verdadeiro: mês (AAAA-MM) do último lançamento da receita fixa; depois dele a fixa não gera mais lançamentos. Ausente: sem fim. Na alteração com THIS_AND_FOLLOWING, ausente remove o limite. Não pode ser anterior ao mês da data (VALIDATION_FAILED).
+  @BuiltValueField(wireName: r'recurringUntil')
+  String? get recurringUntil;
 
   /// Mês do orçamento a que a receita pertence; sem ele, vale o mês da data
   @BuiltValueField(wireName: r'referenceMonth')
@@ -107,6 +112,13 @@ class _$IncomeRequestSerializer implements PrimitiveSerializer<IncomeRequest> {
       yield serializers.serialize(
         object.recurringScope,
         specifiedType: const FullType(IncomeRequestRecurringScopeEnum),
+      );
+    }
+    if (object.recurringUntil != null) {
+      yield r'recurringUntil';
+      yield serializers.serialize(
+        object.recurringUntil,
+        specifiedType: const FullType(String),
       );
     }
     if (object.referenceMonth != null) {
@@ -183,6 +195,14 @@ class _$IncomeRequestSerializer implements PrimitiveSerializer<IncomeRequest> {
           ) as IncomeRequestRecurringScopeEnum?;
           if (valueDes == null) continue;
           result.recurringScope = valueDes;
+          break;
+        case r'recurringUntil':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.recurringUntil = valueDes;
           break;
         case r'referenceMonth':
           final valueDes = serializers.deserialize(

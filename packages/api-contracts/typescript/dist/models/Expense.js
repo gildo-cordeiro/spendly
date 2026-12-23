@@ -84,6 +84,7 @@ function ExpenseFromJSONTyped(json, ignoreDiscriminator) {
         'installments': (json['installments'].map(Installment_1.InstallmentFromJSON)),
         'paymentMethod': json['paymentMethod'],
         'recurring': json['recurring'],
+        'recurringUntil': json['recurringUntil'] == null ? undefined : json['recurringUntil'],
         'registeredBy': (0, ExpenseAuthor_1.ExpenseAuthorFromJSON)(json['registeredBy']),
     };
 }
@@ -107,6 +108,7 @@ function ExpenseToJSONTyped(value, ignoreDiscriminator = false) {
         'installments': (value['installments'].map(Installment_1.InstallmentToJSON)),
         'paymentMethod': value['paymentMethod'],
         'recurring': value['recurring'],
+        'recurringUntil': value['recurringUntil'],
         'registeredBy': (0, ExpenseAuthor_1.ExpenseAuthorToJSON)(value['registeredBy']),
     };
 }

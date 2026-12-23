@@ -48,6 +48,10 @@ export interface Income {
      */
     recurring: boolean;
     /**
+     * Mês (AAAA-MM) do último lançamento da receita fixa; ausente quando não tem fim
+     */
+    recurringUntil?: string;
+    /**
      * 
      */
     referenceMonth: string;
@@ -84,6 +88,7 @@ export function IncomeFromJSONTyped(json: any, ignoreDiscriminator: boolean): In
         'description': json['description'],
         'id': json['id'],
         'recurring': json['recurring'],
+        'recurringUntil': json['recurringUntil'] == null ? undefined : json['recurringUntil'],
         'referenceMonth': json['referenceMonth'],
     };
 }
@@ -106,6 +111,7 @@ export function IncomeToJSONTyped(value?: Income | null, ignoreDiscriminator: bo
         'description': value['description'],
         'id': value['id'],
         'recurring': value['recurring'],
+        'recurringUntil': value['recurringUntil'],
         'referenceMonth': value['referenceMonth'],
     };
 }

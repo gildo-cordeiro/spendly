@@ -97,6 +97,10 @@ export interface Expense {
      */
     recurring: boolean;
     /**
+     * Mês (AAAA-MM) da última cobrança da despesa fixa; ausente quando não tem fim
+     */
+    recurringUntil?: string;
+    /**
      * 
      */
     registeredBy: ExpenseAuthor;
@@ -157,6 +161,7 @@ export function ExpenseFromJSONTyped(json: any, ignoreDiscriminator: boolean): E
         'installments': ((json['installments'] as Array<any>).map(InstallmentFromJSON)),
         'paymentMethod': json['paymentMethod'],
         'recurring': json['recurring'],
+        'recurringUntil': json['recurringUntil'] == null ? undefined : json['recurringUntil'],
         'registeredBy': ExpenseAuthorFromJSON(json['registeredBy']),
     };
 }
@@ -184,6 +189,7 @@ export function ExpenseToJSONTyped(value?: Expense | null, ignoreDiscriminator: 
         'installments': ((value['installments'] as Array<any>).map(InstallmentToJSON)),
         'paymentMethod': value['paymentMethod'],
         'recurring': value['recurring'],
+        'recurringUntil': value['recurringUntil'],
         'registeredBy': ExpenseAuthorToJSON(value['registeredBy']),
     };
 }
