@@ -124,7 +124,7 @@ void main() {
       await pumpTasks(tester);
 
       expect(find.text('Conta de luz'), findsOneWidget);
-      expect(find.text('Comprada hoje · vence 10/01/2027'), findsOneWidget);
+      expect(find.text('Comprada hoje · vence 10/01'), findsOneWidget);
       expect(api.requestsTo(list).single.queryParameters['date'], '2026-12-10');
     },
   );

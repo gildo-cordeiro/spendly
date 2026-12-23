@@ -388,7 +388,13 @@ class _Badge extends StatelessWidget {
 String _shortDate(Date date, {Date? relativeTo}) {
   String twoDigits(int value) => value.toString().padLeft(2, '0');
   final short = '${twoDigits(date.day)}/${twoDigits(date.month)}';
-  return relativeTo == null || date.year == relativeTo.year
-      ? short
-      : '$short/${date.year}';
+  if (relativeTo == null) return short;
+  final reference = DateTime(relativeTo.year, relativeTo.month, relativeTo.day);
+  final target = DateTime(date.year, date.month, date.day);
+  final withinNextYear =
+      !target.isBefore(reference) &&
+      target.isBefore(
+        DateTime(reference.year + 1, reference.month, reference.day),
+      );
+  return withinNextYear ? short : '$short/${date.year}';
 }
