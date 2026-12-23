@@ -68,8 +68,10 @@ void main() {
 
     expect(find.text('Geladeira'), findsOneWidget);
     expect(find.text('R\$ 1.000,00'), findsOneWidget);
-    expect(find.text('Parcela 2 de 3 · total R\$ 3.000,00'), findsOneWidget);
-    expect(find.text('Alimentação · Crédito · 10/12/2026'), findsOneWidget);
+    expect(find.text('Parcela 2/3'), findsOneWidget);
+    expect(find.text('de R\$ 3.000,00'), findsOneWidget);
+    expect(find.text('Alimentação · Crédito'), findsOneWidget);
+    expect(find.text('Vence hoje'), findsNothing);
     expect(find.text('Hoje, 10/12/2026'), findsOneWidget);
   });
 
@@ -110,7 +112,10 @@ void main() {
           200,
           [
             monthlyExpenseJson(
-              expenseJson(description: 'Conta de luz', date: '2026-11-30'),
+              expenseJson(
+                description: 'Conta de luz',
+                installments: [installmentJson(dueDate: '2027-01-10')],
+              ),
             ),
           ],
         ),
@@ -119,10 +124,36 @@ void main() {
       await pumpTasks(tester);
 
       expect(find.text('Conta de luz'), findsOneWidget);
-      expect(find.text('Comprada hoje · vence 30/11/2026'), findsOneWidget);
+      expect(find.text('Comprada hoje · vence 10/01'), findsOneWidget);
       expect(api.requestsTo(list).single.queryParameters['date'], '2026-12-10');
     },
   );
+
+  testWidgets('despesa comprada antes que vence hoje mostra Vence hoje', (
+    tester,
+  ) async {
+    api.on(
+      list,
+      (_) => (
+        200,
+        [
+          monthlyExpenseJson(
+            expenseJson(
+              description: 'Internet',
+              date: '2026-12-01',
+              installments: [installmentJson(dueDate: '2026-12-10')],
+            ),
+          ),
+        ],
+      ),
+    );
+
+    await pumpTasks(tester);
+
+    expect(find.text('Vence hoje'), findsOneWidget);
+    expect(find.text('Alimentação · Pix · compra 01/12'), findsOneWidget);
+    expect(find.text('1 despesa'), findsOneWidget);
+  });
 
   testWidgets('sem despesas hoje mostra o estado vazio', (tester) async {
     api.on(list, (_) => (200, <Object>[]));
