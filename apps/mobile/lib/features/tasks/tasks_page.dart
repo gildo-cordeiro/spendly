@@ -229,69 +229,71 @@ class ExpenseTile extends StatelessWidget {
           expense.paymentMethod.name,
       if (expense.date != day) 'compra ${_shortDate(expense.date)}',
     ].join(' · ');
-    return SpendlyCard(
-      onTap: onTap,
-      padding: const EdgeInsets.all(SpendlySpacing.md),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CategoryAvatar(category: expense.category, size: 40),
-          const SizedBox(width: SpendlySpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        expense.description,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.titleMedium,
+    return MergeSemantics(
+      child: SpendlyCard(
+        onTap: onTap,
+        padding: const EdgeInsets.all(SpendlySpacing.md),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CategoryAvatar(category: expense.category, size: 40),
+            const SizedBox(width: SpendlySpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          expense.description,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.titleMedium,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: SpendlySpacing.sm),
-                    Text(
-                      formatBrl(installment.amountCents),
-                      style: textTheme.titleMedium,
-                    ),
-                  ],
-                ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: secondary,
-                      ),
-                    ),
-                    if (installments) ...[
                       const SizedBox(width: SpendlySpacing.sm),
                       Text(
-                        'de ${formatBrl(expense.amountCents)}',
-                        style: secondary,
+                        formatBrl(installment.amountCents),
+                        style: textTheme.titleMedium,
                       ),
                     ],
-                  ],
-                ),
-                _Badges(
-                  installmentLabel: installments
-                      ? 'Parcela ${installment.number}/'
-                            '${expense.installmentCount}'
-                      : null,
-                  dueDate: installment.dueDate,
-                  day: day,
-                  boughtToday: expense.date == day,
-                ),
-              ],
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: secondary,
+                        ),
+                      ),
+                      if (installments) ...[
+                        const SizedBox(width: SpendlySpacing.sm),
+                        Text(
+                          'de ${formatBrl(expense.amountCents)}',
+                          style: secondary,
+                        ),
+                      ],
+                    ],
+                  ),
+                  _Badges(
+                    installmentLabel: installments
+                        ? 'Parcela ${installment.number}/'
+                              '${expense.installmentCount}'
+                        : null,
+                    dueDate: installment.dueDate,
+                    day: day,
+                    boughtToday: expense.date == day,
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
