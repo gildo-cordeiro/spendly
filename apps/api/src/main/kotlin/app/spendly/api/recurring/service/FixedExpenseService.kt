@@ -46,11 +46,19 @@ class FixedExpenseService(
             if (recurring.existsDueForGeneration(owner, current.atDay(1))) {
                 ownTransaction.executeWithoutResult { catchUp(owner, current) }
             }
-            if (target > current && recurring.existsMissingOccurrence(owner, target.atDay(1))) {
-                ownTransaction.executeWithoutResult { generateMonth(owner, target) }
-            }
+            if (target > current) generateAhead(owner, current, target)
         } catch (e: RuntimeException) {
             logger.warn("Falha ao gerar as despesas fixas até o mês {}", target, e)
+        }
+    }
+
+    private fun generateAhead(owner: Ownership, current: YearMonth, target: YearMonth) {
+        var month = maxOf(current.plusMonths(1), target.minusMonths(MONTHS_BEFORE_DUE))
+        while (month <= target) {
+            if (recurring.existsMissingOccurrence(owner, month.atDay(1))) {
+                ownTransaction.executeWithoutResult { generateMonth(owner, month) }
+            }
+            month = month.plusMonths(1)
         }
     }
 
@@ -213,5 +221,10 @@ class FixedExpenseService(
         if (removable.isEmpty()) return
         installments.deleteByExpenseIdIn(removable)
         expenses.deleteAllById(removable)
+    }
+
+    private companion object {
+        // Compra no cartão pode vencer até dois meses depois: a fatura do mês aberto inclui compras dos anteriores.
+        const val MONTHS_BEFORE_DUE = 2L
     }
 }

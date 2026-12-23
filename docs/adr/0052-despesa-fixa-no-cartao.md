@@ -22,3 +22,7 @@ do cartão, aplicativos) são fixas por natureza e precisam cair na fatura certa
 - Mudar o fechamento ou o vencimento do cartão vale só para as ocorrências geradas depois (ADR 0039).
 - Mover a fixa de perfil continua proibido, então o cartão do molde nunca cruza perfis.
 - Mobile e web mostram o campo Cartão também com "Despesa fixa" marcada (design aprovado pelo Gildo em 2026-12-23).
+- Abrir um mês futuro gera também as ocorrências dos dois meses anteriores a ele (a partir do mês seguinte ao atual),
+  porque a compra feita num mês pode vencer até dois meses depois, na fatura do mês aberto. Sem isso, o Resumo de
+  fevereiro não mostrava a fixa de 20/01 no cartão que vence em 05/02 enquanto janeiro não fosse aberto. Ajusta a
+  regra "sem gerar os meses entre o atual e ele" do ADR 0038 (issue #321).
