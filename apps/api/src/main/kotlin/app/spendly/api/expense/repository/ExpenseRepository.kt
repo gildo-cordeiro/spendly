@@ -89,6 +89,11 @@ internal object ExpenseFilters {
     fun category(categoryId: UUID) =
         Specification<Expense> { root, _, cb -> cb.equal(root.get<UUID>("categoryId"), categoryId) }
 
+    fun card(cardId: UUID) =
+        Specification<Expense> { root, _, cb -> cb.equal(root.get<UUID>("cardId"), cardId) }
+
+    fun withoutCard() = Specification<Expense> { root, _, cb -> cb.isNull(root.get<UUID>("cardId")) }
+
     fun paymentMethod(method: PaymentMethod) =
         Specification<Expense> { root, _, cb -> cb.equal(root.get<PaymentMethod>("paymentMethod"), method) }
 }

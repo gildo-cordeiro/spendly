@@ -48,6 +48,7 @@ class ExpenseService(
         month: YearMonth,
         categoryId: UUID?,
         paymentMethod: PaymentMethod?,
+        cardFilter: CardFilter? = null,
     ): List<MonthlyExpense> {
         val dueInMonth = installments.findDueBetween(owner, month.atDay(1), month.atEndOfMonth())
             .associateBy { it.expenseId }
@@ -57,6 +58,11 @@ class ExpenseService(
             ExpenseFilters.ids(dueInMonth.keys),
             categoryId?.let(ExpenseFilters::category),
             paymentMethod?.let(ExpenseFilters::paymentMethod),
+            when (cardFilter) {
+                is CardFilter.Card -> ExpenseFilters.card(cardFilter.id)
+                CardFilter.None -> ExpenseFilters.withoutCard()
+                null -> null
+            },
         )
         return expenses.findAll(Specification.allOf(filters), NEWEST_FIRST)
             .map { MonthlyExpense(it, dueInMonth.getValue(it.id)) }
@@ -237,4 +243,9 @@ class ExpenseService(
     private companion object {
         val NEWEST_FIRST: Sort = Sort.by(Sort.Order.desc("date"), Sort.Order.desc("createdAt"))
     }
+}
+
+sealed interface CardFilter {
+    data class Card(val id: UUID) : CardFilter
+    data object None : CardFilter
 }
