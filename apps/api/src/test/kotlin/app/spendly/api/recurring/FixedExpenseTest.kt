@@ -286,6 +286,8 @@ class FixedExpenseTest(
             .andExpect { jsonPath("$.length()") { value(1) } }
 
         update(gildo, id, "Curso", 30000, "${current.atDay(5)}", fixed = true, scope = "THIS_AND_FOLLOWING")
+        mvc.get("/v1/expenses?month=${current.plusMonths(2)}") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.length()") { value(1) } }
         mvc.get("/v1/expenses?month=${current.plusMonths(3)}") { with(asUser(gildo)) }
             .andExpect { jsonPath("$.length()") { value(1) } }
     }

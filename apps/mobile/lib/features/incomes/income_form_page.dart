@@ -69,6 +69,12 @@ class _IncomeFormViewState extends State<IncomeFormView> {
     widget.income?.recurringUntil,
   );
 
+  ReferenceMonth? get _clampedUntil {
+    final until = _recurringUntil;
+    final min = ReferenceMonth.fromDate(_date.toDateTime());
+    return until != null && until.compareTo(min) < 0 ? min : until;
+  }
+
   @override
   void dispose() {
     _description.dispose();
@@ -101,7 +107,7 @@ class _IncomeFormViewState extends State<IncomeFormView> {
           ..categoryId = _categoryId
           ..recurring = _recurring
           ..recurringScope = scope
-          ..recurringUntil = _recurring ? _recurringUntil?.toApi() : null,
+          ..recurringUntil = _recurring ? _clampedUntil?.toApi() : null,
       ),
     );
   }
@@ -211,7 +217,7 @@ class _IncomeFormViewState extends State<IncomeFormView> {
                     if (_recurring) ...[
                       gap,
                       RecurringUntilField(
-                        value: _recurringUntil,
+                        value: _clampedUntil,
                         min: ReferenceMonth.fromDate(_date.toDateTime()),
                         enabled: enabled,
                         onChanged: (month) =>

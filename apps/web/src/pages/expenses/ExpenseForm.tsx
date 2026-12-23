@@ -308,7 +308,7 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
         checked={recurring}
         onChange={setRecurring}
       />
-      {recurring && <RecurringUntilInput value={recurringUntil} onChange={setRecurringUntil} error={errors.recurringUntil} />}
+      {recurring && <RecurringUntilInput value={recurringUntil} onChange={setRecurringUntil} error={errors.recurringUntil} disabled={submitting} />}
       <div className="form-actions">
         <Button variant="secondary" onClick={onCancel} disabled={submitting}>
           Cancelar

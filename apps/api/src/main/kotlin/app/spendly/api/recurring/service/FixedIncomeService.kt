@@ -105,7 +105,10 @@ class FixedIncomeService(
     private fun updateFromHere(fixed: RecurringIncome, income: Income, until: YearMonth?) {
         val now = Instant.now()
         fixed.update(detailsOf(income, fixed, until), now)
-        if (until != null) incomes.deleteAfter(fixed.id, until.atEndOfMonth())
+        if (until != null) {
+            occurrences.releaseAfter(RecurringOccurrences.Kind.INCOME, fixed.id, until)
+            incomes.deleteAfter(fixed.id, until.atEndOfMonth())
+        }
         incomes.findFollowing(fixed.id, YearMonth.from(income.date).atEndOfMonth()).forEach { following ->
             val month = YearMonth.from(following.date)
             following.update(

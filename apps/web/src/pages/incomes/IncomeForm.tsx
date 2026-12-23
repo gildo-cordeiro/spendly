@@ -147,7 +147,7 @@ export function IncomeForm({ categories, income, defaultDate, onSubmit, onCancel
         checked={recurring}
         onChange={setRecurring}
       />
-      {recurring && <RecurringUntilInput value={recurringUntil} onChange={setRecurringUntil} error={errors.recurringUntil} />}
+      {recurring && <RecurringUntilInput value={recurringUntil} onChange={setRecurringUntil} error={errors.recurringUntil} disabled={submitting} />}
       <div className="form-actions">
         <Button variant="secondary" onClick={onCancel} disabled={submitting}>
           Cancelar

@@ -190,6 +190,7 @@ class FixedExpenseService(
     }
 
     private fun removeBeyond(fixed: RecurringExpense, until: YearMonth) {
+        occurrences.releaseAfter(RecurringOccurrences.Kind.EXPENSE, fixed.id, until)
         val removable = expenses.findUnpaidAfter(fixed.id, until.atEndOfMonth())
         if (removable.isEmpty()) return
         installments.deleteByExpenseIdIn(removable)

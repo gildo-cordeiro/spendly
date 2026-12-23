@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart' hide Card;
 import 'package:spendly_api/spendly_api.dart';
 
 import '../../app/ui/ui.dart';
-import '../../core/expenses/expense_repository.dart';
 import '../../core/date/reference_month.dart';
+import '../../core/expenses/expense_repository.dart';
 import '../../core/format/date_format.dart';
 import '../../core/notification_import/purchase_draft.dart';
 import '../auth/submission_state.dart';
@@ -112,6 +112,12 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
       widget.expense?.installments.any((installment) => installment.paid) ??
       false;
 
+  ReferenceMonth? get _clampedUntil {
+    final until = _recurringUntil;
+    final min = ReferenceMonth.fromDate(_date.toDateTime());
+    return until != null && until.compareTo(min) < 0 ? min : until;
+  }
+
   @override
   void dispose() {
     _description.dispose();
@@ -158,7 +164,7 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
               : null
           ..recurring = _recurring
           ..recurringScope = scope
-          ..recurringUntil = _recurring ? _recurringUntil?.toApi() : null
+          ..recurringUntil = _recurring ? _clampedUntil?.toApi() : null
           ..cardId = _usesCard
               ? _cardId ??
                     _cardFromDraft(context.read<ExpenseFormCubit>().state.cards)
@@ -449,7 +455,7 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                     if (_recurring) ...[
                       gap,
                       RecurringUntilField(
-                        value: _recurringUntil,
+                        value: _clampedUntil,
                         min: ReferenceMonth.fromDate(_date.toDateTime()),
                         enabled: enabled,
                         onChanged: (month) =>
