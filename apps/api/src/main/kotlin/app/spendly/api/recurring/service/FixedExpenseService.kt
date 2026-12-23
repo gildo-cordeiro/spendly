@@ -1,6 +1,8 @@
 package app.spendly.api.recurring.service
 
 import app.spendly.api.config.UserTimeZone
+import app.spendly.api.card.domain.InvoiceCalendar
+import app.spendly.api.card.repository.CardRepository
 import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
 import app.spendly.api.expense.domain.Expense
@@ -28,6 +30,7 @@ class FixedExpenseService(
     private val recurring: RecurringExpenseRepository,
     private val expenses: ExpenseRepository,
     private val installments: ExpenseInstallmentRepository,
+    private val cards: CardRepository,
     private val occurrences: RecurringOccurrences,
     transactionManager: PlatformTransactionManager,
 ) {
@@ -86,7 +89,7 @@ class FixedExpenseService(
             fixed == null -> Unit
             fixed && expense.installmentCount != 1 -> throw ApiException(ErrorCode.INVALID_INSTALLMENTS)
             fixed && linked != null && scope == RecurringScope.THIS -> Unit
-            fixed && linked != null -> updateFromHere(linked, expense, until)
+            fixed && linked != null -> updateFromHere(owner, linked, expense, until)
             fixed -> link(owner, expense, until)
             linked != null -> stop(linked, expense)
         }
@@ -108,16 +111,30 @@ class FixedExpenseService(
             paymentMethod = fixed.paymentMethod,
             date = fixed.dueDateIn(month),
             installmentCount = 1,
+            cardId = fixed.cardId,
         )
         val expense = Expense(fixed.userId, details, now, owner.sharedAccountId)
         expense.linkToRecurring(fixed.id)
         expenses.save(expense)
-        installments.saveAll(
-            InstallmentPlan.of(expense.amountCents, 1, expense.date).map { ExpenseInstallment(expense.id, it) },
-        )
+        installments.saveAll(installmentsOf(expense, owner))
     }
 
-    private fun updateFromHere(fixed: RecurringExpense, expense: Expense, until: YearMonth?) {
+    private fun installmentsOf(expense: Expense, owner: Ownership): List<ExpenseInstallment> {
+        val card = expense.cardId?.let { cards.findOwned(it, owner) }
+        val plan = if (card == null) {
+            InstallmentPlan.of(expense.amountCents, 1, expense.date)
+        } else {
+            InstallmentPlan.of(
+                expense.amountCents,
+                1,
+                InvoiceCalendar.firstDueDate(expense.date, card.closingDay, card.dueDay),
+                card.dueDay,
+            )
+        }
+        return plan.map { ExpenseInstallment(expense.id, it) }
+    }
+
+    private fun updateFromHere(owner: Ownership, fixed: RecurringExpense, expense: Expense, until: YearMonth?) {
         val now = Instant.now()
         fixed.update(detailsOf(expense, fixed, until), now)
         val afterThisMonth = YearMonth.from(expense.date).atEndOfMonth()
@@ -127,7 +144,9 @@ class FixedExpenseService(
         val replanned = mutableListOf<Expense>()
         expenses.findAllById(followingIds).forEach { following ->
             val date = fixed.dueDateIn(YearMonth.from(following.date))
-            if (following.amountCents != fixed.amountCents || following.date != date) replanned.add(following)
+            if (following.amountCents != fixed.amountCents || following.date != date || following.cardId != fixed.cardId) {
+                replanned.add(following)
+            }
             following.update(
                 ExpenseDetails(
                     description = fixed.description,
@@ -136,6 +155,7 @@ class FixedExpenseService(
                     paymentMethod = fixed.paymentMethod,
                     date = date,
                     installmentCount = 1,
+                    cardId = fixed.cardId,
                 ),
                 now,
             )
@@ -143,11 +163,7 @@ class FixedExpenseService(
         if (replanned.isEmpty()) return
         installments.deleteByExpenseIdIn(replanned.map { it.id })
         installments.flush()
-        installments.saveAll(
-            replanned.flatMap { following ->
-                InstallmentPlan.of(following.amountCents, 1, following.date).map { ExpenseInstallment(following.id, it) }
-            },
-        )
+        installments.saveAll(replanned.flatMap { installmentsOf(it, owner) })
     }
 
     private fun link(owner: Ownership, expense: Expense, until: YearMonth?) {
@@ -156,6 +172,7 @@ class FixedExpenseService(
             amountCents = expense.amountCents,
             categoryId = expense.categoryId,
             paymentMethod = expense.paymentMethod,
+            cardId = expense.cardId,
             dayOfMonth = expense.date.dayOfMonth,
             endMonth = until,
         )
@@ -184,6 +201,7 @@ class FixedExpenseService(
             amountCents = expense.amountCents,
             categoryId = expense.categoryId,
             paymentMethod = expense.paymentMethod,
+            cardId = expense.cardId,
             dayOfMonth = if (sameDay) fixed.dayOfMonth else expense.date.dayOfMonth,
             endMonth = until,
         )

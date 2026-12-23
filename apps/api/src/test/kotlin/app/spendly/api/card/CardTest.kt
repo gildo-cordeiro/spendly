@@ -2,6 +2,7 @@ package app.spendly.api.card
 
 import app.spendly.api.TestcontainersConfig
 import app.spendly.api.card.service.CardInvoiceService
+import app.spendly.api.config.UserTimeZone
 import app.spendly.api.sharedaccount.domain.Ownership
 import java.time.LocalDate
 import java.time.YearMonth
@@ -54,6 +55,7 @@ class CardTest(
         jdbc.update("delete from email_verification_tokens")
         jdbc.update("delete from expense_installments")
         jdbc.update("delete from expenses")
+        jdbc.update("delete from recurring_expenses")
         jdbc.update("delete from cards")
         jdbc.update("delete from categories")
         jdbc.update("delete from users")
@@ -163,16 +165,30 @@ class CardTest(
     }
 
     @Test
-    fun `fixa nao aceita cartao e arquivar depois nao impede editar a despesa`() {
-        val cardId = createCard(gildo, card("Nubank")).id()
+    fun `fixa no cartao gera cada mes na fatura certa e arquivar depois nao impede editar a despesa`() {
+        val cardId = createCard(gildo, card("Nubank", closingDay = 25, dueDay = 5)).id()
+        val current = YearMonth.now(UserTimeZone.zone)
+        val next = current.plusMonths(1)
         mvc.post("/v1/expenses") {
             with(asUser(gildo))
             contentType = MediaType.APPLICATION_JSON
-            content = expenseBody(cardId).replace("\"installmentCount\":1", "\"installmentCount\":1,\"recurring\":true")
+            content = expenseBody(cardId, date = "${current.atDay(10)}")
+                .replace("\"installmentCount\":1", "\"installmentCount\":1,\"recurring\":true")
         }.andExpect {
-            status { isBadRequest() }
-            jsonPath("$.code") { value("INVALID_CARD") }
+            status { isCreated() }
+            jsonPath("$.recurring") { value(true) }
+            jsonPath("$.card.id") { value(cardId.toString()) }
+            jsonPath("$.installments[0].dueDate") { value("${next.atDay(5)}") }
         }
+        mvc.get("/v1/expenses?month=$next") { with(asUser(gildo)) }.andExpect { status { isOk() } }
+        val dueDates = jdbc.queryForList(
+            "select i.due_date from expense_installments i join expenses e on e.id = i.expense_id " +
+                "where e.card_id = ? and e.expense_date = ?",
+            cardId,
+            next.atDay(10),
+        ).map { it["due_date"].toString() }
+        assertThat(dueDates).containsExactly("${next.plusMonths(1).atDay(5)}")
+
         val expenseId = createExpense(gildo, cardId).id()
         mvc.post("/v1/cards/$cardId/archive") { with(asUser(gildo)) }
         mvc.put("/v1/expenses/$expenseId") {
