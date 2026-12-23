@@ -248,6 +248,46 @@ class FixedExpenseTest(
         mvc.get("/v1/summaries/${current.plusMonths(2)}") { with(asUser(gildo)) }.andExpect {
             jsonPath("$.nextMonthRecurring.items.length()") { value(1) }
         }
+
+    fun `fixa com data limite nao gera meses depois dela nem entra na previsao`() {
+        val limit = current.plusMonths(1)
+        val id = create(gildo, "Curso", 30000, "${current.atDay(5)}", fixed = true, until = limit)
+
+        mvc.get("/v1/expenses/$id") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.recurringUntil") { value("$limit") } }
+        mvc.get("/v1/expenses?month=$limit") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.length()") { value(1) } }
+        mvc.get("/v1/expenses?month=${limit.plusMonths(1)}") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.length()") { value(0) } }
+        mvc.get("/v1/summaries/$limit") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.nextMonthRecurring.totalCents") { value(0) } }
+    }
+
+    @Test
+    fun `limite anterior ao mes da despesa e rejeitado`() {
+        mvc.post("/v1/expenses") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = payload(gildo, "Curso", 30000, "${current.atDay(5)}", 1, fixed = true, until = current.minusMonths(1))
+        }.andExpect { status { isBadRequest() } }
+    }
+
+    @Test
+    fun `encurtar o limite apaga as ocorrencias abertas depois dele e remover o limite volta a repetir`() {
+        val id = create(gildo, "Curso", 30000, "${current.atDay(5)}", fixed = true)
+        mvc.get("/v1/expenses?month=${current.plusMonths(2)}") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.length()") { value(1) } }
+
+        update(gildo, id, "Curso", 30000, "${current.atDay(5)}", fixed = true, scope = "THIS_AND_FOLLOWING", until = current.plusMonths(1))
+
+        mvc.get("/v1/expenses?month=${current.plusMonths(2)}") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.length()") { value(0) } }
+        mvc.get("/v1/expenses?month=${current.plusMonths(1)}") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.length()") { value(1) } }
+
+        update(gildo, id, "Curso", 30000, "${current.atDay(5)}", fixed = true, scope = "THIS_AND_FOLLOWING")
+        mvc.get("/v1/expenses?month=${current.plusMonths(3)}") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.length()") { value(1) } }
     }
 
     private fun expenseIdOf(user: UUID, month: YearMonth): UUID {
@@ -258,29 +298,30 @@ class FixedExpenseTest(
     private fun categoryId(user: UUID, name: String = "Moradia"): UUID =
         jdbc.queryForObject<UUID>("select id from categories where user_id = ? and name = ?", user, name)!!
 
-    private fun payload(user: UUID, description: String, amountCents: Long, date: String, installments: Int, fixed: Boolean?, scope: String? = null): String {
+    private fun payload(user: UUID, description: String, amountCents: Long, date: String, installments: Int, fixed: Boolean?, scope: String? = null, until: YearMonth? = null): String {
         val recurringField = (if (fixed == null) "" else ",\"recurring\":$fixed") +
-            (if (scope == null) "" else ",\"recurringScope\":\"$scope\"")
+            (if (scope == null) "" else ",\"recurringScope\":\"$scope\"") +
+            (if (until == null) "" else ",\"recurringUntil\":\"$until\"")
         return """
             {"description":"$description","amountCents":$amountCents,"categoryId":"${categoryId(user)}",
              "paymentMethod":"PIX","date":"$date","installmentCount":$installments$recurringField}
         """
     }
 
-    private fun create(user: UUID, description: String, amountCents: Long, date: String, fixed: Boolean): UUID {
+    private fun create(user: UUID, description: String, amountCents: Long, date: String, fixed: Boolean, until: YearMonth? = null): UUID {
         val response = mvc.post("/v1/expenses") {
             with(asUser(user))
             contentType = MediaType.APPLICATION_JSON
-            content = payload(user, description, amountCents, date, installments = 1, fixed = fixed)
+            content = payload(user, description, amountCents, date, installments = 1, fixed = fixed, until = until)
         }.andExpect { status { isCreated() } }.andReturn().response.contentAsString
         return UUID.fromString(json.readTree(response)["id"].asString())
     }
 
-    private fun update(user: UUID, id: UUID, description: String, amountCents: Long, date: String, fixed: Boolean, scope: String? = null) {
+    private fun update(user: UUID, id: UUID, description: String, amountCents: Long, date: String, fixed: Boolean, scope: String? = null, until: YearMonth? = null) {
         mvc.put("/v1/expenses/$id") {
             with(asUser(user))
             contentType = MediaType.APPLICATION_JSON
-            content = payload(user, description, amountCents, date, installments = 1, fixed = fixed, scope = scope)
+            content = payload(user, description, amountCents, date, installments = 1, fixed = fixed, scope = scope, until = until)
         }.andExpect { status { isOk() } }
     }
 

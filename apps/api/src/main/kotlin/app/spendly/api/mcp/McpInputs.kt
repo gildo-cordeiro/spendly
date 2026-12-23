@@ -5,6 +5,7 @@ import app.spendly.api.expense.web.AmountType
 import app.spendly.api.expense.web.ExpenseRequest
 import app.spendly.api.recurring.domain.RecurringScope
 import java.time.LocalDate
+import java.time.YearMonth
 import java.util.UUID
 
 data class ExpenseInput(
@@ -19,6 +20,7 @@ data class ExpenseInput(
     val cardId: UUID? = null,
     val recurring: Boolean? = null,
     val recurringScope: RecurringScope? = null,
+    val recurringUntil: YearMonth? = null,
 ) {
     fun toRequest() = ExpenseRequest(
         description = description,
@@ -30,6 +32,7 @@ data class ExpenseInput(
         cardId = cardId,
         recurring = recurring,
         recurringScope = recurringScope,
+        recurringUntil = recurringUntil,
         firstInstallmentNumber = firstInstallmentNumber,
         amountType = if (amountIsPerInstallment == true) AmountType.INSTALLMENT else AmountType.TOTAL,
     )

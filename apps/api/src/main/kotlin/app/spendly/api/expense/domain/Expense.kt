@@ -9,6 +9,7 @@ import jakarta.persistence.Enumerated
 import jakarta.persistence.Table
 import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
 import java.util.UUID
 
 @Entity
@@ -107,4 +108,5 @@ data class ExpenseDetails(
     val cardId: UUID? = null,
     val recurringScope: RecurringScope? = null,
     val firstInstallmentNumber: Int = 1,
+    val recurringUntil: YearMonth? = null,
 )
