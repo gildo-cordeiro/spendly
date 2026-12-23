@@ -113,3 +113,6 @@ ela, vale `https://spendly-web-cgr.pages.dev/convite` (em `local`, `http://local
 - As imagens base do `apps/api/Dockerfile` ficam fixadas por tag e digest; o Dependabot (`docker`, mensal) propõe a atualização.
 - `-XX:TieredStopAtLevel=1` (só o compilador C1) fica ligado para reduzir o tempo de partida a frio no Cloud Run, com escala
   a zero. Não foi medido contra o JIT completo; vale medir se a API passar a ter carga contínua.
+- O serviço roda com `--memory=1Gi`. Com 512Mi a instância travou sem responder (504 em 300 s, sem log) com a memória do
+  container acima de 90%. No plano gratuito do Cloud Run os 360 mil GiB-s por mês dão 100 h de instância ativa a 1Gi, e o
+  limite de CPU (1 vCPU, 50 h) acaba antes, então a memória maior não passa a cobrar.
