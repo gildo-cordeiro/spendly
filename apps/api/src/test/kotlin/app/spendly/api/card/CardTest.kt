@@ -267,8 +267,8 @@ class CardTest(
     fun `lista despesas do mes filtradas por cartao ou sem cartao`() {
         val nubank = createCard(gildo, card("Nubank", closingDay = 25, dueDay = 5)).id()
         val inter = createCard(gildo, card("Inter", closingDay = 25, dueDay = 5, lastDigits = "9999")).id()
-        val noNubank = createExpense(gildo, nubank, date = "2026-12-01").id()
-        createExpense(gildo, inter, date = "2026-12-01")
+        val noNubank = createExpense(gildo, nubank, date = "2026-11-10").id()
+        createExpense(gildo, inter, date = "2026-11-10")
         val semCartao = createExpense(gildo, null, date = "2026-12-20").id()
 
         fun ids(query: String) = mvc.get("/v1/expenses?month=2026-12$query") { with(asUser(gildo)) }
