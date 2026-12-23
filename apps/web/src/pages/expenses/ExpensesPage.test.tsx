@@ -352,6 +352,38 @@ describe('planilha de despesas', () => {
     )
   })
 
+  it('mostra o campo Repetir até só com a despesa fixa e envia o mês escolhido', async () => {
+    const aluguel = expense({ id: 'e-fixa', description: 'Aluguel', recurring: true, recurringUntil: '2027-12' })
+    const gateway = renderPage(fakeExpensesGateway({ listExpenses: vi.fn(async () => [monthly(aluguel)]) }))
+    await table()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Editar Aluguel' }))
+    const form = await screen.findByRole('form', { name: 'Editar despesa' })
+    expect(within(form).getByLabelText('Repetir até (opcional)')).toHaveProperty('value', '2027-12')
+
+    fireEvent.change(within(form).getByLabelText('Repetir até (opcional)'), { target: { value: '2028-03' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Esta e as seguintes' }))
+
+    expect(await screen.findByText('Despesa atualizada.')).toBeTruthy()
+    expect(gateway.updateExpense).toHaveBeenCalledWith('e-fixa', expect.objectContaining({ recurringUntil: '2028-03' }))
+  })
+
+  it('limpar o campo Repetir até remove o limite', async () => {
+    const aluguel = expense({ id: 'e-fixa', description: 'Aluguel', recurring: true, recurringUntil: '2027-12' })
+    const gateway = renderPage(fakeExpensesGateway({ listExpenses: vi.fn(async () => [monthly(aluguel)]) }))
+    await table()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Editar Aluguel' }))
+    const form = await screen.findByRole('form', { name: 'Editar despesa' })
+    fireEvent.click(within(form).getByRole('button', { name: 'Limpar' }))
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Esta e as seguintes' }))
+
+    expect(await screen.findByText('Despesa atualizada.')).toBeTruthy()
+    expect(gateway.updateExpense).toHaveBeenCalledWith('e-fixa', expect.objectContaining({ recurringUntil: undefined }))
+  })
+
   it('manda só esta quando a pessoa escolhe esse caminho', async () => {
     const aluguel = expense({ id: 'e-fixa', description: 'Aluguel', recurring: true })
     const gateway = renderPage(fakeExpensesGateway({ listExpenses: vi.fn(async () => [monthly(aluguel)]) }))

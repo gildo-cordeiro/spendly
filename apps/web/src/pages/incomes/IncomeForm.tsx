@@ -1,6 +1,7 @@
 import type { Category, Income, IncomeRequest } from '@spendly/api-client'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { type RecurringChoice, RecurringScopeDialog } from '../recurring/RecurringScopeDialog'
+import { RecurringUntilInput } from '../recurring/RecurringUntilInput'
 import { ApiError, failureMessages } from '../../api/apiFailure'
 import { Alert, Button, MoneyInput, Select, Switch, TextInput } from '../../components/ui'
 import { useModalBusy } from '../../components/ui/modalBusy'
@@ -17,7 +18,7 @@ type IncomeFormProps = {
   onCancel: () => void
 }
 
-const fieldNames = ['description', 'amountCents', 'categoryId', 'date'] as const
+const fieldNames = ['description', 'amountCents', 'categoryId', 'date', 'recurringUntil'] as const
 type FieldName = (typeof fieldNames)[number]
 type FieldErrors = Partial<Record<FieldName, string>>
 
@@ -27,6 +28,7 @@ export function IncomeForm({ categories, income, defaultDate, onSubmit, onCancel
   const [categoryId, setCategoryId] = useState(income?.categoryId ?? '')
   const [date, setDate] = useState(income ? toIsoDate(income.date) : defaultDate)
   const [recurring, setRecurring] = useState(income?.recurring ?? false)
+  const [recurringUntil, setRecurringUntil] = useState(income?.recurringUntil ?? '')
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string>()
   const [submitting, setSubmitting] = useState(false)
@@ -53,11 +55,14 @@ export function IncomeForm({ categories, income, defaultDate, onSubmit, onCancel
     else if (amountCents > maxAmountCents) found.amountCents = 'Valor acima do limite permitido.'
     if (categoryId === '') found.categoryId = 'Escolha a categoria.'
     if (parsedDate === null) found.date = 'Informe uma data válida.'
+    if (recurring && recurringUntil !== '' && recurringUntil < date.slice(0, 7)) {
+      found.recurringUntil = 'O limite não pode ser anterior ao mês da data.'
+    }
     setErrors(found)
     setFormError(undefined)
     if (Object.keys(found).length > 0 || amountCents === null || parsedDate === null) return
 
-    const request: IncomeRequest = { description: description.trim(), amountCents, categoryId, date: parsedDate, recurring }
+    const request: IncomeRequest = { description: description.trim(), amountCents, categoryId, date: parsedDate, recurring, recurringUntil: recurring && recurringUntil !== '' ? recurringUntil : undefined }
     if (income?.recurring && recurring) {
       setPending(request)
       return
@@ -142,6 +147,7 @@ export function IncomeForm({ categories, income, defaultDate, onSubmit, onCancel
         checked={recurring}
         onChange={setRecurring}
       />
+      {recurring && <RecurringUntilInput value={recurringUntil} onChange={setRecurringUntil} error={errors.recurringUntil} />}
       <div className="form-actions">
         <Button variant="secondary" onClick={onCancel} disabled={submitting}>
           Cancelar
