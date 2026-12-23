@@ -25,8 +25,8 @@ data da compra, então o mês em que a parcela pesa no bolso dependia de um cada
 - Mudar fechamento ou vencimento do cartão vale só para compras novas ou refeitas; parcelas já geradas mantêm a data
   (histórico preservado). Trocar o cartão da despesa, ou mudar valor, data ou nº de parcelas, refaz as parcelas com as regras atuais do cartão e
   segue a trava de parcela paga. Não há snapshot de fechamento e vencimento por compra.
-- Despesa fixa não aceita cartão (`INVALID_CARD`): as ocorrências geradas todo mês não passam pela fatura. Fixa no
-  cartão fica para uma evolução, com `card_id` em `recurring_expenses`.
+- Despesa fixa não aceitava cartão (`INVALID_CARD`); passou a aceitar no [ADR 0052](0052-despesa-fixa-no-cartao.md),
+  com `card_id` em `recurring_expenses`.
 - Premissa de fechamento: a compra feita no próprio dia de fechamento entra na fatura seguinte.
 
 ## Consequências

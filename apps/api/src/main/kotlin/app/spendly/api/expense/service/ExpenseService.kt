@@ -80,7 +80,7 @@ class ExpenseService(
     @Transactional
     fun create(owner: Ownership, details: ExpenseDetails): Expense {
         ensureUsableCategory(owner, details.categoryId, current = null)
-        ensureUsableCard(owner, details, current = null, recurring = details.recurring ?: false)
+        ensureUsableCard(owner, details, current = null)
         ensureInstallmentsCoverAmount(details)
         val expense = expenses.save(Expense(owner.userId, details, Instant.now(), owner.sharedAccountId))
         createInstallments(expense, owner)
@@ -92,12 +92,7 @@ class ExpenseService(
     fun update(owner: Ownership, id: UUID, details: ExpenseDetails): Expense {
         val expense = findForUpdate(owner, id)
         ensureUsableCategory(owner, details.categoryId, current = expense.categoryId)
-        ensureUsableCard(
-            owner,
-            details,
-            current = expense.cardId,
-            recurring = details.recurring ?: (expense.recurringExpenseId != null),
-        )
+        ensureUsableCard(owner, details, current = expense.cardId)
         ensureInstallmentsCoverAmount(details)
         val replanned = expense.amountCents != details.amountCents ||
             expense.date != details.date ||
@@ -215,9 +210,9 @@ class ExpenseService(
         }
     }
 
-    private fun ensureUsableCard(owner: Ownership, details: ExpenseDetails, current: UUID?, recurring: Boolean) {
+    private fun ensureUsableCard(owner: Ownership, details: ExpenseDetails, current: UUID?) {
         val cardId = details.cardId ?: return
-        if (details.paymentMethod != PaymentMethod.CREDIT || recurring) throw ApiException(ErrorCode.INVALID_CARD)
+        if (details.paymentMethod != PaymentMethod.CREDIT) throw ApiException(ErrorCode.INVALID_CARD)
         val card: Card = cards.findOwned(cardId, owner) ?: throw ApiException(ErrorCode.INVALID_CARD)
         if (card.isArchived && card.id != current) throw ApiException(ErrorCode.INVALID_CARD)
     }
