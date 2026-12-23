@@ -68,8 +68,10 @@ void main() {
 
     expect(find.text('Geladeira'), findsOneWidget);
     expect(find.text('R\$ 1.000,00'), findsOneWidget);
-    expect(find.text('Parcela 2 de 3 · total R\$ 3.000,00'), findsOneWidget);
-    expect(find.text('Alimentação · Crédito · 10/12/2026'), findsOneWidget);
+    expect(find.text('Parcela 2/3'), findsOneWidget);
+    expect(find.text('de R\$ 3.000,00'), findsOneWidget);
+    expect(find.text('Alimentação · Crédito'), findsOneWidget);
+    expect(find.text('Vence hoje'), findsNothing);
     expect(find.text('Hoje, 10/12/2026'), findsOneWidget);
   });
 
@@ -119,7 +121,7 @@ void main() {
       await pumpTasks(tester);
 
       expect(find.text('Conta de luz'), findsOneWidget);
-      expect(find.text('Comprada hoje · vence 30/11/2026'), findsOneWidget);
+      expect(find.text('Comprada hoje · vence 30/11'), findsOneWidget);
       expect(api.requestsTo(list).single.queryParameters['date'], '2026-12-10');
     },
   );

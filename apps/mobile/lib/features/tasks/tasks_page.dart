@@ -136,9 +136,22 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: SpendlySpacing.md),
-          child: Text(
-            'Hoje, ${formatDate(state.day)}',
-            style: Theme.of(context).textTheme.titleMedium,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Hoje, ${formatDate(state.day)}',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              Text(
+                expenses.length == 1
+                    ? '1 despesa'
+                    : '${expenses.length} despesas',
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: context.palette.textSecondary),
+              ),
+            ],
           ),
         ),
         if (state.status == TasksStatus.loading)
@@ -158,10 +171,7 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
             padding: const EdgeInsets.only(bottom: SpendlySpacing.sm),
             child: ExpenseTile(
               item: item,
-              note: item.installment.dueDate == state.day
-                  ? null
-                  : 'Comprada hoje · vence '
-                        '${formatDate(item.installment.dueDate)}',
+              day: state.day,
               onTap: () => openExpenseDetails(item.expense),
             ),
           ),
@@ -195,14 +205,14 @@ class _LoadError extends StatelessWidget {
 class ExpenseTile extends StatelessWidget {
   const ExpenseTile({
     required this.item,
+    required this.day,
     required this.onTap,
-    this.note,
     super.key,
   });
 
   final MonthlyExpense item;
+  final Date day;
   final VoidCallback onTap;
-  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -212,10 +222,18 @@ class ExpenseTile extends StatelessWidget {
     final secondary = textTheme.bodySmall?.copyWith(
       color: context.palette.textSecondary,
     );
+    final installments = expense.installmentCount > 1;
+    final subtitle = [
+      expense.category.name,
+      paymentMethodLabels[expense.paymentMethod.name] ??
+          expense.paymentMethod.name,
+      if (expense.date != day) 'compra ${_shortDate(expense.date)}',
+    ].join(' · ');
     return SpendlyCard(
       onTap: onTap,
       padding: const EdgeInsets.all(SpendlySpacing.md),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CategoryAvatar(category: expense.category, size: 40),
           const SizedBox(width: SpendlySpacing.md),
@@ -223,44 +241,152 @@ class ExpenseTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  expense.description,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.titleMedium,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        expense.description,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.titleMedium,
+                      ),
+                    ),
+                    const SizedBox(width: SpendlySpacing.sm),
+                    Text(
+                      formatBrl(installment.amountCents),
+                      style: textTheme.titleMedium,
+                    ),
+                  ],
                 ),
-                Text(
-                  [
-                    expense.category.name,
-                    paymentMethodLabels[expense.paymentMethod.name] ??
-                        expense.paymentMethod.name,
-                    formatDate(expense.date),
-                  ].join(' · '),
-                  style: secondary,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: secondary,
+                      ),
+                    ),
+                    if (installments) ...[
+                      const SizedBox(width: SpendlySpacing.sm),
+                      Text(
+                        'de ${formatBrl(expense.amountCents)}',
+                        style: secondary,
+                      ),
+                    ],
+                  ],
                 ),
-                if (expense.installmentCount > 1)
-                  Text(
-                    'Parcela ${installment.number} de '
-                    '${expense.installmentCount} · total '
-                    '${formatBrl(expense.amountCents)}',
-                    style: secondary,
-                  ),
-                if (note case final note?) Text(note, style: secondary),
+                _Badges(
+                  installmentLabel: installments
+                      ? 'Parcela ${installment.number}/'
+                            '${expense.installmentCount}'
+                      : null,
+                  dueDate: installment.dueDate,
+                  day: day,
+                  boughtToday: expense.date == day,
+                ),
               ],
             ),
-          ),
-          const SizedBox(width: SpendlySpacing.sm),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                formatBrl(installment.amountCents),
-                style: textTheme.titleMedium,
-              ),
-            ],
           ),
         ],
       ),
     );
   }
+}
+
+class _Badges extends StatelessWidget {
+  const _Badges({
+    required this.installmentLabel,
+    required this.dueDate,
+    required this.day,
+    required this.boughtToday,
+  });
+
+  final String? installmentLabel;
+  final Date dueDate;
+  final Date day;
+  final bool boughtToday;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final dueToday = dueDate == day;
+    final situation = switch ((dueToday, boughtToday)) {
+      (true, true) => null,
+      (true, false) => _Badge(
+        label: 'Vence hoje',
+        background: palette.warning.withValues(alpha: 0.16),
+        foreground: Color.lerp(palette.warning, palette.textPrimary, 0.4)!,
+      ),
+      (false, _) => _Badge(
+        label: 'Comprada hoje · vence ${_shortDate(dueDate, relativeTo: day)}',
+        background: palette.accentSurface,
+        foreground: palette.onAccentSurface,
+      ),
+    };
+    final installment = installmentLabel;
+    if (situation == null && installment == null) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: SpendlySpacing.sm),
+      child: Wrap(
+        spacing: SpendlySpacing.xs + 2,
+        runSpacing: SpendlySpacing.xs,
+        children: [
+          if (installment != null)
+            _Badge(
+              label: installment,
+              foreground: palette.textSecondary,
+              border: palette.border,
+            ),
+          ?situation,
+        ],
+      ),
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge({
+    required this.label,
+    required this.foreground,
+    this.background,
+    this.border,
+  });
+
+  final String label;
+  final Color foreground;
+  final Color? background;
+  final Color? border;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(SpendlySpacing.radiusPill),
+        border: border == null ? null : Border.all(color: border!),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: Text(
+          label,
+          style: Theme.of(context).textTheme.labelSmall
+              ?.copyWith(color: foreground, fontWeight: FontWeight.w600),
+        ),
+      ),
+    );
+  }
+}
+
+String _shortDate(Date date, {Date? relativeTo}) {
+  String twoDigits(int value) => value.toString().padLeft(2, '0');
+  final short = '${twoDigits(date.day)}/${twoDigits(date.month)}';
+  return relativeTo == null || date.year == relativeTo.year
+      ? short
+      : '$short/${date.year}';
 }
