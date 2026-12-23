@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendly/app/theme/spendly_theme.dart';
 import 'package:spendly/core/date/reference_month.dart';
 import 'package:spendly/core/expenses/expense_repository.dart';
+import 'package:spendly/features/expenses/expense_details_sheet.dart';
 import 'package:spendly/features/monthly_sheet/monthly_sheet_page.dart';
 
 import '../../support/fake_api.dart';
@@ -107,18 +108,22 @@ void main() {
       ),
     );
     await pumpSheet(tester);
+    Finder inSheet(String text) => find.descendant(
+      of: find.byType(ExpenseDetailsSheet),
+      matching: find.text(text),
+    );
 
     await tester.tap(find.text('Petlove Saúde'));
     await tester.pumpAndSettle();
-    expect(find.text('Cartão'), findsOneWidget);
-    expect(find.text('Nubank •••• 1234'), findsOneWidget);
+    expect(inSheet('Cartão'), findsOneWidget);
+    expect(inSheet('Nubank •••• 1234'), findsOneWidget);
 
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Padaria'));
     await tester.pumpAndSettle();
-    expect(find.text('Forma de pagamento'), findsOneWidget);
-    expect(find.text('Cartão'), findsNothing);
+    expect(inSheet('Forma de pagamento'), findsOneWidget);
+    expect(inSheet('Cartão'), findsNothing);
   });
 
   testWidgets('marca a parcela como paga', (tester) async {
