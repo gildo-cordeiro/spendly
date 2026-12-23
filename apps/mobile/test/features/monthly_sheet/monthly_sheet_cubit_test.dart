@@ -78,7 +78,7 @@ void main() {
     verify: (_) {
       final requests = api.requestsTo(list);
       expect(requests.first.queryParameters['cardId'], isNotNull);
-      expect(requests.last.queryParameters['withoutCard'], 'true');
+      expect(requests.last.queryParameters['withoutCard'], true);
       expect(requests.last.queryParameters.containsKey('cardId'), isFalse);
     },
   );
