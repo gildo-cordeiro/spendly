@@ -121,7 +121,7 @@ class MonthlySummaryService(
     }
 
     private fun nextMonthRecurring(owner: Ownership, nextMonth: YearMonth): NextMonthRecurring {
-        val active = recurring.findOfOwner(owner, includeInactive = false)
+        val active = recurring.findOfOwner(owner, includeInactive = false).filter { it.startsBy(nextMonth) }
         val categoriesById = categories.findAllById(active.map { it.categoryId }.toSet()).associateBy { it.id }
         return NextMonthRecurring(
             totalCents = active.sumOf { it.amountCents },

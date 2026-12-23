@@ -50,6 +50,10 @@ class RecurringExpense(
     var lastGeneratedMonth: LocalDate = firstMonth.atDay(1)
         protected set
 
+    @Column(name = "start_month", nullable = false, updatable = false)
+    var startMonth: LocalDate = firstMonth.atDay(1)
+        protected set
+
     @Column(name = "day_of_month", nullable = false)
     var dayOfMonth: Int = details.dayOfMonth
         protected set
@@ -86,6 +90,8 @@ class RecurringExpense(
         active = value
         updatedAt = now
     }
+
+    fun startsBy(month: YearMonth): Boolean = YearMonth.from(startMonth) <= month
 
     fun dueDateIn(month: YearMonth): LocalDate = month.atDay(minOf(dayOfMonth, month.lengthOfMonth()))
 }
