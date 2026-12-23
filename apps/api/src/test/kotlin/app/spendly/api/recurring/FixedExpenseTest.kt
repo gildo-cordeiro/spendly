@@ -248,7 +248,9 @@ class FixedExpenseTest(
         mvc.get("/v1/summaries/${current.plusMonths(2)}") { with(asUser(gildo)) }.andExpect {
             jsonPath("$.nextMonthRecurring.items.length()") { value(1) }
         }
+    }
 
+    @Test
     fun `fixa com data limite nao gera meses depois dela nem entra na previsao`() {
         val limit = current.plusMonths(1)
         val id = create(gildo, "Curso", 30000, "${current.atDay(5)}", fixed = true, until = limit)
