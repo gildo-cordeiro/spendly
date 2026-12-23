@@ -199,6 +199,23 @@ class CardTest(
     }
 
     @Test
+    fun `abrir so o mes da fatura gera as ocorrencias da fixa do mes anterior que vencem nele`() {
+        val cardId = createCard(gildo, card("Uniclass", closingDay = 22, dueDay = 5)).id()
+        val current = YearMonth.now(UserTimeZone.zone)
+        mvc.post("/v1/expenses") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = expenseBody(cardId, date = "${current.atDay(20)}")
+                .replace("\"installmentCount\":1", "\"installmentCount\":1,\"recurring\":true")
+        }.andExpect { status { isCreated() } }
+
+        mvc.get("/v1/expenses?month=${current.plusMonths(2)}") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.length()") { value(1) }
+            jsonPath("$[0].installment.dueDate") { value("${current.plusMonths(2).atDay(5)}") }
+        }
+    }
+
+    @Test
     fun `reativar cartao com nome ja usado e recusado e trocar cartao com parcela paga tambem`() {
         val first = createCard(gildo, card("Nubank")).id()
         mvc.post("/v1/cards/$first/archive") { with(asUser(gildo)) }
