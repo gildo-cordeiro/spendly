@@ -197,32 +197,23 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                   SpendlySpacing.lg,
                   SpendlySpacing.xs,
                   SpendlySpacing.lg,
-                  SpendlySpacing.sm,
+                  0,
                 ),
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: SpendlySpacing.sm,
-                  runSpacing: SpendlySpacing.xs,
-                  children: [
-                    DecoratedBox(
-                      decoration: ShapeDecoration(
-                        shape: StadiumBorder(
-                          side: BorderSide(color: context.palette.border),
-                        ),
-                      ),
-                      child: MonthPicker(
-                        value: _month,
-                        compact: true,
-                        onChanged: (month) => setState(() => _month = month),
-                      ),
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(
+                    shape: StadiumBorder(
+                      side: BorderSide(color: context.palette.border),
                     ),
-                    const ProfileSelector(compact: true),
-                  ],
+                  ),
+                  child: MonthPicker(
+                    value: _month,
+                    compact: true,
+                    expand: true,
+                    onChanged: (month) => setState(() => _month = month),
+                  ),
                 ),
-              )
-            else
-              const ProfileSelector(),
+              ),
+            const ProfileSelector(),
             Expanded(
               child: Stack(
                 children: [

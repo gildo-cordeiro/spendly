@@ -166,4 +166,21 @@ void main() {
     );
     expect(bars.map((bar) => bar.value), everyElement(inInclusiveRange(0, 1)));
   });
+
+  testWidgets('renda e teto têm a mesma altura mesmo com texto quebrado', (
+    tester,
+  ) async {
+    api.on('GET /v1/plans/2026-12', (_) => (200, planJson()));
+    await pumpPage(tester);
+    await tester.binding.setSurfaceSize(const Size(360, 2400));
+    await tester.pumpAndSettle();
+
+    Size tile(String label) => tester.getSize(
+      find
+          .ancestor(of: find.text(label), matching: find.byType(DecoratedBox))
+          .first,
+    );
+
+    expect(tile('Renda do mês').height, tile('Teto de gastos').height);
+  });
 }

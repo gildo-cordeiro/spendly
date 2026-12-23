@@ -1,3 +1,4 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendly/app/ui/ui.dart';
 import 'package:spendly/core/date/reference_month.dart';
@@ -52,5 +53,27 @@ void main() {
 
     expect(find.text('dez. 2026'), findsOneWidget);
     expect(find.bySemanticsLabel('Dezembro de 2026'), findsOneWidget);
+  });
+
+  testWidgets('expandido põe as setas nas pontas e o mês no centro', (
+    tester,
+  ) async {
+    await tester.pumpUi(
+      SizedBox(
+        width: 300,
+        child: MonthPicker(
+          value: const ReferenceMonth(2026, 12),
+          compact: true,
+          expand: true,
+          onChanged: (_) {},
+        ),
+      ),
+    );
+
+    final previous = tester.getCenter(find.byTooltip('Mês anterior'));
+    final next = tester.getCenter(find.byTooltip('Próximo mês'));
+    final label = tester.getCenter(find.text('dez. 2026'));
+    expect(next.dx - previous.dx, greaterThan(240));
+    expect(label.dx, closeTo((previous.dx + next.dx) / 2, 1));
   });
 }

@@ -196,25 +196,27 @@ class _PlanSectionState extends State<_PlanSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _PlanTotal(
-                  label: 'Renda do mês',
-                  hint: 'soma das receitas',
-                  cents: plan?.incomeCents ?? 0,
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _PlanTotal(
+                    label: 'Renda do mês',
+                    hint: 'soma das receitas',
+                    cents: plan?.incomeCents ?? 0,
+                  ),
                 ),
-              ),
-              const SizedBox(width: SpendlySpacing.sm),
-              Expanded(
-                child: _PlanTotal(
-                  label: 'Teto de gastos',
-                  hint: 'necessidades + desejos',
-                  cents: plan?.spendingCeilingCents ?? 0,
+                const SizedBox(width: SpendlySpacing.sm),
+                Expanded(
+                  child: _PlanTotal(
+                    label: 'Teto de gastos',
+                    hint: 'necessidades + desejos',
+                    cents: plan?.spendingCeilingCents ?? 0,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: SpendlySpacing.md),
           for (final group in indicators) _GroupUsage(group: group),

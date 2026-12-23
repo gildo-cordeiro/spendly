@@ -11,6 +11,7 @@ class MonthPicker extends StatelessWidget {
     this.min,
     this.max,
     this.compact = false,
+    this.expand = false,
     super.key,
   });
 
@@ -19,8 +20,11 @@ class MonthPicker extends StatelessWidget {
   final ReferenceMonth? min;
   final ReferenceMonth? max;
 
-  /// Mostra o mês abreviado ("dez. 2026"), para caber ao lado de outros controles.
+  /// Mostra o mês abreviado ("dez. 2026"), para caber numa linha estreita.
   final bool compact;
+
+  /// Ocupa a largura toda, com as setas nas pontas e o mês no centro.
+  final bool expand;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +35,10 @@ class MonthPicker extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Row(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+      mainAxisAlignment: expand
+          ? MainAxisAlignment.spaceBetween
+          : MainAxisAlignment.start,
       children: [
         IconButton(
           tooltip: 'Mês anterior',

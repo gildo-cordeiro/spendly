@@ -5,20 +5,15 @@ import '../../app/ui/ui.dart';
 import 'profile_cubit.dart';
 
 class ProfileSelector extends StatelessWidget {
-  const ProfileSelector({this.compact = false, super.key});
-
-  final bool compact;
+  const ProfileSelector({super.key});
 
   @override
   Widget build(BuildContext context) {
     final state = context.watch<ProfileCubit>().state;
     final selector = SegmentedButton<bool>(
       showSelectedIcon: false,
-      style: ButtonStyle(
-        minimumSize: WidgetStatePropertyAll(
-          compact ? const Size(0, 40) : const Size.fromHeight(48),
-        ),
-        visualDensity: compact ? VisualDensity.compact : null,
+      style: const ButtonStyle(
+        minimumSize: WidgetStatePropertyAll(Size.fromHeight(48)),
       ),
       segments: const [
         ButtonSegment(
@@ -36,9 +31,6 @@ class ProfileSelector extends StatelessWidget {
       onSelectionChanged: (selection) =>
           context.read<ProfileCubit>().select(couple: selection.single),
     );
-    if (compact) {
-      return selector;
-    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         SpendlySpacing.lg,
