@@ -237,6 +237,19 @@ class FixedExpenseTest(
             .andExpect { jsonPath("$.length()") { value(0) } }
     }
 
+    @Test
+    fun `resumo nao preve a fixa em meses anteriores ao inicio dela`() {
+        create(gildo, "Aluguel", 150000, "${current.plusMonths(3).atDay(5)}", fixed = true)
+
+        mvc.get("/v1/summaries/$current") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.nextMonthRecurring.items.length()") { value(0) }
+            jsonPath("$.committedCents") { value(0) }
+        }
+        mvc.get("/v1/summaries/${current.plusMonths(2)}") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.nextMonthRecurring.items.length()") { value(1) }
+        }
+    }
+
     private fun expenseIdOf(user: UUID, month: YearMonth): UUID {
         val response = mvc.get("/v1/expenses?month=$month") { with(asUser(user)) }.andReturn().response.contentAsString
         return UUID.fromString(json.readTree(response)[0]["expense"]["id"].asString())

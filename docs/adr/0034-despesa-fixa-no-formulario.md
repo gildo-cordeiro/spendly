@@ -22,7 +22,7 @@ vezes (o molde e o lançamento do mês). O Gildo pediu marcar "fixa" no próprio
 - Editar uma despesa fixa atualiza o molde para os meses seguintes; desmarcar encerra o molde e solta os lançamentos
   já gerados; excluir um lançamento exclui só aquele mês, e excluir o último encerra o molde.
 - Fixa com parcelas é rejeitada (`INVALID_INSTALLMENTS`). Vencimento em mês curto cai no último dia.
-- A previsão do Resumo (`nextMonthRecurring`, `committedCents`) continua saindo dos moldes ativos.
+- A previsão do Resumo (`nextMonthRecurring`, `committedCents`) sai dos moldes ativos que já começaram no mês previsto (`start_month`, V30).
 
 ## Consequências
 
