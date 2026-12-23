@@ -82,6 +82,45 @@ void main() {
     expect(find.text('Pendente'), findsWidgets);
   });
 
+  testWidgets('mostra o cartão nos detalhes só quando a despesa tem um', (
+    tester,
+  ) async {
+    api.on(
+      list,
+      (_) => (
+        200,
+        [
+          monthlyExpenseJson(
+            expenseJson(
+              description: 'Petlove Saúde',
+              paymentMethod: 'CREDIT',
+              card: cardJson(),
+            ),
+          ),
+          monthlyExpenseJson(
+            expenseJson(
+              id: 'e0000000-0000-4000-8000-000000000002',
+              description: 'Padaria',
+            ),
+          ),
+        ],
+      ),
+    );
+    await pumpSheet(tester);
+
+    await tester.tap(find.text('Petlove Saúde'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cartão'), findsOneWidget);
+    expect(find.text('Nubank •••• 1234'), findsOneWidget);
+
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Padaria'));
+    await tester.pumpAndSettle();
+    expect(find.text('Forma de pagamento'), findsOneWidget);
+    expect(find.text('Cartão'), findsNothing);
+  });
+
   testWidgets('marca a parcela como paga', (tester) async {
     var paid = false;
     api.on(

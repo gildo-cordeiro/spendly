@@ -278,7 +278,21 @@ export function ExpensesPage() {
     column(
       "paymentMethod",
       "Forma de pagamento",
-      (row) => paymentMethodLabels[row.expense.paymentMethod],
+      (row) => (
+        <span className="flex flex-col">
+          {paymentMethodLabels[row.expense.paymentMethod]}
+          {row.expense.card && (
+            <span className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              <span
+                className="size-2.5 rounded-full"
+                style={{ backgroundColor: row.expense.card.color }}
+                aria-hidden="true"
+              />
+              {cardLabel(row.expense.card)}
+            </span>
+          )}
+        </span>
+      ),
     ),
     column(
       "amount",
