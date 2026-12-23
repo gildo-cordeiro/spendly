@@ -116,3 +116,7 @@ ela, vale `https://spendly-web-cgr.pages.dev/convite` (em `local`, `http://local
 - O serviço roda com `--memory=1Gi`. Com 512Mi a instância travou sem responder (504 em 300 s, sem log) com a memória do
   container acima de 90%. No plano gratuito do Cloud Run os 360 mil GiB-s por mês dão 100 h de instância ativa a 1Gi, e o
   limite de CPU (1 vCPU, 50 h) acaba antes, então a memória maior não passa a cobrar.
+- O repositório `spendly` do Artifact Registry tem política de limpeza, configurada pelo console (não está no código): apaga
+  versões com mais de 1 dia e mantém as 9 mais recentes, cerca de 3 publicações, porque cada publicação cria 3 versões
+  (índice com a tag do commit, imagem e atestado). Mantém a imagem da revisão no ar e uma folga para voltar versão. O
+  armazenamento passa de 0,5 GB grátis se não houver limpeza.
