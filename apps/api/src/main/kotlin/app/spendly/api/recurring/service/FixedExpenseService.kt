@@ -56,7 +56,7 @@ class FixedExpenseService(
         recurring.findDueForGeneration(owner, current.atDay(1)).forEach { fixed ->
             var month = fixed.nextMonthToGenerate()
             while (month <= current) {
-                createOccurrence(fixed, month, owner, now)
+                if (fixed.coversMonth(month)) createOccurrence(fixed, month, owner, now)
                 month = month.plusMonths(1)
             }
             fixed.markGenerated(current, now)
@@ -65,20 +65,29 @@ class FixedExpenseService(
 
     private fun generateMonth(owner: Ownership, month: YearMonth) {
         val now = Instant.now()
-        recurring.findDueForGeneration(owner, month.atDay(1)).forEach { fixed ->
+        recurring.findDueForGeneration(owner, month.atDay(1)).filter { it.coversMonth(month) }.forEach { fixed ->
             createOccurrence(fixed, month, owner, now)
         }
     }
 
     @Transactional
-    fun sync(owner: Ownership, expense: Expense, fixed: Boolean?, scope: RecurringScope? = null) {
+    fun sync(
+        owner: Ownership,
+        expense: Expense,
+        fixed: Boolean?,
+        scope: RecurringScope? = null,
+        until: YearMonth? = null,
+    ) {
+        if (fixed == true && until != null && until < YearMonth.from(expense.date)) {
+            throw ApiException(ErrorCode.VALIDATION_FAILED, "O limite da fixa não pode ser anterior ao mês da despesa.")
+        }
         val linked = expense.recurringExpenseId?.let { recurring.findOwnedForUpdate(it, owner) }
         when {
             fixed == null -> Unit
             fixed && expense.installmentCount != 1 -> throw ApiException(ErrorCode.INVALID_INSTALLMENTS)
             fixed && linked != null && scope == RecurringScope.THIS -> Unit
-            fixed && linked != null -> updateFromHere(linked, expense)
-            fixed -> link(owner, expense)
+            fixed && linked != null -> updateFromHere(linked, expense, until)
+            fixed -> link(owner, expense, until)
             linked != null -> stop(linked, expense)
         }
     }
@@ -108,10 +117,12 @@ class FixedExpenseService(
         )
     }
 
-    private fun updateFromHere(fixed: RecurringExpense, expense: Expense) {
+    private fun updateFromHere(fixed: RecurringExpense, expense: Expense, until: YearMonth?) {
         val now = Instant.now()
-        fixed.update(detailsOf(expense, fixed), now)
-        val followingIds = expenses.findUnpaidAfter(fixed.id, YearMonth.from(expense.date).atEndOfMonth())
+        fixed.update(detailsOf(expense, fixed, until), now)
+        val afterThisMonth = YearMonth.from(expense.date).atEndOfMonth()
+        if (until != null) removeBeyond(fixed, until)
+        val followingIds = expenses.findUnpaidAfter(fixed.id, afterThisMonth)
         if (followingIds.isEmpty()) return
         val replanned = mutableListOf<Expense>()
         expenses.findAllById(followingIds).forEach { following ->
@@ -139,13 +150,14 @@ class FixedExpenseService(
         )
     }
 
-    private fun link(owner: Ownership, expense: Expense) {
+    private fun link(owner: Ownership, expense: Expense, until: YearMonth?) {
         val details = RecurringExpenseDetails(
             description = expense.description,
             amountCents = expense.amountCents,
             categoryId = expense.categoryId,
             paymentMethod = expense.paymentMethod,
             dayOfMonth = expense.date.dayOfMonth,
+            endMonth = until,
         )
         val saved = recurring.save(
             RecurringExpense(expense.registeredBy, details, Instant.now(), YearMonth.from(expense.date), owner.sharedAccountId),
@@ -165,7 +177,7 @@ class FixedExpenseService(
         expense.linkToRecurring(null)
     }
 
-    private fun detailsOf(expense: Expense, fixed: RecurringExpense): RecurringExpenseDetails {
+    private fun detailsOf(expense: Expense, fixed: RecurringExpense, until: YearMonth?): RecurringExpenseDetails {
         val sameDay = expense.date.dayOfMonth == fixed.dueDateIn(YearMonth.from(expense.date)).dayOfMonth
         return RecurringExpenseDetails(
             description = expense.description,
@@ -173,6 +185,15 @@ class FixedExpenseService(
             categoryId = expense.categoryId,
             paymentMethod = expense.paymentMethod,
             dayOfMonth = if (sameDay) fixed.dayOfMonth else expense.date.dayOfMonth,
+            endMonth = until,
         )
+    }
+
+    private fun removeBeyond(fixed: RecurringExpense, until: YearMonth) {
+        occurrences.releaseAfter(RecurringOccurrences.Kind.EXPENSE, fixed.id, until)
+        val removable = expenses.findUnpaidAfter(fixed.id, until.atEndOfMonth())
+        if (removable.isEmpty()) return
+        installments.deleteByExpenseIdIn(removable)
+        expenses.deleteAllById(removable)
     }
 }

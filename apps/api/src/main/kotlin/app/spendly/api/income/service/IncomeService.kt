@@ -32,7 +32,7 @@ class IncomeService(
     fun create(owner: Ownership, details: IncomeDetails): Income {
         ensureUsableCategory(owner, details.categoryId, current = null)
         val income = incomes.save(Income(owner.userId, details, Instant.now(), owner.sharedAccountId))
-        fixedIncomes.sync(owner, income, details.recurring)
+        fixedIncomes.sync(owner, income, details.recurring, until = details.recurringUntil)
         return income
     }
 
@@ -41,7 +41,7 @@ class IncomeService(
         val income = find(owner, id)
         ensureUsableCategory(owner, details.categoryId, current = income.categoryId)
         income.update(details, Instant.now())
-        fixedIncomes.sync(owner, income, details.recurring, details.recurringScope)
+        fixedIncomes.sync(owner, income, details.recurring, details.recurringScope, details.recurringUntil)
         return income
     }
 

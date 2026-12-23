@@ -20,6 +20,7 @@ import jakarta.validation.constraints.Positive
 import jakarta.validation.constraints.Size
 import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
 import java.util.UUID
 
 private const val MAX_AMOUNT_CENTS = 100_000_000_000L
@@ -77,6 +78,15 @@ data class ExpenseRequest(
         example = "INSTALLMENT",
     )
     val amountType: AmountType? = null,
+    @field:Schema(
+        description = "Só com recurring verdadeiro: mês (AAAA-MM) da última cobrança da despesa fixa; depois dele a " +
+            "fixa não gera mais lançamentos nem entra na previsão. Ausente: sem fim. Na alteração com " +
+            "THIS_AND_FOLLOWING, ausente remove o limite. Não pode ser anterior ao mês da data (VALIDATION_FAILED).",
+        example = "2027-12",
+        type = "string",
+        pattern = "^\\d{4}-\\d{2}$",
+    )
+    val recurringUntil: YearMonth? = null,
 ) {
     fun toDetails() = ExpenseDetails(
         description!!.trim(),
@@ -89,6 +99,7 @@ data class ExpenseRequest(
         cardId,
         recurringScope,
         firstInstallmentNumber ?: 1,
+        recurringUntil,
     )
 
     private fun totalCents(): Long {
@@ -130,6 +141,8 @@ data class ExpenseResponse(
     @field:Schema(description = "Número da primeira parcela lançada; maior que 1 quando a compra entrou já em andamento")
     val firstInstallmentNumber: Int,
     @field:Schema(description = "Despesa fixa, que se repete todo mês") val recurring: Boolean,
+    @field:Schema(description = "Mês (AAAA-MM) da última cobrança da despesa fixa; ausente quando não tem fim", type = "string", example = "2027-12")
+    val recurringUntil: YearMonth?,
     val registeredBy: ExpenseAuthorResponse,
     val createdAt: Instant,
     @field:Schema(description = "Parcelas em ordem; compra à vista tem uma só") val installments: List<InstallmentResponse>,

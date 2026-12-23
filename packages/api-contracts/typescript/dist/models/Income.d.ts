@@ -44,6 +44,10 @@ export interface Income {
      */
     recurring: boolean;
     /**
+     * Mês (AAAA-MM) do último lançamento da receita fixa; ausente quando não tem fim
+     */
+    recurringUntil?: string;
+    /**
      *
      */
     referenceMonth: string;

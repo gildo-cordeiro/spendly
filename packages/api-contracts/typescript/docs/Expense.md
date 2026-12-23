@@ -18,6 +18,7 @@ Name | Type
 `installments` | [Array&lt;Installment&gt;](Installment.md)
 `paymentMethod` | string
 `recurring` | boolean
+`recurringUntil` | string
 `registeredBy` | [ExpenseAuthor](ExpenseAuthor.md)
 
 ## Example
@@ -39,6 +40,7 @@ const example = {
   "installments": null,
   "paymentMethod": null,
   "recurring": null,
+  "recurringUntil": 2027-12,
   "registeredBy": null,
 } satisfies Expense
 

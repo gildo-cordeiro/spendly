@@ -24,6 +24,7 @@ part 'expense_request.g.dart';
 /// * [paymentMethod] - Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
 /// * [recurring] - Despesa fixa: repete todo mês, sem parcelas. A API gera o lançamento de cada mês e usa a fixa na previsão de compromissos do Resumo. Ausente: na criação equivale a falso e na alteração mantém o estado atual.
 /// * [recurringScope] - Só na alteração de uma despesa fixa (com recurring verdadeiro): THIS muda apenas este lançamento; THIS_AND_FOLLOWING muda este, a fixa (meses ainda não abertos) e os lançamentos seguintes já gerados sem parcela paga. Meses anteriores nunca mudam. Ausente equivale a THIS_AND_FOLLOWING.
+/// * [recurringUntil] - Só com recurring verdadeiro: mês (AAAA-MM) da última cobrança da despesa fixa; depois dele a fixa não gera mais lançamentos nem entra na previsão. Ausente: sem fim. Na alteração com THIS_AND_FOLLOWING, ausente remove o limite. Não pode ser anterior ao mês da data (VALIDATION_FAILED).
 @BuiltValue()
 abstract class ExpenseRequest implements Built<ExpenseRequest, ExpenseRequestBuilder> {
   /// Valor em centavos; total da compra ou de cada parcela, conforme amountType
@@ -70,6 +71,10 @@ abstract class ExpenseRequest implements Built<ExpenseRequest, ExpenseRequestBui
   @BuiltValueField(wireName: r'recurringScope')
   ExpenseRequestRecurringScopeEnum? get recurringScope;
   // enum recurringScopeEnum {  THIS,  THIS_AND_FOLLOWING,  };
+
+  /// Só com recurring verdadeiro: mês (AAAA-MM) da última cobrança da despesa fixa; depois dele a fixa não gera mais lançamentos nem entra na previsão. Ausente: sem fim. Na alteração com THIS_AND_FOLLOWING, ausente remove o limite. Não pode ser anterior ao mês da data (VALIDATION_FAILED).
+  @BuiltValueField(wireName: r'recurringUntil')
+  String? get recurringUntil;
 
   ExpenseRequest._();
 
@@ -157,6 +162,13 @@ class _$ExpenseRequestSerializer implements PrimitiveSerializer<ExpenseRequest> 
       yield serializers.serialize(
         object.recurringScope,
         specifiedType: const FullType(ExpenseRequestRecurringScopeEnum),
+      );
+    }
+    if (object.recurringUntil != null) {
+      yield r'recurringUntil';
+      yield serializers.serialize(
+        object.recurringUntil,
+        specifiedType: const FullType(String),
       );
     }
   }
@@ -263,6 +275,14 @@ class _$ExpenseRequestSerializer implements PrimitiveSerializer<ExpenseRequest> 
           ) as ExpenseRequestRecurringScopeEnum?;
           if (valueDes == null) continue;
           result.recurringScope = valueDes;
+          break;
+        case r'recurringUntil':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.recurringUntil = valueDes;
           break;
         default:
           unhandled.add(key);

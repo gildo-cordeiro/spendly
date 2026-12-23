@@ -22,6 +22,8 @@ class _$Income extends Income {
   @override
   final bool recurring;
   @override
+  final String? recurringUntil;
+  @override
   final String referenceMonth;
 
   factory _$Income([void Function(IncomeBuilder)? updates]) =>
@@ -35,6 +37,7 @@ class _$Income extends Income {
       required this.description,
       required this.id,
       required this.recurring,
+      this.recurringUntil,
       required this.referenceMonth})
       : super._();
   @override
@@ -55,6 +58,7 @@ class _$Income extends Income {
         description == other.description &&
         id == other.id &&
         recurring == other.recurring &&
+        recurringUntil == other.recurringUntil &&
         referenceMonth == other.referenceMonth;
   }
 
@@ -68,6 +72,7 @@ class _$Income extends Income {
     _$hash = $jc(_$hash, description.hashCode);
     _$hash = $jc(_$hash, id.hashCode);
     _$hash = $jc(_$hash, recurring.hashCode);
+    _$hash = $jc(_$hash, recurringUntil.hashCode);
     _$hash = $jc(_$hash, referenceMonth.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -83,6 +88,7 @@ class _$Income extends Income {
           ..add('description', description)
           ..add('id', id)
           ..add('recurring', recurring)
+          ..add('recurringUntil', recurringUntil)
           ..add('referenceMonth', referenceMonth))
         .toString();
   }
@@ -119,6 +125,11 @@ class IncomeBuilder implements Builder<Income, IncomeBuilder> {
   bool? get recurring => _$this._recurring;
   set recurring(bool? recurring) => _$this._recurring = recurring;
 
+  String? _recurringUntil;
+  String? get recurringUntil => _$this._recurringUntil;
+  set recurringUntil(String? recurringUntil) =>
+      _$this._recurringUntil = recurringUntil;
+
   String? _referenceMonth;
   String? get referenceMonth => _$this._referenceMonth;
   set referenceMonth(String? referenceMonth) =>
@@ -138,6 +149,7 @@ class IncomeBuilder implements Builder<Income, IncomeBuilder> {
       _description = $v.description;
       _id = $v.id;
       _recurring = $v.recurring;
+      _recurringUntil = $v.recurringUntil;
       _referenceMonth = $v.referenceMonth;
       _$v = null;
     }
@@ -171,6 +183,7 @@ class IncomeBuilder implements Builder<Income, IncomeBuilder> {
           id: BuiltValueNullFieldError.checkNotNull(id, r'Income', 'id'),
           recurring: BuiltValueNullFieldError.checkNotNull(
               recurring, r'Income', 'recurring'),
+          recurringUntil: recurringUntil,
           referenceMonth: BuiltValueNullFieldError.checkNotNull(
               referenceMonth, r'Income', 'referenceMonth'),
         );

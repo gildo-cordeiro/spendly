@@ -7,7 +7,9 @@ import app.spendly.api.category.web.CategoryResponse
 import app.spendly.api.expense.domain.Expense
 import app.spendly.api.expense.repository.ExpenseInstallmentRepository
 import app.spendly.api.expense.service.MonthlyExpense
+import app.spendly.api.recurring.repository.RecurringExpenseRepository
 import app.spendly.api.user.repository.UserRepository
+import java.time.YearMonth
 import org.springframework.stereotype.Component
 
 @Component
@@ -16,6 +18,7 @@ internal class ExpenseResponses(
     private val cards: CardRepository,
     private val users: UserRepository,
     private val installments: ExpenseInstallmentRepository,
+    private val recurring: RecurringExpenseRepository,
 ) {
 
     fun of(expense: Expense): ExpenseResponse = of(listOf(expense)).single()
@@ -32,6 +35,8 @@ internal class ExpenseResponses(
         val usersById = users.findAllById(expenses.map { it.registeredBy }.toSet()).associateBy { it.id }
         val installmentsByExpense = installments.findByExpenseIdInOrderByNumber(expenses.map { it.id }.toSet())
             .groupBy { it.expenseId }
+        val endMonthsByRecurring = recurring.findAllById(expenses.mapNotNull { it.recurringExpenseId }.toSet())
+            .associate { it.id to it.endMonth?.let(YearMonth::from) }
         return expenses.map { expense ->
             val author = usersById.getValue(expense.registeredBy)
             ExpenseResponse(
@@ -45,6 +50,7 @@ internal class ExpenseResponses(
                 installmentCount = expense.installmentCount,
                 firstInstallmentNumber = expense.firstInstallmentNumber,
                 recurring = expense.recurringExpenseId != null,
+                recurringUntil = expense.recurringExpenseId?.let(endMonthsByRecurring::get),
                 registeredBy = ExpenseAuthorResponse(author.id, author.name),
                 createdAt = expense.createdAt,
                 installments = installmentsByExpense[expense.id].orEmpty().map(InstallmentResponse::from),

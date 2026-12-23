@@ -58,6 +58,10 @@ class RecurringExpense(
     var dayOfMonth: Int = details.dayOfMonth
         protected set
 
+    @Column(name = "end_month")
+    var endMonth: LocalDate? = details.endMonth?.atDay(1)
+        protected set
+
     @Column(nullable = false)
     var active: Boolean = true
         protected set
@@ -76,6 +80,7 @@ class RecurringExpense(
         amountCents = details.amountCents
         paymentMethod = details.paymentMethod
         dayOfMonth = details.dayOfMonth
+        endMonth = details.endMonth?.atDay(1)
         updatedAt = now
     }
 
@@ -93,6 +98,8 @@ class RecurringExpense(
 
     fun startsBy(month: YearMonth): Boolean = YearMonth.from(startMonth) <= month
 
+    fun coversMonth(month: YearMonth): Boolean = endMonth?.let { month <= YearMonth.from(it) } ?: true
+
     fun dueDateIn(month: YearMonth): LocalDate = month.atDay(minOf(dayOfMonth, month.lengthOfMonth()))
 }
 
@@ -102,4 +109,5 @@ data class RecurringExpenseDetails(
     val categoryId: UUID,
     val paymentMethod: PaymentMethod,
     val dayOfMonth: Int,
+    val endMonth: YearMonth? = null,
 )

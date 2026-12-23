@@ -18,7 +18,7 @@ Para desconectar, revogue a sessão "Claude (...)" na lista de sessões do Spend
 |---|---|
 | `list_categories`, `list_cards` | Ids de categoria e cartão (com `includeArchived`) |
 | `list_expenses`, `list_daily_expenses`, `get_expense` | Despesas do mês, do dia e uma com suas parcelas |
-| `create_expense`, `create_expenses` | Uma despesa ou várias de uma vez, tudo ou nada (compras de uma fatura); `recurring` cria fixa |
+| `create_expense`, `create_expenses` | Uma despesa ou várias de uma vez, tudo ou nada (compras de uma fatura); `recurring` cria fixa e `recurringUntil` (AAAA-MM) define o último mês |
 | `update_expense` | Altera só os campos informados (inclusive `firstInstallmentNumber` para incluir parcelas anteriores) |
 | `delete_expense`, `pay_installment`, `unpay_installment`, `move_expense` | Exclui, marca/desmarca parcela paga, move entre Pessoal e Casal |
 | `create_income`, `list_incomes`, `update_income`, `delete_income` | Receitas, inclusive fixas |

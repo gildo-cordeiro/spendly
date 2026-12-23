@@ -9,6 +9,7 @@ export 'form_alert.dart';
 export 'money_field.dart';
 export 'month_picker.dart';
 export 'recurring_scope_dialog.dart';
+export 'recurring_until_field.dart';
 export 'select_field.dart';
 export 'spendly_button.dart';
 export 'spendly_card.dart';

@@ -68,6 +68,10 @@ export interface Expense {
      */
     recurring: boolean;
     /**
+     * Mês (AAAA-MM) da última cobrança da despesa fixa; ausente quando não tem fim
+     */
+    recurringUntil?: string;
+    /**
      *
      */
     registeredBy: ExpenseAuthor;

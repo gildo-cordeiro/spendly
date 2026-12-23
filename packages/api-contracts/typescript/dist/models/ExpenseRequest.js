@@ -81,6 +81,7 @@ function ExpenseRequestFromJSONTyped(json, ignoreDiscriminator) {
         'paymentMethod': json['paymentMethod'],
         'recurring': json['recurring'] == null ? undefined : json['recurring'],
         'recurringScope': json['recurringScope'] == null ? undefined : json['recurringScope'],
+        'recurringUntil': json['recurringUntil'] == null ? undefined : json['recurringUntil'],
     };
 }
 function ExpenseRequestToJSON(json) {
@@ -102,5 +103,6 @@ function ExpenseRequestToJSONTyped(value, ignoreDiscriminator = false) {
         'paymentMethod': value['paymentMethod'],
         'recurring': value['recurring'],
         'recurringScope': value['recurringScope'],
+        'recurringUntil': value['recurringUntil'],
     };
 }

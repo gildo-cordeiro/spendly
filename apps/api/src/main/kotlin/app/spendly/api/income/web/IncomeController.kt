@@ -30,6 +30,7 @@ import org.springframework.web.bind.annotation.RestController
 internal class IncomeController(
     private val incomes: IncomeService,
     private val generation: FixedGeneration,
+    private val responses: IncomeResponses,
 ) {
 
     @GetMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
@@ -41,7 +42,7 @@ internal class IncomeController(
         @RequestParam month: YearMonth,
     ): List<IncomeResponse> {
         generation.ensureGenerated(owner, month)
-        return incomes.list(owner, month).map(IncomeResponse::from)
+        return responses.of(incomes.list(owner, month))
     }
 
     @PostMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
@@ -50,14 +51,14 @@ internal class IncomeController(
     fun create(@ActiveOwnership owner: Ownership,
         @Valid @RequestBody request: IncomeRequest,
     ): IncomeResponse =
-        IncomeResponse.from(incomes.create(owner, request.toDetails()))
+        responses.of(incomes.create(owner, request.toDetails()))
 
     @GetMapping(path = ["/{id}"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(operationId = "getIncome", summary = "Devolve uma receita")
     fun get(@ActiveOwnership owner: Ownership,
         @PathVariable id: UUID,
     ): IncomeResponse =
-        IncomeResponse.from(incomes.get(owner, id))
+        responses.of(incomes.get(owner, id))
 
     @PutMapping(path = ["/{id}"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(operationId = "updateIncome", summary = "Altera uma receita")
@@ -65,7 +66,7 @@ internal class IncomeController(
         @ActiveOwnership owner: Ownership,
         @PathVariable id: UUID,
         @Valid @RequestBody request: IncomeRequest,
-    ): IncomeResponse = IncomeResponse.from(incomes.update(owner, id, request.toDetails()))
+    ): IncomeResponse = responses.of(incomes.update(owner, id, request.toDetails()))
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

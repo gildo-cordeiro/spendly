@@ -3,6 +3,7 @@ package app.spendly.api.mcp
 import app.spendly.api.income.service.IncomeService
 import app.spendly.api.income.web.IncomeRequest
 import app.spendly.api.income.web.IncomeResponse
+import app.spendly.api.income.web.IncomeResponses
 import app.spendly.api.recurring.domain.RecurringScope
 import app.spendly.api.recurring.service.FixedGeneration
 import app.spendly.api.sharedaccount.domain.Profile
@@ -19,6 +20,7 @@ internal class McpIncomeTools(
     private val ownership: McpOwnership,
     private val incomes: IncomeService,
     private val generation: FixedGeneration,
+    private val responses: IncomeResponses,
     private val validator: Validator,
 ) {
 
@@ -35,7 +37,7 @@ internal class McpIncomeTools(
         val owner = ownership.resolve(profile)
         val reference = parseMonth(month)
         generation.ensureGenerated(owner, reference)
-        return incomes.list(owner, reference).map(IncomeResponse::from)
+        return responses.of(incomes.list(owner, reference))
     }
 
     @McpTool(
@@ -56,6 +58,8 @@ internal class McpIncomeTools(
         @McpToolParam(description = "true/false para tornar fixa ou deixar de ser", required = false)
         recurring: Boolean?,
         @McpToolParam(description = "THIS ou THIS_AND_FOLLOWING", required = false) recurringScope: RecurringScope?,
+        @McpToolParam(description = "Mês AAAA-MM do último lançamento da receita fixa; sem ele mantém o limite atual", required = false)
+        recurringUntil: String?,
     ): IncomeResponse {
         val owner = ownership.resolve(profile)
         val current = incomes.get(owner, id)
@@ -67,8 +71,9 @@ internal class McpIncomeTools(
             categoryId = categoryId ?: current.categoryId,
             recurring = recurring ?: true.takeIf { recurringScope != null && current.recurringIncomeId != null },
             recurringScope = recurringScope,
+            recurringUntil = recurringUntil?.let(::parseMonth) ?: responses.of(current).recurringUntil,
         )
-        return IncomeResponse.from(incomes.update(owner, id, request.validated(validator).toDetails()))
+        return responses.of(incomes.update(owner, id, request.validated(validator).toDetails()))
     }
 
     @McpTool(

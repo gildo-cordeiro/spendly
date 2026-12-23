@@ -7,6 +7,7 @@ import { useModalBusy } from '../../components/ui/modalBusy'
 import { fromIsoDate, toIsoDate } from '../../lib/dates'
 import { ProfileContext } from '../../profile/profileContext'
 import { type RecurringChoice, RecurringScopeDialog } from '../recurring/RecurringScopeDialog'
+import { RecurringUntilInput } from '../recurring/RecurringUntilInput'
 import { cardLabel } from '../cards/cardLabels'
 import { isPaymentMethod, paymentMethodOptions } from './expenseLabels'
 
@@ -35,6 +36,7 @@ const fieldNames = [
   'categoryId',
   'paymentMethod',
   'date',
+  'recurringUntil',
   'installmentCount',
   'firstInstallmentNumber',
   'cardId',
@@ -54,6 +56,7 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
   const [amountType, setAmountType] = useState<'TOTAL' | 'INSTALLMENT'>('TOTAL')
   const [cardId, setCardId] = useState(expense?.card?.id ?? '')
   const [recurring, setRecurring] = useState(expense?.recurring ?? false)
+  const [recurringUntil, setRecurringUntil] = useState(expense?.recurringUntil ?? '')
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string>()
   const [submitting, setSubmitting] = useState(false)
@@ -98,6 +101,9 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
     if (categoryId === '') found.categoryId = 'Escolha a categoria.'
     if (!isPaymentMethod(paymentMethod)) found.paymentMethod = 'Escolha a forma de pagamento.'
     if (parsedDate === null) found.date = 'Informe uma data válida.'
+    if (recurring && recurringUntil !== '' && recurringUntil < date.slice(0, 7)) {
+      found.recurringUntil = 'O limite não pode ser anterior ao mês da data.'
+    }
     if (!Number.isInteger(count) || count < 1 || count > maxInstallments) {
       found.installmentCount = `Use um número de 1 a ${maxInstallments}.`
     }
@@ -127,6 +133,7 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
       firstInstallmentNumber: current > 1 ? current : undefined,
       amountType: isInstallmentPurchase ? amountType : undefined,
       recurring,
+      recurringUntil: recurring && recurringUntil !== '' ? recurringUntil : undefined,
       cardId: usesCard && cardId !== '' ? cardId : undefined,
     }
     if (expense?.recurring && recurring) {
@@ -301,6 +308,7 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
         checked={recurring}
         onChange={setRecurring}
       />
+      {recurring && <RecurringUntilInput value={recurringUntil} onChange={setRecurringUntil} error={errors.recurringUntil} disabled={submitting} />}
       <div className="form-actions">
         <Button variant="secondary" onClick={onCancel} disabled={submitting}>
           Cancelar

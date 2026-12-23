@@ -14,6 +14,17 @@ class ReferenceMonth implements Comparable<ReferenceMonth> {
     return ReferenceMonth(int.parse(match[1]!), int.parse(match[2]!));
   }
 
+  static ReferenceMonth? tryParse(String? value) {
+    if (value == null) {
+      return null;
+    }
+    try {
+      return ReferenceMonth.parse(value);
+    } on FormatException {
+      return null;
+    }
+  }
+
   final int year;
   final int month;
 

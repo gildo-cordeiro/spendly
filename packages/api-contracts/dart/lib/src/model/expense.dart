@@ -29,6 +29,7 @@ part 'expense.g.dart';
 /// * [installments] - Parcelas em ordem; compra à vista tem uma só
 /// * [paymentMethod] - Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
 /// * [recurring] - Despesa fixa, que se repete todo mês
+/// * [recurringUntil] - Mês (AAAA-MM) da última cobrança da despesa fixa; ausente quando não tem fim
 /// * [registeredBy] 
 @BuiltValue()
 abstract class Expense implements Built<Expense, ExpenseBuilder> {
@@ -74,6 +75,10 @@ abstract class Expense implements Built<Expense, ExpenseBuilder> {
   /// Despesa fixa, que se repete todo mês
   @BuiltValueField(wireName: r'recurring')
   bool get recurring;
+
+  /// Mês (AAAA-MM) da última cobrança da despesa fixa; ausente quando não tem fim
+  @BuiltValueField(wireName: r'recurringUntil')
+  String? get recurringUntil;
 
   @BuiltValueField(wireName: r'registeredBy')
   ExpenseAuthor get registeredBy;
@@ -163,6 +168,13 @@ class _$ExpenseSerializer implements PrimitiveSerializer<Expense> {
       object.recurring,
       specifiedType: const FullType(bool),
     );
+    if (object.recurringUntil != null) {
+      yield r'recurringUntil';
+      yield serializers.serialize(
+        object.recurringUntil,
+        specifiedType: const FullType(String),
+      );
+    }
     yield r'registeredBy';
     yield serializers.serialize(
       object.registeredBy,
@@ -275,6 +287,14 @@ class _$ExpenseSerializer implements PrimitiveSerializer<Expense> {
             specifiedType: const FullType(bool),
           ) as bool;
           result.recurring = valueDes;
+          break;
+        case r'recurringUntil':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.recurringUntil = valueDes;
           break;
         case r'registeredBy':
           final valueDes = serializers.deserialize(

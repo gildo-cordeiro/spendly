@@ -69,7 +69,7 @@ internal class McpExpenseEditTools(
     ): ExpenseResponse {
         val owner = ownership.resolve(profile)
         val current = expenses.get(owner, id)
-        val details = current.mergedWith(changes).toValidRequest(validator).toDetails()
+        val details = current.mergedWith(changes, responses.of(current).recurringUntil).toValidRequest(validator).toDetails()
         return responses.of(expenses.update(owner, id, details))
     }
 
@@ -129,7 +129,7 @@ internal class McpExpenseEditTools(
     ): ExpenseResponse =
         responses.of(expenses.move(ownership.resolve(profile), id, targetProfile, categoryId, cardId))
 
-    private fun Expense.mergedWith(changes: ExpenseInput): ExpenseInput {
+    private fun Expense.mergedWith(changes: ExpenseInput, currentUntil: YearMonth?): ExpenseInput {
         val method = changes.paymentMethod ?: paymentMethod
         val newAmount = changes.amountCents != null
         return ExpenseInput(
@@ -144,6 +144,7 @@ internal class McpExpenseEditTools(
             cardId = if (method == PaymentMethod.CREDIT) changes.cardId ?: cardId else null,
             recurring = changes.recurring ?: true.takeIf { changes.recurringScope != null && recurringExpenseId != null },
             recurringScope = changes.recurringScope,
+            recurringUntil = changes.recurringUntil ?: currentUntil,
         )
     }
 }

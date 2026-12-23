@@ -16,5 +16,14 @@ class RecurringOccurrences(private val jdbc: JdbcTemplate) {
             month.atDay(1),
         ) == 1
 
+    fun releaseAfter(kind: Kind, recurringId: UUID, month: YearMonth) {
+        jdbc.update(
+            "delete from recurring_occurrences where kind = ? and recurring_id = ? and month > ?",
+            kind.name,
+            recurringId,
+            month.atDay(1),
+        )
+    }
+
     enum class Kind { EXPENSE, INCOME }
 }

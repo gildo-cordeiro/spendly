@@ -46,6 +46,10 @@ class RecurringIncome(
     var dayOfMonth: Int = details.dayOfMonth
         protected set
 
+    @Column(name = "end_month")
+    var endMonth: LocalDate? = details.endMonth?.atDay(1)
+        protected set
+
     @Column(nullable = false)
     var active: Boolean = true
         protected set
@@ -63,6 +67,7 @@ class RecurringIncome(
         description = details.description
         amountCents = details.amountCents
         dayOfMonth = details.dayOfMonth
+        endMonth = details.endMonth?.atDay(1)
         updatedAt = now
     }
 
@@ -78,6 +83,8 @@ class RecurringIncome(
         updatedAt = now
     }
 
+    fun coversMonth(month: YearMonth): Boolean = endMonth?.let { month <= YearMonth.from(it) } ?: true
+
     fun dueDateIn(month: YearMonth): LocalDate = month.atDay(minOf(dayOfMonth, month.lengthOfMonth()))
 }
 
@@ -86,4 +93,5 @@ data class RecurringIncomeDetails(
     val amountCents: Long,
     val categoryId: UUID?,
     val dayOfMonth: Int,
+    val endMonth: YearMonth? = null,
 )

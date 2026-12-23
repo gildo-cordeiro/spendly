@@ -15,6 +15,7 @@ Name | Type | Description | Notes
 **description** | **String** |  | 
 **id** | **String** |  | 
 **recurring** | **bool** | Receita fixa, que se repete todo mês | 
+**recurringUntil** | **String** | Mês (AAAA-MM) do último lançamento da receita fixa; ausente quando não tem fim | [optional] 
 **referenceMonth** | **String** |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

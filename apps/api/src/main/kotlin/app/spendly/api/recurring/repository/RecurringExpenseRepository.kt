@@ -54,6 +54,7 @@ interface RecurringExpenseRepository : JpaRepository<RecurringExpense, UUID> {
           where ((:#{#owner.personal} = true and r.shared_account_id is null and r.user_id = :#{#owner.userId})
             or r.shared_account_id = :#{#owner.accountKey})
             and r.active = true and r.last_generated_month < :month
+            and (r.end_month is null or r.end_month >= :month)
             and not exists (
               select 1 from recurring_occurrences o
               where o.kind = 'EXPENSE' and o.recurring_id = r.id and o.month = :month

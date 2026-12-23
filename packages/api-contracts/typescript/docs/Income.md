@@ -13,6 +13,7 @@ Name | Type
 `description` | string
 `id` | string
 `recurring` | boolean
+`recurringUntil` | string
 `referenceMonth` | string
 
 ## Example
@@ -29,6 +30,7 @@ const example = {
   "description": null,
   "id": null,
   "recurring": null,
+  "recurringUntil": 2027-12,
   "referenceMonth": 2026-12,
 } satisfies Income
 
