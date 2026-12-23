@@ -11,7 +11,7 @@ cartão) obrigavam a lembrar de encerrar a fixa no mês certo. O Gildo pediu uma
 
 ## Decisão
 
-- `recurring_expenses.end_month` (V31, opcional) guarda o mês da última cobrança, sempre como o dia 1 do mês.
+- `recurring_expenses.end_month` e `recurring_incomes.end_month` (V31, opcionais) guarda o mês da última cobrança, sempre como o dia 1 do mês.
   A granularidade é mensal porque a fixa vence num dia fixo do mês.
 - `ExpenseRequest.recurringUntil` (`AAAA-MM`) e `Expense.recurringUntil`, só com `recurring` verdadeiro. Ausente
   significa sem fim. Mês anterior ao da data da despesa é rejeitado (`VALIDATION_FAILED`).
@@ -24,4 +24,4 @@ cartão) obrigavam a lembrar de encerrar a fixa no mês certo. O Gildo pediu uma
 
 - Nada é gravado adiante: o limite só impede a geração, ao contrário de repetir a fixa em vários meses de uma vez.
 - Ampliar o limite depois que o mês já passou não recria meses já "puláveis" no passado; vale daí em diante.
-- Receita fixa não ganhou o campo; fica para decisão separada.
+- Receita fixa ganhou o mesmo campo (`recurring_incomes.end_month`, `IncomeRequest.recurringUntil`), com as mesmas regras.

@@ -1,6 +1,8 @@
 package app.spendly.api.recurring.service
 
 import app.spendly.api.config.UserTimeZone
+import app.spendly.api.error.ApiException
+import app.spendly.api.error.ErrorCode
 import app.spendly.api.income.domain.Income
 import app.spendly.api.income.domain.IncomeDetails
 import app.spendly.api.income.repository.IncomeRepository
@@ -50,7 +52,7 @@ class FixedIncomeService(
         recurring.findDueForGeneration(owner, current.atDay(1)).forEach { fixed ->
             var month = fixed.nextMonthToGenerate()
             while (month <= current) {
-                createOccurrence(fixed, month, owner, now)
+                if (fixed.coversMonth(month)) createOccurrence(fixed, month, owner, now)
                 month = month.plusMonths(1)
             }
             fixed.markGenerated(current, now)
@@ -59,7 +61,7 @@ class FixedIncomeService(
 
     private fun generateMonth(owner: Ownership, month: YearMonth) {
         val now = Instant.now()
-        recurring.findDueForGeneration(owner, month.atDay(1)).forEach { fixed ->
+        recurring.findDueForGeneration(owner, month.atDay(1)).filter { it.coversMonth(month) }.forEach { fixed ->
             createOccurrence(fixed, month, owner, now)
         }
     }
@@ -73,13 +75,22 @@ class FixedIncomeService(
     }
 
     @Transactional
-    fun sync(owner: Ownership, income: Income, fixed: Boolean?, scope: RecurringScope? = null) {
+    fun sync(
+        owner: Ownership,
+        income: Income,
+        fixed: Boolean?,
+        scope: RecurringScope? = null,
+        until: YearMonth? = null,
+    ) {
+        if (fixed == true && until != null && until < YearMonth.from(income.date)) {
+            throw ApiException(ErrorCode.VALIDATION_FAILED, "O limite da fixa não pode ser anterior ao mês da receita.")
+        }
         val linked = income.recurringIncomeId?.let { recurring.findOwnedForUpdate(it, owner) }
         when {
             fixed == null -> Unit
             fixed && linked != null && scope == RecurringScope.THIS -> Unit
-            fixed && linked != null -> updateFromHere(linked, income)
-            fixed -> link(owner, income)
+            fixed && linked != null -> updateFromHere(linked, income, until)
+            fixed -> link(owner, income, until)
             linked != null -> stop(linked, income)
         }
     }
@@ -91,9 +102,10 @@ class FixedIncomeService(
         if (!incomes.existsByRecurringIncomeId(id)) fixed.deactivate(Instant.now())
     }
 
-    private fun updateFromHere(fixed: RecurringIncome, income: Income) {
+    private fun updateFromHere(fixed: RecurringIncome, income: Income, until: YearMonth?) {
         val now = Instant.now()
-        fixed.update(detailsOf(income, fixed), now)
+        fixed.update(detailsOf(income, fixed, until), now)
+        if (until != null) incomes.deleteAfter(fixed.id, until.atEndOfMonth())
         incomes.findFollowing(fixed.id, YearMonth.from(income.date).atEndOfMonth()).forEach { following ->
             val month = YearMonth.from(following.date)
             following.update(
@@ -103,12 +115,13 @@ class FixedIncomeService(
         }
     }
 
-    private fun link(owner: Ownership, income: Income) {
+    private fun link(owner: Ownership, income: Income, until: YearMonth?) {
         val details = RecurringIncomeDetails(
             income.description,
             income.amountCents,
             income.categoryId,
             income.date.dayOfMonth,
+            until,
         )
         val saved = recurring.save(
             RecurringIncome(income.userId, details, Instant.now(), YearMonth.from(income.date), owner.sharedAccountId),
@@ -124,13 +137,14 @@ class FixedIncomeService(
         income.linkToRecurring(null)
     }
 
-    private fun detailsOf(income: Income, fixed: RecurringIncome): RecurringIncomeDetails {
+    private fun detailsOf(income: Income, fixed: RecurringIncome, until: YearMonth?): RecurringIncomeDetails {
         val sameDay = income.date.dayOfMonth == fixed.dueDateIn(YearMonth.from(income.date)).dayOfMonth
         return RecurringIncomeDetails(
             income.description,
             income.amountCents,
             income.categoryId,
             if (sameDay) fixed.dayOfMonth else income.date.dayOfMonth,
+            until,
         )
     }
 }

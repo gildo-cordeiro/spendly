@@ -146,10 +146,13 @@ internal class SpendlyMcpTools(
         @McpToolParam(description = "Categoria de receita", required = false) categoryId: java.util.UUID?,
         @McpToolParam(description = "true para receita fixa, que se repete todo mês", required = false)
         recurring: Boolean?,
+        @McpToolParam(description = "Mês AAAA-MM do último lançamento da receita fixa; sem ele repete sem fim", required = false)
+        recurringUntil: String?,
     ): IncomeResponse {
         val owner = ownership.resolve(profile)
-        val request = IncomeRequest(description, amountCents, date, null, categoryId, recurring)
-        return IncomeResponse.from(incomes.create(owner, request.validated(validator).toDetails()))
+        val until = recurringUntil?.let(::parseMonth)
+        val request = IncomeRequest(description, amountCents, date, null, categoryId, recurring, recurringUntil = until)
+        return IncomeResponse.from(incomes.create(owner, request.validated(validator).toDetails()), until.takeIf { recurring == true })
     }
 
     @McpTool(

@@ -83,4 +83,5 @@ data class IncomeDetails(
     val categoryId: UUID? = null,
     val recurring: Boolean? = null,
     val recurringScope: RecurringScope? = null,
+    val recurringUntil: YearMonth? = null,
 )

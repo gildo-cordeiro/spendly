@@ -34,6 +34,15 @@ data class IncomeRequest(
             "seguintes já gerados. Meses anteriores nunca mudam. Ausente equivale a THIS_AND_FOLLOWING.",
     )
     val recurringScope: RecurringScope? = null,
+    @field:Schema(
+        description = "Só com recurring verdadeiro: mês (AAAA-MM) do último lançamento da receita fixa; depois dele " +
+            "a fixa não gera mais lançamentos. Ausente: sem fim. Na alteração com THIS_AND_FOLLOWING, ausente " +
+            "remove o limite. Não pode ser anterior ao mês da data (VALIDATION_FAILED).",
+        example = "2027-12",
+        type = "string",
+        pattern = "^\\d{4}-\\d{2}$",
+    )
+    val recurringUntil: YearMonth? = null,
 ) {
     fun toDetails() = IncomeDetails(
         description!!.trim(),
@@ -43,6 +52,7 @@ data class IncomeRequest(
         categoryId,
         recurring,
         recurringScope,
+        recurringUntil,
     )
 }
 
@@ -55,10 +65,12 @@ data class IncomeResponse(
     val referenceMonth: YearMonth,
     val categoryId: UUID?,
     @field:Schema(description = "Receita fixa, que se repete todo mês") val recurring: Boolean,
+    @field:Schema(description = "Mês (AAAA-MM) do último lançamento da receita fixa; ausente quando não tem fim", type = "string", example = "2027-12")
+    val recurringUntil: YearMonth?,
     val createdAt: Instant,
 ) {
     companion object {
-        fun from(income: Income) = IncomeResponse(
+        fun from(income: Income, recurringUntil: YearMonth? = null) = IncomeResponse(
             income.id,
             income.description,
             income.amountCents,
@@ -66,6 +78,7 @@ data class IncomeResponse(
             income.referenceMonth,
             income.categoryId,
             income.recurringIncomeId != null,
+            recurringUntil,
             income.createdAt,
         )
     }
