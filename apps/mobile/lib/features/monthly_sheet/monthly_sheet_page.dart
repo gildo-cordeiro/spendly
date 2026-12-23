@@ -70,6 +70,7 @@ class _MonthlySheetViewState extends State<MonthlySheetView>
     required List<(T?, String)> options,
     required T? selected,
     required ValueChanged<T?> onSelected,
+    Color? Function(T?)? colorOf,
   }) async {
     final choice = await showModalBottomSheet<(T?,)>(
       context: context,
@@ -97,6 +98,9 @@ class _MonthlySheetViewState extends State<MonthlySheetView>
               const SizedBox(height: SpendlySpacing.sm),
               for (final (value, label) in options)
                 ListTile(
+                  leading: colorOf?.call(value) == null
+                      ? null
+                      : _ColorDot(color: colorOf!(value)!),
                   title: Text(label),
                   selected: value == selected,
                   trailing: value == selected ? const Icon(Icons.check) : null,
@@ -260,6 +264,7 @@ typedef _FilterPicker = Future<void> Function<T>({
   required List<(T?, String)> options,
   required T? selected,
   required ValueChanged<T?> onSelected,
+  Color? Function(T?)? colorOf,
 });
 
 const _statusLabels = {
@@ -268,6 +273,25 @@ const _statusLabels = {
 };
 
 const _withoutCardOption = 'none';
+
+Color? _colorFromHex(String hex) {
+  final value = int.tryParse(hex.replaceFirst('#', ''), radix: 16);
+  return value == null ? null : Color(0xFF000000 | value);
+}
+
+class _ColorDot extends StatelessWidget {
+  const _ColorDot({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: DecoratedBox(
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      child: const SizedBox.square(dimension: 12),
+    ),
+  );
+}
 
 class _FilterBar extends StatelessWidget {
   const _FilterBar({
@@ -338,6 +362,10 @@ class _FilterBar extends StatelessWidget {
               selected: filters.withoutCard
                   ? _withoutCardOption
                   : filters.cardId,
+              colorOf: (id) => state.cards
+                  .where((card) => card.id == id)
+                  .map((card) => _colorFromHex(card.color))
+                  .firstOrNull,
               onSelected: (id) => onChanged(
                 id == _withoutCardOption
                     ? filters.withCard(withoutCard: true)
