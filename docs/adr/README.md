@@ -77,3 +77,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0049](0049-pagar-fatura-do-cartao.md) | Pagar a fatura do cartão de uma vez, marcando as parcelas do mês de vencimento | Aceita |
 | [0050](0050-fatura-ao-lado-do-cartao.md) | Fatura em aberto ao lado do cartão, com Pagar e Desfazer, devolvida pela API | Aceita |
 | [0051](0051-data-limite-da-despesa-fixa.md) | Data limite opcional (mês) para a despesa fixa parar de repetir | Aceita |
+| [0052](0052-despesa-fixa-no-cartao.md) | Despesa fixa aceita cartão de crédito e cada mês cai na fatura certa | Aceita |

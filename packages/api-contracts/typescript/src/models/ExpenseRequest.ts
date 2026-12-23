@@ -28,7 +28,7 @@ export interface ExpenseRequest {
      */
     amountType?: ExpenseRequestAmountTypeEnum;
     /**
-     * Cartão de crédito da compra; só vale com paymentMethod CREDIT e sem recurring (INVALID_CARD). Com cartão, a 1ª parcela vence no vencimento da fatura em que a compra entra e as demais nos vencimentos seguintes. Sem cartão, a 1ª vence na data da compra.
+     * Cartão de crédito da compra; só vale com paymentMethod CREDIT (INVALID_CARD). Numa despesa fixa, as ocorrências dos meses seguintes usam o mesmo cartão. Com cartão, a 1ª parcela vence no vencimento da fatura em que a compra entra e as demais nos vencimentos seguintes. Sem cartão, a 1ª vence na data da compra.
      */
     cardId?: string;
     /**
