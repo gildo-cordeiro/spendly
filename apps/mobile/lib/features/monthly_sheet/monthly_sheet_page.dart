@@ -274,11 +274,6 @@ const _statusLabels = {
 
 const _withoutCardOption = 'none';
 
-Color? _colorFromHex(String hex) {
-  final value = int.tryParse(hex.replaceFirst('#', ''), radix: 16);
-  return value == null ? null : Color(0xFF000000 | value);
-}
-
 class _ColorDot extends StatelessWidget {
   const _ColorDot({required this.color});
 
@@ -364,7 +359,7 @@ class _FilterBar extends StatelessWidget {
                   : filters.cardId,
               colorOf: (id) => state.cards
                   .where((card) => card.id == id)
-                  .map((card) => _colorFromHex(card.color))
+                  .map((card) => cardColor(card.color))
                   .firstOrNull,
               onSelected: (id) => onChanged(
                 id == _withoutCardOption

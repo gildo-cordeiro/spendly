@@ -223,6 +223,23 @@ describe('planilha de despesas', () => {
     )
   })
 
+  it('mostra o cartão abaixo da forma de pagamento só quando a despesa tem um', async () => {
+    renderPage(
+      fakeExpensesGateway({
+        listExpenses: vi.fn(async () => [
+          monthly(expense({ id: 'e-card', description: 'Petlove Saúde', paymentMethod: 'CREDIT', card: nubank })),
+          monthly(expense({ id: 'e-pix', description: 'Padaria' })),
+        ]),
+      }),
+    )
+    const grid = await table()
+
+    const withCard = within(grid).getByRole('cell', { name: 'Petlove Saúde' }).closest('tr')
+    const withoutCard = within(grid).getByRole('cell', { name: 'Padaria' }).closest('tr')
+    expect(withCard && within(withCard).getByText(`${nubank.name} •••• ${nubank.lastDigits}`)).toBeTruthy()
+    expect(withoutCard && within(withoutCard).queryByText(/••••/)).toBeNull()
+  })
+
   it('recusa parcela atual maior que o número de parcelas', async () => {
     const gateway = renderPage()
     fireEvent.click(await screen.findByRole('button', { name: 'Nova despesa' }))

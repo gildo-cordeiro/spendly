@@ -4,6 +4,7 @@ import 'package:spendly_api/spendly_api.dart';
 import '../../app/ui/ui.dart';
 import '../../core/format/date_format.dart';
 import '../../core/format/money_format.dart';
+import '../cards/card_labels.dart';
 import 'expense_labels.dart';
 
 class ExpenseDetailsSheet extends StatelessWidget {
@@ -57,6 +58,12 @@ class ExpenseDetailsSheet extends StatelessWidget {
               paymentMethodLabels[expense.paymentMethod.name] ??
                   expense.paymentMethod.name,
             ),
+            if (expense.card case final card?)
+              _DetailRow(
+                'Cartão',
+                cardLabel(card),
+                leadingColor: cardColor(card.color),
+              ),
             _DetailRow('Data da compra', formatDate(expense.date)),
             _DetailRow('Registrada por', expense.registeredBy.name),
             if (count > 1) ...[
@@ -97,10 +104,11 @@ class ExpenseDetailsSheet extends StatelessWidget {
 }
 
 class _DetailRow extends StatelessWidget {
-  const _DetailRow(this.label, this.value);
+  const _DetailRow(this.label, this.value, {this.leadingColor});
 
   final String label;
   final String value;
+  final Color? leadingColor;
 
   @override
   Widget build(BuildContext context) {
@@ -119,6 +127,15 @@ class _DetailRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: SpendlySpacing.md),
+          if (leadingColor case final color?) ...[
+            ExcludeSemantics(
+              child: DecoratedBox(
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                child: const SizedBox.square(dimension: 12),
+              ),
+            ),
+            const SizedBox(width: SpendlySpacing.sm),
+          ],
           Flexible(
             child: Text(
               value,

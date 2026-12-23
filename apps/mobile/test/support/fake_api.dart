@@ -243,9 +243,11 @@ Map<String, Object?> expenseJson({
   String paymentMethod = 'PIX',
   String date = '2026-12-10',
   Map<String, Object?>? category,
+  Map<String, Object?>? card,
   List<Map<String, Object?>>? installments,
 }) => {
   'id': id,
+  'card': ?card,
   'description': description,
   'amountCents': amountCents,
   'installmentCount': installmentCount,
