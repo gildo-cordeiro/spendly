@@ -66,6 +66,24 @@ void main() {
   );
 
   blocTest<MonthlySheetCubit, MonthlySheetState>(
+    'filtros de cartão e sem cartão vão para a API',
+    setUp: () => api.on(list, (_) => (200, <Object>[])),
+    build: () => MonthlySheetCubit(repository, december),
+    act: (cubit) async {
+      await cubit.applyFilters(
+        const SheetFilters(cardId: 'd0000000-0000-4000-8000-000000000001'),
+      );
+      await cubit.applyFilters(const SheetFilters(withoutCard: true));
+    },
+    verify: (_) {
+      final requests = api.requestsTo(list);
+      expect(requests.first.queryParameters['cardId'], isNotNull);
+      expect(requests.last.queryParameters['withoutCard'], 'true');
+      expect(requests.last.queryParameters.containsKey('cardId'), isFalse);
+    },
+  );
+
+  blocTest<MonthlySheetCubit, MonthlySheetState>(
     'status filtra a lista já carregada sem nova chamada',
     build: () => MonthlySheetCubit(repository, december),
     seed: () => MonthlySheetState(

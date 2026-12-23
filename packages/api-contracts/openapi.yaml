@@ -1119,6 +1119,17 @@ paths:
           - CASH
           - OTHER
       - in: query
+        name: cardId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: withoutCard
+        required: false
+        schema:
+          type: boolean
+      - in: query
         name: profile
         required: false
         schema:

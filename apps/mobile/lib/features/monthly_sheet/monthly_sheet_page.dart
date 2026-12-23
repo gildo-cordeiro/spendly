@@ -8,6 +8,7 @@ import '../../core/expenses/expense_repository.dart';
 import '../../core/format/date_format.dart';
 import '../../core/format/money_format.dart';
 import '../expenses/expense_actions.dart';
+import '../cards/card_labels.dart';
 import '../expenses/expense_labels.dart';
 import 'monthly_sheet_cubit.dart';
 
@@ -266,6 +267,8 @@ const _statusLabels = {
   PaymentStatusFilter.pending: 'Pendentes',
 };
 
+const _withoutCardOption = 'none';
+
 class _FilterBar extends StatelessWidget {
   const _FilterBar({
     required this.state,
@@ -283,6 +286,10 @@ class _FilterBar extends StatelessWidget {
     final categoryName = [
       for (final category in state.categories)
         if (category.id == filters.categoryId) category.name,
+    ].firstOrNull;
+    final cardName = [
+      for (final card in state.cards)
+        if (card.id == filters.cardId) cardLabel(card),
     ].firstOrNull;
     return Wrap(
       spacing: SpendlySpacing.sm,
@@ -317,6 +324,27 @@ class _FilterBar extends StatelessWidget {
                 onChanged(filters.withPaymentMethod(method)),
           ),
         ),
+        if (filters.paymentMethod == null || filters.paymentMethod == 'CREDIT')
+          _FilterChip(
+            label: 'Cartão',
+            value: filters.withoutCard ? 'Sem cartão' : cardName,
+            onPressed: () => onPick<String>(
+              title: 'Cartão',
+              options: [
+                (null, 'Todos os cartões'),
+                (_withoutCardOption, 'Sem cartão'),
+                for (final card in state.cards) (card.id, cardLabel(card)),
+              ],
+              selected: filters.withoutCard
+                  ? _withoutCardOption
+                  : filters.cardId,
+              onSelected: (id) => onChanged(
+                id == _withoutCardOption
+                    ? filters.withCard(withoutCard: true)
+                    : filters.withCard(cardId: id),
+              ),
+            ),
+          ),
         _FilterChip(
           label: 'Status',
           value: _statusLabels[filters.paymentStatus],

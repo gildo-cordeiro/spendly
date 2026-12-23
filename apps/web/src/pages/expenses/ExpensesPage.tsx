@@ -1,220 +1,320 @@
-import type { ExpenseRequest, MonthlyExpense } from '@spendly/api-client'
-import { ArrowLeftRight, CircleCheck, Clock, Pencil, Plus, Trash2 } from 'lucide-react'
-import { use, useEffect, useId, useRef, useState } from 'react'
-import type { ApiFailure } from '../../api/apiFailure'
-import { useReferenceMonth } from '../../app/useReferenceMonth'
-import { Alert, Button, Card, DetailsModal, Select, Table, type TableColumn, TextInput } from '../../components/ui'
-import { cn } from '../../lib/cn'
-import { formatDate, todayIsoDate } from '../../lib/dates'
-import { formatBrl } from '../../lib/money'
-import { type Profile, ProfileContext } from '../../profile/profileContext'
-import { formatReferenceMonth } from '../../lib/referenceMonth'
-import { useDocumentTitle } from '../auth/useDocumentTitle'
-import { ExpenseForm } from './ExpenseForm'
+import type { ExpenseRequest, MonthlyExpense } from "@spendly/api-client";
+import {
+  ArrowLeftRight,
+  CircleCheck,
+  Clock,
+  Pencil,
+  Plus,
+  Trash2,
+} from "lucide-react";
+import { use, useEffect, useId, useRef, useState } from "react";
+import type { ApiFailure } from "../../api/apiFailure";
+import { useReferenceMonth } from "../../app/useReferenceMonth";
+import {
+  Alert,
+  Button,
+  Card,
+  DetailsModal,
+  Select,
+  Table,
+  type TableColumn,
+  TextInput,
+} from "../../components/ui";
+import { cn } from "../../lib/cn";
+import { formatDate, todayIsoDate } from "../../lib/dates";
+import { formatBrl } from "../../lib/money";
+import { type Profile, ProfileContext } from "../../profile/profileContext";
+import { formatReferenceMonth } from "../../lib/referenceMonth";
+import { useDocumentTitle } from "../auth/useDocumentTitle";
+import { ExpenseForm } from "./ExpenseForm";
 import {
   isPaymentMethod,
   paymentMethodLabels,
   paymentMethodOptions,
-} from './expenseLabels'
-import { type Sort, type SortKey, type StatusFilter, filterExpenses, sortExpenses } from './expenseSorting'
-import { type ExpenseFilters, useExpensesGateway } from './expensesGateway'
-import { ErrorMessage } from '../ErrorMessage'
-import { PageHeader } from '../PageHeader'
-import { MonthTotals, MonthTotalsSkeleton, type MonthTotalsValues } from '../summary/MonthTotals'
-import { toFailure, useApiResource } from './useApiResource'
+} from "./expenseLabels";
+import {
+  type Sort,
+  type SortKey,
+  type StatusFilter,
+  filterExpenses,
+  sortExpenses,
+} from "./expenseSorting";
+import { type ExpenseFilters, useExpensesGateway } from "./expensesGateway";
+import { cardLabel } from "../cards/cardLabels";
+import { ErrorMessage } from "../ErrorMessage";
+import { PageHeader } from "../PageHeader";
+import {
+  MonthTotals,
+  MonthTotalsSkeleton,
+  type MonthTotalsValues,
+} from "../summary/MonthTotals";
+import { toFailure, useApiResource } from "./useApiResource";
 
-export const pageSize = 20
+export const pageSize = 20;
 
 function profileName(profile: Profile) {
-  return profile === 'COUPLE' ? 'Casal' : 'Pessoal'
+  return profile === "COUPLE" ? "Casal" : "Pessoal";
 }
 
 function useProfileOrDefault() {
-  const state = use(ProfileContext)
-  return { profile: state?.profile ?? 'PERSONAL', account: state?.account ?? null }
+  const state = use(ProfileContext);
+  return {
+    profile: state?.profile ?? "PERSONAL",
+    account: state?.account ?? null,
+  };
 }
 
-type Editing = { mode: 'create' } | { mode: 'edit'; row: MonthlyExpense }
+type Editing = { mode: "create" } | { mode: "edit"; row: MonthlyExpense };
 
 const statusOptions = [
-  { value: 'pending', label: 'Pendente' },
-  { value: 'paid', label: 'Paga' },
-]
+  { value: "pending", label: "Pendente" },
+  { value: "paid", label: "Paga" },
+];
 
 const sortOptions: { value: SortKey; label: string }[] = [
-  { value: 'date', label: 'Data' },
-  { value: 'description', label: 'Descrição' },
-  { value: 'category', label: 'Categoria' },
-  { value: 'paymentMethod', label: 'Forma de pagamento' },
-  { value: 'amount', label: 'Valor total' },
-  { value: 'installment', label: 'Parcela' },
-  { value: 'monthlyAmount', label: 'Valor do mês' },
-  { value: 'status', label: 'Status' },
-  { value: 'registeredBy', label: 'Responsável' },
-]
+  { value: "date", label: "Data" },
+  { value: "description", label: "Descrição" },
+  { value: "category", label: "Categoria" },
+  { value: "paymentMethod", label: "Forma de pagamento" },
+  { value: "amount", label: "Valor total" },
+  { value: "installment", label: "Parcela" },
+  { value: "monthlyAmount", label: "Valor do mês" },
+  { value: "status", label: "Status" },
+  { value: "registeredBy", label: "Responsável" },
+];
+
+const withoutCardValue = "none";
 
 export function ExpensesPage() {
-  useDocumentTitle('Planilha')
-  const gateway = useExpensesGateway()
-  const { profile, account } = useProfileOrDefault()
-  const otherProfile = profile === 'COUPLE' ? 'PERSONAL' : 'COUPLE'
-  const [month] = useReferenceMonth()
-  const [filters, setFilters] = useState<ExpenseFilters>({})
-  const [search, setSearch] = useState('')
-  const [status, setStatus] = useState<StatusFilter>('')
-  const [sort, setSort] = useState<Sort>({ key: 'date', direction: 'ascending' })
-  const [page, setPage] = useState(1)
-  const [editing, setEditing] = useState<Editing>()
-  const [deleting, setDeleting] = useState<MonthlyExpense>()
-  const [moving, setMoving] = useState<MonthlyExpense>()
-  const [notice, setNotice] = useState<string>()
-  const [actionError, setActionError] = useState<string>()
-  const [busyRow, setBusyRow] = useState<string>()
-  const [focusRequest, setFocusRequest] = useState(0)
-  const returnFocus = useRef<HTMLElement | null>(null)
-  const headingRef = useRef<HTMLHeadingElement>(null)
+  useDocumentTitle("Planilha");
+  const gateway = useExpensesGateway();
+  const { profile, account } = useProfileOrDefault();
+  const otherProfile = profile === "COUPLE" ? "PERSONAL" : "COUPLE";
+  const [month] = useReferenceMonth();
+  const [filters, setFilters] = useState<ExpenseFilters>({});
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState<StatusFilter>("");
+  const [sort, setSort] = useState<Sort>({
+    key: "date",
+    direction: "ascending",
+  });
+  const [page, setPage] = useState(1);
+  const [editing, setEditing] = useState<Editing>();
+  const [deleting, setDeleting] = useState<MonthlyExpense>();
+  const [moving, setMoving] = useState<MonthlyExpense>();
+  const [notice, setNotice] = useState<string>();
+  const [actionError, setActionError] = useState<string>();
+  const [busyRow, setBusyRow] = useState<string>();
+  const [focusRequest, setFocusRequest] = useState(0);
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    if (focusRequest === 0) return
-    const target = returnFocus.current
-    if (target?.isConnected) target.focus()
-    else headingRef.current?.focus()
-  }, [focusRequest])
+    if (focusRequest === 0) return;
+    const target = returnFocus.current;
+    if (target?.isConnected) target.focus();
+    else headingRef.current?.focus();
+  }, [focusRequest]);
 
   const expenses = useApiResource(
-    `expenses:${month}:${filters.categoryId ?? ''}:${filters.paymentMethod ?? ''}`,
+    `expenses:${month}:${filters.categoryId ?? ""}:${filters.paymentMethod ?? ""}:${filters.cardId ?? ""}:${filters.withoutCard ?? ""}`,
     () => gateway.listExpenses(month, filters),
-  )
-  const summary = useApiResource(`summary:${month}`, () => gateway.monthlySummary(month))
-  const categories = useApiResource('categories', () => gateway.listCategories())
-  const cards = useApiResource('cards', () => gateway.listCards())
+  );
+  const summary = useApiResource(`summary:${month}`, () =>
+    gateway.monthlySummary(month),
+  );
+  const categories = useApiResource("categories", () =>
+    gateway.listCategories(),
+  );
+  const cards = useApiResource("cards", () => gateway.listCards());
 
-  const monthName = formatReferenceMonth(month).toLocaleLowerCase('pt-BR')
-  const visible = sortExpenses(filterExpenses(expenses.data ?? [], search, status), sort)
-  const pageCount = Math.max(1, Math.ceil(visible.length / pageSize))
-  const currentPage = Math.min(page, pageCount)
-  const pageRows = visible.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+  const monthName = formatReferenceMonth(month).toLocaleLowerCase("pt-BR");
+  const visible = sortExpenses(
+    filterExpenses(expenses.data ?? [], search, status),
+    sort,
+  );
+  const pageCount = Math.max(1, Math.ceil(visible.length / pageSize));
+  const currentPage = Math.min(page, pageCount);
+  const pageRows = visible.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
+  );
   const filtered =
-    search.trim() !== '' || status !== '' || filters.categoryId !== undefined || filters.paymentMethod !== undefined
+    search.trim() !== "" ||
+    status !== "" ||
+    filters.categoryId !== undefined ||
+    filters.paymentMethod !== undefined ||
+    filters.cardId !== undefined ||
+    filters.withoutCard === true;
+
+  const cardFilterOptions = [
+    { value: withoutCardValue, label: "Sem cartão" },
+    ...(cards.data ?? []).map((card) => ({
+      value: card.id,
+      label: card.archived ? `${cardLabel(card)} (arquivado)` : cardLabel(card),
+      color: card.color,
+    })),
+  ];
+  const cardFilterValue = filters.withoutCard
+    ? withoutCardValue
+    : (filters.cardId ?? "");
 
   function updateFilters(next: ExpenseFilters) {
-    setFilters(next)
-    setPage(1)
+    setFilters(next);
+    setPage(1);
   }
 
   function toggleSort(key: SortKey) {
     setSort((current) =>
       current.key === key
-        ? { key, direction: current.direction === 'ascending' ? 'descending' : 'ascending' }
-        : { key, direction: 'ascending' },
-    )
+        ? {
+            key,
+            direction:
+              current.direction === "ascending" ? "descending" : "ascending",
+          }
+        : { key, direction: "ascending" },
+    );
   }
 
   function rememberFocus(target: HTMLElement | null) {
-    returnFocus.current = target
+    returnFocus.current = target;
   }
 
   function closeEditing() {
-    setEditing(undefined)
-    setFocusRequest((current) => current + 1)
+    setEditing(undefined);
+    setFocusRequest((current) => current + 1);
   }
 
   function refresh(message: string) {
-    setNotice(message)
-    setActionError(undefined)
-    expenses.reload()
-    summary.reload()
+    setNotice(message);
+    setActionError(undefined);
+    expenses.reload();
+    summary.reload();
   }
 
   async function save(request: ExpenseRequest) {
-    if (editing?.mode === 'edit') {
-      await gateway.updateExpense(editing.row.expense.id, request)
-      closeEditing()
-      refresh('Despesa atualizada.')
+    if (editing?.mode === "edit") {
+      await gateway.updateExpense(editing.row.expense.id, request);
+      closeEditing();
+      refresh("Despesa atualizada.");
     } else {
-      await gateway.createExpense(request)
-      closeEditing()
-      refresh('Despesa cadastrada.')
+      await gateway.createExpense(request);
+      closeEditing();
+      refresh("Despesa cadastrada.");
     }
   }
 
   async function moveToOtherProfile(row: MonthlyExpense) {
-    const target = profile === 'COUPLE' ? 'PERSONAL' : 'COUPLE'
-    setBusyRow(rowKey(row))
-    setNotice(undefined)
-    setActionError(undefined)
+    const target = profile === "COUPLE" ? "PERSONAL" : "COUPLE";
+    setBusyRow(rowKey(row));
+    setNotice(undefined);
+    setActionError(undefined);
     try {
-      await gateway.moveExpense(row.expense.id, target)
-      if (editing?.mode === 'edit' && editing.row.expense.id === row.expense.id) setEditing(undefined)
-      refresh(`${row.expense.description} movida para o perfil ${profileName(target)}.`)
+      await gateway.moveExpense(row.expense.id, target);
+      if (editing?.mode === "edit" && editing.row.expense.id === row.expense.id)
+        setEditing(undefined);
+      refresh(
+        `${row.expense.description} movida para o perfil ${profileName(target)}.`,
+      );
     } catch (error) {
-      setActionError(toFailure(error).message)
+      setActionError(toFailure(error).message);
     } finally {
-      setBusyRow(undefined)
+      setBusyRow(undefined);
     }
   }
 
   async function togglePaid(row: MonthlyExpense) {
-    const key = rowKey(row)
-    setBusyRow(key)
-    setNotice(undefined)
-    setActionError(undefined)
+    const key = rowKey(row);
+    setBusyRow(key);
+    setNotice(undefined);
+    setActionError(undefined);
     try {
       if (row.installment.paid) {
-        await gateway.unpayInstallment(row.expense.id, row.installment.number)
-        refresh(`Parcela de ${row.expense.description} marcada como pendente.`)
+        await gateway.unpayInstallment(row.expense.id, row.installment.number);
+        refresh(`Parcela de ${row.expense.description} marcada como pendente.`);
       } else {
-        await gateway.payInstallment(row.expense.id, row.installment.number)
-        refresh(`Parcela de ${row.expense.description} marcada como paga.`)
+        await gateway.payInstallment(row.expense.id, row.installment.number);
+        refresh(`Parcela de ${row.expense.description} marcada como paga.`);
       }
     } catch (error) {
-      setActionError(toFailure(error).message)
+      setActionError(toFailure(error).message);
     } finally {
-      setBusyRow(undefined)
+      setBusyRow(undefined);
     }
   }
 
-  function column(key: SortKey, header: string, render: TableColumn<MonthlyExpense>['render'], align?: 'end') {
+  function column(
+    key: SortKey,
+    header: string,
+    render: TableColumn<MonthlyExpense>["render"],
+    align?: "end",
+  ) {
     return {
       key,
       header,
       render,
       align,
-      sort: { direction: sort.key === key ? sort.direction : 'none', onToggle: () => toggleSort(key) },
-    } satisfies TableColumn<MonthlyExpense>
+      sort: {
+        direction: sort.key === key ? sort.direction : "none",
+        onToggle: () => toggleSort(key),
+      },
+    } satisfies TableColumn<MonthlyExpense>;
   }
 
   const columns: TableColumn<MonthlyExpense>[] = [
-    column('date', 'Data', (row) => formatDate(row.expense.date)),
-    column('description', 'Descrição', (row) => <span className="font-medium">{row.expense.description}</span>),
-    column('category', 'Categoria', (row) => (
+    column("date", "Data", (row) => formatDate(row.expense.date)),
+    column("description", "Descrição", (row) => (
+      <span className="font-medium">{row.expense.description}</span>
+    )),
+    column("category", "Categoria", (row) => (
       <span className="inline-flex items-center gap-2">
-        <span className="size-2 rounded-full bg-linear-to-br from-primary to-accent" aria-hidden="true" />
+        <span
+          className="size-2 rounded-full bg-linear-to-br from-primary to-accent"
+          aria-hidden="true"
+        />
         {row.expense.category.name}
       </span>
     )),
-    column('paymentMethod', 'Forma de pagamento', (row) => paymentMethodLabels[row.expense.paymentMethod]),
-    column('amount', 'Valor total', (row) => formatBrl(row.expense.amountCents), 'end'),
-    column('installment', 'Parcela', (row) =>
-      row.expense.installmentCount === 1 ? 'À vista' : `${row.installment.number} de ${row.expense.installmentCount}`,
+    column(
+      "paymentMethod",
+      "Forma de pagamento",
+      (row) => paymentMethodLabels[row.expense.paymentMethod],
     ),
-    column('monthlyAmount', 'Valor do mês', (row) => formatBrl(row.installment.amountCents), 'end'),
-    column('status', 'Status', (row) => (
+    column(
+      "amount",
+      "Valor total",
+      (row) => formatBrl(row.expense.amountCents),
+      "end",
+    ),
+    column("installment", "Parcela", (row) =>
+      row.expense.installmentCount === 1
+        ? "À vista"
+        : `${row.installment.number} de ${row.expense.installmentCount}`,
+    ),
+    column(
+      "monthlyAmount",
+      "Valor do mês",
+      (row) => formatBrl(row.installment.amountCents),
+      "end",
+    ),
+    column("status", "Status", (row) => (
       <button
         type="button"
         className={cn(
-          'inline-flex h-8 max-sm:h-11 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-semibold outline-none transition-all duration-200',
-          'hover:shadow-sm active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-wait disabled:opacity-60',
+          "inline-flex h-8 max-sm:h-11 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-semibold outline-none transition-all duration-200",
+          "hover:shadow-sm active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-wait disabled:opacity-60",
           row.installment.paid
-            ? 'bg-success-soft text-success-text hover:bg-success/15'
-            : 'bg-warning-soft text-warning-text hover:bg-warning/20',
+            ? "bg-success-soft text-success-text hover:bg-success/15"
+            : "bg-warning-soft text-warning-text hover:bg-warning/20",
         )}
         aria-label={
           row.installment.paid
             ? `Paga. Marcar ${row.expense.description} como pendente`
             : `Pendente. Marcar ${row.expense.description} como paga`
         }
-        title={row.installment.paid ? 'Marcar como pendente' : 'Marcar como paga'}
+        title={
+          row.installment.paid ? "Marcar como pendente" : "Marcar como paga"
+        }
         disabled={busyRow === rowKey(row)}
         onClick={() => void togglePaid(row)}
       >
@@ -223,13 +323,17 @@ export function ExpensesPage() {
         ) : (
           <Clock className="size-3.5" aria-hidden="true" />
         )}
-        {row.installment.paid ? 'Paga' : 'Pendente'}
+        {row.installment.paid ? "Paga" : "Pendente"}
       </button>
     )),
-    column('registeredBy', 'Responsável', (row) => row.expense.registeredBy.name),
+    column(
+      "registeredBy",
+      "Responsável",
+      (row) => row.expense.registeredBy.name,
+    ),
     {
-      key: 'actions',
-      header: 'Ações',
+      key: "actions",
+      header: "Ações",
       render: (row) => (
         <div className="flex justify-end gap-1">
           <button
@@ -238,9 +342,9 @@ export function ExpensesPage() {
             aria-label={`Editar ${row.expense.description}`}
             title="Editar"
             onClick={(event) => {
-              rememberFocus(event.currentTarget)
-              setNotice(undefined)
-              setEditing({ mode: 'edit', row })
+              rememberFocus(event.currentTarget);
+              setNotice(undefined);
+              setEditing({ mode: "edit", row });
             }}
           >
             <Pencil className="size-4" aria-hidden="true" />
@@ -259,14 +363,17 @@ export function ExpensesPage() {
           )}
           <button
             type="button"
-            className={cn(iconButtonClass, 'hover:bg-destructive-soft hover:text-destructive-text')}
+            className={cn(
+              iconButtonClass,
+              "hover:bg-destructive-soft hover:text-destructive-text",
+            )}
             aria-label={`Excluir ${row.expense.description}`}
             title="Excluir"
             onClick={(event) => {
-              rememberFocus(event.currentTarget)
-              setNotice(undefined)
-              setActionError(undefined)
-              setDeleting(row)
+              rememberFocus(event.currentTarget);
+              setNotice(undefined);
+              setActionError(undefined);
+              setDeleting(row);
             }}
           >
             <Trash2 className="size-4" aria-hidden="true" />
@@ -274,7 +381,7 @@ export function ExpensesPage() {
         </div>
       ),
     },
-  ]
+  ];
 
   return (
     <div className="flex flex-col gap-6">
@@ -287,9 +394,9 @@ export function ExpensesPage() {
           <Button
             icon={<Plus aria-hidden="true" />}
             onClick={(event) => {
-              rememberFocus(event.currentTarget)
-              setNotice(undefined)
-              setEditing({ mode: 'create' })
+              rememberFocus(event.currentTarget);
+              setNotice(undefined);
+              setEditing({ mode: "create" });
             }}
           >
             Nova despesa
@@ -314,40 +421,58 @@ export function ExpensesPage() {
 
       {editing && (
         <DetailsModal
-          title={editing.mode === 'edit' ? 'Editar despesa' : 'Nova despesa'}
-          subtitle={editing.mode === 'edit' ? editing.row.expense.description : formatReferenceMonth(month)}
+          title={editing.mode === "edit" ? "Editar despesa" : "Nova despesa"}
+          subtitle={
+            editing.mode === "edit"
+              ? editing.row.expense.description
+              : formatReferenceMonth(month)
+          }
           wide
           onClose={() => setEditing(undefined)}
         >
           {categories.failure ? (
-            <ErrorMessage failure={categories.failure} onRetry={categories.reload} />
+            <ErrorMessage
+              failure={categories.failure}
+              onRetry={categories.reload}
+            />
           ) : categories.data ? (
             <ExpenseForm
-              key={editing.mode === 'edit' ? editing.row.expense.id : 'new'}
+              key={editing.mode === "edit" ? editing.row.expense.id : "new"}
               categories={categories.data}
               cards={cards.data}
               cardsFailed={cards.failure !== undefined}
-              expense={editing.mode === 'edit' ? editing.row.expense : undefined}
+              expense={
+                editing.mode === "edit" ? editing.row.expense : undefined
+              }
               defaultDate={defaultDateFor(month)}
               onSubmit={save}
               onCancel={closeEditing}
             />
           ) : (
-            <p className="text-sm text-muted-foreground">Carregando categorias…</p>
+            <p className="text-sm text-muted-foreground">
+              Carregando categorias…
+            </p>
           )}
         </DetailsModal>
       )}
 
       {moving && (
-        <Card className="flex animate-in flex-col gap-4 border-accent/40 p-6 duration-300 fade-in" role="alertdialog" aria-label={`Mover ${moving.expense.description}`}>
+        <Card
+          className="flex animate-in flex-col gap-4 border-accent/40 p-6 duration-300 fade-in"
+          role="alertdialog"
+          aria-label={`Mover ${moving.expense.description}`}
+        >
           <div className="flex flex-col gap-1">
-            <h2 className="text-lg font-semibold tracking-tight">Mover para o {profileName(otherProfile)}?</h2>
+            <h2 className="text-lg font-semibold tracking-tight">
+              Mover para o {profileName(otherProfile)}?
+            </h2>
             <p className="text-sm text-muted-foreground">
-              {moving.expense.description} passa a valer no perfil {profileName(otherProfile)}, com a categoria
-              {moving.expense.card ? ' e o cartão' : ''} de mesmo nome.
+              {moving.expense.description} passa a valer no perfil{" "}
+              {profileName(otherProfile)}, com a categoria
+              {moving.expense.card ? " e o cartão" : ""} de mesmo nome.
               {moving.expense.card
                 ? ` Sem cartão com esse nome no ${profileName(otherProfile)}, a despesa fica sem cartão e as parcelas passam a vencer na data da compra.`
-                : ''}
+                : ""}
             </p>
           </div>
           <div className="flex flex-wrap justify-end gap-3">
@@ -356,9 +481,9 @@ export function ExpensesPage() {
             </Button>
             <Button
               onClick={() => {
-                const row = moving
-                setMoving(undefined)
-                void moveToOtherProfile(row)
+                const row = moving;
+                setMoving(undefined);
+                void moveToOtherProfile(row);
               }}
             >
               Mover despesa
@@ -371,20 +496,24 @@ export function ExpensesPage() {
         <DeleteConfirmation
           row={deleting}
           onCancel={() => {
-            setDeleting(undefined)
-            setFocusRequest((current) => current + 1)
+            setDeleting(undefined);
+            setFocusRequest((current) => current + 1);
           }}
           onConfirm={async () => {
             try {
-              await gateway.deleteExpense(deleting.expense.id)
-              if (editing?.mode === 'edit' && editing.row.expense.id === deleting.expense.id) setEditing(undefined)
-              returnFocus.current = null
-              refresh('Despesa excluída.')
+              await gateway.deleteExpense(deleting.expense.id);
+              if (
+                editing?.mode === "edit" &&
+                editing.row.expense.id === deleting.expense.id
+              )
+                setEditing(undefined);
+              returnFocus.current = null;
+              refresh("Despesa excluída.");
             } catch (error) {
-              setActionError(toFailure(error).message)
+              setActionError(toFailure(error).message);
             }
-            setDeleting(undefined)
-            setFocusRequest((current) => current + 1)
+            setDeleting(undefined);
+            setFocusRequest((current) => current + 1);
           }}
         />
       )}
@@ -400,8 +529,8 @@ export function ExpensesPage() {
           placeholder="Descrição, categoria ou responsável"
           value={search}
           onChange={(event) => {
-            setSearch(event.target.value)
-            setPage(1)
+            setSearch(event.target.value);
+            setPage(1);
           }}
         />
         <Select
@@ -409,20 +538,55 @@ export function ExpensesPage() {
           placeholder="Todas"
           options={(categories.data ?? []).map((category) => ({
             value: category.id,
-            label: category.archived ? `${category.name} (arquivada)` : category.name,
+            label: category.archived
+              ? `${category.name} (arquivada)`
+              : category.name,
             color: category.color,
           }))}
-          value={filters.categoryId ?? ''}
-          onChange={(event) => updateFilters({ ...filters, categoryId: event.target.value || undefined })}
+          value={filters.categoryId ?? ""}
+          onChange={(event) =>
+            updateFilters({
+              ...filters,
+              categoryId: event.target.value || undefined,
+            })
+          }
         />
         <Select
           label="Forma de pagamento"
           placeholder="Todas"
           options={paymentMethodOptions}
-          value={filters.paymentMethod ?? ''}
+          value={filters.paymentMethod ?? ""}
           onChange={(event) => {
-            const value = event.target.value
-            updateFilters({ ...filters, paymentMethod: isPaymentMethod(value) ? value : undefined })
+            const value = event.target.value;
+            const paymentMethod = isPaymentMethod(value) ? value : undefined;
+            const keepsCard =
+              paymentMethod === undefined || paymentMethod === "CREDIT";
+            updateFilters({
+              ...filters,
+              paymentMethod,
+              ...(keepsCard
+                ? {}
+                : { cardId: undefined, withoutCard: undefined }),
+            });
+          }}
+        />
+        <Select
+          label="Cartão"
+          placeholder="Todos"
+          disabled={
+            filters.paymentMethod !== undefined &&
+            filters.paymentMethod !== "CREDIT"
+          }
+          options={cardFilterOptions}
+          value={cardFilterValue}
+          onChange={(event) => {
+            const value = event.target.value;
+            updateFilters({
+              ...filters,
+              cardId:
+                value !== "" && value !== withoutCardValue ? value : undefined,
+              withoutCard: value === withoutCardValue ? true : undefined,
+            });
           }}
         />
         <Select
@@ -431,9 +595,9 @@ export function ExpensesPage() {
           options={statusOptions}
           value={status}
           onChange={(event) => {
-            const value = event.target.value
-            setStatus(value === 'paid' || value === 'pending' ? value : '')
-            setPage(1)
+            const value = event.target.value;
+            setStatus(value === "paid" || value === "pending" ? value : "");
+            setPage(1);
           }}
         />
         <div className="sm:hidden">
@@ -442,8 +606,10 @@ export function ExpensesPage() {
             options={sortOptions}
             value={sort.key}
             onChange={(event) => {
-              const key = sortOptions.find((option) => option.value === event.target.value)?.value
-              if (key) setSort({ key, direction: sort.direction })
+              const key = sortOptions.find(
+                (option) => option.value === event.target.value,
+              )?.value;
+              if (key) setSort({ key, direction: sort.direction });
             }}
           />
         </div>
@@ -451,12 +617,18 @@ export function ExpensesPage() {
           <Select
             label="Ordem"
             options={[
-              { value: 'ascending', label: 'Crescente' },
-              { value: 'descending', label: 'Decrescente' },
+              { value: "ascending", label: "Crescente" },
+              { value: "descending", label: "Decrescente" },
             ]}
             value={sort.direction}
             onChange={(event) =>
-              setSort({ key: sort.key, direction: event.target.value === 'descending' ? 'descending' : 'ascending' })
+              setSort({
+                key: sort.key,
+                direction:
+                  event.target.value === "descending"
+                    ? "descending"
+                    : "ascending",
+              })
             }
           />
         </div>
@@ -471,14 +643,21 @@ export function ExpensesPage() {
           <div className="flex flex-col gap-3" role="status">
             <span className="sr-only">Carregando despesas…</span>
             {[0, 1, 2].map((item) => (
-              <div key={item} className="h-12 animate-pulse rounded-lg bg-muted" aria-hidden="true" />
+              <div
+                key={item}
+                className="h-12 animate-pulse rounded-lg bg-muted"
+                aria-hidden="true"
+              />
             ))}
           </div>
         </Card>
       ) : (
         <>
           <div
-            className={cn('transition-opacity duration-300', expenses.loading && 'opacity-60')}
+            className={cn(
+              "transition-opacity duration-300",
+              expenses.loading && "opacity-60",
+            )}
             aria-busy={expenses.loading || undefined}
           >
             <Table
@@ -487,18 +666,33 @@ export function ExpensesPage() {
               columns={columns}
               rows={pageRows}
               rowKey={rowKey}
-              emptyMessage={filtered ? 'Nenhuma despesa com esses filtros.' : `Nenhuma despesa em ${monthName}.`}
+              emptyMessage={
+                filtered
+                  ? "Nenhuma despesa com esses filtros."
+                  : `Nenhuma despesa em ${monthName}.`
+              }
             />
           </div>
           {pageCount > 1 && (
-            <nav className="flex items-center justify-center gap-4 text-sm" aria-label="Paginação da planilha">
-              <Button variant="secondary" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>
+            <nav
+              className="flex items-center justify-center gap-4 text-sm"
+              aria-label="Paginação da planilha"
+            >
+              <Button
+                variant="secondary"
+                disabled={currentPage === 1}
+                onClick={() => setPage(currentPage - 1)}
+              >
                 Anterior
               </Button>
               <span className="text-muted-foreground" aria-live="polite">
                 Página {currentPage} de {pageCount}
               </span>
-              <Button variant="secondary" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)}>
+              <Button
+                variant="secondary"
+                disabled={currentPage === pageCount}
+                onClick={() => setPage(currentPage + 1)}
+              >
                 Próxima
               </Button>
             </nav>
@@ -506,30 +700,36 @@ export function ExpensesPage() {
         </>
       )}
     </div>
-  )
+  );
 }
 
 const iconButtonClass =
-  'inline-flex size-9 max-sm:size-11 cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none transition-all duration-200 hover:bg-secondary hover:text-primary active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
+  "inline-flex size-9 max-sm:size-11 cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none transition-all duration-200 hover:bg-secondary hover:text-primary active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 function rowKey(row: MonthlyExpense): string {
-  return `${row.expense.id}:${row.installment.number}`
+  return `${row.expense.id}:${row.installment.number}`;
 }
 
 function defaultDateFor(month: string): string {
-  const today = todayIsoDate()
-  return today.startsWith(month) ? today : `${month}-01`
+  const today = todayIsoDate();
+  return today.startsWith(month) ? today : `${month}-01`;
 }
 
 type MonthSummaryProps = {
-  loading: boolean
-  failure: ApiFailure | undefined
-  totals: MonthTotalsValues | undefined
-  onRetry: () => void
-  partial: boolean
-}
+  loading: boolean;
+  failure: ApiFailure | undefined;
+  totals: MonthTotalsValues | undefined;
+  onRetry: () => void;
+  partial: boolean;
+};
 
-function MonthSummary({ loading, failure, totals, onRetry, partial }: MonthSummaryProps) {
+function MonthSummary({
+  loading,
+  failure,
+  totals,
+  onRetry,
+  partial,
+}: MonthSummaryProps) {
   return (
     <Card heading="Resumo do mês">
       {failure ? (
@@ -541,33 +741,41 @@ function MonthSummary({ loading, failure, totals, onRetry, partial }: MonthSumma
           <MonthTotals totals={totals} />
           {partial && (
             <p className="mt-4 text-xs text-muted-foreground">
-              Os totais consideram o mês inteiro, sem a busca e os filtros de categoria, forma de pagamento e status.
+              Os totais consideram o mês inteiro, sem a busca e os filtros de
+              categoria, forma de pagamento e status.
             </p>
           )}
         </>
       )}
     </Card>
-  )
+  );
 }
 
 type DeleteConfirmationProps = {
-  row: MonthlyExpense
-  onCancel: () => void
-  onConfirm: () => Promise<void>
-}
+  row: MonthlyExpense;
+  onCancel: () => void;
+  onConfirm: () => Promise<void>;
+};
 
-function DeleteConfirmation({ row, onCancel, onConfirm }: DeleteConfirmationProps) {
-  const [deleting, setDeleting] = useState(false)
-  const cancelRef = useRef<HTMLButtonElement>(null)
-  const titleId = useId()
-  const textId = useId()
+function DeleteConfirmation({
+  row,
+  onCancel,
+  onConfirm,
+}: DeleteConfirmationProps) {
+  const [deleting, setDeleting] = useState(false);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const titleId = useId();
+  const textId = useId();
 
   useEffect(() => {
-    cancelRef.current?.focus()
-  }, [])
+    cancelRef.current?.focus();
+  }, []);
 
-  const { expense } = row
-  const installments = expense.installmentCount > 1 ? `, com ${expense.installmentCount} parcelas,` : ''
+  const { expense } = row;
+  const installments =
+    expense.installmentCount > 1
+      ? `, com ${expense.installmentCount} parcelas,`
+      : "";
   return (
     <Card
       className="flex animate-in flex-col gap-4 border-destructive/40 p-6 duration-300 fade-in zoom-in-95"
@@ -575,7 +783,7 @@ function DeleteConfirmation({ row, onCancel, onConfirm }: DeleteConfirmationProp
       aria-labelledby={titleId}
       aria-describedby={textId}
       onKeyDown={(event) => {
-        if (event.key === 'Escape' && !deleting) onCancel()
+        if (event.key === "Escape" && !deleting) onCancel();
       }}
     >
       <div className="flex items-start gap-3">
@@ -596,20 +804,25 @@ function DeleteConfirmation({ row, onCancel, onConfirm }: DeleteConfirmationProp
         </div>
       </div>
       <div className="flex flex-wrap justify-end gap-3">
-        <Button ref={cancelRef} variant="secondary" disabled={deleting} onClick={onCancel}>
+        <Button
+          ref={cancelRef}
+          variant="secondary"
+          disabled={deleting}
+          onClick={onCancel}
+        >
           Cancelar
         </Button>
         <Button
           loading={deleting}
           variant="destructive"
           onClick={async () => {
-            setDeleting(true)
-            await onConfirm()
+            setDeleting(true);
+            await onConfirm();
           }}
         >
           Excluir despesa
         </Button>
       </div>
     </Card>
-  )
+  );
 }

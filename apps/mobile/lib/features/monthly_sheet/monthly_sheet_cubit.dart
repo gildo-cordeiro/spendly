@@ -12,38 +12,75 @@ import '../auth/safe_emit.dart';
 enum PaymentStatusFilter { paid, pending }
 
 final class SheetFilters extends Equatable {
-  const SheetFilters({this.categoryId, this.paymentMethod, this.paymentStatus});
+  const SheetFilters({
+    this.categoryId,
+    this.paymentMethod,
+    this.cardId,
+    this.withoutCard = false,
+    this.paymentStatus,
+  });
 
   final String? categoryId;
   final String? paymentMethod;
+  final String? cardId;
+  final bool withoutCard;
   final PaymentStatusFilter? paymentStatus;
 
   bool get any =>
-      categoryId != null || paymentMethod != null || paymentStatus != null;
+      categoryId != null ||
+      paymentMethod != null ||
+      cardId != null ||
+      withoutCard ||
+      paymentStatus != null;
 
-  bool get narrowsSummary =>
-      categoryId != null || paymentMethod != null || paymentStatus != null;
+  bool get narrowsSummary => any;
+
+  bool get usesCardFilter => cardId != null || withoutCard;
 
   SheetFilters withCategory(String? value) => SheetFilters(
     categoryId: value,
     paymentMethod: paymentMethod,
+    cardId: cardId,
+    withoutCard: withoutCard,
     paymentStatus: paymentStatus,
   );
 
-  SheetFilters withPaymentMethod(String? value) => SheetFilters(
-    categoryId: categoryId,
-    paymentMethod: value,
-    paymentStatus: paymentStatus,
-  );
+  SheetFilters withPaymentMethod(String? value) {
+    final keepsCard = value == null || value == 'CREDIT';
+    return SheetFilters(
+      categoryId: categoryId,
+      paymentMethod: value,
+      cardId: keepsCard ? cardId : null,
+      withoutCard: keepsCard && withoutCard,
+      paymentStatus: paymentStatus,
+    );
+  }
+
+  SheetFilters withCard({String? cardId, bool withoutCard = false}) =>
+      SheetFilters(
+        categoryId: categoryId,
+        paymentMethod: paymentMethod,
+        cardId: cardId,
+        withoutCard: withoutCard,
+        paymentStatus: paymentStatus,
+      );
 
   SheetFilters withPaymentStatus(PaymentStatusFilter? value) => SheetFilters(
     categoryId: categoryId,
     paymentMethod: paymentMethod,
+    cardId: cardId,
+    withoutCard: withoutCard,
     paymentStatus: value,
   );
 
   @override
-  List<Object?> get props => [categoryId, paymentMethod, paymentStatus];
+  List<Object?> get props => [
+    categoryId,
+    paymentMethod,
+    cardId,
+    withoutCard,
+    paymentStatus,
+  ];
 }
 
 enum SheetStatus { loading, loaded, failed }
@@ -58,6 +95,7 @@ final class MonthlySheetState extends Equatable {
     this.summary,
     this.summaryError,
     this.categories = const [],
+    this.cards = const [],
     this.updating = const {},
   });
 
@@ -69,6 +107,7 @@ final class MonthlySheetState extends Equatable {
   final MonthlySummary? summary;
   final String? summaryError;
   final List<Category> categories;
+  final List<Card> cards;
   final Set<String> updating;
 
   List<MonthlyExpense> get visibleExpenses => switch (filters.paymentStatus) {
@@ -92,6 +131,7 @@ final class MonthlySheetState extends Equatable {
     summary: summary,
     summaryError: summaryError,
     categories: categories,
+    cards: cards,
     updating: updating ?? this.updating,
   );
 
@@ -105,6 +145,7 @@ final class MonthlySheetState extends Equatable {
     summary,
     summaryError,
     categories,
+    cards,
     updating,
   ];
 }
@@ -128,7 +169,9 @@ class MonthlySheetCubit extends Cubit<MonthlySheetState>
 
   Future<void> applyFilters(SheetFilters filters) {
     if (filters.categoryId == state.filters.categoryId &&
-        filters.paymentMethod == state.filters.paymentMethod) {
+        filters.paymentMethod == state.filters.paymentMethod &&
+        filters.cardId == state.filters.cardId &&
+        filters.withoutCard == state.filters.withoutCard) {
       safeEmit(
         MonthlySheetState(
           month: state.month,
@@ -139,6 +182,7 @@ class MonthlySheetCubit extends Cubit<MonthlySheetState>
           summary: state.summary,
           summaryError: state.summaryError,
           categories: state.categories,
+          cards: state.cards,
           updating: state.updating,
         ),
       );
@@ -186,21 +230,27 @@ class MonthlySheetCubit extends Cubit<MonthlySheetState>
         expenses: sameMonth ? state.expenses : const [],
         summary: sameMonth ? state.summary : null,
         categories: state.categories,
+        cards: state.cards,
         updating: state.updating,
       ),
     );
-    final (expenses, summary, categories) = await (
+    final (expenses, summary, categories, cards) = await (
       _attempt(
         () => _repository.listMonth(
           month,
           categoryId: filters.categoryId,
           paymentMethod: filters.paymentMethod,
+          cardId: filters.cardId,
+          withoutCard: filters.withoutCard,
         ),
       ),
       _attempt(() => _repository.monthlySummary(month)),
       state.categories.isEmpty
           ? _attempt(_repository.listCategories)
           : Future.value((state.categories, null)),
+      state.cards.isEmpty
+          ? _attempt(_repository.listCards)
+          : Future.value((state.cards, null)),
     ).wait;
     if (request != _request) {
       return;
@@ -215,6 +265,7 @@ class MonthlySheetCubit extends Cubit<MonthlySheetState>
         summary: summary.$1 ?? state.summary,
         summaryError: summary.$2?.message,
         categories: categories.$1 ?? state.categories,
+        cards: cards.$1 ?? state.cards,
         updating: state.updating,
       ),
     );

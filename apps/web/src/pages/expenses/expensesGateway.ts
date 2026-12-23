@@ -38,6 +38,8 @@ export type CategoryKind = 'EXPENSE' | 'INCOME'
 export type ExpenseFilters = {
   categoryId?: string
   paymentMethod?: PaymentMethod
+  cardId?: string
+  withoutCard?: boolean
 }
 
 export type ExpensesGateway = {
