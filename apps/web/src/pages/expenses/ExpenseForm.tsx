@@ -81,7 +81,7 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
   const installmentsCount = Number(installmentCount)
   const isInstallmentPurchase = Number.isInteger(installmentsCount) && installmentsCount > 1 && !recurring
   const inProgress = isInstallmentPurchase && Number(firstInstallmentNumber) > 1
-  const usesCard = paymentMethod === 'CREDIT' && !recurring
+  const usesCard = paymentMethod === 'CREDIT'
   const cardOptions = (cards ?? [])
     .filter((card) => !card.archived)
     .map((card) => ({ value: card.id, label: cardLabel(card) }))

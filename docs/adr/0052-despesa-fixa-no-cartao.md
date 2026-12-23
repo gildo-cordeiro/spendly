@@ -21,5 +21,4 @@ do cartão, aplicativos) são fixas por natureza e precisam cair na fatura certa
   parcela paga. Com `THIS`, só a ocorrência editada muda de cartão.
 - Mudar o fechamento ou o vencimento do cartão vale só para as ocorrências geradas depois (ADR 0039).
 - Mover a fixa de perfil continua proibido, então o cartão do molde nunca cruza perfis.
-- Mobile e web não mudam nesta etapa: a UI ainda esconde o cartão quando "Despesa fixa" está marcada, até o
-  design ser aprovado.
+- Mobile e web mostram o campo Cartão também com "Despesa fixa" marcada (design aprovado pelo Gildo em 2026-12-23).

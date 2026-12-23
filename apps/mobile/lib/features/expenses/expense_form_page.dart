@@ -106,7 +106,7 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
 
   bool get _inProgress => _isInstallmentPurchase && _firstInstallmentNumber > 1;
 
-  bool get _usesCard => _paymentMethod == 'CREDIT' && !_recurring;
+  bool get _usesCard => _paymentMethod == 'CREDIT';
 
   bool get _hasPaidInstallments =>
       widget.expense?.installments.any((installment) => installment.paid) ??
