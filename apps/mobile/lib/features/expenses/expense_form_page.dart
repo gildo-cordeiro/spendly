@@ -5,6 +5,7 @@ import 'package:spendly_api/spendly_api.dart';
 
 import '../../app/ui/ui.dart';
 import '../../core/expenses/expense_repository.dart';
+import '../../core/date/reference_month.dart';
 import '../../core/format/date_format.dart';
 import '../../core/notification_import/purchase_draft.dart';
 import '../auth/submission_state.dart';
@@ -96,6 +97,9 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
       widget.expense?.firstInstallmentNumber ?? 1;
   bool _amountIsInstallment = false;
   late bool _recurring = widget.expense?.recurring ?? false;
+  late ReferenceMonth? _recurringUntil = ReferenceMonth.tryParse(
+    widget.expense?.recurringUntil,
+  );
   late String? _cardId = widget.expense?.card?.id;
 
   bool get _isInstallmentPurchase => _installmentCount > 1 && !_recurring;
@@ -154,6 +158,7 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
               : null
           ..recurring = _recurring
           ..recurringScope = scope
+          ..recurringUntil = _recurring ? _recurringUntil?.toApi() : null
           ..cardId = _usesCard
               ? _cardId ??
                     _cardFromDraft(context.read<ExpenseFormCubit>().state.cards)
@@ -441,6 +446,16 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                             })
                           : null,
                     ),
+                    if (_recurring) ...[
+                      gap,
+                      RecurringUntilField(
+                        value: _recurringUntil,
+                        min: ReferenceMonth.fromDate(_date.toDateTime()),
+                        enabled: enabled,
+                        onChanged: (month) =>
+                            setState(() => _recurringUntil = month),
+                      ),
+                    ],
                     const SizedBox(height: SpendlySpacing.xl),
                     SpendlyButton(
                       label: 'Salvar despesa',

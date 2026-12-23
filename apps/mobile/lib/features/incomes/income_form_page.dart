@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendly_api/spendly_api.dart';
 
 import '../../app/ui/ui.dart';
+import '../../core/date/reference_month.dart';
 import '../../core/expenses/expense_repository.dart';
 import '../../core/format/date_format.dart';
 import '../auth/submission_state.dart';
@@ -64,6 +65,9 @@ class _IncomeFormViewState extends State<IncomeFormView> {
   late String? _categoryId = widget.income?.categoryId;
   late Date _date = widget.income?.date ?? widget.initialDate;
   late bool _recurring = widget.income?.recurring ?? false;
+  late ReferenceMonth? _recurringUntil = ReferenceMonth.tryParse(
+    widget.income?.recurringUntil,
+  );
 
   @override
   void dispose() {
@@ -96,7 +100,8 @@ class _IncomeFormViewState extends State<IncomeFormView> {
           ..date = _date
           ..categoryId = _categoryId
           ..recurring = _recurring
-          ..recurringScope = scope,
+          ..recurringScope = scope
+          ..recurringUntil = _recurring ? _recurringUntil?.toApi() : null,
       ),
     );
   }
@@ -203,6 +208,16 @@ class _IncomeFormViewState extends State<IncomeFormView> {
                           ? (value) => setState(() => _recurring = value)
                           : null,
                     ),
+                    if (_recurring) ...[
+                      gap,
+                      RecurringUntilField(
+                        value: _recurringUntil,
+                        min: ReferenceMonth.fromDate(_date.toDateTime()),
+                        enabled: enabled,
+                        onChanged: (month) =>
+                            setState(() => _recurringUntil = month),
+                      ),
+                    ],
                     const SizedBox(height: SpendlySpacing.xl),
                     SpendlyButton(
                       label: 'Salvar receita',
