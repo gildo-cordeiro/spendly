@@ -378,6 +378,8 @@ class ExpensesApi {
   /// * [month] 
   /// * [categoryId] 
   /// * [paymentMethod] 
+  /// * [cardId] 
+  /// * [withoutCard] 
   /// * [profile] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
@@ -392,6 +394,8 @@ class ExpensesApi {
     required String month,
     String? categoryId,
     String? paymentMethod,
+    String? cardId,
+    bool? withoutCard,
     String? profile = 'PERSONAL',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -423,6 +427,8 @@ class ExpensesApi {
       r'month': encodeQueryParameter(_serializers, month, const FullType(String)),
       if (categoryId != null) r'categoryId': encodeQueryParameter(_serializers, categoryId, const FullType(String)),
       if (paymentMethod != null) r'paymentMethod': encodeQueryParameter(_serializers, paymentMethod, const FullType(String)),
+      if (cardId != null) r'cardId': encodeQueryParameter(_serializers, cardId, const FullType(String)),
+      if (withoutCard != null) r'withoutCard': encodeQueryParameter(_serializers, withoutCard, const FullType(bool)),
       if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
     };
 

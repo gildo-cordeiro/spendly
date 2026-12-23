@@ -44,12 +44,16 @@ class ExpenseRepository {
     ReferenceMonth month, {
     String? categoryId,
     String? paymentMethod,
+    String? cardId,
+    bool withoutCard = false,
   }) async {
     final expenses = await _auth.authorized(
       (api, headers) => api.getExpensesApi().listExpenses(
         month: month.toApi(),
         categoryId: categoryId,
         paymentMethod: paymentMethod,
+        cardId: cardId,
+        withoutCard: withoutCard ? true : null,
         profile: _profile,
         headers: headers,
       ),

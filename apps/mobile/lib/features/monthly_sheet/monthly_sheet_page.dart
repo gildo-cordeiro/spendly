@@ -8,6 +8,7 @@ import '../../core/expenses/expense_repository.dart';
 import '../../core/format/date_format.dart';
 import '../../core/format/money_format.dart';
 import '../expenses/expense_actions.dart';
+import '../cards/card_labels.dart';
 import '../expenses/expense_labels.dart';
 import 'monthly_sheet_cubit.dart';
 
@@ -69,6 +70,7 @@ class _MonthlySheetViewState extends State<MonthlySheetView>
     required List<(T?, String)> options,
     required T? selected,
     required ValueChanged<T?> onSelected,
+    Color? Function(T?)? colorOf,
   }) async {
     final choice = await showModalBottomSheet<(T?,)>(
       context: context,
@@ -96,6 +98,9 @@ class _MonthlySheetViewState extends State<MonthlySheetView>
               const SizedBox(height: SpendlySpacing.sm),
               for (final (value, label) in options)
                 ListTile(
+                  leading: colorOf?.call(value) == null
+                      ? null
+                      : _ColorDot(color: colorOf!(value)!),
                   title: Text(label),
                   selected: value == selected,
                   trailing: value == selected ? const Icon(Icons.check) : null,
@@ -259,12 +264,34 @@ typedef _FilterPicker = Future<void> Function<T>({
   required List<(T?, String)> options,
   required T? selected,
   required ValueChanged<T?> onSelected,
+  Color? Function(T?)? colorOf,
 });
 
 const _statusLabels = {
   PaymentStatusFilter.paid: 'Pagas',
   PaymentStatusFilter.pending: 'Pendentes',
 };
+
+const _withoutCardOption = 'none';
+
+Color? _colorFromHex(String hex) {
+  final value = int.tryParse(hex.replaceFirst('#', ''), radix: 16);
+  return value == null ? null : Color(0xFF000000 | value);
+}
+
+class _ColorDot extends StatelessWidget {
+  const _ColorDot({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: DecoratedBox(
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      child: const SizedBox.square(dimension: 12),
+    ),
+  );
+}
 
 class _FilterBar extends StatelessWidget {
   const _FilterBar({
@@ -283,6 +310,10 @@ class _FilterBar extends StatelessWidget {
     final categoryName = [
       for (final category in state.categories)
         if (category.id == filters.categoryId) category.name,
+    ].firstOrNull;
+    final cardName = [
+      for (final card in state.cards)
+        if (card.id == filters.cardId) cardLabel(card),
     ].firstOrNull;
     return Wrap(
       spacing: SpendlySpacing.sm,
@@ -317,6 +348,31 @@ class _FilterBar extends StatelessWidget {
                 onChanged(filters.withPaymentMethod(method)),
           ),
         ),
+        if (filters.paymentMethod == null || filters.paymentMethod == 'CREDIT')
+          _FilterChip(
+            label: 'Cartão',
+            value: filters.withoutCard ? 'Sem cartão' : cardName,
+            onPressed: () => onPick<String>(
+              title: 'Cartão',
+              options: [
+                (null, 'Todos os cartões'),
+                (_withoutCardOption, 'Sem cartão'),
+                for (final card in state.cards) (card.id, cardLabel(card)),
+              ],
+              selected: filters.withoutCard
+                  ? _withoutCardOption
+                  : filters.cardId,
+              colorOf: (id) => state.cards
+                  .where((card) => card.id == id)
+                  .map((card) => _colorFromHex(card.color))
+                  .firstOrNull,
+              onSelected: (id) => onChanged(
+                id == _withoutCardOption
+                    ? filters.withCard(withoutCard: true)
+                    : filters.withCard(cardId: id),
+              ),
+            ),
+          ),
         _FilterChip(
           label: 'Status',
           value: _statusLabels[filters.paymentStatus],

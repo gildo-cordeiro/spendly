@@ -1,6 +1,9 @@
 package app.spendly.api.expense.web
 
+import app.spendly.api.error.ApiException
+import app.spendly.api.error.ErrorCode
 import app.spendly.api.expense.domain.PaymentMethod
+import app.spendly.api.expense.service.CardFilter
 import app.spendly.api.expense.service.ExpenseService
 import app.spendly.api.recurring.service.FixedGeneration
 import app.spendly.api.sharedaccount.domain.Ownership
@@ -47,9 +50,17 @@ internal class ExpenseController(
         @RequestParam month: YearMonth,
         @RequestParam(required = false) categoryId: UUID?,
         @RequestParam(required = false) paymentMethod: PaymentMethod?,
+        @RequestParam(required = false) cardId: UUID?,
+        @RequestParam(required = false) withoutCard: Boolean?,
     ): List<MonthlyExpenseResponse> {
+        if (cardId != null && withoutCard == true) throw ApiException(ErrorCode.VALIDATION_FAILED)
+        val cardFilter = when {
+            cardId != null -> CardFilter.Card(cardId)
+            withoutCard == true -> CardFilter.None
+            else -> null
+        }
         generation.ensureGenerated(owner, month)
-        return responses.ofMonth(expenses.list(owner, month, categoryId, paymentMethod))
+        return responses.ofMonth(expenses.list(owner, month, categoryId, paymentMethod, cardFilter))
     }
 
     @GetMapping(path = ["/daily"], produces = [MediaType.APPLICATION_JSON_VALUE])

@@ -34,3 +34,4 @@ data da compra, então o mês em que a parcela pesa no bolso dependia de um cada
 - O resumo, a planilha e o plano já somam pela data da parcela, então passam a refletir a fatura sem outra mudança.
 - Limite, valor usado e tela de fatura ficam para depois, se o Gildo pedir.
 - Cartão não tem exclusão: só arquivar. Se precisar excluir sem despesas, entra numa evolução.
+- A planilha (web e app) filtra por cartão: `GET /v1/expenses` aceita `cardId` ou `withoutCard=true` (juntos, `VALIDATION_FAILED`); o filtro só aparece com forma de pagamento `CREDIT` ou sem forma escolhida.

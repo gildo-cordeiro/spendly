@@ -91,6 +91,19 @@ describe('planilha de despesas', () => {
     expect(await screen.findByRole('cell', { name: 'Mercado' })).toBeTruthy()
   })
 
+  it('filtra por cartão e por despesas sem cartão', async () => {
+    const gateway = renderPage()
+    await table()
+
+    await waitFor(() => expect(gateway.listCards).toHaveBeenCalled())
+    await chooseOption(screen.getByLabelText('Cartão'), 'none')
+    await waitFor(() => expect(gateway.listExpenses).toHaveBeenLastCalledWith('2026-12', { withoutCard: true }))
+
+    await chooseOption(screen.getByLabelText('Forma de pagamento'), 'PIX')
+    await waitFor(() => expect(gateway.listExpenses).toHaveBeenLastCalledWith('2026-12', { paymentMethod: 'PIX' }))
+    expect(screen.getByLabelText('Cartão').hasAttribute('disabled')).toBe(true)
+  })
+
   it('manda os filtros para a API e busca no texto do mês', async () => {
     const gateway = renderPage()
     await table()

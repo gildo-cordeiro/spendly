@@ -280,6 +280,25 @@ class CardTest(
     }
 
     @Test
+    fun `lista despesas do mes filtradas por cartao ou sem cartao`() {
+        val nubank = createCard(gildo, card("Nubank", closingDay = 25, dueDay = 5)).id()
+        val inter = createCard(gildo, card("Inter", closingDay = 25, dueDay = 5, lastDigits = "9999")).id()
+        val noNubank = createExpense(gildo, nubank, date = "2026-11-10").id()
+        createExpense(gildo, inter, date = "2026-11-10")
+        val semCartao = createExpense(gildo, null, date = "2026-12-20").id()
+
+        fun ids(query: String) = mvc.get("/v1/expenses?month=2026-12$query") { with(asUser(gildo)) }
+            .andReturn().response.contentAsString
+            .let { com.jayway.jsonpath.JsonPath.read<List<String>>(it, "$[*].expense.id") }
+
+        assertThat(ids("&cardId=$nubank")).containsExactly(noNubank.toString())
+        assertThat(ids("&withoutCard=true")).containsExactly(semCartao.toString())
+        assertThat(ids("")).hasSize(3)
+        mvc.get("/v1/expenses?month=2026-12&cardId=$nubank&withoutCard=true") { with(asUser(gildo)) }
+            .andExpect { status { isBadRequest() } }
+    }
+
+    @Test
     fun `pagar fatura de cartao de outro usuario responde NOT_FOUND`() {
         val cardId = createCard(gildo, card("Nubank")).id()
         mvc.post("/v1/cards/$cardId/invoices/2027-01/pay") { with(asUser(other)) }.andExpect { status { isNotFound() } }

@@ -198,7 +198,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **listExpenses**
-> BuiltList<MonthlyExpense> listExpenses(month, categoryId, paymentMethod, profile)
+> BuiltList<MonthlyExpense> listExpenses(month, categoryId, paymentMethod, cardId, withoutCard, profile)
 
 Lista as despesas com parcela vencendo no mês, da compra mais recente para a mais antiga
 
@@ -212,10 +212,12 @@ final api = SpendlyApi().getExpensesApi();
 final String month = 2026-12; // String | 
 final String categoryId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
 final String paymentMethod = paymentMethod_example; // String | 
+final String cardId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final bool withoutCard = true; // bool | 
 final String profile = profile_example; // String | 
 
 try {
-    final response = api.listExpenses(month, categoryId, paymentMethod, profile);
+    final response = api.listExpenses(month, categoryId, paymentMethod, cardId, withoutCard, profile);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling ExpensesApi->listExpenses: $e\n');
@@ -229,6 +231,8 @@ Name | Type | Description  | Notes
  **month** | **String**|  | 
  **categoryId** | **String**|  | [optional] 
  **paymentMethod** | **String**|  | [optional] 
+ **cardId** | **String**|  | [optional] 
+ **withoutCard** | **bool**|  | [optional] 
  **profile** | **String**|  | [optional] [default to 'PERSONAL']
 
 ### Return type
