@@ -42,7 +42,7 @@ implementadas (ver [processo](adr/README.md)).
 | E-mails | Brevo gratuito (300/dia) para verificação, recuperação de senha e convites |
 | Web | React + TypeScript (Vite) no Cloudflare Pages, deploy pelo GitHub Actions |
 | Mobile | Flutter, APK Android gerado no GitHub Actions |
-| Lembretes | Notificações locais no Flutter (`flutter_local_notifications`). Avisos entre o casal por FCM ([ADR 0053](adr/0053-avisos-do-casal-por-fcm.md)) |
+| Lembretes | Notificações locais no Flutter (`flutter_local_notifications`). Avisos entre o casal por FCM ([ADR 0053](adr/0053-avisos-do-casal-por-fcm.md)) e de limite por categoria ([ADR 0055](adr/0055-limite-mensal-por-categoria.md)) |
 | Importação do banco | Android lê notificações de compra do Itaú e do Nubank (serviço nativo próprio) e cria rascunhos para revisar (aparecem no sino do topo, junto com as parcelas que vencem hoje); tudo local. Ver [ADR 0043](adr/0043-importar-despesas-das-notificacoes.md) |
 | IA (MCP) | Servidor MCP em `/mcp` na própria API, com login OAuth reaproveitando as sessões, para lançar e consultar despesas pelo Claude e outras IAs. Ver [ADR 0047](adr/0047-servidor-mcp-e-login-oauth.md) e [mcp.md](mcp.md) |
 | Contratos | OpenAPI gerado pela API em `packages/api-contracts`, de onde saem os clientes Dart e TypeScript |

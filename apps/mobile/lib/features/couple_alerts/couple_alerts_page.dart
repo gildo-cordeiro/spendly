@@ -39,9 +39,10 @@ class _CoupleAlertsView extends StatelessWidget {
     final preferences = state.preferences;
     final hasCouple = state.hasCouple;
     final textTheme = Theme.of(context).textTheme;
-    final active = preferences.enabled && state.permitted;
+    final wantsPush = preferences.enabled || preferences.categoryLimits;
+    final active = wantsPush && state.permitted;
     return Scaffold(
-      appBar: AppBar(title: const Text('Avisos do casal')),
+      appBar: AppBar(title: const Text('Avisos')),
       body: !state.loaded
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -72,7 +73,7 @@ class _CoupleAlertsView extends StatelessWidget {
                   value: preferences.enabled,
                   onChanged: cubit.available ? cubit.setEnabled : null,
                 ),
-                if (preferences.enabled && cubit.available && !state.permitted)
+                if (wantsPush && cubit.available && !state.permitted)
                   Padding(
                     padding: const EdgeInsets.only(bottom: SpendlySpacing.md),
                     child: Align(
@@ -113,6 +114,18 @@ class _CoupleAlertsView extends StatelessWidget {
                   onChanged: preferences.enabled ? cubit.setShowAmount : null,
                 ),
                 const SizedBox(height: SpendlySpacing.md),
+                Text('Limites de categoria', style: textTheme.titleSmall),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Avisar o limite da categoria'),
+                  subtitle: const Text(
+                    'Quando uma categoria com limite chegar a 80% ou estourar, '
+                    'no perfil Pessoal ou no Casal',
+                  ),
+                  value: preferences.categoryLimits,
+                  onChanged: cubit.available ? cubit.setCategoryLimits : null,
+                ),
+                const SizedBox(height: SpendlySpacing.md),
                 if (active)
                   Text(
                     'Este aparelho está pronto para receber os avisos.',
@@ -120,8 +133,8 @@ class _CoupleAlertsView extends StatelessWidget {
                   ),
                 const SizedBox(height: SpendlySpacing.sm),
                 Text(
-                  'Seus próprios lançamentos e tudo do perfil Pessoal nunca '
-                  'geram aviso.',
+                  'Seus próprios lançamentos e tudo do perfil Pessoal não geram '
+                  'aviso do casal.',
                   style: textTheme.bodySmall,
                 ),
               ],

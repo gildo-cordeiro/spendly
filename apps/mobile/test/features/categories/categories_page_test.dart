@@ -94,13 +94,73 @@ void main() {
     expect(find.text('Viagens'), findsOneWidget);
   });
 
+  testWidgets('mostra o uso do limite da categoria', (tester) async {
+    api.on(
+      spending,
+      (_) => (
+        200,
+        [
+          categorySpendingJson(
+            totalCents: 82000,
+            category: categoryJson(monthlyLimitCents: 100000),
+            limit: {
+              'limitCents': 100000,
+              'usedBasisPoints': 8200,
+              'status': 'NEAR_LIMIT',
+            },
+          ),
+          categorySpendingJson(
+            totalCents: 34000,
+            category: categoryJson(
+              id: leisureId,
+              name: 'Lazer',
+              budgetGroup: 'WANTS',
+              monthlyLimitCents: 30000,
+            ),
+            limit: {
+              'limitCents': 30000,
+              'usedBasisPoints': 11333,
+              'status': 'EXCEEDED',
+            },
+          ),
+        ],
+      ),
+    );
+    await pumpPage(tester);
+
+    expect(find.text('82% de R\$ 1.000,00'), findsOneWidget);
+    expect(find.text('Estourou o limite de R\$ 300,00'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsNWidgets(2));
+  });
+
+  testWidgets('salva o limite mensal digitado', (tester) async {
+    api.on('POST /v1/categories', (_) => (201, categoryJson(name: 'Pets')));
+    await pumpPage(tester);
+
+    await tester.tap(find.text('Nova categoria'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, 'Pets');
+    await tester.tap(semanticsLabel('Desejos'));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Limite mensal (opcional)'));
+    await tester.enterText(find.byType(TextFormField).at(1), '50000');
+    await tester.ensureVisible(find.text('Salvar categoria'));
+    await tester.tap(find.text('Salvar categoria'));
+    await tester.pumpAndSettle();
+
+    expect(
+      api.requestsTo('POST /v1/categories').single.data,
+      containsPair('monthlyLimitCents', 50000),
+    );
+  });
+
   testWidgets('cria uma categoria e recarrega a lista', (tester) async {
     api.on('POST /v1/categories', (_) => (201, categoryJson(name: 'Pets')));
     await pumpPage(tester);
 
     await tester.tap(find.text('Nova categoria'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField), 'Pets');
+    await tester.enterText(find.byType(TextFormField).first, 'Pets');
     await tester.tap(semanticsLabel('Desejos'));
     await tester.pump();
     await tester.tap(semanticsLabel('Rosa'));
@@ -183,7 +243,7 @@ void main() {
 
     await tester.tap(find.text('Nova categoria'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField), 'Pets');
+    await tester.enterText(find.byType(TextFormField).first, 'Pets');
     await tester.ensureVisible(find.text('Salvar categoria'));
     await tester.tap(find.text('Salvar categoria'));
     await tester.pumpAndSettle();

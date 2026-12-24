@@ -44,12 +44,14 @@ Map<String, Object?> alertsJson({
   bool incomes = true,
   bool invoices = true,
   bool showAmount = true,
+  bool categoryLimits = true,
 }) => {
   'enabled': enabled,
   'expenses': expenses,
   'incomes': incomes,
   'invoices': invoices,
   'showAmount': showAmount,
+  'categoryLimits': categoryLimits,
 };
 
 void main() {
@@ -97,6 +99,22 @@ void main() {
     final body = api.requestsTo('PUT /v1/account/couple-alerts').single.data;
     expect(body, containsPair('incomes', false));
     expect(body, containsPair('expenses', true));
+  });
+
+  test('desligar o aviso de limite envia categoryLimits', () async {
+    api.on(
+      'PUT /v1/account/couple-alerts',
+      (_) => (200, alertsJson(categoryLimits: false)),
+    );
+    final cubit = build(FakePushMessaging());
+    await cubit.load();
+    await cubit.setCategoryLimits(false);
+
+    expect(cubit.state.preferences.categoryLimits, isFalse);
+    expect(
+      api.requestsTo('PUT /v1/account/couple-alerts').single.data,
+      containsPair('categoryLimits', false),
+    );
   });
 
   test('falha ao salvar volta a preferência anterior', () async {

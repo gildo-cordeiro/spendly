@@ -2,7 +2,7 @@ import type { Category, CategoryRequest } from '@spendly/api-client'
 import { Check } from 'lucide-react'
 import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { ApiError, failureMessages } from '../../api/apiFailure'
-import { Alert, Button, TextInput } from '../../components/ui'
+import { Alert, Button, MoneyInput, TextInput } from '../../components/ui'
 import { useModalBusy } from '../../components/ui/modalBusy'
 import { cn } from '../../lib/cn'
 import { CategoryBadge } from './CategoryBadge'
@@ -18,7 +18,7 @@ import {
 
 const maxName = 50
 
-const fieldNames = ['name', 'color', 'icon', 'budgetGroup', 'kind'] as const
+const fieldNames = ['name', 'color', 'icon', 'budgetGroup', 'kind', 'monthlyLimitCents'] as const
 type FieldName = (typeof fieldNames)[number]
 type FieldErrors = Partial<Record<FieldName, string>>
 
@@ -38,6 +38,7 @@ export function CategoryForm({ category, onSubmit, onCancel }: CategoryFormProps
   const [name, setName] = useState(category?.name ?? '')
   const [kind, setKind] = useState<CategoryKind>(category?.kind ?? 'EXPENSE')
   const [budgetGroup, setBudgetGroup] = useState<BudgetGroup>(category?.budgetGroup ?? 'NEEDS')
+  const [limitCents, setLimitCents] = useState<number | null>(category?.monthlyLimitCents ?? null)
   const [color, setColor] = useState<string>(category?.color ?? categoryColorOptions[0].value)
   const [icon, setIcon] = useState(category?.icon ?? defaultCategoryIcon)
   const [errors, setErrors] = useState<FieldErrors>({})
@@ -69,7 +70,16 @@ export function CategoryForm({ category, onSubmit, onCancel }: CategoryFormProps
     setSubmitting(true)
     try {
       await onSubmit(
-        kind === 'INCOME' ? { name: trimmed, color, icon, kind } : { name: trimmed, color, icon, kind, budgetGroup },
+        kind === 'INCOME'
+          ? { name: trimmed, color, icon, kind }
+          : {
+              name: trimmed,
+              color,
+              icon,
+              kind,
+              budgetGroup,
+              ...(limitCents !== null && limitCents > 0 ? { monthlyLimitCents: limitCents } : {}),
+            },
       )
     } catch (error) {
       setSubmitting(false)
@@ -173,6 +183,16 @@ export function CategoryForm({ category, onSubmit, onCancel }: CategoryFormProps
             ))}
           </div>
         </ChoiceFieldset>
+      )}
+
+      {kind === 'EXPENSE' && (
+        <MoneyInput
+          label="Limite mensal (opcional)"
+          valueCents={limitCents}
+          onChange={setLimitCents}
+          error={errors.monthlyLimitCents}
+          hint="Avisamos no celular quando o gasto chegar a 80% e ao estourar."
+        />
       )}
 
       <ChoiceFieldset legend="Cor" error={errors.color}>

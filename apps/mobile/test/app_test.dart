@@ -219,7 +219,7 @@ void main() {
     expect(context.palette, SpendlyPalette.dark);
   });
 
-  testWidgets('abre Avisos do casal pelas Configurações', (tester) async {
+  testWidgets('abre Avisos pelas Configurações', (tester) async {
     store.token = 'refresh-0';
     api
       ..on(refresh, (_) => (200, tokensJson()))
@@ -234,6 +234,7 @@ void main() {
             'incomes': true,
             'invoices': true,
             'showAmount': true,
+            'categoryLimits': true,
           },
         ),
       );
@@ -245,12 +246,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Configurações'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Avisos do casal'));
+    await tester.tap(find.text('Avisos'));
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
     expect(find.text('Receber avisos do casal'), findsOneWidget);
     expect(find.text('Nova despesa'), findsOneWidget);
+    expect(find.text('Avisar o limite da categoria'), findsOneWidget);
   });
 
   testWidgets('abre com a aparência guardada', (tester) async {

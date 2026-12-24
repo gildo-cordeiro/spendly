@@ -125,6 +125,45 @@ describe('categorias', () => {
     expect(screen.getByRole('button', { name: 'Reativar Presentes' })).toBeTruthy()
   })
 
+  it('mostra o uso do limite na linha e no quadro de limites do mês', async () => {
+    renderPage(
+      categoryGateway({
+        categorySpending: vi.fn(async () => [
+          {
+            category: { ...leisure, monthlyLimitCents: 30000 },
+            totalCents: 34000,
+            limit: { limitCents: 30000, usedBasisPoints: 11333, status: 'EXCEEDED' as const },
+          },
+          {
+            category: { ...food, monthlyLimitCents: 100000 },
+            totalCents: 82000,
+            limit: { limitCents: 100000, usedBasisPoints: 8200, status: 'NEAR_LIMIT' as const },
+          },
+        ]),
+      }),
+    )
+
+    const overview = await screen.findByRole('region', { name: 'Limites do mês' })
+    expect(within(overview).getByText('2 categorias perto do limite ou acima dele.')).toBeTruthy()
+    expect(within(overview).getByText('R$ 40,00 acima')).toBeTruthy()
+    expect(within(overview).getByText('R$ 180,00')).toBeTruthy()
+    expect(within(section('Desejos')).getByText('Estourou o limite de R$ 300,00')).toBeTruthy()
+    expect(within(section('Necessidades')).getByText('82% de R$ 1.000,00')).toBeTruthy()
+    expect(screen.getAllByRole('progressbar', { name: 'Uso do limite da categoria' }).length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('envia o limite mensal digitado ao criar a categoria', async () => {
+    const gateway = renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Nova categoria' }))
+    const form = await screen.findByRole('form', { name: 'Nova categoria' })
+    fireEvent.change(within(form).getByLabelText('Nome'), { target: { value: 'Pets' } })
+    fireEvent.change(within(form).getByLabelText('Limite mensal (opcional)'), { target: { value: '50000' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar categoria' }))
+
+    await waitFor(() => expect(gateway.createCategory).toHaveBeenCalled())
+    expect(vi.mocked(gateway.createCategory).mock.calls[0][0].monthlyLimitCents).toBe(50000)
+  })
+
   it('diz que o gasto está indisponível quando ele falha, sem confundir com sem gastos', async () => {
     renderPage(
       categoryGateway({

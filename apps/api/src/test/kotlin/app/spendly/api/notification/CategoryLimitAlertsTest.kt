@@ -104,7 +104,7 @@ class CategoryLimitAlertsTest(
 
         expense(jennifer, "COUPLE", category, 9_000)
 
-        assertEquals(setOf("token-gildo", "token-jennifer"), push.sent.map { it.first }.toSet())
+        assertEquals(listOf("token-gildo", "token-jennifer"), limitPushes().map { it.first }.sorted())
     }
 
     @Test
@@ -115,7 +115,7 @@ class CategoryLimitAlertsTest(
 
         expense(gildo, "COUPLE", category, 9_000)
 
-        assertEquals(listOf("token-gildo"), push.sent.map { it.first })
+        assertEquals(listOf("token-gildo"), limitPushes().map { it.first })
     }
 
     @Test
@@ -199,6 +199,8 @@ class CategoryLimitAlertsTest(
             jsonPath("$.monthlyLimitCents") { doesNotExist() }
         }
     }
+
+    private fun limitPushes() = push.sent.filter { it.second.title.contains("limite") }
 
     private fun limitedCategory(user: UUID, profile: String, limitCents: Long): UUID {
         val id = categoryId(user, profile, "Moradia")
