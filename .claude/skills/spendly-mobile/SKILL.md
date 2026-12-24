@@ -47,7 +47,7 @@ exibe, ordena, filtra e valida formato (campo obrigatório, valor positivo, núm
 Navegação inferior com três destinos: Tarefas (esquerda, registro rápido de despesas),
 Resumo (centro, destino padrão) e Planilha mensal (direita, todas as despesas do mês com
 filtros, pagamentos e parcelas). Mês e ano sempre visíveis, com navegação entre meses.
-O Resumo mostra o teto de gastos, as receitas e os indicadores 50/30/20, tudo
+O Resumo segue a especificação funcional (doc "Tela Resumo"): orçamento do mês, receitas e despesas, atenção neste mês, mascote e compromissos do próximo mês, tudo
 vindo da API; a tela Planejamento (aberta pelo Resumo) edita os percentuais do 50/30/20 (renda = soma das receitas) e as receitas.
 Formulário de despesa compacto. Trate carregamento, vazio, erro, rede lenta/offline e sucesso.
 
