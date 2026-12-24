@@ -5,12 +5,15 @@ import app.spendly.api.category.domain.Category
 import app.spendly.api.category.domain.CategoryDetails
 import app.spendly.api.category.domain.CategoryKind
 import app.spendly.api.category.service.CategorySpending
+import app.spendly.api.category.service.LimitStatus
+import app.spendly.api.category.service.LimitUsage
 import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Pattern
+import jakarta.validation.constraints.Positive
 import jakarta.validation.constraints.Size
 import java.util.UUID
 
@@ -30,6 +33,9 @@ data class CategoryRequest(
     val budgetGroup: BudgetGroup?,
     @field:Schema(description = "Tipo da categoria; sem ele, é de despesa. Não muda depois de criada")
     val kind: CategoryKind?,
+    @field:Positive
+    @field:Schema(description = "Limite de gasto mensal em centavos; só em categoria de despesa, sem ele não há limite")
+    val monthlyLimitCents: Long? = null,
 ) {
     fun toDetails(existingKind: CategoryKind? = null): CategoryDetails {
         if (existingKind != null && kind != null && kind != existingKind) throw ApiException(ErrorCode.VALIDATION_FAILED)
@@ -38,7 +44,8 @@ data class CategoryRequest(
             CategoryKind.INCOME -> BudgetGroup.UNCLASSIFIED
             CategoryKind.EXPENSE -> budgetGroup ?: throw ApiException(ErrorCode.VALIDATION_FAILED)
         }
-        return CategoryDetails.normalized(name!!, color!!, icon!!, group, resolvedKind)
+        val limit = monthlyLimitCents?.takeIf { resolvedKind == CategoryKind.EXPENSE }
+        return CategoryDetails.normalized(name!!, color!!, icon!!, group, resolvedKind, limit)
     }
 }
 
@@ -46,10 +53,26 @@ data class CategoryRequest(
 data class CategorySpendingResponse(
     val category: CategoryResponse,
     @field:Schema(description = "Soma das parcelas da categoria que vencem no mês, em centavos") val totalCents: Long,
+    @field:Schema(description = "Uso do limite mensal; ausente quando a categoria não tem limite") val limit: CategoryLimitResponse?,
 ) {
     companion object {
-        fun from(spending: CategorySpending) =
-            CategorySpendingResponse(CategoryResponse.from(spending.category), spending.totalCents)
+        fun from(spending: CategorySpending) = CategorySpendingResponse(
+            CategoryResponse.from(spending.category),
+            spending.totalCents,
+            spending.limit?.let(CategoryLimitResponse::from),
+        )
+    }
+}
+
+@Schema(name = "CategoryLimit")
+data class CategoryLimitResponse(
+    @field:Schema(description = "Limite mensal em centavos") val limitCents: Long,
+    @field:Schema(description = "Parte do limite usada em pontos-base (10000 = 100%)") val usedBasisPoints: Long,
+    @field:Schema(description = "ON_TRACK até 80% usado, NEAR_LIMIT de 80% a 100%, EXCEEDED acima do limite")
+    val status: LimitStatus,
+) {
+    companion object {
+        fun from(usage: LimitUsage) = CategoryLimitResponse(usage.limitCents, usage.usedBasisPoints, usage.status)
     }
 }
 
@@ -62,6 +85,8 @@ data class CategoryResponse(
     val budgetGroup: BudgetGroup,
     val kind: CategoryKind,
     val archived: Boolean,
+    @field:Schema(description = "Limite de gasto mensal em centavos; ausente se a categoria não tem limite")
+    val monthlyLimitCents: Long?,
 ) {
     companion object {
         fun from(category: Category) = CategoryResponse(
@@ -72,6 +97,7 @@ data class CategoryResponse(
             category.budgetGroup,
             category.kind,
             category.isArchived,
+            category.monthlyLimitCents,
         )
     }
 }

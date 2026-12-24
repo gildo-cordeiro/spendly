@@ -45,6 +45,8 @@ data class CoupleAlertsResponse(
     val invoices: Boolean,
     @field:Schema(description = "Mostrar o valor no texto do aviso")
     val showAmount: Boolean,
+    @field:Schema(description = "Avisar quando uma categoria com limite chegar a 80% ou estourar")
+    val categoryLimits: Boolean,
 )
 
 data class CoupleAlertsRequest(
@@ -53,10 +55,11 @@ data class CoupleAlertsRequest(
     @field:NotNull val incomes: Boolean?,
     @field:NotNull val invoices: Boolean?,
     @field:NotNull val showAmount: Boolean?,
+    val categoryLimits: Boolean? = null,
 )
 
 private fun CoupleAlertPreferences.toResponse() =
-    CoupleAlertsResponse(enabled, expenses, incomes, invoices, showAmount)
+    CoupleAlertsResponse(enabled, expenses, incomes, invoices, showAmount, categoryLimits)
 
 @RestController
 @RequestMapping("/account")
@@ -88,8 +91,9 @@ internal class CoupleAlertsController(private val alerts: DeviceAlertService) {
 
     @PutMapping("/couple-alerts", consumes = [MediaType.APPLICATION_JSON_VALUE], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(operationId = "updateCoupleAlerts", summary = "Altera as preferências dos avisos do casal")
-    fun update(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody request: CoupleAlertsRequest): CoupleAlertsResponse =
-        alerts.change(
+    fun update(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody request: CoupleAlertsRequest): CoupleAlertsResponse {
+        val current = alerts.preferences(jwt.userId)
+        return alerts.change(
             jwt.userId,
             CoupleAlertPreferences(
                 enabled = request.enabled!!,
@@ -97,6 +101,8 @@ internal class CoupleAlertsController(private val alerts: DeviceAlertService) {
                 incomes = request.incomes!!,
                 invoices = request.invoices!!,
                 showAmount = request.showAmount!!,
+                categoryLimits = request.categoryLimits ?: current.categoryLimits,
             ),
         ).toResponse()
+    }
 }

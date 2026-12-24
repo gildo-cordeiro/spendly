@@ -1,0 +1,36 @@
+name: tmp-contract-332
+
+on:
+  push:
+    branches: [feat/332-limite-por-categoria]
+    paths: [.github/workflows/tmp-contract-332.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: dart-lang/setup-dart@v1
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Build e testes da API
+        working-directory: apps/api
+        run: |
+          for attempt in 1 2 3; do ./gradlew build && exit 0; sleep 60; done; exit 1
+      - name: Gerar clientes
+        run: packages/api-contracts/generate.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: contrato
+          path: packages/api-contracts

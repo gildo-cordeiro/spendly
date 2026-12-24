@@ -17,6 +17,7 @@ import app.spendly.api.expense.repository.ExpenseFilters
 import app.spendly.api.expense.repository.ExpenseInstallmentRepository
 import app.spendly.api.expense.repository.ExpenseRepository
 import app.spendly.api.notification.service.CoupleActivity
+import app.spendly.api.notification.service.CategoryLimitAlerter
 import app.spendly.api.notification.service.CoupleActivityRecorder
 import app.spendly.api.recurring.service.FixedExpenseService
 import app.spendly.api.sharedaccount.domain.Ownership
@@ -43,6 +44,7 @@ class ExpenseService(
     private val categoryService: CategoryService,
     private val profiles: ProfileResolver,
     private val coupleActivity: CoupleActivityRecorder,
+    private val limitAlerts: CategoryLimitAlerter,
 ) {
 
     @Transactional(readOnly = true)
@@ -97,6 +99,7 @@ class ExpenseService(
         owner.sharedAccountId?.let {
             coupleActivity.record(CoupleActivity.ExpenseAdded(owner.userId, it, details.description, details.amountCents))
         }
+        limitAlerts.checkAfterCommit(expense.categoryId)
         return expense
     }
 
@@ -119,6 +122,7 @@ class ExpenseService(
         expense.update(details, Instant.now())
         if (replanned) createInstallments(expense, owner)
         fixedExpenses.sync(owner, expense, details.recurring, details.recurringScope, details.recurringUntil)
+        limitAlerts.checkAfterCommit(expense.categoryId)
         return expense
     }
 
@@ -143,6 +147,7 @@ class ExpenseService(
         }
         expense.moveTo(target.sharedAccountId, newCategoryId, newCardId, Instant.now())
         if (replanned) createInstallments(expense, target)
+        limitAlerts.checkAfterCommit(expense.categoryId)
         return expense
     }
 

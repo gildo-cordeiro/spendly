@@ -79,3 +79,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0051](0051-data-limite-da-despesa-fixa.md) | Data limite opcional (mês) para a despesa fixa parar de repetir | Aceita |
 | [0052](0052-despesa-fixa-no-cartao.md) | Despesa fixa aceita cartão de crédito e cada mês cai na fatura certa | Aceita |
 | [0053](0053-avisos-do-casal-por-fcm.md) | Avisos do casal no celular pelo FCM, com preferências por usuário | Aceita |
+| [0055](0055-limite-mensal-por-categoria.md) | Limite mensal opcional por categoria, com aviso em 80% e ao estourar | Aceita |
