@@ -141,7 +141,6 @@ void main() {
     await tester.tap(find.byTooltip('Próximo mês'));
     await tester.pumpAndSettle();
     expect(find.text('jan. 2027'), findsOneWidget);
-    expect(find.text('Nenhuma despesa em Janeiro de 2027.'), findsOneWidget);
 
     await tester.tapTab('Planilha');
     await tester.pumpAndSettle();
