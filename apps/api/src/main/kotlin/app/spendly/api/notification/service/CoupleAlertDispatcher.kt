@@ -13,6 +13,7 @@ import java.text.NumberFormat
 import java.util.Locale
 import java.util.UUID
 import org.slf4j.LoggerFactory
+import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Component
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.TransactionDefinition
@@ -46,7 +47,7 @@ class CoupleAlertDispatcher(
     private fun deliver(activities: List<CoupleActivity>) {
         activities.groupBy { it.sharedAccountId to it.actorId }.forEach { (key, group) ->
             val (sharedAccountId, actorId) = key
-            val actorName = users.findById(actorId).map { it.name.substringBefore(' ') }.orElse("Seu par")
+            val actorName = users.findByIdOrNull(actorId)?.name?.substringBefore(' ') ?: "Seu par"
             val recipients = members.findBySharedAccountIdOrderByJoinedAt(sharedAccountId)
                 .map { it.userId }
                 .filter { it != actorId }

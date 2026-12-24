@@ -28,7 +28,10 @@ data class DeviceTokenRequest(
     @field:Size(max = 4096)
     @field:Schema(description = "Token de registro do aparelho no FCM")
     val token: String?,
-)
+) {
+
+    override fun toString() = "DeviceTokenRequest[token=***]"
+}
 
 @Schema(name = "CoupleAlerts")
 data class CoupleAlertsResponse(

@@ -113,6 +113,7 @@ class _SpendlyViewState extends State<_SpendlyView> {
   StreamSubscription<void>? _coupleTaps;
   final _coupleOpens = StreamController<void>.broadcast();
   var _coupleTapPending = false;
+  var _coupleOpenWanted = false;
   var _reviewTapPending = false;
   var _reminderTapPending = false;
 
@@ -166,6 +167,7 @@ class _SpendlyViewState extends State<_SpendlyView> {
       return;
     }
     _coupleTapPending = false;
+    _coupleOpenWanted = true;
     _navigatorKey.currentState?.popUntil((route) => route.isFirst);
     _coupleOpens.add(null);
   }
@@ -223,7 +225,7 @@ class _SpendlyViewState extends State<_SpendlyView> {
             unawaited(context.read<CoupleAlertsService>().sync());
           }
           if (state is SignedIn && _coupleTapPending) {
-            WidgetsBinding.instance.addPostFrameCallback((_) => _openCouple());
+            _openCouple();
           }
           if (state is SignedIn && _reminderTapPending) {
             _openExpenseFromReminder();
@@ -248,13 +250,23 @@ class _SpendlyViewState extends State<_SpendlyView> {
             )..load(),
             child: _CoupleOpenListener(
               opens: _coupleOpens.stream,
+              consumeWanted: () {
+                final wanted = _coupleOpenWanted;
+                _coupleOpenWanted = false;
+                return wanted;
+              },
               child: HomeShell(
                 initialMonth: widget.initialMonth,
                 user: user,
                 onSignOut: () {
                   final alerts = context.read<CoupleAlertsService>();
                   final session = context.read<SessionCubit>();
-                  unawaited(alerts.disconnect().then((_) => session.signOut()));
+                  unawaited(
+                    alerts
+                        .disconnect()
+                        .timeout(const Duration(seconds: 3), onTimeout: () {})
+                        .then((_) => session.signOut()),
+                  );
                 },
                 notificationImport: widget.notificationImport,
               ),
@@ -267,9 +279,14 @@ class _SpendlyViewState extends State<_SpendlyView> {
 }
 
 class _CoupleOpenListener extends StatefulWidget {
-  const _CoupleOpenListener({required this.opens, required this.child});
+  const _CoupleOpenListener({
+    required this.opens,
+    required this.consumeWanted,
+    required this.child,
+  });
 
   final Stream<void> opens;
+  final bool Function() consumeWanted;
   final Widget child;
 
   @override
@@ -283,9 +300,12 @@ class _CoupleOpenListenerState extends State<_CoupleOpenListener> {
   void initState() {
     super.initState();
     final profile = context.read<ProfileCubit>();
-    _subscription = widget.opens.listen(
-      (_) => unawaited(profile.load(selectCouple: true)),
-    );
+    void open() {
+      if (widget.consumeWanted()) unawaited(profile.load(selectCouple: true));
+    }
+
+    _subscription = widget.opens.listen((_) => open());
+    open();
   }
 
   @override

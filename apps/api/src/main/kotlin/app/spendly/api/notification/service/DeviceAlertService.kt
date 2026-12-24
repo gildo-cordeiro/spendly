@@ -2,7 +2,6 @@ package app.spendly.api.notification.service
 
 import app.spendly.api.notification.domain.CoupleAlertPreferences
 import app.spendly.api.notification.domain.CoupleAlertSettings
-import app.spendly.api.notification.domain.DeviceToken
 import app.spendly.api.notification.repository.CoupleAlertSettingsRepository
 import app.spendly.api.notification.repository.DeviceTokenRepository
 import java.time.Instant
@@ -18,8 +17,7 @@ class DeviceAlertService(
 
     @Transactional
     fun register(userId: UUID, token: String) {
-        tokens.deleteByToken(token)
-        tokens.save(DeviceToken(userId, token, Instant.now()))
+        tokens.upsert(UUID.randomUUID(), userId, token, Instant.now())
     }
 
     @Transactional

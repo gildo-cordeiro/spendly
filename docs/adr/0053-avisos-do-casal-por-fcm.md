@@ -41,4 +41,7 @@ aprovou o desenho em 2026-12-24.
 
 - Cada aparelho precisa do APK novo e da permissão de notificações do Android 13+.
 - Os avisos de despesas geradas sozinhas (fixas do mês) não existem; só o que uma pessoa lança.
+- O envio dentro da requisição segura a conexão do banco até o fim do envio (no máximo alguns segundos com o FCM
+  lento) e atrasa quem lança; troca consciente por causa da CPU do Cloud Run e do pool pequeno só com 2 usuários.
+- Com o valor ligado (padrão), descrição e valor aparecem na tela de bloqueio do par.
 - O texto do aviso passa pelo Google. Por isso há a opção de esconder o valor.

@@ -59,6 +59,13 @@ class CoupleAlertsCubit extends Cubit<CoupleAlertsState> {
       );
     } on ApiFailure catch (failure) {
       emit(state.copyWith(loaded: true, message: failure.message));
+    } on Exception {
+      emit(
+        state.copyWith(
+          loaded: true,
+          message: 'Não foi possível carregar os avisos. Tente de novo.',
+        ),
+      );
     }
   }
 
@@ -76,6 +83,13 @@ class CoupleAlertsCubit extends Cubit<CoupleAlertsState> {
       );
     } on ApiFailure catch (failure) {
       emit(state.copyWith(message: failure.message));
+    } on Exception {
+      emit(
+        state.copyWith(
+          permitted: false,
+          message: 'Não foi possível ligar as notificações neste aparelho.',
+        ),
+      );
     }
   }
 

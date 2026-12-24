@@ -106,7 +106,7 @@ class _CoupleAlertsView extends StatelessWidget {
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Mostrar o valor no aviso'),
                   subtitle: const Text(
-                    'Desligado: "Jennifer lançou uma despesa"',
+                    'Desligado: "Seu par lançou uma despesa"',
                   ),
                   value: preferences.showAmount,
                   onChanged: preferences.enabled ? cubit.setShowAmount : null,
