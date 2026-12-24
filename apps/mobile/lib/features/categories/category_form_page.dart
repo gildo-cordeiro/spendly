@@ -286,9 +286,8 @@ class _CategoryFormViewState extends State<CategoryFormView> {
                         initialCents: _limitCents,
                         errorText: fieldErrors['monthlyLimitCents'],
                         enabled: enabled,
-                        onChanged: (cents) => _limitCents = cents == 0
-                            ? null
-                            : cents,
+                        onChanged: (cents) =>
+                            _limitCents = cents == 0 ? null : cents,
                       ),
                       Padding(
                         padding: const EdgeInsets.only(top: SpendlySpacing.xs),
