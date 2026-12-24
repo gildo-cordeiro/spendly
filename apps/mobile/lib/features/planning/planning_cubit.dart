@@ -18,6 +18,7 @@ final class PlanningState extends Equatable {
     this.revision = 0,
     this.plan,
     this.incomes = const [],
+    this.forecast,
     this.busy = false,
     this.message,
     this.error = false,
@@ -30,6 +31,9 @@ final class PlanningState extends Equatable {
   final int revision;
   final MonthlyPlan? plan;
   final List<Income> incomes;
+
+  /// Previsão de fechamento do mês; nula se o resumo não pôde ser carregado.
+  final MonthEndForecast? forecast;
   final bool busy;
   final String? message;
   final bool error;
@@ -39,6 +43,7 @@ final class PlanningState extends Equatable {
     int? revision,
     MonthlyPlan? plan,
     List<Income>? incomes,
+    MonthEndForecast? forecast,
     bool? busy,
     String? message,
     bool error = false,
@@ -51,6 +56,7 @@ final class PlanningState extends Equatable {
       revision: revision ?? this.revision,
       plan: clearPlan ? null : plan ?? this.plan,
       incomes: incomes ?? this.incomes,
+      forecast: forecast ?? this.forecast,
       busy: busy ?? this.busy,
       message: clearMessage ? null : message ?? this.message,
       error: error,
@@ -64,6 +70,7 @@ final class PlanningState extends Equatable {
     revision,
     plan,
     incomes,
+    forecast,
     busy,
     message,
     error,
@@ -102,6 +109,7 @@ class PlanningCubit extends Cubit<PlanningState> with SafeEmit<PlanningState> {
       final month = state.month;
       final plan = await _repository.monthlyPlan(month);
       final incomes = await _repository.listIncomes(month);
+      final forecast = await _loadForecast(month);
       safeEmit(
         PlanningState(
           month: month,
@@ -109,6 +117,7 @@ class PlanningCubit extends Cubit<PlanningState> with SafeEmit<PlanningState> {
           revision: state.revision + 1,
           plan: plan,
           incomes: incomes,
+          forecast: forecast,
         ),
       );
     } on ApiFailure catch (failure) {
@@ -119,6 +128,14 @@ class PlanningCubit extends Cubit<PlanningState> with SafeEmit<PlanningState> {
           error: true,
         ),
       );
+    }
+  }
+
+  Future<MonthEndForecast?> _loadForecast(ReferenceMonth month) async {
+    try {
+      return (await _repository.monthlySummary(month)).forecast;
+    } on ApiFailure {
+      return null;
     }
   }
 

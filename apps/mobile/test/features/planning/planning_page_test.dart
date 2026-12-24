@@ -43,6 +43,43 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('mostra a previsão do saldo do fim do mês com o que ainda vence', (
+    tester,
+  ) async {
+    api.on(
+      'GET /v1/summaries/2026-12',
+      (_) => (
+        200,
+        summaryJson(
+          forecast: {
+            'incomeCents': 100000,
+            'spentCents': 80000,
+            'upcomingInstallmentsCents': 20000,
+            'upcomingFixedCents': 10000,
+            'balanceCents': -10000,
+            'upcoming': [
+              {
+                'expenseId': 'e0000000-0000-4000-8000-000000000001',
+                'description': 'Aluguel',
+                'category': categoryJson(),
+                'amountCents': 10000,
+                'dueDate': '2026-12-28',
+                'fixed': true,
+              },
+            ],
+          },
+        ),
+      ),
+    );
+
+    await pumpPage(tester);
+
+    expect(find.text('Previsão do mês'), findsOneWidget);
+    expect(find.text('-R\$ 100,00'), findsOneWidget);
+    expect(find.textContaining('Previsto faltar R\$ 100,00'), findsOneWidget);
+    expect(find.text('28/12 Aluguel (fixa)'), findsOneWidget);
+  });
+
   testWidgets('mostra renda e teto vindos da API e salva o 50/30/20 padrão', (
     tester,
   ) async {
