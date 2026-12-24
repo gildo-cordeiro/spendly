@@ -16,12 +16,14 @@ import app.spendly.api.income.repository.IncomeRepository
 import app.spendly.api.user.repository.UserRepository
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.ZoneId
 import java.util.UUID
 import org.springframework.data.domain.PageRequest
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 private const val UPCOMING_LIMIT = 10
+private val SPENDLY_ZONE = ZoneId.of("America/Sao_Paulo")
 private const val FULL_SHARE_BASIS_POINTS = 10_000L
 
 data class MonthlySummary(
@@ -37,8 +39,21 @@ data class MonthlySummary(
     val budget: BudgetStatus?,
     val nextMonthInstallments: NextMonthInstallments,
     val nextMonthRecurring: NextMonthRecurring,
+    val forecast: MonthEndForecast,
 ) {
     val committedCents: Long get() = nextMonthInstallments.totalCents + nextMonthRecurring.totalCents
+}
+
+data class ForecastItem(val expense: Expense, val category: Category, val installment: ExpenseInstallment, val fixed: Boolean)
+
+data class MonthEndForecast(
+    val incomeCents: Long,
+    val spentCents: Long,
+    val upcomingInstallmentsCents: Long,
+    val upcomingFixedCents: Long,
+    val upcoming: List<ForecastItem>,
+) {
+    val balanceCents: Long get() = incomeCents - spentCents - upcomingInstallmentsCents - upcomingFixedCents
 }
 
 data class NextMonthRecurring(val totalCents: Long, val items: List<RecurringCommitment>)
@@ -76,7 +91,7 @@ class MonthlySummaryService(
 ) {
 
     @Transactional(readOnly = true)
-    fun summarize(owner: Ownership, month: YearMonth): MonthlySummary {
+    fun summarize(owner: Ownership, month: YearMonth, today: LocalDate = LocalDate.now(SPENDLY_ZONE)): MonthlySummary {
         val due = installments.findDueBetween(owner, month.atDay(1), month.atEndOfMonth())
         val upcoming = installments.findUpcomingPending(
             owner,
@@ -117,6 +132,30 @@ class MonthlySummaryService(
             budget = spendingCeiling(owner, month, income, byGroup),
             nextMonthInstallments = nextMonthInstallments(owner, month.plusMonths(1)),
             nextMonthRecurring = nextMonthRecurring(owner, month.plusMonths(1)),
+            forecast = forecast(income, due, expensesById, categoriesById, today),
+        )
+    }
+
+    private fun forecast(
+        incomeCents: Long,
+        due: List<ExpenseInstallment>,
+        expensesById: Map<UUID, Expense>,
+        categoriesById: Map<UUID, Category>,
+        today: LocalDate,
+    ): MonthEndForecast {
+        val (upcoming, spent) = due.partition { !it.isPaid && it.dueDate.isAfter(today) }
+        val items = upcoming
+            .map {
+                val expense = expensesById.getValue(it.expenseId)
+                ForecastItem(expense, categoriesById.getValue(expense.categoryId), it, expense.recurringExpenseId != null)
+            }
+            .sortedWith(compareBy({ it.installment.dueDate }, { it.expense.description.lowercase() }))
+        return MonthEndForecast(
+            incomeCents = incomeCents,
+            spentCents = spent.sumOf { it.amountCents },
+            upcomingInstallmentsCents = items.filter { !it.fixed }.sumOf { it.installment.amountCents },
+            upcomingFixedCents = items.filter { it.fixed }.sumOf { it.installment.amountCents },
+            upcoming = items,
         )
     }
 

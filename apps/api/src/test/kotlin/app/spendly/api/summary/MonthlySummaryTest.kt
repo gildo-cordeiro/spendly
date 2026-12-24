@@ -205,6 +205,32 @@ class MonthlySummaryTest(
     }
 
     @Test
+    fun `previsao do mes separa o que ja venceu do que ainda vence`() {
+        mvc.post("/v1/incomes") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"description": "Salário", "amountCents": 400000, "date": "2099-03-05"}"""
+        }.andExpect { status { isCreated() } }
+        create(gildo, "Lazer", "Cinema", 30000, "2099-03-10")
+        create(gildo, "Lazer", "Passagem", 100000, "2000-03-10")
+
+        summary(gildo, "2099-03").andExpect {
+            jsonPath("$.forecast.incomeCents") { value(400000) }
+            jsonPath("$.forecast.spentCents") { value(0) }
+            jsonPath("$.forecast.upcomingInstallmentsCents") { value(30000) }
+            jsonPath("$.forecast.upcomingFixedCents") { value(0) }
+            jsonPath("$.forecast.balanceCents") { value(370000) }
+            jsonPath("$.forecast.upcoming[0].description") { value("Cinema") }
+            jsonPath("$.forecast.upcoming[0].fixed") { value(false) }
+        }
+        summary(gildo, "2000-03").andExpect {
+            jsonPath("$.forecast.spentCents") { value(100000) }
+            jsonPath("$.forecast.upcoming") { value(empty<Any>()) }
+            jsonPath("$.forecast.balanceCents") { value(-100000) }
+        }
+    }
+
+    @Test
     fun `teto de gastos e necessidades mais desejos sobre as receitas do mes, sem a poupanca`() {
         create(gildo, "Moradia", "Aluguel", 150000, "2026-12-05")
         create(gildo, "Investimentos", "CDB", 20000, "2026-12-06")
