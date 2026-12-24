@@ -71,6 +71,8 @@ class _$CategoryLimit extends CategoryLimit {
   @override
   final int limitCents;
   @override
+  final int remainingCents;
+  @override
   final CategoryLimitStatusEnum status;
   @override
   final int usedBasisPoints;
@@ -80,6 +82,7 @@ class _$CategoryLimit extends CategoryLimit {
 
   _$CategoryLimit._(
       {required this.limitCents,
+      required this.remainingCents,
       required this.status,
       required this.usedBasisPoints})
       : super._();
@@ -95,6 +98,7 @@ class _$CategoryLimit extends CategoryLimit {
     if (identical(other, this)) return true;
     return other is CategoryLimit &&
         limitCents == other.limitCents &&
+        remainingCents == other.remainingCents &&
         status == other.status &&
         usedBasisPoints == other.usedBasisPoints;
   }
@@ -103,6 +107,7 @@ class _$CategoryLimit extends CategoryLimit {
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, limitCents.hashCode);
+    _$hash = $jc(_$hash, remainingCents.hashCode);
     _$hash = $jc(_$hash, status.hashCode);
     _$hash = $jc(_$hash, usedBasisPoints.hashCode);
     _$hash = $jf(_$hash);
@@ -113,6 +118,7 @@ class _$CategoryLimit extends CategoryLimit {
   String toString() {
     return (newBuiltValueToStringHelper(r'CategoryLimit')
           ..add('limitCents', limitCents)
+          ..add('remainingCents', remainingCents)
           ..add('status', status)
           ..add('usedBasisPoints', usedBasisPoints))
         .toString();
@@ -126,6 +132,11 @@ class CategoryLimitBuilder
   int? _limitCents;
   int? get limitCents => _$this._limitCents;
   set limitCents(int? limitCents) => _$this._limitCents = limitCents;
+
+  int? _remainingCents;
+  int? get remainingCents => _$this._remainingCents;
+  set remainingCents(int? remainingCents) =>
+      _$this._remainingCents = remainingCents;
 
   CategoryLimitStatusEnum? _status;
   CategoryLimitStatusEnum? get status => _$this._status;
@@ -144,6 +155,7 @@ class CategoryLimitBuilder
     final $v = _$v;
     if ($v != null) {
       _limitCents = $v.limitCents;
+      _remainingCents = $v.remainingCents;
       _status = $v.status;
       _usedBasisPoints = $v.usedBasisPoints;
       _$v = null;
@@ -169,6 +181,8 @@ class CategoryLimitBuilder
         _$CategoryLimit._(
           limitCents: BuiltValueNullFieldError.checkNotNull(
               limitCents, r'CategoryLimit', 'limitCents'),
+          remainingCents: BuiltValueNullFieldError.checkNotNull(
+              remainingCents, r'CategoryLimit', 'remainingCents'),
           status: BuiltValueNullFieldError.checkNotNull(
               status, r'CategoryLimit', 'status'),
           usedBasisPoints: BuiltValueNullFieldError.checkNotNull(

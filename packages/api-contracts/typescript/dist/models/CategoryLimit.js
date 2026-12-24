@@ -33,6 +33,8 @@ exports.CategoryLimitStatusEnum = {
 function instanceOfCategoryLimit(value) {
     if (!('limitCents' in value) || value['limitCents'] === undefined)
         return false;
+    if (!('remainingCents' in value) || value['remainingCents'] === undefined)
+        return false;
     if (!('status' in value) || value['status'] === undefined)
         return false;
     if (!('usedBasisPoints' in value) || value['usedBasisPoints'] === undefined)
@@ -48,6 +50,7 @@ function CategoryLimitFromJSONTyped(json, ignoreDiscriminator) {
     }
     return {
         'limitCents': json['limitCents'],
+        'remainingCents': json['remainingCents'],
         'status': json['status'],
         'usedBasisPoints': json['usedBasisPoints'],
     };
@@ -61,6 +64,7 @@ function CategoryLimitToJSONTyped(value, ignoreDiscriminator = false) {
     }
     return {
         'limitCents': value['limitCents'],
+        'remainingCents': value['remainingCents'],
         'status': value['status'],
         'usedBasisPoints': value['usedBasisPoints'],
     };

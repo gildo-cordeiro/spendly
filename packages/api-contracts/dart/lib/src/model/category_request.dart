@@ -16,7 +16,7 @@ part 'category_request.g.dart';
 /// * [color] 
 /// * [icon] - Nome de um ícone do Material Symbols, como home ou restaurant
 /// * [kind] - Tipo da categoria; sem ele, é de despesa. Não muda depois de criada
-/// * [monthlyLimitCents] - Limite de gasto mensal em centavos; só em categoria de despesa, sem ele não há limite
+/// * [monthlyLimitCents] - Limite de gasto mensal em centavos, só em categoria de despesa. Na criação, ausente ou 0 deixa sem limite; na edição, ausente mantém o limite atual e 0 o remove
 /// * [name] 
 @BuiltValue()
 abstract class CategoryRequest implements Built<CategoryRequest, CategoryRequestBuilder> {
@@ -37,7 +37,7 @@ abstract class CategoryRequest implements Built<CategoryRequest, CategoryRequest
   CategoryRequestKindEnum? get kind;
   // enum kindEnum {  EXPENSE,  INCOME,  };
 
-  /// Limite de gasto mensal em centavos; só em categoria de despesa, sem ele não há limite
+  /// Limite de gasto mensal em centavos, só em categoria de despesa. Na criação, ausente ou 0 deixa sem limite; na edição, ausente mantém o limite atual e 0 o remove
   @BuiltValueField(wireName: r'monthlyLimitCents')
   int? get monthlyLimitCents;
 
