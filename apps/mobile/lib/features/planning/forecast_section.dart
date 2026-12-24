@@ -54,7 +54,10 @@ class ForecastSection extends StatelessWidget {
             'Parcelas a vencer',
             '− ${formatBrl(forecast.upcomingInstallmentsCents)}',
           ),
-          _Line('Fixas a vencer', '− ${formatBrl(forecast.upcomingFixedCents)}'),
+          _Line(
+            'Fixas a vencer',
+            '− ${formatBrl(forecast.upcomingFixedCents)}',
+          ),
           if (forecast.upcoming.isNotEmpty) ...[
             const SizedBox(height: SpendlySpacing.md),
             Text('Ainda vence no mês', style: secondary),

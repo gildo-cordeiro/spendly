@@ -80,6 +80,15 @@ void main() {
     expect(find.text('28/12 Aluguel (fixa)'), findsOneWidget);
   });
 
+  testWidgets('sem o resumo, a previsão some e o planejamento continua', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+
+    expect(find.text('Previsão do mês'), findsNothing);
+    expect(find.text('Método 50/30/20'), findsOneWidget);
+  });
+
   testWidgets('mostra renda e teto vindos da API e salva o 50/30/20 padrão', (
     tester,
   ) async {

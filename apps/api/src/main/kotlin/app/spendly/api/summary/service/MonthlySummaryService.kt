@@ -1,5 +1,6 @@
 package app.spendly.api.summary.service
 
+import app.spendly.api.config.UserTimeZone
 import app.spendly.api.planning.domain.PlanDetails
 import app.spendly.api.planning.repository.MonthlyPlanRepository
 import app.spendly.api.category.domain.BudgetGroup
@@ -16,14 +17,12 @@ import app.spendly.api.income.repository.IncomeRepository
 import app.spendly.api.user.repository.UserRepository
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.ZoneId
 import java.util.UUID
 import org.springframework.data.domain.PageRequest
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 private const val UPCOMING_LIMIT = 10
-private val SPENDLY_ZONE = ZoneId.of("America/Sao_Paulo")
 private const val FULL_SHARE_BASIS_POINTS = 10_000L
 
 data class MonthlySummary(
@@ -91,7 +90,7 @@ class MonthlySummaryService(
 ) {
 
     @Transactional(readOnly = true)
-    fun summarize(owner: Ownership, month: YearMonth, today: LocalDate = LocalDate.now(SPENDLY_ZONE)): MonthlySummary {
+    fun summarize(owner: Ownership, month: YearMonth, today: LocalDate = LocalDate.now(UserTimeZone.zone)): MonthlySummary {
         val due = installments.findDueBetween(owner, month.atDay(1), month.atEndOfMonth())
         val upcoming = installments.findUpcomingPending(
             owner,

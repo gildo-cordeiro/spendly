@@ -107,9 +107,10 @@ class PlanningCubit extends Cubit<PlanningState> with SafeEmit<PlanningState> {
     );
     try {
       final month = state.month;
+      final forecastRequest = _loadForecast(month);
       final plan = await _repository.monthlyPlan(month);
       final incomes = await _repository.listIncomes(month);
-      final forecast = await _loadForecast(month);
+      final forecast = await forecastRequest;
       safeEmit(
         PlanningState(
           month: month,

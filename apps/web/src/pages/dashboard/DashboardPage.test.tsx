@@ -229,6 +229,16 @@ describe('dashboard', () => {
     expect(text(card)).toContain('Fixas a vencer')
   })
 
+  it('previsão com saldo positivo não mostra o aviso e indica que nada está pendente', async () => {
+    const ok = summary({
+      forecast: { incomeCents: 100000, spentCents: 40000, upcomingInstallmentsCents: 0, upcomingFixedCents: 0, balanceCents: 60000, upcoming: [] },
+    })
+    renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => ok) }))
+    const card = await screen.findByRole('region', { name: 'Previsão do mês' })
+    expect(within(card).queryByRole('alert')).toBeNull()
+    expect(text(card)).toContain('Nada pendente até o fim do mês.')
+  })
+
   it('mostra o teto de gastos, a receita e a despesa do mês', async () => {
     const withBudget = summary({
       totalCents: 123456,

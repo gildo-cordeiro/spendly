@@ -11,8 +11,8 @@ import '../../core/format/money_format.dart';
 import '../expenses/expense_form_page.dart';
 import '../expenses/expense_labels.dart' show defaultExpenseDate;
 import '../incomes/income_form_page.dart';
-import 'percent_input.dart';
 import 'forecast_section.dart';
+import 'percent_input.dart';
 import 'planning_cubit.dart';
 
 class PlanningPage extends StatelessWidget {
