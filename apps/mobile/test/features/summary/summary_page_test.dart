@@ -99,33 +99,30 @@ void main() {
     expect(find.text('R\$ 429,90'), findsWidgets);
   });
 
-  testWidgets(
-    'mostra o teto de gastos, receitas da API',
-    (tester) async {
-      api
-        ..on(
-          summary,
-          (_) => (
-            200,
-            summaryJson(
-              incomeCents: 500000,
-              availableBalanceCents: 457010,
-              budget: budgetStatusJson(),
-            ),
+  testWidgets('mostra o teto de gastos e as receitas da API', (tester) async {
+    api
+      ..on(
+        summary,
+        (_) => (
+          200,
+          summaryJson(
+            incomeCents: 500000,
+            availableBalanceCents: 457010,
+            budget: budgetStatusJson(),
           ),
-        )
-        ..on('GET /v1/plans/2026-12', (_) => (200, planJson()));
+        ),
+      )
+      ..on('GET /v1/plans/2026-12', (_) => (200, planJson()));
 
-      await pumpSummary(tester);
+    await pumpSummary(tester);
 
-      expect(find.text('TETO DE GASTOS'), findsOneWidget);
-      expect(find.text('Controlado'), findsOneWidget);
-      expect(find.text('R\$ 2.350,00 restantes'), findsOneWidget);
-      expect(find.text('41,25% utilizado'), findsOneWidget);
-      expect(find.text('RECEITAS'), findsOneWidget);
-      expect(find.text('R\$ 5.000,00'), findsOneWidget);
-    },
-  );
+    expect(find.text('TETO DE GASTOS'), findsOneWidget);
+    expect(find.text('Controlado'), findsOneWidget);
+    expect(find.text('R\$ 2.350,00 restantes'), findsOneWidget);
+    expect(find.text('41,25% utilizado'), findsOneWidget);
+    expect(find.text('RECEITAS'), findsOneWidget);
+    expect(find.text('R\$ 5.000,00'), findsOneWidget);
+  });
 
   testWidgets('sem receitas convida a ver o planejamento', (tester) async {
     api.on(summary, (_) => (200, summaryJson()));
