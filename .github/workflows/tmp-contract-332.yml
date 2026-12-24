@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   contract:
@@ -35,7 +35,11 @@ jobs:
       - name: Gerar clientes
         run: |
           for attempt in 1 2 3 4 5 6; do packages/api-contracts/generate.sh && exit 0; sleep 90; done; exit 1
-      - uses: actions/upload-artifact@v7
-        with:
-          name: contrato
-          path: packages/api-contracts
+      - name: Publicar o contrato gerado em branch temporária
+        run: |
+          git config user.name gildo-cordeiro
+          git config user.email 48166645+gildo-cordeiro@users.noreply.github.com
+          git checkout -q -b tmp/contract-332-out
+          git add -A packages/api-contracts
+          git commit -q -m "contrato gerado (temporário)"
+          git push -f origin tmp/contract-332-out
