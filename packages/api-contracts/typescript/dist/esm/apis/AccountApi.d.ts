@@ -10,9 +10,30 @@
  * Do not edit the class manually.
  */
 import * as runtime from '../runtime';
+import { type CoupleAlerts } from '../models/CoupleAlerts';
+import { type CoupleAlertsRequest } from '../models/CoupleAlertsRequest';
+import { type DeviceTokenRequest } from '../models/DeviceTokenRequest';
 import { type Preferences } from '../models/Preferences';
 import { type PreferencesRequest } from '../models/PreferencesRequest';
 import { type User } from '../models/User';
+export interface RegisterDeviceRequest {
+    /**
+     *
+     */
+    deviceTokenRequest: DeviceTokenRequest;
+}
+export interface UnregisterDeviceRequest {
+    /**
+     *
+     */
+    deviceTokenRequest: DeviceTokenRequest;
+}
+export interface UpdateCoupleAlertsRequest {
+    /**
+     *
+     */
+    coupleAlertsRequest: CoupleAlertsRequest;
+}
 export interface UpdatePreferencesRequest {
     /**
      *
@@ -36,6 +57,18 @@ export declare class AccountApi extends runtime.BaseAPI {
      */
     getAccount(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<User>;
     /**
+     * Creates request options for getCoupleAlerts without sending the request
+     */
+    getCoupleAlertsRequestOpts(): Promise<runtime.RequestOpts>;
+    /**
+     * Devolve as preferências dos avisos do casal
+     */
+    getCoupleAlertsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CoupleAlerts>>;
+    /**
+     * Devolve as preferências dos avisos do casal
+     */
+    getCoupleAlerts(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CoupleAlerts>;
+    /**
      * Creates request options for getPreferences without sending the request
      */
     getPreferencesRequestOpts(): Promise<runtime.RequestOpts>;
@@ -47,6 +80,44 @@ export declare class AccountApi extends runtime.BaseAPI {
      * Devolve as preferências do usuário logado
      */
     getPreferences(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Preferences>;
+    /**
+     * Creates request options for registerDevice without sending the request
+     */
+    registerDeviceRequestOpts(requestParameters: RegisterDeviceRequest): Promise<runtime.RequestOpts>;
+    /**
+     * Um token pertence a um só usuário: registrar de novo troca o dono.
+     * Registra o aparelho para receber avisos do casal
+     */
+    registerDeviceRaw(requestParameters: RegisterDeviceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
+    /**
+     * Um token pertence a um só usuário: registrar de novo troca o dono.
+     * Registra o aparelho para receber avisos do casal
+     */
+    registerDevice(requestParameters: RegisterDeviceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
+    /**
+     * Creates request options for unregisterDevice without sending the request
+     */
+    unregisterDeviceRequestOpts(requestParameters: UnregisterDeviceRequest): Promise<runtime.RequestOpts>;
+    /**
+     * Remove o aparelho dos avisos do casal
+     */
+    unregisterDeviceRaw(requestParameters: UnregisterDeviceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
+    /**
+     * Remove o aparelho dos avisos do casal
+     */
+    unregisterDevice(requestParameters: UnregisterDeviceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
+    /**
+     * Creates request options for updateCoupleAlerts without sending the request
+     */
+    updateCoupleAlertsRequestOpts(requestParameters: UpdateCoupleAlertsRequest): Promise<runtime.RequestOpts>;
+    /**
+     * Altera as preferências dos avisos do casal
+     */
+    updateCoupleAlertsRaw(requestParameters: UpdateCoupleAlertsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CoupleAlerts>>;
+    /**
+     * Altera as preferências dos avisos do casal
+     */
+    updateCoupleAlerts(requestParameters: UpdateCoupleAlertsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CoupleAlerts>;
     /**
      * Creates request options for updatePreferences without sending the request
      */

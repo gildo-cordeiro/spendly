@@ -5,6 +5,8 @@ import app.spendly.api.card.repository.CardRepository
 import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
 import app.spendly.api.expense.repository.ExpenseInstallmentRepository
+import app.spendly.api.notification.service.CoupleActivity
+import app.spendly.api.notification.service.CoupleActivityRecorder
 import app.spendly.api.sharedaccount.domain.Ownership
 import java.time.Instant
 import java.time.LocalDate
@@ -17,14 +19,22 @@ import org.springframework.transaction.annotation.Transactional
 class CardInvoiceService(
     private val cards: CardRepository,
     private val installments: ExpenseInstallmentRepository,
+    private val coupleActivity: CoupleActivityRecorder,
 ) {
 
     @Transactional
     fun setPaid(owner: Ownership, cardId: UUID, month: YearMonth, paid: Boolean): Int {
-        cards.findOwned(cardId, owner) ?: throw ApiException(ErrorCode.NOT_FOUND)
+        val card = cards.findOwned(cardId, owner) ?: throw ApiException(ErrorCode.NOT_FOUND)
         val invoice = installments.findOfCardDueBetween(owner, cardId, month.atDay(1), month.atEndOfMonth())
         val now = Instant.now()
-        return invoice.count { if (paid) it.markPaidWithInvoice(now) else it.markPendingIfPaidWithInvoice() }
+        val changed = invoice.count { if (paid) it.markPaidWithInvoice(now) else it.markPendingIfPaidWithInvoice() }
+        val sharedAccountId = owner.sharedAccountId
+        if (paid && changed > 0 && sharedAccountId != null) {
+            coupleActivity.record(
+                CoupleActivity.InvoicePaid(owner.userId, sharedAccountId, card.name, invoice.sumOf { it.amountCents }),
+            )
+        }
+        return changed
     }
 
     @Transactional(readOnly = true)

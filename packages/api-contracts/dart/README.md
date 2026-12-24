@@ -65,7 +65,11 @@ All URIs are relative to *http://localhost*
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 [*AccountApi*](doc/AccountApi.md) | [**getAccount**](doc/AccountApi.md#getaccount) | **GET** /v1/account | Devolve o usuário logado
+[*AccountApi*](doc/AccountApi.md) | [**getCoupleAlerts**](doc/AccountApi.md#getcouplealerts) | **GET** /v1/account/couple-alerts | Devolve as preferências dos avisos do casal
 [*AccountApi*](doc/AccountApi.md) | [**getPreferences**](doc/AccountApi.md#getpreferences) | **GET** /v1/account/preferences | Devolve as preferências do usuário logado
+[*AccountApi*](doc/AccountApi.md) | [**registerDevice**](doc/AccountApi.md#registerdevice) | **PUT** /v1/account/devices | Registra o aparelho para receber avisos do casal
+[*AccountApi*](doc/AccountApi.md) | [**unregisterDevice**](doc/AccountApi.md#unregisterdevice) | **DELETE** /v1/account/devices | Remove o aparelho dos avisos do casal
+[*AccountApi*](doc/AccountApi.md) | [**updateCoupleAlerts**](doc/AccountApi.md#updatecouplealerts) | **PUT** /v1/account/couple-alerts | Altera as preferências dos avisos do casal
 [*AccountApi*](doc/AccountApi.md) | [**updatePreferences**](doc/AccountApi.md#updatepreferences) | **PUT** /v1/account/preferences | Altera as preferências do usuário logado
 [*AuthApi*](doc/AuthApi.md) | [**confirmEmail**](doc/AuthApi.md#confirmemail) | **POST** /v1/auth/email-verification/confirm | Confirma o e-mail com o token recebido
 [*AuthApi*](doc/AuthApi.md) | [**confirmPasswordReset**](doc/AuthApi.md#confirmpasswordreset) | **POST** /v1/auth/password-reset/confirm | Troca a senha com o token recebido por e-mail
@@ -161,6 +165,9 @@ Class | Method | HTTP request | Description
  - [ConnectorAuthorizationRequest](doc/ConnectorAuthorizationRequest.md)
  - [ConnectorAuthorizationResult](doc/ConnectorAuthorizationResult.md)
  - [ContributionRequest](doc/ContributionRequest.md)
+ - [CoupleAlerts](doc/CoupleAlerts.md)
+ - [CoupleAlertsRequest](doc/CoupleAlertsRequest.md)
+ - [DeviceTokenRequest](doc/DeviceTokenRequest.md)
  - [ErrorCode](doc/ErrorCode.md)
  - [Expense](doc/Expense.md)
  - [ExpenseAuthor](doc/ExpenseAuthor.md)

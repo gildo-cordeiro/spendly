@@ -27,6 +27,99 @@ paths:
       summary: Devolve o usuário logado
       tags:
       - account
+  /v1/account/couple-alerts:
+    get:
+      operationId: getCoupleAlerts
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CoupleAlerts"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Devolve as preferências dos avisos do casal
+      tags:
+      - account
+    put:
+      operationId: updateCoupleAlerts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CoupleAlertsRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CoupleAlerts"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Altera as preferências dos avisos do casal
+      tags:
+      - account
+  /v1/account/devices:
+    delete:
+      operationId: unregisterDevice
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceTokenRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Remove o aparelho dos avisos do casal
+      tags:
+      - account
+    put:
+      description: "Um token pertence a um só usuário: registrar de novo troca o dono."
+      operationId: registerDevice
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceTokenRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Registra o aparelho para receber avisos do casal
+      tags:
+      - account
   /v1/account/preferences:
     get:
       operationId: getPreferences
@@ -3120,6 +3213,59 @@ components:
       required:
       - amountCents
       - date
+    CoupleAlerts:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: Liga ou desliga todos os avisos do casal neste usuário
+        expenses:
+          type: boolean
+          description: Avisar quando o par lançar uma despesa no Casal
+        incomes:
+          type: boolean
+          description: Avisar quando o par lançar uma receita no Casal
+        invoices:
+          type: boolean
+          description: Avisar quando o par marcar uma fatura do Casal como paga
+        showAmount:
+          type: boolean
+          description: Mostrar o valor no texto do aviso
+      required:
+      - enabled
+      - expenses
+      - incomes
+      - invoices
+      - showAmount
+    CoupleAlertsRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        expenses:
+          type: boolean
+        incomes:
+          type: boolean
+        invoices:
+          type: boolean
+        showAmount:
+          type: boolean
+      required:
+      - enabled
+      - expenses
+      - incomes
+      - invoices
+      - showAmount
+    DeviceTokenRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          description: Token de registro do aparelho no FCM
+          maxLength: 4096
+          minLength: 0
+      required:
+      - token
     ErrorCode:
       type: string
       enum:

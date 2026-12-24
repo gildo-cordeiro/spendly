@@ -7,6 +7,8 @@ import app.spendly.api.error.ErrorCode
 import app.spendly.api.income.domain.Income
 import app.spendly.api.income.domain.IncomeDetails
 import app.spendly.api.income.repository.IncomeRepository
+import app.spendly.api.notification.service.CoupleActivity
+import app.spendly.api.notification.service.CoupleActivityRecorder
 import app.spendly.api.recurring.service.FixedIncomeService
 import app.spendly.api.sharedaccount.domain.Ownership
 import java.time.Instant
@@ -20,6 +22,7 @@ class IncomeService(
     private val incomes: IncomeRepository,
     private val categories: CategoryRepository,
     private val fixedIncomes: FixedIncomeService,
+    private val coupleActivity: CoupleActivityRecorder,
 ) {
 
     @Transactional(readOnly = true)
@@ -33,6 +36,9 @@ class IncomeService(
         ensureUsableCategory(owner, details.categoryId, current = null)
         val income = incomes.save(Income(owner.userId, details, Instant.now(), owner.sharedAccountId))
         fixedIncomes.sync(owner, income, details.recurring, until = details.recurringUntil)
+        owner.sharedAccountId?.let {
+            coupleActivity.record(CoupleActivity.IncomeAdded(owner.userId, it, details.description, details.amountCents))
+        }
         return income
     }
 

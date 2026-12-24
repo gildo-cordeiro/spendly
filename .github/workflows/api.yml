@@ -184,4 +184,5 @@ jobs:
             JWT_SECRET=${{ secrets.JWT_SECRET }}
             BREVO_API_KEY=${{ secrets.BREVO_API_KEY }}
             BREVO_SENDER_EMAIL=${{ vars.BREVO_SENDER_EMAIL }}
+            FCM_PROJECT_ID=${{ vars.FCM_PROJECT_ID }}
             MCP_CONSENT_URL=${{ vars.MCP_CONSENT_URL }}

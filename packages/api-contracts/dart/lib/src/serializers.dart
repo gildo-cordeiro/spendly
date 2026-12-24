@@ -33,6 +33,9 @@ import 'package:spendly_api/src/model/connector_authorization_preview.dart';
 import 'package:spendly_api/src/model/connector_authorization_request.dart';
 import 'package:spendly_api/src/model/connector_authorization_result.dart';
 import 'package:spendly_api/src/model/contribution_request.dart';
+import 'package:spendly_api/src/model/couple_alerts.dart';
+import 'package:spendly_api/src/model/couple_alerts_request.dart';
+import 'package:spendly_api/src/model/device_token_request.dart';
 import 'package:spendly_api/src/model/error_code.dart';
 import 'package:spendly_api/src/model/expense.dart';
 import 'package:spendly_api/src/model/expense_author.dart';
@@ -105,6 +108,9 @@ part 'serializers.g.dart';
   ConnectorAuthorizationRequest,
   ConnectorAuthorizationResult,
   ContributionRequest,
+  CoupleAlerts,
+  CoupleAlertsRequest,
+  DeviceTokenRequest,
   ErrorCode,
   Expense,
   ExpenseAuthor,

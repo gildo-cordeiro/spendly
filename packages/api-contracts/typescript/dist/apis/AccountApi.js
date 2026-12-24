@@ -24,6 +24,9 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AccountApi = void 0;
 const runtime = require("../runtime");
+const CoupleAlerts_1 = require("../models/CoupleAlerts");
+const CoupleAlertsRequest_1 = require("../models/CoupleAlertsRequest");
+const DeviceTokenRequest_1 = require("../models/DeviceTokenRequest");
 const Preferences_1 = require("../models/Preferences");
 const PreferencesRequest_1 = require("../models/PreferencesRequest");
 const User_1 = require("../models/User");
@@ -74,6 +77,48 @@ class AccountApi extends runtime.BaseAPI {
         });
     }
     /**
+     * Creates request options for getCoupleAlerts without sending the request
+     */
+    getCoupleAlertsRequestOpts() {
+        return __awaiter(this, void 0, void 0, function* () {
+            const queryParameters = {};
+            const headerParameters = {};
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/account/couple-alerts`;
+            return {
+                path: urlPath,
+                method: 'GET',
+                headers: headerParameters,
+                query: queryParameters,
+            };
+        });
+    }
+    /**
+     * Devolve as preferências dos avisos do casal
+     */
+    getCoupleAlertsRaw(initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.getCoupleAlertsRequestOpts();
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => (0, CoupleAlerts_1.CoupleAlertsFromJSON)(jsonValue));
+        });
+    }
+    /**
+     * Devolve as preferências dos avisos do casal
+     */
+    getCoupleAlerts(initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.getCoupleAlertsRaw(initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
      * Creates request options for getPreferences without sending the request
      */
     getPreferencesRequestOpts() {
@@ -112,6 +157,147 @@ class AccountApi extends runtime.BaseAPI {
     getPreferences(initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
             const response = yield this.getPreferencesRaw(initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
+     * Creates request options for registerDevice without sending the request
+     */
+    registerDeviceRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['deviceTokenRequest'] == null) {
+                throw new runtime.RequiredError('deviceTokenRequest', 'Required parameter "deviceTokenRequest" was null or undefined when calling registerDevice().');
+            }
+            const queryParameters = {};
+            const headerParameters = {};
+            headerParameters['Content-Type'] = 'application/json';
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/account/devices`;
+            return {
+                path: urlPath,
+                method: 'PUT',
+                headers: headerParameters,
+                query: queryParameters,
+                body: (0, DeviceTokenRequest_1.DeviceTokenRequestToJSON)(requestParameters['deviceTokenRequest']),
+            };
+        });
+    }
+    /**
+     * Um token pertence a um só usuário: registrar de novo troca o dono.
+     * Registra o aparelho para receber avisos do casal
+     */
+    registerDeviceRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.registerDeviceRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.VoidApiResponse(response);
+        });
+    }
+    /**
+     * Um token pertence a um só usuário: registrar de novo troca o dono.
+     * Registra o aparelho para receber avisos do casal
+     */
+    registerDevice(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            yield this.registerDeviceRaw(requestParameters, initOverrides);
+        });
+    }
+    /**
+     * Creates request options for unregisterDevice without sending the request
+     */
+    unregisterDeviceRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['deviceTokenRequest'] == null) {
+                throw new runtime.RequiredError('deviceTokenRequest', 'Required parameter "deviceTokenRequest" was null or undefined when calling unregisterDevice().');
+            }
+            const queryParameters = {};
+            const headerParameters = {};
+            headerParameters['Content-Type'] = 'application/json';
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/account/devices`;
+            return {
+                path: urlPath,
+                method: 'DELETE',
+                headers: headerParameters,
+                query: queryParameters,
+                body: (0, DeviceTokenRequest_1.DeviceTokenRequestToJSON)(requestParameters['deviceTokenRequest']),
+            };
+        });
+    }
+    /**
+     * Remove o aparelho dos avisos do casal
+     */
+    unregisterDeviceRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.unregisterDeviceRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.VoidApiResponse(response);
+        });
+    }
+    /**
+     * Remove o aparelho dos avisos do casal
+     */
+    unregisterDevice(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            yield this.unregisterDeviceRaw(requestParameters, initOverrides);
+        });
+    }
+    /**
+     * Creates request options for updateCoupleAlerts without sending the request
+     */
+    updateCoupleAlertsRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['coupleAlertsRequest'] == null) {
+                throw new runtime.RequiredError('coupleAlertsRequest', 'Required parameter "coupleAlertsRequest" was null or undefined when calling updateCoupleAlerts().');
+            }
+            const queryParameters = {};
+            const headerParameters = {};
+            headerParameters['Content-Type'] = 'application/json';
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/account/couple-alerts`;
+            return {
+                path: urlPath,
+                method: 'PUT',
+                headers: headerParameters,
+                query: queryParameters,
+                body: (0, CoupleAlertsRequest_1.CoupleAlertsRequestToJSON)(requestParameters['coupleAlertsRequest']),
+            };
+        });
+    }
+    /**
+     * Altera as preferências dos avisos do casal
+     */
+    updateCoupleAlertsRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.updateCoupleAlertsRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => (0, CoupleAlerts_1.CoupleAlertsFromJSON)(jsonValue));
+        });
+    }
+    /**
+     * Altera as preferências dos avisos do casal
+     */
+    updateCoupleAlerts(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.updateCoupleAlertsRaw(requestParameters, initOverrides);
             return yield response.value();
         });
     }

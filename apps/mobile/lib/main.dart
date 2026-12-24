@@ -7,6 +7,7 @@ import 'app/app.dart';
 import 'core/api/api_client.dart';
 import 'core/auth/auth_repository.dart';
 import 'core/auth/refresh_token_store.dart';
+import 'core/couple_alerts/push_messaging.dart';
 import 'core/date/reference_month.dart';
 import 'core/notification_import/notification_import_service.dart';
 import 'core/notification_import/notification_import_store.dart';
@@ -25,6 +26,7 @@ Future<void> main() async {
       .read()
       .then(reminderScheduler.schedule)
       .catchError((_) {});
+  final pushMessaging = await FirebasePushMessaging.create();
   runApp(
     SpendlyApp(
       initialMonth: ReferenceMonth.fromDate(DateTime.now()),
@@ -52,6 +54,7 @@ Future<void> main() async {
               ),
             )
           : null,
+      pushMessaging: pushMessaging,
       initialThemeMode: themeMode ?? ThemeMode.system,
     ),
   );

@@ -51,6 +51,8 @@ Em **Settings → Secrets and variables → Actions**.
 
 Variable (opcional): `MCP_CONSENT_URL`, endereço da tela `/autorizar` da web (ver [mcp.md](mcp.md)); defina depois do deploy da web.
 
+Variable (opcional): `FCM_PROJECT_ID`, o ID do projeto no Firebase; sem ela os avisos do casal só vão para o log (ver "Avisos do casal (FCM)").
+
 Variable (não secreta): `BREVO_SENDER_EMAIL`, o remetente verificado no Brevo (obrigatória quando `BREVO_API_KEY` existe).
 
 ### Chave de assinatura do APK
@@ -70,6 +72,24 @@ Cadastre o conteúdo do `.b64` em `ANDROID_KEYSTORE_BASE64`, a senha em
 `ANDROID_KEYSTORE_PASSWORD` e `spendly` em `ANDROID_KEY_ALIAS`. Guarde o `.jks` e a senha fora
 do repositório (gerenciador de senhas): perder a chave obriga a desinstalar o app de novo. O
 log do build mostra o SHA-256 do certificado, para conferir que é sempre o mesmo.
+
+### Avisos do casal (FCM)
+
+Os avisos no celular ([ADR 0053](adr/0053-avisos-do-casal-por-fcm.md)) usam o Firebase Cloud Messaging, que não tem
+custo em qualquer plano. Configuração, uma vez:
+
+1. No [console do Firebase](https://console.firebase.google.com), crie um projeto (se o projeto do Google Cloud já tem faturamento, o Firebase o coloca no plano Blaze; o FCM continua sem custo) e adicione o app
+   Android com o pacote `app.spendly.spendly`.
+2. Dê à conta de serviço do Cloud Run (a padrão do Compute Engine, `<nº do projeto>-compute@developer.gserviceaccount.com`)
+   o papel **Administrador da API Firebase Cloud Messaging** (`roles/firebasecloudmessaging.admin`) no projeto do
+   Firebase. Se for o mesmo projeto do Cloud Run, basta isso; se for outro, a API do FCM também precisa estar ativa
+   no projeto do Cloud Run.
+3. Cadastre a Variable `FCM_PROJECT_ID` com o ID do projeto do Firebase.
+4. Cadastre estas Variables para o APK (valores do app Android, em Configurações do projeto, `google-services.json`):
+   `FIREBASE_API_KEY` (`current_key`), `FIREBASE_APP_ID` (`mobilesdk_app_id`), `FIREBASE_MESSAGING_SENDER_ID`
+   (`project_number`) e `FIREBASE_PROJECT_ID` (`project_id`). No Google Cloud, restrinja a chave de API ao app Android.
+
+Sem as variáveis `FIREBASE_*` o APK sai sem o recurso (a tela Avisos do casal mostra "indisponível").
 
 ## Ambientes da API
 
