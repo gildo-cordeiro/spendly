@@ -360,12 +360,16 @@ const limitStatusTone: Record<CategoryLimit['status'], string> = {
   EXCEEDED: 'bg-destructive',
 }
 
-function LimitBar({ limit }: { limit: CategoryLimit }) {
-  const percent = Math.floor(limit.usedBasisPoints / 100)
+function limitPercent(limit: CategoryLimit) {
+  return Math.floor(limit.usedBasisPoints / 100)
+}
+
+function LimitBar({ limit, name }: { limit: CategoryLimit; name: string }) {
+  const percent = limitPercent(limit)
   return (
     <span
       role="progressbar"
-      aria-label="Uso do limite da categoria"
+      aria-label={`Uso do limite de ${name}`}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.min(percent, 100)}
@@ -408,9 +412,9 @@ function LimitsOverview({ items }: { items: CategorySpending[] }) {
             header: 'Restante',
             align: 'end',
             render: (item) =>
-              item.limit.status === 'EXCEEDED'
-                ? `${formatBrl(item.totalCents - item.limit.limitCents)} acima`
-                : formatBrl(item.limit.limitCents - item.totalCents),
+              item.limit.remainingCents < 0
+                ? `${formatBrl(-item.limit.remainingCents)} acima`
+                : formatBrl(item.limit.remainingCents),
           },
           {
             key: 'used',
@@ -418,9 +422,9 @@ function LimitsOverview({ items }: { items: CategorySpending[] }) {
             render: (item) => (
               <span className="flex min-w-32 flex-col gap-1">
                 <span className="text-xs tabular-nums">
-                  {Math.floor(item.limit.usedBasisPoints / 100)}% · {limitStatusLabels[item.limit.status]}
+                  {limitPercent(item.limit)}% · {limitStatusLabels[item.limit.status]}
                 </span>
-                <LimitBar limit={item.limit} />
+                <LimitBar limit={item.limit} name={item.category.name} />
               </span>
             ),
           },
@@ -441,6 +445,8 @@ type CategoryRowProps = {
 }
 
 function CategoryRow({ category, spending, actions }: CategoryRowProps) {
+  const limit =
+    category.kind !== 'INCOME' && spending && !('failure' in spending) ? spending.limits.get(category.id) : undefined
   return (
     <li className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors duration-200 hover:bg-secondary/50">
       <CategoryBadge icon={category.icon} color={category.color} className={cn(category.archived && 'opacity-60')} />
@@ -451,12 +457,10 @@ function CategoryRow({ category, spending, actions }: CategoryRowProps) {
         ) : (
           <SpendingText categoryId={category.id} spending={spending} />
         )}
-        {category.kind !== 'INCOME' && spending && !('failure' in spending) && spending.limits.get(category.id) && (
+        {limit && (
           <span className="mt-1.5 flex flex-col gap-1">
-            <LimitBar limit={spending.limits.get(category.id)!} />
-            <span className="text-xs tabular-nums text-muted-foreground">
-              {limitText(spending.limits.get(category.id)!)}
-            </span>
+            <LimitBar limit={limit} name={category.name} />
+            <span className="text-xs tabular-nums text-muted-foreground">{limitText(limit)}</span>
           </span>
         )}
       </span>
@@ -468,7 +472,7 @@ function CategoryRow({ category, spending, actions }: CategoryRowProps) {
 function limitText(limit: CategoryLimit) {
   return limit.status === 'EXCEEDED'
     ? `Estourou o limite de ${formatBrl(limit.limitCents)}`
-    : `${Math.floor(limit.usedBasisPoints / 100)}% de ${formatBrl(limit.limitCents)}`
+    : `${limitPercent(limit)}% de ${formatBrl(limit.limitCents)}`
 }
 
 function SpendingText({ categoryId, spending }: { categoryId: string; spending: Spending }) {

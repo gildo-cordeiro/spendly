@@ -52,40 +52,52 @@ class CategoryLimitAlerter(
         )
     }
 
+    fun reset(categoryId: UUID) = alertLog.reset(categoryId)
+
     private fun check(categoryId: UUID) {
-        try {
-            freshTransaction.executeWithoutResult { notifyIfCrossed(categoryId) }
+        val pending = try {
+            freshTransaction.execute { planNotifications(categoryId) }.orEmpty()
         } catch (e: RuntimeException) {
             log.warn("Falha ao avisar o limite da categoria: {}", e::class.simpleName)
+            return
+        }
+        pending.forEach { (recipient, message) ->
+            try {
+                delivery.toUser(recipient, message)
+            } catch (e: RuntimeException) {
+                log.warn("Falha ao enviar o aviso de limite: {}", e::class.simpleName)
+            }
         }
     }
 
-    private fun notifyIfCrossed(categoryId: UUID) {
-        val category = categories.findByIdOrNull(categoryId) ?: return
-        val limit = category.monthlyLimitCents ?: return
-        if (category.isArchived) return
+    private fun planNotifications(categoryId: UUID): List<Pair<UUID, PushMessage>> {
+        val category = categories.findByIdOrNull(categoryId) ?: return emptyList()
+        val limit = category.monthlyLimitCents ?: return emptyList()
+        if (category.isArchived) return emptyList()
         val month = YearMonth.now(UserTimeZone.zone)
         val owner = Ownership(category.userId, category.sharedAccountId)
         val used = expenses.totalsByCategory(owner, month.atDay(1), month.atEndOfMonth())
             .firstOrNull { it.categoryId == categoryId }?.totalCents ?: 0
-        val usage = LimitUsage.of(limit, used) ?: return
+        val usage = LimitUsage.of(limit, used) ?: return emptyList()
         val crossed = when (usage.status) {
-            LimitStatus.ON_TRACK -> return
+            LimitStatus.ON_TRACK -> return emptyList()
             LimitStatus.NEAR_LIMIT -> listOf(LimitUsage.NEAR_LIMIT_BASIS_POINTS)
             LimitStatus.EXCEEDED -> listOf(LimitUsage.NEAR_LIMIT_BASIS_POINTS, LimitUsage.FULL_BASIS_POINTS)
         }
         val now = Instant.now()
         val firstTimeThresholds = crossed.filter { alertLog.markSent(categoryId, month.toString(), it, now) }
-        if (firstTimeThresholds.isEmpty()) return
+        if (firstTimeThresholds.isEmpty()) return emptyList()
         val exceeded = FULL in firstTimeThresholds
         val recipients = category.sharedAccountId
             ?.let { members.findBySharedAccountIdOrderByJoinedAt(it).map { member -> member.userId } }
             ?: listOf(category.userId)
         val preferences = settings.findByUserIdIn(recipients).associate { it.userId to it.preferences }
-        recipients.forEach { recipient ->
+        return recipients.mapNotNull { recipient ->
             val prefs = preferences[recipient] ?: CoupleAlertPreferences.DEFAULT
             if (prefs.categoryLimits) {
-                delivery.toUser(recipient, message(category.name, usage, used, limit, exceeded, prefs.showAmount))
+                recipient to message(category.name, usage, used, limit, exceeded, prefs.showAmount)
+            } else {
+                null
             }
         }
     }

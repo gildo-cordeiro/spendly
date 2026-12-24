@@ -13,7 +13,7 @@ import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Pattern
-import jakarta.validation.constraints.Positive
+import jakarta.validation.constraints.PositiveOrZero
 import jakarta.validation.constraints.Size
 import java.util.UUID
 
@@ -33,18 +33,21 @@ data class CategoryRequest(
     val budgetGroup: BudgetGroup?,
     @field:Schema(description = "Tipo da categoria; sem ele, é de despesa. Não muda depois de criada")
     val kind: CategoryKind?,
-    @field:Positive
-    @field:Schema(description = "Limite de gasto mensal em centavos; só em categoria de despesa, sem ele não há limite")
+    @field:PositiveOrZero
+    @field:Schema(
+        description = "Limite de gasto mensal em centavos, só em categoria de despesa. Na criação, ausente ou 0 " +
+            "deixa sem limite; na edição, ausente mantém o limite atual e 0 o remove",
+    )
     val monthlyLimitCents: Long? = null,
 ) {
-    fun toDetails(existingKind: CategoryKind? = null): CategoryDetails {
+    fun toDetails(existingKind: CategoryKind? = null, existingLimitCents: Long? = null): CategoryDetails {
         if (existingKind != null && kind != null && kind != existingKind) throw ApiException(ErrorCode.VALIDATION_FAILED)
         val resolvedKind = existingKind ?: kind ?: CategoryKind.EXPENSE
         val group = when (resolvedKind) {
             CategoryKind.INCOME -> BudgetGroup.UNCLASSIFIED
             CategoryKind.EXPENSE -> budgetGroup ?: throw ApiException(ErrorCode.VALIDATION_FAILED)
         }
-        val limit = monthlyLimitCents?.takeIf { resolvedKind == CategoryKind.EXPENSE }
+        val limit = (monthlyLimitCents ?: existingLimitCents)?.takeIf { it > 0 && resolvedKind == CategoryKind.EXPENSE }
         return CategoryDetails.normalized(name!!, color!!, icon!!, group, resolvedKind, limit)
     }
 }
@@ -68,11 +71,14 @@ data class CategorySpendingResponse(
 data class CategoryLimitResponse(
     @field:Schema(description = "Limite mensal em centavos") val limitCents: Long,
     @field:Schema(description = "Parte do limite usada em pontos-base (10000 = 100%)") val usedBasisPoints: Long,
+    @field:Schema(description = "Limite menos gasto em centavos; negativo quando estourou")
+    val remainingCents: Long,
     @field:Schema(description = "ON_TRACK até 80% usado, NEAR_LIMIT de 80% a 100%, EXCEEDED acima do limite")
     val status: LimitStatus,
 ) {
     companion object {
-        fun from(usage: LimitUsage) = CategoryLimitResponse(usage.limitCents, usage.usedBasisPoints, usage.status)
+        fun from(usage: LimitUsage) =
+            CategoryLimitResponse(usage.limitCents, usage.usedBasisPoints, usage.remainingCents, usage.status)
     }
 }
 

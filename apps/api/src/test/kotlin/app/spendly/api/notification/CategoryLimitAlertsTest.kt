@@ -164,6 +164,7 @@ class CategoryLimitAlertsTest(
         assertEquals(8_200, moradia["limit"]["usedBasisPoints"].asLong())
         assertEquals("NEAR_LIMIT", moradia["limit"]["status"].asString())
         assertEquals(10_000, moradia["limit"]["limitCents"].asLong())
+        assertEquals(1_800, moradia["limit"]["remainingCents"].asLong())
 
         mvc.put("/v1/categories/${categoryId(gildo, "PERSONAL", "Lazer")}") {
             with(asUser(gildo))
@@ -181,13 +182,17 @@ class CategoryLimitAlertsTest(
     }
 
     @Test
-    fun `limite zero ou negativo e recusado e receita nao guarda limite`() {
-        val id = categoryId(gildo, "PERSONAL", "Moradia")
-        mvc.put("/v1/categories/$id") {
+    fun `limite negativo e recusado, zero remove, ausente mantem e receita nao guarda limite`() {
+        val id = limitedCategory(gildo, "PERSONAL", 10_000)
+        fun update(limit: String) = mvc.put("/v1/categories/$id") {
             with(asUser(gildo))
             contentType = MediaType.APPLICATION_JSON
-            content = """{"name":"Moradia","color":"#5275D8","icon":"home","budgetGroup":"NEEDS","monthlyLimitCents":0}"""
-        }.andExpect { status { isBadRequest() } }
+            content = """{"name":"Moradia","color":"#5275D8","icon":"home","budgetGroup":"NEEDS"$limit}"""
+        }
+
+        update(""","monthlyLimitCents":-5""").andExpect { status { isBadRequest() } }
+        update("").andExpect { status { isOk() }; jsonPath("$.monthlyLimitCents") { value(10_000) } }
+        update(""","monthlyLimitCents":0""").andExpect { status { isOk() }; jsonPath("$.monthlyLimitCents") { doesNotExist() } }
 
         val income = categoryId(gildo, "PERSONAL", "Salário", kind = "INCOME")
         mvc.put("/v1/categories/$income") {
@@ -198,6 +203,22 @@ class CategoryLimitAlertsTest(
             status { isOk() }
             jsonPath("$.monthlyLimitCents") { doesNotExist() }
         }
+    }
+
+    @Test
+    fun `mudar o limite reabre os avisos do mes`() {
+        val category = limitedCategory(gildo, "PERSONAL", 10_000)
+        expense(gildo, "PERSONAL", category, 9_000)
+        assertEquals(1, push.sent.size)
+
+        mvc.put("/v1/categories/$category") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"name":"Moradia","color":"#5275D8","icon":"home","budgetGroup":"NEEDS","monthlyLimitCents":8000}"""
+        }.andExpect { status { isOk() } }
+
+        assertEquals(2, push.sent.size)
+        assertEquals("Moradia estourou o limite do mês", push.sent.last().second.title)
     }
 
     private fun limitPushes() = push.sent.filter { it.second.title.contains("limite") }

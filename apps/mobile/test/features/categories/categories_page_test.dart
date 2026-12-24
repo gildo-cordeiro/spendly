@@ -323,6 +323,57 @@ void main() {
     expect(semanticsLabel('Alimentação, Gasto indisponível'), findsOneWidget);
   });
 
+  testWidgets('apagar o limite ao editar envia 0 para removê-lo', (
+    tester,
+  ) async {
+    api
+      ..on(
+        spending,
+        (_) => (
+          200,
+          [
+            categorySpendingJson(
+              totalCents: 1000,
+              category: categoryJson(monthlyLimitCents: 100000),
+              limit: {
+                'limitCents': 100000,
+                'usedBasisPoints': 100,
+                'remainingCents': 99000,
+                'status': 'ON_TRACK',
+              },
+            ),
+          ],
+        ),
+      )
+      ..on(
+        list,
+        (request) => (
+          200,
+          request.queryParameters['kind'] == 'INCOME'
+              ? <Object>[]
+              : [categoryJson(monthlyLimitCents: 100000)],
+        ),
+      )
+      ..on(
+        'PUT /v1/categories/$foodId',
+        (_) => (200, categoryJson(name: 'Alimentação')),
+      );
+    await pumpPage(tester);
+
+    await tester.tap(find.text('Alimentação'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Limite mensal (opcional)'));
+    await tester.enterText(find.byType(TextFormField).at(1), '');
+    await tester.ensureVisible(find.text('Salvar categoria'));
+    await tester.tap(find.text('Salvar categoria'));
+    await tester.pumpAndSettle();
+
+    expect(
+      api.requestsTo('PUT /v1/categories/$foodId').single.data,
+      containsPair('monthlyLimitCents', 0),
+    );
+  });
+
   testWidgets('edita mantendo cor e ícone fora da lista e reativa', (
     tester,
   ) async {

@@ -110,7 +110,8 @@ class CategoriesCubit extends Cubit<CategoriesState>
             categories: categories,
             incomeCategories: incomeCategories,
             spentCents: {
-              for (final item in spending) item.category.id: item.totalCents,
+              for (final item in spending)
+                if (item.totalCents > 0) item.category.id: item.totalCents,
             },
             limits: {
               for (final item in spending)

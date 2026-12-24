@@ -8,6 +8,7 @@ import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
 import app.spendly.api.expense.repository.ExpenseRepository
 import app.spendly.api.income.repository.IncomeRepository
+import app.spendly.api.notification.service.CategoryLimitAlerter
 import app.spendly.api.recurring.repository.RecurringExpenseRepository
 import app.spendly.api.recurring.repository.RecurringIncomeRepository
 import app.spendly.api.sharedaccount.domain.Ownership
@@ -29,6 +30,7 @@ class CategoryService(
     private val incomes: IncomeRepository,
     private val fixedExpenses: RecurringExpenseRepository,
     private val fixedIncomes: RecurringIncomeRepository,
+    private val limitAlerts: CategoryLimitAlerter,
 ) {
 
     @Transactional
@@ -56,8 +58,14 @@ class CategoryService(
     fun update(owner: Ownership, id: UUID, details: CategoryDetails): Category {
         val category = find(owner, id)
         if (!category.isArchived) ensureNameAvailable(owner, details.name, category.kind, exceptId = id)
+        val limitChanged = category.monthlyLimitCents != details.monthlyLimitCents
         category.update(details, Instant.now())
-        return saveChecked { categories.saveAndFlush(category) }
+        val saved = saveChecked { categories.saveAndFlush(category) }
+        if (limitChanged) {
+            limitAlerts.reset(saved.id)
+            limitAlerts.checkAfterCommit(saved.id)
+        }
+        return saved
     }
 
     @Transactional
@@ -138,7 +146,12 @@ class CategoryService(
 
 enum class LimitStatus { ON_TRACK, NEAR_LIMIT, EXCEEDED }
 
-data class LimitUsage(val limitCents: Long, val usedBasisPoints: Long, val status: LimitStatus) {
+data class LimitUsage(
+    val limitCents: Long,
+    val usedBasisPoints: Long,
+    val remainingCents: Long,
+    val status: LimitStatus,
+) {
     companion object {
         const val NEAR_LIMIT_BASIS_POINTS = 8_000L
         const val FULL_BASIS_POINTS = 10_000L
@@ -151,7 +164,7 @@ data class LimitUsage(val limitCents: Long, val usedBasisPoints: Long, val statu
                 usedBasisPoints >= NEAR_LIMIT_BASIS_POINTS -> LimitStatus.NEAR_LIMIT
                 else -> LimitStatus.ON_TRACK
             }
-            return LimitUsage(limitCents, usedBasisPoints, status)
+            return LimitUsage(limitCents, usedBasisPoints, limitCents - usedCents, status)
         }
     }
 }

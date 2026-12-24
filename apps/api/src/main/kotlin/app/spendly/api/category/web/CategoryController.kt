@@ -80,7 +80,8 @@ internal class CategoryController(
         @PathVariable id: UUID,
         @Valid @RequestBody request: CategoryRequest,
     ): CategoryResponse {
-        val details = request.toDetails(existingKind = categories.get(owner, id).kind)
+        val current = categories.get(owner, id)
+        val details = request.toDetails(existingKind = current.kind, existingLimitCents = current.monthlyLimitCents)
         return CategoryResponse.from(categories.update(owner, id, details))
     }
 

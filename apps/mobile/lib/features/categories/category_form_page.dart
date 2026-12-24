@@ -81,6 +81,10 @@ class _CategoryFormViewState extends State<CategoryFormView> {
     super.dispose();
   }
 
+  /// Na edição, ausente mantém o limite; 0 é o que o contrato pede para removê-lo.
+  int? get clearedLimit =>
+      widget.category?.monthlyLimitCents == null ? null : 0;
+
   void _save() {
     if (!_formKey.currentState!.validate() ||
         (!_isIncome && _budgetGroup == null)) {
@@ -96,7 +100,7 @@ class _CategoryFormViewState extends State<CategoryFormView> {
           ..budgetGroup = _isIncome
               ? null
               : CategoryRequestBudgetGroupEnum.valueOf(_budgetGroup!)
-          ..monthlyLimitCents = _isIncome ? null : _limitCents,
+          ..monthlyLimitCents = _isIncome ? null : _limitCents ?? clearedLimit,
       ),
     );
   }

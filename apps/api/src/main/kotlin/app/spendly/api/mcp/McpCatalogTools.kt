@@ -77,13 +77,10 @@ internal class McpCatalogTools(
             icon ?: current.icon,
             budgetGroup ?: current.budgetGroup,
             null,
-            when (monthlyLimitCents) {
-                null -> current.monthlyLimitCents
-                0L -> null
-                else -> monthlyLimitCents
-            },
+            monthlyLimitCents,
         ).validated(validator)
-        return CategoryResponse.from(categories.update(owner, id, request.toDetails(existingKind = current.kind)))
+        val details = request.toDetails(existingKind = current.kind, existingLimitCents = current.monthlyLimitCents)
+        return CategoryResponse.from(categories.update(owner, id, details))
     }
 
     @McpTool(name = "archive_category", description = "Arquiva uma categoria (some das listas; despesas continuam).", annotations = McpTool.McpAnnotations(readOnlyHint = false, destructiveHint = false, idempotentHint = true))

@@ -46,7 +46,7 @@ class SettingsPage extends StatelessWidget {
             onTap: () => RemindersPage.open(context),
           ),
           _SettingsTile(
-            icon: Icons.favorite_border,
+            icon: Icons.notifications_none,
             title: 'Avisos',
             onTap: () => CoupleAlertsPage.open(context),
           ),

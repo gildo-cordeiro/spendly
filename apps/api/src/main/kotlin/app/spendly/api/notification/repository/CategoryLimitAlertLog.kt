@@ -9,6 +9,10 @@ import org.springframework.stereotype.Repository
 @Repository
 class CategoryLimitAlertLog(private val jdbc: JdbcTemplate) {
 
+    fun reset(categoryId: UUID) {
+        jdbc.update("delete from category_limit_alerts where category_id = ?", categoryId)
+    }
+
     fun markSent(categoryId: UUID, month: String, threshold: Long, now: Instant): Boolean =
         jdbc.update(
             """

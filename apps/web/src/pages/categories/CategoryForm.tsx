@@ -78,7 +78,7 @@ export function CategoryForm({ category, onSubmit, onCancel }: CategoryFormProps
               icon,
               kind,
               budgetGroup,
-              ...(limitCents !== null && limitCents > 0 ? { monthlyLimitCents: limitCents } : {}),
+              ...limitField(limitCents, category?.monthlyLimitCents),
             },
       )
     } catch (error) {
@@ -284,4 +284,10 @@ function ChoiceFieldset({ legend, error, children }: { legend: string; error?: s
 
 function isFieldName(field: string): field is FieldName {
   return fieldNames.some((candidate) => candidate === field)
+}
+
+/** Na edição, ausente mantém o limite atual; 0 é o que a API pede para removê-lo. */
+function limitField(limitCents: number | null, current: number | undefined) {
+  if (limitCents !== null && limitCents > 0) return { monthlyLimitCents: limitCents }
+  return current === undefined ? {} : { monthlyLimitCents: 0 }
 }
