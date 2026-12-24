@@ -19,6 +19,21 @@ import {
     ApiProblemToJSON,
 } from '../models/ApiProblem';
 import {
+    type CoupleAlerts,
+    CoupleAlertsFromJSON,
+    CoupleAlertsToJSON,
+} from '../models/CoupleAlerts';
+import {
+    type CoupleAlertsRequest,
+    CoupleAlertsRequestFromJSON,
+    CoupleAlertsRequestToJSON,
+} from '../models/CoupleAlertsRequest';
+import {
+    type DeviceTokenRequest,
+    DeviceTokenRequestFromJSON,
+    DeviceTokenRequestToJSON,
+} from '../models/DeviceTokenRequest';
+import {
     type Preferences,
     PreferencesFromJSON,
     PreferencesToJSON,
@@ -33,6 +48,27 @@ import {
     UserFromJSON,
     UserToJSON,
 } from '../models/User';
+
+export interface RegisterDeviceRequest {
+    /**
+     * 
+     */
+    deviceTokenRequest: DeviceTokenRequest;
+}
+
+export interface UnregisterDeviceRequest {
+    /**
+     * 
+     */
+    deviceTokenRequest: DeviceTokenRequest;
+}
+
+export interface UpdateCoupleAlertsRequest {
+    /**
+     * 
+     */
+    coupleAlertsRequest: CoupleAlertsRequest;
+}
 
 export interface UpdatePreferencesRequest {
     /**
@@ -92,6 +128,51 @@ export class AccountApi extends runtime.BaseAPI {
     }
 
     /**
+     * Creates request options for getCoupleAlerts without sending the request
+     */
+    async getCoupleAlertsRequestOpts(): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/account/couple-alerts`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Devolve as preferências dos avisos do casal
+     */
+    async getCoupleAlertsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CoupleAlerts>> {
+        const requestOptions = await this.getCoupleAlertsRequestOpts();
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => CoupleAlertsFromJSON(jsonValue));
+    }
+
+    /**
+     * Devolve as preferências dos avisos do casal
+     */
+    async getCoupleAlerts(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CoupleAlerts> {
+        const response = await this.getCoupleAlertsRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Creates request options for getPreferences without sending the request
      */
     async getPreferencesRequestOpts(): Promise<runtime.RequestOpts> {
@@ -133,6 +214,171 @@ export class AccountApi extends runtime.BaseAPI {
      */
     async getPreferences(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Preferences> {
         const response = await this.getPreferencesRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for registerDevice without sending the request
+     */
+    async registerDeviceRequestOpts(requestParameters: RegisterDeviceRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['deviceTokenRequest'] == null) {
+            throw new runtime.RequiredError(
+                'deviceTokenRequest',
+                'Required parameter "deviceTokenRequest" was null or undefined when calling registerDevice().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/account/devices`;
+
+        return {
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+            body: DeviceTokenRequestToJSON(requestParameters['deviceTokenRequest']),
+        };
+    }
+
+    /**
+     * Um token pertence a um só usuário: registrar de novo troca o dono.
+     * Registra o aparelho para receber avisos do casal
+     */
+    async registerDeviceRaw(requestParameters: RegisterDeviceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.registerDeviceRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Um token pertence a um só usuário: registrar de novo troca o dono.
+     * Registra o aparelho para receber avisos do casal
+     */
+    async registerDevice(requestParameters: RegisterDeviceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.registerDeviceRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Creates request options for unregisterDevice without sending the request
+     */
+    async unregisterDeviceRequestOpts(requestParameters: UnregisterDeviceRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['deviceTokenRequest'] == null) {
+            throw new runtime.RequiredError(
+                'deviceTokenRequest',
+                'Required parameter "deviceTokenRequest" was null or undefined when calling unregisterDevice().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/account/devices`;
+
+        return {
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+            body: DeviceTokenRequestToJSON(requestParameters['deviceTokenRequest']),
+        };
+    }
+
+    /**
+     * Remove o aparelho dos avisos do casal
+     */
+    async unregisterDeviceRaw(requestParameters: UnregisterDeviceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.unregisterDeviceRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Remove o aparelho dos avisos do casal
+     */
+    async unregisterDevice(requestParameters: UnregisterDeviceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.unregisterDeviceRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Creates request options for updateCoupleAlerts without sending the request
+     */
+    async updateCoupleAlertsRequestOpts(requestParameters: UpdateCoupleAlertsRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['coupleAlertsRequest'] == null) {
+            throw new runtime.RequiredError(
+                'coupleAlertsRequest',
+                'Required parameter "coupleAlertsRequest" was null or undefined when calling updateCoupleAlerts().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/account/couple-alerts`;
+
+        return {
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+            body: CoupleAlertsRequestToJSON(requestParameters['coupleAlertsRequest']),
+        };
+    }
+
+    /**
+     * Altera as preferências dos avisos do casal
+     */
+    async updateCoupleAlertsRaw(requestParameters: UpdateCoupleAlertsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CoupleAlerts>> {
+        const requestOptions = await this.updateCoupleAlertsRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => CoupleAlertsFromJSON(jsonValue));
+    }
+
+    /**
+     * Altera as preferências dos avisos do casal
+     */
+    async updateCoupleAlerts(requestParameters: UpdateCoupleAlertsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CoupleAlerts> {
+        const response = await this.updateCoupleAlertsRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

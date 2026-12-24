@@ -16,6 +16,12 @@ abstract interface class PushMessaging {
   Future<String?> token();
 
   Stream<String> get tokenRefreshes;
+
+  /// Dispara quando o usuário toca num aviso com o app em segundo plano.
+  Stream<void> get taps;
+
+  /// Se o app foi aberto ao tocar num aviso, estando fechado.
+  Future<bool> launchedByPush();
 }
 
 class UnavailablePushMessaging implements PushMessaging {
@@ -35,6 +41,12 @@ class UnavailablePushMessaging implements PushMessaging {
 
   @override
   Stream<String> get tokenRefreshes => const Stream.empty();
+
+  @override
+  Stream<void> get taps => const Stream.empty();
+
+  @override
+  Future<bool> launchedByPush() async => false;
 }
 
 class FirebasePushMessaging implements PushMessaging {
@@ -108,4 +120,11 @@ class FirebasePushMessaging implements PushMessaging {
 
   @override
   Stream<String> get tokenRefreshes => _messaging.onTokenRefresh;
+
+  @override
+  Stream<void> get taps => FirebaseMessaging.onMessageOpenedApp;
+
+  @override
+  Future<bool> launchedByPush() async =>
+      await _messaging.getInitialMessage() != null;
 }

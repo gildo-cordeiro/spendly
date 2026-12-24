@@ -26,6 +26,8 @@ aprovou o desenho em 2026-12-24.
   roda logo depois do commit, ainda dentro da requisição (no Cloud Run a CPU fica limitada depois da resposta, então
   uma thread em segundo plano não seria confiável), e uma falha nunca desfaz o lançamento nem o atrasa além do
   timeout de 5 s do cliente HTTP.
+- **Toque no aviso:** abre o app já no perfil Casal, também com o app fechado (`onMessageOpenedApp` e
+  `getInitialMessage`); se a sessão ainda não voltou, espera o login.
 - **Sem `FCM_PROJECT_ID`** a API só registra o aviso no log, como o e-mail sem Brevo.
 - **Mensagem de notificação** (título e texto prontos, canal `couple_alerts`): o Android a exibe sozinho com o app
   fechado, sem código Dart em segundo plano.

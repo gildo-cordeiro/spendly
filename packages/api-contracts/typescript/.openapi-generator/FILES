@@ -25,6 +25,9 @@ docs/ConnectorAuthorizationRequest.md
 docs/ConnectorAuthorizationResult.md
 docs/ConnectorsApi.md
 docs/ContributionRequest.md
+docs/CoupleAlerts.md
+docs/CoupleAlertsRequest.md
+docs/DeviceTokenRequest.md
 docs/ErrorCode.md
 docs/Expense.md
 docs/ExpenseAuthor.md
@@ -118,6 +121,9 @@ src/models/ConnectorAuthorizationPreview.ts
 src/models/ConnectorAuthorizationRequest.ts
 src/models/ConnectorAuthorizationResult.ts
 src/models/ContributionRequest.ts
+src/models/CoupleAlerts.ts
+src/models/CoupleAlertsRequest.ts
+src/models/DeviceTokenRequest.ts
 src/models/ErrorCode.ts
 src/models/Expense.ts
 src/models/ExpenseAuthor.ts

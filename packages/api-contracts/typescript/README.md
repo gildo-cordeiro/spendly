@@ -50,7 +50,11 @@ All URIs are relative to *http://localhost*
 | Class | Method | HTTP request | Description
 | ----- | ------ | ------------ | -------------
 *AccountApi* | [**getAccount**](docs/AccountApi.md#getaccount) | **GET** /v1/account | Devolve o usuário logado
+*AccountApi* | [**getCoupleAlerts**](docs/AccountApi.md#getcouplealerts) | **GET** /v1/account/couple-alerts | Devolve as preferências dos avisos do casal
 *AccountApi* | [**getPreferences**](docs/AccountApi.md#getpreferences) | **GET** /v1/account/preferences | Devolve as preferências do usuário logado
+*AccountApi* | [**registerDevice**](docs/AccountApi.md#registerdevice) | **PUT** /v1/account/devices | Registra o aparelho para receber avisos do casal
+*AccountApi* | [**unregisterDevice**](docs/AccountApi.md#unregisterdevice) | **DELETE** /v1/account/devices | Remove o aparelho dos avisos do casal
+*AccountApi* | [**updateCoupleAlerts**](docs/AccountApi.md#updatecouplealerts) | **PUT** /v1/account/couple-alerts | Altera as preferências dos avisos do casal
 *AccountApi* | [**updatePreferences**](docs/AccountApi.md#updatepreferences) | **PUT** /v1/account/preferences | Altera as preferências do usuário logado
 *AuthApi* | [**confirmEmail**](docs/AuthApi.md#confirmemailoperation) | **POST** /v1/auth/email-verification/confirm | Confirma o e-mail com o token recebido
 *AuthApi* | [**confirmPasswordReset**](docs/AuthApi.md#confirmpasswordresetoperation) | **POST** /v1/auth/password-reset/confirm | Troca a senha com o token recebido por e-mail
@@ -146,6 +150,9 @@ All URIs are relative to *http://localhost*
 - [ConnectorAuthorizationRequest](docs/ConnectorAuthorizationRequest.md)
 - [ConnectorAuthorizationResult](docs/ConnectorAuthorizationResult.md)
 - [ContributionRequest](docs/ContributionRequest.md)
+- [CoupleAlerts](docs/CoupleAlerts.md)
+- [CoupleAlertsRequest](docs/CoupleAlertsRequest.md)
+- [DeviceTokenRequest](docs/DeviceTokenRequest.md)
 - [ErrorCode](docs/ErrorCode.md)
 - [Expense](docs/Expense.md)
 - [ExpenseAuthor](docs/ExpenseAuthor.md)

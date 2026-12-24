@@ -26,6 +26,9 @@ doc/ConnectorAuthorizationRequest.md
 doc/ConnectorAuthorizationResult.md
 doc/ConnectorsApi.md
 doc/ContributionRequest.md
+doc/CoupleAlerts.md
+doc/CoupleAlertsRequest.md
+doc/DeviceTokenRequest.md
 doc/ErrorCode.md
 doc/Expense.md
 doc/ExpenseAuthor.md
@@ -125,7 +128,10 @@ lib/src/model/connector_authorization_preview.dart
 lib/src/model/connector_authorization_request.dart
 lib/src/model/connector_authorization_result.dart
 lib/src/model/contribution_request.dart
+lib/src/model/couple_alerts.dart
+lib/src/model/couple_alerts_request.dart
 lib/src/model/date.dart
+lib/src/model/device_token_request.dart
 lib/src/model/error_code.dart
 lib/src/model/expense.dart
 lib/src/model/expense_author.dart

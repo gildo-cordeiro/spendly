@@ -29,6 +29,12 @@ class FakePushMessaging implements PushMessaging {
 
   @override
   Stream<String> get tokenRefreshes => refreshes.stream;
+
+  @override
+  Stream<void> get taps => const Stream.empty();
+
+  @override
+  Future<bool> launchedByPush() async => false;
 }
 
 Map<String, Object?> alertsJson({
@@ -103,8 +109,10 @@ void main() {
       (_) => (200, alertsJson(enabled: false)),
     );
     api.on('PUT /v1/account/couple-alerts', (_) => (200, alertsJson()));
-    final cubit = build(FakePushMessaging(permitted: true));
+    final messaging = FakePushMessaging(permitted: false);
+    final cubit = build(messaging);
     await cubit.load();
+    messaging.permitted = true;
     await cubit.setEnabled(true);
 
     expect(cubit.state.preferences.enabled, isTrue);
