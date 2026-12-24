@@ -258,7 +258,7 @@ class CoupleAlertsTest(
     }
 
     private fun accountOf(user: UUID): UUID =
-        jdbc.queryForObject<UUID>("select shared_account_id from shared_account_members where user_id = ?", user)
+        jdbc.queryForObject<UUID>("select shared_account_id from shared_account_members where user_id = ?", user)!!
 
     private fun categoryId(user: UUID, profile: String): UUID {
         val body = mvc.get("/v1/categories?profile=$profile") { with(asUser(user)) }.andReturn().response.contentAsString
