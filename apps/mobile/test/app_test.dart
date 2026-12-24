@@ -219,6 +219,40 @@ void main() {
     expect(context.palette, SpendlyPalette.dark);
   });
 
+  testWidgets('abre Avisos do casal pelas Configurações', (tester) async {
+    store.token = 'refresh-0';
+    api
+      ..on(refresh, (_) => (200, tokensJson()))
+      ..on('GET /v1/summaries/2026-12', (_) => (200, summaryJson()))
+      ..on(
+        'GET /v1/account/couple-alerts',
+        (_) => (
+          200,
+          {
+            'enabled': true,
+            'expenses': true,
+            'incomes': true,
+            'invoices': true,
+            'showAmount': true,
+          },
+        ),
+      );
+    await pumpApp(tester);
+
+    await tester.tap(find.byTooltip('Conta de Gildo Cordeiro'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Configurações'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Configurações'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Avisos do casal'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Receber avisos do casal'), findsOneWidget);
+    expect(find.text('Nova despesa'), findsOneWidget);
+  });
+
   testWidgets('abre com a aparência guardada', (tester) async {
     themeStore.mode = ThemeMode.dark;
     await pumpApp(tester);

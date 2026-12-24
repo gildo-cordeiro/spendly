@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/ui/ui.dart';
 import '../../core/couple_alerts/couple_alerts_repository.dart';
 import '../../core/couple_alerts/couple_alerts_service.dart';
-import '../shared_account/profile_cubit.dart';
+import '../../core/shared_account/shared_account_repository.dart';
 import 'couple_alerts_cubit.dart';
 
 class CoupleAlertsPage extends StatelessWidget {
@@ -22,6 +22,7 @@ class CoupleAlertsPage extends StatelessWidget {
       create: (context) => CoupleAlertsCubit(
         context.read<CoupleAlertsRepository>(),
         context.read<CoupleAlertsService>(),
+        context.read<SharedAccountRepository>(),
       )..load(),
       child: const _CoupleAlertsView(),
     );
@@ -36,7 +37,7 @@ class _CoupleAlertsView extends StatelessWidget {
     final cubit = context.watch<CoupleAlertsCubit>();
     final state = cubit.state;
     final preferences = state.preferences;
-    final hasCouple = context.watch<ProfileCubit>().state.account != null;
+    final hasCouple = state.hasCouple;
     final textTheme = Theme.of(context).textTheme;
     final active = preferences.enabled && state.permitted;
     return Scaffold(
