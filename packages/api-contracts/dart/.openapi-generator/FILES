@@ -35,6 +35,7 @@ doc/ExpenseAuthor.md
 doc/ExpenseRequest.md
 doc/ExpensesApi.md
 doc/FieldViolation.md
+doc/ForecastItem.md
 doc/Goal.md
 doc/GoalContribution.md
 doc/GoalDetail.md
@@ -54,6 +55,7 @@ doc/LoginRequest.md
 doc/MascotPreference.md
 doc/MascotPreferenceRequest.md
 doc/MonthDistribution.md
+doc/MonthEndForecast.md
 doc/MonthPoint.md
 doc/MonthlyExpense.md
 doc/MonthlyPlan.md
@@ -137,6 +139,7 @@ lib/src/model/expense.dart
 lib/src/model/expense_author.dart
 lib/src/model/expense_request.dart
 lib/src/model/field_violation.dart
+lib/src/model/forecast_item.dart
 lib/src/model/goal.dart
 lib/src/model/goal_contribution.dart
 lib/src/model/goal_detail.dart
@@ -153,6 +156,7 @@ lib/src/model/login_request.dart
 lib/src/model/mascot_preference.dart
 lib/src/model/mascot_preference_request.dart
 lib/src/model/month_distribution.dart
+lib/src/model/month_end_forecast.dart
 lib/src/model/month_point.dart
 lib/src/model/monthly_expense.dart
 lib/src/model/monthly_plan.dart

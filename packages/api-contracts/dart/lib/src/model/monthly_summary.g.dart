@@ -20,6 +20,8 @@ class _$MonthlySummary extends MonthlySummary {
   @override
   final int committedCents;
   @override
+  final MonthEndForecast forecast;
+  @override
   final int? incomeCents;
   @override
   final String month;
@@ -50,6 +52,7 @@ class _$MonthlySummary extends MonthlySummary {
       required this.byCategory,
       required this.byRegistrant,
       required this.committedCents,
+      required this.forecast,
       this.incomeCents,
       required this.month,
       required this.nextMonth,
@@ -78,6 +81,7 @@ class _$MonthlySummary extends MonthlySummary {
         byCategory == other.byCategory &&
         byRegistrant == other.byRegistrant &&
         committedCents == other.committedCents &&
+        forecast == other.forecast &&
         incomeCents == other.incomeCents &&
         month == other.month &&
         nextMonth == other.nextMonth &&
@@ -99,6 +103,7 @@ class _$MonthlySummary extends MonthlySummary {
     _$hash = $jc(_$hash, byCategory.hashCode);
     _$hash = $jc(_$hash, byRegistrant.hashCode);
     _$hash = $jc(_$hash, committedCents.hashCode);
+    _$hash = $jc(_$hash, forecast.hashCode);
     _$hash = $jc(_$hash, incomeCents.hashCode);
     _$hash = $jc(_$hash, month.hashCode);
     _$hash = $jc(_$hash, nextMonth.hashCode);
@@ -122,6 +127,7 @@ class _$MonthlySummary extends MonthlySummary {
           ..add('byCategory', byCategory)
           ..add('byRegistrant', byRegistrant)
           ..add('committedCents', committedCents)
+          ..add('forecast', forecast)
           ..add('incomeCents', incomeCents)
           ..add('month', month)
           ..add('nextMonth', nextMonth)
@@ -171,6 +177,12 @@ class MonthlySummaryBuilder
   int? get committedCents => _$this._committedCents;
   set committedCents(int? committedCents) =>
       _$this._committedCents = committedCents;
+
+  MonthEndForecastBuilder? _forecast;
+  MonthEndForecastBuilder get forecast =>
+      _$this._forecast ??= MonthEndForecastBuilder();
+  set forecast(MonthEndForecastBuilder? forecast) =>
+      _$this._forecast = forecast;
 
   int? _incomeCents;
   int? get incomeCents => _$this._incomeCents;
@@ -234,6 +246,7 @@ class MonthlySummaryBuilder
       _byCategory = $v.byCategory.toBuilder();
       _byRegistrant = $v.byRegistrant.toBuilder();
       _committedCents = $v.committedCents;
+      _forecast = $v.forecast.toBuilder();
       _incomeCents = $v.incomeCents;
       _month = $v.month;
       _nextMonth = $v.nextMonth;
@@ -274,6 +287,7 @@ class MonthlySummaryBuilder
             byRegistrant: byRegistrant.build(),
             committedCents: BuiltValueNullFieldError.checkNotNull(
                 committedCents, r'MonthlySummary', 'committedCents'),
+            forecast: forecast.build(),
             incomeCents: incomeCents,
             month: BuiltValueNullFieldError.checkNotNull(
                 month, r'MonthlySummary', 'month'),
@@ -302,6 +316,9 @@ class MonthlySummaryBuilder
         byCategory.build();
         _$failedField = 'byRegistrant';
         byRegistrant.build();
+
+        _$failedField = 'forecast';
+        forecast.build();
 
         _$failedField = 'nextMonthInstallments';
         nextMonthInstallments.build();

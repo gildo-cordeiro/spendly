@@ -3493,6 +3493,32 @@ components:
           type: string
       required:
       - message
+    ForecastItem:
+      type: object
+      properties:
+        amountCents:
+          type: integer
+          format: int64
+        category:
+          $ref: "#/components/schemas/Category"
+        description:
+          type: string
+        dueDate:
+          type: string
+          format: date
+        expenseId:
+          type: string
+          format: uuid
+        fixed:
+          type: boolean
+          description: Se vem de uma despesa fixa
+      required:
+      - amountCents
+      - category
+      - description
+      - dueDate
+      - expenseId
+      - fixed
     Goal:
       type: object
       properties:
@@ -3929,6 +3955,43 @@ components:
       - byPaymentMethod
       - month
       - totalCents
+    MonthEndForecast:
+      type: object
+      properties:
+        balanceCents:
+          type: integer
+          format: int64
+          description: "Saldo previsto no fim do mês: receitas menos gasto e o que\
+            \ ainda vence; negativo se faltar"
+        incomeCents:
+          type: integer
+          format: int64
+          description: "Receitas do mês, em centavos"
+        spentCents:
+          type: integer
+          format: int64
+          description: "Parcelas do mês já pagas ou vencidas até hoje, em centavos"
+        upcoming:
+          type: array
+          description: "O que ainda vence no mês, em ordem de data"
+          items:
+            $ref: "#/components/schemas/ForecastItem"
+        upcomingFixedCents:
+          type: integer
+          format: int64
+          description: "Despesas fixas pendentes que ainda vencem no mês, em centavos"
+        upcomingInstallmentsCents:
+          type: integer
+          format: int64
+          description: "Parcelas pendentes que ainda vencem no mês, exceto as de despesas\
+            \ fixas, em centavos"
+      required:
+      - balanceCents
+      - incomeCents
+      - spentCents
+      - upcoming
+      - upcomingFixedCents
+      - upcomingInstallmentsCents
     MonthPoint:
       type: object
       properties:
@@ -4043,6 +4106,10 @@ components:
           format: int64
           description: "Parcelas pendentes mais despesas fixas do mês seguinte, em\
             \ centavos; é previsão, não saldo"
+        forecast:
+          $ref: "#/components/schemas/MonthEndForecast"
+          description: Previsão de fechamento do mês com o que já está lançado; compras
+            novas ainda vão reduzir o saldo
         incomeCents:
           type:
           - integer
@@ -4093,6 +4160,7 @@ components:
       - byCategory
       - byRegistrant
       - committedCents
+      - forecast
       - month
       - nextMonth
       - nextMonthInstallments

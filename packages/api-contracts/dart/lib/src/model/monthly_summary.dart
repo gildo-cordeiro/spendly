@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:spendly_api/src/model/month_end_forecast.dart';
 import 'package:spendly_api/src/model/registrant_share.dart';
 import 'package:spendly_api/src/model/budget_status.dart';
 import 'package:built_collection/built_collection.dart';
@@ -25,6 +26,7 @@ part 'monthly_summary.g.dart';
 /// * [byCategory] - Categorias com gasto no mês, da maior para a menor
 /// * [byRegistrant] - Quanto cada pessoa registrou no mês, da maior para a menor; cada despesa conta uma vez
 /// * [committedCents] - Parcelas pendentes mais despesas fixas do mês seguinte, em centavos; é previsão, não saldo
+/// * [forecast] - Previsão de fechamento do mês com o que já está lançado; compras novas ainda vão reduzir o saldo
 /// * [incomeCents] - Soma das receitas cujo mês de referência é o do resumo, em centavos; nulo quando o controle de receitas está desligado
 /// * [month] 
 /// * [nextMonth] 
@@ -60,6 +62,10 @@ abstract class MonthlySummary implements Built<MonthlySummary, MonthlySummaryBui
   /// Parcelas pendentes mais despesas fixas do mês seguinte, em centavos; é previsão, não saldo
   @BuiltValueField(wireName: r'committedCents')
   int get committedCents;
+
+  /// Previsão de fechamento do mês com o que já está lançado; compras novas ainda vão reduzir o saldo
+  @BuiltValueField(wireName: r'forecast')
+  MonthEndForecast get forecast;
 
   /// Soma das receitas cujo mês de referência é o do resumo, em centavos; nulo quando o controle de receitas está desligado
   @BuiltValueField(wireName: r'incomeCents')
@@ -154,6 +160,11 @@ class _$MonthlySummarySerializer implements PrimitiveSerializer<MonthlySummary> 
     yield serializers.serialize(
       object.committedCents,
       specifiedType: const FullType(int),
+    );
+    yield r'forecast';
+    yield serializers.serialize(
+      object.forecast,
+      specifiedType: const FullType(MonthEndForecast),
     );
     if (object.incomeCents != null) {
       yield r'incomeCents';
@@ -273,6 +284,13 @@ class _$MonthlySummarySerializer implements PrimitiveSerializer<MonthlySummary> 
             specifiedType: const FullType(int),
           ) as int;
           result.committedCents = valueDes;
+          break;
+        case r'forecast':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(MonthEndForecast),
+          ) as MonthEndForecast;
+          result.forecast.replace(valueDes);
           break;
         case r'incomeCents':
           final valueDes = serializers.deserialize(
