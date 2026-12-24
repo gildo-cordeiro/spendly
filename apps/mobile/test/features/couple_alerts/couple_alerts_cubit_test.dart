@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spendly/core/couple_alerts/couple_alerts_repository.dart';
 import 'package:spendly/core/couple_alerts/couple_alerts_service.dart';
 import 'package:spendly/core/couple_alerts/push_messaging.dart';
+import 'package:spendly/core/shared_account/shared_account_repository.dart';
 import 'package:spendly/features/couple_alerts/couple_alerts_cubit.dart';
 
 import '../../support/fake_api.dart';
@@ -54,17 +55,24 @@ Map<String, Object?> alertsJson({
 void main() {
   late FakeApi api;
   late CoupleAlertsRepository repository;
+  late SharedAccountRepository accounts;
 
   setUp(() async {
     api = FakeApi();
-    repository = CoupleAlertsRepository(await signedInRepository(api));
+    final auth = await signedInRepository(api);
+    repository = CoupleAlertsRepository(auth);
+    accounts = SharedAccountRepository(auth);
+    api.on('GET /v1/shared-account', (_) => (404, problem(404, 'NOT_FOUND')));
     api.on('GET /v1/account/couple-alerts', (_) => (200, alertsJson()));
     api.on('PUT /v1/account/devices', (_) => (204, null));
     api.on('DELETE /v1/account/devices', (_) => (204, null));
   });
 
-  CoupleAlertsCubit build(FakePushMessaging messaging) =>
-      CoupleAlertsCubit(repository, CoupleAlertsService(repository, messaging));
+  CoupleAlertsCubit build(FakePushMessaging messaging) => CoupleAlertsCubit(
+    repository,
+    CoupleAlertsService(repository, messaging),
+    accounts,
+  );
 
   test('carrega as preferências e a permissão do aparelho', () async {
     final cubit = build(FakePushMessaging(permitted: false));
@@ -73,6 +81,7 @@ void main() {
     expect(cubit.state.loaded, isTrue);
     expect(cubit.state.preferences.expenses, isTrue);
     expect(cubit.state.permitted, isFalse);
+    expect(cubit.state.hasCouple, isFalse);
   });
 
   test('mudar uma preferência envia todas à API', () async {

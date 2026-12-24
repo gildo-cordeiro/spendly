@@ -5,44 +5,56 @@ import '../../core/api/api_failure.dart';
 import '../../core/couple_alerts/couple_alert_preferences.dart';
 import '../../core/couple_alerts/couple_alerts_repository.dart';
 import '../../core/couple_alerts/couple_alerts_service.dart';
+import '../../core/shared_account/shared_account_repository.dart';
 
 class CoupleAlertsState extends Equatable {
   const CoupleAlertsState({
     this.preferences = const CoupleAlertPreferences(),
     this.loaded = false,
     this.permitted = false,
+    this.hasCouple = true,
     this.message,
   });
 
   final CoupleAlertPreferences preferences;
   final bool loaded;
   final bool permitted;
+  final bool hasCouple;
   final String? message;
 
   CoupleAlertsState copyWith({
     CoupleAlertPreferences? preferences,
     bool? loaded,
     bool? permitted,
+    bool? hasCouple,
     String? message,
   }) {
     return CoupleAlertsState(
       preferences: preferences ?? this.preferences,
       loaded: loaded ?? this.loaded,
       permitted: permitted ?? this.permitted,
+      hasCouple: hasCouple ?? this.hasCouple,
       message: message,
     );
   }
 
   @override
-  List<Object?> get props => [preferences, loaded, permitted, message];
+  List<Object?> get props => [
+    preferences,
+    loaded,
+    permitted,
+    hasCouple,
+    message,
+  ];
 }
 
 class CoupleAlertsCubit extends Cubit<CoupleAlertsState> {
-  CoupleAlertsCubit(this._repository, this._service)
+  CoupleAlertsCubit(this._repository, this._service, this._accounts)
     : super(const CoupleAlertsState());
 
   final CoupleAlertsRepository _repository;
   final CoupleAlertsService _service;
+  final SharedAccountRepository _accounts;
 
   bool get available => _service.available;
 
@@ -50,11 +62,13 @@ class CoupleAlertsCubit extends Cubit<CoupleAlertsState> {
     try {
       final preferences = await _repository.load();
       final permitted = await _service.hasPermission();
+      final account = await _accounts.account();
       emit(
         CoupleAlertsState(
           preferences: preferences,
           loaded: true,
           permitted: permitted,
+          hasCouple: account != null,
         ),
       );
     } on ApiFailure catch (failure) {
