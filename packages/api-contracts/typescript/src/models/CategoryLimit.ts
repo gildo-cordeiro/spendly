@@ -24,6 +24,10 @@ export interface CategoryLimit {
      */
     limitCents: number;
     /**
+     * Limite menos gasto em centavos; negativo quando estourou
+     */
+    remainingCents: number;
+    /**
      * ON_TRACK até 80% usado, NEAR_LIMIT de 80% a 100%, EXCEEDED acima do limite
      */
     status: CategoryLimitStatusEnum;
@@ -50,6 +54,7 @@ export type CategoryLimitStatusEnum = typeof CategoryLimitStatusEnum[keyof typeo
  */
 export function instanceOfCategoryLimit(value: object): value is CategoryLimit {
     if (!('limitCents' in value) || value['limitCents'] === undefined) return false;
+    if (!('remainingCents' in value) || value['remainingCents'] === undefined) return false;
     if (!('status' in value) || value['status'] === undefined) return false;
     if (!('usedBasisPoints' in value) || value['usedBasisPoints'] === undefined) return false;
     return true;
@@ -66,6 +71,7 @@ export function CategoryLimitFromJSONTyped(json: any, ignoreDiscriminator: boole
     return {
         
         'limitCents': json['limitCents'],
+        'remainingCents': json['remainingCents'],
         'status': json['status'],
         'usedBasisPoints': json['usedBasisPoints'],
     };
@@ -83,6 +89,7 @@ export function CategoryLimitToJSONTyped(value?: CategoryLimit | null, ignoreDis
     return {
         
         'limitCents': value['limitCents'],
+        'remainingCents': value['remainingCents'],
         'status': value['status'],
         'usedBasisPoints': value['usedBasisPoints'],
     };

@@ -7,6 +7,7 @@
 Name | Type
 ------------ | -------------
 `limitCents` | number
+`remainingCents` | number
 `status` | string
 `usedBasisPoints` | number
 
@@ -18,6 +19,7 @@ import type { CategoryLimit } from '@spendly/api-client'
 // TODO: Update the object below with actual values
 const example = {
   "limitCents": null,
+  "remainingCents": null,
   "status": null,
   "usedBasisPoints": null,
 } satisfies CategoryLimit

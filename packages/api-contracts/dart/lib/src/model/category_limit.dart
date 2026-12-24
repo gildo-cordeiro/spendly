@@ -13,6 +13,7 @@ part 'category_limit.g.dart';
 ///
 /// Properties:
 /// * [limitCents] - Limite mensal em centavos
+/// * [remainingCents] - Limite menos gasto em centavos; negativo quando estourou
 /// * [status] - ON_TRACK até 80% usado, NEAR_LIMIT de 80% a 100%, EXCEEDED acima do limite
 /// * [usedBasisPoints] - Parte do limite usada em pontos-base (10000 = 100%)
 @BuiltValue()
@@ -20,6 +21,10 @@ abstract class CategoryLimit implements Built<CategoryLimit, CategoryLimitBuilde
   /// Limite mensal em centavos
   @BuiltValueField(wireName: r'limitCents')
   int get limitCents;
+
+  /// Limite menos gasto em centavos; negativo quando estourou
+  @BuiltValueField(wireName: r'remainingCents')
+  int get remainingCents;
 
   /// ON_TRACK até 80% usado, NEAR_LIMIT de 80% a 100%, EXCEEDED acima do limite
   @BuiltValueField(wireName: r'status')
@@ -56,6 +61,11 @@ class _$CategoryLimitSerializer implements PrimitiveSerializer<CategoryLimit> {
     yield r'limitCents';
     yield serializers.serialize(
       object.limitCents,
+      specifiedType: const FullType(int),
+    );
+    yield r'remainingCents';
+    yield serializers.serialize(
+      object.remainingCents,
       specifiedType: const FullType(int),
     );
     yield r'status';
@@ -97,6 +107,13 @@ class _$CategoryLimitSerializer implements PrimitiveSerializer<CategoryLimit> {
             specifiedType: const FullType(int),
           ) as int;
           result.limitCents = valueDes;
+          break;
+        case r'remainingCents':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.remainingCents = valueDes;
           break;
         case r'status':
           final valueDes = serializers.deserialize(

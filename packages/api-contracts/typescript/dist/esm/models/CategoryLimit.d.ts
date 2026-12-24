@@ -20,6 +20,10 @@ export interface CategoryLimit {
      */
     limitCents: number;
     /**
+     * Limite menos gasto em centavos; negativo quando estourou
+     */
+    remainingCents: number;
+    /**
      * ON_TRACK até 80% usado, NEAR_LIMIT de 80% a 100%, EXCEEDED acima do limite
      */
     status: CategoryLimitStatusEnum;
