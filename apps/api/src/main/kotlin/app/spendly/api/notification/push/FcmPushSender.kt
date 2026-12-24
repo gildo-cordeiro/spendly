@@ -58,6 +58,6 @@ class FcmPushSender(
     @Synchronized
     private fun accessToken(): String {
         credentials.refreshIfExpired()
-        return credentials.accessToken.tokenValue
+        return checkNotNull(credentials.accessToken) { "FCM sem token de acesso" }.tokenValue
     }
 }
