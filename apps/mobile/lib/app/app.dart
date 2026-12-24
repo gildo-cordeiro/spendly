@@ -4,6 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/auth/auth_repository.dart';
+import '../core/couple_alerts/couple_alerts_repository.dart';
+import '../core/couple_alerts/couple_alerts_service.dart';
+import '../core/couple_alerts/push_messaging.dart';
 import '../core/date/reference_month.dart';
 import '../core/expenses/expense_repository.dart';
 import '../core/notification_import/notification_import_service.dart';
@@ -30,6 +33,7 @@ class SpendlyApp extends StatelessWidget {
     required this.reminderStore,
     required this.reminderScheduler,
     this.notificationImport,
+    this.pushMessaging = const UnavailablePushMessaging(),
     this.initialThemeMode = ThemeMode.system,
     super.key,
   });
@@ -40,6 +44,7 @@ class SpendlyApp extends StatelessWidget {
   final ReminderStore reminderStore;
   final ReminderScheduler reminderScheduler;
   final NotificationImportService? notificationImport;
+  final PushMessaging pushMessaging;
   final ThemeMode initialThemeMode;
 
   @override
@@ -51,6 +56,15 @@ class SpendlyApp extends StatelessWidget {
         RepositoryProvider.value(value: reminderScheduler),
         RepositoryProvider(
           create: (_) => SharedAccountRepository(authRepository),
+        ),
+        RepositoryProvider(
+          create: (_) => CoupleAlertsRepository(authRepository),
+        ),
+        RepositoryProvider(
+          create: (context) => CoupleAlertsService(
+            context.read<CoupleAlertsRepository>(),
+            pushMessaging,
+          ),
         ),
         RepositoryProvider(
           create: (_) => ExpenseRepository(authRepository),
@@ -176,6 +190,9 @@ class _SpendlyViewState extends State<_SpendlyView> {
             previous.runtimeType != current.runtimeType,
         listener: (_, state) {
           _navigatorKey.currentState?.popUntil((route) => route.isFirst);
+          if (state is SignedIn) {
+            unawaited(context.read<CoupleAlertsService>().sync());
+          }
           if (state is SignedIn && _reminderTapPending) {
             _openExpenseFromReminder();
           }
@@ -200,7 +217,11 @@ class _SpendlyViewState extends State<_SpendlyView> {
             child: HomeShell(
               initialMonth: widget.initialMonth,
               user: user,
-              onSignOut: context.read<SessionCubit>().signOut,
+              onSignOut: () {
+                final alerts = context.read<CoupleAlertsService>();
+                final session = context.read<SessionCubit>();
+                unawaited(alerts.disconnect().then((_) => session.signOut()));
+              },
               notificationImport: widget.notificationImport,
             ),
           ),

@@ -16,6 +16,8 @@ import app.spendly.api.expense.domain.PaymentMethod
 import app.spendly.api.expense.repository.ExpenseFilters
 import app.spendly.api.expense.repository.ExpenseInstallmentRepository
 import app.spendly.api.expense.repository.ExpenseRepository
+import app.spendly.api.notification.service.CoupleActivity
+import app.spendly.api.notification.service.CoupleActivityRecorder
 import app.spendly.api.recurring.service.FixedExpenseService
 import app.spendly.api.sharedaccount.domain.Ownership
 import app.spendly.api.sharedaccount.domain.Profile
@@ -40,6 +42,7 @@ class ExpenseService(
     private val fixedExpenses: FixedExpenseService,
     private val categoryService: CategoryService,
     private val profiles: ProfileResolver,
+    private val coupleActivity: CoupleActivityRecorder,
 ) {
 
     @Transactional(readOnly = true)
@@ -91,6 +94,9 @@ class ExpenseService(
         val expense = expenses.save(Expense(owner.userId, details, Instant.now(), owner.sharedAccountId))
         createInstallments(expense, owner)
         fixedExpenses.sync(owner, expense, details.recurring ?: false, until = details.recurringUntil)
+        owner.sharedAccountId?.let {
+            coupleActivity.record(CoupleActivity.ExpenseAdded(owner.userId, it, details.description, details.amountCents))
+        }
         return expense
     }
 

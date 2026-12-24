@@ -24,6 +24,7 @@ repositories {
 
 val springdocVersion = "3.3.0"
 val springAiVersion = "2.1.1"
+val googleAuthVersion = "1.61.0"
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
@@ -37,6 +38,7 @@ dependencies {
     implementation(platform("org.springframework.ai:spring-ai-bom:$springAiVersion"))
     implementation("org.springframework.ai:spring-ai-starter-mcp-server-webmvc")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:$springdocVersion")
+    implementation("com.google.auth:google-auth-library-oauth2-http:$googleAuthVersion")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("tools.jackson.module:jackson-module-kotlin")
     runtimeOnly("org.postgresql:postgresql")
