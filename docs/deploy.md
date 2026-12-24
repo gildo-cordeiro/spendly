@@ -76,9 +76,9 @@ log do build mostra o SHA-256 do certificado, para conferir que é sempre o mesm
 ### Avisos do casal (FCM)
 
 Os avisos no celular ([ADR 0053](adr/0053-avisos-do-casal-por-fcm.md)) usam o Firebase Cloud Messaging, que não tem
-custo no plano Spark. Configuração, uma vez:
+custo em qualquer plano. Configuração, uma vez:
 
-1. No [console do Firebase](https://console.firebase.google.com), crie um projeto (plano Spark) e adicione o app
+1. No [console do Firebase](https://console.firebase.google.com), crie um projeto (se o projeto do Google Cloud já tem faturamento, o Firebase o coloca no plano Blaze; o FCM continua sem custo) e adicione o app
    Android com o pacote `app.spendly.spendly`.
 2. Dê à conta de serviço do Cloud Run (a padrão do Compute Engine, `<nº do projeto>-compute@developer.gserviceaccount.com`)
    o papel **Administrador da API Firebase Cloud Messaging** (`roles/firebasecloudmessaging.admin`) no projeto do

@@ -35,7 +35,7 @@ aprovou o desenho em 2026-12-24.
   `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_PROJECT_ID`), guardados como Variables do GitHub. São identificadores do
   cliente, não segredos, e a chave de API é restrita ao app Android no Google Cloud. Sem eles, o app não liga o FCM e
   a tela avisa que o recurso está indisponível. Assim não há `google-services.json` nem plugin do Google no Gradle.
-- **Custo:** o FCM é um produto sem custo do plano Spark e não exige cartão (orçamento zero preservado).
+- **Custo:** o FCM é um produto sem custo, no plano Spark ou no Blaze (o projeto spendly-517616 já tem faturamento, então fica no Blaze, e o FCM não gera cobrança). Orçamento zero preservado.
 
 ## Consequências
 
