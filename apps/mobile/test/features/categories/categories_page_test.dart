@@ -106,6 +106,7 @@ void main() {
             limit: {
               'limitCents': 100000,
               'usedBasisPoints': 8200,
+              'remainingCents': 18000,
               'status': 'NEAR_LIMIT',
             },
           ),
@@ -120,6 +121,7 @@ void main() {
             limit: {
               'limitCents': 30000,
               'usedBasisPoints': 11333,
+              'remainingCents': -4000,
               'status': 'EXCEEDED',
             },
           ),
@@ -163,6 +165,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField).first, 'Pets');
     await tester.tap(semanticsLabel('Desejos'));
     await tester.pump();
+    await tester.ensureVisible(semanticsLabel('Rosa'));
     await tester.tap(semanticsLabel('Rosa'));
     await tester.pump();
     await tester.ensureVisible(semanticsLabel('Pets'));

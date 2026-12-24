@@ -252,6 +252,10 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Receber avisos do casal'), findsOneWidget);
     expect(find.text('Nova despesa'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Avisar o limite da categoria'),
+      200,
+    );
     expect(find.text('Avisar o limite da categoria'), findsOneWidget);
   });
 
