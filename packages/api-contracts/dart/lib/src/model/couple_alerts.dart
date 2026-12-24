@@ -11,6 +11,7 @@ part 'couple_alerts.g.dart';
 /// CoupleAlerts
 ///
 /// Properties:
+/// * [categoryLimits] - Avisar quando uma categoria com limite chegar a 80% ou estourar
 /// * [enabled] - Liga ou desliga todos os avisos do casal neste usuário
 /// * [expenses] - Avisar quando o par lançar uma despesa no Casal
 /// * [incomes] - Avisar quando o par lançar uma receita no Casal
@@ -18,6 +19,10 @@ part 'couple_alerts.g.dart';
 /// * [showAmount] - Mostrar o valor no texto do aviso
 @BuiltValue()
 abstract class CoupleAlerts implements Built<CoupleAlerts, CoupleAlertsBuilder> {
+  /// Avisar quando uma categoria com limite chegar a 80% ou estourar
+  @BuiltValueField(wireName: r'categoryLimits')
+  bool get categoryLimits;
+
   /// Liga ou desliga todos os avisos do casal neste usuário
   @BuiltValueField(wireName: r'enabled')
   bool get enabled;
@@ -61,6 +66,11 @@ class _$CoupleAlertsSerializer implements PrimitiveSerializer<CoupleAlerts> {
     CoupleAlerts object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
+    yield r'categoryLimits';
+    yield serializers.serialize(
+      object.categoryLimits,
+      specifiedType: const FullType(bool),
+    );
     yield r'enabled';
     yield serializers.serialize(
       object.enabled,
@@ -109,6 +119,13 @@ class _$CoupleAlertsSerializer implements PrimitiveSerializer<CoupleAlerts> {
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
+        case r'categoryLimits':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.categoryLimits = valueDes;
+          break;
         case r'enabled':
           final valueDes = serializers.deserialize(
             value,

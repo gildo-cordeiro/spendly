@@ -10,6 +10,7 @@ Name | Type
 `color` | string
 `icon` | string
 `kind` | string
+`monthlyLimitCents` | number
 `name` | string
 
 ## Example
@@ -23,6 +24,7 @@ const example = {
   "color": #5275D8,
   "icon": home,
   "kind": null,
+  "monthlyLimitCents": null,
   "name": null,
 } satisfies CategoryRequest
 

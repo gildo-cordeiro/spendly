@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:spendly_api/src/model/category.dart';
+import 'package:spendly_api/src/model/category_limit.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -13,11 +14,16 @@ part 'category_spending.g.dart';
 ///
 /// Properties:
 /// * [category] 
+/// * [limit] - Uso do limite mensal; ausente quando a categoria não tem limite
 /// * [totalCents] - Soma das parcelas da categoria que vencem no mês, em centavos
 @BuiltValue()
 abstract class CategorySpending implements Built<CategorySpending, CategorySpendingBuilder> {
   @BuiltValueField(wireName: r'category')
   Category get category;
+
+  /// Uso do limite mensal; ausente quando a categoria não tem limite
+  @BuiltValueField(wireName: r'limit')
+  CategoryLimit? get limit;
 
   /// Soma das parcelas da categoria que vencem no mês, em centavos
   @BuiltValueField(wireName: r'totalCents')
@@ -51,6 +57,13 @@ class _$CategorySpendingSerializer implements PrimitiveSerializer<CategorySpendi
       object.category,
       specifiedType: const FullType(Category),
     );
+    if (object.limit != null) {
+      yield r'limit';
+      yield serializers.serialize(
+        object.limit,
+        specifiedType: const FullType(CategoryLimit),
+      );
+    }
     yield r'totalCents';
     yield serializers.serialize(
       object.totalCents,
@@ -85,6 +98,14 @@ class _$CategorySpendingSerializer implements PrimitiveSerializer<CategorySpendi
             specifiedType: const FullType(Category),
           ) as Category;
           result.category.replace(valueDes);
+          break;
+        case r'limit':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(CategoryLimit),
+          ) as CategoryLimit?;
+          if (valueDes == null) continue;
+          result.limit.replace(valueDes);
           break;
         case r'totalCents':
           final valueDes = serializers.deserialize(

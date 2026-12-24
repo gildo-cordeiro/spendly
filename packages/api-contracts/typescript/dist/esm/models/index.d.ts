@@ -7,6 +7,7 @@ export * from './CardInvoice';
 export * from './CardInvoiceSummary';
 export * from './CardRequest';
 export * from './Category';
+export * from './CategoryLimit';
 export * from './CategoryRequest';
 export * from './CategoryShare';
 export * from './CategorySpending';

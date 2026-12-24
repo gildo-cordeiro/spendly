@@ -16,6 +16,10 @@
  */
 export interface CoupleAlerts {
     /**
+     * Avisar quando uma categoria com limite chegar a 80% ou estourar
+     */
+    categoryLimits: boolean;
+    /**
      * Liga ou desliga todos os avisos do casal neste usuário
      */
     enabled: boolean;

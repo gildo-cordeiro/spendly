@@ -12,6 +12,7 @@ Name | Type | Description | Notes
 **color** | **String** |  | 
 **icon** | **String** | Nome de um ícone do Material Symbols, como home ou restaurant | 
 **kind** | **String** | Tipo da categoria; sem ele, é de despesa. Não muda depois de criada | [optional] 
+**monthlyLimitCents** | **int** | Limite de gasto mensal em centavos; só em categoria de despesa, sem ele não há limite | [optional] 
 **name** | **String** |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

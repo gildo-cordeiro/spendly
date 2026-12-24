@@ -25,6 +25,7 @@ __exportStar(require("./CardInvoice"), exports);
 __exportStar(require("./CardInvoiceSummary"), exports);
 __exportStar(require("./CardRequest"), exports);
 __exportStar(require("./Category"), exports);
+__exportStar(require("./CategoryLimit"), exports);
 __exportStar(require("./CategoryRequest"), exports);
 __exportStar(require("./CategoryShare"), exports);
 __exportStar(require("./CategorySpending"), exports);

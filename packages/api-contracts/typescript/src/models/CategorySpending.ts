@@ -20,6 +20,13 @@ import {
     CategoryToJSON,
     CategoryToJSONTyped,
 } from './Category';
+import type { CategoryLimit } from './CategoryLimit';
+import {
+    CategoryLimitFromJSON,
+    CategoryLimitFromJSONTyped,
+    CategoryLimitToJSON,
+    CategoryLimitToJSONTyped,
+} from './CategoryLimit';
 
 /**
  * 
@@ -31,6 +38,10 @@ export interface CategorySpending {
      * 
      */
     category: Category;
+    /**
+     * Uso do limite mensal; ausente quando a categoria não tem limite
+     */
+    limit?: CategoryLimit;
     /**
      * Soma das parcelas da categoria que vencem no mês, em centavos
      */
@@ -57,6 +68,7 @@ export function CategorySpendingFromJSONTyped(json: any, ignoreDiscriminator: bo
     return {
         
         'category': CategoryFromJSON(json['category']),
+        'limit': json['limit'] == null ? undefined : CategoryLimitFromJSON(json['limit']),
         'totalCents': json['totalCents'],
     };
 }
@@ -73,6 +85,7 @@ export function CategorySpendingToJSONTyped(value?: CategorySpending | null, ign
     return {
         
         'category': CategoryToJSON(value['category']),
+        'limit': CategoryLimitToJSON(value['limit']),
         'totalCents': value['totalCents'],
     };
 }

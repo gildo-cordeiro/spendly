@@ -8,6 +8,7 @@ import 'package:spendly_api/api.dart';
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**categoryLimits** | **bool** |  | [optional] 
 **enabled** | **bool** |  | 
 **expenses** | **bool** |  | 
 **incomes** | **bool** |  | 

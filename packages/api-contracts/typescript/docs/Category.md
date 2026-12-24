@@ -12,6 +12,7 @@ Name | Type
 `icon` | string
 `id` | string
 `kind` | string
+`monthlyLimitCents` | number
 `name` | string
 
 ## Example
@@ -27,6 +28,7 @@ const example = {
   "icon": home,
   "id": null,
   "kind": null,
+  "monthlyLimitCents": null,
   "name": null,
 } satisfies Category
 

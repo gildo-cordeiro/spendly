@@ -15,6 +15,7 @@ doc/CardRequest.md
 doc/CardsApi.md
 doc/CategoriesApi.md
 doc/Category.md
+doc/CategoryLimit.md
 doc/CategoryRequest.md
 doc/CategoryShare.md
 doc/CategorySpending.md
@@ -118,6 +119,7 @@ lib/src/model/card_invoice.dart
 lib/src/model/card_invoice_summary.dart
 lib/src/model/card_request.dart
 lib/src/model/category.dart
+lib/src/model/category_limit.dart
 lib/src/model/category_request.dart
 lib/src/model/category_share.dart
 lib/src/model/category_spending.dart

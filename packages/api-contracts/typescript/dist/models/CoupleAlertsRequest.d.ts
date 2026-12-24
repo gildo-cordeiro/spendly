@@ -18,6 +18,10 @@ export interface CoupleAlertsRequest {
     /**
      *
      */
+    categoryLimits?: boolean;
+    /**
+     *
+     */
     enabled: boolean;
     /**
      *

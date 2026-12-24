@@ -7,6 +7,7 @@
 Name | Type
 ------------ | -------------
 `category` | [Category](Category.md)
+`limit` | [CategoryLimit](CategoryLimit.md)
 `totalCents` | number
 
 ## Example
@@ -17,6 +18,7 @@ import type { CategorySpending } from '@spendly/api-client'
 // TODO: Update the object below with actual values
 const example = {
   "category": null,
+  "limit": null,
   "totalCents": null,
 } satisfies CategorySpending
 

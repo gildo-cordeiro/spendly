@@ -32,6 +32,10 @@ export interface CategoryRequest {
      */
     kind?: CategoryRequestKindEnum;
     /**
+     * Limite de gasto mensal em centavos; só em categoria de despesa, sem ele não há limite
+     */
+    monthlyLimitCents?: number;
+    /**
      *
      */
     name: string;

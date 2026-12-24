@@ -155,6 +155,7 @@ Class | Method | HTTP request | Description
  - [CardInvoiceSummary](doc/CardInvoiceSummary.md)
  - [CardRequest](doc/CardRequest.md)
  - [Category](doc/Category.md)
+ - [CategoryLimit](doc/CategoryLimit.md)
  - [CategoryRequest](doc/CategoryRequest.md)
  - [CategoryShare](doc/CategoryShare.md)
  - [CategorySpending](doc/CategorySpending.md)

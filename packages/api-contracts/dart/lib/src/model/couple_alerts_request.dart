@@ -11,6 +11,7 @@ part 'couple_alerts_request.g.dart';
 /// CoupleAlertsRequest
 ///
 /// Properties:
+/// * [categoryLimits] 
 /// * [enabled] 
 /// * [expenses] 
 /// * [incomes] 
@@ -18,6 +19,9 @@ part 'couple_alerts_request.g.dart';
 /// * [showAmount] 
 @BuiltValue()
 abstract class CoupleAlertsRequest implements Built<CoupleAlertsRequest, CoupleAlertsRequestBuilder> {
+  @BuiltValueField(wireName: r'categoryLimits')
+  bool? get categoryLimits;
+
   @BuiltValueField(wireName: r'enabled')
   bool get enabled;
 
@@ -56,6 +60,13 @@ class _$CoupleAlertsRequestSerializer implements PrimitiveSerializer<CoupleAlert
     CoupleAlertsRequest object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
+    if (object.categoryLimits != null) {
+      yield r'categoryLimits';
+      yield serializers.serialize(
+        object.categoryLimits,
+        specifiedType: const FullType(bool),
+      );
+    }
     yield r'enabled';
     yield serializers.serialize(
       object.enabled,
@@ -104,6 +115,14 @@ class _$CoupleAlertsRequestSerializer implements PrimitiveSerializer<CoupleAlert
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
+        case r'categoryLimits':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(bool),
+          ) as bool?;
+          if (valueDes == null) continue;
+          result.categoryLimits = valueDes;
+          break;
         case r'enabled':
           final valueDes = serializers.deserialize(
             value,

@@ -8,6 +8,8 @@ part of 'couple_alerts.dart';
 
 class _$CoupleAlerts extends CoupleAlerts {
   @override
+  final bool categoryLimits;
+  @override
   final bool enabled;
   @override
   final bool expenses;
@@ -22,7 +24,8 @@ class _$CoupleAlerts extends CoupleAlerts {
       (CoupleAlertsBuilder()..update(updates))._build();
 
   _$CoupleAlerts._(
-      {required this.enabled,
+      {required this.categoryLimits,
+      required this.enabled,
       required this.expenses,
       required this.incomes,
       required this.invoices,
@@ -39,6 +42,7 @@ class _$CoupleAlerts extends CoupleAlerts {
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
     return other is CoupleAlerts &&
+        categoryLimits == other.categoryLimits &&
         enabled == other.enabled &&
         expenses == other.expenses &&
         incomes == other.incomes &&
@@ -49,6 +53,7 @@ class _$CoupleAlerts extends CoupleAlerts {
   @override
   int get hashCode {
     var _$hash = 0;
+    _$hash = $jc(_$hash, categoryLimits.hashCode);
     _$hash = $jc(_$hash, enabled.hashCode);
     _$hash = $jc(_$hash, expenses.hashCode);
     _$hash = $jc(_$hash, incomes.hashCode);
@@ -61,6 +66,7 @@ class _$CoupleAlerts extends CoupleAlerts {
   @override
   String toString() {
     return (newBuiltValueToStringHelper(r'CoupleAlerts')
+          ..add('categoryLimits', categoryLimits)
           ..add('enabled', enabled)
           ..add('expenses', expenses)
           ..add('incomes', incomes)
@@ -73,6 +79,11 @@ class _$CoupleAlerts extends CoupleAlerts {
 class CoupleAlertsBuilder
     implements Builder<CoupleAlerts, CoupleAlertsBuilder> {
   _$CoupleAlerts? _$v;
+
+  bool? _categoryLimits;
+  bool? get categoryLimits => _$this._categoryLimits;
+  set categoryLimits(bool? categoryLimits) =>
+      _$this._categoryLimits = categoryLimits;
 
   bool? _enabled;
   bool? get enabled => _$this._enabled;
@@ -101,6 +112,7 @@ class CoupleAlertsBuilder
   CoupleAlertsBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
+      _categoryLimits = $v.categoryLimits;
       _enabled = $v.enabled;
       _expenses = $v.expenses;
       _incomes = $v.incomes;
@@ -127,6 +139,8 @@ class CoupleAlertsBuilder
   _$CoupleAlerts _build() {
     final _$result = _$v ??
         _$CoupleAlerts._(
+          categoryLimits: BuiltValueNullFieldError.checkNotNull(
+              categoryLimits, r'CoupleAlerts', 'categoryLimits'),
           enabled: BuiltValueNullFieldError.checkNotNull(
               enabled, r'CoupleAlerts', 'enabled'),
           expenses: BuiltValueNullFieldError.checkNotNull(

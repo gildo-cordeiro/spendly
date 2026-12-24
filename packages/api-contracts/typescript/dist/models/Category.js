@@ -69,6 +69,7 @@ function CategoryFromJSONTyped(json, ignoreDiscriminator) {
         'icon': json['icon'],
         'id': json['id'],
         'kind': json['kind'],
+        'monthlyLimitCents': json['monthlyLimitCents'] == null ? undefined : json['monthlyLimitCents'],
         'name': json['name'],
     };
 }
@@ -86,6 +87,7 @@ function CategoryToJSONTyped(value, ignoreDiscriminator = false) {
         'icon': value['icon'],
         'id': value['id'],
         'kind': value['kind'],
+        'monthlyLimitCents': value['monthlyLimitCents'],
         'name': value['name'],
     };
 }

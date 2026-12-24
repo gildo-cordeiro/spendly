@@ -19,6 +19,7 @@ exports.CategorySpendingFromJSONTyped = CategorySpendingFromJSONTyped;
 exports.CategorySpendingToJSON = CategorySpendingToJSON;
 exports.CategorySpendingToJSONTyped = CategorySpendingToJSONTyped;
 const Category_1 = require("./Category");
+const CategoryLimit_1 = require("./CategoryLimit");
 /**
  * Check if a given object implements the CategorySpending interface.
  */
@@ -38,6 +39,7 @@ function CategorySpendingFromJSONTyped(json, ignoreDiscriminator) {
     }
     return {
         'category': (0, Category_1.CategoryFromJSON)(json['category']),
+        'limit': json['limit'] == null ? undefined : (0, CategoryLimit_1.CategoryLimitFromJSON)(json['limit']),
         'totalCents': json['totalCents'],
     };
 }
@@ -50,6 +52,7 @@ function CategorySpendingToJSONTyped(value, ignoreDiscriminator = false) {
     }
     return {
         'category': (0, Category_1.CategoryToJSON)(value['category']),
+        'limit': (0, CategoryLimit_1.CategoryLimitToJSON)(value['limit']),
         'totalCents': value['totalCents'],
     };
 }

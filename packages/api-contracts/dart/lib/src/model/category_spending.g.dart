@@ -10,13 +10,16 @@ class _$CategorySpending extends CategorySpending {
   @override
   final Category category;
   @override
+  final CategoryLimit? limit;
+  @override
   final int totalCents;
 
   factory _$CategorySpending(
           [void Function(CategorySpendingBuilder)? updates]) =>
       (CategorySpendingBuilder()..update(updates))._build();
 
-  _$CategorySpending._({required this.category, required this.totalCents})
+  _$CategorySpending._(
+      {required this.category, this.limit, required this.totalCents})
       : super._();
   @override
   CategorySpending rebuild(void Function(CategorySpendingBuilder) updates) =>
@@ -31,6 +34,7 @@ class _$CategorySpending extends CategorySpending {
     if (identical(other, this)) return true;
     return other is CategorySpending &&
         category == other.category &&
+        limit == other.limit &&
         totalCents == other.totalCents;
   }
 
@@ -38,6 +42,7 @@ class _$CategorySpending extends CategorySpending {
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, category.hashCode);
+    _$hash = $jc(_$hash, limit.hashCode);
     _$hash = $jc(_$hash, totalCents.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -47,6 +52,7 @@ class _$CategorySpending extends CategorySpending {
   String toString() {
     return (newBuiltValueToStringHelper(r'CategorySpending')
           ..add('category', category)
+          ..add('limit', limit)
           ..add('totalCents', totalCents))
         .toString();
   }
@@ -60,6 +66,10 @@ class CategorySpendingBuilder
   CategoryBuilder get category => _$this._category ??= CategoryBuilder();
   set category(CategoryBuilder? category) => _$this._category = category;
 
+  CategoryLimitBuilder? _limit;
+  CategoryLimitBuilder get limit => _$this._limit ??= CategoryLimitBuilder();
+  set limit(CategoryLimitBuilder? limit) => _$this._limit = limit;
+
   int? _totalCents;
   int? get totalCents => _$this._totalCents;
   set totalCents(int? totalCents) => _$this._totalCents = totalCents;
@@ -72,6 +82,7 @@ class CategorySpendingBuilder
     final $v = _$v;
     if ($v != null) {
       _category = $v.category.toBuilder();
+      _limit = $v.limit?.toBuilder();
       _totalCents = $v.totalCents;
       _$v = null;
     }
@@ -97,6 +108,7 @@ class CategorySpendingBuilder
       _$result = _$v ??
           _$CategorySpending._(
             category: category.build(),
+            limit: _limit?.build(),
             totalCents: BuiltValueNullFieldError.checkNotNull(
                 totalCents, r'CategorySpending', 'totalCents'),
           );
@@ -105,6 +117,8 @@ class CategorySpendingBuilder
       try {
         _$failedField = 'category';
         category.build();
+        _$failedField = 'limit';
+        _limit?.build();
       } catch (e) {
         throw BuiltValueNestedFieldError(
             r'CategorySpending', _$failedField, e.toString());

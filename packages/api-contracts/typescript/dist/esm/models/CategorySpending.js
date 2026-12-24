@@ -12,6 +12,7 @@
  * Do not edit the class manually.
  */
 import { CategoryFromJSON, CategoryToJSON, } from './Category';
+import { CategoryLimitFromJSON, CategoryLimitToJSON, } from './CategoryLimit';
 /**
  * Check if a given object implements the CategorySpending interface.
  */
@@ -31,6 +32,7 @@ export function CategorySpendingFromJSONTyped(json, ignoreDiscriminator) {
     }
     return {
         'category': CategoryFromJSON(json['category']),
+        'limit': json['limit'] == null ? undefined : CategoryLimitFromJSON(json['limit']),
         'totalCents': json['totalCents'],
     };
 }
@@ -43,6 +45,7 @@ export function CategorySpendingToJSONTyped(value, ignoreDiscriminator = false) 
     }
     return {
         'category': CategoryToJSON(value['category']),
+        'limit': CategoryLimitToJSON(value['limit']),
         'totalCents': value['totalCents'],
     };
 }

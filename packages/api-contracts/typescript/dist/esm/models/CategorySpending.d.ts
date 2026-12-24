@@ -10,6 +10,7 @@
  * Do not edit the class manually.
  */
 import type { Category } from './Category';
+import type { CategoryLimit } from './CategoryLimit';
 /**
  *
  * @export
@@ -20,6 +21,10 @@ export interface CategorySpending {
      *
      */
     category: Category;
+    /**
+     * Uso do limite mensal; ausente quando a categoria não tem limite
+     */
+    limit?: CategoryLimit;
     /**
      * Soma das parcelas da categoria que vencem no mês, em centavos
      */

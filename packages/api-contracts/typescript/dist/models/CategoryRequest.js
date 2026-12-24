@@ -59,6 +59,7 @@ function CategoryRequestFromJSONTyped(json, ignoreDiscriminator) {
         'color': json['color'],
         'icon': json['icon'],
         'kind': json['kind'] == null ? undefined : json['kind'],
+        'monthlyLimitCents': json['monthlyLimitCents'] == null ? undefined : json['monthlyLimitCents'],
         'name': json['name'],
     };
 }
@@ -74,6 +75,7 @@ function CategoryRequestToJSONTyped(value, ignoreDiscriminator = false) {
         'color': value['color'],
         'icon': value['icon'],
         'kind': value['kind'],
+        'monthlyLimitCents': value['monthlyLimitCents'],
         'name': value['name'],
     };
 }

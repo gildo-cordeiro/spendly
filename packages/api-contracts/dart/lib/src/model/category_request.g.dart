@@ -142,6 +142,8 @@ class _$CategoryRequest extends CategoryRequest {
   @override
   final CategoryRequestKindEnum? kind;
   @override
+  final int? monthlyLimitCents;
+  @override
   final String name;
 
   factory _$CategoryRequest([void Function(CategoryRequestBuilder)? updates]) =>
@@ -152,6 +154,7 @@ class _$CategoryRequest extends CategoryRequest {
       required this.color,
       required this.icon,
       this.kind,
+      this.monthlyLimitCents,
       required this.name})
       : super._();
   @override
@@ -169,6 +172,7 @@ class _$CategoryRequest extends CategoryRequest {
         color == other.color &&
         icon == other.icon &&
         kind == other.kind &&
+        monthlyLimitCents == other.monthlyLimitCents &&
         name == other.name;
   }
 
@@ -179,6 +183,7 @@ class _$CategoryRequest extends CategoryRequest {
     _$hash = $jc(_$hash, color.hashCode);
     _$hash = $jc(_$hash, icon.hashCode);
     _$hash = $jc(_$hash, kind.hashCode);
+    _$hash = $jc(_$hash, monthlyLimitCents.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -191,6 +196,7 @@ class _$CategoryRequest extends CategoryRequest {
           ..add('color', color)
           ..add('icon', icon)
           ..add('kind', kind)
+          ..add('monthlyLimitCents', monthlyLimitCents)
           ..add('name', name))
         .toString();
   }
@@ -217,6 +223,11 @@ class CategoryRequestBuilder
   CategoryRequestKindEnum? get kind => _$this._kind;
   set kind(CategoryRequestKindEnum? kind) => _$this._kind = kind;
 
+  int? _monthlyLimitCents;
+  int? get monthlyLimitCents => _$this._monthlyLimitCents;
+  set monthlyLimitCents(int? monthlyLimitCents) =>
+      _$this._monthlyLimitCents = monthlyLimitCents;
+
   String? _name;
   String? get name => _$this._name;
   set name(String? name) => _$this._name = name;
@@ -232,6 +243,7 @@ class CategoryRequestBuilder
       _color = $v.color;
       _icon = $v.icon;
       _kind = $v.kind;
+      _monthlyLimitCents = $v.monthlyLimitCents;
       _name = $v.name;
       _$v = null;
     }
@@ -260,6 +272,7 @@ class CategoryRequestBuilder
           icon: BuiltValueNullFieldError.checkNotNull(
               icon, r'CategoryRequest', 'icon'),
           kind: kind,
+          monthlyLimitCents: monthlyLimitCents,
           name: BuiltValueNullFieldError.checkNotNull(
               name, r'CategoryRequest', 'name'),
         );
