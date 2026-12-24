@@ -27,8 +27,14 @@ jobs:
         working-directory: apps/api
         run: |
           for attempt in 1 2 3; do ./gradlew build && exit 0; sleep 60; done; exit 1
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: openapi
+          path: packages/api-contracts/openapi.yaml
       - name: Gerar clientes
-        run: packages/api-contracts/generate.sh
+        run: |
+          for attempt in 1 2 3 4 5 6; do packages/api-contracts/generate.sh && exit 0; sleep 90; done; exit 1
       - uses: actions/upload-artifact@v7
         with:
           name: contrato
