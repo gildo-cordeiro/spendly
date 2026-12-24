@@ -3,7 +3,6 @@ name: tmp-contract-332
 on:
   push:
     branches: [feat/332-limite-por-categoria]
-    paths: [.github/workflows/tmp-contract-332.yml]
   workflow_dispatch:
 
 permissions:
