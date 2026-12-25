@@ -74,7 +74,7 @@ class ExpenseTest(
     }
 
     @Test
-    fun `guarda a observacao, limpa ao enviar vazia e recusa mais de 500 caracteres`() {
+    fun `guarda a observacao, mantem se ausente, limpa ao enviar vazia e recusa mais de 500 caracteres`() {
         val alimentacao = categoryOf(gildo, "Alimentação")
 
         val id = create(gildo, expense(alimentacao, note = "  Plano anual  ")).andExpect {
@@ -82,6 +82,11 @@ class ExpenseTest(
             jsonPath("$.note") { value("Plano anual") }
         }.id()
 
+        update(gildo, id, expense(alimentacao, note = "Outra")).andExpect { status { isOk() } }
+        update(gildo, id, expense(alimentacao, description = "Cinema 2")).andExpect {
+            status { isOk() }
+            jsonPath("$.note") { value("Outra") }
+        }
         update(gildo, id, expense(alimentacao, note = "")).andExpect {
             status { isOk() }
             jsonPath("$.note") { doesNotExist() }

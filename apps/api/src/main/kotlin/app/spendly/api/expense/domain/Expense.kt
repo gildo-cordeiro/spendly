@@ -33,7 +33,7 @@ class Expense(
         protected set
 
     @Column(length = 500)
-    var note: String? = details.note
+    var note: String? = details.note?.ifEmpty { null }
         protected set
 
     @Column(name = "amount_cents", nullable = false)
@@ -91,7 +91,7 @@ class Expense(
     fun update(details: ExpenseDetails, now: Instant) {
         categoryId = details.categoryId
         description = details.description
-        note = details.note
+        details.note?.let { note = it.ifEmpty { null } }
         amountCents = details.amountCents
         paymentMethod = details.paymentMethod
         date = details.date

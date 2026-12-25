@@ -38,7 +38,7 @@ class RecurringExpense(
         protected set
 
     @Column(length = 500)
-    var note: String? = details.note
+    var note: String? = details.note?.ifEmpty { null }
         protected set
 
     @Column(name = "amount_cents", nullable = false)
@@ -85,7 +85,7 @@ class RecurringExpense(
     fun update(details: RecurringExpenseDetails, now: Instant) {
         categoryId = details.categoryId
         description = details.description
-        note = details.note
+        details.note?.let { note = it.ifEmpty { null } }
         amountCents = details.amountCents
         paymentMethod = details.paymentMethod
         cardId = details.cardId

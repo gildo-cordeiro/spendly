@@ -89,7 +89,7 @@ data class ExpenseRequest(
     val recurringUntil: YearMonth? = null,
     @field:Size(max = 500)
     @field:Schema(
-        description = "Observação livre sobre a despesa. Vazia ou ausente remove a observação. Numa despesa fixa, " +
+        description = "Observação livre sobre a despesa. Ausente mantém a observação atual; vazia remove. Numa despesa fixa, " +
             "vale para os lançamentos dos meses seguintes.",
     )
     val note: String? = null,
@@ -106,7 +106,7 @@ data class ExpenseRequest(
         recurringScope,
         firstInstallmentNumber ?: 1,
         recurringUntil,
-        note?.trim()?.ifEmpty { null },
+        note?.trim(),
     )
 
     private fun totalCents(): Long {
