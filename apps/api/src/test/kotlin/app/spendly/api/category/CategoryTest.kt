@@ -265,7 +265,7 @@ class CategoryTest(
                 jsonPath("$.totalCents") { value(221800) }
                 jsonPath("$.previousTotalCents") { value(207300) }
                 jsonPath("$.differenceCents") { value(14500) }
-                jsonPath("$.changeBasisPoints") { value(700) }
+                jsonPath("$.changeBasisPoints") { value(699) }
                 jsonPath("$.items.length()") { value(4) }
                 jsonPath("$.items[0].category.name") { value("Moradia") }
                 jsonPath("$.items[0].trend") { value("NEW") }
