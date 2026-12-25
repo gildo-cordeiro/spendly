@@ -1,67 +1,169 @@
-import type { MonthlySummary } from '@spendly/api-client'
+import type { ForecastItem, MonthlySummary } from '@spendly/api-client'
+import { ChevronRight } from 'lucide-react'
+import { useState } from 'react'
 import { CountUp } from '../../components/charts/CountUp'
-import { Card } from '../../components/ui'
+import { Card, DetailsModal } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { toIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
+import { CategoryBadge } from '../categories/CategoryBadge'
 
-const dueDate = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' })
+const shortDate = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' })
+const dayHeading = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' })
+const PREVIEW_COUNT = 6
+
+type Slice = { label: string; cents: number; swatch: string }
 
 export function ForecastCard({ summary }: { summary: MonthlySummary }) {
   const { forecast } = summary
   const negative = forecast.balanceCents < 0
-  const rows = [
-    { label: 'Receitas do mês', cents: forecast.incomeCents, sign: '' },
-    { label: 'Já gasto', cents: forecast.spentCents, sign: '− ' },
-    { label: 'Parcelas a vencer', cents: forecast.upcomingInstallmentsCents, sign: '− ' },
-    { label: 'Fixas a vencer', cents: forecast.upcomingFixedCents, sign: '− ' },
+  const slices: Slice[] = [
+    { label: 'Já gasto', cents: forecast.spentCents, swatch: 'bg-primary' },
+    { label: 'Compras e parcelas a vencer', cents: forecast.upcomingInstallmentsCents, swatch: 'bg-[var(--mascot-blue)]' },
+    { label: 'Fixas a vencer', cents: forecast.upcomingFixedCents, swatch: 'bg-warning' },
+    { label: negative ? 'Falta' : 'Saldo previsto', cents: Math.abs(forecast.balanceCents), swatch: negative ? 'bg-destructive' : 'bg-success' },
   ]
+  const total = slices.reduce((sum, slice) => sum + slice.cents, 0)
+  const base = Math.max(forecast.incomeCents, total)
+
   return (
     <Card heading="Previsão do mês">
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col">
-          <CountUp
-            cents={forecast.balanceCents}
-            className={cn('text-3xl font-bold tabular-nums', negative ? 'text-destructive-text' : 'text-primary')}
-          />
-          <span className="text-sm text-muted-foreground">saldo previsto para o fim do mês</span>
-        </div>
-        {negative && (
-          <p role="alert" className="rounded-lg bg-destructive-soft px-3 py-2 text-sm font-semibold text-destructive-text">
-            Previsto faltar {formatBrl(-forecast.balanceCents)} até o fim do mês.
-          </p>
-        )}
-        <dl className="flex flex-col gap-2 text-sm">
-          {rows.map((row) => (
-            <div key={row.label} className="flex items-baseline justify-between gap-3">
-              <dt className="text-muted-foreground">{row.label}</dt>
-              <dd className="font-semibold tabular-nums">
-                {row.sign}
-                {formatBrl(row.cents)}
-              </dd>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="flex flex-col gap-5">
+          <div className="flex flex-col">
+            <CountUp
+              cents={forecast.balanceCents}
+              className={cn('text-3xl font-bold tabular-nums', negative ? 'text-destructive-text' : 'text-primary')}
+            />
+            <span className="text-sm text-muted-foreground">saldo previsto para o fim do mês</span>
+          </div>
+          {negative && (
+            <p role="alert" className="rounded-lg bg-destructive-soft px-3 py-2 text-sm font-semibold text-destructive-text">
+              Previsto faltar {formatBrl(-forecast.balanceCents)} até o fim do mês.
+            </p>
+          )}
+          <div className="flex flex-col gap-3">
+            <div className="flex items-baseline justify-between gap-3 text-sm">
+              <span className="text-muted-foreground">Receitas do mês</span>
+              <span className="font-semibold tabular-nums">{formatBrl(forecast.incomeCents)}</span>
             </div>
-          ))}
-        </dl>
-        <section aria-label="O que ainda vence no mês" className="flex flex-col gap-2 border-t border-border pt-3">
-          <h3 className="text-xs font-bold tracking-wide text-muted-foreground uppercase">Ainda vence no mês</h3>
-          {forecast.upcoming.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nada pendente até o fim do mês.</p>
-          ) : (
-            <ul className="flex flex-col gap-2">
-              {forecast.upcoming.map((item) => (
-                <li key={`${item.expenseId}-${toIsoDate(item.dueDate)}`} className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className="min-w-0 truncate">
-                    <span className="text-muted-foreground tabular-nums">{dueDate.format(item.dueDate)}</span> {item.description}
-                    {item.fixed && <span className="ml-2 text-xs text-muted-foreground">fixa</span>}
+            <div
+              role="img"
+              aria-label={`Para onde vai a receita do mês: ${slices.map((slice) => `${slice.label} ${formatBrl(slice.cents)}`).join(', ')}`}
+              className="flex h-3.5 gap-0.5 overflow-hidden rounded-full bg-muted"
+            >
+              {slices
+                .filter((slice) => slice.cents > 0)
+                .map((slice) => (
+                  <span key={slice.label} className={cn('h-full first:rounded-l-full last:rounded-r-full', slice.swatch)} style={{ width: `${(slice.cents / base) * 100}%` }} />
+                ))}
+            </div>
+            <ul className="flex flex-col gap-2.5 text-sm">
+              {slices.map((slice) => (
+                <li key={slice.label} className="flex items-center gap-3">
+                  <span aria-hidden="true" className={cn('size-2.5 shrink-0 rounded-full', slice.swatch)} />
+                  <span className="min-w-0 flex-1 truncate text-muted-foreground">{slice.label}</span>
+                  <span className="w-12 text-right text-xs text-muted-foreground tabular-nums">
+                    {base > 0 ? `${Math.round((slice.cents / base) * 100)}%` : '–'}
                   </span>
-                  <span className="shrink-0 font-semibold tabular-nums">{formatBrl(item.amountCents)}</span>
+                  <span className="w-28 text-right font-semibold tabular-nums">{formatBrl(slice.cents)}</span>
                 </li>
               ))}
             </ul>
-          )}
-        </section>
-        <p className="text-xs text-muted-foreground">Só conta o que já está lançado. Compras novas ainda vão reduzir o saldo.</p>
+          </div>
+        </div>
+        <UpcomingList items={forecast.upcoming} />
       </div>
+      <p className="mt-6 border-t border-border pt-3 text-xs text-muted-foreground">
+        Só conta o que já está lançado. Compras novas ainda vão reduzir o saldo.
+      </p>
     </Card>
+  )
+}
+
+function UpcomingList({ items }: { items: ForecastItem[] }) {
+  const [open, setOpen] = useState(false)
+  const totalCents = items.reduce((sum, item) => sum + item.amountCents, 0)
+  return (
+    <section aria-label="O que ainda vence no mês" className="flex flex-col gap-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 className="text-xs font-bold tracking-wide text-muted-foreground uppercase">Ainda vence no mês</h3>
+        {items.length > 0 && (
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {items.length} {items.length === 1 ? 'vencimento' : 'vencimentos'} · {formatBrl(totalCents)}
+          </span>
+        )}
+      </div>
+      {items.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Nada pendente até o fim do mês.</p>
+      ) : (
+        <>
+          <ul className="flex flex-col gap-1">
+            {items.slice(0, PREVIEW_COUNT).map((item) => (
+              <UpcomingRow key={`${item.expenseId}-${toIsoDate(item.dueDate)}`} item={item} />
+            ))}
+          </ul>
+          {items.length > PREVIEW_COUNT && (
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => setOpen(true)}
+              className="flex items-center gap-1 self-start rounded-lg text-sm font-medium text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Ver todos os {items.length}
+              <ChevronRight className="size-4" aria-hidden="true" />
+            </button>
+          )}
+        </>
+      )}
+      {open && (
+        <DetailsModal title="Ainda vence no mês" subtitle={`${items.length} vencimentos · ${formatBrl(totalCents)}`} onClose={() => setOpen(false)}>
+          <UpcomingByDay items={items} />
+        </DetailsModal>
+      )}
+    </section>
+  )
+}
+
+function UpcomingRow({ item }: { item: ForecastItem }) {
+  return (
+    <li className="flex items-center gap-3 rounded-xl px-2 py-1.5">
+      <CategoryBadge icon={item.category.icon} color={item.category.color} className="size-9 rounded-lg [&_svg]:size-4" />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-sm font-medium">{item.description}</span>
+        <span className="text-xs text-muted-foreground">
+          <time dateTime={toIsoDate(item.dueDate)}>{shortDate.format(item.dueDate)}</time> · {item.category.name}
+          {item.fixed && (
+            <span className="ml-2 rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-semibold text-secondary-foreground">fixa</span>
+          )}
+        </span>
+      </span>
+      <span className="shrink-0 text-sm font-semibold tabular-nums">{formatBrl(item.amountCents)}</span>
+    </li>
+  )
+}
+
+function UpcomingByDay({ items }: { items: ForecastItem[] }) {
+  const days = new Map<string, ForecastItem[]>()
+  for (const item of items) {
+    const key = toIsoDate(item.dueDate)
+    days.set(key, [...(days.get(key) ?? []), item])
+  }
+  return (
+    <div className="flex flex-col gap-5">
+      {[...days.entries()].map(([key, dayItems]) => (
+        <section key={key} aria-label={dayHeading.format(dayItems[0].dueDate)} className="flex flex-col gap-1">
+          <h3 className="flex items-baseline justify-between gap-3 border-b border-border pb-1.5 text-xs font-bold tracking-wide text-muted-foreground uppercase">
+            <span>{dayHeading.format(dayItems[0].dueDate)}</span>
+            <span className="tabular-nums">{formatBrl(dayItems.reduce((sum, item) => sum + item.amountCents, 0))}</span>
+          </h3>
+          <ul className="flex flex-col gap-1">
+            {dayItems.map((item) => (
+              <UpcomingRow key={`${item.expenseId}-${key}`} item={item} />
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
   )
 }

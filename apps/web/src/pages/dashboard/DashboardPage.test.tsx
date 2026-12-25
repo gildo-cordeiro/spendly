@@ -250,8 +250,38 @@ describe('dashboard', () => {
     renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => over) }))
     const card = await screen.findByRole('region', { name: 'Previsão do mês' })
     expect(text(card)).toContain('Previsto faltar R$ 100,00')
-    expect(text(card)).toContain('28/12 Aluguel')
+    expect(text(card)).toContain('Aluguel')
+    expect(text(card)).toContain('28/12')
     expect(text(card)).toContain('Fixas a vencer')
+    expect(text(card)).toContain('Compras e parcelas a vencer')
+  })
+
+  it('abre todos os vencimentos do mês em um modal agrupado por dia', async () => {
+    const item = (n: number, day: number) => ({
+      expenseId: `e${n}`,
+      description: `Conta ${n}`,
+      category: food,
+      amountCents: 1000,
+      dueDate: new Date(2026, 11, day),
+      fixed: false,
+    })
+    const many = summary({
+      forecast: {
+        incomeCents: 100000,
+        spentCents: 0,
+        upcomingInstallmentsCents: 8000,
+        upcomingFixedCents: 0,
+        balanceCents: 92000,
+        upcoming: [item(1, 20), item(2, 20), item(3, 21), item(4, 22), item(5, 23), item(6, 24), item(7, 25), item(8, 26)],
+      },
+    })
+    renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => many) }))
+    const card = await screen.findByRole('region', { name: 'Previsão do mês' })
+    expect(text(card)).not.toContain('Conta 8')
+    fireEvent.click(within(card).getByRole('button', { name: /Ver todos os 8/ }))
+    const dialog = await screen.findByRole('dialog')
+    expect(text(dialog)).toContain('Conta 8')
+    expect(within(dialog).getByRole('region', { name: /20\/12/ })).toBeTruthy()
   })
 
   it('previsão com saldo positivo não mostra o aviso e indica que nada está pendente', async () => {
