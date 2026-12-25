@@ -1,4 +1,4 @@
-import type { Card, MonthDistribution, MonthPoint, Category, Expense, Income, MonthlyExpense, MonthlyPlan, MonthlySummary } from '@spendly/api-client'
+import type { Card, CategoryComparison, MonthDistribution, MonthPoint, Category, Expense, Income, MonthlyExpense, MonthlyPlan, MonthlySummary } from '@spendly/api-client'
 import { vi } from 'vitest'
 import type { ExpensesGateway } from '../pages/expenses/expensesGateway'
 
@@ -101,6 +101,19 @@ export function monthPoint(overrides: Partial<MonthPoint> = {}): MonthPoint {
   return { month: '2026-12', expensesCents: 123456, paidCents: 23456, incomeCents: 500000, balanceCents: 376544, ...overrides }
 }
 
+export function emptyComparison(month: string): CategoryComparison {
+  const [year, value] = month.split('-').map(Number)
+  const previous = new Date(Date.UTC(year, value - 2, 1))
+  return {
+    month,
+    previousMonth: `${previous.getUTCFullYear()}-${String(previous.getUTCMonth() + 1).padStart(2, '0')}`,
+    totalCents: 0,
+    previousTotalCents: 0,
+    differenceCents: 0,
+    items: [],
+  }
+}
+
 export function distribution(overrides: Partial<MonthDistribution> = {}): MonthDistribution {
   return {
     month: '2026-12',
@@ -155,6 +168,7 @@ export function fakeExpensesGateway(overrides: Partial<ExpensesGateway> = {}) {
     payCardInvoice: vi.fn<ExpensesGateway['payCardInvoice']>(async (cardId, month) => ({ cardId, month, installmentCount: 2 })),
     unpayCardInvoice: vi.fn<ExpensesGateway['unpayCardInvoice']>(async (cardId, month) => ({ cardId, month, installmentCount: 2 })),
     categorySpending: vi.fn<ExpensesGateway['categorySpending']>(async () => []),
+    categoryComparison: vi.fn<ExpensesGateway['categoryComparison']>(async (month) => emptyComparison(month)),
     createCategory: vi.fn<ExpensesGateway['createCategory']>(async () => food),
     updateCategory: vi.fn<ExpensesGateway['updateCategory']>(async () => food),
     archiveCategory: vi.fn<ExpensesGateway['archiveCategory']>(async () => ({ ...food, archived: true })),

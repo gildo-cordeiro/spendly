@@ -6,6 +6,7 @@ import {
   CardsApi,
   type Category,
   type CategoryRequest,
+  type CategoryComparison,
   type CategorySpending,
   CategoriesApi,
   Configuration,
@@ -55,6 +56,7 @@ export type ExpensesGateway = {
   payCardInvoice(id: string, month: string): Promise<CardInvoice>
   unpayCardInvoice(id: string, month: string): Promise<CardInvoice>
   categorySpending(month: string): Promise<CategorySpending[]>
+  categoryComparison(month: string): Promise<CategoryComparison>
   createCategory(request: CategoryRequest): Promise<Category>
   updateCategory(id: string, request: CategoryRequest): Promise<Category>
   archiveCategory(id: string): Promise<Category>
@@ -122,6 +124,7 @@ export function apiExpensesGateway(session: AuthSession, profile: Profile = 'PER
     payCardInvoice: (id, month) => cards((api) => api.payCardInvoice({ id, month })),
     unpayCardInvoice: (id, month) => cards((api) => api.unpayCardInvoice({ id, month })),
     categorySpending: (month) => categories((api) => api.listCategorySpending({ month })),
+    categoryComparison: (month) => categories((api) => api.getCategoryComparison({ month })),
     createCategory: (request) => categories((api) => api.createCategory({ categoryRequest: request })),
     updateCategory: (id, request) => categories((api) => api.updateCategory({ id, categoryRequest: request })),
     archiveCategory: (id) => categories((api) => api.archiveCategory({ id })),
