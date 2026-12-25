@@ -16,7 +16,7 @@ import { SettlementPaymentForm } from './SettlementPaymentForm'
 import { SettlementSettingsForm } from './SettlementSettingsForm'
 import { useSettlementGateway } from './settlementGateway'
 
-type Dialog = 'payment' | 'settings'
+type Dialog = 'payment' | 'settings' | 'removal'
 
 function personColor(settlement: Settlement, person: SettlementPerson) {
   return person.id === settlement.people[0]?.id ? 'var(--mascot-blue)' : 'var(--mascot-coral)'
@@ -111,7 +111,7 @@ function MemberCard({ settlement, index }: { settlement: Settlement; index: numb
           <dd className="mt-1 text-lg font-bold">{formatBrl(member.paidCents)}</dd>
         </div>
         <div className="rounded-xl bg-muted/60 p-3">
-          <dt className="text-xs text-muted-foreground">Parte dele(a)</dt>
+          <dt className="text-xs text-muted-foreground">Parte esperada</dt>
           <dd className="mt-1 text-lg font-bold">{formatBrl(member.shareCents)}</dd>
         </div>
       </dl>
@@ -129,7 +129,10 @@ export function SettlementPage() {
   const [error, setError] = useState<string>()
   const [notice, setNotice] = useState<string>()
 
-  const resource = useApiResource(`settlement:${month}`, () => gateway.get(month))
+  const [removing, setRemoving] = useState<SettlementPayment>()
+  const resource = useApiResource<Settlement | undefined>(`settlement:${profile}:${month}`, () =>
+    profile === 'COUPLE' ? gateway.get(month) : Promise.resolve(undefined),
+  )
   const settlement = resource.data
 
   async function run(action: () => Promise<void>, message: string) {
@@ -181,7 +184,11 @@ export function SettlementPage() {
       </Card>
     )
   } else if (!settlement) {
-    content = <p className="text-sm text-muted-foreground">Carregando o acerto…</p>
+    content = (
+      <p role="status" className="text-sm text-muted-foreground">
+        Carregando o acerto…
+      </p>
+    )
   } else if (!settlement.enabled) {
     content = (
       <Card className="flex flex-col items-start gap-3">
@@ -248,7 +255,10 @@ export function SettlementPage() {
                   size="sm"
                   aria-label={`Remover o acerto de ${formatBrl(row.amountCents)} em ${formatDate(row.settledOn)}`}
                   disabled={busy}
-                  onClick={() => void run(() => gateway.removePayment(row.id), 'Acerto removido.')}
+                  onClick={() => {
+                    setRemoving(row)
+                    open('removal')
+                  }}
                 >
                   <Trash2 aria-hidden="true" />
                 </Button>
@@ -268,6 +278,11 @@ export function SettlementPage() {
         description="Quanto cada um pagou das despesas do casal e quem deve a quem."
         actions={actions}
       />
+      {error && !dialog && (
+        <Alert tone="error" role="alert">
+          {error}
+        </Alert>
+      )}
       {notice && (
         <Alert tone="success" role="status">
           {notice}
@@ -284,6 +299,23 @@ export function SettlementPage() {
             onCancel={() => setDialog(undefined)}
             onSave={(request) => run(() => gateway.addPayment(request), 'Acerto registrado.')}
           />
+        </DetailsModal>
+      )}
+      {dialog === 'removal' && removing && (
+        <DetailsModal title="Remover acerto?" subtitle={formatBrl(removing.amountCents)} busy={busy} onClose={() => setDialog(undefined)}>
+          <div className="flex flex-col gap-4">
+            <p className="text-sm">
+              O acerto de {formatBrl(removing.amountCents)} entre {removing.payer.name} e {removing.receiver.name} deixa de abater o saldo.
+            </p>
+            <div className="form-actions">
+              <Button variant="secondary" onClick={() => setDialog(undefined)} disabled={busy}>
+                Cancelar
+              </Button>
+              <Button loading={busy} onClick={() => void run(() => gateway.removePayment(removing.id), 'Acerto removido.')}>
+                Remover
+              </Button>
+            </div>
+          </div>
         </DetailsModal>
       )}
       {dialog === 'settings' && settlement && (

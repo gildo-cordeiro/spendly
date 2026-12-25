@@ -29,6 +29,10 @@ class RecurringExpense(
     var sharedAccountId: UUID? = sharedAccountId
         protected set
 
+    @Column(name = "paid_by")
+    var paidBy: UUID? = details.paidBy
+        protected set
+
     @Column(name = "category_id", nullable = false)
     var categoryId: UUID = details.categoryId
         protected set
@@ -79,6 +83,7 @@ class RecurringExpense(
         protected set
 
     fun update(details: RecurringExpenseDetails, now: Instant) {
+        paidBy = details.paidBy
         categoryId = details.categoryId
         description = details.description
         amountCents = details.amountCents
@@ -116,4 +121,5 @@ data class RecurringExpenseDetails(
     val cardId: UUID? = null,
     val dayOfMonth: Int,
     val endMonth: YearMonth? = null,
+    val paidBy: UUID? = null,
 )

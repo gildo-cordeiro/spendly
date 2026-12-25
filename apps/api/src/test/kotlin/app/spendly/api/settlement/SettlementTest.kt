@@ -92,6 +92,22 @@ class SettlementTest(
     }
 
     @Test
+    fun `despesa fixa repete o pagador nos meses seguintes`() {
+        mvc.post("/v1/expenses?profile=COUPLE") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = body("Internet", 6000, jenny).replace("\"installmentCount\":1", "\"installmentCount\":1,\"recurring\":true")
+        }.andExpect { status { isCreated() } }
+
+        mvc.get("/v1/expenses?month=2027-01&profile=COUPLE") { with(asUser(gildo)) }.andExpect { status { isOk() } }
+        settlement(gildo, "2027-01").andExpect {
+            jsonPath("$.expenses[0].description") { value("Internet") }
+            jsonPath("$.expenses[0].paidBy.name") { value("Jenny") }
+            jsonPath("$.creditor.name") { value("Jenny") }
+        }
+    }
+
+    @Test
     fun `pagador que nao e do casal e recusado`() {
         mvc.post("/v1/expenses?profile=COUPLE") {
             with(asUser(gildo))

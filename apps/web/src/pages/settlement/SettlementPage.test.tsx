@@ -89,6 +89,7 @@ describe('acerto de contas', () => {
     const gateway = fakeGateway()
     renderPage(gateway)
     fireEvent.click(await screen.findByRole('button', { name: /Remover o acerto de/ }))
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Remover' }))
     await waitFor(() => expect(gateway.removePayment).toHaveBeenCalledWith('p-1'))
   })
 

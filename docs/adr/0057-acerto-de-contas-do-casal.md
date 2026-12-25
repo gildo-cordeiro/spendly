@@ -15,7 +15,7 @@ participação de cada um no que foi registrado, mas não responde "quem deve qu
 - **Quem pagou** (V36, `expenses.paid_by`): obrigatório no banco, preenchido com `registered_by` nas despesas
   existentes e nas novas sem pagador informado. `paidBy` é opcional em `ExpenseRequest`; só vale no perfil Casal e
   precisa ser um dos dois integrantes (`INVALID_PAYER`). Na alteração, ausente mantém o atual. Mover a despesa de
-  perfil devolve o pagador ao próprio registrante. Despesas fixas geradas pela API usam quem registrou a fixa.
+  perfil devolve o pagador ao próprio registrante. A despesa fixa guarda o pagador (`recurring_expenses.paid_by`) e as ocorrências geradas o repetem; fixas antigas, sem pagador, usam quem registrou.
 - **Cálculo na API** (`GET /v1/shared-account/settlement?month=`): soma as parcelas do casal que vencem no mês (como o
   Resumo) por pagador, divide o total pela regra em vigor e desconta os acertos já registrados para o mês. Saldo
   positivo é a receber, negativo é a pagar. O resto da divisão em centavos fica com o segundo integrante. Aportes de
@@ -32,8 +32,8 @@ participação de cada um no que foi registrado, mas não responde "quem deve qu
   remover. A lista mostra todos os meses.
 - **Quem sai da conta:** com menos de dois integrantes o acerto vem sem saldo. As tabelas caem junto com a conta
   (`on delete cascade`).
-- **Fora do escopo:** prévia do novo saldo antes de gravar uma regra num mês passado (as telas só avisam), alterar o
-  pagador das ocorrências futuras de uma despesa fixa e avisos por FCM do acerto.
+- **Fora do escopo:** prévia do novo saldo antes de gravar uma regra num mês passado (as telas só avisam) e avisos por
+  FCM do acerto. Remover um acerto apaga o registro (a auditoria #44 está adiada).
 
 ## Consequências
 

@@ -2,6 +2,8 @@ alter table expenses add column paid_by uuid references users (id);
 update expenses set paid_by = registered_by;
 alter table expenses alter column paid_by set not null;
 
+alter table recurring_expenses add column paid_by uuid references users (id);
+
 create table settlement_settings (
     shared_account_id uuid primary key references shared_accounts (id) on delete cascade,
     enabled boolean not null,

@@ -199,15 +199,12 @@ String _ruleLabel(Settlement settlement) {
     case SettlementRuleModeEnum.INCOME:
       return 'Proporcional à renda do mês$since';
     case SettlementRuleModeEnum.CUSTOM:
-      final first = settlement.people.firstOrNull;
-      final second = settlement.people.length > 1 ? settlement.people[1] : null;
-      final points = rule.customBasisPoints;
-      if (first == null || second == null || points == null) break;
-      final firstShare = rule.customUserId == first.id
-          ? points
-          : 10000 - points;
-      return 'Personalizado (${first.name.split(' ').first} ${firstShare / 100}% · '
-          '${second.name.split(' ').first} ${(10000 - firstShare) / 100}%)$since';
+      if (settlement.members.length != 2) break;
+      final [first, second] = settlement.members.toList();
+      return 'Personalizado (${first.person.name.split(' ').first} '
+          '${formatBasisPoints(first.shareBasisPoints)} · '
+          '${second.person.name.split(' ').first} '
+          '${formatBasisPoints(second.shareBasisPoints)})$since';
     default:
       break;
   }
@@ -301,7 +298,7 @@ class _Avatar extends StatelessWidget {
     return CircleAvatar(
       radius: 18,
       backgroundColor: color,
-      foregroundColor: SpendlyColors.surface,
+      foregroundColor: Colors.white,
       child: Text(name.isEmpty ? '?' : name.characters.first.toUpperCase()),
     );
   }
@@ -342,7 +339,7 @@ class _MemberCard extends StatelessWidget {
                   children: [
                     Text(member.person.name, style: theme.titleSmall),
                     Text(
-                      'participação ${member.shareBasisPoints / 100}%',
+                      'participação ${formatBasisPoints(member.shareBasisPoints)}',
                       style: theme.bodySmall?.copyWith(
                         color: palette.textSecondary,
                       ),
@@ -365,7 +362,7 @@ class _MemberCard extends StatelessWidget {
               const SizedBox(width: SpendlySpacing.sm),
               Expanded(
                 child: _Figure(
-                  label: 'Parte dele(a)',
+                  label: 'Parte esperada',
                   value: formatBrl(member.shareCents),
                 ),
               ),

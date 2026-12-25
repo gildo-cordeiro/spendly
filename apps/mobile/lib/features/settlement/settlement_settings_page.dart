@@ -73,7 +73,7 @@ class _SettlementSettingsPageState extends State<SettlementSettingsPage> {
     if (_mode != rule.mode) return true;
     if (_mode != SettlementRuleModeEnum.CUSTOM) return false;
     return rule.customUserId != _firstPerson.id ||
-        (_firstPercent ?? -1) * 100 != rule.customBasisPoints;
+        _first.text != '$_initialFirstPercent';
   }
 
   List<ReferenceMonth> get _monthOptions {

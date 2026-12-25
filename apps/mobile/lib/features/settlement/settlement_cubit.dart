@@ -92,7 +92,9 @@ class SettlementCubit extends Cubit<SettlementState>
       return false;
     }
     await load();
-    safeEmit(_copy(notice: notice));
+    if (state.status == SettlementStatus.loaded) {
+      safeEmit(_copy(notice: notice));
+    }
     return true;
   }
 
@@ -102,7 +104,7 @@ class SettlementCubit extends Cubit<SettlementState>
         status: state.status,
         settlement: state.settlement,
         busy: busy,
-        message: message,
+        message: message ?? (busy ? null : state.message),
         notice: notice,
       );
 }
