@@ -597,3 +597,89 @@ class FakeScreenProtection implements ScreenProtection {
   @override
   Future<void> setSecure({required bool secure}) async => this.secure = secure;
 }
+
+Map<String, Object?> scheduleItemJson({
+  String description = 'Celular',
+  int number = 2,
+  int installmentCount = 2,
+  int amountCents = 20000,
+  String dueDate = '2027-02-10',
+  bool paid = false,
+  bool last = true,
+}) => {
+  'expenseId': 'e0000000-0000-4000-8000-000000000001',
+  'description': description,
+  'category': categoryJson(),
+  'number': number,
+  'installmentCount': installmentCount,
+  'amountCents': amountCents,
+  'dueDate': dueDate,
+  'paid': paid,
+  'last': last,
+};
+
+Map<String, Object?> scheduleMonthJson({
+  required String month,
+  List<Map<String, Object?>> items = const [],
+  int endingCents = 0,
+}) {
+  final total = items.fold<int>(
+    0,
+    (sum, i) => sum + (i['amountCents']! as int),
+  );
+  return {
+    'month': month,
+    'totalCents': total,
+    'pendingCents': total,
+    'endingCents': endingCents,
+    'items': items,
+  };
+}
+
+Map<String, Object?> schedulePurchaseJson({
+  String description = 'Celular',
+  int installmentCount = 2,
+  int nextNumber = 1,
+  int installmentCents = 20000,
+  int remainingCents = 40000,
+  String lastDueDate = '2027-02-10',
+}) => {
+  'expenseId': 'e0000000-0000-4000-8000-000000000001',
+  'description': description,
+  'category': categoryJson(),
+  'installmentCount': installmentCount,
+  'paidCount': nextNumber - 1,
+  'nextNumber': nextNumber,
+  'installmentCents': installmentCents,
+  'nextDueDate': '2027-01-10',
+  'remainingCents': remainingCents,
+  'lastDueDate': lastDueDate,
+};
+
+Map<String, Object?> installmentScheduleJson({
+  List<Map<String, Object?>>? months,
+  List<Map<String, Object?>>? purchases,
+}) => {
+  'from': '2027-01',
+  'months':
+      months ??
+      [
+        scheduleMonthJson(
+          month: '2027-01',
+          items: [
+            scheduleItemJson(
+              number: 1,
+              last: false,
+              dueDate: '2027-01-10',
+              amountCents: 30000,
+            ),
+          ],
+        ),
+        scheduleMonthJson(
+          month: '2027-02',
+          endingCents: 20000,
+          items: [scheduleItemJson()],
+        ),
+      ],
+  'purchases': purchases ?? [schedulePurchaseJson()],
+};

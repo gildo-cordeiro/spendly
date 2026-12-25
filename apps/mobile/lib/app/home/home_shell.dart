@@ -12,6 +12,7 @@ import '../../features/auth/email_verification_banner.dart';
 import '../../features/cards/cards_page.dart';
 import '../../features/categories/categories_page.dart';
 import '../../features/goals/goals_page.dart';
+import '../../features/installments/installment_schedule_page.dart';
 import '../../features/monthly_sheet/monthly_sheet_page.dart';
 import '../../features/notifications/notifications_bell.dart';
 import '../../features/planning/planning_page.dart';
@@ -174,6 +175,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             onSignOut: widget.onSignOut,
             onOpenCategories: () => CategoriesPage.open(context, month: _month),
             onOpenCards: () => CardsPage.open(context),
+            onOpenInstallments: () => InstallmentSchedulePage.open(context),
             onOpenGoals: () => GoalsPage.open(context),
             onOpenSharedAccount: _openSharedAccount,
             onOpenSettlement: profile.coupleActive
