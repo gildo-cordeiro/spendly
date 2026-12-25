@@ -22,6 +22,7 @@ import app.spendly.api.notification.service.CoupleActivityRecorder
 import app.spendly.api.recurring.service.FixedExpenseService
 import app.spendly.api.sharedaccount.domain.Ownership
 import app.spendly.api.sharedaccount.domain.Profile
+import app.spendly.api.sharedaccount.repository.SharedAccountMemberRepository
 import app.spendly.api.sharedaccount.service.ProfileResolver
 import java.time.Instant
 import java.time.LocalDate
@@ -45,6 +46,7 @@ class ExpenseService(
     private val profiles: ProfileResolver,
     private val coupleActivity: CoupleActivityRecorder,
     private val limitAlerts: CategoryLimitAlerter,
+    private val members: SharedAccountMemberRepository,
 ) {
 
     @Transactional(readOnly = true)
@@ -93,6 +95,7 @@ class ExpenseService(
         ensureUsableCategory(owner, details.categoryId, current = null)
         ensureUsableCard(owner, details, current = null)
         ensureInstallmentsCoverAmount(details)
+        ensureValidPayer(owner, details)
         val expense = expenses.save(Expense(owner.userId, details, Instant.now(), owner.sharedAccountId))
         createInstallments(expense, owner)
         fixedExpenses.sync(owner, expense, details.recurring ?: false, until = details.recurringUntil)
@@ -109,6 +112,7 @@ class ExpenseService(
         ensureUsableCategory(owner, details.categoryId, current = expense.categoryId)
         ensureUsableCard(owner, details, current = expense.cardId)
         ensureInstallmentsCoverAmount(details)
+        ensureValidPayer(owner, details)
         val replanned = expense.amountCents != details.amountCents ||
             expense.date != details.date ||
             expense.installmentCount != details.installmentCount ||
@@ -225,6 +229,17 @@ class ExpenseService(
         if (category.kind != CategoryKind.EXPENSE || (category.isArchived && category.id != current)) {
             throw ApiException(ErrorCode.INVALID_CATEGORY)
         }
+    }
+
+    private fun ensureValidPayer(owner: Ownership, details: ExpenseDetails) {
+        val payer = details.paidBy ?: return
+        val accountId = owner.sharedAccountId
+        val valid = if (accountId == null) {
+            payer == owner.userId
+        } else {
+            members.findBySharedAccountIdOrderByJoinedAt(accountId).any { it.userId == payer }
+        }
+        if (!valid) throw ApiException(ErrorCode.INVALID_PAYER)
     }
 
     private fun ensureUsableCard(owner: Ownership, details: ExpenseDetails, current: UUID?) {

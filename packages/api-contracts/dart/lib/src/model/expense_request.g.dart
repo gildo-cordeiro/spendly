@@ -219,6 +219,8 @@ class _$ExpenseRequest extends ExpenseRequest {
   @override
   final String? note;
   @override
+  final String? paidBy;
+  @override
   final ExpenseRequestPaymentMethodEnum paymentMethod;
   @override
   final bool? recurring;
@@ -240,6 +242,7 @@ class _$ExpenseRequest extends ExpenseRequest {
       this.firstInstallmentNumber,
       required this.installmentCount,
       this.note,
+      this.paidBy,
       required this.paymentMethod,
       this.recurring,
       this.recurringScope,
@@ -265,6 +268,7 @@ class _$ExpenseRequest extends ExpenseRequest {
         firstInstallmentNumber == other.firstInstallmentNumber &&
         installmentCount == other.installmentCount &&
         note == other.note &&
+        paidBy == other.paidBy &&
         paymentMethod == other.paymentMethod &&
         recurring == other.recurring &&
         recurringScope == other.recurringScope &&
@@ -283,6 +287,7 @@ class _$ExpenseRequest extends ExpenseRequest {
     _$hash = $jc(_$hash, firstInstallmentNumber.hashCode);
     _$hash = $jc(_$hash, installmentCount.hashCode);
     _$hash = $jc(_$hash, note.hashCode);
+    _$hash = $jc(_$hash, paidBy.hashCode);
     _$hash = $jc(_$hash, paymentMethod.hashCode);
     _$hash = $jc(_$hash, recurring.hashCode);
     _$hash = $jc(_$hash, recurringScope.hashCode);
@@ -303,6 +308,7 @@ class _$ExpenseRequest extends ExpenseRequest {
           ..add('firstInstallmentNumber', firstInstallmentNumber)
           ..add('installmentCount', installmentCount)
           ..add('note', note)
+          ..add('paidBy', paidBy)
           ..add('paymentMethod', paymentMethod)
           ..add('recurring', recurring)
           ..add('recurringScope', recurringScope)
@@ -354,6 +360,10 @@ class ExpenseRequestBuilder
   String? get note => _$this._note;
   set note(String? note) => _$this._note = note;
 
+  String? _paidBy;
+  String? get paidBy => _$this._paidBy;
+  set paidBy(String? paidBy) => _$this._paidBy = paidBy;
+
   ExpenseRequestPaymentMethodEnum? _paymentMethod;
   ExpenseRequestPaymentMethodEnum? get paymentMethod => _$this._paymentMethod;
   set paymentMethod(ExpenseRequestPaymentMethodEnum? paymentMethod) =>
@@ -390,6 +400,7 @@ class ExpenseRequestBuilder
       _firstInstallmentNumber = $v.firstInstallmentNumber;
       _installmentCount = $v.installmentCount;
       _note = $v.note;
+      _paidBy = $v.paidBy;
       _paymentMethod = $v.paymentMethod;
       _recurring = $v.recurring;
       _recurringScope = $v.recurringScope;
@@ -429,6 +440,7 @@ class ExpenseRequestBuilder
           installmentCount: BuiltValueNullFieldError.checkNotNull(
               installmentCount, r'ExpenseRequest', 'installmentCount'),
           note: note,
+          paidBy: paidBy,
           paymentMethod: BuiltValueNullFieldError.checkNotNull(
               paymentMethod, r'ExpenseRequest', 'paymentMethod'),
           recurring: recurring,

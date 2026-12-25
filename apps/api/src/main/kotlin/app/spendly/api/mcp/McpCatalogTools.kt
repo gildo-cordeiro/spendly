@@ -14,6 +14,7 @@ import app.spendly.api.category.web.CategoryResponse
 import app.spendly.api.category.web.CategorySpendingResponse
 import app.spendly.api.recurring.service.FixedGeneration
 import app.spendly.api.sharedaccount.domain.Profile
+import app.spendly.api.sharedaccount.service.SharedAccountService
 import jakarta.validation.Validator
 import java.util.UUID
 import org.springframework.ai.mcp.annotation.McpTool
@@ -28,9 +29,22 @@ internal class McpCatalogTools(
     private val categories: CategoryService,
     private val cards: CardService,
     private val invoices: CardInvoiceService,
+    private val sharedAccount: SharedAccountService,
     private val generation: FixedGeneration,
     private val validator: Validator,
 ) {
+
+    @McpTool(
+        name = "list_couple_members",
+        description = "Lista as duas pessoas do casal (id e nome). Use o id como paidBy ao lançar uma despesa do " +
+            "casal paga pelo outro.",
+        annotations = McpTool.McpAnnotations(readOnlyHint = true),
+    )
+    @Transactional(readOnly = true)
+    fun listCoupleMembers(): List<CoupleMember> =
+        sharedAccount.find(ownership.currentUserId()).members.map { CoupleMember(it.user.id, it.user.name) }
+
+    data class CoupleMember(val id: UUID, val name: String)
 
     @McpTool(
         name = "create_category",

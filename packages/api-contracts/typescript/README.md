@@ -118,6 +118,10 @@ All URIs are relative to *http://localhost*
 *PlansApi* | [**getMonthlyPlan**](docs/PlansApi.md#getmonthlyplan) | **GET** /v1/plans/{month} | Planejamento 50/30/20 do mês com os indicadores por grupo
 *PlansApi* | [**repeatPreviousPlan**](docs/PlansApi.md#repeatpreviousplan) | **POST** /v1/plans/{month}/repeat-previous | Repete no mês os percentuais do planejamento mais recente anterior a ele
 *PlansApi* | [**setMonthlyPlan**](docs/PlansApi.md#setmonthlyplan) | **PUT** /v1/plans/{month} | Define os percentuais do mês
+*SettlementApi* | [**createSettlementPayment**](docs/SettlementApi.md#createsettlementpayment) | **POST** /v1/shared-account/settlement/payments | Registra um acerto entre os dois do casal
+*SettlementApi* | [**deleteSettlementPayment**](docs/SettlementApi.md#deletesettlementpayment) | **DELETE** /v1/shared-account/settlement/payments/{id} | Remove um acerto registrado
+*SettlementApi* | [**getSettlement**](docs/SettlementApi.md#getsettlement) | **GET** /v1/shared-account/settlement | Devolve o acerto de contas do casal no mês
+*SettlementApi* | [**updateSettlementSettings**](docs/SettlementApi.md#updatesettlementsettings) | **PUT** /v1/shared-account/settlement/settings | Liga ou desliga o acerto e define a regra de divisão
 *SharedAccountApi* | [**acceptSharedAccountInvitation**](docs/SharedAccountApi.md#acceptsharedaccountinvitation) | **POST** /v1/shared-account/invitations/accept | Aceita o convite e entra na conta compartilhada
 *SharedAccountApi* | [**cancelSharedAccountInvitation**](docs/SharedAccountApi.md#cancelsharedaccountinvitation) | **DELETE** /v1/shared-account/invitations/{id} | Cancela um convite pendente
 *SharedAccountApi* | [**createSharedAccount**](docs/SharedAccountApi.md#createsharedaccount) | **POST** /v1/shared-account | Cria a conta compartilhada
@@ -201,6 +205,15 @@ All URIs are relative to *http://localhost*
 - [RegistrantShare](docs/RegistrantShare.md)
 - [ResendVerificationRequest](docs/ResendVerificationRequest.md)
 - [Session](docs/Session.md)
+- [Settlement](docs/Settlement.md)
+- [SettlementExpense](docs/SettlementExpense.md)
+- [SettlementMember](docs/SettlementMember.md)
+- [SettlementPayment](docs/SettlementPayment.md)
+- [SettlementPaymentRequest](docs/SettlementPaymentRequest.md)
+- [SettlementPerson](docs/SettlementPerson.md)
+- [SettlementRule](docs/SettlementRule.md)
+- [SettlementSettingsRequest](docs/SettlementSettingsRequest.md)
+- [SettlementSplitRequest](docs/SettlementSplitRequest.md)
 - [SharedAccount](docs/SharedAccount.md)
 - [SharedAccountInvitation](docs/SharedAccountInvitation.md)
 - [SharedAccountMember](docs/SharedAccountMember.md)

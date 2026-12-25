@@ -17,3 +17,15 @@ String formatCents(int cents) {
 /// Formata centavos como moeda: 123456 vira "R$ 1.234,56".
 String formatBrl(int cents) =>
     cents < 0 ? '-R\$ ${formatCents(-cents)}' : 'R\$ ${formatCents(cents)}';
+
+/// Formata pontos-base como porcentagem: 5000 vira "50%" e 3333 vira "33,33%".
+String formatBasisPoints(int basisPoints) {
+  final whole = basisPoints ~/ 100;
+  final fraction = basisPoints % 100;
+  if (fraction == 0) return '$whole%';
+  final digits = fraction
+      .toString()
+      .padLeft(2, '0')
+      .replaceFirst(RegExp(r'0$'), '');
+  return '$whole,$digits%';
+}

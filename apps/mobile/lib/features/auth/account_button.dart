@@ -12,6 +12,7 @@ class AccountButton extends StatelessWidget {
     required this.onOpenGoals,
     required this.onOpenSharedAccount,
     required this.onOpenSettings,
+    this.onOpenSettlement,
     super.key,
   });
 
@@ -22,6 +23,7 @@ class AccountButton extends StatelessWidget {
   final VoidCallback onOpenGoals;
   final VoidCallback onOpenSharedAccount;
   final VoidCallback onOpenSettings;
+  final VoidCallback? onOpenSettlement;
 
   String get _initial {
     final name = user.name.trim();
@@ -95,6 +97,17 @@ class AccountButton extends StatelessWidget {
                     onOpenSharedAccount();
                   },
                 ),
+                if (onOpenSettlement != null)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.handshake_outlined),
+                    title: const Text('Acerto de contas'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      onOpenSettlement!();
+                    },
+                  ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.settings_outlined),

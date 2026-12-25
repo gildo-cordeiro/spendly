@@ -83,6 +83,15 @@ import 'package:spendly_api/src/model/register_request.dart';
 import 'package:spendly_api/src/model/registrant_share.dart';
 import 'package:spendly_api/src/model/resend_verification_request.dart';
 import 'package:spendly_api/src/model/session.dart';
+import 'package:spendly_api/src/model/settlement.dart';
+import 'package:spendly_api/src/model/settlement_expense.dart';
+import 'package:spendly_api/src/model/settlement_member.dart';
+import 'package:spendly_api/src/model/settlement_payment.dart';
+import 'package:spendly_api/src/model/settlement_payment_request.dart';
+import 'package:spendly_api/src/model/settlement_person.dart';
+import 'package:spendly_api/src/model/settlement_rule.dart';
+import 'package:spendly_api/src/model/settlement_settings_request.dart';
+import 'package:spendly_api/src/model/settlement_split_request.dart';
 import 'package:spendly_api/src/model/shared_account.dart';
 import 'package:spendly_api/src/model/shared_account_invitation.dart';
 import 'package:spendly_api/src/model/shared_account_member.dart';
@@ -163,6 +172,15 @@ part 'serializers.g.dart';
   RegistrantShare,
   ResendVerificationRequest,
   Session,
+  Settlement,
+  SettlementExpense,
+  SettlementMember,
+  SettlementPayment,
+  SettlementPaymentRequest,
+  SettlementPerson,
+  SettlementRule,
+  SettlementSettingsRequest,
+  SettlementSplitRequest,
   SharedAccount,
   SharedAccountInvitation,
   SharedAccountMember,
@@ -217,6 +235,14 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<RecurringCommitment>(),
       )
       ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(SettlementPerson)]),
+        () => ListBuilder<SettlementPerson>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(SettlementPayment)]),
+        () => ListBuilder<SettlementPayment>(),
+      )
+      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Card)]),
         () => ListBuilder<Card>(),
       )
@@ -265,6 +291,10 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<CategoryChange>(),
       )
       ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(SettlementExpense)]),
+        () => ListBuilder<SettlementExpense>(),
+      )
+      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(BudgetGroupShare)]),
         () => ListBuilder<BudgetGroupShare>(),
       )
@@ -275,6 +305,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(String)]),
         () => ListBuilder<String>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(SettlementMember)]),
+        () => ListBuilder<SettlementMember>(),
       )
       ..add(const OneOfSerializer())
       ..add(const AnyOfSerializer())

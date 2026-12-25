@@ -103,12 +103,25 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
     widget.expense?.recurringUntil,
   );
   late String? _cardId = widget.expense?.card?.id;
+  late String? _paidBy = widget.expense?.paidBy.id;
 
   bool get _isInstallmentPurchase => _installmentCount > 1 && !_recurring;
 
   bool get _inProgress => _isInstallmentPurchase && _firstInstallmentNumber > 1;
 
   bool get _usesCard => _paymentMethod == 'CREDIT';
+
+  List<SelectOption<String>>? get _payerOptions {
+    final repository = context.read<ExpenseRepository>();
+    if (repository.profile != 'COUPLE' ||
+        repository.coupleMembers.length != 2) {
+      return null;
+    }
+    return [
+      for (final member in repository.coupleMembers)
+        SelectOption(value: member.id, label: member.name),
+    ];
+  }
 
   bool get _hasPaidInstallments =>
       widget.expense?.installments.any((installment) => installment.paid) ??
@@ -172,7 +185,8 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
           ..cardId = _usesCard
               ? _cardId ??
                     _cardFromDraft(context.read<ExpenseFormCubit>().state.cards)
-              : null,
+              : null
+          ..paidBy = _payerOptions == null ? null : _paidBy,
       ),
     );
   }
@@ -276,6 +290,17 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                       _ProfileNotice(
                         profile: context.read<ExpenseRepository>().profile,
                         editing: widget.expense != null,
+                      ),
+                      gap,
+                    ],
+                    if (_payerOptions case final payers?) ...[
+                      SpendlySelectField<String>(
+                        label: 'Quem pagou',
+                        options: payers,
+                        value: _paidBy,
+                        helperText: 'Usado no acerto de contas do casal.',
+                        enabled: enabled,
+                        onChanged: (id) => setState(() => _paidBy = id),
                       ),
                       gap,
                     ],

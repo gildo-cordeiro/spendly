@@ -24,6 +24,10 @@ class Expense(
     var registeredBy: UUID = registeredBy
         protected set
 
+    @Column(name = "paid_by", nullable = false)
+    var paidBy: UUID = details.paidBy ?: registeredBy
+        protected set
+
     @Column(name = "category_id", nullable = false)
     var categoryId: UUID = details.categoryId
         protected set
@@ -83,12 +87,14 @@ class Expense(
 
     fun moveTo(sharedAccountId: UUID?, categoryId: UUID, cardId: UUID?, now: Instant) {
         this.sharedAccountId = sharedAccountId
+        paidBy = registeredBy
         this.categoryId = categoryId
         this.cardId = cardId
         updatedAt = now
     }
 
     fun update(details: ExpenseDetails, now: Instant) {
+        details.paidBy?.let { paidBy = it }
         categoryId = details.categoryId
         description = details.description
         details.note?.let { note = it.ifEmpty { null } }
@@ -114,5 +120,6 @@ data class ExpenseDetails(
     val recurringScope: RecurringScope? = null,
     val firstInstallmentNumber: Int = 1,
     val recurringUntil: YearMonth? = null,
+    val paidBy: UUID? = null,
     val note: String? = null,
 )

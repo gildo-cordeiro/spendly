@@ -265,6 +265,10 @@ Map<String, Object?> expenseJson({
     'id': '6f1c9a52-1d2b-4b7e-9f1e-0a6c2c1d3e4f',
     'name': 'Gildo Cordeiro',
   },
+  'paidBy': {
+    'id': '6f1c9a52-1d2b-4b7e-9f1e-0a6c2c1d3e4f',
+    'name': 'Gildo Cordeiro',
+  },
   'installments':
       installments ??
       [installmentJson(amountCents: amountCents, dueDate: date)],

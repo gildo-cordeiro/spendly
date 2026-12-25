@@ -120,6 +120,7 @@ class FixedExpenseService(
             date = fixed.dueDateIn(month),
             installmentCount = 1,
             cardId = fixed.cardId,
+            paidBy = fixed.paidBy,
             note = fixed.note,
         )
         val expense = Expense(fixed.userId, details, now, owner.sharedAccountId)
@@ -165,6 +166,7 @@ class FixedExpenseService(
                     date = date,
                     installmentCount = 1,
                     cardId = fixed.cardId,
+                    paidBy = fixed.paidBy,
                     note = fixed.note.orEmpty(),
                 ),
                 now,
@@ -185,6 +187,7 @@ class FixedExpenseService(
             cardId = expense.cardId,
             dayOfMonth = expense.date.dayOfMonth,
             endMonth = until,
+            paidBy = expense.paidBy,
             note = expense.note.orEmpty(),
         )
         val saved = recurring.save(
@@ -215,6 +218,7 @@ class FixedExpenseService(
             cardId = expense.cardId,
             dayOfMonth = if (sameDay) fixed.dayOfMonth else expense.date.dayOfMonth,
             endMonth = until,
+            paidBy = expense.paidBy,
             note = expense.note.orEmpty(),
         )
     }

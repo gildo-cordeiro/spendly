@@ -57,6 +57,7 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
   const [firstInstallmentNumber, setFirstInstallmentNumber] = useState(String(expense?.firstInstallmentNumber ?? 1))
   const [amountType, setAmountType] = useState<'TOTAL' | 'INSTALLMENT'>('TOTAL')
   const [cardId, setCardId] = useState(expense?.card?.id ?? '')
+  const [paidBy, setPaidBy] = useState(expense?.paidBy.id ?? '')
   const [recurring, setRecurring] = useState(expense?.recurring ?? false)
   const [recurringUntil, setRecurringUntil] = useState(expense?.recurringUntil ?? '')
   const [note, setNote] = useState(expense?.note ?? '')
@@ -85,6 +86,10 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
   const isInstallmentPurchase = Number.isInteger(installmentsCount) && installmentsCount > 1 && !recurring
   const inProgress = isInstallmentPurchase && Number(firstInstallmentNumber) > 1
   const usesCard = paymentMethod === 'CREDIT'
+  const payerOptions =
+    profileState?.profile === 'COUPLE' && profileState.account && profileState.account.members.length === 2
+      ? profileState.account.members.map((member) => ({ value: member.userId, label: member.name }))
+      : undefined
   const cardOptions = (cards ?? [])
     .filter((card) => !card.archived)
     .map((card) => ({ value: card.id, label: cardLabel(card) }))
@@ -139,6 +144,7 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
       recurring,
       recurringUntil: recurring && recurringUntil !== '' ? recurringUntil : undefined,
       cardId: usesCard && cardId !== '' ? cardId : undefined,
+      paidBy: payerOptions && paidBy !== '' ? paidBy : undefined,
       note: note.trim(),
     }
     if (expense?.recurring && recurring) {
@@ -260,6 +266,16 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
               </span>
             )}
           </div>
+        )}
+        {payerOptions && (
+          <Select
+            label="Quem pagou"
+            placeholder="Quem está registrando"
+            options={payerOptions}
+            value={paidBy}
+            onChange={(event) => setPaidBy(event.target.value)}
+            hint="Usado no acerto de contas do casal."
+          />
         )}
         <TextInput
           label={inProgress ? 'Data da parcela atual' : 'Data da compra'}

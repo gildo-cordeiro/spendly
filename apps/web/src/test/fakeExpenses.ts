@@ -38,6 +38,7 @@ export function expense(overrides: Partial<Expense> = {}): Expense {
     recurring: false,
     installments: [{ number: 1, amountCents: 23450, dueDate: new Date(2026, 11, 5), paid: false }],
     registeredBy: { id: 'u-1', name: 'Gildo' },
+    paidBy: { id: 'u-1', name: 'Gildo' },
     createdAt: new Date(2026, 11, 5),
     ...overrides,
   }

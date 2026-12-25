@@ -24,6 +24,7 @@ const ErrorCode _$CATEGORY_NAME_TAKEN =
     const ErrorCode._('CATEGORY_NAME_TAKEN');
 const ErrorCode _$CATEGORY_IN_USE = const ErrorCode._('CATEGORY_IN_USE');
 const ErrorCode _$INVALID_CATEGORY = const ErrorCode._('INVALID_CATEGORY');
+const ErrorCode _$INVALID_PAYER = const ErrorCode._('INVALID_PAYER');
 const ErrorCode _$CARD_NAME_TAKEN = const ErrorCode._('CARD_NAME_TAKEN');
 const ErrorCode _$INVALID_CARD = const ErrorCode._('INVALID_CARD');
 const ErrorCode _$INVALID_INSTALLMENTS =
@@ -88,6 +89,8 @@ ErrorCode _$valueOf(String name) {
       return _$CATEGORY_IN_USE;
     case 'INVALID_CATEGORY':
       return _$INVALID_CATEGORY;
+    case 'INVALID_PAYER':
+      return _$INVALID_PAYER;
     case 'CARD_NAME_TAKEN':
       return _$CARD_NAME_TAKEN;
     case 'INVALID_CARD':
@@ -147,6 +150,7 @@ final BuiltSet<ErrorCode> _$values = BuiltSet<ErrorCode>(const <ErrorCode>[
   _$CATEGORY_NAME_TAKEN,
   _$CATEGORY_IN_USE,
   _$INVALID_CATEGORY,
+  _$INVALID_PAYER,
   _$CARD_NAME_TAKEN,
   _$INVALID_CARD,
   _$INVALID_INSTALLMENTS,
@@ -185,6 +189,7 @@ class _$ErrorCodeMeta {
   ErrorCode get CATEGORY_NAME_TAKEN => _$CATEGORY_NAME_TAKEN;
   ErrorCode get CATEGORY_IN_USE => _$CATEGORY_IN_USE;
   ErrorCode get INVALID_CATEGORY => _$INVALID_CATEGORY;
+  ErrorCode get INVALID_PAYER => _$INVALID_PAYER;
   ErrorCode get CARD_NAME_TAKEN => _$CARD_NAME_TAKEN;
   ErrorCode get INVALID_CARD => _$INVALID_CARD;
   ErrorCode get INVALID_INSTALLMENTS => _$INVALID_INSTALLMENTS;
@@ -233,6 +238,7 @@ class _$ErrorCodeSerializer implements PrimitiveSerializer<ErrorCode> {
     'CATEGORY_NAME_TAKEN': 'CATEGORY_NAME_TAKEN',
     'CATEGORY_IN_USE': 'CATEGORY_IN_USE',
     'INVALID_CATEGORY': 'INVALID_CATEGORY',
+    'INVALID_PAYER': 'INVALID_PAYER',
     'CARD_NAME_TAKEN': 'CARD_NAME_TAKEN',
     'INVALID_CARD': 'INVALID_CARD',
     'INVALID_INSTALLMENTS': 'INVALID_INSTALLMENTS',
@@ -269,6 +275,7 @@ class _$ErrorCodeSerializer implements PrimitiveSerializer<ErrorCode> {
     'CATEGORY_NAME_TAKEN': 'CATEGORY_NAME_TAKEN',
     'CATEGORY_IN_USE': 'CATEGORY_IN_USE',
     'INVALID_CATEGORY': 'INVALID_CATEGORY',
+    'INVALID_PAYER': 'INVALID_PAYER',
     'CARD_NAME_TAKEN': 'CARD_NAME_TAKEN',
     'INVALID_CARD': 'INVALID_CARD',
     'INVALID_INSTALLMENTS': 'INVALID_INSTALLMENTS',

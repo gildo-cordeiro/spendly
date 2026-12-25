@@ -12,5 +12,6 @@ export * from './HistoryApi';
 export * from './IncomesApi';
 export * from './MoodApi';
 export * from './PlansApi';
+export * from './SettlementApi';
 export * from './SharedAccountApi';
 export * from './SummariesApi';
