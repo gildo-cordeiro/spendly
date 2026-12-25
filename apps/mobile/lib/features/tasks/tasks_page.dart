@@ -49,6 +49,9 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
   DateTime actionsNow() => widget.now();
 
   @override
+  Date? get actionsInitialDate => context.read<TasksCubit>().state.day;
+
+  @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(

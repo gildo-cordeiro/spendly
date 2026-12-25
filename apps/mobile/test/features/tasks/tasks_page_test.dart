@@ -101,6 +101,26 @@ void main() {
     );
   });
 
+  testWidgets('o + abre o formulário no dia que está na tela', (tester) async {
+    api.on(list, (_) => (200, <Object>[]));
+    await pumpTasks(tester);
+    await tester.tap(find.byTooltip('Dia anterior'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Adicionar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Despesa'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byType(ExpenseFormPage),
+        matching: find.text('09/12/2026'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('deslizar de lado troca o dia', (tester) async {
     api.on(list, (_) => (200, <Object>[]));
     await pumpTasks(tester);
