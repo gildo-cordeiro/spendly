@@ -5,6 +5,7 @@ import { cn } from '../../lib/cn'
 export type TableColumn<Row> = {
   key: string
   header: string
+  headerContent?: ReactNode
   render: (row: Row) => ReactNode
   align?: 'start' | 'end'
   sort?: { direction: 'ascending' | 'descending' | 'none'; onToggle: () => void }
@@ -17,6 +18,7 @@ type TableProps<Row> = {
   columns: TableColumn<Row>[]
   rows: Row[]
   rowKey: (row: Row) => string
+  isSelected?: (row: Row) => boolean
   emptyMessage?: string
   className?: string
 }
@@ -27,6 +29,7 @@ export function Table<Row>({
   columns,
   rows,
   rowKey,
+  isSelected,
   emptyMessage = 'Nada por aqui ainda.',
   className,
 }: TableProps<Row>) {
@@ -68,7 +71,7 @@ export function Table<Row>({
                       />
                     </button>
                   ) : (
-                    column.header
+                    (column.headerContent ?? column.header)
                   )}
                 </th>
               )
@@ -86,7 +89,10 @@ export function Table<Row>({
             rows.map((row) => (
               <tr
                 key={rowKey(row)}
-                className="border-b border-border/60 transition-colors duration-150 last:border-b-0 hover:bg-secondary/40 max-sm:block max-sm:px-5 max-sm:py-3"
+                className={cn(
+                  'border-b border-border/60 transition-colors duration-150 last:border-b-0 hover:bg-secondary/40 max-sm:block max-sm:px-5 max-sm:py-3',
+                  isSelected?.(row) && 'bg-secondary/60',
+                )}
               >
                 {columns.map((column) => (
                   <td
