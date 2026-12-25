@@ -101,6 +101,20 @@ void main() {
     );
   });
 
+  testWidgets('deslizar de lado troca o dia', (tester) async {
+    api.on(list, (_) => (200, <Object>[]));
+    await pumpTasks(tester);
+
+    await tester.fling(find.byType(Scaffold).last, const Offset(300, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('Ontem, 09/12/2026'), findsOneWidget);
+
+    await tester.fling(find.byType(Scaffold).last, const Offset(-300, 0), 1000);
+    await tester.fling(find.byType(Scaffold).last, const Offset(-300, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('Amanhã, 11/12/2026'), findsOneWidget);
+  });
+
   testWidgets('ao voltar do segundo plano num novo dia busca o novo dia', (
     tester,
   ) async {
