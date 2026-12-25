@@ -198,8 +198,33 @@ describe('dashboard', () => {
     renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => over) }))
     const budget = await screen.findByRole('region', { name: 'Teto de gastos' })
     expect(text(budget)).toContain('Acima do teto')
-    expect(text(budget)).toContain('Acima em R$ 500,00')
+    expect(text(budget)).toContain('Passou R$ 500,00 do teto')
+    expect(text(budget)).toContain('Teto = necessidades + desejos do planejamento')
     expect(text(screen.getByRole('region', { name: 'Receitas' }))).toContain('R$ 5.000,00')
+  })
+
+  const overBudget = { amountCents: 400000, balanceCents: -50000, usedBasisPoints: 11250 }
+
+  it('mostra o saldo negativo do mês no card do teto', async () => {
+    const gateway = fakeExpensesGateway({ monthlySummary: vi.fn(async () => summary({ budget: overBudget, availableBalanceCents: -29500 })) })
+    renderPage(gateway)
+    const card = await screen.findByRole('region', { name: 'Teto de gastos' })
+    expect(text(card)).toContain('−R$ 295,00')
+    expect(text(card)).toContain('Faltaram R$ 295,00 para fechar o mês')
+  })
+
+  it('mostra o saldo positivo do mês no card do teto', async () => {
+    const budget = { ...overBudget, balanceCents: 100000, usedBasisPoints: 6000 }
+    renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => summary({ budget, availableBalanceCents: 85000 })) }))
+    const card = await screen.findByRole('region', { name: 'Teto de gastos' })
+    expect(text(card)).toContain('Sobraram R$ 850,00 no mês')
+    expect(text(card)).toContain('restantes do teto')
+  })
+
+  it('não mostra o saldo do mês no card do teto sem esse valor', async () => {
+    renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => summary({ budget: overBudget, availableBalanceCents: null })) }))
+    const card = await screen.findByRole('region', { name: 'Teto de gastos' })
+    expect(text(card)).not.toContain('Saldo do mês')
   })
 
   it('mostra a previsão do saldo do fim do mês, com o que ainda vence e o aviso de falta', async () => {

@@ -24,13 +24,14 @@ export function BudgetOverviewCard({ summary }: { summary: MonthlySummary }) {
     )
   }
   const exceeded = budget.balanceCents < 0
+  const monthBalance = summary.availableBalanceCents
   return (
     <Card heading="Teto de gastos">
       <div className="flex flex-col gap-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col">
             <CountUp cents={summary.totalCents} className="text-3xl font-bold tabular-nums" />
-            <span className="text-sm text-muted-foreground">Gastos de {formatBrl(budget.amountCents)} de teto</span>
+            <span className="text-sm text-muted-foreground">gastos · teto de {formatBrl(budget.amountCents)}</span>
           </div>
           <span
             className={cn(
@@ -55,13 +56,33 @@ export function BudgetOverviewCard({ summary }: { summary: MonthlySummary }) {
           />
         </div>
         <div className="flex justify-between text-xs">
-          <span className="text-muted-foreground">{formatUsage(budget.usedBasisPoints)} utilizado</span>
+          <span className="text-muted-foreground">{formatUsage(budget.usedBasisPoints)} do teto</span>
           <span className={cn('font-bold tabular-nums', exceeded ? 'text-destructive-text' : 'text-primary')}>
-            {exceeded ? `Acima em ${formatBrl(-budget.balanceCents)}` : `${formatBrl(budget.balanceCents)} restantes`}
+            {exceeded ? `Passou ${formatBrl(-budget.balanceCents)} do teto` : `${formatBrl(budget.balanceCents)} restantes do teto`}
           </span>
         </div>
+        <p className="text-xs text-muted-foreground">Teto = necessidades + desejos do planejamento</p>
+        {monthBalance != null && <MonthBalance balanceCents={monthBalance} />}
       </div>
     </Card>
+  )
+}
+
+function MonthBalance({ balanceCents }: { balanceCents: number }) {
+  const negative = balanceCents < 0
+  return (
+    <div className="mt-1 flex items-center justify-between gap-3 border-t border-border pt-3">
+      <div className="flex flex-col">
+        <span className="text-sm font-medium">Saldo do mês</span>
+        <span className="text-xs text-muted-foreground">receitas − despesas</span>
+        <span className="mt-1 text-xs text-muted-foreground">
+          {negative ? `Faltaram ${formatBrl(-balanceCents)} para fechar o mês` : `Sobraram ${formatBrl(balanceCents)} no mês`}
+        </span>
+      </div>
+      <span className={cn('text-2xl font-bold tabular-nums', negative ? 'text-destructive-text' : 'text-success-text')}>
+        {negative ? `−${formatBrl(-balanceCents)}` : `+${formatBrl(balanceCents)}`}
+      </span>
+    </div>
   )
 }
 
