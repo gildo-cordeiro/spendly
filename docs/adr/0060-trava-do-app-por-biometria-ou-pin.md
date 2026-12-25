@@ -23,8 +23,9 @@ O app abre direto, com os dados financeiros do casal. A issue #342 pede uma trav
   2026-12-25). A guarda `busy` ignora a ida e volta do próprio pedido de biometria.
 - **A tela de trava cobre o `Navigator`** (`MaterialApp.builder`), então o que for aberto de fora (toque em lembrete,
   revisão, avisos do casal, atalhos da tela inicial) já navega por baixo e só aparece depois do desbloqueio.
-- **Tela opaca em "apps recentes":** com a trava ligada, `FLAG_SECURE` na janela (canal `app.spendly/screen_protection`);
-  efeito colateral aceito: sem captura de tela (a chave em Configurações avisa).
+- **Conteúdo escondido em "apps recentes":** com a trava ligada, `Activity.setRecentsScreenshotEnabled(false)` no Android 13+
+  (canal `app.spendly/screen_protection`). Não usa `FLAG_SECURE`, que bloqueava as capturas de tela; o Gildo pediu para
+  liberar os prints em 2026-12-25. Antes do Android 13 o conteúdo pode aparecer em apps recentes (limitação aceita).
 - **Tela de trava de verdade:** o conteúdo por baixo fica fora do leitor de tela, perde o foco do teclado e o botão voltar não fecha a trava.
 - **Novo login:** sair da conta libera a trava; ela volta a valer na próxima vez que o app abrir ou voltar depois do tempo.
 - **Saída:** "Sair da conta" na tela de trava, para quem perder o acesso. Sem sessão, não há o que proteger e a trava não aparece.

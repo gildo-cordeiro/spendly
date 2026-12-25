@@ -150,7 +150,7 @@ class _AppLockSwitch extends StatelessWidget {
             subtitle: const Text(
               'Usa a digital, o rosto ou o PIN do celular ao abrir o app e '
               'ao voltar depois de 5 minutos fora. O Spendly não guarda nenhum '
-              'PIN. Com a trava ligada, não dá para tirar captura de tela.',
+              'PIN.',
             ),
             value: state.settings.enabled,
             onChanged: state.busy
