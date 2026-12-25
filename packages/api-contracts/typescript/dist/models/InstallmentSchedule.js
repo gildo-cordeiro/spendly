@@ -20,10 +20,13 @@ exports.InstallmentScheduleToJSON = InstallmentScheduleToJSON;
 exports.InstallmentScheduleToJSONTyped = InstallmentScheduleToJSONTyped;
 const SchedulePurchase_1 = require("./SchedulePurchase");
 const ScheduleMonth_1 = require("./ScheduleMonth");
+const Card_1 = require("./Card");
 /**
  * Check if a given object implements the InstallmentSchedule interface.
  */
 function instanceOfInstallmentSchedule(value) {
+    if (!('cards' in value) || value['cards'] === undefined)
+        return false;
     if (!('from' in value) || value['from'] === undefined)
         return false;
     if (!('months' in value) || value['months'] === undefined)
@@ -40,6 +43,7 @@ function InstallmentScheduleFromJSONTyped(json, ignoreDiscriminator) {
         return json;
     }
     return {
+        'cards': (json['cards'].map(Card_1.CardFromJSON)),
         'from': json['from'],
         'months': (json['months'].map(ScheduleMonth_1.ScheduleMonthFromJSON)),
         'purchases': (json['purchases'].map(SchedulePurchase_1.SchedulePurchaseFromJSON)),
@@ -53,6 +57,7 @@ function InstallmentScheduleToJSONTyped(value, ignoreDiscriminator = false) {
         return value;
     }
     return {
+        'cards': (value['cards'].map(Card_1.CardToJSON)),
         'from': value['from'],
         'months': (value['months'].map(ScheduleMonth_1.ScheduleMonthToJSON)),
         'purchases': (value['purchases'].map(SchedulePurchase_1.SchedulePurchaseToJSON)),

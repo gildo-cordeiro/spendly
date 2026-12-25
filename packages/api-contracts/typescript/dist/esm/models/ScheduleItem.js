@@ -46,6 +46,7 @@ export function ScheduleItemFromJSONTyped(json, ignoreDiscriminator) {
     }
     return {
         'amountCents': json['amountCents'],
+        'cardId': json['cardId'] == null ? undefined : json['cardId'],
         'category': CategoryFromJSON(json['category']),
         'description': json['description'],
         'dueDate': (json['dueDate'] == null ? json['dueDate'] : parseDate(json['dueDate'])),
@@ -65,6 +66,7 @@ export function ScheduleItemToJSONTyped(value, ignoreDiscriminator = false) {
     }
     return {
         'amountCents': value['amountCents'],
+        'cardId': value['cardId'],
         'category': CategoryToJSON(value['category']),
         'description': value['description'],
         'dueDate': value['dueDate'] == null ? value['dueDate'] : serializeDate(value['dueDate']),

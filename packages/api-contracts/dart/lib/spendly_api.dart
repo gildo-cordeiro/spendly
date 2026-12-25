@@ -96,6 +96,7 @@ export 'package:spendly_api/src/model/refresh_token_request.dart';
 export 'package:spendly_api/src/model/register_request.dart';
 export 'package:spendly_api/src/model/registrant_share.dart';
 export 'package:spendly_api/src/model/resend_verification_request.dart';
+export 'package:spendly_api/src/model/schedule_card_total.dart';
 export 'package:spendly_api/src/model/schedule_item.dart';
 export 'package:spendly_api/src/model/schedule_month.dart';
 export 'package:spendly_api/src/model/schedule_purchase.dart';

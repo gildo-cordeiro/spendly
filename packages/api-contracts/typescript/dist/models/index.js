@@ -85,6 +85,7 @@ __exportStar(require("./RefreshTokenRequest"), exports);
 __exportStar(require("./RegisterRequest"), exports);
 __exportStar(require("./RegistrantShare"), exports);
 __exportStar(require("./ResendVerificationRequest"), exports);
+__exportStar(require("./ScheduleCardTotal"), exports);
 __exportStar(require("./ScheduleItem"), exports);
 __exportStar(require("./ScheduleMonth"), exports);
 __exportStar(require("./SchedulePurchase"), exports);

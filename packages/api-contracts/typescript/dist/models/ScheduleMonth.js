@@ -18,12 +18,17 @@ exports.ScheduleMonthFromJSON = ScheduleMonthFromJSON;
 exports.ScheduleMonthFromJSONTyped = ScheduleMonthFromJSONTyped;
 exports.ScheduleMonthToJSON = ScheduleMonthToJSON;
 exports.ScheduleMonthToJSONTyped = ScheduleMonthToJSONTyped;
+const ScheduleCardTotal_1 = require("./ScheduleCardTotal");
 const ScheduleItem_1 = require("./ScheduleItem");
 /**
  * Check if a given object implements the ScheduleMonth interface.
  */
 function instanceOfScheduleMonth(value) {
+    if (!('byCard' in value) || value['byCard'] === undefined)
+        return false;
     if (!('endingCents' in value) || value['endingCents'] === undefined)
+        return false;
+    if (!('endingCount' in value) || value['endingCount'] === undefined)
         return false;
     if (!('items' in value) || value['items'] === undefined)
         return false;
@@ -43,7 +48,9 @@ function ScheduleMonthFromJSONTyped(json, ignoreDiscriminator) {
         return json;
     }
     return {
+        'byCard': (json['byCard'].map(ScheduleCardTotal_1.ScheduleCardTotalFromJSON)),
         'endingCents': json['endingCents'],
+        'endingCount': json['endingCount'],
         'items': (json['items'].map(ScheduleItem_1.ScheduleItemFromJSON)),
         'month': json['month'],
         'pendingCents': json['pendingCents'],
@@ -58,7 +65,9 @@ function ScheduleMonthToJSONTyped(value, ignoreDiscriminator = false) {
         return value;
     }
     return {
+        'byCard': (value['byCard'].map(ScheduleCardTotal_1.ScheduleCardTotalToJSON)),
         'endingCents': value['endingCents'],
+        'endingCount': value['endingCount'],
         'items': (value['items'].map(ScheduleItem_1.ScheduleItemToJSON)),
         'month': value['month'],
         'pendingCents': value['pendingCents'],

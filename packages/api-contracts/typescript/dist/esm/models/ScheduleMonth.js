@@ -11,12 +11,17 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { ScheduleCardTotalFromJSON, ScheduleCardTotalToJSON, } from './ScheduleCardTotal';
 import { ScheduleItemFromJSON, ScheduleItemToJSON, } from './ScheduleItem';
 /**
  * Check if a given object implements the ScheduleMonth interface.
  */
 export function instanceOfScheduleMonth(value) {
+    if (!('byCard' in value) || value['byCard'] === undefined)
+        return false;
     if (!('endingCents' in value) || value['endingCents'] === undefined)
+        return false;
+    if (!('endingCount' in value) || value['endingCount'] === undefined)
         return false;
     if (!('items' in value) || value['items'] === undefined)
         return false;
@@ -36,7 +41,9 @@ export function ScheduleMonthFromJSONTyped(json, ignoreDiscriminator) {
         return json;
     }
     return {
+        'byCard': (json['byCard'].map(ScheduleCardTotalFromJSON)),
         'endingCents': json['endingCents'],
+        'endingCount': json['endingCount'],
         'items': (json['items'].map(ScheduleItemFromJSON)),
         'month': json['month'],
         'pendingCents': json['pendingCents'],
@@ -51,7 +58,9 @@ export function ScheduleMonthToJSONTyped(value, ignoreDiscriminator = false) {
         return value;
     }
     return {
+        'byCard': (value['byCard'].map(ScheduleCardTotalToJSON)),
         'endingCents': value['endingCents'],
+        'endingCount': value['endingCount'],
         'items': (value['items'].map(ScheduleItemToJSON)),
         'month': value['month'],
         'pendingCents': value['pendingCents'],

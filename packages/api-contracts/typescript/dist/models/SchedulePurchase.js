@@ -54,6 +54,7 @@ function SchedulePurchaseFromJSONTyped(json, ignoreDiscriminator) {
         return json;
     }
     return {
+        'cardId': json['cardId'] == null ? undefined : json['cardId'],
         'category': (0, Category_1.CategoryFromJSON)(json['category']),
         'description': json['description'],
         'expenseId': json['expenseId'],
@@ -74,6 +75,7 @@ function SchedulePurchaseToJSONTyped(value, ignoreDiscriminator = false) {
         return value;
     }
     return {
+        'cardId': value['cardId'],
         'category': (0, Category_1.CategoryToJSON)(value['category']),
         'description': value['description'],
         'expenseId': value['expenseId'],

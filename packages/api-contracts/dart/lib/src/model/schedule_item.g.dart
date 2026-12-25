@@ -10,6 +10,8 @@ class _$ScheduleItem extends ScheduleItem {
   @override
   final int amountCents;
   @override
+  final String? cardId;
+  @override
   final Category category;
   @override
   final String description;
@@ -31,6 +33,7 @@ class _$ScheduleItem extends ScheduleItem {
 
   _$ScheduleItem._(
       {required this.amountCents,
+      this.cardId,
       required this.category,
       required this.description,
       required this.dueDate,
@@ -52,6 +55,7 @@ class _$ScheduleItem extends ScheduleItem {
     if (identical(other, this)) return true;
     return other is ScheduleItem &&
         amountCents == other.amountCents &&
+        cardId == other.cardId &&
         category == other.category &&
         description == other.description &&
         dueDate == other.dueDate &&
@@ -66,6 +70,7 @@ class _$ScheduleItem extends ScheduleItem {
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, amountCents.hashCode);
+    _$hash = $jc(_$hash, cardId.hashCode);
     _$hash = $jc(_$hash, category.hashCode);
     _$hash = $jc(_$hash, description.hashCode);
     _$hash = $jc(_$hash, dueDate.hashCode);
@@ -82,6 +87,7 @@ class _$ScheduleItem extends ScheduleItem {
   String toString() {
     return (newBuiltValueToStringHelper(r'ScheduleItem')
           ..add('amountCents', amountCents)
+          ..add('cardId', cardId)
           ..add('category', category)
           ..add('description', description)
           ..add('dueDate', dueDate)
@@ -101,6 +107,10 @@ class ScheduleItemBuilder
   int? _amountCents;
   int? get amountCents => _$this._amountCents;
   set amountCents(int? amountCents) => _$this._amountCents = amountCents;
+
+  String? _cardId;
+  String? get cardId => _$this._cardId;
+  set cardId(String? cardId) => _$this._cardId = cardId;
 
   CategoryBuilder? _category;
   CategoryBuilder get category => _$this._category ??= CategoryBuilder();
@@ -143,6 +153,7 @@ class ScheduleItemBuilder
     final $v = _$v;
     if ($v != null) {
       _amountCents = $v.amountCents;
+      _cardId = $v.cardId;
       _category = $v.category.toBuilder();
       _description = $v.description;
       _dueDate = $v.dueDate;
@@ -176,6 +187,7 @@ class ScheduleItemBuilder
           _$ScheduleItem._(
             amountCents: BuiltValueNullFieldError.checkNotNull(
                 amountCents, r'ScheduleItem', 'amountCents'),
+            cardId: cardId,
             category: category.build(),
             description: BuiltValueNullFieldError.checkNotNull(
                 description, r'ScheduleItem', 'description'),

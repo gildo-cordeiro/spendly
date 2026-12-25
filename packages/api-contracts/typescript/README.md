@@ -206,6 +206,7 @@ All URIs are relative to *http://localhost*
 - [RegisterRequest](docs/RegisterRequest.md)
 - [RegistrantShare](docs/RegistrantShare.md)
 - [ResendVerificationRequest](docs/ResendVerificationRequest.md)
+- [ScheduleCardTotal](docs/ScheduleCardTotal.md)
 - [ScheduleItem](docs/ScheduleItem.md)
 - [ScheduleMonth](docs/ScheduleMonth.md)
 - [SchedulePurchase](docs/SchedulePurchase.md)

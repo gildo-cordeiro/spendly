@@ -8,7 +8,11 @@ part of 'schedule_month.dart';
 
 class _$ScheduleMonth extends ScheduleMonth {
   @override
+  final BuiltList<ScheduleCardTotal> byCard;
+  @override
   final int endingCents;
+  @override
+  final int endingCount;
   @override
   final BuiltList<ScheduleItem> items;
   @override
@@ -22,7 +26,9 @@ class _$ScheduleMonth extends ScheduleMonth {
       (ScheduleMonthBuilder()..update(updates))._build();
 
   _$ScheduleMonth._(
-      {required this.endingCents,
+      {required this.byCard,
+      required this.endingCents,
+      required this.endingCount,
       required this.items,
       required this.month,
       required this.pendingCents,
@@ -39,7 +45,9 @@ class _$ScheduleMonth extends ScheduleMonth {
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
     return other is ScheduleMonth &&
+        byCard == other.byCard &&
         endingCents == other.endingCents &&
+        endingCount == other.endingCount &&
         items == other.items &&
         month == other.month &&
         pendingCents == other.pendingCents &&
@@ -49,7 +57,9 @@ class _$ScheduleMonth extends ScheduleMonth {
   @override
   int get hashCode {
     var _$hash = 0;
+    _$hash = $jc(_$hash, byCard.hashCode);
     _$hash = $jc(_$hash, endingCents.hashCode);
+    _$hash = $jc(_$hash, endingCount.hashCode);
     _$hash = $jc(_$hash, items.hashCode);
     _$hash = $jc(_$hash, month.hashCode);
     _$hash = $jc(_$hash, pendingCents.hashCode);
@@ -61,7 +71,9 @@ class _$ScheduleMonth extends ScheduleMonth {
   @override
   String toString() {
     return (newBuiltValueToStringHelper(r'ScheduleMonth')
+          ..add('byCard', byCard)
           ..add('endingCents', endingCents)
+          ..add('endingCount', endingCount)
           ..add('items', items)
           ..add('month', month)
           ..add('pendingCents', pendingCents)
@@ -74,9 +86,18 @@ class ScheduleMonthBuilder
     implements Builder<ScheduleMonth, ScheduleMonthBuilder> {
   _$ScheduleMonth? _$v;
 
+  ListBuilder<ScheduleCardTotal>? _byCard;
+  ListBuilder<ScheduleCardTotal> get byCard =>
+      _$this._byCard ??= ListBuilder<ScheduleCardTotal>();
+  set byCard(ListBuilder<ScheduleCardTotal>? byCard) => _$this._byCard = byCard;
+
   int? _endingCents;
   int? get endingCents => _$this._endingCents;
   set endingCents(int? endingCents) => _$this._endingCents = endingCents;
+
+  int? _endingCount;
+  int? get endingCount => _$this._endingCount;
+  set endingCount(int? endingCount) => _$this._endingCount = endingCount;
 
   ListBuilder<ScheduleItem>? _items;
   ListBuilder<ScheduleItem> get items =>
@@ -102,7 +123,9 @@ class ScheduleMonthBuilder
   ScheduleMonthBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
+      _byCard = $v.byCard.toBuilder();
       _endingCents = $v.endingCents;
+      _endingCount = $v.endingCount;
       _items = $v.items.toBuilder();
       _month = $v.month;
       _pendingCents = $v.pendingCents;
@@ -130,8 +153,11 @@ class ScheduleMonthBuilder
     try {
       _$result = _$v ??
           _$ScheduleMonth._(
+            byCard: byCard.build(),
             endingCents: BuiltValueNullFieldError.checkNotNull(
                 endingCents, r'ScheduleMonth', 'endingCents'),
+            endingCount: BuiltValueNullFieldError.checkNotNull(
+                endingCount, r'ScheduleMonth', 'endingCount'),
             items: items.build(),
             month: BuiltValueNullFieldError.checkNotNull(
                 month, r'ScheduleMonth', 'month'),
@@ -143,6 +169,9 @@ class ScheduleMonthBuilder
     } catch (_) {
       late String _$failedField;
       try {
+        _$failedField = 'byCard';
+        byCard.build();
+
         _$failedField = 'items';
         items.build();
       } catch (e) {

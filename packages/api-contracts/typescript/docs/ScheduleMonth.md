@@ -6,7 +6,9 @@
 
 Name | Type
 ------------ | -------------
+`byCard` | [Array&lt;ScheduleCardTotal&gt;](ScheduleCardTotal.md)
 `endingCents` | number
+`endingCount` | number
 `items` | [Array&lt;ScheduleItem&gt;](ScheduleItem.md)
 `month` | string
 `pendingCents` | number
@@ -19,7 +21,9 @@ import type { ScheduleMonth } from '@spendly/api-client'
 
 // TODO: Update the object below with actual values
 const example = {
+  "byCard": null,
   "endingCents": null,
+  "endingCount": null,
   "items": null,
   "month": 2026-12,
   "pendingCents": null,

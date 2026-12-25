@@ -1,5 +1,7 @@
 package app.spendly.api.installment.service
 
+import app.spendly.api.card.domain.Card
+import app.spendly.api.card.repository.CardRepository
 import app.spendly.api.category.domain.Category
 import app.spendly.api.category.repository.CategoryRepository
 import app.spendly.api.config.UserTimeZone
@@ -18,13 +20,28 @@ import org.springframework.transaction.annotation.Transactional
 
 const val MAX_SCHEDULE_MONTHS = 60
 
-data class InstallmentSchedule(val from: YearMonth, val months: List<ScheduleMonth>, val purchases: List<SchedulePurchase>)
+data class InstallmentSchedule(
+    val from: YearMonth,
+    val cards: List<Card>,
+    val months: List<ScheduleMonth>,
+    val purchases: List<SchedulePurchase>,
+)
+
+data class ScheduleCardTotal(
+    val cardId: UUID?,
+    val totalCents: Long,
+    val pendingCents: Long,
+    val endingCents: Long,
+    val endingCount: Int,
+)
 
 data class ScheduleMonth(
     val month: YearMonth,
     val totalCents: Long,
     val pendingCents: Long,
     val endingCents: Long,
+    val endingCount: Int,
+    val byCard: List<ScheduleCardTotal>,
     val items: List<ScheduleItem>,
 )
 
@@ -49,6 +66,7 @@ class InstallmentScheduleService(
     private val installments: ExpenseInstallmentRepository,
     private val expenses: ExpenseRepository,
     private val categories: CategoryRepository,
+    private val cards: CardRepository,
 ) {
 
     @Transactional(readOnly = true)
@@ -63,6 +81,7 @@ class InstallmentScheduleService(
         val all = installments.findOfUnsettledPurchases(owner, from.atDay(1), from.atEndOfMonth())
         val expensesById = expenses.findAllById(all.map { it.expenseId }.toSet()).associateBy { it.id }
         val categoriesById = categories.findAllById(expensesById.values.map { it.categoryId }.toSet()).associateBy { it.id }
+        val cardsById = cards.findAllById(expensesById.values.mapNotNull { it.cardId }.toSet()).associateBy { it.id }
         val byPurchase = all.groupBy { it.expenseId }
 
         val lastMonth = months?.let { from.plusMonths(it - 1L) }
@@ -72,6 +91,7 @@ class InstallmentScheduleService(
 
         return InstallmentSchedule(
             from = from,
+            cards = cardsById.values.sortedWith(compareBy({ it.name.lowercase() }, { it.id })),
             months = generateSequence(from) { it.plusMonths(1) }.takeWhile { !it.isAfter(lastMonth) }.map { month ->
                 val items = byMonth[month].orEmpty().map {
                     val expense = expensesById.getValue(it.expenseId)
@@ -82,6 +102,16 @@ class InstallmentScheduleService(
                     totalCents = items.sumOf { it.installment.amountCents },
                     pendingCents = items.filter { !it.installment.isPaid }.sumOf { it.installment.amountCents },
                     endingCents = items.filter { it.last }.sumOf { it.installment.amountCents },
+                    endingCount = items.count { it.last },
+                    byCard = items.groupBy { it.expense.cardId }.map { (cardId, group) ->
+                        ScheduleCardTotal(
+                            cardId = cardId,
+                            totalCents = group.sumOf { it.installment.amountCents },
+                            pendingCents = group.filter { !it.installment.isPaid }.sumOf { it.installment.amountCents },
+                            endingCents = group.filter { it.last }.sumOf { it.installment.amountCents },
+                            endingCount = group.count { it.last },
+                        )
+                    }.sortedWith(compareBy({ it.cardId == null }, { it.cardId?.let { id -> cardsById[id]?.name?.lowercase() } }, { it.cardId })),
                     items = items,
                 )
             }.toList(),

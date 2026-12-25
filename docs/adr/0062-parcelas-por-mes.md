@@ -2,7 +2,7 @@
 
 - Status: aceito
 - Data: 2026-12-25
-- Complementa: [0032](0032-compromissos-do-proximo-mes.md)
+- Complementa: [0032](0032-compromissos-do-proximo-mes.md); desenho das telas refeito no [0063](0063-parcelas-por-mes-por-cartao.md)
 
 ## Contexto
 

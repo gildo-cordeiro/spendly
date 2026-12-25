@@ -7,6 +7,7 @@
 Name | Type
 ------------ | -------------
 `amountCents` | number
+`cardId` | string
 `category` | [Category](Category.md)
 `description` | string
 `dueDate` | Date
@@ -24,6 +25,7 @@ import type { ScheduleItem } from '@spendly/api-client'
 // TODO: Update the object below with actual values
 const example = {
   "amountCents": null,
+  "cardId": null,
   "category": null,
   "description": null,
   "dueDate": null,
