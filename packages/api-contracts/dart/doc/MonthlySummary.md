@@ -14,6 +14,7 @@ Name | Type | Description | Notes
 **byCategory** | [**BuiltList&lt;CategoryShare&gt;**](CategoryShare.md) | Categorias com gasto no mês, da maior para a menor | 
 **byRegistrant** | [**BuiltList&lt;RegistrantShare&gt;**](RegistrantShare.md) | Quanto cada pessoa registrou no mês, da maior para a menor; cada despesa conta uma vez | 
 **committedCents** | **int** | Parcelas pendentes mais despesas fixas do mês seguinte, em centavos; é previsão, não saldo | 
+**forecast** | [**MonthEndForecast**](MonthEndForecast.md) | Previsão de fechamento do mês com o que já está lançado; compras novas ainda vão reduzir o saldo | 
 **incomeCents** | **int** | Soma das receitas cujo mês de referência é o do resumo, em centavos; nulo quando o controle de receitas está desligado | [optional] 
 **month** | **String** |  | 
 **nextMonth** | **String** |  | 

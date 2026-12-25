@@ -21,6 +21,7 @@ exports.MonthlySummaryToJSONTyped = MonthlySummaryToJSONTyped;
 const BudgetStatus_1 = require("./BudgetStatus");
 const CategoryShare_1 = require("./CategoryShare");
 const NextMonthRecurring_1 = require("./NextMonthRecurring");
+const MonthEndForecast_1 = require("./MonthEndForecast");
 const UpcomingInstallment_1 = require("./UpcomingInstallment");
 const NextMonthInstallments_1 = require("./NextMonthInstallments");
 const RegistrantShare_1 = require("./RegistrantShare");
@@ -36,6 +37,8 @@ function instanceOfMonthlySummary(value) {
     if (!('byRegistrant' in value) || value['byRegistrant'] === undefined)
         return false;
     if (!('committedCents' in value) || value['committedCents'] === undefined)
+        return false;
+    if (!('forecast' in value) || value['forecast'] === undefined)
         return false;
     if (!('month' in value) || value['month'] === undefined)
         return false;
@@ -71,6 +74,7 @@ function MonthlySummaryFromJSONTyped(json, ignoreDiscriminator) {
         'byCategory': (json['byCategory'].map(CategoryShare_1.CategoryShareFromJSON)),
         'byRegistrant': (json['byRegistrant'].map(RegistrantShare_1.RegistrantShareFromJSON)),
         'committedCents': json['committedCents'],
+        'forecast': (0, MonthEndForecast_1.MonthEndForecastFromJSON)(json['forecast']),
         'incomeCents': json['incomeCents'] === undefined ? undefined : json['incomeCents'] === null ? null : json['incomeCents'],
         'month': json['month'],
         'nextMonth': json['nextMonth'],
@@ -97,6 +101,7 @@ function MonthlySummaryToJSONTyped(value, ignoreDiscriminator = false) {
         'byCategory': (value['byCategory'].map(CategoryShare_1.CategoryShareToJSON)),
         'byRegistrant': (value['byRegistrant'].map(RegistrantShare_1.RegistrantShareToJSON)),
         'committedCents': value['committedCents'],
+        'forecast': (0, MonthEndForecast_1.MonthEndForecastToJSON)(value['forecast']),
         'incomeCents': value['incomeCents'],
         'month': value['month'],
         'nextMonth': value['nextMonth'],

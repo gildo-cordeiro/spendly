@@ -1,0 +1,20 @@
+# spendly_api.model.MonthEndForecast
+
+## Load the model package
+```dart
+import 'package:spendly_api/api.dart';
+```
+
+## Properties
+Name | Type | Description | Notes
+------------ | ------------- | ------------- | -------------
+**balanceCents** | **int** | Saldo previsto no fim do mês: receitas menos gasto e o que ainda vence; negativo se faltar | 
+**incomeCents** | **int** | Receitas do mês, em centavos | 
+**spentCents** | **int** | Parcelas do mês já pagas ou vencidas até hoje, em centavos | 
+**upcoming** | [**BuiltList&lt;ForecastItem&gt;**](ForecastItem.md) | O que ainda vence no mês, em ordem de data | 
+**upcomingFixedCents** | **int** | Despesas fixas pendentes que ainda vencem no mês, em centavos | 
+**upcomingInstallmentsCents** | **int** | Parcelas pendentes que ainda vencem no mês, exceto as de despesas fixas, em centavos | 
+
+[[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
+
+

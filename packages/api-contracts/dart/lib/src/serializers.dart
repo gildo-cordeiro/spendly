@@ -42,6 +42,7 @@ import 'package:spendly_api/src/model/expense.dart';
 import 'package:spendly_api/src/model/expense_author.dart';
 import 'package:spendly_api/src/model/expense_request.dart';
 import 'package:spendly_api/src/model/field_violation.dart';
+import 'package:spendly_api/src/model/forecast_item.dart';
 import 'package:spendly_api/src/model/goal.dart';
 import 'package:spendly_api/src/model/goal_contribution.dart';
 import 'package:spendly_api/src/model/goal_detail.dart';
@@ -58,6 +59,7 @@ import 'package:spendly_api/src/model/login_request.dart';
 import 'package:spendly_api/src/model/mascot_preference.dart';
 import 'package:spendly_api/src/model/mascot_preference_request.dart';
 import 'package:spendly_api/src/model/month_distribution.dart';
+import 'package:spendly_api/src/model/month_end_forecast.dart';
 import 'package:spendly_api/src/model/month_point.dart';
 import 'package:spendly_api/src/model/monthly_expense.dart';
 import 'package:spendly_api/src/model/monthly_plan.dart';
@@ -118,6 +120,7 @@ part 'serializers.g.dart';
   ExpenseAuthor,
   ExpenseRequest,
   FieldViolation,
+  ForecastItem,
   Goal,
   GoalContribution,
   GoalDetail,
@@ -134,6 +137,7 @@ part 'serializers.g.dart';
   MascotPreference,
   MascotPreferenceRequest,
   MonthDistribution,
+  MonthEndForecast,
   MonthPoint,
   MonthlyExpense,
   MonthlyPlan,
@@ -169,14 +173,6 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<GroupIndicator>(),
       )
       ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(FieldViolation)]),
-        () => ListBuilder<FieldViolation>(),
-      )
-      ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(SharedAccountInvitation)]),
-        () => ListBuilder<SharedAccountInvitation>(),
-      )
-      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(UpcomingInstallment)]),
         () => ListBuilder<UpcomingInstallment>(),
       )
@@ -193,28 +189,12 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<Installment>(),
       )
       ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(RegistrantShare)]),
-        () => ListBuilder<RegistrantShare>(),
-      )
-      ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(MoodReason)]),
-        () => ListBuilder<MoodReason>(),
-      )
-      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Session)]),
         () => ListBuilder<Session>(),
       )
       ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(Income)]),
-        () => ListBuilder<Income>(),
-      )
-      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(MonthlyExpense)]),
         () => ListBuilder<MonthlyExpense>(),
-      )
-      ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(Category)]),
-        () => ListBuilder<Category>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(MonthPoint)]),
@@ -245,12 +225,40 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<CategoryShare>(),
       )
       ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(BudgetGroupShare)]),
-        () => ListBuilder<BudgetGroupShare>(),
-      )
-      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(CategorySpending)]),
         () => ListBuilder<CategorySpending>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(FieldViolation)]),
+        () => ListBuilder<FieldViolation>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(SharedAccountInvitation)]),
+        () => ListBuilder<SharedAccountInvitation>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(ForecastItem)]),
+        () => ListBuilder<ForecastItem>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(RegistrantShare)]),
+        () => ListBuilder<RegistrantShare>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(MoodReason)]),
+        () => ListBuilder<MoodReason>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(Income)]),
+        () => ListBuilder<Income>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(Category)]),
+        () => ListBuilder<Category>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(BudgetGroupShare)]),
+        () => ListBuilder<BudgetGroupShare>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(SharedAccountMember)]),

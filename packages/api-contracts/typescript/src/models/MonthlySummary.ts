@@ -34,6 +34,13 @@ import {
     NextMonthRecurringToJSON,
     NextMonthRecurringToJSONTyped,
 } from './NextMonthRecurring';
+import type { MonthEndForecast } from './MonthEndForecast';
+import {
+    MonthEndForecastFromJSON,
+    MonthEndForecastFromJSONTyped,
+    MonthEndForecastToJSON,
+    MonthEndForecastToJSONTyped,
+} from './MonthEndForecast';
 import type { UpcomingInstallment } from './UpcomingInstallment';
 import {
     UpcomingInstallmentFromJSON,
@@ -94,6 +101,10 @@ export interface MonthlySummary {
      */
     committedCents: number;
     /**
+     * Previsão de fechamento do mês com o que já está lançado; compras novas ainda vão reduzir o saldo
+     */
+    forecast: MonthEndForecast;
+    /**
      * Soma das receitas cujo mês de referência é o do resumo, em centavos; nulo quando o controle de receitas está desligado
      */
     incomeCents?: number | null;
@@ -143,6 +154,7 @@ export function instanceOfMonthlySummary(value: object): value is MonthlySummary
     if (!('byCategory' in value) || value['byCategory'] === undefined) return false;
     if (!('byRegistrant' in value) || value['byRegistrant'] === undefined) return false;
     if (!('committedCents' in value) || value['committedCents'] === undefined) return false;
+    if (!('forecast' in value) || value['forecast'] === undefined) return false;
     if (!('month' in value) || value['month'] === undefined) return false;
     if (!('nextMonth' in value) || value['nextMonth'] === undefined) return false;
     if (!('nextMonthInstallments' in value) || value['nextMonthInstallments'] === undefined) return false;
@@ -171,6 +183,7 @@ export function MonthlySummaryFromJSONTyped(json: any, ignoreDiscriminator: bool
         'byCategory': ((json['byCategory'] as Array<any>).map(CategoryShareFromJSON)),
         'byRegistrant': ((json['byRegistrant'] as Array<any>).map(RegistrantShareFromJSON)),
         'committedCents': json['committedCents'],
+        'forecast': MonthEndForecastFromJSON(json['forecast']),
         'incomeCents': json['incomeCents'] === undefined ? undefined : json['incomeCents'] === null ? null : json['incomeCents'],
         'month': json['month'],
         'nextMonth': json['nextMonth'],
@@ -201,6 +214,7 @@ export function MonthlySummaryToJSONTyped(value?: MonthlySummary | null, ignoreD
         'byCategory': ((value['byCategory'] as Array<any>).map(CategoryShareToJSON)),
         'byRegistrant': ((value['byRegistrant'] as Array<any>).map(RegistrantShareToJSON)),
         'committedCents': value['committedCents'],
+        'forecast': MonthEndForecastToJSON(value['forecast']),
         'incomeCents': value['incomeCents'],
         'month': value['month'],
         'nextMonth': value['nextMonth'],

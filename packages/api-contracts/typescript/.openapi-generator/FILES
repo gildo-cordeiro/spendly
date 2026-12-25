@@ -35,6 +35,7 @@ docs/ExpenseAuthor.md
 docs/ExpenseRequest.md
 docs/ExpensesApi.md
 docs/FieldViolation.md
+docs/ForecastItem.md
 docs/Goal.md
 docs/GoalContribution.md
 docs/GoalDetail.md
@@ -54,6 +55,7 @@ docs/LoginRequest.md
 docs/MascotPreference.md
 docs/MascotPreferenceRequest.md
 docs/MonthDistribution.md
+docs/MonthEndForecast.md
 docs/MonthPoint.md
 docs/MonthlyExpense.md
 docs/MonthlyPlan.md
@@ -131,6 +133,7 @@ src/models/Expense.ts
 src/models/ExpenseAuthor.ts
 src/models/ExpenseRequest.ts
 src/models/FieldViolation.ts
+src/models/ForecastItem.ts
 src/models/Goal.ts
 src/models/GoalContribution.ts
 src/models/GoalDetail.ts
@@ -147,6 +150,7 @@ src/models/LoginRequest.ts
 src/models/MascotPreference.ts
 src/models/MascotPreferenceRequest.ts
 src/models/MonthDistribution.ts
+src/models/MonthEndForecast.ts
 src/models/MonthPoint.ts
 src/models/MonthlyExpense.ts
 src/models/MonthlyPlan.ts

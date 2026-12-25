@@ -12,6 +12,7 @@ Name | Type
 `byCategory` | [Array&lt;CategoryShare&gt;](CategoryShare.md)
 `byRegistrant` | [Array&lt;RegistrantShare&gt;](RegistrantShare.md)
 `committedCents` | number
+`forecast` | [MonthEndForecast](MonthEndForecast.md)
 `incomeCents` | number
 `month` | string
 `nextMonth` | string
@@ -36,6 +37,7 @@ const example = {
   "byCategory": null,
   "byRegistrant": null,
   "committedCents": null,
+  "forecast": null,
   "incomeCents": null,
   "month": 2026-12,
   "nextMonth": 2026-12,

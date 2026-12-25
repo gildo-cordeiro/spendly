@@ -202,6 +202,43 @@ describe('dashboard', () => {
     expect(text(screen.getByRole('region', { name: 'Receitas' }))).toContain('R$ 5.000,00')
   })
 
+  it('mostra a previsão do saldo do fim do mês, com o que ainda vence e o aviso de falta', async () => {
+    const over = summary({
+      forecast: {
+        incomeCents: 100000,
+        spentCents: 80000,
+        upcomingInstallmentsCents: 20000,
+        upcomingFixedCents: 10000,
+        balanceCents: -10000,
+        upcoming: [
+          {
+            expenseId: 'e1',
+            description: 'Aluguel',
+            category: food,
+            amountCents: 10000,
+            dueDate: new Date(2026, 11, 28),
+            fixed: true,
+          },
+        ],
+      },
+    })
+    renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => over) }))
+    const card = await screen.findByRole('region', { name: 'Previsão do mês' })
+    expect(text(card)).toContain('Previsto faltar R$ 100,00')
+    expect(text(card)).toContain('28/12 Aluguel')
+    expect(text(card)).toContain('Fixas a vencer')
+  })
+
+  it('previsão com saldo positivo não mostra o aviso e indica que nada está pendente', async () => {
+    const ok = summary({
+      forecast: { incomeCents: 100000, spentCents: 40000, upcomingInstallmentsCents: 0, upcomingFixedCents: 0, balanceCents: 60000, upcoming: [] },
+    })
+    renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => ok) }))
+    const card = await screen.findByRole('region', { name: 'Previsão do mês' })
+    expect(within(card).queryByRole('alert')).toBeNull()
+    expect(text(card)).toContain('Nada pendente até o fim do mês.')
+  })
+
   it('mostra o teto de gastos, a receita e a despesa do mês', async () => {
     const withBudget = summary({
       totalCents: 123456,
