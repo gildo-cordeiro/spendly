@@ -63,9 +63,9 @@ class InstallmentScheduleTest(
             status { isOk() }
             jsonPath("$.from") { value("2026-12") }
             jsonPath("$.months[*].month") { value(contains("2026-12", "2027-01", "2027-02")) }
-            jsonPath("$.months[*].totalCents") { value(contains(27500, 27500, 20000)) }
+            jsonPath("$.months[*].totalCents") { value(contains(37500, 27500, 20000)) }
             jsonPath("$.months[*].pendingCents") { value(contains(27500, 27500, 20000)) }
-            jsonPath("$.months[*].endingCents") { value(contains(0, 7500, 20000)) }
+            jsonPath("$.months[*].endingCents") { value(contains(10000, 7500, 20000)) }
             jsonPath("$.months[1].items[*].description") { value(contains("Notebook", "Celular")) }
             jsonPath("$.months[1].items[1].last") { value(true) }
             jsonPath("$.purchases[*].description") { value(contains("Celular", "Notebook")) }
@@ -88,6 +88,43 @@ class InstallmentScheduleTest(
             jsonPath("$.months[0].items") { value(empty<Any>()) }
             jsonPath("$.months[1].totalCents") { value(20000) }
             jsonPath("$.purchases.length()") { value(1) }
+        }
+    }
+
+    @Test
+    fun `parcela paga no mes inicial continua no total do mes e compra quitada antes some`() {
+        val tv = create(gildo, "Compras pessoais", "TV", 20000, "2026-11-15", installmentCount = 2)
+        val radio = create(gildo, "Compras pessoais", "Radio", 10000, "2026-10-15", installmentCount = 2)
+        pay(tv, 1)
+        pay(tv, 2)
+        pay(radio, 1)
+        pay(radio, 2)
+
+        schedule(gildo, "from=2026-12").andExpect {
+            jsonPath("$.months[0].totalCents") { value(10000) }
+            jsonPath("$.months[0].pendingCents") { value(0) }
+            jsonPath("$.months[0].endingCents") { value(10000) }
+            jsonPath("$.purchases") { value(empty<Any>()) }
+        }
+    }
+
+    @Test
+    fun `sem months a agenda para em 60 meses mesmo com mes inicial muito antigo`() {
+        schedule(gildo, "from=1900-01").andExpect {
+            status { isOk() }
+            jsonPath("$.months.length()") { value(1) }
+        }
+        create(gildo, "Compras pessoais", "Notebook", 60000, "2026-12-20", installmentCount = 3)
+        schedule(gildo, "from=2026-12").andExpect { jsonPath("$.months.length()") { value(3) } }
+    }
+
+    @Test
+    fun `parcela pendente anterior ao mes inicial nao entra no falta pagar`() {
+        create(gildo, "Compras pessoais", "Notebook", 60000, "2026-10-20", installmentCount = 4)
+
+        schedule(gildo, "from=2026-12").andExpect {
+            jsonPath("$.purchases[0].nextNumber") { value(3) }
+            jsonPath("$.purchases[0].remainingCents") { value(30000) }
         }
     }
 

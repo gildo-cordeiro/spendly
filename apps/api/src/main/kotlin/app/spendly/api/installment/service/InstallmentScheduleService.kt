@@ -60,14 +60,13 @@ class InstallmentScheduleService(
         if (months != null && months !in 1..MAX_SCHEDULE_MONTHS) throw ApiException(ErrorCode.INVALID_SCHEDULE_MONTHS)
         val from = reference ?: YearMonth.now(UserTimeZone.zone)
 
-        val all = installments.findOfUnsettledPurchases(owner, from.atDay(1))
+        val all = installments.findOfUnsettledPurchases(owner, from.atDay(1), from.atEndOfMonth())
         val expensesById = expenses.findAllById(all.map { it.expenseId }.toSet()).associateBy { it.id }
         val categoriesById = categories.findAllById(expensesById.values.map { it.categoryId }.toSet()).associateBy { it.id }
         val byPurchase = all.groupBy { it.expenseId }
 
         val lastMonth = months?.let { from.plusMonths(it - 1L) }
-            ?: all.maxOfOrNull { YearMonth.from(it.dueDate) }
-            ?: from
+            ?: minOf(all.maxOfOrNull { YearMonth.from(it.dueDate) } ?: from, from.plusMonths(MAX_SCHEDULE_MONTHS - 1L))
         val byMonth = all.filter { !YearMonth.from(it.dueDate).isBefore(from) && !YearMonth.from(it.dueDate).isAfter(lastMonth) }
             .groupBy { YearMonth.from(it.dueDate) }
 
@@ -86,13 +85,21 @@ class InstallmentScheduleService(
                     items = items,
                 )
             }.toList(),
-            purchases = byPurchase.map { (expenseId, parts) -> purchase(expensesById.getValue(expenseId), categoriesById, parts) }
+            purchases = byPurchase.mapNotNull { (expenseId, parts) ->
+                purchase(expensesById.getValue(expenseId), categoriesById, parts, from.atDay(1))
+            }
                 .sortedWith(compareBy({ it.lastDueDate }, { it.expense.description.lowercase() })),
         )
     }
 
-    private fun purchase(expense: Expense, categoriesById: Map<UUID, Category>, parts: List<ExpenseInstallment>): SchedulePurchase {
-        val pending = parts.filter { !it.isPaid }
+    private fun purchase(
+        expense: Expense,
+        categoriesById: Map<UUID, Category>,
+        parts: List<ExpenseInstallment>,
+        start: LocalDate,
+    ): SchedulePurchase? {
+        val pending = parts.filter { !it.isPaid && !it.dueDate.isBefore(start) }
+        if (pending.isEmpty()) return null
         return SchedulePurchase(
             expense = expense,
             category = categoriesById.getValue(expense.categoryId),

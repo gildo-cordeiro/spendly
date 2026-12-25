@@ -10,7 +10,6 @@ type ScheduleChartProps = {
   onSelect: (month: string) => void
 }
 
-/** Barras por mês, em CSS; cada barra é um botão que escolhe o mês detalhado ao lado. */
 export function ScheduleChart({ months, selected, onSelect }: ScheduleChartProps) {
   const highest = Math.max(...months.map((month) => month.totalCents), 1)
   return (

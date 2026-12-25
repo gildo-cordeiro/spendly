@@ -13,10 +13,11 @@ em 2026-12-25.
 ## Decisão
 
 - **Endpoint de leitura** `GET /v1/installments/schedule?from=AAAA-MM&months=N`, no perfil ativo. `from` padrão é o mês
-  atual (fuso fixo, ADR 0003); `months` vai de 1 a 60 e, ausente, estende até o mês da última parcela
-  (`INVALID_SCHEDULE_MONTHS` fora do intervalo). Sem migração.
-- **Quem entra:** compras com mais de uma parcela e ao menos uma parcela pendente a partir do mês inicial. Compras
-  totalmente pagas ficam de fora, tanto da lista quanto dos totais por mês.
+  atual (fuso fixo, ADR 0003); `months` vai de 1 a 60 (`INVALID_SCHEDULE_MONTHS` fora do intervalo) e, ausente, estende até o mês da última parcela,
+  limitado a 60 meses a partir do inicial. Sem migração.
+- **Quem entra:** compras com mais de uma parcela e ao menos uma parcela pendente a partir do mês inicial, ou com parcela
+  vencendo no próprio mês inicial (mesmo paga, para o total do mês não encolher ao pagar). Compras quitadas antes do mês
+  inicial ficam de fora. Parcelas pendentes anteriores ao mês inicial não entram em nenhum número.
 - **Meses:** um item por mês do período, inclusive os vazios, com `totalCents`, `pendingCents`, `endingCents` (soma das
   últimas parcelas do mês, ou seja, o que deixa de vencer no seguinte) e as parcelas do mês. A última parcela é a de
   número igual a `installmentCount`.

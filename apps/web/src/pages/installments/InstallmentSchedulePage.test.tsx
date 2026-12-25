@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { RouterProvider, createMemoryRouter } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { ApiError } from '../../api/apiFailure'
 import { AuthProvider } from '../../auth/AuthProvider'
 import { signedInSession } from '../../test/fakeAuth'
 import { formatBrl } from '../../lib/money'
@@ -59,5 +60,34 @@ describe('InstallmentSchedulePage', () => {
       }),
     )
     expect(await screen.findByText('Nenhuma compra parcelada em aberto.')).toBeTruthy()
+  })
+
+  it('ordena a tabela pelo cabeçalho clicado', async () => {
+    const base = installmentSchedule()
+    const [first] = base.purchases
+    renderPage(
+      fakeExpensesGateway({
+        installmentSchedule: async () => ({
+          ...base,
+          purchases: [first, { ...first, expenseId: 'e2', description: 'Aspirador', remainingCents: 1000 }],
+        }),
+      }),
+    )
+    const table = await screen.findByRole('table', { name: 'Todas as compras parceladas' })
+    fireEvent.click(within(table).getByRole('button', { name: 'Compra' }))
+    const names = () => within(table).getAllByRole('row').slice(1).map((row) => row.textContent ?? '')
+    expect(names()[0]).toContain('Aspirador')
+    fireEvent.click(within(table).getByRole('button', { name: 'Compra' }))
+    expect(names()[0]).toContain('Celular')
+  })
+
+  it('mostra o erro e tenta de novo', async () => {
+    const gateway = fakeExpensesGateway()
+    vi.mocked(gateway.installmentSchedule).mockRejectedValueOnce(
+      new ApiError({ kind: 'network', message: 'Sem conexão.' }),
+    )
+    renderPage(gateway)
+    fireEvent.click(await screen.findByRole('button', { name: 'Tentar de novo' }))
+    expect(await screen.findByText('Alívio em março de 2027')).toBeTruthy()
   })
 })

@@ -57,12 +57,12 @@ interface ExpenseInstallmentRepository : JpaRepository<ExpenseInstallment, UUID>
         where e.id = i.expenseId and $EXPENSE_OWNED and e.installmentCount > 1
           and exists (
             select 1 from ExpenseInstallment p
-            where p.expenseId = i.expenseId and p.paidAt is null and p.dueDate >= :start
+            where p.expenseId = i.expenseId and p.dueDate >= :start and (p.paidAt is null or p.dueDate <= :startMonthEnd)
           )
         order by i.dueDate, i.number
         """,
     )
-    fun findOfUnsettledPurchases(owner: Ownership, start: LocalDate): List<ExpenseInstallment>
+    fun findOfUnsettledPurchases(owner: Ownership, start: LocalDate, startMonthEnd: LocalDate): List<ExpenseInstallment>
 
     @Query(
         """
