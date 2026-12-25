@@ -55,27 +55,38 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
       listener: (context, state) {
         if (state is SignedOut) context.read<AppLockCubit>().sessionEnded();
       },
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          widget.child,
-          BlocBuilder<AppLockCubit, AppLockState>(
-            buildWhen: (previous, current) =>
-                previous.locked != current.locked ||
-                previous.busy != current.busy ||
-                previous.message != current.message,
-            builder: (context, state) {
-              final signedOut =
-                  context.watch<SessionCubit>().state is SignedOut;
-              if (!state.locked || signedOut) return const SizedBox.shrink();
-              return _LockScreen(
-                busy: state.busy,
-                message: state.message,
-                onSignOut: widget.onSignOut,
-              );
-            },
-          ),
-        ],
+      child: BlocListener<AppLockCubit, AppLockState>(
+        listenWhen: (previous, current) => !previous.locked && current.locked,
+        listener: (_, _) => FocusManager.instance.primaryFocus?.unfocus(),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            BlocBuilder<AppLockCubit, AppLockState>(
+              buildWhen: (previous, current) =>
+                  previous.locked != current.locked,
+              builder: (context, state) => ExcludeSemantics(
+                excluding: state.locked,
+                child: widget.child,
+              ),
+            ),
+            BlocBuilder<AppLockCubit, AppLockState>(
+              buildWhen: (previous, current) =>
+                  previous.locked != current.locked ||
+                  previous.busy != current.busy ||
+                  previous.message != current.message,
+              builder: (context, state) {
+                final signedOut =
+                    context.watch<SessionCubit>().state is SignedOut;
+                if (!state.locked || signedOut) return const SizedBox.shrink();
+                return _LockScreen(
+                  busy: state.busy,
+                  message: state.message,
+                  onSignOut: widget.onSignOut,
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -108,41 +119,45 @@ class _LockScreenState extends State<_LockScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Material(
-      color: theme.colorScheme.surface,
-      child: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(SpendlySpacing.xl),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.lock_outline,
-                  size: 56,
-                  color: theme.colorScheme.primary,
-                ),
-                const SizedBox(height: SpendlySpacing.lg),
-                Text('Spendly bloqueado', style: theme.textTheme.titleLarge),
-                const SizedBox(height: SpendlySpacing.sm),
-                Text(
-                  widget.message ??
-                      'Confirme que é você para ver suas finanças.',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium,
-                ),
-                const SizedBox(height: SpendlySpacing.xl),
-                FilledButton(
-                  onPressed: widget.busy
-                      ? null
-                      : () => unawaited(context.read<AppLockCubit>().unlock()),
-                  child: const Text('Desbloquear'),
-                ),
-                TextButton(
-                  onPressed: widget.onSignOut,
-                  child: const Text('Sair da conta'),
-                ),
-              ],
+    return PopScope(
+      canPop: false,
+      child: Material(
+        color: theme.colorScheme.surface,
+        child: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(SpendlySpacing.xl),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.lock_outline,
+                    size: 56,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(height: SpendlySpacing.lg),
+                  Text('Spendly bloqueado', style: theme.textTheme.titleLarge),
+                  const SizedBox(height: SpendlySpacing.sm),
+                  Text(
+                    widget.message ??
+                        'Confirme que é você para ver suas finanças.',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: SpendlySpacing.xl),
+                  FilledButton(
+                    onPressed: widget.busy
+                        ? null
+                        : () =>
+                              unawaited(context.read<AppLockCubit>().unlock()),
+                    child: const Text('Desbloquear'),
+                  ),
+                  TextButton(
+                    onPressed: widget.onSignOut,
+                    child: const Text('Sair da conta'),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

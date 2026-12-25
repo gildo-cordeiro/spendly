@@ -28,7 +28,8 @@ class SecurityPage extends StatelessWidget {
               title: const Text('Pedir biometria ou PIN'),
               subtitle: const Text(
                 'Usa a digital, o rosto ou o PIN do celular ao abrir o app. '
-                'O Spendly não guarda nenhum PIN.',
+                'O Spendly não guarda nenhum PIN. Com a trava ligada, não dá para '
+                'tirar captura de tela.',
               ),
               value: state.settings.enabled,
               onChanged: state.busy

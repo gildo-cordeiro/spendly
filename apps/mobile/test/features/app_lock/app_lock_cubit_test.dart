@@ -109,15 +109,28 @@ void main() {
     expect(cubit.state.locked, isTrue);
   });
 
+  test('pausa de menos de 1 segundo não conta como sair do app', () async {
+    final cubit = build(
+      const AppLockSettings(enabled: true, timeout: Duration.zero),
+    );
+    await cubit.unlock();
+
+    cubit.appLeft();
+    now = now.add(const Duration(milliseconds: 300));
+    cubit.appReturned();
+
+    expect(cubit.state.locked, isFalse);
+  });
+
   test('tempo imediato trava a cada saída do app', () async {
     final cubit = build(
       const AppLockSettings(enabled: true, timeout: Duration.zero),
     );
     await cubit.unlock();
 
-    cubit
-      ..appLeft()
-      ..appReturned();
+    cubit.appLeft();
+    now = now.add(const Duration(seconds: 2));
+    cubit.appReturned();
 
     expect(cubit.state.locked, isTrue);
   });

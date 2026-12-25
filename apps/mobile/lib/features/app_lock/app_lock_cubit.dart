@@ -52,6 +52,10 @@ class AppLockCubit extends Cubit<AppLockState> {
   final DateTime Function() _clock;
   DateTime? _leftAt;
 
+  /// Pedidos do sistema (permissão, biometria) pausam o app por instantes e
+  /// não contam como sair dele.
+  static const _minimumAway = Duration(seconds: 1);
+
   static const _unlockReason = 'Confirme que é você para abrir o Spendly';
   static const _enableReason = 'Confirme que é você para ligar a trava';
   static const _disableReason = 'Confirme que é você para desligar a trava';
@@ -127,7 +131,8 @@ class AppLockCubit extends Cubit<AppLockState> {
     final leftAt = _leftAt;
     _leftAt = null;
     if (leftAt == null || !state.settings.enabled || state.busy) return;
-    if (_clock().difference(leftAt) >= state.settings.timeout) {
+    final away = _clock().difference(leftAt);
+    if (away >= _minimumAway && away >= state.settings.timeout) {
       emit(state.copyWith(locked: true));
     }
   }
