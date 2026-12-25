@@ -24,6 +24,8 @@ import '../../features/settings/settings_page.dart';
 import '../../features/shared_account/shared_account_page.dart';
 import '../../features/summary/summary_page.dart';
 import '../../features/tasks/tasks_page.dart';
+import '../../features/app_lock/app_lock_cubit.dart';
+import '../../features/app_lock/app_lock_invitation.dart';
 import '../ui/ui.dart';
 
 enum HomeDestination {
@@ -95,6 +97,14 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     unawaited(widget.notificationImport?.start());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _inviteToLock());
+  }
+
+  Future<void> _inviteToLock() async {
+    final lock = context.read<AppLockCubit>();
+    if (!await lock.shouldInvite() || !mounted) return;
+    final accepted = await AppLockInvitation.show(context);
+    if (accepted == true) await lock.enable();
   }
 
   @override

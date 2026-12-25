@@ -1,10 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/theme_mode_cubit.dart';
 import '../../app/ui/ui.dart';
 import '../../core/notification_import/notification_import_service.dart';
-import '../app_lock/security_page.dart';
+import '../app_lock/app_lock_cubit.dart';
 import '../couple_alerts/couple_alerts_page.dart';
 import '../mascot/mascot_page.dart';
 import '../notification_import/notification_import_page.dart';
@@ -51,11 +53,7 @@ class SettingsPage extends StatelessWidget {
             title: 'Avisos',
             onTap: () => CoupleAlertsPage.open(context),
           ),
-          _SettingsTile(
-            icon: Icons.lock_outline,
-            title: 'Segurança',
-            onTap: () => SecurityPage.open(context),
-          ),
+          const _AppLockSwitch(),
           if (service != null)
             _SettingsTile(
               icon: Icons.download_for_offline_outlined,
@@ -129,6 +127,41 @@ class AppearancePicker extends StatelessWidget {
                 ),
             ],
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AppLockSwitch extends StatelessWidget {
+  const _AppLockSwitch();
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<AppLockCubit>();
+    return BlocBuilder<AppLockCubit, AppLockState>(
+      builder: (context, state) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            secondary: const Icon(Icons.fingerprint),
+            title: const Text('Pedir biometria ou PIN'),
+            subtitle: const Text(
+              'Usa a digital, o rosto ou o PIN do celular ao abrir o app e '
+              'ao voltar depois de 5 minutos fora. O Spendly não guarda nenhum '
+              'PIN. Com a trava ligada, não dá para tirar captura de tela.',
+            ),
+            value: state.settings.enabled,
+            onChanged: state.busy
+                ? null
+                : (on) => unawaited(on ? cubit.enable() : cubit.disable()),
+          ),
+          if (state.message != null)
+            Text(
+              state.message!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
         ],
       ),
     );

@@ -94,44 +94,18 @@ void main() {
     expect(cubit.state.message, isNull);
   });
 
-  test('trava ao voltar só depois do tempo escolhido', () async {
+  test('trava ao voltar só depois de 5 minutos fora', () async {
     final cubit = build(const AppLockSettings(enabled: true));
     await cubit.unlock();
 
     cubit.appLeft();
-    now = now.add(const Duration(seconds: 30));
+    now = now.add(const Duration(minutes: 4));
     cubit.appReturned();
     expect(cubit.state.locked, isFalse);
 
     cubit.appLeft();
-    now = now.add(const Duration(minutes: 2));
+    now = now.add(const Duration(minutes: 6));
     cubit.appReturned();
-    expect(cubit.state.locked, isTrue);
-  });
-
-  test('pausa de menos de 1 segundo não conta como sair do app', () async {
-    final cubit = build(
-      const AppLockSettings(enabled: true, timeout: Duration.zero),
-    );
-    await cubit.unlock();
-
-    cubit.appLeft();
-    now = now.add(const Duration(milliseconds: 300));
-    cubit.appReturned();
-
-    expect(cubit.state.locked, isFalse);
-  });
-
-  test('tempo imediato trava a cada saída do app', () async {
-    final cubit = build(
-      const AppLockSettings(enabled: true, timeout: Duration.zero),
-    );
-    await cubit.unlock();
-
-    cubit.appLeft();
-    now = now.add(const Duration(seconds: 2));
-    cubit.appReturned();
-
     expect(cubit.state.locked, isTrue);
   });
 
@@ -145,13 +119,30 @@ void main() {
     expect(cubit.state.locked, isFalse);
   });
 
-  test('mudar o tempo é guardado', () async {
-    final cubit = build(const AppLockSettings(enabled: true));
+  test(
+    'convite: uma vez só, para quem tem bloqueio de tela e trava desligada',
+    () async {
+      final cubit = build();
 
-    await cubit.setTimeout(const Duration(minutes: 5));
+      expect(await cubit.shouldInvite(), isTrue);
+      expect(await cubit.shouldInvite(), isFalse);
+    },
+  );
 
-    expect((await store.read()).timeout, const Duration(minutes: 5));
-  });
+  test(
+    'convite não aparece sem bloqueio de tela nem com a trava ligada',
+    () async {
+      authenticator.supported = false;
+      expect(await build().shouldInvite(), isFalse);
+      expect(store.invited, isFalse);
+
+      authenticator.supported = true;
+      expect(
+        await build(const AppLockSettings(enabled: true)).shouldInvite(),
+        isFalse,
+      );
+    },
+  );
 
   test('ao sair da conta a trava é liberada', () {
     final cubit = build(const AppLockSettings(enabled: true));
