@@ -70,7 +70,8 @@ void main() {
         reminderScheduler: scheduler,
         quickEntry: quickEntry,
         initialThemeMode: themeStore.mode ?? ThemeMode.system,
-        deviceAuthenticator: authenticator ?? FakeDeviceAuthenticator(),
+        deviceAuthenticator:
+            authenticator ?? FakeDeviceAuthenticator(supported: false),
         initialAppLock: appLock,
       ),
     );

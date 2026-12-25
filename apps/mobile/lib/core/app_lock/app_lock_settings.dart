@@ -1,26 +1,13 @@
 import 'package:equatable/equatable.dart';
 
 class AppLockSettings extends Equatable {
-  const AppLockSettings({this.enabled = false, this.timeout = defaultTimeout});
+  const AppLockSettings({this.enabled = false});
 
-  static const defaultTimeout = Duration(minutes: 1);
-
-  static const timeoutOptions = [
-    (Duration.zero, 'Imediato'),
-    (Duration(minutes: 1), '1 minuto'),
-    (Duration(minutes: 5), '5 minutos'),
-    (Duration(minutes: 15), '15 minutos'),
-  ];
+  /// Tempo fora do app antes de pedir a confirmação de novo.
+  static const lockTimeout = Duration(minutes: 5);
 
   final bool enabled;
-  final Duration timeout;
-
-  AppLockSettings copyWith({bool? enabled, Duration? timeout}) =>
-      AppLockSettings(
-        enabled: enabled ?? this.enabled,
-        timeout: timeout ?? this.timeout,
-      );
 
   @override
-  List<Object> get props => [enabled, timeout];
+  List<Object> get props => [enabled];
 }

@@ -52,10 +52,6 @@ class AppLockCubit extends Cubit<AppLockState> {
   final DateTime Function() _clock;
   DateTime? _leftAt;
 
-  /// Pedidos do sistema (permissão, biometria) pausam o app por instantes e
-  /// não contam como sair dele.
-  static const _minimumAway = Duration(seconds: 1);
-
   static const _unlockReason = 'Confirme que é você para abrir o Spendly';
   static const _enableReason = 'Confirme que é você para ligar a trava';
   static const _disableReason = 'Confirme que é você para desligar a trava';
@@ -96,7 +92,7 @@ class AppLockCubit extends Cubit<AppLockState> {
       );
       return;
     }
-    await _save(state.settings.copyWith(enabled: true), busy: false);
+    await _save(const AppLockSettings(enabled: true), busy: false);
     await _screenProtection.setSecure(secure: true);
   }
 
@@ -112,12 +108,23 @@ class AppLockCubit extends Cubit<AppLockState> {
       );
       return;
     }
-    await _save(state.settings.copyWith(enabled: false), busy: false);
+    await _save(const AppLockSettings(), busy: false);
     await _screenProtection.setSecure(secure: false);
   }
 
-  Future<void> setTimeout(Duration timeout) =>
-      _save(state.settings.copyWith(timeout: timeout));
+  /// Convite único, depois do login, para quem ainda não ligou a trava e tem
+  /// bloqueio de tela. Marca como mostrado antes de devolver, então não repete.
+  Future<bool> shouldInvite() async {
+    if (state.settings.enabled) return false;
+    try {
+      if (await _store.invitationShown()) return false;
+      if (!await _authenticator.isSupported()) return false;
+      await _store.markInvitationShown();
+      return true;
+    } on Exception {
+      return false;
+    }
+  }
 
   void sessionEnded() {
     if (state.locked) emit(state.copyWith(locked: false));
@@ -132,7 +139,7 @@ class AppLockCubit extends Cubit<AppLockState> {
     _leftAt = null;
     if (leftAt == null || !state.settings.enabled || state.busy) return;
     final away = _clock().difference(leftAt);
-    if (away >= _minimumAway && away >= state.settings.timeout) {
+    if (away >= AppLockSettings.lockTimeout) {
       emit(state.copyWith(locked: true));
     }
   }

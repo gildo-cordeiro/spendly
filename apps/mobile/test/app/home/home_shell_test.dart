@@ -2,6 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendly/app/home/home_shell.dart';
+import 'package:spendly/core/app_lock/app_lock_store.dart';
+import 'package:spendly/features/app_lock/app_lock_cubit.dart';
 import 'package:spendly/app/theme/spendly_theme.dart';
 import 'package:spendly/app/theme/theme_mode_cubit.dart';
 import 'package:spendly/core/date/reference_month.dart';
@@ -25,6 +27,9 @@ late ExpenseRepository expenses;
 late AuthRepository auth;
 late FakeApi api;
 
+late MemoryAppLockStore lockStore;
+late FakeDeviceAuthenticator lockAuthenticator;
+
 extension on WidgetTester {
   Future<void> pumpShell({VoidCallback? onSignOut}) async {
     await pumpWidget(
@@ -33,6 +38,13 @@ extension on WidgetTester {
         child: MultiBlocProvider(
           providers: [
             BlocProvider(create: (_) => ThemeModeCubit(MemoryThemeModeStore())),
+            BlocProvider(
+              create: (_) => AppLockCubit(
+                store: lockStore,
+                authenticator: lockAuthenticator,
+                screenProtection: FakeScreenProtection(),
+              ),
+            ),
             BlocProvider(
               create: (_) =>
                   ProfileCubit(SharedAccountRepository(auth), expenses)..load(),
@@ -68,6 +80,8 @@ Finder appBarTitle(String title) =>
 
 void main() {
   setUp(() async {
+    lockStore = MemoryAppLockStore();
+    lockAuthenticator = FakeDeviceAuthenticator(supported: false);
     api = FakeApi()
       ..on('GET /v1/expenses', (_) => (200, <Object>[]))
       ..on('GET /v1/expenses/daily', (_) => (200, <Object>[]))
@@ -91,6 +105,41 @@ void main() {
       );
     auth = await signedInRepository(api);
     expenses = ExpenseRepository(auth);
+  });
+
+  testWidgets('convite da trava aparece uma vez e "Agora não" encerra', (
+    tester,
+  ) async {
+    lockAuthenticator.supported = true;
+
+    await tester.pumpShell();
+
+    expect(find.text('Proteger o Spendly com a digital?'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Agora não'));
+    await tester.tap(find.text('Agora não'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Proteger o Spendly com a digital?'), findsNothing);
+    expect(lockStore.invited, isTrue);
+    expect(lockStore.settings.enabled, isFalse);
+
+    await tester.pumpShell();
+    expect(find.text('Proteger o Spendly com a digital?'), findsNothing);
+  });
+
+  testWidgets('convite da trava: Ativar confirma no aparelho e liga', (
+    tester,
+  ) async {
+    lockAuthenticator.supported = true;
+
+    await tester.pumpShell();
+    await tester.ensureVisible(find.text('Ativar'));
+    await tester.tap(find.text('Ativar'));
+    await tester.pumpAndSettle();
+
+    expect(lockStore.settings.enabled, isTrue);
+    expect(lockAuthenticator.attempts, 1);
   });
 
   testWidgets(
