@@ -186,4 +186,16 @@ void main() {
     expect(find.text('Faltaram R\$ 295,00 para fechar o mês'), findsOneWidget);
     expect(find.text('Passou R\$ 1.989,51 do teto'), findsOneWidget);
   });
+
+  testWidgets('sem saldo do mês o card não mostra o rodapé', (tester) async {
+    api.on(
+      summary,
+      (_) => (200, summaryJson(budget: budgetStatusJson())),
+    );
+
+    await pumpSummary(tester);
+
+    expect(find.text('TETO DE GASTOS'), findsOneWidget);
+    expect(find.text('Saldo do mês'), findsNothing);
+  });
 }
