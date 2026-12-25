@@ -23,6 +23,7 @@ import 'package:spendly_api/src/model/card_invoice.dart';
 import 'package:spendly_api/src/model/card_invoice_summary.dart';
 import 'package:spendly_api/src/model/card_request.dart';
 import 'package:spendly_api/src/model/category.dart';
+import 'package:spendly_api/src/model/category_limit.dart';
 import 'package:spendly_api/src/model/category_request.dart';
 import 'package:spendly_api/src/model/category_share.dart';
 import 'package:spendly_api/src/model/category_spending.dart';
@@ -100,6 +101,7 @@ part 'serializers.g.dart';
   CardInvoiceSummary,
   CardRequest,
   Category,
+  CategoryLimit,
   CategoryRequest,
   CategoryShare,
   CategorySpending,

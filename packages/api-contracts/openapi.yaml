@@ -3031,6 +3031,11 @@ components:
           enum:
           - EXPENSE
           - INCOME
+        monthlyLimitCents:
+          type: integer
+          format: int64
+          description: Limite de gasto mensal em centavos; ausente se a categoria
+            não tem limite
         name:
           type: string
       required:
@@ -3041,6 +3046,34 @@ components:
       - id
       - kind
       - name
+    CategoryLimit:
+      type: object
+      properties:
+        limitCents:
+          type: integer
+          format: int64
+          description: Limite mensal em centavos
+        remainingCents:
+          type: integer
+          format: int64
+          description: Limite menos gasto em centavos; negativo quando estourou
+        status:
+          type: string
+          description: "ON_TRACK até 80% usado, NEAR_LIMIT de 80% a 100%, EXCEEDED\
+            \ acima do limite"
+          enum:
+          - ON_TRACK
+          - NEAR_LIMIT
+          - EXCEEDED
+        usedBasisPoints:
+          type: integer
+          format: int64
+          description: Parte do limite usada em pontos-base (10000 = 100%)
+      required:
+      - limitCents
+      - remainingCents
+      - status
+      - usedBasisPoints
     CategoryRequest:
       type: object
       properties:
@@ -3069,6 +3102,13 @@ components:
           enum:
           - EXPENSE
           - INCOME
+        monthlyLimitCents:
+          type: integer
+          format: int64
+          description: "Limite de gasto mensal em centavos, só em categoria de despesa.\
+            \ Na criação, ausente ou 0 deixa sem limite; na edição, ausente manté\
+            m o limite atual e 0 o remove"
+          minimum: 0
         name:
           type: string
           maxLength: 50
@@ -3099,6 +3139,9 @@ components:
       properties:
         category:
           $ref: "#/components/schemas/Category"
+        limit:
+          $ref: "#/components/schemas/CategoryLimit"
+          description: Uso do limite mensal; ausente quando a categoria não tem limite
         totalCents:
           type: integer
           format: int64
@@ -3216,6 +3259,9 @@ components:
     CoupleAlerts:
       type: object
       properties:
+        categoryLimits:
+          type: boolean
+          description: Avisar quando uma categoria com limite chegar a 80% ou estourar
         enabled:
           type: boolean
           description: Liga ou desliga todos os avisos do casal neste usuário
@@ -3232,6 +3278,7 @@ components:
           type: boolean
           description: Mostrar o valor no texto do aviso
       required:
+      - categoryLimits
       - enabled
       - expenses
       - incomes
@@ -3240,6 +3287,8 @@ components:
     CoupleAlertsRequest:
       type: object
       properties:
+        categoryLimits:
+          type: boolean
         enabled:
           type: boolean
         expenses:

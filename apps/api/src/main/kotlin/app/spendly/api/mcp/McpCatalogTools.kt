@@ -46,8 +46,10 @@ internal class McpCatalogTools(
         @McpToolParam(description = "Grupo 50/30/20; obrigatório em categoria de despesa", required = false)
         budgetGroup: BudgetGroup?,
         @McpToolParam(description = "EXPENSE (padrão) ou INCOME", required = false) kind: CategoryKind?,
+        @McpToolParam(description = "Limite de gasto mensal em centavos (avisa em 80% e ao estourar)", required = false)
+        monthlyLimitCents: Long?,
     ): CategoryResponse {
-        val request = CategoryRequest(name, color, icon, budgetGroup, kind).validated(validator)
+        val request = CategoryRequest(name, color, icon, budgetGroup, kind, monthlyLimitCents).validated(validator)
         return CategoryResponse.from(categories.create(ownership.resolve(profile), request.toDetails()))
     }
 
@@ -64,6 +66,8 @@ internal class McpCatalogTools(
         @McpToolParam(description = "Nova cor #RRGGBB", required = false) color: String?,
         @McpToolParam(description = "Novo ícone", required = false) icon: String?,
         @McpToolParam(description = "Novo grupo 50/30/20", required = false) budgetGroup: BudgetGroup?,
+        @McpToolParam(description = "Novo limite mensal em centavos; 0 remove o limite", required = false)
+        monthlyLimitCents: Long?,
     ): CategoryResponse {
         val owner = ownership.resolve(profile)
         val current = categories.get(owner, id)
@@ -73,8 +77,10 @@ internal class McpCatalogTools(
             icon ?: current.icon,
             budgetGroup ?: current.budgetGroup,
             null,
+            monthlyLimitCents,
         ).validated(validator)
-        return CategoryResponse.from(categories.update(owner, id, request.toDetails(existingKind = current.kind)))
+        val details = request.toDetails(existingKind = current.kind, existingLimitCents = current.monthlyLimitCents)
+        return CategoryResponse.from(categories.update(owner, id, details))
     }
 
     @McpTool(name = "archive_category", description = "Arquiva uma categoria (some das listas; despesas continuam).", annotations = McpTool.McpAnnotations(readOnlyHint = false, destructiveHint = false, idempotentHint = true))

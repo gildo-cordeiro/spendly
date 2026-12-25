@@ -1,9 +1,9 @@
-import type { Category, CategoryRequest, CategorySpending } from '@spendly/api-client'
+import type { Category, CategoryLimit, CategoryRequest, CategorySpending } from '@spendly/api-client'
 import { Archive, ArchiveArrowUp, ChevronDown, Pencil, Plus, Trash2 } from 'lucide-react'
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import type { ApiFailure } from '../../api/apiFailure'
 import { useReferenceMonth } from '../../app/useReferenceMonth'
-import { Alert, Button, Card, DetailsModal } from '../../components/ui'
+import { Alert, Button, Card, DetailsModal, Table } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { formatBrl } from '../../lib/money'
 import { formatReferenceMonth } from '../../lib/referenceMonth'
@@ -19,7 +19,7 @@ import { DeleteCategoryDialog } from './DeleteCategoryDialog'
 
 type Editing = { mode: 'create' } | { mode: 'edit'; category: Category }
 
-type Spending = { totals: Map<string, number> } | { failure: ApiFailure } | undefined
+type Spending = { totals: Map<string, number>; limits: Map<string, CategoryLimit>; items: CategorySpending[] } | { failure: ApiFailure } | undefined
 
 const collator = new Intl.Collator('pt-BR', { sensitivity: 'base' })
 
@@ -47,7 +47,7 @@ export function CategoriesPage() {
   const incomeCategories = useApiResource('categories:income', () => gateway.listCategories(true, 'INCOME'))
   const spendingResource = useApiResource(`category-spending:${month}`, () => gateway.categorySpending(month))
   const spending: Spending = spendingResource.data
-    ? { totals: totalsById(spendingResource.data) }
+    ? { totals: totalsById(spendingResource.data), limits: limitsById(spendingResource.data), items: spendingResource.data }
     : spendingResource.failure
       ? { failure: spendingResource.failure }
       : undefined
@@ -241,6 +241,8 @@ export function CategoriesPage() {
         />
       )}
 
+      {spending && !('failure' in spending) && <LimitsOverview items={spending.items} />}
+
       {spending && 'failure' in spending && (
         <Card>
           <ErrorMessage failure={spending.failure} onRetry={spendingResource.reload} />
@@ -342,6 +344,96 @@ function totalsById(items: CategorySpending[]): Map<string, number> {
   return new Map(items.map((item) => [item.category.id, item.totalCents]))
 }
 
+function limitsById(items: CategorySpending[]): Map<string, CategoryLimit> {
+  return new Map(items.flatMap((item) => (item.limit ? [[item.category.id, item.limit] as const] : [])))
+}
+
+const limitStatusLabels: Record<CategoryLimit['status'], string> = {
+  ON_TRACK: 'Dentro do limite',
+  NEAR_LIMIT: 'Perto do limite',
+  EXCEEDED: 'Estourou',
+}
+
+const limitStatusTone: Record<CategoryLimit['status'], string> = {
+  ON_TRACK: 'bg-primary',
+  NEAR_LIMIT: 'bg-warning',
+  EXCEEDED: 'bg-destructive',
+}
+
+function limitPercent(limit: CategoryLimit) {
+  return Math.floor(limit.usedBasisPoints / 100)
+}
+
+function LimitBar({ limit, name }: { limit: CategoryLimit; name: string }) {
+  const percent = limitPercent(limit)
+  return (
+    <span
+      role="progressbar"
+      aria-label={`Uso do limite de ${name}`}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.min(percent, 100)}
+      aria-valuetext={`${percent}% do limite`}
+      className="block h-1.5 w-full overflow-hidden rounded-full bg-muted"
+    >
+      <span
+        className={cn('block h-full rounded-full transition-all duration-300', limitStatusTone[limit.status])}
+        style={{ width: `${Math.min(percent, 100)}%` }}
+      />
+    </span>
+  )
+}
+
+function LimitsOverview({ items }: { items: CategorySpending[] }) {
+  const limited = items
+    .filter((item): item is CategorySpending & { limit: CategoryLimit } => item.limit !== undefined && !item.category.archived)
+    .sort((a, b) => b.limit.usedBasisPoints - a.limit.usedBasisPoints)
+  if (limited.length === 0) return null
+  const alerts = limited.filter((item) => item.limit.status !== 'ON_TRACK').length
+  return (
+    <Card heading="Limites do mês">
+      <p className="mb-3 text-sm text-muted-foreground">
+        {alerts === 0
+          ? 'Todas as categorias com limite estão dentro do combinado.'
+          : alerts === 1
+            ? '1 categoria perto do limite ou acima dele.'
+            : `${alerts} categorias perto do limite ou acima dele.`}
+      </p>
+      <Table
+        caption="Uso do limite mensal por categoria"
+        rows={limited}
+        rowKey={(item) => item.category.id}
+        columns={[
+          { key: 'category', header: 'Categoria', render: (item) => item.category.name },
+          { key: 'spent', header: 'Gasto', align: 'end', render: (item) => formatBrl(item.totalCents) },
+          { key: 'limit', header: 'Limite', align: 'end', render: (item) => formatBrl(item.limit.limitCents) },
+          {
+            key: 'remaining',
+            header: 'Restante',
+            align: 'end',
+            render: (item) =>
+              item.limit.remainingCents < 0
+                ? `${formatBrl(-item.limit.remainingCents)} acima`
+                : formatBrl(item.limit.remainingCents),
+          },
+          {
+            key: 'used',
+            header: 'Uso',
+            render: (item) => (
+              <span className="flex min-w-32 flex-col gap-1">
+                <span className="text-xs tabular-nums">
+                  {limitPercent(item.limit)}% · {limitStatusLabels[item.limit.status]}
+                </span>
+                <LimitBar limit={item.limit} name={item.category.name} />
+              </span>
+            ),
+          },
+        ]}
+      />
+    </Card>
+  )
+}
+
 function CategoryList({ children }: { children: ReactNode }) {
   return <ul className="-mx-2 flex flex-col">{children}</ul>
 }
@@ -353,6 +445,8 @@ type CategoryRowProps = {
 }
 
 function CategoryRow({ category, spending, actions }: CategoryRowProps) {
+  const limit =
+    category.kind !== 'INCOME' && spending && !('failure' in spending) ? spending.limits.get(category.id) : undefined
   return (
     <li className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors duration-200 hover:bg-secondary/50">
       <CategoryBadge icon={category.icon} color={category.color} className={cn(category.archived && 'opacity-60')} />
@@ -363,10 +457,22 @@ function CategoryRow({ category, spending, actions }: CategoryRowProps) {
         ) : (
           <SpendingText categoryId={category.id} spending={spending} />
         )}
+        {limit && (
+          <span className="mt-1.5 flex flex-col gap-1">
+            <LimitBar limit={limit} name={category.name} />
+            <span className="text-xs tabular-nums text-muted-foreground">{limitText(limit)}</span>
+          </span>
+        )}
       </span>
       {actions}
     </li>
   )
+}
+
+function limitText(limit: CategoryLimit) {
+  return limit.status === 'EXCEEDED'
+    ? `Estourou o limite de ${formatBrl(limit.limitCents)}`
+    : `${limitPercent(limit)}% de ${formatBrl(limit.limitCents)}`
 }
 
 function SpendingText({ categoryId, spending }: { categoryId: string; spending: Spending }) {

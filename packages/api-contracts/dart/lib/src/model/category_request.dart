@@ -16,6 +16,7 @@ part 'category_request.g.dart';
 /// * [color] 
 /// * [icon] - Nome de um ícone do Material Symbols, como home ou restaurant
 /// * [kind] - Tipo da categoria; sem ele, é de despesa. Não muda depois de criada
+/// * [monthlyLimitCents] - Limite de gasto mensal em centavos, só em categoria de despesa. Na criação, ausente ou 0 deixa sem limite; na edição, ausente mantém o limite atual e 0 o remove
 /// * [name] 
 @BuiltValue()
 abstract class CategoryRequest implements Built<CategoryRequest, CategoryRequestBuilder> {
@@ -35,6 +36,10 @@ abstract class CategoryRequest implements Built<CategoryRequest, CategoryRequest
   @BuiltValueField(wireName: r'kind')
   CategoryRequestKindEnum? get kind;
   // enum kindEnum {  EXPENSE,  INCOME,  };
+
+  /// Limite de gasto mensal em centavos, só em categoria de despesa. Na criação, ausente ou 0 deixa sem limite; na edição, ausente mantém o limite atual e 0 o remove
+  @BuiltValueField(wireName: r'monthlyLimitCents')
+  int? get monthlyLimitCents;
 
   @BuiltValueField(wireName: r'name')
   String get name;
@@ -84,6 +89,13 @@ class _$CategoryRequestSerializer implements PrimitiveSerializer<CategoryRequest
       yield serializers.serialize(
         object.kind,
         specifiedType: const FullType(CategoryRequestKindEnum),
+      );
+    }
+    if (object.monthlyLimitCents != null) {
+      yield r'monthlyLimitCents';
+      yield serializers.serialize(
+        object.monthlyLimitCents,
+        specifiedType: const FullType(int),
       );
     }
     yield r'name';
@@ -143,6 +155,14 @@ class _$CategoryRequestSerializer implements PrimitiveSerializer<CategoryRequest
           ) as CategoryRequestKindEnum?;
           if (valueDes == null) continue;
           result.kind = valueDes;
+          break;
+        case r'monthlyLimitCents':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.monthlyLimitCents = valueDes;
           break;
         case r'name':
           final valueDes = serializers.deserialize(

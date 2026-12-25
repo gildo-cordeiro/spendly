@@ -6,6 +6,7 @@
 
 Name | Type
 ------------ | -------------
+`categoryLimits` | boolean
 `enabled` | boolean
 `expenses` | boolean
 `incomes` | boolean
@@ -19,6 +20,7 @@ import type { CoupleAlertsRequest } from '@spendly/api-client'
 
 // TODO: Update the object below with actual values
 const example = {
+  "categoryLimits": null,
   "enabled": null,
   "expenses": null,
   "incomes": null,

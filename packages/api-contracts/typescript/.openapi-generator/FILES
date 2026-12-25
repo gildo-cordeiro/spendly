@@ -14,6 +14,7 @@ docs/CardRequest.md
 docs/CardsApi.md
 docs/CategoriesApi.md
 docs/Category.md
+docs/CategoryLimit.md
 docs/CategoryRequest.md
 docs/CategoryShare.md
 docs/CategorySpending.md
@@ -113,6 +114,7 @@ src/models/CardInvoice.ts
 src/models/CardInvoiceSummary.ts
 src/models/CardRequest.ts
 src/models/Category.ts
+src/models/CategoryLimit.ts
 src/models/CategoryRequest.ts
 src/models/CategoryShare.ts
 src/models/CategorySpending.ts

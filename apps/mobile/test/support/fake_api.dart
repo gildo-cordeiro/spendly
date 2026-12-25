@@ -206,6 +206,7 @@ Map<String, Object?> categoryJson({
   String budgetGroup = 'NEEDS',
   String kind = 'EXPENSE',
   bool archived = false,
+  int? monthlyLimitCents,
 }) => {
   'id': id,
   'name': name,
@@ -214,6 +215,7 @@ Map<String, Object?> categoryJson({
   'budgetGroup': budgetGroup,
   'kind': kind,
   'archived': archived,
+  'monthlyLimitCents': ?monthlyLimitCents,
 };
 
 Map<String, Object?> cardJson({
@@ -359,7 +361,12 @@ Map<String, Object?> upcomingInstallmentJson({
 Map<String, Object?> categorySpendingJson({
   Map<String, Object?>? category,
   int totalCents = 12990,
-}) => {'category': category ?? categoryJson(), 'totalCents': totalCents};
+  Map<String, Object?>? limit,
+}) => {
+  'category': category ?? categoryJson(),
+  'totalCents': totalCents,
+  'limit': ?limit,
+};
 
 Map<String, Object?> budgetStatusJson({
   int amountCents = 400000,

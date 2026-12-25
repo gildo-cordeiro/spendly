@@ -44,6 +44,10 @@ export interface Category {
      */
     kind: CategoryKindEnum;
     /**
+     * Limite de gasto mensal em centavos; ausente se a categoria não tem limite
+     */
+    monthlyLimitCents?: number;
+    /**
      * 
      */
     name: string;
@@ -101,6 +105,7 @@ export function CategoryFromJSONTyped(json: any, ignoreDiscriminator: boolean): 
         'icon': json['icon'],
         'id': json['id'],
         'kind': json['kind'],
+        'monthlyLimitCents': json['monthlyLimitCents'] == null ? undefined : json['monthlyLimitCents'],
         'name': json['name'],
     };
 }
@@ -122,6 +127,7 @@ export function CategoryToJSONTyped(value?: Category | null, ignoreDiscriminator
         'icon': value['icon'],
         'id': value['id'],
         'kind': value['kind'],
+        'monthlyLimitCents': value['monthlyLimitCents'],
         'name': value['name'],
     };
 }

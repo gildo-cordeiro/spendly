@@ -43,6 +43,10 @@ class Category(
     var budgetGroup: BudgetGroup = details.budgetGroup
         protected set
 
+    @Column(name = "monthly_limit_cents")
+    var monthlyLimitCents: Long? = details.monthlyLimitCents
+        protected set
+
     @Column(name = "shared_account_id", updatable = false)
     var sharedAccountId: UUID? = sharedAccountId
         protected set
@@ -67,6 +71,7 @@ class Category(
         color = details.color
         icon = details.icon
         budgetGroup = details.budgetGroup
+        monthlyLimitCents = details.monthlyLimitCents
         updatedAt = now
     }
 
@@ -91,10 +96,17 @@ data class CategoryDetails(
     val icon: String,
     val budgetGroup: BudgetGroup,
     val kind: CategoryKind = CategoryKind.EXPENSE,
+    val monthlyLimitCents: Long? = null,
 ) {
 
     companion object {
-        fun normalized(name: String, color: String, icon: String, budgetGroup: BudgetGroup, kind: CategoryKind) =
-            CategoryDetails(name.trim(), color.uppercase(), icon, budgetGroup, kind)
+        fun normalized(
+            name: String,
+            color: String,
+            icon: String,
+            budgetGroup: BudgetGroup,
+            kind: CategoryKind,
+            monthlyLimitCents: Long? = null,
+        ) = CategoryDetails(name.trim(), color.uppercase(), icon, budgetGroup, kind, monthlyLimitCents)
     }
 }

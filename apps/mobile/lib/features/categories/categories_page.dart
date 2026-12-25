@@ -142,6 +142,7 @@ class CategoriesView extends StatelessWidget {
                       _CategoryRow(
                         category: category,
                         spending: state.spentCents,
+                        limit: state.limits?[category.id],
                         onTap: () => _openForm(context, category),
                       ),
                   ],
@@ -242,10 +243,12 @@ class _CategoryRow extends StatelessWidget {
     required this.category,
     required this.spending,
     required this.onTap,
+    this.limit,
   });
 
   final Category category;
   final Map<String, int>? spending;
+  final CategoryLimit? limit;
   final VoidCallback onTap;
 
   @override
@@ -279,6 +282,7 @@ class _CategoryRow extends StatelessWidget {
                 )
               : null,
         ),
+        subtitle: limit == null ? null : _LimitProgress(limit: limit!),
         trailing: isIncome
             ? Text(
                 amount,
@@ -296,6 +300,52 @@ class _CategoryRow extends StatelessWidget {
                       )
                     : textTheme.titleSmall,
               ),
+      ),
+    );
+  }
+}
+
+class _LimitProgress extends StatelessWidget {
+  const _LimitProgress({required this.limit});
+
+  final CategoryLimit limit;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final color = switch (limit.status) {
+      CategoryLimitStatusEnum.EXCEEDED => palette.danger,
+      CategoryLimitStatusEnum.NEAR_LIMIT => palette.warning,
+      _ => palette.primary,
+    };
+    final percent = limit.usedBasisPoints ~/ 100;
+    final label = limit.status == CategoryLimitStatusEnum.EXCEEDED
+        ? 'Estourou o limite de ${formatBrl(limit.limitCents)}'
+        : '$percent% de ${formatBrl(limit.limitCents)}';
+    return Padding(
+      padding: const EdgeInsets.only(top: SpendlySpacing.xs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          LinearProgressIndicator(
+            value: (limit.usedBasisPoints / 10000).clamp(0, 1).toDouble(),
+            color: color,
+            backgroundColor: palette.border,
+            minHeight: 6,
+            borderRadius: BorderRadius.circular(3),
+            semanticsLabel: 'Uso do limite da categoria',
+            semanticsValue: '$percent%',
+          ),
+          const SizedBox(height: SpendlySpacing.xs),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: limit.status == CategoryLimitStatusEnum.EXCEEDED
+                  ? palette.danger
+                  : palette.textSecondary,
+            ),
+          ),
+        ],
       ),
     );
   }

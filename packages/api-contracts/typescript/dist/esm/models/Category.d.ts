@@ -40,6 +40,10 @@ export interface Category {
      */
     kind: CategoryKindEnum;
     /**
+     * Limite de gasto mensal em centavos; ausente se a categoria não tem limite
+     */
+    monthlyLimitCents?: number;
+    /**
      *
      */
     name: string;

@@ -18,6 +18,7 @@ final class CategoriesState extends Equatable {
     this.categories,
     this.incomeCategories,
     this.spentCents,
+    this.limits,
     this.message,
   });
 
@@ -29,6 +30,9 @@ final class CategoriesState extends Equatable {
   /// Total gasto no mês por id de categoria; categoria sem despesa no mês fica de fora.
   /// Nulo enquanto o mês não carregou, para não confundir "sem dados" com "sem gastos".
   final Map<String, int>? spentCents;
+
+  /// Uso do limite mensal por id de categoria; só categorias com limite entram.
+  final Map<String, CategoryLimit>? limits;
   final String? message;
 
   List<Category> get active => [
@@ -55,6 +59,7 @@ final class CategoriesState extends Equatable {
     categories,
     incomeCategories,
     spentCents,
+    limits,
     message,
   ];
 }
@@ -76,12 +81,14 @@ class CategoriesCubit extends Cubit<CategoriesState>
     final kept = state.categories;
     final keptIncome = state.incomeCategories;
     final keptSpending = target == state.month ? state.spentCents : null;
+    final keptLimits = target == state.month ? state.limits : null;
     safeEmit(
       CategoriesState(
         month: target,
         categories: kept,
         incomeCategories: keptIncome,
         spentCents: keptSpending,
+        limits: keptLimits,
       ),
     );
     final categoriesRequest = _repository.listCategories(includeArchived: true);
@@ -103,7 +110,12 @@ class CategoriesCubit extends Cubit<CategoriesState>
             categories: categories,
             incomeCategories: incomeCategories,
             spentCents: {
-              for (final item in spending) item.category.id: item.totalCents,
+              for (final item in spending)
+                if (item.totalCents > 0) item.category.id: item.totalCents,
+            },
+            limits: {
+              for (final item in spending)
+                if (item.limit != null) item.category.id: item.limit!,
             },
           ),
         );
@@ -117,6 +129,7 @@ class CategoriesCubit extends Cubit<CategoriesState>
             categories: kept,
             incomeCategories: keptIncome,
             spentCents: keptSpending,
+            limits: keptLimits,
             message: failure.message,
           ),
         );

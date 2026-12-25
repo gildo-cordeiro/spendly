@@ -140,6 +140,7 @@ All URIs are relative to *http://localhost*
 - [CardInvoiceSummary](docs/CardInvoiceSummary.md)
 - [CardRequest](docs/CardRequest.md)
 - [Category](docs/Category.md)
+- [CategoryLimit](docs/CategoryLimit.md)
 - [CategoryRequest](docs/CategoryRequest.md)
 - [CategoryShare](docs/CategoryShare.md)
 - [CategorySpending](docs/CategorySpending.md)

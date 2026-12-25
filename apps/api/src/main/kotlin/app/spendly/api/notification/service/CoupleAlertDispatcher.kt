@@ -2,22 +2,15 @@ package app.spendly.api.notification.service
 
 import app.spendly.api.notification.domain.CoupleAlertPreferences
 import app.spendly.api.notification.push.PushMessage
-import app.spendly.api.notification.push.PushResult
-import app.spendly.api.notification.push.PushSender
 import app.spendly.api.notification.repository.CoupleAlertSettingsRepository
-import app.spendly.api.notification.repository.DeviceTokenRepository
 import app.spendly.api.sharedaccount.repository.SharedAccountMemberRepository
 import app.spendly.api.user.repository.UserRepository
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Locale
-import java.util.UUID
 import org.slf4j.LoggerFactory
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Component
-import org.springframework.transaction.PlatformTransactionManager
-import org.springframework.transaction.TransactionDefinition
-import org.springframework.transaction.support.TransactionTemplate
 
 private val log = LoggerFactory.getLogger(CoupleAlertDispatcher::class.java)
 
@@ -26,14 +19,8 @@ class CoupleAlertDispatcher(
     private val members: SharedAccountMemberRepository,
     private val users: UserRepository,
     private val settings: CoupleAlertSettingsRepository,
-    private val tokens: DeviceTokenRepository,
-    private val sender: PushSender,
-    transactionManager: PlatformTransactionManager,
+    private val delivery: PushDelivery,
 ) {
-
-    private val freshTransaction = TransactionTemplate(transactionManager).apply {
-        propagationBehavior = TransactionDefinition.PROPAGATION_REQUIRES_NEW
-    }
 
     fun dispatch(activities: List<CoupleActivity>) {
         if (activities.isEmpty()) return
@@ -56,15 +43,7 @@ class CoupleAlertDispatcher(
             recipients.forEach { recipient ->
                 val prefs = preferences[recipient] ?: CoupleAlertPreferences.DEFAULT
                 if (!prefs.enabled) return@forEach
-                CoupleAlertMessages.compose(actorName, group, prefs).forEach { message -> push(recipient, message) }
-            }
-        }
-    }
-
-    private fun push(recipient: UUID, message: PushMessage) {
-        tokens.findByUserIdIn(listOf(recipient)).forEach { device ->
-            if (sender.send(device.token, message) == PushResult.TOKEN_GONE) {
-                freshTransaction.executeWithoutResult { tokens.deleteByToken(device.token) }
+                CoupleAlertMessages.compose(actorName, group, prefs).forEach { message -> delivery.toUser(recipient, message) }
             }
         }
     }
@@ -117,6 +96,6 @@ internal object CoupleAlertMessages {
         },
     )
 
-    private fun money(cents: Long): String =
+    fun money(cents: Long): String =
         NumberFormat.getCurrencyInstance(Locale.of("pt", "BR")).format(BigDecimal.valueOf(cents, 2)).replace('\u00a0', ' ')
 }

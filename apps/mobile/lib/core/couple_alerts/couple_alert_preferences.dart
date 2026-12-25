@@ -7,6 +7,7 @@ class CoupleAlertPreferences extends Equatable {
     this.incomes = true,
     this.invoices = true,
     this.showAmount = true,
+    this.categoryLimits = true,
   });
 
   final bool enabled;
@@ -14,6 +15,7 @@ class CoupleAlertPreferences extends Equatable {
   final bool incomes;
   final bool invoices;
   final bool showAmount;
+  final bool categoryLimits;
 
   CoupleAlertPreferences copyWith({
     bool? enabled,
@@ -21,6 +23,7 @@ class CoupleAlertPreferences extends Equatable {
     bool? incomes,
     bool? invoices,
     bool? showAmount,
+    bool? categoryLimits,
   }) {
     return CoupleAlertPreferences(
       enabled: enabled ?? this.enabled,
@@ -28,9 +31,17 @@ class CoupleAlertPreferences extends Equatable {
       incomes: incomes ?? this.incomes,
       invoices: invoices ?? this.invoices,
       showAmount: showAmount ?? this.showAmount,
+      categoryLimits: categoryLimits ?? this.categoryLimits,
     );
   }
 
   @override
-  List<Object?> get props => [enabled, expenses, incomes, invoices, showAmount];
+  List<Object?> get props => [
+    enabled,
+    expenses,
+    incomes,
+    invoices,
+    showAmount,
+    categoryLimits,
+  ];
 }

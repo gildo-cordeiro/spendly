@@ -27,7 +27,13 @@ class CategoryFormCubit extends Cubit<CategoryFormState>
   CategoryFormCubit(this._repository, {this.categoryId})
     : super(const CategoryFormState());
 
-  static const fields = {'name', 'color', 'icon', 'budgetGroup'};
+  static const fields = {
+    'name',
+    'color',
+    'icon',
+    'budgetGroup',
+    'monthlyLimitCents',
+  };
 
   final ExpenseRepository _repository;
   final String? categoryId;

@@ -36,6 +36,10 @@ export interface CategoryRequest {
      */
     kind?: CategoryRequestKindEnum;
     /**
+     * Limite de gasto mensal em centavos, só em categoria de despesa. Na criação, ausente ou 0 deixa sem limite; na edição, ausente mantém o limite atual e 0 o remove
+     */
+    monthlyLimitCents?: number;
+    /**
      * 
      */
     name: string;
@@ -87,6 +91,7 @@ export function CategoryRequestFromJSONTyped(json: any, ignoreDiscriminator: boo
         'color': json['color'],
         'icon': json['icon'],
         'kind': json['kind'] == null ? undefined : json['kind'],
+        'monthlyLimitCents': json['monthlyLimitCents'] == null ? undefined : json['monthlyLimitCents'],
         'name': json['name'],
     };
 }
@@ -106,6 +111,7 @@ export function CategoryRequestToJSONTyped(value?: CategoryRequest | null, ignor
         'color': value['color'],
         'icon': value['icon'],
         'kind': value['kind'],
+        'monthlyLimitCents': value['monthlyLimitCents'],
         'name': value['name'],
     };
 }

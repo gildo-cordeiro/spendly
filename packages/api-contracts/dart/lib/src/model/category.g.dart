@@ -140,6 +140,8 @@ class _$Category extends Category {
   @override
   final CategoryKindEnum kind;
   @override
+  final int? monthlyLimitCents;
+  @override
   final String name;
 
   factory _$Category([void Function(CategoryBuilder)? updates]) =>
@@ -152,6 +154,7 @@ class _$Category extends Category {
       required this.icon,
       required this.id,
       required this.kind,
+      this.monthlyLimitCents,
       required this.name})
       : super._();
   @override
@@ -171,6 +174,7 @@ class _$Category extends Category {
         icon == other.icon &&
         id == other.id &&
         kind == other.kind &&
+        monthlyLimitCents == other.monthlyLimitCents &&
         name == other.name;
   }
 
@@ -183,6 +187,7 @@ class _$Category extends Category {
     _$hash = $jc(_$hash, icon.hashCode);
     _$hash = $jc(_$hash, id.hashCode);
     _$hash = $jc(_$hash, kind.hashCode);
+    _$hash = $jc(_$hash, monthlyLimitCents.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -197,6 +202,7 @@ class _$Category extends Category {
           ..add('icon', icon)
           ..add('id', id)
           ..add('kind', kind)
+          ..add('monthlyLimitCents', monthlyLimitCents)
           ..add('name', name))
         .toString();
   }
@@ -230,6 +236,11 @@ class CategoryBuilder implements Builder<Category, CategoryBuilder> {
   CategoryKindEnum? get kind => _$this._kind;
   set kind(CategoryKindEnum? kind) => _$this._kind = kind;
 
+  int? _monthlyLimitCents;
+  int? get monthlyLimitCents => _$this._monthlyLimitCents;
+  set monthlyLimitCents(int? monthlyLimitCents) =>
+      _$this._monthlyLimitCents = monthlyLimitCents;
+
   String? _name;
   String? get name => _$this._name;
   set name(String? name) => _$this._name = name;
@@ -247,6 +258,7 @@ class CategoryBuilder implements Builder<Category, CategoryBuilder> {
       _icon = $v.icon;
       _id = $v.id;
       _kind = $v.kind;
+      _monthlyLimitCents = $v.monthlyLimitCents;
       _name = $v.name;
       _$v = null;
     }
@@ -280,6 +292,7 @@ class CategoryBuilder implements Builder<Category, CategoryBuilder> {
           id: BuiltValueNullFieldError.checkNotNull(id, r'Category', 'id'),
           kind:
               BuiltValueNullFieldError.checkNotNull(kind, r'Category', 'kind'),
+          monthlyLimitCents: monthlyLimitCents,
           name:
               BuiltValueNullFieldError.checkNotNull(name, r'Category', 'name'),
         );

@@ -22,6 +22,10 @@ export interface CoupleAlertsRequest {
     /**
      * 
      */
+    categoryLimits?: boolean;
+    /**
+     * 
+     */
     enabled: boolean;
     /**
      * 
@@ -63,6 +67,7 @@ export function CoupleAlertsRequestFromJSONTyped(json: any, ignoreDiscriminator:
     }
     return {
         
+        'categoryLimits': json['categoryLimits'] == null ? undefined : json['categoryLimits'],
         'enabled': json['enabled'],
         'expenses': json['expenses'],
         'incomes': json['incomes'],
@@ -82,6 +87,7 @@ export function CoupleAlertsRequestToJSONTyped(value?: CoupleAlertsRequest | nul
 
     return {
         
+        'categoryLimits': value['categoryLimits'],
         'enabled': value['enabled'],
         'expenses': value['expenses'],
         'incomes': value['incomes'],

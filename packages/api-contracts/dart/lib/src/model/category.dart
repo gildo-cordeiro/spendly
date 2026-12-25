@@ -18,6 +18,7 @@ part 'category.g.dart';
 /// * [icon] - Nome de um ícone do Material Symbols, como home ou restaurant
 /// * [id] 
 /// * [kind] - Tipo da categoria: de despesas ou de receitas
+/// * [monthlyLimitCents] - Limite de gasto mensal em centavos; ausente se a categoria não tem limite
 /// * [name] 
 @BuiltValue()
 abstract class Category implements Built<Category, CategoryBuilder> {
@@ -43,6 +44,10 @@ abstract class Category implements Built<Category, CategoryBuilder> {
   @BuiltValueField(wireName: r'kind')
   CategoryKindEnum get kind;
   // enum kindEnum {  EXPENSE,  INCOME,  };
+
+  /// Limite de gasto mensal em centavos; ausente se a categoria não tem limite
+  @BuiltValueField(wireName: r'monthlyLimitCents')
+  int? get monthlyLimitCents;
 
   @BuiltValueField(wireName: r'name')
   String get name;
@@ -100,6 +105,13 @@ class _$CategorySerializer implements PrimitiveSerializer<Category> {
       object.kind,
       specifiedType: const FullType(CategoryKindEnum),
     );
+    if (object.monthlyLimitCents != null) {
+      yield r'monthlyLimitCents';
+      yield serializers.serialize(
+        object.monthlyLimitCents,
+        specifiedType: const FullType(int),
+      );
+    }
     yield r'name';
     yield serializers.serialize(
       object.name,
@@ -169,6 +181,14 @@ class _$CategorySerializer implements PrimitiveSerializer<Category> {
             specifiedType: const FullType(CategoryKindEnum),
           ) as CategoryKindEnum;
           result.kind = valueDes;
+          break;
+        case r'monthlyLimitCents':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.monthlyLimitCents = valueDes;
           break;
         case r'name':
           final valueDes = serializers.deserialize(

@@ -22,6 +22,8 @@ exports.CoupleAlertsToJSONTyped = CoupleAlertsToJSONTyped;
  * Check if a given object implements the CoupleAlerts interface.
  */
 function instanceOfCoupleAlerts(value) {
+    if (!('categoryLimits' in value) || value['categoryLimits'] === undefined)
+        return false;
     if (!('enabled' in value) || value['enabled'] === undefined)
         return false;
     if (!('expenses' in value) || value['expenses'] === undefined)
@@ -42,6 +44,7 @@ function CoupleAlertsFromJSONTyped(json, ignoreDiscriminator) {
         return json;
     }
     return {
+        'categoryLimits': json['categoryLimits'],
         'enabled': json['enabled'],
         'expenses': json['expenses'],
         'incomes': json['incomes'],
@@ -57,6 +60,7 @@ function CoupleAlertsToJSONTyped(value, ignoreDiscriminator = false) {
         return value;
     }
     return {
+        'categoryLimits': value['categoryLimits'],
         'enabled': value['enabled'],
         'expenses': value['expenses'],
         'incomes': value['incomes'],

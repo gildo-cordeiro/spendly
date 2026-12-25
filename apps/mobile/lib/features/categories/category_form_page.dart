@@ -71,6 +71,8 @@ class _CategoryFormViewState extends State<CategoryFormView> {
       ? null
       : widget.category?.budgetGroup.name;
 
+  late int? _limitCents = widget.category?.monthlyLimitCents;
+
   bool get _isIncome => _kind == CategoryKindEnum.INCOME.name;
 
   @override
@@ -78,6 +80,10 @@ class _CategoryFormViewState extends State<CategoryFormView> {
     _name.dispose();
     super.dispose();
   }
+
+  /// Na edição, ausente mantém o limite; 0 é o que o contrato pede para removê-lo.
+  int? get clearedLimit =>
+      widget.category?.monthlyLimitCents == null ? null : 0;
 
   void _save() {
     if (!_formKey.currentState!.validate() ||
@@ -93,7 +99,8 @@ class _CategoryFormViewState extends State<CategoryFormView> {
           ..kind = CategoryRequestKindEnum.valueOf(_kind)
           ..budgetGroup = _isIncome
               ? null
-              : CategoryRequestBudgetGroupEnum.valueOf(_budgetGroup!),
+              : CategoryRequestBudgetGroupEnum.valueOf(_budgetGroup!)
+          ..monthlyLimitCents = _isIncome ? null : _limitCents ?? clearedLimit,
       ),
     );
   }
@@ -272,6 +279,23 @@ class _CategoryFormViewState extends State<CategoryFormView> {
                         enabled: enabled,
                         onChanged: (group) =>
                             setState(() => _budgetGroup = group),
+                      ),
+                      gap,
+                      MoneyField(
+                        label: 'Limite mensal (opcional)',
+                        initialCents: _limitCents,
+                        errorText: fieldErrors['monthlyLimitCents'],
+                        enabled: enabled,
+                        onChanged: (cents) =>
+                            _limitCents = cents == 0 ? null : cents,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(top: SpendlySpacing.xs),
+                        child: Text(
+                          'Avisamos quando o gasto chegar a 80% e ao estourar.',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: context.palette.textSecondary),
+                        ),
                       ),
                     ],
                     gap,

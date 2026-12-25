@@ -35,6 +35,7 @@ export function CoupleAlertsRequestFromJSONTyped(json, ignoreDiscriminator) {
         return json;
     }
     return {
+        'categoryLimits': json['categoryLimits'] == null ? undefined : json['categoryLimits'],
         'enabled': json['enabled'],
         'expenses': json['expenses'],
         'incomes': json['incomes'],
@@ -50,6 +51,7 @@ export function CoupleAlertsRequestToJSONTyped(value, ignoreDiscriminator = fals
         return value;
     }
     return {
+        'categoryLimits': value['categoryLimits'],
         'enabled': value['enabled'],
         'expenses': value['expenses'],
         'incomes': value['incomes'],

@@ -89,7 +89,10 @@ custo em qualquer plano. Configuração, uma vez:
    `FIREBASE_API_KEY` (`current_key`), `FIREBASE_APP_ID` (`mobilesdk_app_id`), `FIREBASE_MESSAGING_SENDER_ID`
    (`project_number`) e `FIREBASE_PROJECT_ID` (`project_id`). No Google Cloud, restrinja a chave de API ao app Android.
 
-Sem as variáveis `FIREBASE_*` o APK sai sem o recurso (a tela Avisos do casal mostra "indisponível").
+Sem as variáveis `FIREBASE_*` o APK sai sem o recurso (a tela Avisos mostra "indisponível").
+
+O aviso de limite por categoria ([ADR 0055](adr/0055-limite-mensal-por-categoria.md)) usa a mesma configuração; não há
+nada novo a cadastrar.
 
 ## Ambientes da API
 

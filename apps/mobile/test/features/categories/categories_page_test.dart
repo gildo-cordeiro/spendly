@@ -94,15 +94,78 @@ void main() {
     expect(find.text('Viagens'), findsOneWidget);
   });
 
+  testWidgets('mostra o uso do limite da categoria', (tester) async {
+    api.on(
+      spending,
+      (_) => (
+        200,
+        [
+          categorySpendingJson(
+            totalCents: 82000,
+            category: categoryJson(monthlyLimitCents: 100000),
+            limit: {
+              'limitCents': 100000,
+              'usedBasisPoints': 8200,
+              'remainingCents': 18000,
+              'status': 'NEAR_LIMIT',
+            },
+          ),
+          categorySpendingJson(
+            totalCents: 34000,
+            category: categoryJson(
+              id: leisureId,
+              name: 'Lazer',
+              budgetGroup: 'WANTS',
+              monthlyLimitCents: 30000,
+            ),
+            limit: {
+              'limitCents': 30000,
+              'usedBasisPoints': 11333,
+              'remainingCents': -4000,
+              'status': 'EXCEEDED',
+            },
+          ),
+        ],
+      ),
+    );
+    await pumpPage(tester);
+
+    expect(find.text('82% de R\$ 1.000,00'), findsOneWidget);
+    expect(find.text('Estourou o limite de R\$ 300,00'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsNWidgets(2));
+  });
+
+  testWidgets('salva o limite mensal digitado', (tester) async {
+    api.on('POST /v1/categories', (_) => (201, categoryJson(name: 'Pets')));
+    await pumpPage(tester);
+
+    await tester.tap(find.text('Nova categoria'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, 'Pets');
+    await tester.tap(semanticsLabel('Desejos'));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Limite mensal (opcional)'));
+    await tester.enterText(find.byType(TextFormField).at(1), '50000');
+    await tester.ensureVisible(find.text('Salvar categoria'));
+    await tester.tap(find.text('Salvar categoria'));
+    await tester.pumpAndSettle();
+
+    expect(
+      api.requestsTo('POST /v1/categories').single.data,
+      containsPair('monthlyLimitCents', 50000),
+    );
+  });
+
   testWidgets('cria uma categoria e recarrega a lista', (tester) async {
     api.on('POST /v1/categories', (_) => (201, categoryJson(name: 'Pets')));
     await pumpPage(tester);
 
     await tester.tap(find.text('Nova categoria'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField), 'Pets');
+    await tester.enterText(find.byType(TextFormField).first, 'Pets');
     await tester.tap(semanticsLabel('Desejos'));
     await tester.pump();
+    await tester.ensureVisible(semanticsLabel('Rosa'));
     await tester.tap(semanticsLabel('Rosa'));
     await tester.pump();
     await tester.ensureVisible(semanticsLabel('Pets'));
@@ -183,7 +246,7 @@ void main() {
 
     await tester.tap(find.text('Nova categoria'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField), 'Pets');
+    await tester.enterText(find.byType(TextFormField).first, 'Pets');
     await tester.ensureVisible(find.text('Salvar categoria'));
     await tester.tap(find.text('Salvar categoria'));
     await tester.pumpAndSettle();
@@ -261,6 +324,57 @@ void main() {
     expect(find.textContaining('Sem conexão'), findsOneWidget);
     expect(find.text('Sem gastos'), findsNothing);
     expect(semanticsLabel('Alimentação, Gasto indisponível'), findsOneWidget);
+  });
+
+  testWidgets('apagar o limite ao editar envia 0 para removê-lo', (
+    tester,
+  ) async {
+    api
+      ..on(
+        spending,
+        (_) => (
+          200,
+          [
+            categorySpendingJson(
+              totalCents: 1000,
+              category: categoryJson(monthlyLimitCents: 100000),
+              limit: {
+                'limitCents': 100000,
+                'usedBasisPoints': 100,
+                'remainingCents': 99000,
+                'status': 'ON_TRACK',
+              },
+            ),
+          ],
+        ),
+      )
+      ..on(
+        list,
+        (request) => (
+          200,
+          request.queryParameters['kind'] == 'INCOME'
+              ? <Object>[]
+              : [categoryJson(monthlyLimitCents: 100000)],
+        ),
+      )
+      ..on(
+        'PUT /v1/categories/$foodId',
+        (_) => (200, categoryJson(name: 'Alimentação')),
+      );
+    await pumpPage(tester);
+
+    await tester.tap(find.text('Alimentação'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Limite mensal (opcional)'));
+    await tester.enterText(find.byType(TextFormField).at(1), '');
+    await tester.ensureVisible(find.text('Salvar categoria'));
+    await tester.tap(find.text('Salvar categoria'));
+    await tester.pumpAndSettle();
+
+    expect(
+      api.requestsTo('PUT /v1/categories/$foodId').single.data,
+      containsPair('monthlyLimitCents', 0),
+    );
   });
 
   testWidgets('edita mantendo cor e ícone fora da lista e reativa', (

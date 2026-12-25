@@ -20,6 +20,10 @@ import { mapValues } from '../runtime';
  */
 export interface CoupleAlerts {
     /**
+     * Avisar quando uma categoria com limite chegar a 80% ou estourar
+     */
+    categoryLimits: boolean;
+    /**
      * Liga ou desliga todos os avisos do casal neste usuário
      */
     enabled: boolean;
@@ -45,6 +49,7 @@ export interface CoupleAlerts {
  * Check if a given object implements the CoupleAlerts interface.
  */
 export function instanceOfCoupleAlerts(value: object): value is CoupleAlerts {
+    if (!('categoryLimits' in value) || value['categoryLimits'] === undefined) return false;
     if (!('enabled' in value) || value['enabled'] === undefined) return false;
     if (!('expenses' in value) || value['expenses'] === undefined) return false;
     if (!('incomes' in value) || value['incomes'] === undefined) return false;
@@ -63,6 +68,7 @@ export function CoupleAlertsFromJSONTyped(json: any, ignoreDiscriminator: boolea
     }
     return {
         
+        'categoryLimits': json['categoryLimits'],
         'enabled': json['enabled'],
         'expenses': json['expenses'],
         'incomes': json['incomes'],
@@ -82,6 +88,7 @@ export function CoupleAlertsToJSONTyped(value?: CoupleAlerts | null, ignoreDiscr
 
     return {
         
+        'categoryLimits': value['categoryLimits'],
         'enabled': value['enabled'],
         'expenses': value['expenses'],
         'incomes': value['incomes'],

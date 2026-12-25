@@ -34,6 +34,7 @@ export 'package:spendly_api/src/model/card_invoice.dart';
 export 'package:spendly_api/src/model/card_invoice_summary.dart';
 export 'package:spendly_api/src/model/card_request.dart';
 export 'package:spendly_api/src/model/category.dart';
+export 'package:spendly_api/src/model/category_limit.dart';
 export 'package:spendly_api/src/model/category_request.dart';
 export 'package:spendly_api/src/model/category_share.dart';
 export 'package:spendly_api/src/model/category_spending.dart';
