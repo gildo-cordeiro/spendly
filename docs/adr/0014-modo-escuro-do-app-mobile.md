@@ -39,4 +39,9 @@ bastaria: textos secundários, bordas e superfícies continuariam claros.
 
 - Cor nova em tela entra na `SpendlyPalette` (com valor claro e escuro), não como token fixo.
 - Cores de categoria vêm da API; no escuro, `categoryColor` as clareia só para desenhar.
-- A web não tem modo escuro; se ganhar, os tokens escuros devem ser os mesmos.
+- A web ganhou o modo escuro (issue #361) com os mesmos tokens: classe `dark` no `<html>`, variáveis do tema
+  redefinidas em `.dark` (`apps/web/src/index.css`) e a escolha Automático/Claro/Escuro no cartão
+  "Aparência" de Configurações, guardada em `localStorage` (`spendly.theme`). Um script no `index.html`
+  aplica a classe antes do primeiro quadro, para não piscar claro. Cor nova na web entra nos dois
+  blocos de tokens (`:root` e `.dark`).
+  As cores de categoria da web continuam as da API, sem o clareamento que o app faz no escuro.

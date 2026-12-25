@@ -6,6 +6,7 @@ import { useDocumentTitle } from '../auth/useDocumentTitle'
 import { ErrorMessage } from '../ErrorMessage'
 import { toFailure, useApiResource } from '../expenses/useApiResource'
 import { PageHeader } from '../PageHeader'
+import { AppearanceCard } from './AppearanceCard'
 import { MascotPicker } from './MascotPicker'
 
 export function SettingsPage() {
@@ -34,6 +35,7 @@ export function SettingsPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Configurações" description="Preferências da sua conta." />
+      <AppearanceCard />
       {notice && (
         <Alert tone={notice.tone} role={notice.tone === 'error' ? 'alert' : 'status'}>
           {notice.text}
