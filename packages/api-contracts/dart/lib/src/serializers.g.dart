@@ -46,6 +46,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ExpenseRequestPaymentMethodEnum.serializer)
       ..add(ExpenseRequestRecurringScopeEnum.serializer)
       ..add(FieldViolation.serializer)
+      ..add(ForecastItem.serializer)
       ..add(Goal.serializer)
       ..add(GoalContribution.serializer)
       ..add(GoalDetail.serializer)
@@ -68,6 +69,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(MascotPreferenceRequest.serializer)
       ..add(MascotPreferenceRequestCharacterEnum.serializer)
       ..add(MonthDistribution.serializer)
+      ..add(MonthEndForecast.serializer)
       ..add(MonthPoint.serializer)
       ..add(MonthlyExpense.serializer)
       ..add(MonthlyPlan.serializer)
@@ -124,6 +126,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(FieldViolation)]),
           () => ListBuilder<FieldViolation>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(ForecastItem)]),
+          () => ListBuilder<ForecastItem>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(GoalContribution)]),
           () => ListBuilder<GoalContribution>())

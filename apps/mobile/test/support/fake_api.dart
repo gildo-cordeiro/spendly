@@ -297,6 +297,7 @@ Map<String, Object?> summaryJson({
   int? incomeCents,
   int? availableBalanceCents,
   Map<String, Object?>? budget,
+  Map<String, Object?>? forecast,
 }) => {
   'month': month,
   'previousMonth': '2026-11',
@@ -314,6 +315,16 @@ Map<String, Object?> summaryJson({
   'nextMonthInstallments': {'totalCents': 0, 'purchases': <Object>[]},
   'nextMonthRecurring': {'totalCents': 0, 'items': <Object>[]},
   'committedCents': 0,
+  'forecast':
+      forecast ??
+      {
+        'incomeCents': 0,
+        'spentCents': 0,
+        'upcomingInstallmentsCents': 0,
+        'upcomingFixedCents': 0,
+        'balanceCents': 0,
+        'upcoming': <Object>[],
+      },
 };
 
 Map<String, Object?> categoryShareJson({

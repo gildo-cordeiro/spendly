@@ -14,6 +14,7 @@
 import { BudgetStatusFromJSON, BudgetStatusToJSON, } from './BudgetStatus';
 import { CategoryShareFromJSON, CategoryShareToJSON, } from './CategoryShare';
 import { NextMonthRecurringFromJSON, NextMonthRecurringToJSON, } from './NextMonthRecurring';
+import { MonthEndForecastFromJSON, MonthEndForecastToJSON, } from './MonthEndForecast';
 import { UpcomingInstallmentFromJSON, UpcomingInstallmentToJSON, } from './UpcomingInstallment';
 import { NextMonthInstallmentsFromJSON, NextMonthInstallmentsToJSON, } from './NextMonthInstallments';
 import { RegistrantShareFromJSON, RegistrantShareToJSON, } from './RegistrantShare';
@@ -29,6 +30,8 @@ export function instanceOfMonthlySummary(value) {
     if (!('byRegistrant' in value) || value['byRegistrant'] === undefined)
         return false;
     if (!('committedCents' in value) || value['committedCents'] === undefined)
+        return false;
+    if (!('forecast' in value) || value['forecast'] === undefined)
         return false;
     if (!('month' in value) || value['month'] === undefined)
         return false;
@@ -64,6 +67,7 @@ export function MonthlySummaryFromJSONTyped(json, ignoreDiscriminator) {
         'byCategory': (json['byCategory'].map(CategoryShareFromJSON)),
         'byRegistrant': (json['byRegistrant'].map(RegistrantShareFromJSON)),
         'committedCents': json['committedCents'],
+        'forecast': MonthEndForecastFromJSON(json['forecast']),
         'incomeCents': json['incomeCents'] === undefined ? undefined : json['incomeCents'] === null ? null : json['incomeCents'],
         'month': json['month'],
         'nextMonth': json['nextMonth'],
@@ -90,6 +94,7 @@ export function MonthlySummaryToJSONTyped(value, ignoreDiscriminator = false) {
         'byCategory': (value['byCategory'].map(CategoryShareToJSON)),
         'byRegistrant': (value['byRegistrant'].map(RegistrantShareToJSON)),
         'committedCents': value['committedCents'],
+        'forecast': MonthEndForecastToJSON(value['forecast']),
         'incomeCents': value['incomeCents'],
         'month': value['month'],
         'nextMonth': value['nextMonth'],

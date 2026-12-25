@@ -12,6 +12,7 @@
 import type { BudgetStatus } from './BudgetStatus';
 import type { CategoryShare } from './CategoryShare';
 import type { NextMonthRecurring } from './NextMonthRecurring';
+import type { MonthEndForecast } from './MonthEndForecast';
 import type { UpcomingInstallment } from './UpcomingInstallment';
 import type { NextMonthInstallments } from './NextMonthInstallments';
 import type { RegistrantShare } from './RegistrantShare';
@@ -46,6 +47,10 @@ export interface MonthlySummary {
      * Parcelas pendentes mais despesas fixas do mês seguinte, em centavos; é previsão, não saldo
      */
     committedCents: number;
+    /**
+     * Previsão de fechamento do mês com o que já está lançado; compras novas ainda vão reduzir o saldo
+     */
+    forecast: MonthEndForecast;
     /**
      * Soma das receitas cujo mês de referência é o do resumo, em centavos; nulo quando o controle de receitas está desligado
      */

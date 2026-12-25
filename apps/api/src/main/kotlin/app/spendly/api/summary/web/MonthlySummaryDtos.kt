@@ -53,6 +53,8 @@ data class MonthlySummaryResponse(
     val nextMonthRecurring: NextMonthRecurringResponse,
     @field:Schema(description = "Parcelas pendentes mais despesas fixas do mês seguinte, em centavos; é previsão, não saldo")
     val committedCents: Long,
+    @field:Schema(description = "Previsão de fechamento do mês com o que já está lançado; compras novas ainda vão reduzir o saldo")
+    val forecast: MonthEndForecastResponse,
 ) {
     companion object {
         fun from(summary: MonthlySummary) = MonthlySummaryResponse(
@@ -116,6 +118,23 @@ data class MonthlySummaryResponse(
                 },
             ),
             committedCents = summary.committedCents,
+            forecast = MonthEndForecastResponse(
+                incomeCents = summary.forecast.incomeCents,
+                spentCents = summary.forecast.spentCents,
+                upcomingInstallmentsCents = summary.forecast.upcomingInstallmentsCents,
+                upcomingFixedCents = summary.forecast.upcomingFixedCents,
+                balanceCents = summary.forecast.balanceCents,
+                upcoming = summary.forecast.upcoming.map {
+                    ForecastItemResponse(
+                        expenseId = it.expense.id,
+                        description = it.expense.description,
+                        category = CategoryResponse.from(it.category),
+                        amountCents = it.installment.amountCents,
+                        dueDate = it.installment.dueDate,
+                        fixed = it.fixed,
+                    )
+                },
+            ),
         )
     }
 }
@@ -194,4 +213,25 @@ data class RecurringCommitmentResponse(
     val category: CategoryResponse,
     @field:Schema(description = "Valor previsto, em centavos") val amountCents: Long,
     val dueDate: LocalDate,
+)
+
+@Schema(name = "MonthEndForecast")
+data class MonthEndForecastResponse(
+    @field:Schema(description = "Receitas do mês, em centavos") val incomeCents: Long,
+    @field:Schema(description = "Parcelas do mês já pagas ou vencidas até hoje, em centavos") val spentCents: Long,
+    @field:Schema(description = "Parcelas pendentes que ainda vencem no mês, exceto as de despesas fixas, em centavos")
+    val upcomingInstallmentsCents: Long,
+    @field:Schema(description = "Despesas fixas pendentes que ainda vencem no mês, em centavos") val upcomingFixedCents: Long,
+    @field:Schema(description = "Saldo previsto no fim do mês: receitas menos gasto e o que ainda vence; negativo se faltar") val balanceCents: Long,
+    @field:Schema(description = "O que ainda vence no mês, em ordem de data") val upcoming: List<ForecastItemResponse>,
+)
+
+@Schema(name = "ForecastItem")
+data class ForecastItemResponse(
+    val expenseId: UUID,
+    val description: String,
+    val category: CategoryResponse,
+    val amountCents: Long,
+    val dueDate: LocalDate,
+    @field:Schema(description = "Se vem de uma despesa fixa") val fixed: Boolean,
 )

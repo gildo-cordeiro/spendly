@@ -11,6 +11,7 @@ import '../../core/format/money_format.dart';
 import '../expenses/expense_form_page.dart';
 import '../expenses/expense_labels.dart' show defaultExpenseDate;
 import '../incomes/income_form_page.dart';
+import 'forecast_section.dart';
 import 'percent_input.dart';
 import 'planning_cubit.dart';
 
@@ -113,6 +114,10 @@ class PlanningView extends StatelessWidget {
                 state: state,
               ),
               const SizedBox(height: SpendlySpacing.lg),
+              if (state.forecast != null) ...[
+                ForecastSection(forecast: state.forecast!),
+                const SizedBox(height: SpendlySpacing.lg),
+              ],
               _IncomeSection(state: state),
             ],
           ],

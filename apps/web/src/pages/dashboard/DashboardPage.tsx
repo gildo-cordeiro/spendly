@@ -22,6 +22,7 @@ import { PageHeader } from '../PageHeader'
 import { MonthTotals, MonthTotalsSkeleton } from '../summary/MonthTotals'
 import { AttentionCard, CommitmentsSection } from './CommitmentsCards'
 import { PaymentMethodCard, PlanTargetsCard } from './DistributionCards'
+import { ForecastCard } from './ForecastCard'
 import { HistoryCard } from './HistoryCard'
 import { MoodCard } from './MoodCard'
 import { BudgetOverviewCard, IncomeExpenseCards } from './MonthOverview'
@@ -69,6 +70,7 @@ export function DashboardPage() {
         >
           <BudgetOverviewCard summary={data} />
           <IncomeExpenseCards summary={data} />
+          <ForecastCard summary={data} />
           <AttentionCard plan={plan} />
           <MoodCard month={month} />
           <CommitmentsSection summary={data} />
