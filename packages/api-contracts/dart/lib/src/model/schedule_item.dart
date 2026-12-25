@@ -14,6 +14,7 @@ part 'schedule_item.g.dart';
 ///
 /// Properties:
 /// * [amountCents] 
+/// * [cardId] - Cartão da compra; nulo quando não há
 /// * [category] 
 /// * [description] 
 /// * [dueDate] 
@@ -26,6 +27,10 @@ part 'schedule_item.g.dart';
 abstract class ScheduleItem implements Built<ScheduleItem, ScheduleItemBuilder> {
   @BuiltValueField(wireName: r'amountCents')
   int get amountCents;
+
+  /// Cartão da compra; nulo quando não há
+  @BuiltValueField(wireName: r'cardId')
+  String? get cardId;
 
   @BuiltValueField(wireName: r'category')
   Category get category;
@@ -80,6 +85,13 @@ class _$ScheduleItemSerializer implements PrimitiveSerializer<ScheduleItem> {
       object.amountCents,
       specifiedType: const FullType(int),
     );
+    if (object.cardId != null) {
+      yield r'cardId';
+      yield serializers.serialize(
+        object.cardId,
+        specifiedType: const FullType(String),
+      );
+    }
     yield r'category';
     yield serializers.serialize(
       object.category,
@@ -149,6 +161,14 @@ class _$ScheduleItemSerializer implements PrimitiveSerializer<ScheduleItem> {
             specifiedType: const FullType(int),
           ) as int;
           result.amountCents = valueDes;
+          break;
+        case r'cardId':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.cardId = valueDes;
           break;
         case r'category':
           final valueDes = serializers.deserialize(

@@ -27,6 +27,13 @@ import {
     ScheduleMonthToJSON,
     ScheduleMonthToJSONTyped,
 } from './ScheduleMonth';
+import type { Card } from './Card';
+import {
+    CardFromJSON,
+    CardFromJSONTyped,
+    CardToJSON,
+    CardToJSONTyped,
+} from './Card';
 
 /**
  * 
@@ -34,6 +41,10 @@ import {
  * @interface InstallmentSchedule
  */
 export interface InstallmentSchedule {
+    /**
+     * Cartões das compras do período, por nome; compras sem cartão não têm entrada aqui
+     */
+    cards: Array<Card>;
     /**
      * 
      */
@@ -52,6 +63,7 @@ export interface InstallmentSchedule {
  * Check if a given object implements the InstallmentSchedule interface.
  */
 export function instanceOfInstallmentSchedule(value: object): value is InstallmentSchedule {
+    if (!('cards' in value) || value['cards'] === undefined) return false;
     if (!('from' in value) || value['from'] === undefined) return false;
     if (!('months' in value) || value['months'] === undefined) return false;
     if (!('purchases' in value) || value['purchases'] === undefined) return false;
@@ -68,6 +80,7 @@ export function InstallmentScheduleFromJSONTyped(json: any, ignoreDiscriminator:
     }
     return {
         
+        'cards': ((json['cards'] as Array<any>).map(CardFromJSON)),
         'from': json['from'],
         'months': ((json['months'] as Array<any>).map(ScheduleMonthFromJSON)),
         'purchases': ((json['purchases'] as Array<any>).map(SchedulePurchaseFromJSON)),
@@ -85,6 +98,7 @@ export function InstallmentScheduleToJSONTyped(value?: InstallmentSchedule | nul
 
     return {
         
+        'cards': ((value['cards'] as Array<any>).map(CardToJSON)),
         'from': value['from'],
         'months': ((value['months'] as Array<any>).map(ScheduleMonthToJSON)),
         'purchases': ((value['purchases'] as Array<any>).map(SchedulePurchaseToJSON)),

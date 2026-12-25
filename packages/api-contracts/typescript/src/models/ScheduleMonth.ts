@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
+import type { ScheduleCardTotal } from './ScheduleCardTotal';
+import {
+    ScheduleCardTotalFromJSON,
+    ScheduleCardTotalFromJSONTyped,
+    ScheduleCardTotalToJSON,
+    ScheduleCardTotalToJSONTyped,
+} from './ScheduleCardTotal';
 import type { ScheduleItem } from './ScheduleItem';
 import {
     ScheduleItemFromJSON,
@@ -28,9 +35,17 @@ import {
  */
 export interface ScheduleMonth {
     /**
+     * Totais do mês por cartão; cardId nulo agrupa as compras sem cartão
+     */
+    byCard: Array<ScheduleCardTotal>;
+    /**
      * Soma das últimas parcelas do mês, em centavos; é o que deixa de vencer no mês seguinte
      */
     endingCents: number;
+    /**
+     * Quantidade de compras cuja última parcela vence no mês
+     */
+    endingCount: number;
     /**
      * Parcelas do mês, da maior para a menor
      */
@@ -53,7 +68,9 @@ export interface ScheduleMonth {
  * Check if a given object implements the ScheduleMonth interface.
  */
 export function instanceOfScheduleMonth(value: object): value is ScheduleMonth {
+    if (!('byCard' in value) || value['byCard'] === undefined) return false;
     if (!('endingCents' in value) || value['endingCents'] === undefined) return false;
+    if (!('endingCount' in value) || value['endingCount'] === undefined) return false;
     if (!('items' in value) || value['items'] === undefined) return false;
     if (!('month' in value) || value['month'] === undefined) return false;
     if (!('pendingCents' in value) || value['pendingCents'] === undefined) return false;
@@ -71,7 +88,9 @@ export function ScheduleMonthFromJSONTyped(json: any, ignoreDiscriminator: boole
     }
     return {
         
+        'byCard': ((json['byCard'] as Array<any>).map(ScheduleCardTotalFromJSON)),
         'endingCents': json['endingCents'],
+        'endingCount': json['endingCount'],
         'items': ((json['items'] as Array<any>).map(ScheduleItemFromJSON)),
         'month': json['month'],
         'pendingCents': json['pendingCents'],
@@ -90,7 +109,9 @@ export function ScheduleMonthToJSONTyped(value?: ScheduleMonth | null, ignoreDis
 
     return {
         
+        'byCard': ((value['byCard'] as Array<any>).map(ScheduleCardTotalToJSON)),
         'endingCents': value['endingCents'],
+        'endingCount': value['endingCount'],
         'items': ((value['items'] as Array<any>).map(ScheduleItemToJSON)),
         'month': value['month'],
         'pendingCents': value['pendingCents'],

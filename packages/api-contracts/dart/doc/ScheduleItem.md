@@ -9,6 +9,7 @@ import 'package:spendly_api/api.dart';
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **amountCents** | **int** |  | 
+**cardId** | **String** | Cartão da compra; nulo quando não há | [optional] 
 **category** | [**Category**](Category.md) |  | 
 **description** | **String** |  | 
 **dueDate** | [**Date**](Date.md) |  | 

@@ -41,6 +41,7 @@ class InstallmentScheduleTest(
         jdbc.update("delete from incomes")
         jdbc.update("delete from expense_installments")
         jdbc.update("delete from expenses")
+        jdbc.update("delete from cards")
         jdbc.update("delete from categories")
         jdbc.update("delete from users")
         gildo = register("Gildo", "gildo@example.com")
@@ -75,6 +76,30 @@ class InstallmentScheduleTest(
             jsonPath("$.purchases[0].lastDueDate") { value("2027-01-10") }
             jsonPath("$.purchases[1].remainingCents") { value(60000) }
             jsonPath("$.purchases[1].installmentCents") { value(20000) }
+        }
+    }
+
+    @Test
+    fun `agenda separa os totais por cartao e agrupa compras sem cartao`() {
+        val nubank = createCard(gildo, "Nubank")
+        val uni = createCard(gildo, "Uniclass")
+        create(gildo, "Compras pessoais", "Salao", 40000, "2026-11-05", installmentCount = 2, cardId = nubank)
+        create(gildo, "Compras pessoais", "Sapato", 30000, "2026-12-05", installmentCount = 3, cardId = uni)
+        create(gildo, "Compras pessoais", "Cadeira", 20000, "2026-12-12", installmentCount = 2)
+
+        schedule(gildo, "from=2026-12&months=3").andExpect {
+            jsonPath("$.cards[*].name") { value(contains("Nubank", "Uniclass")) }
+            jsonPath("$.months[0].totalCents") { value(40000) }
+            jsonPath("$.months[0].byCard.length()") { value(3) }
+            jsonPath("$.months[0].byCard[0].cardId") { value(nubank.toString()) }
+            jsonPath("$.months[0].byCard[0].totalCents") { value(20000) }
+            jsonPath("$.months[0].byCard[0].endingCents") { value(20000) }
+            jsonPath("$.months[0].byCard[0].endingCount") { value(1) }
+            jsonPath("$.months[0].byCard[1].cardId") { value(uni.toString()) }
+            jsonPath("$.months[0].byCard[2].cardId") { value(null) }
+            jsonPath("$.months[0].endingCount") { value(1) }
+            jsonPath("$.months[0].items[?(@.description == 'Salao')].cardId") { value(contains(nubank.toString())) }
+            jsonPath("$.purchases.length()") { value(3) }
         }
     }
 
@@ -163,6 +188,7 @@ class InstallmentScheduleTest(
         amountCents: Long,
         date: String,
         installmentCount: Int = 1,
+        cardId: UUID? = null,
     ): UUID {
         val categoryId = jdbc.queryForObject<UUID>(
             "select id from categories where user_id = ? and name = ?",
@@ -174,8 +200,17 @@ class InstallmentScheduleTest(
             contentType = MediaType.APPLICATION_JSON
             content = """
                 {"description":"$description","amountCents":$amountCents,"categoryId":"$categoryId",
-                 "paymentMethod":"CREDIT","date":"$date","installmentCount":$installmentCount}
+                 "paymentMethod":"CREDIT","date":"$date","installmentCount":$installmentCount${cardId?.let { ""","cardId":"$it"""" }.orEmpty()}}
             """
+        }.andExpect { status { isCreated() } }.andReturn().response.contentAsString
+        return UUID.fromString(json.readTree(body)["id"].asString())
+    }
+
+    private fun createCard(user: UUID, name: String): UUID {
+        val body = mvc.post("/v1/cards") {
+            with(asUser(user))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"name":"$name","brand":"MASTERCARD","lastDigits":"1234","color":"#5275D8","closingDay":9,"dueDay":15}"""
         }.andExpect { status { isCreated() } }.andReturn().response.contentAsString
         return UUID.fromString(json.readTree(body)["id"].asString())
     }

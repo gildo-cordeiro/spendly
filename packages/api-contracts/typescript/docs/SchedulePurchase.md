@@ -6,6 +6,7 @@
 
 Name | Type
 ------------ | -------------
+`cardId` | string
 `category` | [Category](Category.md)
 `description` | string
 `expenseId` | string
@@ -24,6 +25,7 @@ import type { SchedulePurchase } from '@spendly/api-client'
 
 // TODO: Update the object below with actual values
 const example = {
+  "cardId": null,
   "category": null,
   "description": null,
   "expenseId": null,

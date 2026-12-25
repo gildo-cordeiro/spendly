@@ -13,6 +13,7 @@ part 'schedule_purchase.g.dart';
 /// SchedulePurchase
 ///
 /// Properties:
+/// * [cardId] - Cartão da compra; nulo quando não há
 /// * [category] 
 /// * [description] 
 /// * [expenseId] 
@@ -25,6 +26,10 @@ part 'schedule_purchase.g.dart';
 /// * [remainingCents] - Soma das parcelas ainda pendentes, em centavos
 @BuiltValue()
 abstract class SchedulePurchase implements Built<SchedulePurchase, SchedulePurchaseBuilder> {
+  /// Cartão da compra; nulo quando não há
+  @BuiltValueField(wireName: r'cardId')
+  String? get cardId;
+
   @BuiltValueField(wireName: r'category')
   Category get category;
 
@@ -84,6 +89,13 @@ class _$SchedulePurchaseSerializer implements PrimitiveSerializer<SchedulePurcha
     SchedulePurchase object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
+    if (object.cardId != null) {
+      yield r'cardId';
+      yield serializers.serialize(
+        object.cardId,
+        specifiedType: const FullType(String),
+      );
+    }
     yield r'category';
     yield serializers.serialize(
       object.category,
@@ -157,6 +169,14 @@ class _$SchedulePurchaseSerializer implements PrimitiveSerializer<SchedulePurcha
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
+        case r'cardId':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.cardId = valueDes;
+          break;
         case r'category':
           final valueDes = serializers.deserialize(
             value,

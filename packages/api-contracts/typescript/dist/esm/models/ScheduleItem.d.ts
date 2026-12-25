@@ -21,6 +21,10 @@ export interface ScheduleItem {
      */
     amountCents: number;
     /**
+     * Cartão da compra; nulo quando não há
+     */
+    cardId?: string;
+    /**
      *
      */
     category: Category;

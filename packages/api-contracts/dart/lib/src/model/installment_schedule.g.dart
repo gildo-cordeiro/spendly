@@ -8,6 +8,8 @@ part of 'installment_schedule.dart';
 
 class _$InstallmentSchedule extends InstallmentSchedule {
   @override
+  final BuiltList<Card> cards;
+  @override
   final String from;
   @override
   final BuiltList<ScheduleMonth> months;
@@ -19,7 +21,10 @@ class _$InstallmentSchedule extends InstallmentSchedule {
       (InstallmentScheduleBuilder()..update(updates))._build();
 
   _$InstallmentSchedule._(
-      {required this.from, required this.months, required this.purchases})
+      {required this.cards,
+      required this.from,
+      required this.months,
+      required this.purchases})
       : super._();
   @override
   InstallmentSchedule rebuild(
@@ -34,6 +39,7 @@ class _$InstallmentSchedule extends InstallmentSchedule {
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
     return other is InstallmentSchedule &&
+        cards == other.cards &&
         from == other.from &&
         months == other.months &&
         purchases == other.purchases;
@@ -42,6 +48,7 @@ class _$InstallmentSchedule extends InstallmentSchedule {
   @override
   int get hashCode {
     var _$hash = 0;
+    _$hash = $jc(_$hash, cards.hashCode);
     _$hash = $jc(_$hash, from.hashCode);
     _$hash = $jc(_$hash, months.hashCode);
     _$hash = $jc(_$hash, purchases.hashCode);
@@ -52,6 +59,7 @@ class _$InstallmentSchedule extends InstallmentSchedule {
   @override
   String toString() {
     return (newBuiltValueToStringHelper(r'InstallmentSchedule')
+          ..add('cards', cards)
           ..add('from', from)
           ..add('months', months)
           ..add('purchases', purchases))
@@ -62,6 +70,10 @@ class _$InstallmentSchedule extends InstallmentSchedule {
 class InstallmentScheduleBuilder
     implements Builder<InstallmentSchedule, InstallmentScheduleBuilder> {
   _$InstallmentSchedule? _$v;
+
+  ListBuilder<Card>? _cards;
+  ListBuilder<Card> get cards => _$this._cards ??= ListBuilder<Card>();
+  set cards(ListBuilder<Card>? cards) => _$this._cards = cards;
 
   String? _from;
   String? get from => _$this._from;
@@ -85,6 +97,7 @@ class InstallmentScheduleBuilder
   InstallmentScheduleBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
+      _cards = $v.cards.toBuilder();
       _from = $v.from;
       _months = $v.months.toBuilder();
       _purchases = $v.purchases.toBuilder();
@@ -111,6 +124,7 @@ class InstallmentScheduleBuilder
     try {
       _$result = _$v ??
           _$InstallmentSchedule._(
+            cards: cards.build(),
             from: BuiltValueNullFieldError.checkNotNull(
                 from, r'InstallmentSchedule', 'from'),
             months: months.build(),
@@ -119,6 +133,9 @@ class InstallmentScheduleBuilder
     } catch (_) {
       late String _$failedField;
       try {
+        _$failedField = 'cards';
+        cards.build();
+
         _$failedField = 'months';
         months.build();
         _$failedField = 'purchases';
