@@ -7,7 +7,7 @@
 ## Contexto
 
 O app abre direto, com os dados financeiros do casal. A issue #342 pede uma trava opcional. O Gildo aprovou o desenho em
-2026-12-25 (digital, rosto ou PIN do celular, tempo configurável e possível de desligar).
+2026-12-25 (digital, rosto ou PIN do celular, possível de desligar; em 2026-12-25 ele dispensou a tela de ajustes e fixou o tempo em 5 minutos).
 
 ## Decisão
 
