@@ -91,7 +91,7 @@ class InstallmentScheduleService(
 
         return InstallmentSchedule(
             from = from,
-            cards = cardsById.values.sortedBy { it.name.lowercase() },
+            cards = cardsById.values.sortedWith(compareBy({ it.name.lowercase() }, { it.id })),
             months = generateSequence(from) { it.plusMonths(1) }.takeWhile { !it.isAfter(lastMonth) }.map { month ->
                 val items = byMonth[month].orEmpty().map {
                     val expense = expensesById.getValue(it.expenseId)
@@ -111,7 +111,7 @@ class InstallmentScheduleService(
                             endingCents = group.filter { it.last }.sumOf { it.installment.amountCents },
                             endingCount = group.count { it.last },
                         )
-                    }.sortedWith(compareBy({ it.cardId == null }, { it.cardId?.let { id -> cardsById[id]?.name?.lowercase() } })),
+                    }.sortedWith(compareBy({ it.cardId == null }, { it.cardId?.let { id -> cardsById[id]?.name?.lowercase() } }, { it.cardId })),
                     items = items,
                 )
             }.toList(),

@@ -87,7 +87,9 @@ class InstallmentScheduleTest(
         create(gildo, "Compras pessoais", "Sapato", 30000, "2026-12-05", installmentCount = 3, cardId = uni)
         create(gildo, "Compras pessoais", "Cadeira", 20000, "2026-12-12", installmentCount = 2)
 
-        schedule(gildo, "from=2026-12&months=3").andExpect {
+        schedule(gildo, "from=2026-12&months=5").andExpect {
+            jsonPath("$.months[4].byCard") { value(empty<Any>()) }
+            jsonPath("$.months[4].endingCount") { value(0) }
             jsonPath("$.cards[*].name") { value(contains("Nubank", "Uniclass")) }
             jsonPath("$.months[0].totalCents") { value(40000) }
             jsonPath("$.months[0].byCard.length()") { value(3) }

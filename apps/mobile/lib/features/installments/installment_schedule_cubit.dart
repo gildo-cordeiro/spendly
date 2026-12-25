@@ -92,7 +92,7 @@ class InstallmentScheduleCubit extends Cubit<InstallmentScheduleState>
             status: InstallmentScheduleStatus.loaded,
             range: target,
             schedule: schedule,
-            selectedMonth: _firstEndingMonth(schedule),
+            selectedMonth: _keepOrFirstEnding(schedule),
             selectedCard: state.selectedCard,
           ),
         );
@@ -132,6 +132,14 @@ class InstallmentScheduleCubit extends Cubit<InstallmentScheduleState>
       selectedCard: key,
     ),
   );
+
+  String? _keepOrFirstEnding(InstallmentSchedule schedule) {
+    final kept = state.selectedMonth;
+    if (kept != null && schedule.months.any((month) => month.month == kept)) {
+      return kept;
+    }
+    return _firstEndingMonth(schedule);
+  }
 
   String? _firstEndingMonth(InstallmentSchedule schedule) {
     for (final month in schedule.months) {

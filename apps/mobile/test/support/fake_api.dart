@@ -598,8 +598,13 @@ class FakeScreenProtection implements ScreenProtection {
   Future<void> setSecure({required bool secure}) async => this.secure = secure;
 }
 
+const scheduleCardId = 'd0000000-0000-4000-8000-000000000001';
+const scheduleChairId = 'e0000000-0000-4000-8000-000000000002';
+
 Map<String, Object?> scheduleItemJson({
+  String expenseId = 'e0000000-0000-4000-8000-000000000001',
   String description = 'Celular',
+  String? cardId = scheduleCardId,
   int number = 2,
   int installmentCount = 2,
   int amountCents = 20000,
@@ -607,9 +612,10 @@ Map<String, Object?> scheduleItemJson({
   bool paid = false,
   bool last = true,
 }) => {
-  'expenseId': 'e0000000-0000-4000-8000-000000000001',
+  'expenseId': expenseId,
   'description': description,
   'category': categoryJson(),
+  'cardId': cardId,
   'number': number,
   'installmentCount': installmentCount,
   'amountCents': amountCents,
@@ -621,32 +627,45 @@ Map<String, Object?> scheduleItemJson({
 Map<String, Object?> scheduleMonthJson({
   required String month,
   List<Map<String, Object?>> items = const [],
-  int endingCents = 0,
 }) {
-  final total = items.fold<int>(
-    0,
-    (sum, i) => sum + (i['amountCents']! as int),
-  );
+  int sum(Iterable<Map<String, Object?>> rows) =>
+      rows.fold(0, (total, i) => total + (i['amountCents']! as int));
+  final ending = items.where((i) => i['last']! as bool).toList();
+  final cardIds = {for (final i in items) i['cardId'] as String?};
   return {
     'month': month,
-    'totalCents': total,
-    'pendingCents': total,
-    'endingCents': endingCents,
+    'totalCents': sum(items),
+    'pendingCents': sum(items),
+    'endingCents': sum(ending),
+    'endingCount': ending.length,
+    'byCard': [
+      for (final cardId in cardIds)
+        {
+          'cardId': cardId,
+          'totalCents': sum(items.where((i) => i['cardId'] == cardId)),
+          'pendingCents': sum(items.where((i) => i['cardId'] == cardId)),
+          'endingCents': sum(ending.where((i) => i['cardId'] == cardId)),
+          'endingCount': ending.where((i) => i['cardId'] == cardId).length,
+        },
+    ],
     'items': items,
   };
 }
 
 Map<String, Object?> schedulePurchaseJson({
+  String expenseId = 'e0000000-0000-4000-8000-000000000001',
   String description = 'Celular',
+  String? cardId = scheduleCardId,
   int installmentCount = 2,
   int nextNumber = 1,
   int installmentCents = 20000,
   int remainingCents = 40000,
   String lastDueDate = '2027-02-10',
 }) => {
-  'expenseId': 'e0000000-0000-4000-8000-000000000001',
+  'expenseId': expenseId,
   'description': description,
   'category': categoryJson(),
+  'cardId': cardId,
   'installmentCount': installmentCount,
   'paidCount': nextNumber - 1,
   'nextNumber': nextNumber,
@@ -659,8 +678,10 @@ Map<String, Object?> schedulePurchaseJson({
 Map<String, Object?> installmentScheduleJson({
   List<Map<String, Object?>>? months,
   List<Map<String, Object?>>? purchases,
+  List<Map<String, Object?>>? cards,
 }) => {
   'from': '2027-01',
+  'cards': cards ?? [cardJson()],
   'months':
       months ??
       [
@@ -673,13 +694,41 @@ Map<String, Object?> installmentScheduleJson({
               dueDate: '2027-01-10',
               amountCents: 30000,
             ),
+            scheduleItemJson(
+              expenseId: scheduleChairId,
+              description: 'Cadeira',
+              cardId: null,
+              number: 1,
+              last: false,
+              dueDate: '2027-01-10',
+              amountCents: 5000,
+            ),
           ],
         ),
         scheduleMonthJson(
           month: '2027-02',
-          endingCents: 20000,
-          items: [scheduleItemJson()],
+          items: [
+            scheduleItemJson(),
+            scheduleItemJson(
+              expenseId: scheduleChairId,
+              description: 'Cadeira',
+              cardId: null,
+              amountCents: 5000,
+            ),
+          ],
+        ),
+        scheduleMonthJson(month: '2027-03'),
+      ],
+  'purchases':
+      purchases ??
+      [
+        schedulePurchaseJson(),
+        schedulePurchaseJson(
+          expenseId: scheduleChairId,
+          description: 'Cadeira',
+          cardId: null,
+          installmentCents: 5000,
+          remainingCents: 10000,
         ),
       ],
-  'purchases': purchases ?? [schedulePurchaseJson()],
 };

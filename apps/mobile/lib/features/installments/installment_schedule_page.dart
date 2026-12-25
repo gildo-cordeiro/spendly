@@ -27,8 +27,11 @@ class InstallmentSchedulePage extends StatelessWidget {
   }
 }
 
-Color _cardColor(String hex) =>
-    Color(int.parse('FF${hex.substring(1)}', radix: 16));
+final _hexColor = RegExp(r'^#[0-9A-Fa-f]{6}$');
+
+Color _cardColor(BuildContext context, String hex) => _hexColor.hasMatch(hex)
+    ? Color(int.parse('FF${hex.substring(1)}', radix: 16))
+    : context.palette.textSecondary;
 
 ({int totalCents, int endingCents, int endingCount}) _totalsOf(
   ScheduleMonth? month,
@@ -133,7 +136,7 @@ class InstallmentScheduleView extends StatelessWidget {
         (
           key: card.id,
           label: card.name,
-          color: _cardColor(card.color) as Color?,
+          color: _cardColor(context, card.color) as Color?,
         ),
       if (hasNoCard)
         (key: noCardKey, label: 'Sem cartão', color: null as Color?),
@@ -222,6 +225,7 @@ class InstallmentScheduleView extends StatelessWidget {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (sheetContext) => _PurchaseSheet(item: item, purchase: purchase),
     );
   }
@@ -542,11 +546,22 @@ class _ItemRow extends StatelessWidget {
                       ),
                       if (item.last) ...[
                         const SizedBox(width: SpendlySpacing.sm),
-                        Text(
-                          'última',
-                          style: textTheme.labelSmall?.copyWith(
-                            color: palette.onAccentSurface,
-                            fontWeight: FontWeight.w700,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: SpendlySpacing.sm,
+                          ),
+                          decoration: BoxDecoration(
+                            color: palette.accentSurface,
+                            borderRadius: BorderRadius.circular(
+                              SpendlySpacing.radiusLg,
+                            ),
+                          ),
+                          child: Text(
+                            'última',
+                            style: textTheme.labelSmall?.copyWith(
+                              color: palette.onAccentSurface,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ],
@@ -555,7 +570,7 @@ class _ItemRow extends StatelessWidget {
                   Row(
                     children: [
                       if (showCardName && card != null) ...[
-                        _Dot(color: _cardColor(card!.color)),
+                        _Dot(color: _cardColor(context, card!.color)),
                         const SizedBox(width: SpendlySpacing.xs),
                         Text('${card!.name} · ', style: secondary),
                       ],
@@ -607,7 +622,7 @@ class _PurchaseSheet extends StatelessWidget {
       ],
     ];
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
           SpendlySpacing.xl,
           0,

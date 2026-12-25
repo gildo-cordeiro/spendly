@@ -26,4 +26,5 @@ o total unificado e o de cada cartão. O desenho foi refeito (issue #364) e apro
 ## Consequências
 
 - O contrato cresce de forma compatível (campos novos); clientes antigos ignoram o que não conhecem.
-- Compras antigas sem cartão (PIX, débito) aparecem na aba "Sem cartão".
+- Compras antigas sem cartão (PIX, débito) aparecem na aba "Sem cartão". `cards` inclui cartões arquivados que ainda têm compras no período.
+- `cards`, `byCard` e `endingCount` são obrigatórios na resposta; app, web e MCP foram atualizados no mesmo PR.
