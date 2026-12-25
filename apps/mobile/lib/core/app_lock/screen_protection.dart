@@ -11,7 +11,9 @@ class NoScreenProtection implements ScreenProtection {
   Future<void> setSecure({required bool secure}) async {}
 }
 
-/// Esconde o conteúdo em "apps recentes" e impede capturas de tela.
+/// Esconde o conteúdo em "apps recentes" no Android 13 ou mais novo, sem
+/// impedir capturas de tela. Em versões anteriores não há como fazer isso
+/// sem bloquear os prints, então o conteúdo pode aparecer ali.
 class AndroidScreenProtection implements ScreenProtection {
   const AndroidScreenProtection();
 
