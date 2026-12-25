@@ -111,6 +111,7 @@ class McpToolsTest(
         run("delete_plan", """{$p,"month":"2026-12"}""")
         run("get_history", """{$p,"from":"2026-10","to":"2026-12"}""")
         run("get_month_distribution", """{$p,"month":"2026-12"}""")
+        run("get_installment_schedule", """{$p,"from":"2026-12","months":6}""")
 
         val goal = run("create_goal", """{$p,"name":"Viagem","targetCents":1000000,"deadline":"2027-12-31"}""")["goal"]["id"].asString()
         run("list_goals", """{$p}""")
@@ -159,7 +160,7 @@ class McpToolsTest(
     fun `lista as ferramentas`() {
         val tools = rpc("tools/list", "{}")["result"]["tools"]
         val names = (0 until tools.size()).map { tools[it]["name"].asString() }
-        kotlin.test.assertEquals(44, names.toSet().size)
+        kotlin.test.assertEquals(45, names.toSet().size)
         kotlin.test.assertTrue(names.none { it.contains("password") || it.contains("session") || it.contains("invite") })
     }
 

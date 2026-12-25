@@ -113,6 +113,7 @@ All URIs are relative to *http://localhost*
 *IncomesApi* | [**getIncome**](docs/IncomesApi.md#getincome) | **GET** /v1/incomes/{id} | Devolve uma receita
 *IncomesApi* | [**listIncomes**](docs/IncomesApi.md#listincomes) | **GET** /v1/incomes | Lista as receitas do mês de referência, da mais recente para a mais antiga
 *IncomesApi* | [**updateIncome**](docs/IncomesApi.md#updateincome) | **PUT** /v1/incomes/{id} | Altera uma receita
+*InstallmentsApi* | [**getInstallmentSchedule**](docs/InstallmentsApi.md#getinstallmentschedule) | **GET** /v1/installments/schedule | Parcelas por mês: quanto vence em cada mês e quando cada compra parcelada acaba
 *MoodApi* | [**getMood**](docs/MoodApi.md#getmood) | **GET** /v1/mood | Humor financeiro do mascote no mês, com os motivos
 *PlansApi* | [**deleteMonthlyPlan**](docs/PlansApi.md#deletemonthlyplan) | **DELETE** /v1/plans/{month} | Volta o mês para os percentuais padrão 50/30/20
 *PlansApi* | [**getMonthlyPlan**](docs/PlansApi.md#getmonthlyplan) | **GET** /v1/plans/{month} | Planejamento 50/30/20 do mês com os indicadores por grupo
@@ -176,6 +177,7 @@ All URIs are relative to *http://localhost*
 - [IncomeRequest](docs/IncomeRequest.md)
 - [Installment](docs/Installment.md)
 - [InstallmentPurchase](docs/InstallmentPurchase.md)
+- [InstallmentSchedule](docs/InstallmentSchedule.md)
 - [InvitationPreview](docs/InvitationPreview.md)
 - [InvitationRequest](docs/InvitationRequest.md)
 - [InvitationTokenRequest](docs/InvitationTokenRequest.md)
@@ -204,6 +206,9 @@ All URIs are relative to *http://localhost*
 - [RegisterRequest](docs/RegisterRequest.md)
 - [RegistrantShare](docs/RegistrantShare.md)
 - [ResendVerificationRequest](docs/ResendVerificationRequest.md)
+- [ScheduleItem](docs/ScheduleItem.md)
+- [ScheduleMonth](docs/ScheduleMonth.md)
+- [SchedulePurchase](docs/SchedulePurchase.md)
 - [Session](docs/Session.md)
 - [Settlement](docs/Settlement.md)
 - [SettlementExpense](docs/SettlementExpense.md)

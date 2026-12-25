@@ -10,6 +10,7 @@ export * from './ExpensesApi';
 export * from './GoalsApi';
 export * from './HistoryApi';
 export * from './IncomesApi';
+export * from './InstallmentsApi';
 export * from './MoodApi';
 export * from './PlansApi';
 export * from './SettlementApi';

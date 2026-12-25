@@ -88,6 +88,11 @@ enum class ErrorCode(val status: HttpStatus, val title: String, val defaultDetai
         "Período inválido",
         "O mês inicial não pode ser depois do final, e o período tem no máximo 24 meses.",
     ),
+    INVALID_SCHEDULE_MONTHS(
+        HttpStatus.BAD_REQUEST,
+        "Quantidade de meses inválida",
+        "A agenda de parcelas aceita de 1 a 60 meses.",
+    ),
     ALREADY_IN_SHARED_ACCOUNT(
         HttpStatus.CONFLICT,
         "Já participa de uma conta compartilhada",

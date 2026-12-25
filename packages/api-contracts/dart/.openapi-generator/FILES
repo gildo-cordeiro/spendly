@@ -51,6 +51,8 @@ doc/IncomeRequest.md
 doc/IncomesApi.md
 doc/Installment.md
 doc/InstallmentPurchase.md
+doc/InstallmentSchedule.md
+doc/InstallmentsApi.md
 doc/InvitationPreview.md
 doc/InvitationRequest.md
 doc/InvitationTokenRequest.md
@@ -81,6 +83,9 @@ doc/RefreshTokenRequest.md
 doc/RegisterRequest.md
 doc/RegistrantShare.md
 doc/ResendVerificationRequest.md
+doc/ScheduleItem.md
+doc/ScheduleMonth.md
+doc/SchedulePurchase.md
 doc/Session.md
 doc/Settlement.md
 doc/SettlementApi.md
@@ -113,6 +118,7 @@ lib/src/api/expenses_api.dart
 lib/src/api/goals_api.dart
 lib/src/api/history_api.dart
 lib/src/api/incomes_api.dart
+lib/src/api/installments_api.dart
 lib/src/api/mood_api.dart
 lib/src/api/plans_api.dart
 lib/src/api/settlement_api.dart
@@ -166,6 +172,7 @@ lib/src/model/income.dart
 lib/src/model/income_request.dart
 lib/src/model/installment.dart
 lib/src/model/installment_purchase.dart
+lib/src/model/installment_schedule.dart
 lib/src/model/invitation_preview.dart
 lib/src/model/invitation_request.dart
 lib/src/model/invitation_token_request.dart
@@ -194,6 +201,9 @@ lib/src/model/refresh_token_request.dart
 lib/src/model/register_request.dart
 lib/src/model/registrant_share.dart
 lib/src/model/resend_verification_request.dart
+lib/src/model/schedule_item.dart
+lib/src/model/schedule_month.dart
+lib/src/model/schedule_purchase.dart
 lib/src/model/session.dart
 lib/src/model/settlement.dart
 lib/src/model/settlement_expense.dart

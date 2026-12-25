@@ -26,6 +26,7 @@ __exportStar(require("./ExpensesApi"), exports);
 __exportStar(require("./GoalsApi"), exports);
 __exportStar(require("./HistoryApi"), exports);
 __exportStar(require("./IncomesApi"), exports);
+__exportStar(require("./InstallmentsApi"), exports);
 __exportStar(require("./MoodApi"), exports);
 __exportStar(require("./PlansApi"), exports);
 __exportStar(require("./SettlementApi"), exports);

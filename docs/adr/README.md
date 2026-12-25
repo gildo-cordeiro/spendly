@@ -85,3 +85,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0057](0057-acerto-de-contas-do-casal.md) | Acerto de contas do casal: quem pagou, divisão configurável por mês e acertos registrados | Aceita |
 | [0061](0061-lancamento-rapido-pela-tela-inicial.md) | Lançamento rápido por widget e atalhos na tela inicial do celular | Aceita |
 | [0060](0060-trava-do-app-por-biometria-ou-pin.md) | Trava opcional do app mobile pela biometria ou PIN do celular | Aceita |
+| [0062](0062-parcelas-por-mes.md) | Parcelas por mês: agenda de vencimentos e fim de cada compra parcelada, calculada na API | Aceita |
