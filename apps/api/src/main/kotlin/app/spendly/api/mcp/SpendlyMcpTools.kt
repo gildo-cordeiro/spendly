@@ -199,6 +199,7 @@ internal class SpendlyMcpTools(
         const val EXPENSE_HELP = "Campos: description, amountCents (centavos), categoryId (de list_categories), " +
             "paymentMethod, date (AAAA-MM-DD, da compra), installmentCount (1 à vista), firstInstallmentNumber " +
             "(parcela atual, se em andamento), amountIsPerInstallment (true se amountCents é o valor de cada " +
-            "parcela), cardId (só com CREDIT), recurring (true para despesa fixa, que se repete todo mês; no cartão, cada mês cai na fatura certa)."
+            "parcela), cardId (só com CREDIT), recurring (true para despesa fixa, que se repete todo mês; no cartão, cada mês cai na fatura certa), " +
+            "paidBy (id de quem pagou, só no perfil COUPLE; vazio vale quem lança; os ids vêm de list_couple_members)."
     }
 }

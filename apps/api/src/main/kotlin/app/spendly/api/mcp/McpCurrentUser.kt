@@ -15,8 +15,12 @@ internal class McpOwnership(private val profiles: ProfileResolver) {
 
     fun resolve(profile: Profile?): Ownership {
         val chosen = profile ?: throw ApiException(ErrorCode.VALIDATION_FAILED, "Informe o perfil: PERSONAL ou COUPLE.")
+        return profiles.resolve(currentUserId(), chosen)
+    }
+
+    fun currentUserId(): java.util.UUID {
         val jwt = SecurityContextHolder.getContext().authentication?.principal as? Jwt
             ?: throw ApiException(ErrorCode.UNAUTHORIZED)
-        return profiles.resolve(jwt.userId, chosen)
+        return jwt.userId
     }
 }

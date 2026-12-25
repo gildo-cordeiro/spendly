@@ -122,7 +122,7 @@ class McpToolsTest(
         run("archive_goal", """{$p,"id":"$goal"}""")
         run("unarchive_goal", """{$p,"id":"$goal"}""")
 
-        kotlin.test.assertEquals(setOf("move_expense"), schemas.keys - exercised)
+        kotlin.test.assertEquals(setOf("move_expense", "list_couple_members"), schemas.keys - exercised)
     }
 
     @Test
@@ -159,7 +159,7 @@ class McpToolsTest(
     fun `lista as ferramentas`() {
         val tools = rpc("tools/list", "{}")["result"]["tools"]
         val names = (0 until tools.size()).map { tools[it]["name"].asString() }
-        kotlin.test.assertEquals(43, names.toSet().size)
+        kotlin.test.assertEquals(44, names.toSet().size)
         kotlin.test.assertTrue(names.none { it.contains("password") || it.contains("session") || it.contains("invite") })
     }
 
