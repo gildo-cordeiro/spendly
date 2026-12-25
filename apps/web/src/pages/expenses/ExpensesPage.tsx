@@ -5,6 +5,7 @@ import {
   Clock,
   Pencil,
   Plus,
+  StickyNote,
   Trash2,
 } from "lucide-react";
 import { use, useEffect, useId, useRef, useState } from "react";
@@ -264,7 +265,21 @@ export function ExpensesPage() {
   const columns: TableColumn<MonthlyExpense>[] = [
     column("date", "Data", (row) => formatDate(row.expense.date)),
     column("description", "Descrição", (row) => (
-      <span className="font-medium">{row.expense.description}</span>
+      <span className="flex flex-col">
+        <span className="font-medium">{row.expense.description}</span>
+        {row.expense.note && (
+          <span
+            title={row.expense.note}
+            className="mt-0.5 inline-flex max-w-xs items-start gap-1 text-xs text-muted-foreground"
+          >
+            <StickyNote className="mt-0.5 size-3 shrink-0 text-primary" aria-hidden="true" />
+            <span className="line-clamp-2">
+              <span className="sr-only">Observação: </span>
+              {row.expense.note}
+            </span>
+          </span>
+        )}
+      </span>
     )),
     column("category", "Categoria", (row) => (
       <span className="inline-flex items-center gap-2">

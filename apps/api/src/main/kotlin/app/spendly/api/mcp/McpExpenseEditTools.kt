@@ -145,6 +145,7 @@ internal class McpExpenseEditTools(
             recurring = changes.recurring ?: true.takeIf { changes.recurringScope != null && recurringExpenseId != null },
             recurringScope = changes.recurringScope,
             recurringUntil = changes.recurringUntil ?: currentUntil,
+            note = changes.note ?: note,
         )
     }
 }

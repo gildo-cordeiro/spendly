@@ -32,6 +32,10 @@ class Expense(
     var description: String = details.description
         protected set
 
+    @Column(length = 500)
+    var note: String? = details.note
+        protected set
+
     @Column(name = "amount_cents", nullable = false)
     var amountCents: Long = details.amountCents
         protected set
@@ -87,6 +91,7 @@ class Expense(
     fun update(details: ExpenseDetails, now: Instant) {
         categoryId = details.categoryId
         description = details.description
+        note = details.note
         amountCents = details.amountCents
         paymentMethod = details.paymentMethod
         date = details.date
@@ -109,4 +114,5 @@ data class ExpenseDetails(
     val recurringScope: RecurringScope? = null,
     val firstInstallmentNumber: Int = 1,
     val recurringUntil: YearMonth? = null,
+    val note: String? = null,
 )

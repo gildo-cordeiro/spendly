@@ -19,6 +19,9 @@ class SpendlyTextField extends StatelessWidget {
     this.onFieldSubmitted,
     this.obscureText = false,
     this.enabled = true,
+    this.minLines,
+    this.maxLines = 1,
+    this.maxLength,
     super.key,
   });
 
@@ -37,6 +40,9 @@ class SpendlyTextField extends StatelessWidget {
   final ValueChanged<String>? onFieldSubmitted;
   final bool obscureText;
   final bool enabled;
+  final int? minLines;
+  final int? maxLines;
+  final int? maxLength;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +57,9 @@ class SpendlyTextField extends StatelessWidget {
       inputFormatters: inputFormatters,
       obscureText: obscureText,
       enabled: enabled,
+      minLines: minLines,
+      maxLines: obscureText ? 1 : maxLines,
+      maxLength: maxLength,
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
