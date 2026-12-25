@@ -8,6 +8,8 @@ part of 'schedule_purchase.dart';
 
 class _$SchedulePurchase extends SchedulePurchase {
   @override
+  final String? cardId;
+  @override
   final Category category;
   @override
   final String description;
@@ -33,7 +35,8 @@ class _$SchedulePurchase extends SchedulePurchase {
       (SchedulePurchaseBuilder()..update(updates))._build();
 
   _$SchedulePurchase._(
-      {required this.category,
+      {this.cardId,
+      required this.category,
       required this.description,
       required this.expenseId,
       required this.installmentCents,
@@ -56,6 +59,7 @@ class _$SchedulePurchase extends SchedulePurchase {
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
     return other is SchedulePurchase &&
+        cardId == other.cardId &&
         category == other.category &&
         description == other.description &&
         expenseId == other.expenseId &&
@@ -71,6 +75,7 @@ class _$SchedulePurchase extends SchedulePurchase {
   @override
   int get hashCode {
     var _$hash = 0;
+    _$hash = $jc(_$hash, cardId.hashCode);
     _$hash = $jc(_$hash, category.hashCode);
     _$hash = $jc(_$hash, description.hashCode);
     _$hash = $jc(_$hash, expenseId.hashCode);
@@ -88,6 +93,7 @@ class _$SchedulePurchase extends SchedulePurchase {
   @override
   String toString() {
     return (newBuiltValueToStringHelper(r'SchedulePurchase')
+          ..add('cardId', cardId)
           ..add('category', category)
           ..add('description', description)
           ..add('expenseId', expenseId)
@@ -105,6 +111,10 @@ class _$SchedulePurchase extends SchedulePurchase {
 class SchedulePurchaseBuilder
     implements Builder<SchedulePurchase, SchedulePurchaseBuilder> {
   _$SchedulePurchase? _$v;
+
+  String? _cardId;
+  String? get cardId => _$this._cardId;
+  set cardId(String? cardId) => _$this._cardId = cardId;
 
   CategoryBuilder? _category;
   CategoryBuilder get category => _$this._category ??= CategoryBuilder();
@@ -156,6 +166,7 @@ class SchedulePurchaseBuilder
   SchedulePurchaseBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
+      _cardId = $v.cardId;
       _category = $v.category.toBuilder();
       _description = $v.description;
       _expenseId = $v.expenseId;
@@ -189,6 +200,7 @@ class SchedulePurchaseBuilder
     try {
       _$result = _$v ??
           _$SchedulePurchase._(
+            cardId: cardId,
             category: category.build(),
             description: BuiltValueNullFieldError.checkNotNull(
                 description, r'SchedulePurchase', 'description'),

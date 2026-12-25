@@ -13,10 +13,13 @@
  */
 import { SchedulePurchaseFromJSON, SchedulePurchaseToJSON, } from './SchedulePurchase';
 import { ScheduleMonthFromJSON, ScheduleMonthToJSON, } from './ScheduleMonth';
+import { CardFromJSON, CardToJSON, } from './Card';
 /**
  * Check if a given object implements the InstallmentSchedule interface.
  */
 export function instanceOfInstallmentSchedule(value) {
+    if (!('cards' in value) || value['cards'] === undefined)
+        return false;
     if (!('from' in value) || value['from'] === undefined)
         return false;
     if (!('months' in value) || value['months'] === undefined)
@@ -33,6 +36,7 @@ export function InstallmentScheduleFromJSONTyped(json, ignoreDiscriminator) {
         return json;
     }
     return {
+        'cards': (json['cards'].map(CardFromJSON)),
         'from': json['from'],
         'months': (json['months'].map(ScheduleMonthFromJSON)),
         'purchases': (json['purchases'].map(SchedulePurchaseFromJSON)),
@@ -46,6 +50,7 @@ export function InstallmentScheduleToJSONTyped(value, ignoreDiscriminator = fals
         return value;
     }
     return {
+        'cards': (value['cards'].map(CardToJSON)),
         'from': value['from'],
         'months': (value['months'].map(ScheduleMonthToJSON)),
         'purchases': (value['purchases'].map(SchedulePurchaseToJSON)),

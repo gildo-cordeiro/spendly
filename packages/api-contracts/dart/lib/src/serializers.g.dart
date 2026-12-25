@@ -102,6 +102,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(RegisterRequest.serializer)
       ..add(RegistrantShare.serializer)
       ..add(ResendVerificationRequest.serializer)
+      ..add(ScheduleCardTotal.serializer)
       ..add(ScheduleItem.serializer)
       ..add(ScheduleMonth.serializer)
       ..add(SchedulePurchase.serializer)
@@ -139,6 +140,15 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(
               BuiltList, const [const FullType(UpcomingInstallment)]),
           () => ListBuilder<UpcomingInstallment>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(Card)]),
+          () => ListBuilder<Card>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(ScheduleMonth)]),
+          () => ListBuilder<ScheduleMonth>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(SchedulePurchase)]),
+          () => ListBuilder<SchedulePurchase>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(CategoryChange)]),
           () => ListBuilder<CategoryChange>())
@@ -178,14 +188,11 @@ Serializers _$serializers = (Serializers().toBuilder()
               BuiltList, const [const FullType(RecurringCommitment)]),
           () => ListBuilder<RecurringCommitment>())
       ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(ScheduleCardTotal)]),
+          () => ListBuilder<ScheduleCardTotal>())
+      ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(ScheduleItem)]),
           () => ListBuilder<ScheduleItem>())
-      ..addBuilderFactory(
-          const FullType(BuiltList, const [const FullType(ScheduleMonth)]),
-          () => ListBuilder<ScheduleMonth>())
-      ..addBuilderFactory(
-          const FullType(BuiltList, const [const FullType(SchedulePurchase)]),
-          () => ListBuilder<SchedulePurchase>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(SettlementExpense)]),
           () => ListBuilder<SettlementExpense>())

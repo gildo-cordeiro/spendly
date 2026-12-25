@@ -6,6 +6,7 @@
 
 Name | Type
 ------------ | -------------
+`cards` | [Array&lt;Card&gt;](Card.md)
 `from` | string
 `months` | [Array&lt;ScheduleMonth&gt;](ScheduleMonth.md)
 `purchases` | [Array&lt;SchedulePurchase&gt;](SchedulePurchase.md)
@@ -17,6 +18,7 @@ import type { InstallmentSchedule } from '@spendly/api-client'
 
 // TODO: Update the object below with actual values
 const example = {
+  "cards": null,
   "from": 2026-12,
   "months": null,
   "purchases": null,

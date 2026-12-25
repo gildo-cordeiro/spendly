@@ -84,6 +84,7 @@ docs/RefreshTokenRequest.md
 docs/RegisterRequest.md
 docs/RegistrantShare.md
 docs/ResendVerificationRequest.md
+docs/ScheduleCardTotal.md
 docs/ScheduleItem.md
 docs/ScheduleMonth.md
 docs/SchedulePurchase.md
@@ -197,6 +198,7 @@ src/models/RefreshTokenRequest.ts
 src/models/RegisterRequest.ts
 src/models/RegistrantShare.ts
 src/models/ResendVerificationRequest.ts
+src/models/ScheduleCardTotal.ts
 src/models/ScheduleItem.ts
 src/models/ScheduleMonth.ts
 src/models/SchedulePurchase.ts

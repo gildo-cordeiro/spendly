@@ -34,28 +34,72 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('mostra o alívio do mês seguinte e as compras que acabam', (
+  testWidgets('mostra o total do mês, o que acaba e uma lista só', (
     tester,
   ) async {
     api.on(route, (_) => (200, installmentScheduleJson()));
     await pumpPage(tester);
 
-    expect(find.text('Em Março de 2027 você paga'), findsOneWidget);
-    expect(find.text('R\$ 200,00 a menos'), findsOneWidget);
-    expect(find.text('Acabam neste mês · 1 compra'), findsOneWidget);
-    expect(find.text('Todas as compras parceladas'), findsOneWidget);
-    expect(find.text('falta R\$ 400,00'), findsOneWidget);
+    expect(find.text('Fevereiro de 2027'), findsOneWidget);
+    expect(find.text('2 acabam · março cai para R\$ 0,00'), findsOneWidget);
+    expect(find.text('Celular'), findsOneWidget);
+    expect(find.text('Cadeira'), findsOneWidget);
+    expect(find.text('Todas as compras parceladas'), findsNothing);
+  });
+
+  testWidgets('escolher um cartão mostra só as parcelas dele', (tester) async {
+    api.on(route, (_) => (200, installmentScheduleJson()));
+    await pumpPage(tester);
+
+    await tester.tap(find.bySemanticsLabel('Nubank: R\$ 200,00'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nubank · Fevereiro de 2027'), findsOneWidget);
+    expect(find.text('1 acaba · março cai para R\$ 0,00'), findsOneWidget);
+    expect(find.text('Celular'), findsOneWidget);
+    expect(find.text('Cadeira'), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel('Sem cartão: R\$ 50,00'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cadeira'), findsOneWidget);
+    expect(find.text('Celular'), findsNothing);
   });
 
   testWidgets('tocar em outro mês mostra as parcelas dele', (tester) async {
     api.on(route, (_) => (200, installmentScheduleJson()));
     await pumpPage(tester);
 
-    await tester.tap(find.bySemanticsLabel('Janeiro de 2027: R\$ 300,00'));
+    await tester.tap(find.bySemanticsLabel('Janeiro de 2027: R\$ 350,00'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Continuam · 1 compra'), findsOneWidget);
-    expect(find.text('Parcelas de Janeiro de 2027'), findsOneWidget);
+    expect(find.text('Janeiro de 2027'), findsOneWidget);
+    expect(find.text('Nenhuma compra acaba neste mês'), findsOneWidget);
+  });
+
+  testWidgets('mês sem parcelas avisa que nada vence', (tester) async {
+    api.on(route, (_) => (200, installmentScheduleJson()));
+    await pumpPage(tester);
+
+    await tester.tap(find.bySemanticsLabel('Março de 2027: R\$ 0,00'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nenhuma parcela vence neste mês.'), findsOneWidget);
+  });
+
+  testWidgets('tocar na compra abre o detalhe sem perder a lista', (
+    tester,
+  ) async {
+    api.on(route, (_) => (200, installmentScheduleJson()));
+    await pumpPage(tester);
+
+    await tester.tap(find.text('Celular'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Falta pagar'), findsOneWidget);
+    expect(find.text('R\$ 400,00'), findsOneWidget);
+    expect(find.text('Última parcela'), findsOneWidget);
+    expect(find.text('Cadeira'), findsOneWidget);
   });
 
   testWidgets('sem compras parceladas mostra o aviso', (tester) async {

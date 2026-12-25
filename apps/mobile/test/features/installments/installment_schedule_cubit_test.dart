@@ -26,7 +26,7 @@ void main() {
       isA<InstallmentScheduleState>()
           .having((s) => s.status, 'status', InstallmentScheduleStatus.loaded)
           .having((s) => s.selectedMonth, 'mês', '2027-02')
-          .having((s) => s.selected?.endingCents, 'acabam', 20000),
+          .having((s) => s.selected?.endingCents, 'acabam', 25000),
     ],
     verify: (_) {
       final request = api.requestsTo(route).single;

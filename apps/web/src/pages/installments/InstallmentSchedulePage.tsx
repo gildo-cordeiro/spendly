@@ -1,7 +1,8 @@
-import type { InstallmentSchedule, ScheduleItem, SchedulePurchase } from '@spendly/api-client'
-import { CalendarCheck2, TrendingDown } from 'lucide-react'
+import type { InstallmentSchedule, ScheduleItem } from '@spendly/api-client'
+import { CalendarCheck2 } from 'lucide-react'
 import { useState } from 'react'
 import { Card, CategoryChip, Table, type TableColumn } from '../../components/ui'
+import { cn } from '../../lib/cn'
 import { toIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
 import { addMonths, formatReferenceMonth } from '../../lib/referenceMonth'
@@ -19,20 +20,19 @@ const ranges = [
   { label: 'Tudo', months: undefined },
 ] as const
 
+const ALL = 'all'
+const NO_CARD = 'none'
 const collator = new Intl.Collator('pt-BR', { sensitivity: 'base' })
 const monthOf = (date: Date) => toIsoDate(date).slice(0, 7)
-const purchaseCount = (count: number) => (count === 1 ? '1 compra' : `${count} compras`)
+const cardKey = (cardId?: string) => cardId ?? NO_CARD
 
-type SortKey = 'description' | 'category' | 'progress' | 'installment' | 'remaining' | 'end'
-type Sort = { key: SortKey; direction: 'ascending' | 'descending' }
+type Totals = { totalCents: number; endingCents: number; endingCount: number }
+const noTotals: Totals = { totalCents: 0, endingCents: 0, endingCount: 0 }
 
-const comparators: Record<SortKey, (a: SchedulePurchase, b: SchedulePurchase) => number> = {
-  description: (a, b) => collator.compare(a.description, b.description),
-  category: (a, b) => collator.compare(a.category.name, b.category.name),
-  progress: (a, b) => a.paidCount / a.installmentCount - b.paidCount / b.installmentCount,
-  installment: (a, b) => a.installmentCents - b.installmentCents,
-  remaining: (a, b) => a.remainingCents - b.remainingCents,
-  end: (a, b) => a.lastDueDate.getTime() - b.lastDueDate.getTime(),
+function totalsOf(month: InstallmentSchedule['months'][number] | undefined, key: string): Totals {
+  if (!month) return noTotals
+  if (key === ALL) return month
+  return month.byCard.find((entry) => cardKey(entry.cardId) === key) ?? noTotals
 }
 
 function firstEndingMonth(schedule: InstallmentSchedule) {
@@ -45,6 +45,7 @@ export function InstallmentSchedulePage() {
   const profile = useActiveProfile()
   const [months, setMonths] = useState<number | undefined>(12)
   const [chosen, setChosen] = useState<string>()
+  const [tab, setTab] = useState(ALL)
   const schedule = useApiResource(`installments:${profile}:${months ?? 'all'}`, () => gateway.installmentSchedule(months))
   const data = schedule.data
   const selected = data && (data.months.find((month) => month.month === chosen)?.month ?? firstEndingMonth(data))
@@ -79,123 +80,116 @@ export function InstallmentSchedulePage() {
           </p>
         </Card>
       ) : (
-        <ScheduleContent data={data} selected={selected} onSelect={setChosen} busy={schedule.loading} />
+        <ScheduleContent
+          data={data}
+          selected={selected}
+          onSelect={setChosen}
+          tab={tab}
+          onTab={setTab}
+          busy={schedule.loading}
+        />
       )}
     </div>
   )
 }
 
-type ContentProps = { data: InstallmentSchedule; selected: string; onSelect: (month: string) => void; busy: boolean }
+type ContentProps = {
+  data: InstallmentSchedule
+  selected: string
+  onSelect: (month: string) => void
+  tab: string
+  onTab: (tab: string) => void
+  busy: boolean
+}
 
-function ScheduleContent({ data, selected, onSelect, busy }: ContentProps) {
+function ScheduleContent({ data, selected, onSelect, tab, onTab, busy }: ContentProps) {
   const current = data.months.find((month) => month.month === selected) ?? data.months[0]
-  const first = data.months[0]
   const next = data.months.find((month) => month.month === addMonths(current.month, 1))
-  const ending = current.items.filter((item) => item.last)
+  const hasNoCard = data.months.some((month) => month.byCard.some((entry) => entry.cardId === undefined))
+  const tabs = [
+    { key: ALL, label: 'Todos', color: undefined },
+    ...data.cards.map((card) => ({ key: card.id, label: card.name, color: card.color })),
+    ...(hasNoCard ? [{ key: NO_CARD, label: 'Sem cartão', color: undefined }] : []),
+  ]
+  const activeTab = tabs.some((entry) => entry.key === tab) ? tab : ALL
+  const totals = totalsOf(current, activeTab)
+  const nextTotals = totalsOf(next, activeTab)
+  const label = formatReferenceMonth(current.month)
 
   return (
     <div className="flex flex-col gap-4" aria-busy={busy || undefined}>
-      <div className="grid gap-4 md:grid-cols-3">
-        <Highlight
-          label={`Parcelas em ${formatReferenceMonth(first.month).toLowerCase()}`}
-          value={formatBrl(first.totalCents)}
-          detail={purchaseCount(first.items.length)}
-        />
-        <Highlight
-          label={`Parcelas em ${formatReferenceMonth(current.month).toLowerCase()}`}
-          value={formatBrl(current.totalCents)}
-          detail={ending.length > 0 ? `${purchaseCount(ending.length)} ${ending.length === 1 ? 'acaba' : 'acabam'} neste mês` : 'Nenhuma compra acaba neste mês'}
-        />
-        <Highlight
-          label={`Alívio em ${formatReferenceMonth(addMonths(current.month, 1)).toLowerCase()}`}
-          value={current.endingCents > 0 ? `− ${formatBrl(current.endingCents)}` : formatBrl(0)}
-          detail={next ? `parcelas ficam em ${formatBrl(next.totalCents)}` : 'fora do período mostrado'}
-          positive={current.endingCents > 0}
-          icon={<TrendingDown className="size-4" aria-hidden="true" />}
-        />
+      <div className="flex flex-wrap gap-3" role="group" aria-label="Cartão">
+        {tabs.map((entry) => {
+          const active = entry.key === activeTab
+          return (
+            <button
+              key={entry.key}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onTab(entry.key)}
+              className={cn(
+                'min-w-40 cursor-pointer rounded-2xl border px-4 py-2.5 text-left outline-none transition-colors',
+                'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+                active ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card hover:border-accent',
+              )}
+            >
+              <span className={cn('flex items-center gap-1.5 text-xs', active ? 'opacity-85' : 'text-muted-foreground')}>
+                {entry.color && (
+                  <span aria-hidden="true" className="size-2 rounded-full" style={{ backgroundColor: entry.color }} />
+                )}
+                {entry.label}
+              </span>
+              <span className="text-base font-bold tabular-nums">{formatBrl(totalsOf(current, entry.key).totalCents)}</span>
+            </button>
+          )
+        })}
       </div>
-      <div className="grid gap-4 lg:grid-cols-[1.25fr_1fr]">
-        <Card heading="Quanto vence por mês">
-          <ScheduleChart months={data.months} selected={current.month} onSelect={onSelect} />
-          <p className="mt-3 text-xs text-muted-foreground">
-            Só o que já está lançado, em reais. Escolha uma barra para ver as compras do mês.
+      <Card>
+        <p className="text-xs font-medium text-muted-foreground">{label}</p>
+        <div className="mt-1 mb-4 flex flex-wrap items-center gap-3">
+          <p className="text-3xl font-bold tracking-tight tabular-nums">{formatBrl(totals.totalCents)}</p>
+          <p className="rounded-full bg-success-soft px-3 py-1 text-sm text-success-text">
+            {totals.endingCount === 0
+              ? 'Nenhuma compra acaba neste mês'
+              : `${totals.endingCount} ${totals.endingCount === 1 ? 'acaba' : 'acabam'} · ${formatReferenceMonth(addMonths(current.month, 1)).toLowerCase()} ${next ? `cai para ${formatBrl(nextTotals.totalCents)}` : 'fica fora do período mostrado'}`}
           </p>
-        </Card>
-        <MonthCard month={current.month} items={current.items} endingCents={current.endingCents} />
-      </div>
-      <PurchasesTable purchases={data.purchases} />
+        </div>
+        <ScheduleChart
+          months={data.months.map((month) => ({ month: month.month, totalCents: totalsOf(month, activeTab).totalCents }))}
+          selected={current.month}
+          onSelect={onSelect}
+        />
+      </Card>
+      <MonthTable data={data} month={current.month} items={current.items} tab={activeTab} />
     </div>
   )
 }
 
-function Highlight(props: { label: string; value: string; detail: string; positive?: boolean; icon?: React.ReactNode }) {
-  return (
-    <Card>
-      <p className="text-xs font-medium text-muted-foreground">{props.label}</p>
-      <p
-        className={`mt-1 flex items-center gap-2 text-2xl font-bold tracking-tight tabular-nums ${props.positive ? 'text-success-text' : ''}`}
-      >
-        {props.value}
-      </p>
-      <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-        {props.icon}
-        {props.detail}
-      </p>
-    </Card>
-  )
-}
+type SortKey = 'description' | 'card' | 'installment' | 'amount' | 'remaining' | 'end'
+type Sort = { key: SortKey; direction: 'ascending' | 'descending' }
 
-function MonthCard({ month, items, endingCents }: { month: string; items: ScheduleItem[]; endingCents: number }) {
-  const ending = items.filter((item) => item.last)
-  const continuing = items.filter((item) => !item.last)
-  return (
-    <Card heading={`Parcelas de ${formatReferenceMonth(month).toLowerCase()}`}>
-      {items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Nenhuma parcela vence neste mês.</p>
-      ) : (
-        <div className="flex flex-col gap-4">
-          {ending.length > 0 && (
-            <ItemGroup
-              title={`Acabam neste mês · ${purchaseCount(ending.length)}`}
-              hint={`Libera ${formatBrl(endingCents)} por mês`}
-              items={ending}
-            />
-          )}
-          {continuing.length > 0 && <ItemGroup title={`Continuam · ${purchaseCount(continuing.length)}`} items={continuing} />}
-        </div>
-      )}
-    </Card>
-  )
-}
+function MonthTable({ data, month, items, tab }: { data: InstallmentSchedule; month: string; items: ScheduleItem[]; tab: string }) {
+  const [sort, setSort] = useState<Sort>({ key: 'amount', direction: 'descending' })
+  const [onlyEnding, setOnlyEnding] = useState(false)
+  const purchases = new Map(data.purchases.map((purchase) => [purchase.expenseId, purchase]))
+  const cards = new Map(data.cards.map((card) => [card.id, card]))
+  const cardName = (item: ScheduleItem) => (item.cardId ? (cards.get(item.cardId)?.name ?? '') : 'Sem cartão')
+  const remaining = (item: ScheduleItem) => purchases.get(item.expenseId)?.remainingCents ?? 0
+  const endDate = (item: ScheduleItem) => purchases.get(item.expenseId)?.lastDueDate.getTime() ?? 0
 
-function ItemGroup({ title, hint, items }: { title: string; hint?: string; items: ScheduleItem[] }) {
-  return (
-    <section aria-label={title}>
-      <h3 className="text-sm font-semibold">{title}</h3>
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
-      <ul className="mt-1 divide-y divide-border/60">
-        {items.map((item) => (
-          <li key={`${item.expenseId}:${item.number}`} className="flex items-center justify-between gap-3 py-2 text-sm">
-            <span>
-              {item.description}{' '}
-              <span className="text-muted-foreground">
-                {item.number} de {item.installmentCount}
-                {item.paid ? ' · paga' : ''}
-              </span>
-            </span>
-            <span className="font-semibold tabular-nums">{formatBrl(item.amountCents)}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
+  const comparators: Record<SortKey, (a: ScheduleItem, b: ScheduleItem) => number> = {
+    description: (a, b) => collator.compare(a.description, b.description),
+    card: (a, b) => collator.compare(cardName(a), cardName(b)),
+    installment: (a, b) => a.number / a.installmentCount - b.number / b.installmentCount,
+    amount: (a, b) => a.amountCents - b.amountCents,
+    remaining: (a, b) => remaining(a) - remaining(b),
+    end: (a, b) => endDate(a) - endDate(b),
+  }
+  const rows = items
+    .filter((item) => (tab === ALL || cardKey(item.cardId) === tab) && (!onlyEnding || item.last))
+    .sort((a, b) => comparators[sort.key](a, b) * (sort.direction === 'ascending' ? 1 : -1))
 
-function PurchasesTable({ purchases }: { purchases: SchedulePurchase[] }) {
-  const [sort, setSort] = useState<Sort>({ key: 'end', direction: 'ascending' })
-  const rows = [...purchases].sort((a, b) => comparators[sort.key](a, b) * (sort.direction === 'ascending' ? 1 : -1))
-
-  function column(key: SortKey, header: string, render: TableColumn<SchedulePurchase>['render'], align?: 'end') {
+  function column(key: SortKey, header: string, render: TableColumn<ScheduleItem>['render'], align?: 'end') {
     return {
       key,
       header,
@@ -209,37 +203,56 @@ function PurchasesTable({ purchases }: { purchases: SchedulePurchase[] }) {
             direction: current.key === key && current.direction === 'ascending' ? 'descending' : 'ascending',
           })),
       },
-    } satisfies TableColumn<SchedulePurchase>
+    } satisfies TableColumn<ScheduleItem>
   }
 
   return (
-    <Table
-      caption="Todas as compras parceladas"
-      rows={rows}
-      rowKey={(purchase) => purchase.expenseId}
-      columns={[
-        column('description', 'Compra', (purchase) => purchase.description),
-        column('category', 'Categoria', (purchase) => purchase.category.name),
-        column(
-          'progress',
-          'Andamento',
-          (purchase) => (
-            <span className="flex items-center gap-2">
-              <span aria-hidden="true" className="h-1.5 w-20 overflow-hidden rounded-full bg-muted">
-                <span className="block h-full rounded-full bg-primary" style={{ width: `${(purchase.paidCount / purchase.installmentCount) * 100}%` }} />
-              </span>
-              {purchase.paidCount} de {purchase.installmentCount} pagas
+    <div className="flex flex-col gap-3">
+      <label className="flex w-fit cursor-pointer items-center gap-2 self-end text-sm text-muted-foreground">
+        <input type="checkbox" checked={onlyEnding} onChange={(event) => setOnlyEnding(event.target.checked)} />
+        Só as que acabam
+      </label>
+      <Table
+        caption={`Compras de ${formatReferenceMonth(month).toLowerCase()}`}
+        rows={rows}
+        rowKey={(item) => `${item.expenseId}:${item.number}`}
+        emptyMessage="Nenhuma parcela vence neste mês."
+        columns={[
+          column('description', 'Compra', (item) => (
+            <span>
+              {item.description}
+              {item.last && (
+                <span className="ml-2 rounded-full bg-success-soft px-2 py-0.5 text-xs font-semibold text-success-text">última</span>
+              )}
             </span>
-          ),
-        ),
-        column('installment', 'Próxima parcela', (purchase) => formatBrl(purchase.installmentCents), 'end'),
-        column('remaining', 'Falta pagar', (purchase) => formatBrl(purchase.remainingCents), 'end'),
-        column('end', 'Acaba em', (purchase) => (
-          <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">
-            {formatReferenceMonth(monthOf(purchase.lastDueDate))}
-          </span>
-        )),
-      ]}
-    />
+          )),
+          column('card', 'Cartão', (item) => (
+            <span className="flex items-center gap-1.5">
+              {item.cardId && (
+                <span
+                  aria-hidden="true"
+                  className="size-2 rounded-full"
+                  style={{ backgroundColor: cards.get(item.cardId)?.color }}
+                />
+              )}
+              {cardName(item)}
+            </span>
+          )),
+          column('installment', 'Parcela', (item) => `${item.number} de ${item.installmentCount}`),
+          column('amount', 'Valor', (item) => <span className="font-semibold tabular-nums">{formatBrl(item.amountCents)}</span>, 'end'),
+          column('remaining', 'Falta pagar', (item) => (purchases.has(item.expenseId) ? formatBrl(remaining(item)) : '—'), 'end'),
+          column('end', 'Acaba em', (item) => {
+            const purchase = purchases.get(item.expenseId)
+            return purchase ? (
+              <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">
+                {formatReferenceMonth(monthOf(purchase.lastDueDate))}
+              </span>
+            ) : (
+              '—'
+            )
+          }, 'end'),
+        ]}
+      />
+    </div>
   )
 }

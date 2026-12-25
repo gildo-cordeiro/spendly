@@ -17,6 +17,10 @@ import type { Category } from './Category';
  */
 export interface SchedulePurchase {
     /**
+     * Cartão da compra; nulo quando não há
+     */
+    cardId?: string;
+    /**
      *
      */
     category: Category;

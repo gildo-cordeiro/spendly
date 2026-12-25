@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:built_collection/built_collection.dart';
+import 'package:spendly_api/src/model/schedule_card_total.dart';
 import 'package:spendly_api/src/model/schedule_item.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
@@ -13,16 +14,26 @@ part 'schedule_month.g.dart';
 /// ScheduleMonth
 ///
 /// Properties:
+/// * [byCard] - Totais do mês por cartão; cardId nulo agrupa as compras sem cartão
 /// * [endingCents] - Soma das últimas parcelas do mês, em centavos; é o que deixa de vencer no mês seguinte
+/// * [endingCount] - Quantidade de compras cuja última parcela vence no mês
 /// * [items] - Parcelas do mês, da maior para a menor
 /// * [month] 
 /// * [pendingCents] - Parte do total ainda não paga, em centavos
 /// * [totalCents] - Soma das parcelas de compras parceladas que vencem no mês, em centavos
 @BuiltValue()
 abstract class ScheduleMonth implements Built<ScheduleMonth, ScheduleMonthBuilder> {
+  /// Totais do mês por cartão; cardId nulo agrupa as compras sem cartão
+  @BuiltValueField(wireName: r'byCard')
+  BuiltList<ScheduleCardTotal> get byCard;
+
   /// Soma das últimas parcelas do mês, em centavos; é o que deixa de vencer no mês seguinte
   @BuiltValueField(wireName: r'endingCents')
   int get endingCents;
+
+  /// Quantidade de compras cuja última parcela vence no mês
+  @BuiltValueField(wireName: r'endingCount')
+  int get endingCount;
 
   /// Parcelas do mês, da maior para a menor
   @BuiltValueField(wireName: r'items')
@@ -62,9 +73,19 @@ class _$ScheduleMonthSerializer implements PrimitiveSerializer<ScheduleMonth> {
     ScheduleMonth object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
+    yield r'byCard';
+    yield serializers.serialize(
+      object.byCard,
+      specifiedType: const FullType(BuiltList, [FullType(ScheduleCardTotal)]),
+    );
     yield r'endingCents';
     yield serializers.serialize(
       object.endingCents,
+      specifiedType: const FullType(int),
+    );
+    yield r'endingCount';
+    yield serializers.serialize(
+      object.endingCount,
       specifiedType: const FullType(int),
     );
     yield r'items';
@@ -110,12 +131,26 @@ class _$ScheduleMonthSerializer implements PrimitiveSerializer<ScheduleMonth> {
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
+        case r'byCard':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(BuiltList, [FullType(ScheduleCardTotal)]),
+          ) as BuiltList<ScheduleCardTotal>;
+          result.byCard.replace(valueDes);
+          break;
         case r'endingCents':
           final valueDes = serializers.deserialize(
             value,
             specifiedType: const FullType(int),
           ) as int;
           result.endingCents = valueDes;
+          break;
+        case r'endingCount':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.endingCount = valueDes;
           break;
         case r'items':
           final valueDes = serializers.deserialize(

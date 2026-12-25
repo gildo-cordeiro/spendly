@@ -11,12 +11,17 @@
  */
 import type { SchedulePurchase } from './SchedulePurchase';
 import type { ScheduleMonth } from './ScheduleMonth';
+import type { Card } from './Card';
 /**
  *
  * @export
  * @interface InstallmentSchedule
  */
 export interface InstallmentSchedule {
+    /**
+     * Cartões das compras do período, por nome; compras sem cartão não têm entrada aqui
+     */
+    cards: Array<Card>;
     /**
      *
      */

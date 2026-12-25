@@ -85,6 +85,7 @@ import 'package:spendly_api/src/model/refresh_token_request.dart';
 import 'package:spendly_api/src/model/register_request.dart';
 import 'package:spendly_api/src/model/registrant_share.dart';
 import 'package:spendly_api/src/model/resend_verification_request.dart';
+import 'package:spendly_api/src/model/schedule_card_total.dart';
 import 'package:spendly_api/src/model/schedule_item.dart';
 import 'package:spendly_api/src/model/schedule_month.dart';
 import 'package:spendly_api/src/model/schedule_purchase.dart';
@@ -180,6 +181,7 @@ part 'serializers.g.dart';
   RegisterRequest,
   RegistrantShare,
   ResendVerificationRequest,
+  ScheduleCardTotal,
   ScheduleItem,
   ScheduleMonth,
   SchedulePurchase,
@@ -255,12 +257,12 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<SettlementPerson>(),
       )
       ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(SettlementPayment)]),
-        () => ListBuilder<SettlementPayment>(),
-      )
-      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Card)]),
         () => ListBuilder<Card>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(SettlementPayment)]),
+        () => ListBuilder<SettlementPayment>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(CardInvoiceSummary)]),
@@ -273,6 +275,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(CategorySpending)]),
         () => ListBuilder<CategorySpending>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(ScheduleCardTotal)]),
+        () => ListBuilder<ScheduleCardTotal>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(FieldViolation)]),

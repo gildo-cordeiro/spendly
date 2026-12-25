@@ -9,6 +9,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import type { ScheduleCardTotal } from './ScheduleCardTotal';
 import type { ScheduleItem } from './ScheduleItem';
 /**
  *
@@ -17,9 +18,17 @@ import type { ScheduleItem } from './ScheduleItem';
  */
 export interface ScheduleMonth {
     /**
+     * Totais do mês por cartão; cardId nulo agrupa as compras sem cartão
+     */
+    byCard: Array<ScheduleCardTotal>;
+    /**
      * Soma das últimas parcelas do mês, em centavos; é o que deixa de vencer no mês seguinte
      */
     endingCents: number;
+    /**
+     * Quantidade de compras cuja última parcela vence no mês
+     */
+    endingCount: number;
     /**
      * Parcelas do mês, da maior para a menor
      */

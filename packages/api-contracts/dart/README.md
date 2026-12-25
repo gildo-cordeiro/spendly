@@ -223,6 +223,7 @@ Class | Method | HTTP request | Description
  - [RegisterRequest](doc/RegisterRequest.md)
  - [RegistrantShare](doc/RegistrantShare.md)
  - [ResendVerificationRequest](doc/ResendVerificationRequest.md)
+ - [ScheduleCardTotal](doc/ScheduleCardTotal.md)
  - [ScheduleItem](doc/ScheduleItem.md)
  - [ScheduleMonth](doc/ScheduleMonth.md)
  - [SchedulePurchase](doc/SchedulePurchase.md)

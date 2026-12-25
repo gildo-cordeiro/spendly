@@ -4241,6 +4241,12 @@ components:
     InstallmentSchedule:
       type: object
       properties:
+        cards:
+          type: array
+          description: "Cartões das compras do período, por nome; compras sem cartã\
+            o não têm entrada aqui"
+          items:
+            $ref: "#/components/schemas/Card"
         from:
           type: string
           example: 2026-12
@@ -4258,6 +4264,7 @@ components:
           items:
             $ref: "#/components/schemas/SchedulePurchase"
       required:
+      - cards
       - from
       - months
       - purchases
@@ -4891,12 +4898,39 @@ components:
           minLength: 0
       required:
       - email
+    ScheduleCardTotal:
+      type: object
+      properties:
+        cardId:
+          type: string
+          format: uuid
+        endingCents:
+          type: integer
+          format: int64
+        endingCount:
+          type: integer
+          format: int32
+        pendingCents:
+          type: integer
+          format: int64
+        totalCents:
+          type: integer
+          format: int64
+      required:
+      - endingCents
+      - endingCount
+      - pendingCents
+      - totalCents
     ScheduleItem:
       type: object
       properties:
         amountCents:
           type: integer
           format: int64
+        cardId:
+          type: string
+          format: uuid
+          description: Cartão da compra; nulo quando não há
         category:
           $ref: "#/components/schemas/Category"
         description:
@@ -4931,11 +4965,21 @@ components:
     ScheduleMonth:
       type: object
       properties:
+        byCard:
+          type: array
+          description: Totais do mês por cartão; cardId nulo agrupa as compras sem
+            cartão
+          items:
+            $ref: "#/components/schemas/ScheduleCardTotal"
         endingCents:
           type: integer
           format: int64
           description: "Soma das últimas parcelas do mês, em centavos; é o que deixa\
             \ de vencer no mês seguinte"
+        endingCount:
+          type: integer
+          format: int32
+          description: Quantidade de compras cuja última parcela vence no mês
         items:
           type: array
           description: "Parcelas do mês, da maior para a menor"
@@ -4955,7 +4999,9 @@ components:
           description: "Soma das parcelas de compras parceladas que vencem no mês,\
             \ em centavos"
       required:
+      - byCard
       - endingCents
+      - endingCount
       - items
       - month
       - pendingCents
@@ -4963,6 +5009,10 @@ components:
     SchedulePurchase:
       type: object
       properties:
+        cardId:
+          type: string
+          format: uuid
+          description: Cartão da compra; nulo quando não há
         category:
           $ref: "#/components/schemas/Category"
         description:

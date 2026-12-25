@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:spendly_api/src/model/schedule_purchase.dart';
+import 'package:spendly_api/src/model/card.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:spendly_api/src/model/schedule_month.dart';
 import 'package:built_value/built_value.dart';
@@ -14,11 +15,16 @@ part 'installment_schedule.g.dart';
 /// InstallmentSchedule
 ///
 /// Properties:
+/// * [cards] - Cartões das compras do período, por nome; compras sem cartão não têm entrada aqui
 /// * [from] 
 /// * [months] - Um item por mês do período, inclusive os sem parcelas, em ordem
 /// * [purchases] - Compras parceladas com parcela pendente a partir do mês inicial, da que acaba antes para a que acaba depois
 @BuiltValue()
 abstract class InstallmentSchedule implements Built<InstallmentSchedule, InstallmentScheduleBuilder> {
+  /// Cartões das compras do período, por nome; compras sem cartão não têm entrada aqui
+  @BuiltValueField(wireName: r'cards')
+  BuiltList<Card> get cards;
+
   @BuiltValueField(wireName: r'from')
   String get from;
 
@@ -53,6 +59,11 @@ class _$InstallmentScheduleSerializer implements PrimitiveSerializer<Installment
     InstallmentSchedule object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
+    yield r'cards';
+    yield serializers.serialize(
+      object.cards,
+      specifiedType: const FullType(BuiltList, [FullType(Card)]),
+    );
     yield r'from';
     yield serializers.serialize(
       object.from,
@@ -91,6 +102,13 @@ class _$InstallmentScheduleSerializer implements PrimitiveSerializer<Installment
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
+        case r'cards':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(BuiltList, [FullType(Card)]),
+          ) as BuiltList<Card>;
+          result.cards.replace(valueDes);
+          break;
         case r'from':
           final valueDes = serializers.deserialize(
             value,

@@ -1,11 +1,12 @@
-import type { ScheduleMonth } from '@spendly/api-client'
 import { cn } from '../../lib/cn'
 import { formatBrl, formatCents } from '../../lib/money'
 import { formatReferenceMonth } from '../../lib/referenceMonth'
 import { shortMonthLabel } from './shortMonthLabel'
 
+export type ChartPoint = { month: string; totalCents: number }
+
 type ScheduleChartProps = {
-  months: ScheduleMonth[]
+  months: ChartPoint[]
   selected: string
   onSelect: (month: string) => void
 }
@@ -14,12 +15,12 @@ export function ScheduleChart({ months, selected, onSelect }: ScheduleChartProps
   const highest = Math.max(...months.map((month) => month.totalCents), 1)
   return (
     <div className="overflow-x-auto pb-1">
-      <ul className="flex h-52 min-w-max items-end gap-3" aria-label="Parcelas que vencem em cada mês">
+      <ul className="flex h-60 min-w-max items-end gap-3" aria-label="Parcelas que vencem em cada mês">
         {months.map((month, index) => {
           const active = month.month === selected
           const showYear = index === 0 || month.month.endsWith('-01')
           return (
-            <li key={month.month} className="flex h-full w-14 flex-col justify-end">
+            <li key={month.month} className="flex h-full min-w-14 flex-1 flex-col justify-end">
               <button
                 type="button"
                 aria-pressed={active}
@@ -36,7 +37,7 @@ export function ScheduleChart({ months, selected, onSelect }: ScheduleChartProps
                     'chart-grow-y w-full rounded-t-lg transition-colors',
                     active ? 'bg-primary' : 'bg-accent group-hover:bg-primary/70',
                   )}
-                  style={{ height: `${Math.max((month.totalCents / highest) * 140, 4)}px`, ['--i' as string]: index }}
+                  style={{ height: `${Math.max((month.totalCents / highest) * 160, 4)}px`, ['--i' as string]: index }}
                 />
                 <span className={cn('text-xs', active ? 'font-bold text-primary-strong' : 'text-muted-foreground')}>
                   {shortMonthLabel(month.month)}

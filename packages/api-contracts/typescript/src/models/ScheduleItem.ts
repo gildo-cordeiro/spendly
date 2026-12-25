@@ -32,6 +32,10 @@ export interface ScheduleItem {
      */
     amountCents: number;
     /**
+     * Cartão da compra; nulo quando não há
+     */
+    cardId?: string;
+    /**
      * 
      */
     category: Category;
@@ -92,6 +96,7 @@ export function ScheduleItemFromJSONTyped(json: any, ignoreDiscriminator: boolea
     return {
         
         'amountCents': json['amountCents'],
+        'cardId': json['cardId'] == null ? undefined : json['cardId'],
         'category': CategoryFromJSON(json['category']),
         'description': json['description'],
         'dueDate': (json['dueDate'] == null ? json['dueDate'] : parseDate(json['dueDate'])),
@@ -115,6 +120,7 @@ export function ScheduleItemToJSONTyped(value?: ScheduleItem | null, ignoreDiscr
     return {
         
         'amountCents': value['amountCents'],
+        'cardId': value['cardId'],
         'category': CategoryToJSON(value['category']),
         'description': value['description'],
         'dueDate': value['dueDate'] == null ? value['dueDate'] : serializeDate(value['dueDate']),

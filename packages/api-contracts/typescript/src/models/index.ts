@@ -71,6 +71,7 @@ export * from './RefreshTokenRequest';
 export * from './RegisterRequest';
 export * from './RegistrantShare';
 export * from './ResendVerificationRequest';
+export * from './ScheduleCardTotal';
 export * from './ScheduleItem';
 export * from './ScheduleMonth';
 export * from './SchedulePurchase';

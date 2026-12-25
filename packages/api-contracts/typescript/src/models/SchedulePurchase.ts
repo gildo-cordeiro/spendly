@@ -28,6 +28,10 @@ import {
  */
 export interface SchedulePurchase {
     /**
+     * Cartão da compra; nulo quando não há
+     */
+    cardId?: string;
+    /**
      * 
      */
     category: Category;
@@ -96,6 +100,7 @@ export function SchedulePurchaseFromJSONTyped(json: any, ignoreDiscriminator: bo
     }
     return {
         
+        'cardId': json['cardId'] == null ? undefined : json['cardId'],
         'category': CategoryFromJSON(json['category']),
         'description': json['description'],
         'expenseId': json['expenseId'],
@@ -120,6 +125,7 @@ export function SchedulePurchaseToJSONTyped(value?: SchedulePurchase | null, ign
 
     return {
         
+        'cardId': value['cardId'],
         'category': CategoryToJSON(value['category']),
         'description': value['description'],
         'expenseId': value['expenseId'],
