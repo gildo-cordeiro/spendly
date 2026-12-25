@@ -935,6 +935,47 @@ paths:
       summary: Cria uma categoria
       tags:
       - categories
+  /v1/categories/comparison:
+    get:
+      description: "Categorias do perfil ativo com gasto no mês ou no anterior, pela\
+        \ maior diferença em reais. Soma as parcelas que vencem em cada mês."
+      operationId: getCategoryComparison
+      parameters:
+      - in: query
+        name: month
+        required: true
+        schema:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryComparison"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Compara o gasto por categoria com o mês anterior
+      tags:
+      - categories
   /v1/categories/spending:
     get:
       description: "Só categorias com despesas do perfil ativo no mês, da maior para\
@@ -3046,6 +3087,97 @@ components:
       - id
       - kind
       - name
+    CategoryChange:
+      type: object
+      properties:
+        category:
+          $ref: "#/components/schemas/Category"
+        changeBasisPoints:
+          type:
+          - integer
+          - "null"
+          format: int64
+          description: Variação sobre o mês anterior em pontos-base (10000 = 100%);
+            ausente quando o mês anterior não teve gasto
+        differenceCents:
+          type: integer
+          format: int64
+          description: "Mês menos mês anterior, em centavos; negativo quando o gasto\
+            \ caiu"
+        previousTotalCents:
+          type: integer
+          format: int64
+          description: "Mesma soma no mês anterior, em centavos"
+        totalCents:
+          type: integer
+          format: int64
+          description: "Soma das parcelas da categoria que vencem no mês, em centavos"
+        trend:
+          type: string
+          description: "UP, DOWN, SAME, NEW (sem gasto no mês anterior) ou NONE (sem\
+            \ gasto no mês)"
+          enum:
+          - UP
+          - DOWN
+          - SAME
+          - NEW
+          - NONE
+      required:
+      - category
+      - differenceCents
+      - previousTotalCents
+      - totalCents
+      - trend
+    CategoryComparison:
+      type: object
+      properties:
+        biggestDecrease:
+          type: "null"
+          $ref: "#/components/schemas/CategoryChange"
+          description: Maior queda em reais entre categorias que já tinham gasto no
+            mês anterior
+        biggestIncrease:
+          type: "null"
+          $ref: "#/components/schemas/CategoryChange"
+          description: Maior alta em reais entre categorias que já tinham gasto no
+            mês anterior
+        changeBasisPoints:
+          type:
+          - integer
+          - "null"
+          format: int64
+          description: Variação do total em pontos-base; ausente sem gasto no mês
+            anterior
+        differenceCents:
+          type: integer
+          format: int64
+        items:
+          type: array
+          description: "Categorias com gasto em algum dos dois meses, pela maior diferenç\
+            a absoluta"
+          items:
+            $ref: "#/components/schemas/CategoryChange"
+        month:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+        previousMonth:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+        previousTotalCents:
+          type: integer
+          format: int64
+        totalCents:
+          type: integer
+          format: int64
+      required:
+      - differenceCents
+      - items
+      - month
+      - previousMonth
+      - previousTotalCents
+      - totalCents
     CategoryLimit:
       type: object
       properties:
