@@ -87,6 +87,11 @@ data class ExpenseRequest(
         pattern = "^\\d{4}-\\d{2}$",
     )
     val recurringUntil: YearMonth? = null,
+    @field:Schema(
+        description = "Quem pagou a despesa, para o acerto de contas do casal. Só vale no perfil Casal e precisa ser " +
+            "um dos dois integrantes (INVALID_PAYER). Ausente: na criação é quem registra e na alteração mantém o atual.",
+    )
+    val paidBy: UUID? = null,
 ) {
     fun toDetails() = ExpenseDetails(
         description!!.trim(),
@@ -100,6 +105,7 @@ data class ExpenseRequest(
         recurringScope,
         firstInstallmentNumber ?: 1,
         recurringUntil,
+        paidBy,
     )
 
     private fun totalCents(): Long {
@@ -144,6 +150,8 @@ data class ExpenseResponse(
     @field:Schema(description = "Mês (AAAA-MM) da última cobrança da despesa fixa; ausente quando não tem fim", type = "string", example = "2027-12")
     val recurringUntil: YearMonth?,
     val registeredBy: ExpenseAuthorResponse,
+    @field:Schema(description = "Quem pagou a despesa; é quem registrou, salvo no Casal quando outro integrante pagou")
+    val paidBy: ExpenseAuthorResponse,
     val createdAt: Instant,
     @field:Schema(description = "Parcelas em ordem; compra à vista tem uma só") val installments: List<InstallmentResponse>,
 )
