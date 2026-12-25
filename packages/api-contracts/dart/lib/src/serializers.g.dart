@@ -100,6 +100,17 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(RegistrantShare.serializer)
       ..add(ResendVerificationRequest.serializer)
       ..add(Session.serializer)
+      ..add(Settlement.serializer)
+      ..add(SettlementExpense.serializer)
+      ..add(SettlementMember.serializer)
+      ..add(SettlementPayment.serializer)
+      ..add(SettlementPaymentRequest.serializer)
+      ..add(SettlementPerson.serializer)
+      ..add(SettlementRule.serializer)
+      ..add(SettlementRuleModeEnum.serializer)
+      ..add(SettlementSettingsRequest.serializer)
+      ..add(SettlementSplitRequest.serializer)
+      ..add(SettlementSplitRequestModeEnum.serializer)
       ..add(SharedAccount.serializer)
       ..add(SharedAccountInvitation.serializer)
       ..add(SharedAccountInvitationStatusEnum.serializer)
@@ -157,6 +168,18 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(
               BuiltList, const [const FullType(RecurringCommitment)]),
           () => ListBuilder<RecurringCommitment>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(SettlementExpense)]),
+          () => ListBuilder<SettlementExpense>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(SettlementMember)]),
+          () => ListBuilder<SettlementMember>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(SettlementPayment)]),
+          () => ListBuilder<SettlementPayment>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(SettlementPerson)]),
+          () => ListBuilder<SettlementPerson>())
       ..addBuilderFactory(
           const FullType(
               BuiltList, const [const FullType(SharedAccountMember)]),

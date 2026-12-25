@@ -52,6 +52,10 @@ export interface ExpenseRequest {
      */
     installmentCount: number;
     /**
+     * Quem pagou a despesa, para o acerto de contas do casal. Só vale no perfil Casal e precisa ser um dos dois integrantes (INVALID_PAYER). Ausente: na criação é quem registra e na alteração mantém o atual.
+     */
+    paidBy?: string;
+    /**
      * Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
      */
     paymentMethod: ExpenseRequestPaymentMethodEnum;
@@ -132,6 +136,7 @@ export function ExpenseRequestFromJSONTyped(json: any, ignoreDiscriminator: bool
         'description': json['description'],
         'firstInstallmentNumber': json['firstInstallmentNumber'] == null ? undefined : json['firstInstallmentNumber'],
         'installmentCount': json['installmentCount'],
+        'paidBy': json['paidBy'] == null ? undefined : json['paidBy'],
         'paymentMethod': json['paymentMethod'],
         'recurring': json['recurring'] == null ? undefined : json['recurring'],
         'recurringScope': json['recurringScope'] == null ? undefined : json['recurringScope'],
@@ -158,6 +163,7 @@ export function ExpenseRequestToJSONTyped(value?: ExpenseRequest | null, ignoreD
         'description': value['description'],
         'firstInstallmentNumber': value['firstInstallmentNumber'],
         'installmentCount': value['installmentCount'],
+        'paidBy': value['paidBy'],
         'paymentMethod': value['paymentMethod'],
         'recurring': value['recurring'],
         'recurringScope': value['recurringScope'],

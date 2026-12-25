@@ -39,6 +39,7 @@ exports.ErrorCode = {
     CategoryNameTaken: 'CATEGORY_NAME_TAKEN',
     CategoryInUse: 'CATEGORY_IN_USE',
     InvalidCategory: 'INVALID_CATEGORY',
+    InvalidPayer: 'INVALID_PAYER',
     CardNameTaken: 'CARD_NAME_TAKEN',
     InvalidCard: 'INVALID_CARD',
     InvalidInstallments: 'INVALID_INSTALLMENTS',

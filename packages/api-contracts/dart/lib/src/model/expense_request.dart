@@ -21,6 +21,7 @@ part 'expense_request.g.dart';
 /// * [description] 
 /// * [firstInstallmentNumber] - Número da parcela em que a compra está ao ser registrada; ausente equivale a 1. Só as parcelas dessa em diante são lançadas (as anteriores já foram pagas fora do app) e a data informada é a da parcela atual, não a da compra original. Não pode passar de installmentCount (INVALID_INSTALLMENTS). O valor continua sendo o total da compra.
 /// * [installmentCount] - Número de parcelas; 1 é compra à vista. A 1ª vence na data da compra e as demais nos meses seguintes; o resto da divisão em centavos fica na 1ª. Com firstInstallmentNumber maior que 1, a data e o vencimento valem para a parcela atual.
+/// * [paidBy] - Quem pagou a despesa, para o acerto de contas do casal. Só vale no perfil Casal e precisa ser um dos dois integrantes (INVALID_PAYER). Ausente: na criação é quem registra e na alteração mantém o atual.
 /// * [paymentMethod] - Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
 /// * [recurring] - Despesa fixa: repete todo mês, sem parcelas. A API gera o lançamento de cada mês e usa a fixa na previsão de compromissos do Resumo. Ausente: na criação equivale a falso e na alteração mantém o estado atual.
 /// * [recurringScope] - Só na alteração de uma despesa fixa (com recurring verdadeiro): THIS muda apenas este lançamento; THIS_AND_FOLLOWING muda este, a fixa (meses ainda não abertos) e os lançamentos seguintes já gerados sem parcela paga. Meses anteriores nunca mudam. Ausente equivale a THIS_AND_FOLLOWING.
@@ -57,6 +58,10 @@ abstract class ExpenseRequest implements Built<ExpenseRequest, ExpenseRequestBui
   /// Número de parcelas; 1 é compra à vista. A 1ª vence na data da compra e as demais nos meses seguintes; o resto da divisão em centavos fica na 1ª. Com firstInstallmentNumber maior que 1, a data e o vencimento valem para a parcela atual.
   @BuiltValueField(wireName: r'installmentCount')
   int get installmentCount;
+
+  /// Quem pagou a despesa, para o acerto de contas do casal. Só vale no perfil Casal e precisa ser um dos dois integrantes (INVALID_PAYER). Ausente: na criação é quem registra e na alteração mantém o atual.
+  @BuiltValueField(wireName: r'paidBy')
+  String? get paidBy;
 
   /// Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
   @BuiltValueField(wireName: r'paymentMethod')
@@ -145,6 +150,13 @@ class _$ExpenseRequestSerializer implements PrimitiveSerializer<ExpenseRequest> 
       object.installmentCount,
       specifiedType: const FullType(int),
     );
+    if (object.paidBy != null) {
+      yield r'paidBy';
+      yield serializers.serialize(
+        object.paidBy,
+        specifiedType: const FullType(String),
+      );
+    }
     yield r'paymentMethod';
     yield serializers.serialize(
       object.paymentMethod,
@@ -252,6 +264,14 @@ class _$ExpenseRequestSerializer implements PrimitiveSerializer<ExpenseRequest> 
             specifiedType: const FullType(int),
           ) as int;
           result.installmentCount = valueDes;
+          break;
+        case r'paidBy':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.paidBy = valueDes;
           break;
         case r'paymentMethod':
           final valueDes = serializers.deserialize(

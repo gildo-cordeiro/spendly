@@ -27,6 +27,7 @@ part 'expense.g.dart';
 /// * [id] 
 /// * [installmentCount] 
 /// * [installments] - Parcelas em ordem; compra à vista tem uma só
+/// * [paidBy] - Quem pagou a despesa; é quem registrou, salvo no Casal quando outro integrante pagou
 /// * [paymentMethod] - Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
 /// * [recurring] - Despesa fixa, que se repete todo mês
 /// * [recurringUntil] - Mês (AAAA-MM) da última cobrança da despesa fixa; ausente quando não tem fim
@@ -66,6 +67,10 @@ abstract class Expense implements Built<Expense, ExpenseBuilder> {
   /// Parcelas em ordem; compra à vista tem uma só
   @BuiltValueField(wireName: r'installments')
   BuiltList<Installment> get installments;
+
+  /// Quem pagou a despesa; é quem registrou, salvo no Casal quando outro integrante pagou
+  @BuiltValueField(wireName: r'paidBy')
+  ExpenseAuthor get paidBy;
 
   /// Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
   @BuiltValueField(wireName: r'paymentMethod')
@@ -157,6 +162,11 @@ class _$ExpenseSerializer implements PrimitiveSerializer<Expense> {
     yield serializers.serialize(
       object.installments,
       specifiedType: const FullType(BuiltList, [FullType(Installment)]),
+    );
+    yield r'paidBy';
+    yield serializers.serialize(
+      object.paidBy,
+      specifiedType: const FullType(ExpenseAuthor),
     );
     yield r'paymentMethod';
     yield serializers.serialize(
@@ -273,6 +283,13 @@ class _$ExpenseSerializer implements PrimitiveSerializer<Expense> {
             specifiedType: const FullType(BuiltList, [FullType(Installment)]),
           ) as BuiltList<Installment>;
           result.installments.replace(valueDes);
+          break;
+        case r'paidBy':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(ExpenseAuthor),
+          ) as ExpenseAuthor;
+          result.paidBy.replace(valueDes);
           break;
         case r'paymentMethod':
           final valueDes = serializers.deserialize(

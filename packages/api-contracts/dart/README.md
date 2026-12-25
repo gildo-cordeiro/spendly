@@ -133,6 +133,10 @@ Class | Method | HTTP request | Description
 [*PlansApi*](doc/PlansApi.md) | [**getMonthlyPlan**](doc/PlansApi.md#getmonthlyplan) | **GET** /v1/plans/{month} | Planejamento 50/30/20 do mês com os indicadores por grupo
 [*PlansApi*](doc/PlansApi.md) | [**repeatPreviousPlan**](doc/PlansApi.md#repeatpreviousplan) | **POST** /v1/plans/{month}/repeat-previous | Repete no mês os percentuais do planejamento mais recente anterior a ele
 [*PlansApi*](doc/PlansApi.md) | [**setMonthlyPlan**](doc/PlansApi.md#setmonthlyplan) | **PUT** /v1/plans/{month} | Define os percentuais do mês
+[*SettlementApi*](doc/SettlementApi.md) | [**createSettlementPayment**](doc/SettlementApi.md#createsettlementpayment) | **POST** /v1/shared-account/settlement/payments | Registra um acerto entre os dois do casal
+[*SettlementApi*](doc/SettlementApi.md) | [**deleteSettlementPayment**](doc/SettlementApi.md#deletesettlementpayment) | **DELETE** /v1/shared-account/settlement/payments/{id} | Remove um acerto registrado
+[*SettlementApi*](doc/SettlementApi.md) | [**getSettlement**](doc/SettlementApi.md#getsettlement) | **GET** /v1/shared-account/settlement | Devolve o acerto de contas do casal no mês
+[*SettlementApi*](doc/SettlementApi.md) | [**updateSettlementSettings**](doc/SettlementApi.md#updatesettlementsettings) | **PUT** /v1/shared-account/settlement/settings | Liga ou desliga o acerto e define a regra de divisão
 [*SharedAccountApi*](doc/SharedAccountApi.md) | [**acceptSharedAccountInvitation**](doc/SharedAccountApi.md#acceptsharedaccountinvitation) | **POST** /v1/shared-account/invitations/accept | Aceita o convite e entra na conta compartilhada
 [*SharedAccountApi*](doc/SharedAccountApi.md) | [**cancelSharedAccountInvitation**](doc/SharedAccountApi.md#cancelsharedaccountinvitation) | **DELETE** /v1/shared-account/invitations/{id} | Cancela um convite pendente
 [*SharedAccountApi*](doc/SharedAccountApi.md) | [**createSharedAccount**](doc/SharedAccountApi.md#createsharedaccount) | **POST** /v1/shared-account | Cria a conta compartilhada
@@ -216,6 +220,15 @@ Class | Method | HTTP request | Description
  - [RegistrantShare](doc/RegistrantShare.md)
  - [ResendVerificationRequest](doc/ResendVerificationRequest.md)
  - [Session](doc/Session.md)
+ - [Settlement](doc/Settlement.md)
+ - [SettlementExpense](doc/SettlementExpense.md)
+ - [SettlementMember](doc/SettlementMember.md)
+ - [SettlementPayment](doc/SettlementPayment.md)
+ - [SettlementPaymentRequest](doc/SettlementPaymentRequest.md)
+ - [SettlementPerson](doc/SettlementPerson.md)
+ - [SettlementRule](doc/SettlementRule.md)
+ - [SettlementSettingsRequest](doc/SettlementSettingsRequest.md)
+ - [SettlementSplitRequest](doc/SettlementSplitRequest.md)
  - [SharedAccount](doc/SharedAccount.md)
  - [SharedAccountInvitation](doc/SharedAccountInvitation.md)
  - [SharedAccountMember](doc/SharedAccountMember.md)
