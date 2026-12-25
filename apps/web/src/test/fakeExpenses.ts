@@ -1,4 +1,4 @@
-import type { Card, CategoryComparison, MonthDistribution, MonthPoint, Category, Expense, Income, MonthlyExpense, MonthlyPlan, MonthlySummary } from '@spendly/api-client'
+import type { Card, CategoryComparison, InstallmentSchedule, MonthDistribution, MonthPoint, Category, Expense, Income, MonthlyExpense, MonthlyPlan, MonthlySummary } from '@spendly/api-client'
 import { vi } from 'vitest'
 import type { ExpensesGateway } from '../pages/expenses/expensesGateway'
 
@@ -115,6 +115,67 @@ export function emptyComparison(month: string): CategoryComparison {
   }
 }
 
+export function installmentSchedule(overrides: Partial<InstallmentSchedule> = {}): InstallmentSchedule {
+  return {
+    from: '2027-01',
+    months: [
+      {
+        month: '2027-01',
+        totalCents: 30000,
+        pendingCents: 30000,
+        endingCents: 0,
+        items: [
+          {
+            expenseId: 'e1',
+            description: 'Celular',
+            category: food,
+            number: 1,
+            installmentCount: 2,
+            amountCents: 30000,
+            dueDate: new Date(2027, 0, 10),
+            paid: false,
+            last: false,
+          },
+        ],
+      },
+      {
+        month: '2027-02',
+        totalCents: 20000,
+        pendingCents: 20000,
+        endingCents: 20000,
+        items: [
+          {
+            expenseId: 'e1',
+            description: 'Celular',
+            category: food,
+            number: 2,
+            installmentCount: 2,
+            amountCents: 20000,
+            dueDate: new Date(2027, 1, 10),
+            paid: false,
+            last: true,
+          },
+        ],
+      },
+    ],
+    purchases: [
+      {
+        expenseId: 'e1',
+        description: 'Celular',
+        category: food,
+        installmentCount: 2,
+        paidCount: 0,
+        nextNumber: 1,
+        installmentCents: 30000,
+        nextDueDate: new Date(2027, 0, 10),
+        remainingCents: 50000,
+        lastDueDate: new Date(2027, 1, 10),
+      },
+    ],
+    ...overrides,
+  }
+}
+
 export function distribution(overrides: Partial<MonthDistribution> = {}): MonthDistribution {
   return {
     month: '2026-12',
@@ -170,6 +231,7 @@ export function fakeExpensesGateway(overrides: Partial<ExpensesGateway> = {}) {
     unpayCardInvoice: vi.fn<ExpensesGateway['unpayCardInvoice']>(async (cardId, month) => ({ cardId, month, installmentCount: 2 })),
     categorySpending: vi.fn<ExpensesGateway['categorySpending']>(async () => []),
     categoryComparison: vi.fn<ExpensesGateway['categoryComparison']>(async (month) => emptyComparison(month)),
+    installmentSchedule: vi.fn<ExpensesGateway['installmentSchedule']>(async () => installmentSchedule()),
     createCategory: vi.fn<ExpensesGateway['createCategory']>(async () => food),
     updateCategory: vi.fn<ExpensesGateway['updateCategory']>(async () => food),
     archiveCategory: vi.fn<ExpensesGateway['archiveCategory']>(async () => ({ ...food, archived: true })),

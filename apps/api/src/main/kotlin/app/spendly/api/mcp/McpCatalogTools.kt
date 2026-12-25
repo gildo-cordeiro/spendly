@@ -12,6 +12,8 @@ import app.spendly.api.category.service.CategoryService
 import app.spendly.api.category.web.CategoryRequest
 import app.spendly.api.category.web.CategoryResponse
 import app.spendly.api.category.web.CategorySpendingResponse
+import app.spendly.api.installment.service.InstallmentScheduleService
+import app.spendly.api.installment.web.InstallmentScheduleResponse
 import app.spendly.api.recurring.service.FixedGeneration
 import app.spendly.api.sharedaccount.domain.Profile
 import app.spendly.api.sharedaccount.service.SharedAccountService
@@ -31,6 +33,7 @@ internal class McpCatalogTools(
     private val invoices: CardInvoiceService,
     private val sharedAccount: SharedAccountService,
     private val generation: FixedGeneration,
+    private val schedules: InstallmentScheduleService,
     private val validator: Validator,
 ) {
 
@@ -236,4 +239,19 @@ internal class McpCatalogTools(
 
     private fun setInvoicePaid(profile: Profile?, id: UUID, month: String, paid: Boolean) =
         CardInvoiceResponse(id, parseMonth(month), invoices.setPaid(ownership.resolve(profile), id, parseMonth(month), paid))
+
+    @McpTool(
+        name = "get_installment_schedule",
+        description = "Parcelas por mês de um perfil: quanto vence em cada mês, quando cada compra parcelada acaba e " +
+            "quanto isso libera no mês seguinte. Compras já quitadas ficam de fora.",
+        annotations = McpTool.McpAnnotations(readOnlyHint = true),
+    )
+    @Transactional(readOnly = true)
+    fun getInstallmentSchedule(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+        @McpToolParam(description = "Mês inicial AAAA-MM; padrão é o mês atual", required = false) from: String?,
+        @McpToolParam(description = "Quantidade de meses de 1 a 60; sem valor, vai até a última parcela", required = false)
+        months: Int?,
+    ): InstallmentScheduleResponse =
+        InstallmentScheduleResponse.from(schedules.schedule(ownership.resolve(profile), from?.let(::parseMonth), months))
 }

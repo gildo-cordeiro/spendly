@@ -54,6 +54,19 @@ interface ExpenseInstallmentRepository : JpaRepository<ExpenseInstallment, UUID>
     @Query(
         """
         select i from ExpenseInstallment i, Expense e
+        where e.id = i.expenseId and $EXPENSE_OWNED and e.installmentCount > 1
+          and exists (
+            select 1 from ExpenseInstallment p
+            where p.expenseId = i.expenseId and p.dueDate >= :start and (p.paidAt is null or p.dueDate <= :startMonthEnd)
+          )
+        order by i.dueDate, i.number
+        """,
+    )
+    fun findOfUnsettledPurchases(owner: Ownership, start: LocalDate, startMonthEnd: LocalDate): List<ExpenseInstallment>
+
+    @Query(
+        """
+        select i from ExpenseInstallment i, Expense e
         where e.id = i.expenseId and $EXPENSE_OWNED and e.cardId = :cardId and i.dueDate between :start and :end
         """,
     )

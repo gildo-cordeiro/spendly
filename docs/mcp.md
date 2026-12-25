@@ -24,7 +24,7 @@ Para desconectar, revogue a sessão "Claude (...)" na lista de sessões do Spend
 | `create_income`, `list_incomes`, `update_income`, `delete_income` | Receitas, inclusive fixas |
 | `create_category`, `update_category`, `archive_category`, `unarchive_category`, `delete_category`, `get_category_spending` | Categorias e gasto por categoria |
 | `create_card`, `update_card`, `archive_card`, `unarchive_card`, `pay_card_invoice`, `unpay_card_invoice` | Cartões e pagamento da fatura (por mês de vencimento) |
-| `get_monthly_summary`, `get_plan`, `set_plan`, `repeat_previous_plan`, `delete_plan`, `get_history`, `get_month_distribution` | Resumo, planejamento 50/30/20 e histórico (todos os cálculos vêm da API) |
+| `get_monthly_summary`, `get_plan`, `set_plan`, `repeat_previous_plan`, `delete_plan`, `get_history`, `get_month_distribution`, `get_installment_schedule` | Resumo, planejamento 50/30/20, histórico e parcelas por mês (todos os cálculos vêm da API) |
 | `list_goals`, `get_goal`, `create_goal`, `update_goal`, `archive_goal`, `unarchive_goal`, `add_goal_contribution`, `remove_goal_contribution` | Metas e aportes |
 
 Toda ferramenta recebe `profile` (`PERSONAL` ou `COUPLE`). Valores em centavos e meses em `AAAA-MM`. Compra parcelada em

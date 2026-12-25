@@ -54,6 +54,7 @@ import 'package:spendly_api/src/model/income.dart';
 import 'package:spendly_api/src/model/income_request.dart';
 import 'package:spendly_api/src/model/installment.dart';
 import 'package:spendly_api/src/model/installment_purchase.dart';
+import 'package:spendly_api/src/model/installment_schedule.dart';
 import 'package:spendly_api/src/model/invitation_preview.dart';
 import 'package:spendly_api/src/model/invitation_request.dart';
 import 'package:spendly_api/src/model/invitation_token_request.dart';
@@ -82,6 +83,9 @@ import 'package:spendly_api/src/model/refresh_token_request.dart';
 import 'package:spendly_api/src/model/register_request.dart';
 import 'package:spendly_api/src/model/registrant_share.dart';
 import 'package:spendly_api/src/model/resend_verification_request.dart';
+import 'package:spendly_api/src/model/schedule_item.dart';
+import 'package:spendly_api/src/model/schedule_month.dart';
+import 'package:spendly_api/src/model/schedule_purchase.dart';
 import 'package:spendly_api/src/model/session.dart';
 import 'package:spendly_api/src/model/settlement.dart';
 import 'package:spendly_api/src/model/settlement_expense.dart';
@@ -143,6 +147,7 @@ part 'serializers.g.dart';
   IncomeRequest,
   Installment,
   InstallmentPurchase,
+  InstallmentSchedule,
   InvitationPreview,
   InvitationRequest,
   InvitationTokenRequest,
@@ -171,6 +176,9 @@ part 'serializers.g.dart';
   RegisterRequest,
   RegistrantShare,
   ResendVerificationRequest,
+  ScheduleItem,
+  ScheduleMonth,
+  SchedulePurchase,
   Session,
   Settlement,
   SettlementExpense,
@@ -213,6 +221,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Session)]),
         () => ListBuilder<Session>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(ScheduleItem)]),
+        () => ListBuilder<ScheduleItem>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(MonthlyExpense)]),
@@ -271,6 +283,10 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<ForecastItem>(),
       )
       ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(SchedulePurchase)]),
+        () => ListBuilder<SchedulePurchase>(),
+      )
+      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(RegistrantShare)]),
         () => ListBuilder<RegistrantShare>(),
       )
@@ -305,6 +321,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(String)]),
         () => ListBuilder<String>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(ScheduleMonth)]),
+        () => ListBuilder<ScheduleMonth>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(SettlementMember)]),

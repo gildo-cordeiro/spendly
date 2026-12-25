@@ -190,6 +190,15 @@ class ExpenseRepository {
         ),
       );
 
+  Future<InstallmentSchedule> installmentSchedule({int? months}) =>
+      _auth.authorized(
+        (api, headers) => api.getInstallmentsApi().getInstallmentSchedule(
+          months: months,
+          profile: _profile,
+          headers: headers,
+        ),
+      );
+
   Future<Category> createCategory(CategoryRequest request) => _changing(
     _auth.authorized(
       (api, headers) => api.getCategoriesApi().createCategory(

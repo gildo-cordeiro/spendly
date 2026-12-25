@@ -128,6 +128,7 @@ Class | Method | HTTP request | Description
 [*IncomesApi*](doc/IncomesApi.md) | [**getIncome**](doc/IncomesApi.md#getincome) | **GET** /v1/incomes/{id} | Devolve uma receita
 [*IncomesApi*](doc/IncomesApi.md) | [**listIncomes**](doc/IncomesApi.md#listincomes) | **GET** /v1/incomes | Lista as receitas do mês de referência, da mais recente para a mais antiga
 [*IncomesApi*](doc/IncomesApi.md) | [**updateIncome**](doc/IncomesApi.md#updateincome) | **PUT** /v1/incomes/{id} | Altera uma receita
+[*InstallmentsApi*](doc/InstallmentsApi.md) | [**getInstallmentSchedule**](doc/InstallmentsApi.md#getinstallmentschedule) | **GET** /v1/installments/schedule | Parcelas por mês: quanto vence em cada mês e quando cada compra parcelada acaba
 [*MoodApi*](doc/MoodApi.md) | [**getMood**](doc/MoodApi.md#getmood) | **GET** /v1/mood | Humor financeiro do mascote no mês, com os motivos
 [*PlansApi*](doc/PlansApi.md) | [**deleteMonthlyPlan**](doc/PlansApi.md#deletemonthlyplan) | **DELETE** /v1/plans/{month} | Volta o mês para os percentuais padrão 50/30/20
 [*PlansApi*](doc/PlansApi.md) | [**getMonthlyPlan**](doc/PlansApi.md#getmonthlyplan) | **GET** /v1/plans/{month} | Planejamento 50/30/20 do mês com os indicadores por grupo
@@ -191,6 +192,7 @@ Class | Method | HTTP request | Description
  - [IncomeRequest](doc/IncomeRequest.md)
  - [Installment](doc/Installment.md)
  - [InstallmentPurchase](doc/InstallmentPurchase.md)
+ - [InstallmentSchedule](doc/InstallmentSchedule.md)
  - [InvitationPreview](doc/InvitationPreview.md)
  - [InvitationRequest](doc/InvitationRequest.md)
  - [InvitationTokenRequest](doc/InvitationTokenRequest.md)
@@ -219,6 +221,9 @@ Class | Method | HTTP request | Description
  - [RegisterRequest](doc/RegisterRequest.md)
  - [RegistrantShare](doc/RegistrantShare.md)
  - [ResendVerificationRequest](doc/ResendVerificationRequest.md)
+ - [ScheduleItem](doc/ScheduleItem.md)
+ - [ScheduleMonth](doc/ScheduleMonth.md)
+ - [SchedulePurchase](doc/SchedulePurchase.md)
  - [Session](doc/Session.md)
  - [Settlement](doc/Settlement.md)
  - [SettlementExpense](doc/SettlementExpense.md)

@@ -39,6 +39,7 @@ export const ErrorCode = {
     InvalidPercentages: 'INVALID_PERCENTAGES',
     NoPreviousPlan: 'NO_PREVIOUS_PLAN',
     InvalidPeriod: 'INVALID_PERIOD',
+    InvalidScheduleMonths: 'INVALID_SCHEDULE_MONTHS',
     AlreadyInSharedAccount: 'ALREADY_IN_SHARED_ACCOUNT',
     SharedAccountFull: 'SHARED_ACCOUNT_FULL',
     GoalArchived: 'GOAL_ARCHIVED',

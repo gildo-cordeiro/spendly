@@ -16,6 +16,8 @@ import {
   ExpensesApi,
   HistoryApi,
   type Income,
+  type InstallmentSchedule,
+  InstallmentsApi,
   type IncomeRequest,
   IncomesApi,
   type MonthDistribution,
@@ -57,6 +59,7 @@ export type ExpensesGateway = {
   unpayCardInvoice(id: string, month: string): Promise<CardInvoice>
   categorySpending(month: string): Promise<CategorySpending[]>
   categoryComparison(month: string): Promise<CategoryComparison>
+  installmentSchedule(months?: number): Promise<InstallmentSchedule>
   createCategory(request: CategoryRequest): Promise<Category>
   updateCategory(id: string, request: CategoryRequest): Promise<Category>
   archiveCategory(id: string): Promise<Category>
@@ -125,6 +128,8 @@ export function apiExpensesGateway(session: AuthSession, profile: Profile = 'PER
     unpayCardInvoice: (id, month) => cards((api) => api.unpayCardInvoice({ id, month })),
     categorySpending: (month) => categories((api) => api.listCategorySpending({ month })),
     categoryComparison: (month) => categories((api) => api.getCategoryComparison({ month })),
+    installmentSchedule: (months) =>
+      session.authorized((token) => new InstallmentsApi(configuration(token, profile)).getInstallmentSchedule({ months })),
     createCategory: (request) => categories((api) => api.createCategory({ categoryRequest: request })),
     updateCategory: (id, request) => categories((api) => api.updateCategory({ id, categoryRequest: request })),
     archiveCategory: (id) => categories((api) => api.archiveCategory({ id })),

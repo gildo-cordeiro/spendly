@@ -50,6 +50,8 @@ docs/IncomeRequest.md
 docs/IncomesApi.md
 docs/Installment.md
 docs/InstallmentPurchase.md
+docs/InstallmentSchedule.md
+docs/InstallmentsApi.md
 docs/InvitationPreview.md
 docs/InvitationRequest.md
 docs/InvitationTokenRequest.md
@@ -80,6 +82,9 @@ docs/RefreshTokenRequest.md
 docs/RegisterRequest.md
 docs/RegistrantShare.md
 docs/ResendVerificationRequest.md
+docs/ScheduleItem.md
+docs/ScheduleMonth.md
+docs/SchedulePurchase.md
 docs/Session.md
 docs/Settlement.md
 docs/SettlementApi.md
@@ -111,6 +116,7 @@ src/apis/ExpensesApi.ts
 src/apis/GoalsApi.ts
 src/apis/HistoryApi.ts
 src/apis/IncomesApi.ts
+src/apis/InstallmentsApi.ts
 src/apis/MoodApi.ts
 src/apis/PlansApi.ts
 src/apis/SettlementApi.ts
@@ -158,6 +164,7 @@ src/models/Income.ts
 src/models/IncomeRequest.ts
 src/models/Installment.ts
 src/models/InstallmentPurchase.ts
+src/models/InstallmentSchedule.ts
 src/models/InvitationPreview.ts
 src/models/InvitationRequest.ts
 src/models/InvitationTokenRequest.ts
@@ -186,6 +193,9 @@ src/models/RefreshTokenRequest.ts
 src/models/RegisterRequest.ts
 src/models/RegistrantShare.ts
 src/models/ResendVerificationRequest.ts
+src/models/ScheduleItem.ts
+src/models/ScheduleMonth.ts
+src/models/SchedulePurchase.ts
 src/models/Session.ts
 src/models/Settlement.ts
 src/models/SettlementExpense.ts

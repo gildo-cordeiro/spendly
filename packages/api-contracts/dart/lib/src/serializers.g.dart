@@ -65,6 +65,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(IncomeRequestRecurringScopeEnum.serializer)
       ..add(Installment.serializer)
       ..add(InstallmentPurchase.serializer)
+      ..add(InstallmentSchedule.serializer)
       ..add(InvitationPreview.serializer)
       ..add(InvitationRequest.serializer)
       ..add(InvitationTokenRequest.serializer)
@@ -99,6 +100,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(RegisterRequest.serializer)
       ..add(RegistrantShare.serializer)
       ..add(ResendVerificationRequest.serializer)
+      ..add(ScheduleItem.serializer)
+      ..add(ScheduleMonth.serializer)
+      ..add(SchedulePurchase.serializer)
       ..add(Session.serializer)
       ..add(Settlement.serializer)
       ..add(SettlementExpense.serializer)
@@ -168,6 +172,15 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(
               BuiltList, const [const FullType(RecurringCommitment)]),
           () => ListBuilder<RecurringCommitment>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(ScheduleItem)]),
+          () => ListBuilder<ScheduleItem>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(ScheduleMonth)]),
+          () => ListBuilder<ScheduleMonth>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(SchedulePurchase)]),
+          () => ListBuilder<SchedulePurchase>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(SettlementExpense)]),
           () => ListBuilder<SettlementExpense>())

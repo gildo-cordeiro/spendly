@@ -9,6 +9,7 @@ class AccountButton extends StatelessWidget {
     required this.onSignOut,
     required this.onOpenCategories,
     required this.onOpenCards,
+    required this.onOpenInstallments,
     required this.onOpenGoals,
     required this.onOpenSharedAccount,
     required this.onOpenSettings,
@@ -20,6 +21,7 @@ class AccountButton extends StatelessWidget {
   final VoidCallback onSignOut;
   final VoidCallback onOpenCategories;
   final VoidCallback onOpenCards;
+  final VoidCallback onOpenInstallments;
   final VoidCallback onOpenGoals;
   final VoidCallback onOpenSharedAccount;
   final VoidCallback onOpenSettings;
@@ -75,6 +77,16 @@ class AccountButton extends StatelessWidget {
                   onTap: () {
                     Navigator.of(sheetContext).pop();
                     onOpenCards();
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.calendar_month_outlined),
+                  title: const Text('Parcelas por mês'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    onOpenInstallments();
                   },
                 ),
                 ListTile(

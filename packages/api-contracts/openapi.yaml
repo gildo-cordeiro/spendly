@@ -2244,6 +2244,58 @@ paths:
       summary: Altera uma receita
       tags:
       - incomes
+  /v1/installments/schedule:
+    get:
+      description: "Considera as compras parceladas do perfil ativo que ainda têm\
+        \ parcela pendente a partir do mês inicial; compras já quitadas ficam de fora.\
+        \ Sem `months`, vai até o mês da última parcela."
+      operationId: getInstallmentSchedule
+      parameters:
+      - description: Mês inicial; padrão é o mês atual
+        in: query
+        name: from
+        required: false
+        schema:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+      - description: Quantidade de meses de 1 a 60; ausente significa até a última
+          parcela
+        in: query
+        name: months
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstallmentSchedule"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: "Parcelas por mês: quanto vence em cada mês e quando cada compra parcelada\
+        \ acaba"
+      tags:
+      - installments
   /v1/mood:
     get:
       description: "Calculado só com os dados do perfil pedido: o humor pessoal nã\
@@ -3579,6 +3631,7 @@ components:
       - INVALID_PERCENTAGES
       - NO_PREVIOUS_PLAN
       - INVALID_PERIOD
+      - INVALID_SCHEDULE_MONTHS
       - ALREADY_IN_SHARED_ACCOUNT
       - SHARED_ACCOUNT_FULL
       - GOAL_ARCHIVED
@@ -4149,6 +4202,29 @@ components:
       - nextNumber
       - paidCount
       - remainingCount
+    InstallmentSchedule:
+      type: object
+      properties:
+        from:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+        months:
+          type: array
+          description: "Um item por mês do período, inclusive os sem parcelas, em\
+            \ ordem"
+          items:
+            $ref: "#/components/schemas/ScheduleMonth"
+        purchases:
+          type: array
+          description: "Compras parceladas com parcela pendente a partir do mês inicial,\
+            \ da que acaba antes para a que acaba depois"
+          items:
+            $ref: "#/components/schemas/SchedulePurchase"
+      required:
+      - from
+      - months
+      - purchases
     InvitationPreview:
       type: object
       properties:
@@ -4765,6 +4841,124 @@ components:
           minLength: 0
       required:
       - email
+    ScheduleItem:
+      type: object
+      properties:
+        amountCents:
+          type: integer
+          format: int64
+        category:
+          $ref: "#/components/schemas/Category"
+        description:
+          type: string
+        dueDate:
+          type: string
+          format: date
+        expenseId:
+          type: string
+          format: uuid
+        installmentCount:
+          type: integer
+          format: int32
+        last:
+          type: boolean
+          description: Verdadeiro quando é a última parcela da compra
+        number:
+          type: integer
+          format: int32
+        paid:
+          type: boolean
+      required:
+      - amountCents
+      - category
+      - description
+      - dueDate
+      - expenseId
+      - installmentCount
+      - last
+      - number
+      - paid
+    ScheduleMonth:
+      type: object
+      properties:
+        endingCents:
+          type: integer
+          format: int64
+          description: "Soma das últimas parcelas do mês, em centavos; é o que deixa\
+            \ de vencer no mês seguinte"
+        items:
+          type: array
+          description: "Parcelas do mês, da maior para a menor"
+          items:
+            $ref: "#/components/schemas/ScheduleItem"
+        month:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+        pendingCents:
+          type: integer
+          format: int64
+          description: "Parte do total ainda não paga, em centavos"
+        totalCents:
+          type: integer
+          format: int64
+          description: "Soma das parcelas de compras parceladas que vencem no mês,\
+            \ em centavos"
+      required:
+      - endingCents
+      - items
+      - month
+      - pendingCents
+      - totalCents
+    SchedulePurchase:
+      type: object
+      properties:
+        category:
+          $ref: "#/components/schemas/Category"
+        description:
+          type: string
+        expenseId:
+          type: string
+          format: uuid
+        installmentCents:
+          type: integer
+          format: int64
+          description: "Valor da próxima parcela pendente, em centavos"
+        installmentCount:
+          type: integer
+          format: int32
+        lastDueDate:
+          type: string
+          format: date
+          description: Vencimento da última parcela
+        nextDueDate:
+          type: string
+          format: date
+          description: Vencimento da próxima parcela pendente
+        nextNumber:
+          type: integer
+          format: int32
+          description: Número da próxima parcela pendente
+        paidCount:
+          type: integer
+          format: int32
+          description: "Parcelas já pagas, contando as anteriores à primeira lanç\
+            ada"
+        remainingCents:
+          type: integer
+          format: int64
+          description: "Soma das parcelas ainda pendentes, em centavos"
+      required:
+      - category
+      - description
+      - expenseId
+      - installmentCents
+      - installmentCount
+      - lastDueDate
+      - nextDueDate
+      - nextNumber
+      - paidCount
+      - remainingCents
     Session:
       type: object
       properties:

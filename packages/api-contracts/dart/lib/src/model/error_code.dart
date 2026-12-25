@@ -57,6 +57,8 @@ class ErrorCode extends EnumClass {
   static const ErrorCode NO_PREVIOUS_PLAN = _$NO_PREVIOUS_PLAN;
   @BuiltValueEnumConst(wireName: r'INVALID_PERIOD')
   static const ErrorCode INVALID_PERIOD = _$INVALID_PERIOD;
+  @BuiltValueEnumConst(wireName: r'INVALID_SCHEDULE_MONTHS')
+  static const ErrorCode INVALID_SCHEDULE_MONTHS = _$INVALID_SCHEDULE_MONTHS;
   @BuiltValueEnumConst(wireName: r'ALREADY_IN_SHARED_ACCOUNT')
   static const ErrorCode ALREADY_IN_SHARED_ACCOUNT = _$ALREADY_IN_SHARED_ACCOUNT;
   @BuiltValueEnumConst(wireName: r'SHARED_ACCOUNT_FULL')
