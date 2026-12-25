@@ -222,11 +222,17 @@ class MonthlySummaryTest(
             jsonPath("$.forecast.balanceCents") { value(370000) }
             jsonPath("$.forecast.upcoming[0].description") { value("Cinema") }
             jsonPath("$.forecast.upcoming[0].fixed") { value(false) }
+            jsonPath("$.forecast.upcomingTotalCents") { value(30000) }
+            jsonPath("$.forecast.dailyTotals[0].totalCents") { value(30000) }
+            jsonPath("$.forecast.shares.upcomingInstallmentsBasisPoints") { value(750) }
+            jsonPath("$.forecast.shares.balanceBasisPoints") { value(9250) }
         }
         summary(gildo, "2000-03").andExpect {
             jsonPath("$.forecast.spentCents") { value(100000) }
             jsonPath("$.forecast.upcoming") { value(empty<Any>()) }
             jsonPath("$.forecast.balanceCents") { value(-100000) }
+            jsonPath("$.forecast.shares.spentBasisPoints") { value(5000) }
+            jsonPath("$.forecast.shares.balanceBasisPoints") { value(5000) }
         }
     }
 

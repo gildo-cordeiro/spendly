@@ -18,14 +18,20 @@ exports.MonthEndForecastFromJSON = MonthEndForecastFromJSON;
 exports.MonthEndForecastFromJSONTyped = MonthEndForecastFromJSONTyped;
 exports.MonthEndForecastToJSON = MonthEndForecastToJSON;
 exports.MonthEndForecastToJSONTyped = MonthEndForecastToJSONTyped;
+const ForecastDayTotal_1 = require("./ForecastDayTotal");
 const ForecastItem_1 = require("./ForecastItem");
+const ForecastShares_1 = require("./ForecastShares");
 /**
  * Check if a given object implements the MonthEndForecast interface.
  */
 function instanceOfMonthEndForecast(value) {
     if (!('balanceCents' in value) || value['balanceCents'] === undefined)
         return false;
+    if (!('dailyTotals' in value) || value['dailyTotals'] === undefined)
+        return false;
     if (!('incomeCents' in value) || value['incomeCents'] === undefined)
+        return false;
+    if (!('shares' in value) || value['shares'] === undefined)
         return false;
     if (!('spentCents' in value) || value['spentCents'] === undefined)
         return false;
@@ -34,6 +40,8 @@ function instanceOfMonthEndForecast(value) {
     if (!('upcomingFixedCents' in value) || value['upcomingFixedCents'] === undefined)
         return false;
     if (!('upcomingInstallmentsCents' in value) || value['upcomingInstallmentsCents'] === undefined)
+        return false;
+    if (!('upcomingTotalCents' in value) || value['upcomingTotalCents'] === undefined)
         return false;
     return true;
 }
@@ -46,11 +54,14 @@ function MonthEndForecastFromJSONTyped(json, ignoreDiscriminator) {
     }
     return {
         'balanceCents': json['balanceCents'],
+        'dailyTotals': (json['dailyTotals'].map(ForecastDayTotal_1.ForecastDayTotalFromJSON)),
         'incomeCents': json['incomeCents'],
+        'shares': (0, ForecastShares_1.ForecastSharesFromJSON)(json['shares']),
         'spentCents': json['spentCents'],
         'upcoming': (json['upcoming'].map(ForecastItem_1.ForecastItemFromJSON)),
         'upcomingFixedCents': json['upcomingFixedCents'],
         'upcomingInstallmentsCents': json['upcomingInstallmentsCents'],
+        'upcomingTotalCents': json['upcomingTotalCents'],
     };
 }
 function MonthEndForecastToJSON(json) {
@@ -62,10 +73,13 @@ function MonthEndForecastToJSONTyped(value, ignoreDiscriminator = false) {
     }
     return {
         'balanceCents': value['balanceCents'],
+        'dailyTotals': (value['dailyTotals'].map(ForecastDayTotal_1.ForecastDayTotalToJSON)),
         'incomeCents': value['incomeCents'],
+        'shares': (0, ForecastShares_1.ForecastSharesToJSON)(value['shares']),
         'spentCents': value['spentCents'],
         'upcoming': (value['upcoming'].map(ForecastItem_1.ForecastItemToJSON)),
         'upcomingFixedCents': value['upcomingFixedCents'],
         'upcomingInstallmentsCents': value['upcomingInstallmentsCents'],
+        'upcomingTotalCents': value['upcomingTotalCents'],
     };
 }

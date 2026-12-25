@@ -18,6 +18,7 @@ import app.spendly.api.user.repository.UserRepository
 import java.time.LocalDate
 import java.time.YearMonth
 import java.util.UUID
+import kotlin.math.abs
 import org.springframework.data.domain.PageRequest
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -53,7 +54,31 @@ data class MonthEndForecast(
     val upcoming: List<ForecastItem>,
 ) {
     val balanceCents: Long get() = incomeCents - spentCents - upcomingInstallmentsCents - upcomingFixedCents
+
+    val upcomingTotalCents: Long get() = upcoming.sumOf { it.installment.amountCents }
+
+    val dailyTotals: List<ForecastDayTotal>
+        get() = upcoming.groupBy { it.installment.dueDate }
+            .map { (date, items) -> ForecastDayTotal(date, items.sumOf { it.installment.amountCents }) }
+            .sortedBy { it.date }
+
+    // Participação de cada parte no total considerado: a receita, ou a soma das partes se o mês fechar no negativo.
+    val shares: ForecastShares
+        get() {
+            val (spent, installments, fixed, balance) =
+                BasisPoints.distribute(listOf(spentCents, upcomingInstallmentsCents, upcomingFixedCents, abs(balanceCents)))
+            return ForecastShares(spent, installments, fixed, balance)
+        }
 }
+
+data class ForecastDayTotal(val date: LocalDate, val totalCents: Long)
+
+data class ForecastShares(
+    val spentBasisPoints: Int,
+    val upcomingInstallmentsBasisPoints: Int,
+    val upcomingFixedBasisPoints: Int,
+    val balanceBasisPoints: Int,
+)
 
 data class NextMonthRecurring(val totalCents: Long, val items: List<RecurringCommitment>)
 

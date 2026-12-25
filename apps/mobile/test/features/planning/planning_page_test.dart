@@ -57,6 +57,16 @@ void main() {
               'upcomingInstallmentsCents': 20000,
               'upcomingFixedCents': 10000,
               'balanceCents': -10000,
+              'upcomingTotalCents': 10000,
+              'dailyTotals': [
+                {'date': '2026-12-28', 'totalCents': 10000},
+              ],
+              'shares': {
+                'spentBasisPoints': 6667,
+                'upcomingInstallmentsBasisPoints': 1667,
+                'upcomingFixedBasisPoints': 833,
+                'balanceBasisPoints': 833,
+              },
               'upcoming': [
                 {
                   'expenseId': 'e0000000-0000-4000-8000-000000000001',

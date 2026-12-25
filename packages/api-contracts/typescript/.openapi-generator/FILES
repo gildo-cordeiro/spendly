@@ -37,7 +37,9 @@ docs/ExpenseAuthor.md
 docs/ExpenseRequest.md
 docs/ExpensesApi.md
 docs/FieldViolation.md
+docs/ForecastDayTotal.md
 docs/ForecastItem.md
+docs/ForecastShares.md
 docs/Goal.md
 docs/GoalContribution.md
 docs/GoalDetail.md
@@ -155,7 +157,9 @@ src/models/Expense.ts
 src/models/ExpenseAuthor.ts
 src/models/ExpenseRequest.ts
 src/models/FieldViolation.ts
+src/models/ForecastDayTotal.ts
 src/models/ForecastItem.ts
+src/models/ForecastShares.ts
 src/models/Goal.ts
 src/models/GoalContribution.ts
 src/models/GoalDetail.ts
