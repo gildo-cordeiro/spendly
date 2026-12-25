@@ -19,6 +19,7 @@ Name | Type | Description | Notes
 **installmentCount** | **int** |  | 
 **installments** | [**BuiltList&lt;Installment&gt;**](Installment.md) | Parcelas em ordem; compra à vista tem uma só | 
 **note** | **String** | Observação livre; ausente quando não há | [optional] 
+**paidBy** | [**ExpenseAuthor**](ExpenseAuthor.md) | Quem pagou a despesa; é quem registrou, salvo no Casal quando outro integrante pagou | 
 **paymentMethod** | **String** | Forma de pagamento: crédito, débito, PIX, dinheiro ou outros | 
 **recurring** | **bool** | Despesa fixa, que se repete todo mês | 
 **recurringUntil** | **String** | Mês (AAAA-MM) da última cobrança da despesa fixa; ausente quando não tem fim | [optional] 

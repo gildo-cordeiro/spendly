@@ -48,6 +48,8 @@ export function instanceOfExpense(value) {
         return false;
     if (!('installments' in value) || value['installments'] === undefined)
         return false;
+    if (!('paidBy' in value) || value['paidBy'] === undefined)
+        return false;
     if (!('paymentMethod' in value) || value['paymentMethod'] === undefined)
         return false;
     if (!('recurring' in value) || value['recurring'] === undefined)
@@ -75,6 +77,7 @@ export function ExpenseFromJSONTyped(json, ignoreDiscriminator) {
         'installmentCount': json['installmentCount'],
         'installments': (json['installments'].map(InstallmentFromJSON)),
         'note': json['note'] == null ? undefined : json['note'],
+        'paidBy': ExpenseAuthorFromJSON(json['paidBy']),
         'paymentMethod': json['paymentMethod'],
         'recurring': json['recurring'],
         'recurringUntil': json['recurringUntil'] == null ? undefined : json['recurringUntil'],
@@ -100,6 +103,7 @@ export function ExpenseToJSONTyped(value, ignoreDiscriminator = false) {
         'installmentCount': value['installmentCount'],
         'installments': (value['installments'].map(InstallmentToJSON)),
         'note': value['note'],
+        'paidBy': ExpenseAuthorToJSON(value['paidBy']),
         'paymentMethod': value['paymentMethod'],
         'recurring': value['recurring'],
         'recurringUntil': value['recurringUntil'],

@@ -64,6 +64,10 @@ export interface Expense {
      */
     note?: string;
     /**
+     * Quem pagou a despesa; é quem registrou, salvo no Casal quando outro integrante pagou
+     */
+    paidBy: ExpenseAuthor;
+    /**
      * Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
      */
     paymentMethod: ExpensePaymentMethodEnum;
