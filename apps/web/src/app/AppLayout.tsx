@@ -91,7 +91,7 @@ function AppShell() {
             Menu
           </p>
           <ul className="flex flex-col gap-1">
-            {navItems.map((item, index) => (
+            {navItems.filter((item) => !item.coupleOnly || selected === 'COUPLE').map((item, index) => (
               <li key={item.path}>
                 <NavLink
                   ref={index === 0 ? firstLinkRef : undefined}
