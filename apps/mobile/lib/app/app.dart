@@ -15,11 +15,13 @@ import '../core/date/reference_month.dart';
 import '../core/expenses/expense_repository.dart';
 import '../core/notification_import/notification_import_service.dart';
 import '../core/preferences/theme_mode_store.dart';
+import '../core/quick_entry/quick_entry_source.dart';
 import '../core/reminders/reminder_scheduler.dart';
 import '../core/shared_account/shared_account_repository.dart';
 import '../core/reminders/reminder_store.dart';
 import '../features/expenses/expense_form_page.dart';
 import '../features/expenses/expense_labels.dart' show defaultExpenseDate;
+import '../features/incomes/income_form_page.dart';
 import '../features/app_lock/app_lock_cubit.dart';
 import '../features/app_lock/app_lock_gate.dart';
 import '../features/auth/login_page.dart';
@@ -39,6 +41,7 @@ class SpendlyApp extends StatelessWidget {
     required this.reminderStore,
     required this.reminderScheduler,
     this.notificationImport,
+    this.quickEntry,
     this.pushMessaging = const UnavailablePushMessaging(),
     this.initialThemeMode = ThemeMode.system,
     this.appLockStore,
@@ -54,6 +57,7 @@ class SpendlyApp extends StatelessWidget {
   final ReminderStore reminderStore;
   final ReminderScheduler reminderScheduler;
   final NotificationImportService? notificationImport;
+  final QuickEntrySource? quickEntry;
   final PushMessaging pushMessaging;
   final ThemeMode initialThemeMode;
   final AppLockStore? appLockStore;
@@ -104,6 +108,7 @@ class SpendlyApp extends StatelessWidget {
           initialMonth: initialMonth,
           reminderScheduler: reminderScheduler,
           notificationImport: notificationImport,
+          quickEntry: quickEntry,
           pushMessaging: pushMessaging,
         ),
       ),
@@ -116,12 +121,14 @@ class _SpendlyView extends StatefulWidget {
     required this.initialMonth,
     required this.reminderScheduler,
     required this.notificationImport,
+    required this.quickEntry,
     required this.pushMessaging,
   });
 
   final ReferenceMonth initialMonth;
   final ReminderScheduler reminderScheduler;
   final NotificationImportService? notificationImport;
+  final QuickEntrySource? quickEntry;
   final PushMessaging pushMessaging;
 
   @override
@@ -137,6 +144,9 @@ class _SpendlyViewState extends State<_SpendlyView> {
   var _coupleTapPending = false;
   var _coupleOpenWanted = false;
   var _reviewTapPending = false;
+  StreamSubscription<void>? _quickEntryOpens;
+  QuickEntryKind? _quickEntryPending;
+  var _wasSignedIn = false;
   var _reminderTapPending = false;
 
   @override
@@ -149,6 +159,10 @@ class _SpendlyViewState extends State<_SpendlyView> {
       (_) => _openReview(),
     );
     _coupleTaps = widget.pushMessaging.taps.listen((_) => _openCouple());
+    _quickEntryOpens = widget.quickEntry?.opens.listen(
+      (_) => unawaited(_receiveQuickEntry()),
+    );
+    unawaited(_receiveQuickEntry());
     unawaited(_checkLaunchedByReminder());
     unawaited(_checkLaunchedByPush());
   }
@@ -158,6 +172,7 @@ class _SpendlyViewState extends State<_SpendlyView> {
     unawaited(_reminderTaps?.cancel());
     unawaited(_reviewTaps?.cancel());
     unawaited(_coupleTaps?.cancel());
+    unawaited(_quickEntryOpens?.cancel());
     unawaited(_coupleOpens.close());
     super.dispose();
   }
@@ -180,6 +195,35 @@ class _SpendlyViewState extends State<_SpendlyView> {
     } on Exception {
       return;
     }
+  }
+
+  Future<void> _receiveQuickEntry() async {
+    final kind = await widget.quickEntry?.consume();
+    if (kind == null || !mounted) return;
+    _quickEntryPending = kind;
+    _openQuickEntry();
+  }
+
+  void _openQuickEntry() {
+    final kind = _quickEntryPending;
+    if (kind == null || !mounted) return;
+    if (context.read<SessionCubit>().state is! SignedIn) return;
+    final navigator = _navigatorKey.currentState;
+    final navigatorContext = _navigatorKey.currentContext;
+    if (navigator == null || navigatorContext == null) return;
+    _quickEntryPending = null;
+    final now = DateTime.now();
+    final date = defaultExpenseDate(ReferenceMonth.fromDate(now), now);
+    unawaited(switch (kind) {
+      QuickEntryKind.expense => ExpenseFormPage.open(
+        navigatorContext,
+        initialDate: date,
+      ),
+      QuickEntryKind.income => IncomeFormPage.open(
+        navigatorContext,
+        initialDate: date,
+      ),
+    });
   }
 
   void _openCouple() {
@@ -266,6 +310,9 @@ class _SpendlyViewState extends State<_SpendlyView> {
           if (state is SignedIn && _reviewTapPending) {
             _openReview();
           }
+          if (state is SignedOut && _wasSignedIn) _quickEntryPending = null;
+          _wasSignedIn = state is SignedIn;
+          if (state is SignedIn) _openQuickEntry();
         },
         child: AppLockGate(
           onSignOut: () => _signOut(context),

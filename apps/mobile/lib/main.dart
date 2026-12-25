@@ -17,6 +17,7 @@ import 'core/notification_import/notification_import_service.dart';
 import 'core/notification_import/notification_import_store.dart';
 import 'core/notification_import/notification_source.dart';
 import 'core/preferences/theme_mode_store.dart';
+import 'core/quick_entry/quick_entry_source.dart';
 import 'core/reminders/reminder_scheduler.dart';
 import 'core/reminders/reminder_store.dart';
 
@@ -62,6 +63,7 @@ Future<void> main() async {
               ),
             )
           : null,
+      quickEntry: Platform.isAndroid ? AndroidQuickEntrySource() : null,
       pushMessaging: pushMessaging,
       initialThemeMode: themeMode ?? ThemeMode.system,
       appLockStore: appLockStore,

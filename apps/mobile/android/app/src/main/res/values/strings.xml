@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_entry_new_expense">Nova despesa</string>
+    <string name="quick_entry_new_income">Nova receita</string>
+    <string name="quick_entry_expense_button">+ Despesa</string>
+    <string name="quick_entry_income_button">+ Receita</string>
+    <string name="quick_entry_widget_description">Lançar despesa ou receita sem abrir o resumo</string>
+</resources>

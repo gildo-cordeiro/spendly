@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="new_expense"
+        android:enabled="true"
+        android:icon="@drawable/quick_entry_shortcut_icon"
+        android:shortcutShortLabel="@string/quick_entry_new_expense">
+        <intent
+            android:action="app.spendly.action.NEW_EXPENSE"
+            android:targetClass="app.spendly.spendly.MainActivity"
+            android:targetPackage="app.spendly.spendly" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="new_income"
+        android:enabled="true"
+        android:icon="@drawable/quick_entry_shortcut_icon"
+        android:shortcutShortLabel="@string/quick_entry_new_income">
+        <intent
+            android:action="app.spendly.action.NEW_INCOME"
+            android:targetClass="app.spendly.spendly.MainActivity"
+            android:targetPackage="app.spendly.spendly" />
+    </shortcut>
+</shortcuts>
