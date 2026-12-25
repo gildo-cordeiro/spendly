@@ -23,6 +23,9 @@ em 2026-12-25.
 - **Compras:** próxima parcela pendente, parcelas pagas (contando as anteriores à primeira lançada), quanto falta pagar
   e o vencimento da última, da que acaba antes para a que acaba depois. A lista não depende de `months`.
 - Os clientes só exibem: totais, alívio e saldo restante vêm da API (regra 3 do projeto).
+- **App:** `InstallmentSchedulePage`, aberta pela folha da conta (junto de Cartões); o Resumo não muda. Período em 6
+  meses, 12 meses ou tudo; a barra escolhida mostra as parcelas do mês, separando as que acabam das que continuam.
+- **Web:** página `/parcelas` no menu, com os mesmos dados e uma tabela ordenável de todas as compras.
 - **MCP:** ferramenta `get_installment_schedule`, somente leitura, com os mesmos parâmetros.
 
 ## Consequências

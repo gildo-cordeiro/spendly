@@ -1,4 +1,4 @@
-import { CreditCard, HandCoins, LayoutDashboard, type LucideIcon, PiggyBank, Settings, TableProperties, Tags, Target, Users } from 'lucide-react'
+import { CalendarClock, CreditCard, HandCoins, LayoutDashboard, type LucideIcon, PiggyBank, Settings, TableProperties, Tags, Target, Users } from 'lucide-react'
 
 export type NavItem = { path: string; label: string; icon: LucideIcon; coupleOnly?: boolean }
 
@@ -7,6 +7,7 @@ export const navItems: NavItem[] = [
   { path: '/planilha', label: 'Planilha', icon: TableProperties },
   { path: '/categorias', label: 'Categorias', icon: Tags },
   { path: '/cartoes', label: 'Cartões', icon: CreditCard },
+  { path: '/parcelas', label: 'Parcelas', icon: CalendarClock },
   { path: '/planejamento', label: 'Planejamento', icon: Target },
   { path: '/metas', label: 'Metas', icon: PiggyBank },
   { path: '/conta-compartilhada', label: 'Conta compartilhada', icon: Users },

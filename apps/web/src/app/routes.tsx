@@ -12,6 +12,7 @@ import { CategoriesPage } from '../pages/categories/CategoriesPage'
 import { DashboardPage } from '../pages/dashboard/DashboardPage'
 import { ExpensesPage } from '../pages/expenses/ExpensesPage'
 import { GoalsPage } from '../pages/goals/GoalsPage'
+import { InstallmentSchedulePage } from '../pages/installments/InstallmentSchedulePage'
 import { SettingsPage } from '../pages/settings/SettingsPage'
 import { PlaceholderPage } from '../pages/PlaceholderPage'
 import { PlanningPage } from '../pages/planning/PlanningPage'
@@ -46,6 +47,10 @@ export const routes: RouteObject[] = [
       {
         path: 'cartoes',
         element: <CardsPage />,
+      },
+      {
+        path: 'parcelas',
+        element: <InstallmentSchedulePage />,
       },
       {
         path: 'planejamento',
