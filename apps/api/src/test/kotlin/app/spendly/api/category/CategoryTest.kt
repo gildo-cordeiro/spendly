@@ -280,7 +280,7 @@ class CategoryTest(
                 jsonPath("$.items[3].trend") { value("UP") }
                 jsonPath("$.items[3].changeBasisPoints") { value(2000) }
                 jsonPath("$.biggestIncrease.category.name") { value("Alimentação") }
-                jsonPath("$.biggestDecrease.category.name") { value("Lazer") }
+                jsonPath("$.biggestDecrease.category.name") { value("Transporte") }
             }
     }
 
