@@ -19,6 +19,9 @@ class ExpenseRepository {
 
   var coupleAvailable = false;
 
+  /// Os dois integrantes da conta compartilhada, para escolher quem pagou.
+  List<({String id, String name})> coupleMembers = const [];
+
   String get profile => _profile;
 
   void useProfile(String profile) {

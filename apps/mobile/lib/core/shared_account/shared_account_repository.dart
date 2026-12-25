@@ -2,6 +2,7 @@ import 'package:spendly_api/spendly_api.dart';
 
 import '../api/api_failure.dart';
 import '../auth/auth_repository.dart';
+import '../date/reference_month.dart';
 
 class SharedAccountRepository {
   SharedAccountRepository(this._auth);
@@ -84,5 +85,35 @@ class SharedAccountRepository {
   Future<void> leave() => _auth.authorized(
     (api, headers) =>
         api.getSharedAccountApi().leaveSharedAccount(headers: headers),
+  );
+
+  Future<Settlement> settlement(ReferenceMonth month) => _auth.authorized(
+    (api, headers) => api.getSettlementApi().getSettlement(
+      month: month.toApi(),
+      headers: headers,
+    ),
+  );
+
+  Future<void> updateSettlementSettings(SettlementSettingsRequest request) =>
+      _auth.authorized(
+        (api, headers) => api.getSettlementApi().updateSettlementSettings(
+          settlementSettingsRequest: request,
+          headers: headers,
+        ),
+      );
+
+  Future<void> addSettlementPayment(SettlementPaymentRequest request) =>
+      _auth.authorized(
+        (api, headers) => api.getSettlementApi().createSettlementPayment(
+          settlementPaymentRequest: request,
+          headers: headers,
+        ),
+      );
+
+  Future<void> removeSettlementPayment(String id) => _auth.authorized(
+    (api, headers) => api.getSettlementApi().deleteSettlementPayment(
+      id: id,
+      headers: headers,
+    ),
   );
 }

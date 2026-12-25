@@ -21,6 +21,7 @@ import '../../features/shared_account/no_couple_view.dart';
 import '../../features/shared_account/profile_cubit.dart';
 import '../../features/shared_account/profile_selector.dart';
 import '../../features/settings/settings_page.dart';
+import '../../features/settlement/settlement_page.dart';
 import '../../features/shared_account/shared_account_page.dart';
 import '../../features/summary/summary_page.dart';
 import '../../features/tasks/tasks_page.dart';
@@ -165,6 +166,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             onOpenCards: () => CardsPage.open(context),
             onOpenGoals: () => GoalsPage.open(context),
             onOpenSharedAccount: _openSharedAccount,
+            onOpenSettlement: profile.coupleActive
+                ? () => SettlementPage.open(context, month: _month)
+                : null,
             onOpenSettings: () => SettingsPage.open(
               context,
               notificationImport: widget.notificationImport,
