@@ -52,6 +52,10 @@ export interface ExpenseRequest {
      */
     installmentCount: number;
     /**
+     * Observação livre sobre a despesa. Vazia ou ausente remove a observação. Numa despesa fixa, vale para os lançamentos dos meses seguintes.
+     */
+    note?: string;
+    /**
      * Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
      */
     paymentMethod: ExpenseRequestPaymentMethodEnum;
@@ -132,6 +136,7 @@ export function ExpenseRequestFromJSONTyped(json: any, ignoreDiscriminator: bool
         'description': json['description'],
         'firstInstallmentNumber': json['firstInstallmentNumber'] == null ? undefined : json['firstInstallmentNumber'],
         'installmentCount': json['installmentCount'],
+        'note': json['note'] == null ? undefined : json['note'],
         'paymentMethod': json['paymentMethod'],
         'recurring': json['recurring'] == null ? undefined : json['recurring'],
         'recurringScope': json['recurringScope'] == null ? undefined : json['recurringScope'],
@@ -158,6 +163,7 @@ export function ExpenseRequestToJSONTyped(value?: ExpenseRequest | null, ignoreD
         'description': value['description'],
         'firstInstallmentNumber': value['firstInstallmentNumber'],
         'installmentCount': value['installmentCount'],
+        'note': value['note'],
         'paymentMethod': value['paymentMethod'],
         'recurring': value['recurring'],
         'recurringScope': value['recurringScope'],

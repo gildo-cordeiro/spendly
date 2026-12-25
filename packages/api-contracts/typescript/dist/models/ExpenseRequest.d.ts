@@ -48,6 +48,10 @@ export interface ExpenseRequest {
      */
     installmentCount: number;
     /**
+     * Observação livre sobre a despesa. Vazia ou ausente remove a observação. Numa despesa fixa, vale para os lançamentos dos meses seguintes.
+     */
+    note?: string;
+    /**
      * Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
      */
     paymentMethod: ExpenseRequestPaymentMethodEnum;

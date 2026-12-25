@@ -3388,6 +3388,9 @@ components:
           description: Parcelas em ordem; compra à vista tem uma só
           items:
             $ref: "#/components/schemas/Installment"
+        note:
+          type: string
+          description: Observação livre; ausente quando não há
         paymentMethod:
           type: string
           description: "Forma de pagamento: crédito, débito, PIX, dinheiro ou outros"
@@ -3493,6 +3496,13 @@ components:
           example: 1
           maximum: 60
           minimum: 1
+        note:
+          type: string
+          description: "Observação livre sobre a despesa. Vazia ou ausente remove\
+            \ a observação. Numa despesa fixa, vale para os lançamentos dos meses\
+            \ seguintes."
+          maxLength: 500
+          minLength: 0
         paymentMethod:
           type: string
           description: "Forma de pagamento: crédito, débito, PIX, dinheiro ou outros"

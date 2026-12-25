@@ -159,6 +159,28 @@ describe('planilha de despesas', () => {
     expect(screen.getByRole('button', { name: 'Próxima' })).toHaveProperty('disabled', true)
   })
 
+  it('envia a observação digitada e mostra a observação na linha da despesa', async () => {
+    const gateway = renderPage(
+      fakeExpensesGateway({
+        listExpenses: vi.fn(async () => [
+          monthly(expense({ id: 'e-note', description: 'Petlove Saúde', note: 'Renovar em dezembro' })),
+        ]),
+      }),
+    )
+    expect(await screen.findByText('Renovar em dezembro')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Nova despesa' }))
+    const form = await screen.findByRole('form', { name: 'Nova despesa' })
+    fireEvent.change(within(form).getByLabelText('Descrição'), { target: { value: 'Mercado' } })
+    fireEvent.change(within(form).getByLabelText('Valor total'), { target: { value: '5000' } })
+    await chooseOption(within(form).getByLabelText('Categoria'), food.id)
+    await chooseOption(within(form).getByLabelText('Forma de pagamento'), 'PIX')
+    fireEvent.change(within(form).getByLabelText('Observação (opcional)'), { target: { value: '  Feira do mês  ' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
+
+    await waitFor(() => expect(gateway.createExpense).toHaveBeenCalledWith(expect.objectContaining({ note: 'Feira do mês' })))
+  })
+
   it('valida e cadastra uma despesa parcelada', async () => {
     const gateway = renderPage()
     await table()
@@ -189,6 +211,7 @@ describe('planilha de despesas', () => {
       installmentCount: 10,
       amountType: 'TOTAL',
       recurring: false,
+      note: '',
     })
     expect(screen.queryByRole('form', { name: 'Nova despesa' })).toBeNull()
     await waitFor(() => expect(gateway.listExpenses).toHaveBeenCalledTimes(2))
@@ -353,6 +376,7 @@ describe('planilha de despesas', () => {
       installmentCount: 3,
       amountType: 'TOTAL',
       recurring: false,
+      note: '',
     })
   })
 

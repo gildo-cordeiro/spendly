@@ -89,6 +89,10 @@ export interface Expense {
      */
     installments: Array<Installment>;
     /**
+     * Observação livre; ausente quando não há
+     */
+    note?: string;
+    /**
      * Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
      */
     paymentMethod: ExpensePaymentMethodEnum;
@@ -159,6 +163,7 @@ export function ExpenseFromJSONTyped(json: any, ignoreDiscriminator: boolean): E
         'id': json['id'],
         'installmentCount': json['installmentCount'],
         'installments': ((json['installments'] as Array<any>).map(InstallmentFromJSON)),
+        'note': json['note'] == null ? undefined : json['note'],
         'paymentMethod': json['paymentMethod'],
         'recurring': json['recurring'],
         'recurringUntil': json['recurringUntil'] == null ? undefined : json['recurringUntil'],
@@ -187,6 +192,7 @@ export function ExpenseToJSONTyped(value?: Expense | null, ignoreDiscriminator: 
         'id': value['id'],
         'installmentCount': value['installmentCount'],
         'installments': ((value['installments'] as Array<any>).map(InstallmentToJSON)),
+        'note': value['note'],
         'paymentMethod': value['paymentMethod'],
         'recurring': value['recurring'],
         'recurringUntil': value['recurringUntil'],
