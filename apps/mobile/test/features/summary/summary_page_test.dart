@@ -119,7 +119,10 @@ void main() {
     expect(find.text('TETO DE GASTOS'), findsOneWidget);
     expect(find.text('Controlado'), findsOneWidget);
     expect(find.text('R\$ 2.350,00 restantes'), findsOneWidget);
-    expect(find.text('41,25% utilizado'), findsOneWidget);
+    expect(find.text('41,25% do teto'), findsOneWidget);
+    expect(find.text('Saldo do mês'), findsOneWidget);
+    expect(find.text('R\$ 4.570,10'), findsOneWidget);
+    expect(find.text('Sobraram R\$ 4.570,10 no mês'), findsOneWidget);
     expect(find.text('RECEITAS'), findsOneWidget);
     expect(find.text('R\$ 5.000,00'), findsOneWidget);
   });
@@ -154,7 +157,42 @@ void main() {
     await pumpSummary(tester);
 
     expect(find.text('Acima do teto'), findsOneWidget);
-    expect(find.text('Acima em R\$ 500,00'), findsOneWidget);
-    expect(find.text('150% utilizado'), findsOneWidget);
+    expect(find.text('Passou R\$ 500,00 do teto'), findsOneWidget);
+    expect(find.text('150% do teto'), findsOneWidget);
+  });
+
+  testWidgets('saldo do mês negativo mostra o que faltou para fechar', (
+    tester,
+  ) async {
+    api.on(
+      summary,
+      (_) => (
+        200,
+        summaryJson(
+          incomeCents: 847257,
+          availableBalanceCents: -29500,
+          budget: budgetStatusJson(
+            amountCents: 677806,
+            balanceCents: -198951,
+            usedBasisPoints: 12935,
+          ),
+        ),
+      ),
+    );
+
+    await pumpSummary(tester);
+
+    expect(find.text('−R\$ 295,00'), findsOneWidget);
+    expect(find.text('Faltaram R\$ 295,00 para fechar o mês'), findsOneWidget);
+    expect(find.text('Passou R\$ 1.989,51 do teto'), findsOneWidget);
+  });
+
+  testWidgets('sem saldo do mês o card não mostra o rodapé', (tester) async {
+    api.on(summary, (_) => (200, summaryJson(budget: budgetStatusJson())));
+
+    await pumpSummary(tester);
+
+    expect(find.text('TETO DE GASTOS'), findsOneWidget);
+    expect(find.text('Saldo do mês'), findsNothing);
   });
 }

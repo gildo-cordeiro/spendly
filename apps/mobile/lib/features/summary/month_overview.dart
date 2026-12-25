@@ -55,13 +55,15 @@ class BudgetOverviewCard extends StatelessWidget {
     final color = exceeded ? palette.danger : palette.success;
     final used = formatShare(budget.usedBasisPoints);
     final remaining = exceeded
-        ? 'Acima em ${formatBrl(-budget.balanceCents)}'
+        ? 'Passou ${formatBrl(-budget.balanceCents)} do teto'
         : '${formatBrl(budget.balanceCents)} restantes';
+    final monthBalance = summary.availableBalanceCents;
     final status = exceeded ? 'Acima do teto' : 'Controlado';
     return Semantics(
       label:
           'Teto de gastos, $status: $spent de ${formatBrl(budget.amountCents)} '
-          'de teto, $used utilizado, $remaining',
+          'de teto, $used do teto, $remaining'
+          '${monthBalance == null ? '' : ', ${_monthBalanceText(monthBalance)}'}',
       excludeSemantics: true,
       child: SpendlyCard(
         child: Column(
@@ -106,7 +108,7 @@ class BudgetOverviewCard extends StatelessWidget {
               ),
             ),
             Text(
-              'Gastos de ${formatBrl(budget.amountCents)} de teto',
+              'gastos · teto de ${formatBrl(budget.amountCents)}',
               style: muted,
             ),
             const SizedBox(height: SpendlySpacing.md),
@@ -122,7 +124,7 @@ class BudgetOverviewCard extends StatelessWidget {
             const SizedBox(height: SpendlySpacing.xs),
             Row(
               children: [
-                Expanded(child: Text('$used utilizado', style: muted)),
+                Expanded(child: Text('$used do teto', style: muted)),
                 Text(
                   remaining,
                   style: textTheme.bodySmall?.copyWith(
@@ -132,9 +134,63 @@ class BudgetOverviewCard extends StatelessWidget {
                 ),
               ],
             ),
+            const SizedBox(height: SpendlySpacing.xs),
+            Text('Teto = necessidades + desejos do planejamento', style: muted),
+            if (monthBalance != null) ...[
+              const Divider(height: SpendlySpacing.xl),
+              _MonthBalance(balanceCents: monthBalance),
+            ],
           ],
         ),
       ),
+    );
+  }
+}
+
+String _monthBalanceText(int balanceCents) => balanceCents < 0
+    ? 'Faltaram ${formatBrl(-balanceCents)} para fechar o mês'
+    : 'Sobraram ${formatBrl(balanceCents)} no mês';
+
+class _MonthBalance extends StatelessWidget {
+  const _MonthBalance({required this.balanceCents});
+
+  final int balanceCents;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final palette = context.palette;
+    final muted = textTheme.bodySmall?.copyWith(color: palette.textSecondary);
+    final color = balanceCents < 0 ? palette.danger : palette.success;
+    final value = balanceCents < 0
+        ? '−${formatBrl(-balanceCents)}'
+        : formatBrl(balanceCents);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Saldo do mês', style: textTheme.bodyMedium),
+                  Text('receitas − despesas', style: muted),
+                ],
+              ),
+            ),
+            Text(
+              value,
+              style: textTheme.titleLarge?.copyWith(
+                color: color,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: SpendlySpacing.xs),
+        Text(_monthBalanceText(balanceCents), style: muted),
+      ],
     );
   }
 }
