@@ -3,6 +3,10 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/app_lock/app_lock_settings.dart';
+import '../core/app_lock/app_lock_store.dart';
+import '../core/app_lock/device_authenticator.dart';
+import '../core/app_lock/screen_protection.dart';
 import '../core/auth/auth_repository.dart';
 import '../core/couple_alerts/couple_alerts_repository.dart';
 import '../core/couple_alerts/couple_alerts_service.dart';
@@ -18,6 +22,8 @@ import '../core/reminders/reminder_store.dart';
 import '../features/expenses/expense_form_page.dart';
 import '../features/expenses/expense_labels.dart' show defaultExpenseDate;
 import '../features/incomes/income_form_page.dart';
+import '../features/app_lock/app_lock_cubit.dart';
+import '../features/app_lock/app_lock_gate.dart';
 import '../features/auth/login_page.dart';
 import '../features/notification_import/notification_import_page.dart';
 import '../features/auth/session_cubit.dart';
@@ -38,6 +44,10 @@ class SpendlyApp extends StatelessWidget {
     this.quickEntry,
     this.pushMessaging = const UnavailablePushMessaging(),
     this.initialThemeMode = ThemeMode.system,
+    this.appLockStore,
+    this.deviceAuthenticator = const UnavailableDeviceAuthenticator(),
+    this.screenProtection = const NoScreenProtection(),
+    this.initialAppLock = const AppLockSettings(),
     super.key,
   });
 
@@ -50,6 +60,10 @@ class SpendlyApp extends StatelessWidget {
   final QuickEntrySource? quickEntry;
   final PushMessaging pushMessaging;
   final ThemeMode initialThemeMode;
+  final AppLockStore? appLockStore;
+  final DeviceAuthenticator deviceAuthenticator;
+  final ScreenProtection screenProtection;
+  final AppLockSettings initialAppLock;
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +94,14 @@ class SpendlyApp extends StatelessWidget {
           BlocProvider(create: (_) => SessionCubit(authRepository)..restore()),
           BlocProvider(
             create: (_) => ThemeModeCubit(themeModeStore, initialThemeMode),
+          ),
+          BlocProvider(
+            create: (_) => AppLockCubit(
+              store: appLockStore ?? MemoryAppLockStore(),
+              authenticator: deviceAuthenticator,
+              screenProtection: screenProtection,
+              initial: initialAppLock,
+            ),
           ),
         ],
         child: _SpendlyView(
@@ -248,6 +270,17 @@ class _SpendlyViewState extends State<_SpendlyView> {
     );
   }
 
+  void _signOut(BuildContext context) {
+    final alerts = context.read<CoupleAlertsService>();
+    final session = context.read<SessionCubit>();
+    unawaited(
+      alerts
+          .disconnect()
+          .timeout(const Duration(seconds: 3), onTimeout: () {})
+          .then((_) => session.signOut()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -281,7 +314,10 @@ class _SpendlyViewState extends State<_SpendlyView> {
           _wasSignedIn = state is SignedIn;
           if (state is SignedIn) _openQuickEntry();
         },
-        child: child,
+        child: AppLockGate(
+          onSignOut: () => _signOut(context),
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
       home: BlocBuilder<SessionCubit, SessionState>(
         builder: (context, state) => switch (state) {
@@ -305,16 +341,7 @@ class _SpendlyViewState extends State<_SpendlyView> {
               child: HomeShell(
                 initialMonth: widget.initialMonth,
                 user: user,
-                onSignOut: () {
-                  final alerts = context.read<CoupleAlertsService>();
-                  final session = context.read<SessionCubit>();
-                  unawaited(
-                    alerts
-                        .disconnect()
-                        .timeout(const Duration(seconds: 3), onTimeout: () {})
-                        .then((_) => session.signOut()),
-                  );
-                },
+                onSignOut: () => _signOut(context),
                 notificationImport: widget.notificationImport,
               ),
             ),

@@ -26,6 +26,14 @@ import { formatBrl } from "../../lib/money";
 import { type Profile, ProfileContext } from "../../profile/profileContext";
 import { formatReferenceMonth } from "../../lib/referenceMonth";
 import { useDocumentTitle } from "../auth/useDocumentTitle";
+import { BulkBar, BulkCategoryModal, BulkDeleteModal } from "./BulkBar";
+import {
+  type BulkResult,
+  changeCategory,
+  deleteMany,
+  hasPaidInstallment,
+  setPaid,
+} from "./bulkActions";
 import { ExpenseForm } from "./ExpenseForm";
 import {
   isPaymentMethod,
@@ -62,6 +70,15 @@ function useProfileOrDefault() {
     profile: state?.profile ?? "PERSONAL",
     account: state?.account ?? null,
   };
+}
+
+type BulkDialog = "category" | "delete";
+
+function bulkMessage(result: BulkResult, verb: string): string {
+  const parts = [`${result.done} ${verb}`];
+  if (result.skipped > 0)
+    parts.push(`${result.skipped} já estavam assim ou não puderam mudar`);
+  return `${parts.join("; ")}.`;
 }
 
 type Editing = { mode: "create" } | { mode: "edit"; row: MonthlyExpense };
@@ -105,6 +122,10 @@ export function ExpensesPage() {
   const [notice, setNotice] = useState<string>();
   const [actionError, setActionError] = useState<string>();
   const [busyRow, setBusyRow] = useState<string>();
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [bulkDialog, setBulkDialog] = useState<BulkDialog>();
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkFailures, setBulkFailures] = useState<string[]>([]);
   const [focusRequest, setFocusRequest] = useState(0);
   const returnFocus = useRef<HTMLElement | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -139,6 +160,10 @@ export function ExpensesPage() {
     (currentPage - 1) * pageSize,
     currentPage * pageSize,
   );
+  const selectedVisible = visible.filter((row) => selected.has(rowKey(row)));
+  const selectedRows = selectedVisible;
+  const allSelected =
+    visible.length > 0 && selectedVisible.length === visible.length;
   const filtered =
     search.trim() !== "" ||
     status !== "" ||
@@ -187,6 +212,7 @@ export function ExpensesPage() {
 
   function refresh(message: string) {
     setNotice(message);
+    setBulkFailures([]);
     setActionError(undefined);
     expenses.reload();
     summary.reload();
@@ -243,6 +269,46 @@ export function ExpensesPage() {
     }
   }
 
+  function toggleRow(row: MonthlyExpense) {
+    setSelected((current) => {
+      const next = new Set(current);
+      const key = rowKey(row);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }
+
+  function toggleAll() {
+    setSelected((current) => {
+      const next = new Set(current);
+      for (const row of visible) {
+        if (allSelected) next.delete(rowKey(row));
+        else next.add(rowKey(row));
+      }
+      return next;
+    });
+  }
+
+  async function runBulk(
+    action: () => Promise<BulkResult>,
+    verb: string,
+  ) {
+    setBulkDialog(undefined);
+    setBulkBusy(true);
+    setNotice(undefined);
+    setActionError(undefined);
+    setBulkFailures([]);
+    try {
+      const result = await action();
+      refresh(bulkMessage(result, verb));
+      setBulkFailures(result.failures);
+      setSelected(new Set(result.failedKeys));
+    } finally {
+      setBulkBusy(false);
+    }
+  }
+
   function column(
     key: SortKey,
     header: string,
@@ -262,6 +328,32 @@ export function ExpensesPage() {
   }
 
   const columns: TableColumn<MonthlyExpense>[] = [
+    {
+      key: "select",
+      header: "Selecionar",
+      headerContent: (
+        <input
+          type="checkbox"
+          className="size-4 cursor-pointer accent-primary"
+          aria-label="Selecionar todas as despesas listadas"
+          checked={allSelected}
+          ref={(input) => {
+            if (input)
+              input.indeterminate = !allSelected && selectedVisible.length > 0;
+          }}
+          onChange={toggleAll}
+        />
+      ),
+      render: (row) => (
+        <input
+          type="checkbox"
+          className="size-4 max-sm:size-6 cursor-pointer accent-primary"
+          aria-label={`Selecionar ${row.expense.description}`}
+          checked={selected.has(rowKey(row))}
+          onChange={() => toggleRow(row)}
+        />
+      ),
+    },
     column("date", "Data", (row) => formatDate(row.expense.date)),
     column("description", "Descrição", (row) => (
       <span className="font-medium">{row.expense.description}</span>
@@ -468,6 +560,53 @@ export function ExpensesPage() {
             </p>
           )}
         </DetailsModal>
+      )}
+
+      {selectedRows.length > 0 && (
+        <BulkBar
+          rows={selectedRows}
+          busy={bulkBusy}
+          onChangeCategory={() => setBulkDialog("category")}
+          onPay={(paid) =>
+            void runBulk(
+              () => setPaid(gateway, selectedRows, paid),
+              paid ? "marcadas como pagas" : "marcadas como pendentes",
+            )
+          }
+          onDelete={() => setBulkDialog("delete")}
+          onClear={() => setSelected(new Set())}
+        />
+      )}
+
+      {bulkFailures.length > 0 && (
+        <Alert tone="error">
+          Algumas despesas não foram alteradas: {bulkFailures.join(" · ")}
+        </Alert>
+      )}
+
+      {bulkDialog === "category" && categories.data && (
+        <BulkCategoryModal
+          count={selectedRows.length}
+          categories={categories.data}
+          onClose={() => setBulkDialog(undefined)}
+          onApply={(categoryId) =>
+            void runBulk(
+              () => changeCategory(gateway, selectedRows, categoryId),
+              "com categoria trocada",
+            )
+          }
+        />
+      )}
+
+      {bulkDialog === "delete" && (
+        <BulkDeleteModal
+          rows={selectedRows}
+          blocked={selectedRows.filter(hasPaidInstallment).length}
+          onClose={() => setBulkDialog(undefined)}
+          onConfirm={() =>
+            void runBulk(() => deleteMany(gateway, selectedRows), "excluídas")
+          }
+        />
       )}
 
       {moving && (
@@ -680,6 +819,7 @@ export function ExpensesPage() {
               columns={columns}
               rows={pageRows}
               rowKey={rowKey}
+              isSelected={(row) => selected.has(rowKey(row))}
               emptyMessage={
                 filtered
                   ? "Nenhuma despesa com esses filtros."

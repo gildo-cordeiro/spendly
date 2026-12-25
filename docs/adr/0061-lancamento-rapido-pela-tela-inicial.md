@@ -1,8 +1,8 @@
-# 0056. Lançamento rápido pela tela inicial do celular
+# 0061. Lançamento rápido pela tela inicial do celular
 
 - Status: aceito
 - Data: 2026-12-25
-- Complementa: [0024](0024-lembretes-locais-no-app.md)
+- Complementa: [0024](0024-lembretes-locais-no-app.md), [0060](0060-trava-do-app-por-biometria-ou-pin.md)
 
 ## Contexto
 
@@ -23,6 +23,5 @@ caminho direto a partir da tela inicial do celular. O Gildo aprovou o desenho em
 
 ## Consequências
 
-- Com a trava por biometria ligada, o formulário só pode aparecer depois do desbloqueio: a trava fica por cima do app
-  e o pedido do widget fica aguardando até ela liberar.
+- Com a trava ligada (ADR 0060), o formulário abre por baixo da tela de trava e só aparece depois do desbloqueio.
 - Só Android; iOS e web não têm equivalente.

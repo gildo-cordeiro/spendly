@@ -6,7 +6,7 @@ import { AuthProvider } from '../../auth/AuthProvider'
 import { ProfileContext, type ProfileState } from '../../profile/profileContext'
 import { signedInSession } from '../../test/fakeAuth'
 import { expense, fakeExpensesGateway, food, monthly, nubank, summary, tvInstallments } from '../../test/fakeExpenses'
-import { ExpensesGatewayContext } from './expensesGateway'
+import { ExpensesGatewayContext, type ExpensesGateway } from './expensesGateway'
 import { ExpensesPage, pageSize } from './ExpensesPage'
 import { chooseOption } from '../../test/select'
 
@@ -30,7 +30,7 @@ function descriptions() {
   return screen
     .getAllByRole('row')
     .slice(1)
-    .map((row) => within(row).getAllByRole('cell')[1]?.textContent)
+    .map((row) => within(row).getAllByRole('cell')[2]?.textContent)
 }
 
 describe('planilha de despesas', () => {
@@ -41,6 +41,7 @@ describe('planilha de despesas', () => {
 
     expect(gateway.listExpenses).toHaveBeenCalledWith('2026-12', {})
     expect(within(grid).getAllByRole('columnheader').map((th) => th.textContent?.replace(/[↑↓↕]/g, ''))).toEqual([
+      '',
       'Data',
       'Descrição',
       'Categoria',
@@ -53,7 +54,8 @@ describe('planilha de despesas', () => {
       'Ações',
     ])
     const tv = within(grid).getByRole('cell', { name: 'Televisão' }).closest('tr')
-    expect(tv && within(tv).getAllByRole('cell').map((cell) => cell.textContent?.replace(/\s+/g, ' ')).slice(0, 10)).toEqual([
+    expect(tv && within(tv).getAllByRole('cell').map((cell) => cell.textContent?.replace(/\s+/g, ' ')).slice(0, 11)).toEqual([
+      '',
       '20/10/2026',
       'Televisão',
       'Transporte',
@@ -530,6 +532,114 @@ function renderWithProfile(gateway: ReturnType<typeof fakeExpensesGateway>, stat
     </AuthProvider>,
   )
 }
+
+describe('edição em lote', () => {
+  const second = expense({ id: 'e-3', description: 'Padaria',
+    amountCents: 3280,
+    installments: [{ number: 1, amountCents: 3280, dueDate: new Date(2026, 11, 5), paid: false }],
+  })
+
+  function lotGateway() {
+    return fakeExpensesGateway({
+      listExpenses: vi.fn(async () => [monthly(expense()), monthly(second), monthly(tvInstallments, 3)]),
+    })
+  }
+
+  async function select(...names: string[]) {
+    await table()
+    for (const name of names) fireEvent.click(screen.getByRole('checkbox', { name: `Selecionar ${name}` }))
+  }
+
+  it('mostra a barra com a contagem só com despesas marcadas', async () => {
+    renderPage(lotGateway())
+    await table()
+    expect(screen.queryByRole('region', { name: 'Ações em lote' })).toBeNull()
+
+    await select('Mercado', 'Padaria')
+
+    const bar = screen.getByRole('region', { name: 'Ações em lote' })
+    expect(within(bar).getByText(/2 selecionadas/)).toBeTruthy()
+    fireEvent.click(within(bar).getByRole('button', { name: 'Limpar' }))
+    expect(screen.queryByRole('region', { name: 'Ações em lote' })).toBeNull()
+  })
+
+  it('a seleção só vale para as despesas que continuam listadas', async () => {
+    renderPage(lotGateway())
+    await select('Mercado', 'Padaria')
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar' }), { target: { value: 'Padaria' } })
+
+    const bar = screen.getByRole('region', { name: 'Ações em lote' })
+    expect(within(bar).getByText('1 selecionada')).toBeTruthy()
+  })
+
+  it('seleciona todas as listadas pelo cabeçalho', async () => {
+    renderPage(lotGateway())
+    await table()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Selecionar todas as despesas listadas' }))
+    expect(within(screen.getByRole('region', { name: 'Ações em lote' })).getByText(/3 selecionadas/)).toBeTruthy()
+  })
+
+  it('troca a categoria mantendo valor, data e parcelas, inclusive com parcela paga', async () => {
+    const gateway = renderPage(lotGateway())
+    await select('Mercado', 'Televisão')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Trocar categoria' }))
+    const dialog = await screen.findByRole('dialog')
+    await chooseOption(within(dialog).getByRole("combobox", { name: "Nova categoria" }), "c-transport")
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Aplicar' }))
+
+    await waitFor(() => expect(gateway.updateExpense).toHaveBeenCalledTimes(1))
+    expect(gateway.updateExpense).toHaveBeenCalledWith(
+      'e-1',
+      expect.objectContaining({ categoryId: 'c-transport', amountCents: 23450, installmentCount: 1 }),
+    )
+    expect(await screen.findByText(/1 com categoria trocada; 1 já estavam/)).toBeTruthy()
+  })
+
+  it('marca as selecionadas como pagas e pula as que já estão', async () => {
+    const gateway = renderPage(lotGateway())
+    await select('Mercado', 'Padaria')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Marcar como paga' }))
+
+    await waitFor(() => expect(gateway.payInstallment).toHaveBeenCalledTimes(2))
+    expect(gateway.payInstallment).toHaveBeenCalledWith('e-1', 1)
+    expect(gateway.payInstallment).toHaveBeenCalledWith('e-3', 1)
+    expect(await screen.findByText('2 marcadas como pagas.')).toBeTruthy()
+  })
+
+  it('exclui com confirmação e não apaga despesa com parcela paga', async () => {
+    const gateway = renderPage(lotGateway())
+    await select('Mercado', 'Televisão')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Excluir' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText(/1 despesa tem parcela paga/)).toBeTruthy()
+    expect(gateway.deleteExpense).not.toHaveBeenCalled()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Excluir' }))
+
+    await waitFor(() => expect(gateway.deleteExpense).toHaveBeenCalledTimes(1))
+    expect(gateway.deleteExpense).toHaveBeenCalledWith('e-1')
+  })
+
+  it('lista as que falharam sem desfazer as outras', async () => {
+    const gateway = renderPage(
+      fakeExpensesGateway({
+        listExpenses: vi.fn(async () => [monthly(expense()), monthly(second)]),
+        payInstallment: vi
+          .fn<ExpensesGateway['payInstallment']>()
+          .mockRejectedValueOnce(new Error('falhou'))
+          .mockResolvedValue(expense()),
+      }),
+    )
+    await select('Mercado', 'Padaria')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Marcar como paga' }))
+
+    await waitFor(() => expect(gateway.payInstallment).toHaveBeenCalledTimes(2))
+    expect(await screen.findByText(/Algumas despesas não foram alteradas: Mercado/)).toBeTruthy()
+  })
+})
 
 describe('perfil da despesa', () => {
   it('move a despesa para o outro perfil e recarrega a planilha', async () => {
