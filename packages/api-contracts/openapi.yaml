@@ -3498,9 +3498,9 @@ components:
           minimum: 1
         note:
           type: string
-          description: "Observação livre sobre a despesa. Vazia ou ausente remove\
-            \ a observação. Numa despesa fixa, vale para os lançamentos dos meses\
-            \ seguintes."
+          description: "Observação livre sobre a despesa. Ausente mantém a observaç\
+            ão atual; vazia remove. Numa despesa fixa, vale para os lançamentos dos\
+            \ meses seguintes."
           maxLength: 500
           minLength: 0
         paymentMethod:
