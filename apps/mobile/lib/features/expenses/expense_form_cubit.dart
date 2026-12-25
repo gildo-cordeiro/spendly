@@ -61,6 +61,7 @@ class ExpenseFormCubit extends Cubit<ExpenseFormState>
     'installmentCount',
     'firstInstallmentNumber',
     'cardId',
+    'note',
   };
 
   final ExpenseRepository _repository;

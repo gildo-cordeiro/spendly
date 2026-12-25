@@ -87,6 +87,12 @@ data class ExpenseRequest(
         pattern = "^\\d{4}-\\d{2}$",
     )
     val recurringUntil: YearMonth? = null,
+    @field:Size(max = 500)
+    @field:Schema(
+        description = "Observação livre sobre a despesa. Ausente mantém a observação atual; vazia remove. Numa despesa fixa, " +
+            "vale para os lançamentos dos meses seguintes.",
+    )
+    val note: String? = null,
 ) {
     fun toDetails() = ExpenseDetails(
         description!!.trim(),
@@ -100,6 +106,7 @@ data class ExpenseRequest(
         recurringScope,
         firstInstallmentNumber ?: 1,
         recurringUntil,
+        note?.trim(),
     )
 
     private fun totalCents(): Long {
@@ -132,6 +139,7 @@ data class ExpenseAuthorResponse(val id: UUID, val name: String)
 data class ExpenseResponse(
     val id: UUID,
     val description: String,
+    @field:Schema(description = "Observação livre; ausente quando não há") val note: String?,
     @field:Schema(description = "Valor total da compra em centavos") val amountCents: Long,
     val category: CategoryResponse,
     val paymentMethod: PaymentMethod,

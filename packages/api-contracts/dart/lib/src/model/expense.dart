@@ -27,6 +27,7 @@ part 'expense.g.dart';
 /// * [id] 
 /// * [installmentCount] 
 /// * [installments] - Parcelas em ordem; compra à vista tem uma só
+/// * [note] - Observação livre; ausente quando não há
 /// * [paymentMethod] - Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
 /// * [recurring] - Despesa fixa, que se repete todo mês
 /// * [recurringUntil] - Mês (AAAA-MM) da última cobrança da despesa fixa; ausente quando não tem fim
@@ -66,6 +67,10 @@ abstract class Expense implements Built<Expense, ExpenseBuilder> {
   /// Parcelas em ordem; compra à vista tem uma só
   @BuiltValueField(wireName: r'installments')
   BuiltList<Installment> get installments;
+
+  /// Observação livre; ausente quando não há
+  @BuiltValueField(wireName: r'note')
+  String? get note;
 
   /// Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
   @BuiltValueField(wireName: r'paymentMethod')
@@ -158,6 +163,13 @@ class _$ExpenseSerializer implements PrimitiveSerializer<Expense> {
       object.installments,
       specifiedType: const FullType(BuiltList, [FullType(Installment)]),
     );
+    if (object.note != null) {
+      yield r'note';
+      yield serializers.serialize(
+        object.note,
+        specifiedType: const FullType(String),
+      );
+    }
     yield r'paymentMethod';
     yield serializers.serialize(
       object.paymentMethod,
@@ -273,6 +285,14 @@ class _$ExpenseSerializer implements PrimitiveSerializer<Expense> {
             specifiedType: const FullType(BuiltList, [FullType(Installment)]),
           ) as BuiltList<Installment>;
           result.installments.replace(valueDes);
+          break;
+        case r'note':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.note = valueDes;
           break;
         case r'paymentMethod':
           final valueDes = serializers.deserialize(

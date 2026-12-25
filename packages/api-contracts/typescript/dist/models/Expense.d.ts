@@ -60,6 +60,10 @@ export interface Expense {
      */
     installments: Array<Installment>;
     /**
+     * Observação livre; ausente quando não há
+     */
+    note?: string;
+    /**
      * Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
      */
     paymentMethod: ExpensePaymentMethodEnum;

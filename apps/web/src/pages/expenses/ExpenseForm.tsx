@@ -2,7 +2,7 @@ import type { Card, Category, Expense, ExpenseRequest } from '@spendly/api-clien
 import { type FormEvent, use, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError, failureMessages } from '../../api/apiFailure'
-import { Alert, Button, MoneyInput, Select, Switch, TextInput } from '../../components/ui'
+import { Alert, Button, MoneyInput, Select, Switch, TextArea, TextInput } from '../../components/ui'
 import { useModalBusy } from '../../components/ui/modalBusy'
 import { fromIsoDate, toIsoDate } from '../../lib/dates'
 import { ProfileContext } from '../../profile/profileContext'
@@ -12,6 +12,7 @@ import { cardLabel } from '../cards/cardLabels'
 import { isPaymentMethod, paymentMethodOptions } from './expenseLabels'
 
 const maxDescription = 120
+const maxNote = 500
 const maxAmountCents = 100_000_000_000
 const maxInstallments = 60
 
@@ -40,6 +41,7 @@ const fieldNames = [
   'installmentCount',
   'firstInstallmentNumber',
   'cardId',
+  'note',
 ] as const
 
 type FieldName = (typeof fieldNames)[number]
@@ -57,6 +59,7 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
   const [cardId, setCardId] = useState(expense?.card?.id ?? '')
   const [recurring, setRecurring] = useState(expense?.recurring ?? false)
   const [recurringUntil, setRecurringUntil] = useState(expense?.recurringUntil ?? '')
+  const [note, setNote] = useState(expense?.note ?? '')
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string>()
   const [submitting, setSubmitting] = useState(false)
@@ -96,6 +99,7 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
     const found: FieldErrors = {}
     if (description.trim() === '') found.description = 'Informe a descrição.'
     else if (description.trim().length > maxDescription) found.description = `Use até ${maxDescription} caracteres.`
+    if (note.trim().length > maxNote) found.note = `Use até ${maxNote} caracteres.`
     if (amountCents === null || amountCents <= 0) found.amountCents = 'Informe um valor maior que zero.'
     else if (amountCents > maxAmountCents) found.amountCents = 'Valor acima do limite permitido.'
     if (categoryId === '') found.categoryId = 'Escolha a categoria.'
@@ -135,6 +139,7 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
       recurring,
       recurringUntil: recurring && recurringUntil !== '' ? recurringUntil : undefined,
       cardId: usesCard && cardId !== '' ? cardId : undefined,
+      note: note.trim(),
     }
     if (expense?.recurring && recurring) {
       setPending(request)
@@ -301,6 +306,15 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
           </>
         )}
       </div>
+      <TextArea
+        label="Observação (opcional)"
+        placeholder="Ex.: Plano anual do Thor, renovar em dezembro"
+        value={note}
+        maxLength={maxNote}
+        onChange={(event) => setNote(event.target.value)}
+        error={errors.note}
+        hint={`${note.length} / ${maxNote}`}
+      />
       <Switch
         bordered
         label="Despesa fixa"
