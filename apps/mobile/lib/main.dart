@@ -5,6 +5,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
 import 'core/api/api_client.dart';
+import 'core/app_lock/app_lock_settings.dart';
+import 'core/app_lock/app_lock_store.dart';
+import 'core/app_lock/device_authenticator.dart';
+import 'core/app_lock/screen_protection.dart';
 import 'core/auth/auth_repository.dart';
 import 'core/auth/refresh_token_store.dart';
 import 'core/couple_alerts/push_messaging.dart';
@@ -20,6 +24,10 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final themeModeStore = PreferencesThemeModeStore();
   final themeMode = await themeModeStore.read().catchError((_) => null);
+  final appLockStore = PreferencesAppLockStore();
+  final appLock = await appLockStore.read().catchError(
+    (_) => const AppLockSettings(),
+  );
   final reminderStore = PreferencesReminderStore();
   final reminderScheduler = LocalNotificationsScheduler();
   await reminderStore
@@ -56,6 +64,10 @@ Future<void> main() async {
           : null,
       pushMessaging: pushMessaging,
       initialThemeMode: themeMode ?? ThemeMode.system,
+      appLockStore: appLockStore,
+      deviceAuthenticator: LocalDeviceAuthenticator(),
+      screenProtection: const AndroidScreenProtection(),
+      initialAppLock: appLock,
     ),
   );
 }

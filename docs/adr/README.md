@@ -82,3 +82,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0055](0055-limite-mensal-por-categoria.md) | Limite mensal opcional por categoria, com aviso em 80% e ao estourar | Aceita |
 | [0054](0054-previsao-de-saldo-do-fim-do-mes.md) | Previsão de saldo do fim do mês calculada na API a partir do que já está lançado | Aceita |
 | [0056](0056-comparativo-por-categoria.md) | Comparativo de gastos por categoria com o mês anterior, calculado na API | Aceita |
+| [0060](0060-trava-do-app-por-biometria-ou-pin.md) | Trava opcional do app mobile pela biometria ou PIN do celular | Aceita |

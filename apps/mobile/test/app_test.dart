@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendly/app/app.dart';
 import 'package:spendly/app/theme/spendly_palette.dart';
+import 'package:spendly/core/app_lock/app_lock_settings.dart';
 import 'package:spendly/core/auth/auth_repository.dart';
 import 'package:spendly/core/date/reference_month.dart';
 
@@ -29,7 +30,11 @@ void main() {
 
   tearDown(() => repository.dispose());
 
-  Future<void> pumpApp(WidgetTester tester) async {
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    FakeDeviceAuthenticator? authenticator,
+    AppLockSettings appLock = const AppLockSettings(),
+  }) async {
     await tester.pumpWidget(
       SpendlyApp(
         initialMonth: const ReferenceMonth(2026, 12),
@@ -38,6 +43,8 @@ void main() {
         reminderStore: MemoryReminderStore(),
         reminderScheduler: scheduler,
         initialThemeMode: themeStore.mode ?? ThemeMode.system,
+        deviceAuthenticator: authenticator ?? FakeDeviceAuthenticator(),
+        initialAppLock: appLock,
       ),
     );
     await tester.pumpAndSettle();
@@ -74,6 +81,56 @@ void main() {
     await pumpApp(tester);
 
     expect(find.text('Nova despesa'), findsOneWidget);
+  });
+
+  testWidgets(
+    'com a trava ligada, o lembrete só aparece depois de desbloquear',
+    (tester) async {
+      store.token = 'refresh-0';
+      api
+        ..on(refresh, (_) => (200, tokensJson()))
+        ..on('GET /v1/summaries/2026-12', (_) => (200, summaryJson()))
+        ..on('GET /v1/categories', (_) => (200, <Object>[]));
+      scheduler.launched = true;
+      final authenticator = FakeDeviceAuthenticator(succeeds: false);
+
+      await pumpApp(
+        tester,
+        authenticator: authenticator,
+        appLock: const AppLockSettings(enabled: true),
+      );
+
+      expect(find.text('Spendly bloqueado'), findsOneWidget);
+      expect(find.text('Nova despesa').hitTestable(), findsNothing);
+
+      authenticator.succeeds = true;
+      await tester.tap(find.widgetWithText(FilledButton, 'Desbloquear'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Spendly bloqueado'), findsNothing);
+      expect(find.text('Nova despesa'), findsOneWidget);
+    },
+  );
+
+  testWidgets('sair da conta pela tela de trava volta ao login', (
+    tester,
+  ) async {
+    store.token = 'refresh-0';
+    api
+      ..on(refresh, (_) => (200, tokensJson()))
+      ..on('GET /v1/summaries/2026-12', (_) => (200, summaryJson()))
+      ..on(logout, (_) => (204, null));
+
+    await pumpApp(
+      tester,
+      authenticator: FakeDeviceAuthenticator(succeeds: false),
+      appLock: const AppLockSettings(enabled: true),
+    );
+    await tester.tap(find.text('Sair da conta'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Spendly bloqueado'), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Entrar'), findsOneWidget);
   });
 
   testWidgets('sem sessão pede login e valida o formato antes de enviar', (
