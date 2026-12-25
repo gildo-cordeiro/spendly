@@ -12,6 +12,7 @@ import '../../support/fake_api.dart';
 
 const list = 'GET /v1/categories';
 const spending = 'GET /v1/categories/spending';
+const comparison = 'GET /v1/categories/comparison';
 const foodId = 'c0000000-0000-4000-8000-000000000001';
 const leisureId = 'c0000000-0000-4000-8000-000000000002';
 const salaryId = 'c0000000-0000-4000-8000-000000000009';
@@ -92,6 +93,52 @@ void main() {
     await tester.tap(find.text('Arquivadas (1)'));
     await tester.pumpAndSettle();
     expect(find.text('Viagens'), findsOneWidget);
+  });
+
+  testWidgets('mostra o que mudou e o selo de variação por categoria', (
+    tester,
+  ) async {
+    final food = categoryChangeJson();
+    api.on(
+      comparison,
+      (_) => (
+        200,
+        categoryComparisonJson(
+          items: [
+            food,
+            categoryChangeJson(
+              category: categoryJson(
+                id: leisureId,
+                name: 'Lazer',
+                icon: 'sports_esports',
+                budgetGroup: 'WANTS',
+              ),
+              totalCents: 39000,
+              previousTotalCents: 60000,
+              changeBasisPoints: -3500,
+              trend: 'DOWN',
+            ),
+          ],
+          biggestIncrease: food,
+        ),
+      ),
+    );
+    await pumpPage(tester);
+
+    expect(find.text('O que mudou no mês'), findsOneWidget);
+    expect(find.text('▲ 20%'), findsOneWidget);
+    expect(find.text('▼ 35%'), findsOneWidget);
+    expect(
+      semanticsLabel('Alimentação, R\$ 300,00, variação ▲ 20%'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('sem a comparação a lista continua igual', (tester) async {
+    await pumpPage(tester);
+
+    expect(find.text('O que mudou no mês'), findsNothing);
+    expect(semanticsLabel('Alimentação, R\$ 300,00'), findsOneWidget);
   });
 
   testWidgets('mostra o uso do limite da categoria', (tester) async {

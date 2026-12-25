@@ -11,3 +11,11 @@ String formatShare(int basisPoints) {
       .replaceFirst(RegExp(r'0$'), '');
   return '$whole,$decimals%';
 }
+
+/// Variação sobre o mês anterior em pontos-base: 2000 vira "▲ 20%" e -3500 vira "▼ 35%".
+String formatChange(int basisPoints) {
+  if (basisPoints == 0) {
+    return '= 0%';
+  }
+  return '${basisPoints > 0 ? '▲' : '▼'} ${formatShare(basisPoints.abs())}';
+}

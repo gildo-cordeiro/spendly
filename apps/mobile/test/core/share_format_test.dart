@@ -9,4 +9,11 @@ void main() {
     expect(formatShare(3022), '30,22%');
     expect(formatShare(5), '0,05%');
   });
+
+  test('formata a variação com seta e passa de 100%', () {
+    expect(formatChange(2000), '▲ 20%');
+    expect(formatChange(-3500), '▼ 35%');
+    expect(formatChange(0), '= 0%');
+    expect(formatChange(15050), '▲ 150,5%');
+  });
 }

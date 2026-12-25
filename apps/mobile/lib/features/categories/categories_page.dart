@@ -9,6 +9,7 @@ import '../../core/format/money_format.dart';
 import '../expenses/category_picker.dart';
 import '../expenses/expense_labels.dart';
 import 'categories_cubit.dart';
+import 'category_changes.dart';
 import 'category_form_page.dart';
 
 class CategoriesPage extends StatelessWidget {
@@ -58,6 +59,10 @@ class CategoriesView extends StatelessWidget {
     final state = context.watch<CategoriesCubit>().state;
     final active = state.active;
     final archived = state.archived;
+    final changes = {
+      for (final change in state.comparison?.items ?? const <CategoryChange>[])
+        change.category.id: change,
+    };
     final groups = [
       for (final MapEntry(key: group, value: label)
           in budgetGroupLabels.entries)
@@ -101,6 +106,8 @@ class CategoriesView extends StatelessWidget {
                   ?.copyWith(color: context.palette.textSecondary),
             ),
             const SizedBox(height: SpendlySpacing.sm),
+            if (state.comparison case final comparison?)
+              ChangesCard(comparison: comparison),
             if (state.status == CategoriesStatus.loading)
               const Padding(
                 padding: EdgeInsets.only(bottom: SpendlySpacing.md),
@@ -143,6 +150,7 @@ class CategoriesView extends StatelessWidget {
                         category: category,
                         spending: state.spentCents,
                         limit: state.limits?[category.id],
+                        change: changes[category.id],
                         onTap: () => _openForm(context, category),
                       ),
                   ],
@@ -244,11 +252,13 @@ class _CategoryRow extends StatelessWidget {
     required this.spending,
     required this.onTap,
     this.limit,
+    this.change,
   });
 
   final Category category;
   final Map<String, int>? spending;
   final CategoryLimit? limit;
+  final CategoryChange? change;
   final VoidCallback onTap;
 
   @override
@@ -256,6 +266,7 @@ class _CategoryRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final spending = this.spending;
     final spent = spending?[category.id];
+    final change = this.change;
     final isIncome = category.kind == CategoryKindEnum.INCOME;
     final amount = switch ((spending, spent)) {
       _ when isIncome => 'Receita',
@@ -265,7 +276,11 @@ class _CategoryRow extends StatelessWidget {
     };
     return Semantics(
       button: true,
-      label: '${category.name}, $amount',
+      label: [
+        category.name,
+        amount,
+        if (change != null) 'variação ${changeLabel(change)}',
+      ].join(', '),
       hint: 'Editar categoria',
       onTap: onTap,
       excludeSemantics: true,
@@ -292,13 +307,20 @@ class _CategoryRow extends StatelessWidget {
               )
             : spending == null
             ? null
-            : Text(
-                amount,
-                style: spent == null
-                    ? textTheme.bodySmall?.copyWith(
-                        color: context.palette.textSecondary,
-                      )
-                    : textTheme.titleSmall,
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    amount,
+                    style: spent == null
+                        ? textTheme.bodySmall?.copyWith(
+                            color: context.palette.textSecondary,
+                          )
+                        : textTheme.titleSmall,
+                  ),
+                  if (change != null) ChangeChip(change: change),
+                ],
               ),
       ),
     );

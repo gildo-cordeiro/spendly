@@ -368,6 +368,36 @@ Map<String, Object?> categorySpendingJson({
   'limit': ?limit,
 };
 
+Map<String, Object?> categoryChangeJson({
+  Map<String, Object?>? category,
+  int totalCents = 108000,
+  int previousTotalCents = 90000,
+  int? changeBasisPoints = 2000,
+  String trend = 'UP',
+}) => {
+  'category': category ?? categoryJson(),
+  'totalCents': totalCents,
+  'previousTotalCents': previousTotalCents,
+  'differenceCents': totalCents - previousTotalCents,
+  'changeBasisPoints': ?changeBasisPoints,
+  'trend': trend,
+};
+
+Map<String, Object?> categoryComparisonJson({
+  List<Map<String, Object?>> items = const [],
+  Map<String, Object?>? biggestIncrease,
+  Map<String, Object?>? biggestDecrease,
+}) => {
+  'month': '2026-12',
+  'previousMonth': '2026-11',
+  'totalCents': 0,
+  'previousTotalCents': 0,
+  'differenceCents': 0,
+  'items': items,
+  'biggestIncrease': ?biggestIncrease,
+  'biggestDecrease': ?biggestDecrease,
+};
+
 Map<String, Object?> budgetStatusJson({
   int amountCents = 400000,
   int balanceCents = 235000,

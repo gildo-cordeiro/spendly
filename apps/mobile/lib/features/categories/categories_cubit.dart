@@ -19,6 +19,7 @@ final class CategoriesState extends Equatable {
     this.incomeCategories,
     this.spentCents,
     this.limits,
+    this.comparison,
     this.message,
   });
 
@@ -33,6 +34,9 @@ final class CategoriesState extends Equatable {
 
   /// Uso do limite mensal por id de categoria; só categorias com limite entram.
   final Map<String, CategoryLimit>? limits;
+
+  /// Comparação com o mês anterior; nula enquanto não carregou ou se a chamada falhou.
+  final CategoryComparison? comparison;
   final String? message;
 
   List<Category> get active => [
@@ -60,6 +64,7 @@ final class CategoriesState extends Equatable {
     incomeCategories,
     spentCents,
     limits,
+    comparison,
     message,
   ];
 }
@@ -82,6 +87,7 @@ class CategoriesCubit extends Cubit<CategoriesState>
     final keptIncome = state.incomeCategories;
     final keptSpending = target == state.month ? state.spentCents : null;
     final keptLimits = target == state.month ? state.limits : null;
+    final keptComparison = target == state.month ? state.comparison : null;
     safeEmit(
       CategoriesState(
         month: target,
@@ -89,6 +95,7 @@ class CategoriesCubit extends Cubit<CategoriesState>
         incomeCategories: keptIncome,
         spentCents: keptSpending,
         limits: keptLimits,
+        comparison: keptComparison,
       ),
     );
     final categoriesRequest = _repository.listCategories(includeArchived: true);
@@ -97,11 +104,24 @@ class CategoriesCubit extends Cubit<CategoriesState>
       kind: CategoryKind.income,
     );
     final spendingRequest = _repository.categorySpending(target);
+    final comparisonRequest = _repository
+        .categoryComparison(target)
+        .then<CategoryComparison?>((comparison) => comparison)
+        .catchError(
+          (Object _) => keptComparison,
+          test: (error) => error is ApiFailure,
+        );
     try {
-      await Future.wait([categoriesRequest, incomeRequest, spendingRequest]);
+      await Future.wait([
+        categoriesRequest,
+        incomeRequest,
+        spendingRequest,
+        comparisonRequest,
+      ]);
       final categories = await categoriesRequest;
       final incomeCategories = await incomeRequest;
       final spending = await spendingRequest;
+      final comparison = await comparisonRequest;
       if (request == _request) {
         safeEmit(
           CategoriesState(
@@ -117,6 +137,7 @@ class CategoriesCubit extends Cubit<CategoriesState>
               for (final item in spending)
                 if (item.limit != null) item.category.id: item.limit!,
             },
+            comparison: comparison,
           ),
         );
       }
@@ -130,6 +151,7 @@ class CategoriesCubit extends Cubit<CategoriesState>
             incomeCategories: keptIncome,
             spentCents: keptSpending,
             limits: keptLimits,
+            comparison: keptComparison,
             message: failure.message,
           ),
         );
