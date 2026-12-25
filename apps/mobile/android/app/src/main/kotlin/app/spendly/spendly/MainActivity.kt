@@ -1,15 +1,62 @@
 package app.spendly.spendly
 
 import android.content.Intent
+import android.os.Bundle
 import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
-import io.flutter.embedding.android.FlutterActivity
+import android.view.WindowManager
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity() {
+class MainActivity : FlutterFragmentActivity() {
+    private var quickEntryChannel: MethodChannel? = null
+    private var pendingQuickEntry: String? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) pendingQuickEntry = QuickEntry.kindOf(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val kind = QuickEntry.kindOf(intent) ?: return
+        pendingQuickEntry = kind
+        quickEntryChannel?.invokeMethod("opened", null)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        quickEntryChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "app.spendly/quick_entry",
+        ).also { channel ->
+            channel.setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "consume" -> {
+                        result.success(pendingQuickEntry)
+                        pendingQuickEntry = null
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "app.spendly/screen_protection",
+        ).setMethodCallHandler { call, result ->
+            if (call.method == "setSecure") {
+                if (call.argument<Boolean>("secure") == true) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                }
+                result.success(null)
+            } else {
+                result.notImplemented()
+            }
+        }
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "app.spendly/notification_import",

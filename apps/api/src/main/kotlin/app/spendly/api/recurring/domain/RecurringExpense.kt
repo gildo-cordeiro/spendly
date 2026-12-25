@@ -41,6 +41,10 @@ class RecurringExpense(
     var description: String = details.description
         protected set
 
+    @Column(length = 500)
+    var note: String? = details.note?.ifEmpty { null }
+        protected set
+
     @Column(name = "amount_cents", nullable = false)
     var amountCents: Long = details.amountCents
         protected set
@@ -86,6 +90,7 @@ class RecurringExpense(
         paidBy = details.paidBy
         categoryId = details.categoryId
         description = details.description
+        details.note?.let { note = it.ifEmpty { null } }
         amountCents = details.amountCents
         paymentMethod = details.paymentMethod
         cardId = details.cardId
@@ -122,4 +127,5 @@ data class RecurringExpenseDetails(
     val dayOfMonth: Int,
     val endMonth: YearMonth? = null,
     val paidBy: UUID? = null,
+    val note: String? = null,
 )

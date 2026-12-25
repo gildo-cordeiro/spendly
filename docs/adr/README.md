@@ -83,3 +83,5 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0054](0054-previsao-de-saldo-do-fim-do-mes.md) | Previsão de saldo do fim do mês calculada na API a partir do que já está lançado | Aceita |
 | [0056](0056-comparativo-por-categoria.md) | Comparativo de gastos por categoria com o mês anterior, calculado na API | Aceita |
 | [0057](0057-acerto-de-contas-do-casal.md) | Acerto de contas do casal: quem pagou, divisão configurável por mês e acertos registrados | Aceita |
+| [0061](0061-lancamento-rapido-pela-tela-inicial.md) | Lançamento rápido por widget e atalhos na tela inicial do celular | Aceita |
+| [0060](0060-trava-do-app-por-biometria-ou-pin.md) | Trava opcional do app mobile pela biometria ou PIN do celular | Aceita |

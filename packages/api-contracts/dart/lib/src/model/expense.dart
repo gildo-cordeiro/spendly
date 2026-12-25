@@ -27,7 +27,7 @@ part 'expense.g.dart';
 /// * [id] 
 /// * [installmentCount] 
 /// * [installments] - Parcelas em ordem; compra à vista tem uma só
-/// * [paidBy] - Quem pagou a despesa; é quem registrou, salvo no Casal quando outro integrante pagou
+/// * [note] - Observação livre; ausente quando não há
 /// * [paymentMethod] - Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
 /// * [recurring] - Despesa fixa, que se repete todo mês
 /// * [recurringUntil] - Mês (AAAA-MM) da última cobrança da despesa fixa; ausente quando não tem fim
@@ -68,9 +68,9 @@ abstract class Expense implements Built<Expense, ExpenseBuilder> {
   @BuiltValueField(wireName: r'installments')
   BuiltList<Installment> get installments;
 
-  /// Quem pagou a despesa; é quem registrou, salvo no Casal quando outro integrante pagou
-  @BuiltValueField(wireName: r'paidBy')
-  ExpenseAuthor get paidBy;
+  /// Observação livre; ausente quando não há
+  @BuiltValueField(wireName: r'note')
+  String? get note;
 
   /// Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
   @BuiltValueField(wireName: r'paymentMethod')
@@ -163,11 +163,13 @@ class _$ExpenseSerializer implements PrimitiveSerializer<Expense> {
       object.installments,
       specifiedType: const FullType(BuiltList, [FullType(Installment)]),
     );
-    yield r'paidBy';
-    yield serializers.serialize(
-      object.paidBy,
-      specifiedType: const FullType(ExpenseAuthor),
-    );
+    if (object.note != null) {
+      yield r'note';
+      yield serializers.serialize(
+        object.note,
+        specifiedType: const FullType(String),
+      );
+    }
     yield r'paymentMethod';
     yield serializers.serialize(
       object.paymentMethod,
@@ -284,12 +286,13 @@ class _$ExpenseSerializer implements PrimitiveSerializer<Expense> {
           ) as BuiltList<Installment>;
           result.installments.replace(valueDes);
           break;
-        case r'paidBy':
+        case r'note':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType(ExpenseAuthor),
-          ) as ExpenseAuthor;
-          result.paidBy.replace(valueDes);
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.note = valueDes;
           break;
         case r'paymentMethod':
           final valueDes = serializers.deserialize(

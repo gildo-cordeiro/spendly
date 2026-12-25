@@ -292,12 +292,14 @@ void main() {
     expect(find.text('Alimentação'), findsOneWidget);
     await tester.tap(find.text('Pix'));
     await tester.pump();
+    await tester.enterText(field('Observação (opcional)'), '  Feira do mês ');
     await tester.ensureVisible(find.text('Salvar despesa'));
     await tester.tap(find.text('Salvar despesa'));
     await tester.pumpAndSettle();
 
     final body = api.requestsTo(create).single.data as Map<String, dynamic>;
     expect(body, {
+      'note': 'Feira do mês',
       'amountCents': 12990,
       'categoryId': 'c0000000-0000-4000-8000-000000000001',
       'date': '2026-12-10',

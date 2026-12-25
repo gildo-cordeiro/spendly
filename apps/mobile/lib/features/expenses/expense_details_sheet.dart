@@ -66,6 +66,29 @@ class ExpenseDetailsSheet extends StatelessWidget {
               ),
             _DetailRow('Data da compra', formatDate(expense.date)),
             _DetailRow('Registrada por', expense.registeredBy.name),
+            if (expense.note case final note?) ...[
+              const SizedBox(height: SpendlySpacing.md),
+              Container(
+                padding: const EdgeInsets.all(SpendlySpacing.md),
+                decoration: BoxDecoration(
+                  color: context.palette.accentSurface,
+                  borderRadius: BorderRadius.circular(SpendlySpacing.radiusMd),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Observação',
+                      style: textTheme.labelMedium?.copyWith(
+                        color: context.palette.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: SpendlySpacing.xs),
+                    Text(note, style: textTheme.bodyLarge),
+                  ],
+                ),
+              ),
+            ],
             if (count > 1) ...[
               const SizedBox(height: SpendlySpacing.lg),
               Text('Parcelas', style: textTheme.titleMedium),

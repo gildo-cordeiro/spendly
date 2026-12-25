@@ -42,6 +42,7 @@ internal class ExpenseResponses(
             ExpenseResponse(
                 id = expense.id,
                 description = expense.description,
+                note = expense.note,
                 amountCents = expense.amountCents,
                 category = CategoryResponse.from(categoriesById.getValue(expense.categoryId)),
                 paymentMethod = expense.paymentMethod,

@@ -48,9 +48,9 @@ export interface ExpenseRequest {
      */
     installmentCount: number;
     /**
-     * Quem pagou a despesa, para o acerto de contas do casal. Só vale no perfil Casal e precisa ser um dos dois integrantes (INVALID_PAYER). Ausente: na criação é quem registra e na alteração mantém o atual.
+     * Observação livre sobre a despesa. Ausente mantém a observação atual; vazia remove. Numa despesa fixa, vale para os lançamentos dos meses seguintes.
      */
-    paidBy?: string;
+    note?: string;
     /**
      * Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
      */

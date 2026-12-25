@@ -5,6 +5,8 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:spendly/core/api/api_client.dart';
+import 'package:spendly/core/app_lock/device_authenticator.dart';
+import 'package:spendly/core/app_lock/screen_protection.dart';
 import 'package:spendly/core/auth/auth_repository.dart';
 import 'package:spendly/core/auth/refresh_token_store.dart';
 import 'package:spendly/core/preferences/theme_mode_store.dart';
@@ -571,3 +573,27 @@ Map<String, Object?> moodJson({
     'goalToleranceBasisPoints': 2000,
   },
 };
+
+class FakeDeviceAuthenticator implements DeviceAuthenticator {
+  FakeDeviceAuthenticator({this.supported = true, this.succeeds = true});
+
+  bool supported;
+  bool succeeds;
+  var attempts = 0;
+
+  @override
+  Future<bool> isSupported() async => supported;
+
+  @override
+  Future<bool> authenticate(String reason) async {
+    attempts++;
+    return succeeds;
+  }
+}
+
+class FakeScreenProtection implements ScreenProtection {
+  bool? secure;
+
+  @override
+  Future<void> setSecure({required bool secure}) async => this.secure = secure;
+}

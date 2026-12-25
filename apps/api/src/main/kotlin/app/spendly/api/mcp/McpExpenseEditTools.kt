@@ -146,6 +146,7 @@ internal class McpExpenseEditTools(
             recurringScope = changes.recurringScope,
             recurringUntil = changes.recurringUntil ?: currentUntil,
             paidBy = changes.paidBy,
+            note = changes.note ?: note,
         )
     }
 }

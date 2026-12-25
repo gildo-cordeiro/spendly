@@ -36,6 +36,10 @@ class Expense(
     var description: String = details.description
         protected set
 
+    @Column(length = 500)
+    var note: String? = details.note?.ifEmpty { null }
+        protected set
+
     @Column(name = "amount_cents", nullable = false)
     var amountCents: Long = details.amountCents
         protected set
@@ -93,6 +97,7 @@ class Expense(
         details.paidBy?.let { paidBy = it }
         categoryId = details.categoryId
         description = details.description
+        details.note?.let { note = it.ifEmpty { null } }
         amountCents = details.amountCents
         paymentMethod = details.paymentMethod
         date = details.date
@@ -116,4 +121,5 @@ data class ExpenseDetails(
     val firstInstallmentNumber: Int = 1,
     val recurringUntil: YearMonth? = null,
     val paidBy: UUID? = null,
+    val note: String? = null,
 )

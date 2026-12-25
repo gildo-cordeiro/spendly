@@ -60,9 +60,9 @@ export interface Expense {
      */
     installments: Array<Installment>;
     /**
-     * Quem pagou a despesa; é quem registrou, salvo no Casal quando outro integrante pagou
+     * Observação livre; ausente quando não há
      */
-    paidBy: ExpenseAuthor;
+    note?: string;
     /**
      * Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
      */

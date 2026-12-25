@@ -74,6 +74,27 @@ class ExpenseTest(
     }
 
     @Test
+    fun `guarda a observacao, mantem se ausente, limpa ao enviar vazia e recusa mais de 500 caracteres`() {
+        val alimentacao = categoryOf(gildo, "Alimentação")
+
+        val id = create(gildo, expense(alimentacao, note = "  Plano anual  ")).andExpect {
+            status { isCreated() }
+            jsonPath("$.note") { value("Plano anual") }
+        }.id()
+
+        update(gildo, id, expense(alimentacao, note = "Outra")).andExpect { status { isOk() } }
+        update(gildo, id, expense(alimentacao, description = "Cinema 2")).andExpect {
+            status { isOk() }
+            jsonPath("$.note") { value("Outra") }
+        }
+        update(gildo, id, expense(alimentacao, note = "")).andExpect {
+            status { isOk() }
+            jsonPath("$.note") { doesNotExist() }
+        }
+        create(gildo, expense(alimentacao, note = "a".repeat(501))).andExpect { status { isBadRequest() } }
+    }
+
+    @Test
     fun `guarda compra parcelada e despesa compartilhada`() {
         create(
             gildo,
@@ -502,11 +523,13 @@ class ExpenseTest(
         installmentCount: Int = 1,
         firstInstallmentNumber: Int? = null,
         amountType: String? = null,
+        note: String? = null,
     ) = """
         {"description":"$description","amountCents":$amountCents,"categoryId":"$categoryId",
          "paymentMethod":"$paymentMethod","date":"$date","installmentCount":$installmentCount
          ${firstInstallmentNumber?.let { ""","firstInstallmentNumber":$it""" } ?: ""}
-         ${amountType?.let { ""","amountType":"$it"""" } ?: ""}}
+         ${amountType?.let { ""","amountType":"$it"""" } ?: ""}
+         ${note?.let { ""","note":"$it"""" } ?: ""}}
     """
 
     private fun register(name: String, email: String): UUID {

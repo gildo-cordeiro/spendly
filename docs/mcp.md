@@ -18,8 +18,8 @@ Para desconectar, revogue a sessão "Claude (...)" na lista de sessões do Spend
 |---|---|
 | `list_categories`, `list_cards`, `list_couple_members` | Ids de categoria, cartão (com `includeArchived`) e das duas pessoas do casal |
 | `list_expenses`, `list_daily_expenses`, `get_expense` | Despesas do mês, do dia e uma com suas parcelas |
-| `create_expense`, `create_expenses` | Uma despesa ou várias de uma vez, tudo ou nada (compras de uma fatura); `recurring` cria fixa e `recurringUntil` (AAAA-MM) define o último mês; `paidBy` (id de `list_couple_members`) diz quem pagou no Casal, para o acerto de contas |
-| `update_expense` | Altera só os campos informados (inclusive `firstInstallmentNumber` para incluir parcelas anteriores) |
+| `create_expense`, `create_expenses` | Uma despesa ou várias de uma vez, tudo ou nada (compras de uma fatura); `recurring` cria fixa e `recurringUntil` (AAAA-MM) define o último mês; `note` guarda uma observação livre de até 500 caracteres; `paidBy` (id de `list_couple_members`) diz quem pagou no Casal, para o acerto de contas |
+| `update_expense` | Altera só os campos informados (inclusive `firstInstallmentNumber` para incluir parcelas anteriores, `paidBy` e `note`; `note` vazia remove a observação) |
 | `delete_expense`, `pay_installment`, `unpay_installment`, `move_expense` | Exclui, marca/desmarca parcela paga, move entre Pessoal e Casal |
 | `create_income`, `list_incomes`, `update_income`, `delete_income` | Receitas, inclusive fixas |
 | `create_category`, `update_category`, `archive_category`, `unarchive_category`, `delete_category`, `get_category_spending` | Categorias e gasto por categoria |

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme/theme_mode_cubit.dart';
 import '../../app/ui/ui.dart';
 import '../../core/notification_import/notification_import_service.dart';
+import '../app_lock/security_page.dart';
 import '../couple_alerts/couple_alerts_page.dart';
 import '../mascot/mascot_page.dart';
 import '../notification_import/notification_import_page.dart';
@@ -49,6 +50,11 @@ class SettingsPage extends StatelessWidget {
             icon: Icons.notifications_none,
             title: 'Avisos',
             onTap: () => CoupleAlertsPage.open(context),
+          ),
+          _SettingsTile(
+            icon: Icons.lock_outline,
+            title: 'Segurança',
+            onTap: () => SecurityPage.open(context),
           ),
           if (service != null)
             _SettingsTile(

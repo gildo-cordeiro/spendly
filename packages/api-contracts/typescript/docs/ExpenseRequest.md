@@ -14,7 +14,7 @@ Name | Type
 `description` | string
 `firstInstallmentNumber` | number
 `installmentCount` | number
-`paidBy` | string
+`note` | string
 `paymentMethod` | string
 `recurring` | boolean
 `recurringScope` | string
@@ -35,7 +35,7 @@ const example = {
   "description": null,
   "firstInstallmentNumber": 4,
   "installmentCount": 1,
-  "paidBy": null,
+  "note": null,
   "paymentMethod": null,
   "recurring": null,
   "recurringScope": null,

@@ -79,12 +79,14 @@ class ExpenseFormView extends StatefulWidget {
 
 class _ExpenseFormViewState extends State<ExpenseFormView> {
   static const _maxDescription = 120;
+  static const _maxNote = 500;
   static const _maxInstallments = 60;
 
   final _formKey = GlobalKey<FormState>();
   late final _description = TextEditingController(
     text: widget.expense?.description ?? widget.draft?.description ?? '',
   );
+  late final _note = TextEditingController(text: widget.expense?.note ?? '');
   late int? _amountCents =
       widget.expense?.amountCents ?? widget.draft?.amountCents;
   late String? _categoryId = widget.expense?.category.id;
@@ -134,6 +136,7 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
   @override
   void dispose() {
     _description.dispose();
+    _note.dispose();
     super.dispose();
   }
 
@@ -160,6 +163,7 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
       ExpenseRequest(
         (b) => b
           ..description = _description.text.trim()
+          ..note = _note.text.trim()
           ..amountCents = _amountCents
           ..categoryId = _categoryId
           ..paymentMethod = ExpenseRequestPaymentMethodEnum.valueOf(
@@ -463,6 +467,19 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                       ),
                       gap,
                     ],
+                    SpendlyTextField(
+                      label: 'Observação (opcional)',
+                      hint: 'Ex.: Plano anual do Thor, renovar em dezembro',
+                      controller: _note,
+                      errorText: fieldErrors['note'],
+                      enabled: enabled,
+                      keyboardType: TextInputType.multiline,
+                      textInputAction: TextInputAction.newline,
+                      minLines: 3,
+                      maxLines: 6,
+                      maxLength: _maxNote,
+                    ),
+                    gap,
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       title: const Text('Despesa fixa'),

@@ -92,6 +92,12 @@ data class ExpenseRequest(
             "um dos dois integrantes (INVALID_PAYER). Ausente: na criação é quem registra e na alteração mantém o atual.",
     )
     val paidBy: UUID? = null,
+    @field:Size(max = 500)
+    @field:Schema(
+        description = "Observação livre sobre a despesa. Ausente mantém a observação atual; vazia remove. Numa despesa fixa, " +
+            "vale para os lançamentos dos meses seguintes.",
+    )
+    val note: String? = null,
 ) {
     fun toDetails() = ExpenseDetails(
         description!!.trim(),
@@ -106,6 +112,7 @@ data class ExpenseRequest(
         firstInstallmentNumber ?: 1,
         recurringUntil,
         paidBy,
+        note?.trim(),
     )
 
     private fun totalCents(): Long {
@@ -138,6 +145,7 @@ data class ExpenseAuthorResponse(val id: UUID, val name: String)
 data class ExpenseResponse(
     val id: UUID,
     val description: String,
+    @field:Schema(description = "Observação livre; ausente quando não há") val note: String?,
     @field:Schema(description = "Valor total da compra em centavos") val amountCents: Long,
     val category: CategoryResponse,
     val paymentMethod: PaymentMethod,

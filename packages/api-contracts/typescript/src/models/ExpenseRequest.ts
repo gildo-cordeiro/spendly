@@ -52,9 +52,9 @@ export interface ExpenseRequest {
      */
     installmentCount: number;
     /**
-     * Quem pagou a despesa, para o acerto de contas do casal. Só vale no perfil Casal e precisa ser um dos dois integrantes (INVALID_PAYER). Ausente: na criação é quem registra e na alteração mantém o atual.
+     * Observação livre sobre a despesa. Ausente mantém a observação atual; vazia remove. Numa despesa fixa, vale para os lançamentos dos meses seguintes.
      */
-    paidBy?: string;
+    note?: string;
     /**
      * Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
      */
@@ -136,7 +136,7 @@ export function ExpenseRequestFromJSONTyped(json: any, ignoreDiscriminator: bool
         'description': json['description'],
         'firstInstallmentNumber': json['firstInstallmentNumber'] == null ? undefined : json['firstInstallmentNumber'],
         'installmentCount': json['installmentCount'],
-        'paidBy': json['paidBy'] == null ? undefined : json['paidBy'],
+        'note': json['note'] == null ? undefined : json['note'],
         'paymentMethod': json['paymentMethod'],
         'recurring': json['recurring'] == null ? undefined : json['recurring'],
         'recurringScope': json['recurringScope'] == null ? undefined : json['recurringScope'],
@@ -163,7 +163,7 @@ export function ExpenseRequestToJSONTyped(value?: ExpenseRequest | null, ignoreD
         'description': value['description'],
         'firstInstallmentNumber': value['firstInstallmentNumber'],
         'installmentCount': value['installmentCount'],
-        'paidBy': value['paidBy'],
+        'note': value['note'],
         'paymentMethod': value['paymentMethod'],
         'recurring': value['recurring'],
         'recurringScope': value['recurringScope'],
