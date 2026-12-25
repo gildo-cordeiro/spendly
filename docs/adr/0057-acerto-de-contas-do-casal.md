@@ -12,7 +12,7 @@ participação de cada um no que foi registrado, mas não responde "quem deve qu
 
 ## Decisão
 
-- **Quem pagou** (V35, `expenses.paid_by`): obrigatório no banco, preenchido com `registered_by` nas despesas
+- **Quem pagou** (V36, `expenses.paid_by`): obrigatório no banco, preenchido com `registered_by` nas despesas
   existentes e nas novas sem pagador informado. `paidBy` é opcional em `ExpenseRequest`; só vale no perfil Casal e
   precisa ser um dos dois integrantes (`INVALID_PAYER`). Na alteração, ausente mantém o atual. Mover a despesa de
   perfil devolve o pagador ao próprio registrante. Despesas fixas geradas pela API usam quem registrou a fixa.
