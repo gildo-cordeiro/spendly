@@ -3,7 +3,10 @@ const separator = ';'
 const lineBreak = '\r\n'
 const formulaStarts = ['=', '+', '-', '@', '\t', '\r']
 
-export type CsvCell = string | number | undefined
+/** `raw` guarda um valor já formatado pelo app (como um valor monetário), que não recebe o apóstrofo. */
+export type CsvCell = string | { raw: string } | undefined
+
+export const rawCell = (raw: string): CsvCell => ({ raw })
 
 /** Planilhas executam texto iniciado por esses caracteres como fórmula; o apóstrofo força texto. */
 function neutralizeFormula(text: string): string {
@@ -14,10 +17,10 @@ function quote(text: string): string {
   return /[;"\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text
 }
 
-/** Números entram como vieram (já formatados pelo chamador); só texto passa pela proteção contra fórmula. */
+/** Só texto livre passa pela proteção contra fórmula; `raw` é escrito como veio. */
 export function csvCell(cell: CsvCell): string {
   if (cell === undefined) return ''
-  return typeof cell === 'number' ? String(cell) : quote(neutralizeFormula(cell))
+  return typeof cell === 'string' ? quote(neutralizeFormula(cell)) : cell.raw
 }
 
 /** CSV que o Excel em português abre direto: UTF-8 com BOM, separador `;` e quebras CRLF. */
@@ -34,5 +37,5 @@ export function downloadCsv(fileName: string, content: string): void {
   document.body.append(link)
   link.click()
   link.remove()
-  URL.revokeObjectURL(url)
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

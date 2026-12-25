@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildCsv, csvCell } from './csv'
+import { buildCsv, csvCell, rawCell } from './csv'
 
 describe('csv', () => {
   it('prefixa texto que o Excel executaria como fórmula', () => {
@@ -10,7 +10,7 @@ describe('csv', () => {
 
   it('não altera texto comum nem números já formatados', () => {
     expect(csvCell('Mercado')).toBe('Mercado')
-    expect(csvCell('212,40')).toBe('212,40')
+    expect(csvCell(rawCell('-212,40'))).toBe('-212,40')
     expect(csvCell(undefined)).toBe('')
   })
 
@@ -21,6 +21,6 @@ describe('csv', () => {
   })
 
   it('gera BOM, separador ponto e vírgula e quebras CRLF', () => {
-    expect(buildCsv(['A', 'B'], [['x', 1]])).toBe('\uFEFFA;B\r\nx;1\r\n')
+    expect(buildCsv(['A', 'B'], [['x', rawCell('1,50')]])).toBe('\uFEFFA;B\r\nx;1,50\r\n')
   })
 })

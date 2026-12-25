@@ -50,7 +50,9 @@ export function ExportMonthModal({ month, profile, profileLabel, onClose }: Expo
         {rows.failure ? (
           <ErrorMessage failure={rows.failure} onRetry={rows.reload} />
         ) : !data ? (
-          <p className="text-sm text-muted-foreground">Carregando despesas…</p>
+          <p role="status" className="text-sm text-muted-foreground">
+            Carregando despesas…
+          </p>
         ) : (
           <div>
             <p className="mb-2 text-sm font-semibold">
@@ -59,7 +61,12 @@ export function ExportMonthModal({ month, profile, profileLabel, onClose }: Expo
             {data.length === 0 ? (
               <p className="text-sm text-muted-foreground">Não há despesas neste mês.</p>
             ) : (
-              <div className="overflow-x-auto rounded-xl border border-border/70">
+              <div
+                role="region"
+                aria-label="Prévia do arquivo"
+                tabIndex={0}
+                className="overflow-x-auto rounded-xl border border-border/70"
+              >
                 <table className="w-full text-left text-xs whitespace-nowrap">
                   <caption className="sr-only">Prévia das primeiras linhas do arquivo</caption>
                   <thead className="bg-secondary/60 text-muted-foreground">

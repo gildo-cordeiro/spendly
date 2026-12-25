@@ -85,7 +85,7 @@ API. O front só exibe, ordena, filtra e valida formato.
   e baixa o CSV de todas as despesas do mês no perfil ativo, ignorando os filtros da tela. O CSV
   (`src/lib/csv.ts`) é feito para o Excel em português: UTF-8 com BOM, separador `;`, vírgula
   decimal, datas `dd/mm/aaaa`, quebras CRLF, e texto iniciado por `=`, `+`, `-` ou `@` ganha
-  apóstrofo para não virar fórmula. Receitas e importação ficam fora.
+  apóstrofo para não virar fórmula (valores monetários não). Receitas e importação ficam fora.
 - Categorias: criar, editar, arquivar (não apagar se houver despesas), classificar no 50/30/20
   ou deixar sem classificação.
 - Conta compartilhada: contexto ativo sempre visível; despesa compartilhada nunca somada duas

@@ -1,5 +1,5 @@
 import type { MonthlyExpense } from '@spendly/api-client'
-import { buildCsv, type CsvCell } from '../../lib/csv'
+import { buildCsv, type CsvCell, rawCell } from '../../lib/csv'
 import { formatDate } from '../../lib/dates'
 import { formatCents } from '../../lib/money'
 import { budgetGroupLabels } from '../categories/categoryAppearance'
@@ -23,6 +23,8 @@ export const expensesCsvColumns = [
   'Observação',
 ]
 
+const money = (cents: number) => rawCell(formatCents(cents))
+
 function row({ expense, installment }: MonthlyExpense): CsvCell[] {
   return [
     formatDate(expense.date),
@@ -31,9 +33,9 @@ function row({ expense, installment }: MonthlyExpense): CsvCell[] {
     budgetGroupLabels[expense.category.budgetGroup],
     paymentMethodLabels[expense.paymentMethod],
     expense.card ? cardLabel(expense.card) : undefined,
-    `${installment.number}/${expense.installmentCount}`,
-    formatCents(expense.amountCents),
-    formatCents(installment.amountCents),
+    expense.installmentCount === 1 ? 'À vista' : `${installment.number} de ${expense.installmentCount}`,
+    money(expense.amountCents),
+    money(installment.amountCents),
     formatDate(installment.dueDate),
     installment.paid ? 'Paga' : 'Pendente',
     expense.registeredBy.name,
@@ -43,7 +45,7 @@ function row({ expense, installment }: MonthlyExpense): CsvCell[] {
 }
 
 export function expensesToCsv(rows: MonthlyExpense[]): string {
-  const sorted = [...rows].sort((a, b) => a.expense.date.getTime() - b.expense.date.getTime())
+  const sorted = [...rows].sort((a, b) => a.expense.date.getTime() - b.expense.date.getTime() || a.expense.description.localeCompare(b.expense.description, 'pt-BR') || a.installment.number - b.installment.number)
   return buildCsv(expensesCsvColumns, sorted.map(row))
 }
 
