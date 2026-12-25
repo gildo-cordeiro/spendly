@@ -13,22 +13,30 @@ enum TasksStatus { loading, loaded, failed }
 final class TasksState extends Equatable {
   const TasksState({
     required this.day,
+    Date? today,
     this.status = TasksStatus.loading,
     this.expenses = const [],
     this.message,
-  });
+    // ignore: prefer_initializing_formals, o campo é privado para o getter.
+  }) : _today = today;
 
   final Date day;
+  final Date? _today;
   final TasksStatus status;
   final List<MonthlyExpense> expenses;
   final String? message;
 
+  Date get today => _today ?? day;
+
+  bool get isToday => day == today;
+
   @override
-  List<Object?> get props => [day, status, expenses, message];
+  List<Object?> get props => [day, today, status, expenses, message];
 }
 
-/// Tarefas do dia: a API devolve as parcelas que vencem hoje e as despesas
-/// compradas hoje, mesmo que o cadastro tenha sido em outro dia.
+/// Tarefas de um dia, aberto sempre em hoje: a API devolve as parcelas que
+/// vencem no dia e as despesas compradas nele, mesmo que o cadastro tenha sido
+/// em outro dia.
 class TasksCubit extends Cubit<TasksState> with SafeEmit<TasksState> {
   TasksCubit(this._repository, this._now)
     : super(TasksState(day: _now().toDate())) {
@@ -45,19 +53,39 @@ class TasksCubit extends Cubit<TasksState> with SafeEmit<TasksState> {
     return super.close();
   }
 
+  Future<void> previousDay() => _show(_shifted(state.day, -1));
+
+  Future<void> nextDay() => _show(_shifted(state.day, 1));
+
+  Future<void> goToToday() => _show(_now().toDate());
+
   Future<void> refreshIfDayChanged() async {
-    if (_now().toDate() != state.day) await load();
+    final today = _now().toDate();
+    if (today == state.today) return;
+    final followedToday = state.isToday;
+    await _load(followedToday ? today : state.day, today);
   }
 
-  Future<void> load() async {
-    final day = _now().toDate();
+  Future<void> load() => _load(state.day, _now().toDate());
+
+  Future<void> _show(Date day) => _load(day, _now().toDate());
+
+  Date _shifted(Date day, int days) =>
+      DateTime(day.year, day.month, day.day + days).toDate();
+
+  Future<void> _load(Date day, Date today) async {
     final kept = day == state.day ? state.expenses : <MonthlyExpense>[];
-    safeEmit(TasksState(day: day, expenses: kept));
+    safeEmit(TasksState(day: day, today: today, expenses: kept));
     try {
       final expenses = await _repository.listDay(day);
       if (state.day == day) {
         safeEmit(
-          TasksState(day: day, status: TasksStatus.loaded, expenses: expenses),
+          TasksState(
+            day: day,
+            today: today,
+            status: TasksStatus.loaded,
+            expenses: expenses,
+          ),
         );
       }
     } on ApiFailure catch (failure) {
@@ -65,6 +93,7 @@ class TasksCubit extends Cubit<TasksState> with SafeEmit<TasksState> {
         safeEmit(
           TasksState(
             day: day,
+            today: today,
             status: TasksStatus.failed,
             expenses: kept,
             message: failure.message,

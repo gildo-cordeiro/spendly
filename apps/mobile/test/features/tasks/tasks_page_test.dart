@@ -75,6 +75,32 @@ void main() {
     expect(find.text('Hoje, 10/12/2026'), findsOneWidget);
   });
 
+  testWidgets('setas navegam pelos dias e Voltar para hoje retorna', (
+    tester,
+  ) async {
+    api.on(list, (_) => (200, <Object>[]));
+    await pumpTasks(tester);
+    expect(find.text('Voltar para hoje'), findsNothing);
+
+    await tester.tap(find.byTooltip('Dia anterior'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ontem, 09/12/2026'), findsOneWidget);
+    expect(find.text('Nenhuma despesa em 09/12/2026.'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Próximo dia'));
+    await tester.tap(find.byTooltip('Próximo dia'));
+    await tester.pumpAndSettle();
+    expect(find.text('Amanhã, 11/12/2026'), findsOneWidget);
+
+    await tester.tap(find.text('Voltar para hoje'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hoje, 10/12/2026'), findsOneWidget);
+    expect(
+      api.requestsTo(list).map((r) => r.queryParameters['date']),
+      contains('2026-12-09'),
+    );
+  });
+
   testWidgets('ao voltar do segundo plano num novo dia busca o novo dia', (
     tester,
   ) async {

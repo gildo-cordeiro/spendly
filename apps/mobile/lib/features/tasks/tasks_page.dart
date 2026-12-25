@@ -79,21 +79,45 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<TasksCubit>().state;
+    final cubit = context.read<TasksCubit>();
     return Scaffold(
       floatingActionButton: AddEntryButton(
         onExpense: openExpenseForm,
         onIncome: openIncomeForm,
       ),
-      body: RefreshIndicator(
-        onRefresh: context.read<TasksCubit>().load,
-        child: AnimatedSwitcher(
-          duration: SpendlyMotion.medium,
-          switchInCurve: SpendlyMotion.curve,
-          child: KeyedSubtree(
-            key: ValueKey(state.expenses.isEmpty ? state.status : 'list'),
-            child: _buildBody(state),
+      body: Column(
+        children: [
+          _DayBar(
+            state: state,
+            onPrevious: cubit.previousDay,
+            onNext: cubit.nextDay,
+            onToday: cubit.goToToday,
           ),
-        ),
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onHorizontalDragEnd: (details) {
+                final velocity = details.primaryVelocity ?? 0;
+                if (velocity > _swipeVelocity) cubit.previousDay();
+                if (velocity < -_swipeVelocity) cubit.nextDay();
+              },
+              child: RefreshIndicator(
+                onRefresh: cubit.load,
+                child: AnimatedSwitcher(
+                  duration: SpendlyMotion.medium,
+                  switchInCurve: SpendlyMotion.curve,
+                  child: KeyedSubtree(
+                    key: ValueKey(
+                      '${state.day}-'
+                      '${state.expenses.isEmpty ? state.status : 'list'}',
+                    ),
+                    child: _buildBody(state),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -117,9 +141,10 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
               ),
               TasksStatus.loaded => EmptyState(
                 icon: Icons.receipt_long_outlined,
-                message:
-                    'Nenhuma despesa para hoje, ${formatDate(state.day)}. '
-                    'Toque em Nova despesa para registrar.',
+                message: state.isToday
+                    ? 'Nenhuma despesa para hoje, ${formatDate(state.day)}. '
+                          'Toque em Nova despesa para registrar.'
+                    : 'Nenhuma despesa em ${formatDate(state.day)}.',
               ),
             },
           ),
@@ -138,12 +163,7 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
           padding: const EdgeInsets.only(bottom: SpendlySpacing.md),
           child: Row(
             children: [
-              Expanded(
-                child: Text(
-                  'Hoje, ${formatDate(state.day)}',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
+              const Spacer(),
               Text(
                 expenses.length == 1
                     ? '1 despesa'
@@ -172,10 +192,109 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
             child: ExpenseTile(
               item: item,
               day: state.day,
+              isToday: state.isToday,
               onTap: () => openExpenseDetails(item.expense),
             ),
           ),
       ],
+    );
+  }
+}
+
+const _swipeVelocity = 300;
+
+const _weekdays = [
+  'segunda-feira',
+  'terça-feira',
+  'quarta-feira',
+  'quinta-feira',
+  'sexta-feira',
+  'sábado',
+  'domingo',
+];
+
+class _DayBar extends StatelessWidget {
+  const _DayBar({
+    required this.state,
+    required this.onPrevious,
+    required this.onNext,
+    required this.onToday,
+  });
+
+  final TasksState state;
+  final VoidCallback onPrevious;
+  final VoidCallback onNext;
+  final VoidCallback onToday;
+
+  String get _title {
+    final date = formatDate(state.day);
+    final difference = DateTime(state.day.year, state.day.month, state.day.day)
+        .difference(
+          DateTime(state.today.year, state.today.month, state.today.day),
+        )
+        .inDays;
+    return switch (difference) {
+      0 => 'Hoje, $date',
+      -1 => 'Ontem, $date',
+      1 => 'Amanhã, $date',
+      _ => date,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final palette = context.palette;
+    final weekday =
+        _weekdays[DateTime(
+              state.day.year,
+              state.day.month,
+              state.day.day,
+            ).weekday -
+            1];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        SpendlySpacing.lg,
+        SpendlySpacing.md,
+        SpendlySpacing.lg,
+        0,
+      ),
+      child: SpendlyCard(
+        padding: const EdgeInsets.all(SpendlySpacing.xs),
+        child: Row(
+          children: [
+            IconButton(
+              tooltip: 'Dia anterior',
+              icon: const Icon(Icons.chevron_left),
+              onPressed: onPrevious,
+            ),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(_title, style: textTheme.titleMedium),
+                  Text(
+                    weekday,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: palette.textSecondary,
+                    ),
+                  ),
+                  if (!state.isToday)
+                    TextButton(
+                      onPressed: onToday,
+                      child: const Text('Voltar para hoje'),
+                    ),
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: 'Próximo dia',
+              icon: const Icon(Icons.chevron_right),
+              onPressed: onNext,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -207,11 +326,13 @@ class ExpenseTile extends StatelessWidget {
     required this.item,
     required this.day,
     required this.onTap,
+    this.isToday = true,
     super.key,
   });
 
   final MonthlyExpense item;
   final Date day;
+  final bool isToday;
   final VoidCallback onTap;
 
   @override
@@ -288,6 +409,7 @@ class ExpenseTile extends StatelessWidget {
                     dueDate: installment.dueDate,
                     day: day,
                     boughtToday: expense.date == day,
+                    isToday: isToday,
                   ),
                 ],
               ),
@@ -305,26 +427,31 @@ class _Badges extends StatelessWidget {
     required this.dueDate,
     required this.day,
     required this.boughtToday,
+    required this.isToday,
   });
 
   final String? installmentLabel;
   final Date dueDate;
   final Date day;
   final bool boughtToday;
+  final bool isToday;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
     final dueToday = dueDate == day;
+    final dayLabel = isToday ? 'hoje' : 'neste dia';
     final situation = switch ((dueToday, boughtToday)) {
       (true, true) => null,
       (true, false) => _Badge(
-        label: 'Vence hoje',
+        label: 'Vence $dayLabel',
         background: palette.warning.withValues(alpha: 0.16),
         foreground: Color.lerp(palette.warning, palette.textPrimary, 0.4)!,
       ),
       (false, _) => _Badge(
-        label: 'Comprada hoje · vence ${_shortDate(dueDate, relativeTo: day)}',
+        label:
+            'Comprada $dayLabel · vence '
+            '${_shortDate(dueDate, relativeTo: day)}',
         background: palette.accentSurface,
         foreground: palette.onAccentSurface,
       ),

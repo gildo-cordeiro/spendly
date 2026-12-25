@@ -60,6 +60,66 @@ void main() {
     ],
   );
 
+  group('navegando pelos dias', () {
+    setUp(() => api.on(list, (_) => (200, <Object>[])));
+
+    blocTest<TasksCubit, TasksState>(
+      'volta um dia e pede a data anterior',
+      build: () => TasksCubit(repository, morning),
+      act: (cubit) => cubit.previousDay(),
+      expect: () => [
+        TasksState(day: Date(2026, 12, 9), today: today),
+        TasksState(
+          day: Date(2026, 12, 9),
+          today: today,
+          status: TasksStatus.loaded,
+        ),
+      ],
+      verify: (_) => expect(
+        api.requestsTo(list).single.queryParameters['date'],
+        '2026-12-09',
+      ),
+    );
+
+    blocTest<TasksCubit, TasksState>(
+      'avança um dia atravessando a virada do ano',
+      build: () => TasksCubit(repository, () => DateTime(2026, 12, 31, 9)),
+      act: (cubit) => cubit.nextDay(),
+      verify: (_) => expect(
+        api.requestsTo(list).single.queryParameters['date'],
+        '2027-01-01',
+      ),
+    );
+
+    blocTest<TasksCubit, TasksState>(
+      'volta para hoje',
+      build: () => TasksCubit(repository, morning),
+      act: (cubit) async {
+        await cubit.nextDay();
+        await cubit.goToToday();
+      },
+      verify: (cubit) {
+        expect(cubit.state.day, today);
+        expect(cubit.state.isToday, isTrue);
+      },
+    );
+
+    blocTest<TasksCubit, TasksState>(
+      'na virada, quem olha outro dia continua nele',
+      build: () => TasksCubit(repository, () => DateTime(2026, 12, 11, 0, 5)),
+      seed: () => TasksState(
+        day: Date(2026, 12, 8),
+        today: today,
+        status: TasksStatus.loaded,
+      ),
+      act: (cubit) => cubit.refreshIfDayChanged(),
+      verify: (cubit) {
+        expect(cubit.state.day, Date(2026, 12, 8));
+        expect(cubit.state.today, Date(2026, 12, 11));
+      },
+    );
+  });
+
   group('na virada do dia', () {
     var now = morning();
 
