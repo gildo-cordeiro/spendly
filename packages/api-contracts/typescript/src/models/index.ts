@@ -9,6 +9,8 @@ export * from './CardInvoice';
 export * from './CardInvoiceSummary';
 export * from './CardRequest';
 export * from './Category';
+export * from './CategoryChange';
+export * from './CategoryComparison';
 export * from './CategoryLimit';
 export * from './CategoryRequest';
 export * from './CategoryShare';

@@ -22,6 +22,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 };
 import * as runtime from '../runtime';
 import { CategoryFromJSON, } from '../models/Category';
+import { CategoryComparisonFromJSON, } from '../models/CategoryComparison';
 import { CategoryRequestToJSON, } from '../models/CategoryRequest';
 import { CategorySpendingFromJSON, } from '../models/CategorySpending';
 /**
@@ -230,6 +231,59 @@ export class CategoriesApi extends runtime.BaseAPI {
     getCategory(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
             const response = yield this.getCategoryRaw(requestParameters, initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
+     * Creates request options for getCategoryComparison without sending the request
+     */
+    getCategoryComparisonRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['month'] == null) {
+                throw new runtime.RequiredError('month', 'Required parameter "month" was null or undefined when calling getCategoryComparison().');
+            }
+            const queryParameters = {};
+            if (requestParameters['month'] != null) {
+                queryParameters['month'] = requestParameters['month'];
+            }
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
+            const headerParameters = {};
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/categories/comparison`;
+            return {
+                path: urlPath,
+                method: 'GET',
+                headers: headerParameters,
+                query: queryParameters,
+            };
+        });
+    }
+    /**
+     * Categorias do perfil ativo com gasto no mês ou no anterior, pela maior diferença em reais. Soma as parcelas que vencem em cada mês.
+     * Compara o gasto por categoria com o mês anterior
+     */
+    getCategoryComparisonRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.getCategoryComparisonRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => CategoryComparisonFromJSON(jsonValue));
+        });
+    }
+    /**
+     * Categorias do perfil ativo com gasto no mês ou no anterior, pela maior diferença em reais. Soma as parcelas que vencem em cada mês.
+     * Compara o gasto por categoria com o mês anterior
+     */
+    getCategoryComparison(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.getCategoryComparisonRaw(requestParameters, initOverrides);
             return yield response.value();
         });
     }
@@ -468,6 +522,13 @@ export const DeleteCategoryProfileEnum = {
  * @export
  */
 export const GetCategoryProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const GetCategoryComparisonProfileEnum = {
     Personal: 'PERSONAL',
     Couple: 'COUPLE',
 };

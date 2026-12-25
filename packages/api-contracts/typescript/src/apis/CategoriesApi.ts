@@ -24,6 +24,11 @@ import {
     CategoryToJSON,
 } from '../models/Category';
 import {
+    type CategoryComparison,
+    CategoryComparisonFromJSON,
+    CategoryComparisonToJSON,
+} from '../models/CategoryComparison';
+import {
     type CategoryRequest,
     CategoryRequestFromJSON,
     CategoryRequestToJSON,
@@ -80,6 +85,17 @@ export interface GetCategoryRequest {
      * 
      */
     profile?: GetCategoryProfileEnum;
+}
+
+export interface GetCategoryComparisonRequest {
+    /**
+     * 
+     */
+    month: string;
+    /**
+     * 
+     */
+    profile?: GetCategoryComparisonProfileEnum;
 }
 
 export interface ListCategoriesRequest {
@@ -379,6 +395,68 @@ export class CategoriesApi extends runtime.BaseAPI {
     }
 
     /**
+     * Creates request options for getCategoryComparison without sending the request
+     */
+    async getCategoryComparisonRequestOpts(requestParameters: GetCategoryComparisonRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['month'] == null) {
+            throw new runtime.RequiredError(
+                'month',
+                'Required parameter "month" was null or undefined when calling getCategoryComparison().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['month'] != null) {
+            queryParameters['month'] = requestParameters['month'];
+        }
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/categories/comparison`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Categorias do perfil ativo com gasto no mês ou no anterior, pela maior diferença em reais. Soma as parcelas que vencem em cada mês.
+     * Compara o gasto por categoria com o mês anterior
+     */
+    async getCategoryComparisonRaw(requestParameters: GetCategoryComparisonRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CategoryComparison>> {
+        const requestOptions = await this.getCategoryComparisonRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => CategoryComparisonFromJSON(jsonValue));
+    }
+
+    /**
+     * Categorias do perfil ativo com gasto no mês ou no anterior, pela maior diferença em reais. Soma as parcelas que vencem em cada mês.
+     * Compara o gasto por categoria com o mês anterior
+     */
+    async getCategoryComparison(requestParameters: GetCategoryComparisonRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CategoryComparison> {
+        const response = await this.getCategoryComparisonRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Creates request options for listCategories without sending the request
      */
     async listCategoriesRequestOpts(requestParameters: ListCategoriesRequest): Promise<runtime.RequestOpts> {
@@ -657,6 +735,14 @@ export const GetCategoryProfileEnum = {
     Couple: 'COUPLE',
 } as const;
 export type GetCategoryProfileEnum = typeof GetCategoryProfileEnum[keyof typeof GetCategoryProfileEnum];
+/**
+ * @export
+ */
+export const GetCategoryComparisonProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type GetCategoryComparisonProfileEnum = typeof GetCategoryComparisonProfileEnum[keyof typeof GetCategoryComparisonProfileEnum];
 /**
  * @export
  */

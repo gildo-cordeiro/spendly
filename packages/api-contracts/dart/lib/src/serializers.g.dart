@@ -21,6 +21,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(CardRequestBrandEnum.serializer)
       ..add(Category.serializer)
       ..add(CategoryBudgetGroupEnum.serializer)
+      ..add(CategoryChange.serializer)
+      ..add(CategoryChangeTrendEnum.serializer)
+      ..add(CategoryComparison.serializer)
       ..add(CategoryKindEnum.serializer)
       ..add(CategoryLimit.serializer)
       ..add(CategoryLimitStatusEnum.serializer)
@@ -119,6 +122,9 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(
               BuiltList, const [const FullType(UpcomingInstallment)]),
           () => ListBuilder<UpcomingInstallment>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(CategoryChange)]),
+          () => ListBuilder<CategoryChange>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(CategoryShare)]),
           () => ListBuilder<CategoryShare>())

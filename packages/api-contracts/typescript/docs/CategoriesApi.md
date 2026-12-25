@@ -8,6 +8,7 @@ All URIs are relative to *http://localhost*
 | [**createCategory**](CategoriesApi.md#createcategory) | **POST** /v1/categories | Cria uma categoria |
 | [**deleteCategory**](CategoriesApi.md#deletecategory) | **DELETE** /v1/categories/{id} | Exclui a categoria |
 | [**getCategory**](CategoriesApi.md#getcategory) | **GET** /v1/categories/{id} | Devolve uma categoria do perfil ativo |
+| [**getCategoryComparison**](CategoriesApi.md#getcategorycomparison) | **GET** /v1/categories/comparison | Compara o gasto por categoria com o mês anterior |
 | [**listCategories**](CategoriesApi.md#listcategories) | **GET** /v1/categories | Lista as categorias do perfil ativo, em ordem alfabética |
 | [**listCategorySpending**](CategoriesApi.md#listcategoryspending) | **GET** /v1/categories/spending | Total gasto por categoria no mês |
 | [**unarchiveCategory**](CategoriesApi.md#unarchivecategory) | **POST** /v1/categories/{id}/unarchive | Reativa uma categoria arquivada |
@@ -296,6 +297,81 @@ example().catch(console.error);
 ### Return type
 
 [**Category**](Category.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+| **0** | Erro em Problem Details (RFC 9457) |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## getCategoryComparison
+
+> CategoryComparison getCategoryComparison(month, profile)
+
+Compara o gasto por categoria com o mês anterior
+
+Categorias do perfil ativo com gasto no mês ou no anterior, pela maior diferença em reais. Soma as parcelas que vencem em cada mês.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  CategoriesApi,
+} from '@spendly/api-client';
+import type { GetCategoryComparisonRequest } from '@spendly/api-client';
+
+async function example() {
+  console.log("🚀 Testing @spendly/api-client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearerAuth
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new CategoriesApi(config);
+
+  const body = {
+    // string
+    month: 2026-12,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
+  } satisfies GetCategoryComparisonRequest;
+
+  try {
+    const data = await api.getCategoryComparison(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **month** | `string` |  | [Defaults to `undefined`] |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
+
+### Return type
+
+[**CategoryComparison**](CategoryComparison.md)
 
 ### Authorization
 
