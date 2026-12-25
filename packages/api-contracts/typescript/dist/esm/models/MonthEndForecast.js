@@ -11,14 +11,20 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { ForecastDayTotalFromJSON, ForecastDayTotalToJSON, } from './ForecastDayTotal';
 import { ForecastItemFromJSON, ForecastItemToJSON, } from './ForecastItem';
+import { ForecastSharesFromJSON, ForecastSharesToJSON, } from './ForecastShares';
 /**
  * Check if a given object implements the MonthEndForecast interface.
  */
 export function instanceOfMonthEndForecast(value) {
     if (!('balanceCents' in value) || value['balanceCents'] === undefined)
         return false;
+    if (!('dailyTotals' in value) || value['dailyTotals'] === undefined)
+        return false;
     if (!('incomeCents' in value) || value['incomeCents'] === undefined)
+        return false;
+    if (!('shares' in value) || value['shares'] === undefined)
         return false;
     if (!('spentCents' in value) || value['spentCents'] === undefined)
         return false;
@@ -27,6 +33,8 @@ export function instanceOfMonthEndForecast(value) {
     if (!('upcomingFixedCents' in value) || value['upcomingFixedCents'] === undefined)
         return false;
     if (!('upcomingInstallmentsCents' in value) || value['upcomingInstallmentsCents'] === undefined)
+        return false;
+    if (!('upcomingTotalCents' in value) || value['upcomingTotalCents'] === undefined)
         return false;
     return true;
 }
@@ -39,11 +47,14 @@ export function MonthEndForecastFromJSONTyped(json, ignoreDiscriminator) {
     }
     return {
         'balanceCents': json['balanceCents'],
+        'dailyTotals': (json['dailyTotals'].map(ForecastDayTotalFromJSON)),
         'incomeCents': json['incomeCents'],
+        'shares': ForecastSharesFromJSON(json['shares']),
         'spentCents': json['spentCents'],
         'upcoming': (json['upcoming'].map(ForecastItemFromJSON)),
         'upcomingFixedCents': json['upcomingFixedCents'],
         'upcomingInstallmentsCents': json['upcomingInstallmentsCents'],
+        'upcomingTotalCents': json['upcomingTotalCents'],
     };
 }
 export function MonthEndForecastToJSON(json) {
@@ -55,10 +66,13 @@ export function MonthEndForecastToJSONTyped(value, ignoreDiscriminator = false) 
     }
     return {
         'balanceCents': value['balanceCents'],
+        'dailyTotals': (value['dailyTotals'].map(ForecastDayTotalToJSON)),
         'incomeCents': value['incomeCents'],
+        'shares': ForecastSharesToJSON(value['shares']),
         'spentCents': value['spentCents'],
         'upcoming': (value['upcoming'].map(ForecastItemToJSON)),
         'upcomingFixedCents': value['upcomingFixedCents'],
         'upcomingInstallmentsCents': value['upcomingInstallmentsCents'],
+        'upcomingTotalCents': value['upcomingTotalCents'],
     };
 }

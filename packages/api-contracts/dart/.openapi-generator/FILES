@@ -38,7 +38,9 @@ doc/ExpenseAuthor.md
 doc/ExpenseRequest.md
 doc/ExpensesApi.md
 doc/FieldViolation.md
+doc/ForecastDayTotal.md
 doc/ForecastItem.md
+doc/ForecastShares.md
 doc/Goal.md
 doc/GoalContribution.md
 doc/GoalDetail.md
@@ -162,7 +164,9 @@ lib/src/model/expense.dart
 lib/src/model/expense_author.dart
 lib/src/model/expense_request.dart
 lib/src/model/field_violation.dart
+lib/src/model/forecast_day_total.dart
 lib/src/model/forecast_item.dart
+lib/src/model/forecast_shares.dart
 lib/src/model/goal.dart
 lib/src/model/goal_contribution.dart
 lib/src/model/goal_detail.dart

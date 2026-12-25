@@ -10,7 +10,11 @@ class _$MonthEndForecast extends MonthEndForecast {
   @override
   final int balanceCents;
   @override
+  final BuiltList<ForecastDayTotal> dailyTotals;
+  @override
   final int incomeCents;
+  @override
+  final ForecastShares shares;
   @override
   final int spentCents;
   @override
@@ -19,6 +23,8 @@ class _$MonthEndForecast extends MonthEndForecast {
   final int upcomingFixedCents;
   @override
   final int upcomingInstallmentsCents;
+  @override
+  final int upcomingTotalCents;
 
   factory _$MonthEndForecast(
           [void Function(MonthEndForecastBuilder)? updates]) =>
@@ -26,11 +32,14 @@ class _$MonthEndForecast extends MonthEndForecast {
 
   _$MonthEndForecast._(
       {required this.balanceCents,
+      required this.dailyTotals,
       required this.incomeCents,
+      required this.shares,
       required this.spentCents,
       required this.upcoming,
       required this.upcomingFixedCents,
-      required this.upcomingInstallmentsCents})
+      required this.upcomingInstallmentsCents,
+      required this.upcomingTotalCents})
       : super._();
   @override
   MonthEndForecast rebuild(void Function(MonthEndForecastBuilder) updates) =>
@@ -45,22 +54,28 @@ class _$MonthEndForecast extends MonthEndForecast {
     if (identical(other, this)) return true;
     return other is MonthEndForecast &&
         balanceCents == other.balanceCents &&
+        dailyTotals == other.dailyTotals &&
         incomeCents == other.incomeCents &&
+        shares == other.shares &&
         spentCents == other.spentCents &&
         upcoming == other.upcoming &&
         upcomingFixedCents == other.upcomingFixedCents &&
-        upcomingInstallmentsCents == other.upcomingInstallmentsCents;
+        upcomingInstallmentsCents == other.upcomingInstallmentsCents &&
+        upcomingTotalCents == other.upcomingTotalCents;
   }
 
   @override
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, balanceCents.hashCode);
+    _$hash = $jc(_$hash, dailyTotals.hashCode);
     _$hash = $jc(_$hash, incomeCents.hashCode);
+    _$hash = $jc(_$hash, shares.hashCode);
     _$hash = $jc(_$hash, spentCents.hashCode);
     _$hash = $jc(_$hash, upcoming.hashCode);
     _$hash = $jc(_$hash, upcomingFixedCents.hashCode);
     _$hash = $jc(_$hash, upcomingInstallmentsCents.hashCode);
+    _$hash = $jc(_$hash, upcomingTotalCents.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -69,11 +84,14 @@ class _$MonthEndForecast extends MonthEndForecast {
   String toString() {
     return (newBuiltValueToStringHelper(r'MonthEndForecast')
           ..add('balanceCents', balanceCents)
+          ..add('dailyTotals', dailyTotals)
           ..add('incomeCents', incomeCents)
+          ..add('shares', shares)
           ..add('spentCents', spentCents)
           ..add('upcoming', upcoming)
           ..add('upcomingFixedCents', upcomingFixedCents)
-          ..add('upcomingInstallmentsCents', upcomingInstallmentsCents))
+          ..add('upcomingInstallmentsCents', upcomingInstallmentsCents)
+          ..add('upcomingTotalCents', upcomingTotalCents))
         .toString();
   }
 }
@@ -86,9 +104,20 @@ class MonthEndForecastBuilder
   int? get balanceCents => _$this._balanceCents;
   set balanceCents(int? balanceCents) => _$this._balanceCents = balanceCents;
 
+  ListBuilder<ForecastDayTotal>? _dailyTotals;
+  ListBuilder<ForecastDayTotal> get dailyTotals =>
+      _$this._dailyTotals ??= ListBuilder<ForecastDayTotal>();
+  set dailyTotals(ListBuilder<ForecastDayTotal>? dailyTotals) =>
+      _$this._dailyTotals = dailyTotals;
+
   int? _incomeCents;
   int? get incomeCents => _$this._incomeCents;
   set incomeCents(int? incomeCents) => _$this._incomeCents = incomeCents;
+
+  ForecastSharesBuilder? _shares;
+  ForecastSharesBuilder get shares =>
+      _$this._shares ??= ForecastSharesBuilder();
+  set shares(ForecastSharesBuilder? shares) => _$this._shares = shares;
 
   int? _spentCents;
   int? get spentCents => _$this._spentCents;
@@ -110,6 +139,11 @@ class MonthEndForecastBuilder
   set upcomingInstallmentsCents(int? upcomingInstallmentsCents) =>
       _$this._upcomingInstallmentsCents = upcomingInstallmentsCents;
 
+  int? _upcomingTotalCents;
+  int? get upcomingTotalCents => _$this._upcomingTotalCents;
+  set upcomingTotalCents(int? upcomingTotalCents) =>
+      _$this._upcomingTotalCents = upcomingTotalCents;
+
   MonthEndForecastBuilder() {
     MonthEndForecast._defaults(this);
   }
@@ -118,11 +152,14 @@ class MonthEndForecastBuilder
     final $v = _$v;
     if ($v != null) {
       _balanceCents = $v.balanceCents;
+      _dailyTotals = $v.dailyTotals.toBuilder();
       _incomeCents = $v.incomeCents;
+      _shares = $v.shares.toBuilder();
       _spentCents = $v.spentCents;
       _upcoming = $v.upcoming.toBuilder();
       _upcomingFixedCents = $v.upcomingFixedCents;
       _upcomingInstallmentsCents = $v.upcomingInstallmentsCents;
+      _upcomingTotalCents = $v.upcomingTotalCents;
       _$v = null;
     }
     return this;
@@ -148,8 +185,10 @@ class MonthEndForecastBuilder
           _$MonthEndForecast._(
             balanceCents: BuiltValueNullFieldError.checkNotNull(
                 balanceCents, r'MonthEndForecast', 'balanceCents'),
+            dailyTotals: dailyTotals.build(),
             incomeCents: BuiltValueNullFieldError.checkNotNull(
                 incomeCents, r'MonthEndForecast', 'incomeCents'),
+            shares: shares.build(),
             spentCents: BuiltValueNullFieldError.checkNotNull(
                 spentCents, r'MonthEndForecast', 'spentCents'),
             upcoming: upcoming.build(),
@@ -159,10 +198,18 @@ class MonthEndForecastBuilder
                 upcomingInstallmentsCents,
                 r'MonthEndForecast',
                 'upcomingInstallmentsCents'),
+            upcomingTotalCents: BuiltValueNullFieldError.checkNotNull(
+                upcomingTotalCents, r'MonthEndForecast', 'upcomingTotalCents'),
           );
     } catch (_) {
       late String _$failedField;
       try {
+        _$failedField = 'dailyTotals';
+        dailyTotals.build();
+
+        _$failedField = 'shares';
+        shares.build();
+
         _$failedField = 'upcoming';
         upcoming.build();
       } catch (e) {

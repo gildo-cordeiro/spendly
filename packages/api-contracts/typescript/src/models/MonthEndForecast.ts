@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
+import type { ForecastDayTotal } from './ForecastDayTotal';
+import {
+    ForecastDayTotalFromJSON,
+    ForecastDayTotalFromJSONTyped,
+    ForecastDayTotalToJSON,
+    ForecastDayTotalToJSONTyped,
+} from './ForecastDayTotal';
 import type { ForecastItem } from './ForecastItem';
 import {
     ForecastItemFromJSON,
@@ -20,6 +27,13 @@ import {
     ForecastItemToJSON,
     ForecastItemToJSONTyped,
 } from './ForecastItem';
+import type { ForecastShares } from './ForecastShares';
+import {
+    ForecastSharesFromJSON,
+    ForecastSharesFromJSONTyped,
+    ForecastSharesToJSON,
+    ForecastSharesToJSONTyped,
+} from './ForecastShares';
 
 /**
  * 
@@ -32,9 +46,17 @@ export interface MonthEndForecast {
      */
     balanceCents: number;
     /**
+     * Total do que vence em cada dia, em ordem de data
+     */
+    dailyTotals: Array<ForecastDayTotal>;
+    /**
      * Receitas do mês, em centavos
      */
     incomeCents: number;
+    /**
+     * 
+     */
+    shares: ForecastShares;
     /**
      * Parcelas do mês já pagas ou vencidas até hoje, em centavos
      */
@@ -51,6 +73,10 @@ export interface MonthEndForecast {
      * Parcelas pendentes que ainda vencem no mês, exceto as de despesas fixas, em centavos
      */
     upcomingInstallmentsCents: number;
+    /**
+     * Soma do que ainda vence no mês, em centavos
+     */
+    upcomingTotalCents: number;
 }
 
 /**
@@ -58,11 +84,14 @@ export interface MonthEndForecast {
  */
 export function instanceOfMonthEndForecast(value: object): value is MonthEndForecast {
     if (!('balanceCents' in value) || value['balanceCents'] === undefined) return false;
+    if (!('dailyTotals' in value) || value['dailyTotals'] === undefined) return false;
     if (!('incomeCents' in value) || value['incomeCents'] === undefined) return false;
+    if (!('shares' in value) || value['shares'] === undefined) return false;
     if (!('spentCents' in value) || value['spentCents'] === undefined) return false;
     if (!('upcoming' in value) || value['upcoming'] === undefined) return false;
     if (!('upcomingFixedCents' in value) || value['upcomingFixedCents'] === undefined) return false;
     if (!('upcomingInstallmentsCents' in value) || value['upcomingInstallmentsCents'] === undefined) return false;
+    if (!('upcomingTotalCents' in value) || value['upcomingTotalCents'] === undefined) return false;
     return true;
 }
 
@@ -77,11 +106,14 @@ export function MonthEndForecastFromJSONTyped(json: any, ignoreDiscriminator: bo
     return {
         
         'balanceCents': json['balanceCents'],
+        'dailyTotals': ((json['dailyTotals'] as Array<any>).map(ForecastDayTotalFromJSON)),
         'incomeCents': json['incomeCents'],
+        'shares': ForecastSharesFromJSON(json['shares']),
         'spentCents': json['spentCents'],
         'upcoming': ((json['upcoming'] as Array<any>).map(ForecastItemFromJSON)),
         'upcomingFixedCents': json['upcomingFixedCents'],
         'upcomingInstallmentsCents': json['upcomingInstallmentsCents'],
+        'upcomingTotalCents': json['upcomingTotalCents'],
     };
 }
 
@@ -97,11 +129,14 @@ export function MonthEndForecastToJSONTyped(value?: MonthEndForecast | null, ign
     return {
         
         'balanceCents': value['balanceCents'],
+        'dailyTotals': ((value['dailyTotals'] as Array<any>).map(ForecastDayTotalToJSON)),
         'incomeCents': value['incomeCents'],
+        'shares': ForecastSharesToJSON(value['shares']),
         'spentCents': value['spentCents'],
         'upcoming': ((value['upcoming'] as Array<any>).map(ForecastItemToJSON)),
         'upcomingFixedCents': value['upcomingFixedCents'],
         'upcomingInstallmentsCents': value['upcomingInstallmentsCents'],
+        'upcomingTotalCents': value['upcomingTotalCents'],
     };
 }
 

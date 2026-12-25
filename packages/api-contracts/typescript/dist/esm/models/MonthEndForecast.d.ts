@@ -9,7 +9,9 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import type { ForecastDayTotal } from './ForecastDayTotal';
 import type { ForecastItem } from './ForecastItem';
+import type { ForecastShares } from './ForecastShares';
 /**
  *
  * @export
@@ -21,9 +23,17 @@ export interface MonthEndForecast {
      */
     balanceCents: number;
     /**
+     * Total do que vence em cada dia, em ordem de data
+     */
+    dailyTotals: Array<ForecastDayTotal>;
+    /**
      * Receitas do mês, em centavos
      */
     incomeCents: number;
+    /**
+     *
+     */
+    shares: ForecastShares;
     /**
      * Parcelas do mês já pagas ou vencidas até hoje, em centavos
      */
@@ -40,6 +50,10 @@ export interface MonthEndForecast {
      * Parcelas pendentes que ainda vencem no mês, exceto as de despesas fixas, em centavos
      */
     upcomingInstallmentsCents: number;
+    /**
+     * Soma do que ainda vence no mês, em centavos
+     */
+    upcomingTotalCents: number;
 }
 /**
  * Check if a given object implements the MonthEndForecast interface.

@@ -44,7 +44,9 @@ import 'package:spendly_api/src/model/expense.dart';
 import 'package:spendly_api/src/model/expense_author.dart';
 import 'package:spendly_api/src/model/expense_request.dart';
 import 'package:spendly_api/src/model/field_violation.dart';
+import 'package:spendly_api/src/model/forecast_day_total.dart';
 import 'package:spendly_api/src/model/forecast_item.dart';
+import 'package:spendly_api/src/model/forecast_shares.dart';
 import 'package:spendly_api/src/model/goal.dart';
 import 'package:spendly_api/src/model/goal_contribution.dart';
 import 'package:spendly_api/src/model/goal_detail.dart';
@@ -137,7 +139,9 @@ part 'serializers.g.dart';
   ExpenseAuthor,
   ExpenseRequest,
   FieldViolation,
+  ForecastDayTotal,
   ForecastItem,
+  ForecastShares,
   Goal,
   GoalContribution,
   GoalDetail,
@@ -301,6 +305,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Category)]),
         () => ListBuilder<Category>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(ForecastDayTotal)]),
+        () => ListBuilder<ForecastDayTotal>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(CategoryChange)]),

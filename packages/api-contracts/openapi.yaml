@@ -3855,6 +3855,19 @@ components:
           type: string
       required:
       - message
+    ForecastDayTotal:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        totalCents:
+          type: integer
+          format: int64
+          description: Em centavos
+      required:
+      - date
+      - totalCents
     ForecastItem:
       type: object
       properties:
@@ -3881,6 +3894,29 @@ components:
       - dueDate
       - expenseId
       - fixed
+    ForecastShares:
+      type: object
+      description: "Participação de cada parte no total considerado (receita, ou a\
+        \ soma das partes se faltar dinheiro), em pontos-base somando 10000"
+      properties:
+        balanceBasisPoints:
+          type: integer
+          format: int32
+          description: "Saldo previsto, ou o quanto falta se for negativo"
+        spentBasisPoints:
+          type: integer
+          format: int32
+        upcomingFixedBasisPoints:
+          type: integer
+          format: int32
+        upcomingInstallmentsBasisPoints:
+          type: integer
+          format: int32
+      required:
+      - balanceBasisPoints
+      - spentBasisPoints
+      - upcomingFixedBasisPoints
+      - upcomingInstallmentsBasisPoints
     Goal:
       type: object
       properties:
@@ -4348,10 +4384,17 @@ components:
           format: int64
           description: "Saldo previsto no fim do mês: receitas menos gasto e o que\
             \ ainda vence; negativo se faltar"
+        dailyTotals:
+          type: array
+          description: "Total do que vence em cada dia, em ordem de data"
+          items:
+            $ref: "#/components/schemas/ForecastDayTotal"
         incomeCents:
           type: integer
           format: int64
           description: "Receitas do mês, em centavos"
+        shares:
+          $ref: "#/components/schemas/ForecastShares"
         spentCents:
           type: integer
           format: int64
@@ -4370,13 +4413,20 @@ components:
           format: int64
           description: "Parcelas pendentes que ainda vencem no mês, exceto as de despesas\
             \ fixas, em centavos"
+        upcomingTotalCents:
+          type: integer
+          format: int64
+          description: "Soma do que ainda vence no mês, em centavos"
       required:
       - balanceCents
+      - dailyTotals
       - incomeCents
+      - shares
       - spentCents
       - upcoming
       - upcomingFixedCents
       - upcomingInstallmentsCents
+      - upcomingTotalCents
     MonthPoint:
       type: object
       properties:

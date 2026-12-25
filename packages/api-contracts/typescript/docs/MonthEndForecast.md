@@ -7,11 +7,14 @@
 Name | Type
 ------------ | -------------
 `balanceCents` | number
+`dailyTotals` | [Array&lt;ForecastDayTotal&gt;](ForecastDayTotal.md)
 `incomeCents` | number
+`shares` | [ForecastShares](ForecastShares.md)
 `spentCents` | number
 `upcoming` | [Array&lt;ForecastItem&gt;](ForecastItem.md)
 `upcomingFixedCents` | number
 `upcomingInstallmentsCents` | number
+`upcomingTotalCents` | number
 
 ## Example
 
@@ -21,11 +24,14 @@ import type { MonthEndForecast } from '@spendly/api-client'
 // TODO: Update the object below with actual values
 const example = {
   "balanceCents": null,
+  "dailyTotals": null,
   "incomeCents": null,
+  "shares": null,
   "spentCents": null,
   "upcoming": null,
   "upcomingFixedCents": null,
   "upcomingInstallmentsCents": null,
+  "upcomingTotalCents": null,
 } satisfies MonthEndForecast
 
 console.log(example)

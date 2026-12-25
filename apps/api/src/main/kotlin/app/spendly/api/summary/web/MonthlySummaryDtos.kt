@@ -124,6 +124,16 @@ data class MonthlySummaryResponse(
                 upcomingInstallmentsCents = summary.forecast.upcomingInstallmentsCents,
                 upcomingFixedCents = summary.forecast.upcomingFixedCents,
                 balanceCents = summary.forecast.balanceCents,
+                upcomingTotalCents = summary.forecast.upcomingTotalCents,
+                dailyTotals = summary.forecast.dailyTotals.map { ForecastDayTotalResponse(it.date, it.totalCents) },
+                shares = summary.forecast.shares.let {
+                    ForecastSharesResponse(
+                        spentBasisPoints = it.spentBasisPoints,
+                        upcomingInstallmentsBasisPoints = it.upcomingInstallmentsBasisPoints,
+                        upcomingFixedBasisPoints = it.upcomingFixedBasisPoints,
+                        balanceBasisPoints = it.balanceBasisPoints,
+                    )
+                },
                 upcoming = summary.forecast.upcoming.map {
                     ForecastItemResponse(
                         expenseId = it.expense.id,
@@ -223,7 +233,24 @@ data class MonthEndForecastResponse(
     val upcomingInstallmentsCents: Long,
     @field:Schema(description = "Despesas fixas pendentes que ainda vencem no mês, em centavos") val upcomingFixedCents: Long,
     @field:Schema(description = "Saldo previsto no fim do mês: receitas menos gasto e o que ainda vence; negativo se faltar") val balanceCents: Long,
+    @field:Schema(description = "Soma do que ainda vence no mês, em centavos") val upcomingTotalCents: Long,
+    @field:Schema(description = "Total do que vence em cada dia, em ordem de data") val dailyTotals: List<ForecastDayTotalResponse>,
+    val shares: ForecastSharesResponse,
     @field:Schema(description = "O que ainda vence no mês, em ordem de data") val upcoming: List<ForecastItemResponse>,
+)
+
+@Schema(name = "ForecastDayTotal")
+data class ForecastDayTotalResponse(val date: LocalDate, @field:Schema(description = "Em centavos") val totalCents: Long)
+
+@Schema(
+    name = "ForecastShares",
+    description = "Participação de cada parte no total considerado (receita, ou a soma das partes se faltar dinheiro), em pontos-base somando 10000",
+)
+data class ForecastSharesResponse(
+    val spentBasisPoints: Int,
+    val upcomingInstallmentsBasisPoints: Int,
+    val upcomingFixedBasisPoints: Int,
+    @field:Schema(description = "Saldo previsto, ou o quanto falta se for negativo") val balanceBasisPoints: Int,
 )
 
 @Schema(name = "ForecastItem")

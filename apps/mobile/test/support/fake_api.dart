@@ -331,6 +331,14 @@ Map<String, Object?> summaryJson({
         'upcomingInstallmentsCents': 0,
         'upcomingFixedCents': 0,
         'balanceCents': 0,
+        'upcomingTotalCents': 0,
+        'dailyTotals': <Object>[],
+        'shares': {
+          'spentBasisPoints': 0,
+          'upcomingInstallmentsBasisPoints': 0,
+          'upcomingFixedBasisPoints': 0,
+          'balanceBasisPoints': 0,
+        },
         'upcoming': <Object>[],
       },
 };

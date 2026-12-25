@@ -67,6 +67,8 @@ export const tvInstallments = expense({
   registeredBy: { id: 'u-2', name: 'Ana' },
 })
 
+const noShares = { spentBasisPoints: 0, upcomingInstallmentsBasisPoints: 0, upcomingFixedBasisPoints: 0, balanceBasisPoints: 0 }
+
 export function summary(overrides: Partial<MonthlySummary> = {}): MonthlySummary {
   return {
     month: '2026-12',
@@ -82,7 +84,7 @@ export function summary(overrides: Partial<MonthlySummary> = {}): MonthlySummary
     nextMonthInstallments: { totalCents: 0, purchases: [] },
     nextMonthRecurring: { totalCents: 0, items: [] },
     committedCents: 0,
-    forecast: { incomeCents: 0, spentCents: 0, upcomingInstallmentsCents: 0, upcomingFixedCents: 0, balanceCents: 0, upcoming: [] },
+    forecast: { incomeCents: 0, spentCents: 0, upcomingInstallmentsCents: 0, upcomingFixedCents: 0, balanceCents: 0, upcomingTotalCents: 0, dailyTotals: [], shares: noShares, upcoming: [] },
     ...overrides,
   }
 }

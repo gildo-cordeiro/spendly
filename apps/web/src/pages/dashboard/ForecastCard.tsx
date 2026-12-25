@@ -1,4 +1,4 @@
-import type { ForecastItem, MonthlySummary } from '@spendly/api-client'
+import type { ForecastDayTotal, ForecastItem, MonthlySummary } from '@spendly/api-client'
 import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { CountUp } from '../../components/charts/CountUp'
@@ -6,25 +6,25 @@ import { Card, DetailsModal } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { toIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
+import { formatShare, shareWidth } from '../../lib/share'
 import { CategoryBadge } from '../categories/CategoryBadge'
 
 const shortDate = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' })
 const dayHeading = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' })
 const PREVIEW_COUNT = 6
 
-type Slice = { label: string; cents: number; swatch: string }
+type Slice = { label: string; cents: number; basisPoints: number; swatch: string }
 
 export function ForecastCard({ summary }: { summary: MonthlySummary }) {
   const { forecast } = summary
+  const { shares } = forecast
   const negative = forecast.balanceCents < 0
   const slices: Slice[] = [
-    { label: 'Já gasto', cents: forecast.spentCents, swatch: 'bg-primary' },
-    { label: 'Compras e parcelas a vencer', cents: forecast.upcomingInstallmentsCents, swatch: 'bg-[var(--mascot-blue)]' },
-    { label: 'Fixas a vencer', cents: forecast.upcomingFixedCents, swatch: 'bg-warning' },
-    { label: negative ? 'Falta' : 'Saldo previsto', cents: Math.abs(forecast.balanceCents), swatch: negative ? 'bg-destructive' : 'bg-success' },
+    { label: 'Já gasto', cents: forecast.spentCents, basisPoints: shares.spentBasisPoints, swatch: 'bg-primary' },
+    { label: 'Compras e parcelas a vencer', cents: forecast.upcomingInstallmentsCents, basisPoints: shares.upcomingInstallmentsBasisPoints, swatch: 'bg-[var(--mascot-blue)]' },
+    { label: 'Fixas a vencer', cents: forecast.upcomingFixedCents, basisPoints: shares.upcomingFixedBasisPoints, swatch: 'bg-warning' },
+    { label: negative ? 'Falta' : 'Saldo previsto', cents: Math.abs(forecast.balanceCents), basisPoints: shares.balanceBasisPoints, swatch: negative ? 'bg-destructive' : 'bg-success' },
   ]
-  const total = slices.reduce((sum, slice) => sum + slice.cents, 0)
-  const base = Math.max(forecast.incomeCents, total)
 
   return (
     <Card heading="Previsão do mês">
@@ -55,7 +55,7 @@ export function ForecastCard({ summary }: { summary: MonthlySummary }) {
               {slices
                 .filter((slice) => slice.cents > 0)
                 .map((slice) => (
-                  <span key={slice.label} className={cn('h-full first:rounded-l-full last:rounded-r-full', slice.swatch)} style={{ width: `${(slice.cents / base) * 100}%` }} />
+                  <span key={slice.label} className={cn('h-full first:rounded-l-full last:rounded-r-full', slice.swatch)} style={{ width: shareWidth(slice.basisPoints) }} />
                 ))}
             </div>
             <ul className="flex flex-col gap-2.5 text-sm">
@@ -63,13 +63,14 @@ export function ForecastCard({ summary }: { summary: MonthlySummary }) {
                 <li key={slice.label} className="flex items-center gap-3">
                   <span aria-hidden="true" className={cn('size-2.5 shrink-0 rounded-full', slice.swatch)} />
                   <span className="min-w-0 flex-1 truncate text-muted-foreground">{slice.label}</span>
+                  <span className="w-14 text-right text-xs text-muted-foreground tabular-nums">{formatShare(slice.basisPoints)}</span>
                   <span className="w-28 text-right font-semibold tabular-nums">{formatBrl(slice.cents)}</span>
                 </li>
               ))}
             </ul>
           </div>
         </div>
-        <UpcomingList items={forecast.upcoming} />
+        <UpcomingList items={forecast.upcoming} totalCents={forecast.upcomingTotalCents} dailyTotals={forecast.dailyTotals} />
       </div>
       <p className="mt-6 border-t border-border pt-3 text-xs text-muted-foreground">
         Só conta o que já está lançado. Compras novas ainda vão reduzir o saldo.
@@ -78,7 +79,7 @@ export function ForecastCard({ summary }: { summary: MonthlySummary }) {
   )
 }
 
-function UpcomingList({ items }: { items: ForecastItem[] }) {
+function UpcomingList({ items, totalCents, dailyTotals }: { items: ForecastItem[]; totalCents: number; dailyTotals: ForecastDayTotal[] }) {
   const [open, setOpen] = useState(false)
   return (
     <section aria-label="O que ainda vence no mês" className="flex flex-col gap-3">
@@ -86,7 +87,7 @@ function UpcomingList({ items }: { items: ForecastItem[] }) {
         <h3 className="text-xs font-bold tracking-wide text-muted-foreground uppercase">Ainda vence no mês</h3>
         {items.length > 0 && (
           <span className="text-xs text-muted-foreground tabular-nums">
-            {items.length} {items.length === 1 ? 'vencimento' : 'vencimentos'}
+            {items.length} {items.length === 1 ? 'vencimento' : 'vencimentos'} · {formatBrl(totalCents)}
           </span>
         )}
       </div>
@@ -113,8 +114,8 @@ function UpcomingList({ items }: { items: ForecastItem[] }) {
         </>
       )}
       {open && (
-        <DetailsModal title="Ainda vence no mês" subtitle={`${items.length} vencimentos`} onClose={() => setOpen(false)}>
-          <UpcomingByDay items={items} />
+        <DetailsModal title="Ainda vence no mês" subtitle={`${items.length} vencimentos · ${formatBrl(totalCents)}`} onClose={() => setOpen(false)}>
+          <UpcomingByDay items={items} dailyTotals={dailyTotals} />
         </DetailsModal>
       )}
     </section>
@@ -139,7 +140,8 @@ function UpcomingRow({ item }: { item: ForecastItem }) {
   )
 }
 
-function UpcomingByDay({ items }: { items: ForecastItem[] }) {
+function UpcomingByDay({ items, dailyTotals }: { items: ForecastItem[]; dailyTotals: ForecastDayTotal[] }) {
+  const totalsByDay = new Map(dailyTotals.map((day) => [toIsoDate(day.date), day.totalCents]))
   const days = new Map<string, ForecastItem[]>()
   for (const item of items) {
     const key = toIsoDate(item.dueDate)
@@ -149,8 +151,9 @@ function UpcomingByDay({ items }: { items: ForecastItem[] }) {
     <div className="flex flex-col gap-5">
       {[...days.entries()].map(([key, dayItems]) => (
         <section key={key} aria-label={dayHeading.format(dayItems[0].dueDate)} className="flex flex-col gap-1">
-          <h3 className="border-b border-border pb-1.5 text-xs font-bold tracking-wide text-muted-foreground uppercase">
-            {dayHeading.format(dayItems[0].dueDate)}
+          <h3 className="flex items-baseline justify-between gap-3 border-b border-border pb-1.5 text-xs font-bold tracking-wide text-muted-foreground uppercase">
+            <span>{dayHeading.format(dayItems[0].dueDate)}</span>
+            {totalsByDay.has(key) && <span className="tabular-nums">{formatBrl(totalsByDay.get(key) ?? 0)}</span>}
           </h3>
           <ul className="flex flex-col gap-1">
             {dayItems.map((item) => (
