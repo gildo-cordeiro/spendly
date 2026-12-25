@@ -6,6 +6,9 @@ import { routes } from './app/routes'
 import { AuthProvider } from './auth/AuthProvider'
 import { apiAuthGateway } from './auth/authGateway'
 import { AuthSession } from './auth/authSession'
+import { followSystemTheme } from './theme/theme'
+
+followSystemTheme()
 
 const router = createBrowserRouter(routes)
 const session = new AuthSession(apiAuthGateway)

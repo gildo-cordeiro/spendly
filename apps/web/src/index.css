@@ -3,6 +3,8 @@
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/sora';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Tokens de design do Spendly (fonte: documento Upgrade, identidade 2.0), no formato de tema do shadcn/ui. */
 :root {
   --brand-purple: #7058c8;
@@ -48,6 +50,44 @@
 
   --overlay: rgb(32 36 58 / 40%);
   --shadow-color: 32 36 58;
+}
+
+.dark {
+  color-scheme: dark;
+  --brand-navy: #ecebf5;
+  --brand-lavender-mist: #2c2745;
+
+  --background: #14121f;
+  --foreground: #eceaf5;
+  --card: #1d1a2b;
+  --card-foreground: #eceaf5;
+
+  --primary: #b3a5f0;
+  --primary-strong: #c9bef4;
+  --primary-foreground: #14121f;
+  --secondary: #2c2745;
+  --secondary-foreground: #ddd6fa;
+  --accent: #c9bef4;
+
+  --muted: #25213a;
+  --muted-foreground: #adaac4;
+
+  --border: #332f47;
+  --input: #433e5c;
+  --ring: #b3a5f0;
+
+  --success: #5ccb9f;
+  --success-text: #5ccb9f;
+  --success-soft: #16312a;
+  --warning: #e9b567;
+  --warning-text: #e9b567;
+  --warning-soft: #372c19;
+  --destructive: #f08a92;
+  --destructive-text: #f08a92;
+  --destructive-soft: #3a2029;
+
+  --overlay: rgb(0 0 0 / 60%);
+  --shadow-color: 0 0 0;
 }
 
 @theme inline {

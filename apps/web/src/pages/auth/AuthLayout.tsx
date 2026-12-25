@@ -14,7 +14,7 @@ export function AuthLayout() {
   return (
     <div className="relative grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <BackgroundGlow />
-      <aside className="relative hidden overflow-hidden bg-linear-to-br from-primary-strong via-primary to-accent p-12 text-primary-foreground lg:flex lg:flex-col lg:justify-between">
+      <aside className="relative hidden overflow-hidden bg-linear-to-br from-primary-strong via-primary to-accent p-12 text-primary-foreground dark:from-secondary dark:via-card dark:to-background dark:text-foreground lg:flex lg:flex-col lg:justify-between">
         <div
           className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-card/10 blur-2xl"
           aria-hidden="true"
