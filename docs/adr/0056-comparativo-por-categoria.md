@@ -19,6 +19,7 @@ pede o comparativo mês a mês por categoria, na web e no app. O Gildo aprovou o
   `changeBasisPoints` fica ausente e a categoria é `NEW`; sem gasto no mês, é `NONE`.
 - **Ordem:** pela maior diferença absoluta em reais, depois pelo nome. Destaques (`biggestIncrease`, `biggestDecrease`)
   só consideram categorias que já tinham gasto no mês anterior, para o percentual existir.
+- Categorias sem gasto nos dois meses ficam fora da lista.
 - **Só o mês anterior.** Média de vários meses ou outro mês-base ficam para depois.
 - **Onde aparece:** card "Comparativo por categoria" no Dashboard da web; no app, na tela Categorias (o Resumo do app
   segue só com os componentes do doc da especificação).

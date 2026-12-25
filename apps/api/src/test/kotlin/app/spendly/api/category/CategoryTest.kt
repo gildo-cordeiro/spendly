@@ -285,6 +285,21 @@ class CategoryTest(
     }
 
     @Test
+    fun `comparativo de janeiro usa dezembro do ano anterior`() {
+        val lazer = idOf(gildo, "Lazer")
+        createExpense(gildo, lazer, 3000, "2026-12-20")
+        createExpense(gildo, lazer, 4000, "2027-01-10")
+
+        mvc.get("/v1/categories/comparison?month=2027-01") { with(jwt().jwt { it.subject(gildo.toString()) }) }
+            .andExpect {
+                status { isOk() }
+                jsonPath("$.previousMonth") { value("2026-12") }
+                jsonPath("$.items[0].differenceCents") { value(1000) }
+                jsonPath("$.items[0].changeBasisPoints") { value(3333) }
+            }
+    }
+
+    @Test
     fun `comparativo sem despesas vem vazio`() {
         mvc.get("/v1/categories/comparison?month=2026-12") { with(jwt().jwt { it.subject(gildo.toString()) }) }
             .andExpect {

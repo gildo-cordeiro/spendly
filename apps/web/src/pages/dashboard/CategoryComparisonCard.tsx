@@ -1,4 +1,5 @@
 import type { CategoryChange, CategoryComparison } from '@spendly/api-client'
+import type { ReactNode } from 'react'
 import { GitCompareArrows, TrendingDown, TrendingUp } from 'lucide-react'
 import { Card } from '../../components/ui'
 import { cn } from '../../lib/cn'
@@ -137,7 +138,7 @@ function Highlight({
   empty,
 }: {
   label: string
-  icon: React.ReactNode
+  icon: ReactNode
   change?: CategoryChange | null
   empty: string
 }) {
@@ -189,5 +190,6 @@ function variationLabel(differenceCents: number, basisPoints?: number | null) {
 function trendLabel(item: CategoryChange) {
   if (item.trend === 'NEW') return 'Novo'
   if (item.trend === 'NONE') return 'Sem gasto'
-  return variationText(item.differenceCents, item.changeBasisPoints ?? 0)
+  if (item.changeBasisPoints == null) return '—'
+  return variationText(item.differenceCents, item.changeBasisPoints)
 }
