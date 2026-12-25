@@ -18,6 +18,7 @@ import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.PositiveOrZero
 import jakarta.validation.constraints.Size
+import java.time.YearMonth
 import java.util.UUID
 
 private const val COLOR_PATTERN = "^#[0-9A-Fa-f]{6}$"
