@@ -60,6 +60,8 @@ class SettlementTest(
     fun clean() {
         jdbc.update("delete from expense_installments")
         jdbc.update("delete from expenses")
+        jdbc.update("delete from recurring_occurrences")
+        jdbc.update("delete from recurring_expenses")
         jdbc.update("delete from incomes")
         jdbc.update("delete from monthly_plans")
         jdbc.update("delete from categories")
