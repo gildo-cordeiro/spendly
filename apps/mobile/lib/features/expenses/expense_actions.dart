@@ -16,6 +16,8 @@ mixin ExpenseActions<T extends StatefulWidget> on State<T> {
 
   DateTime actionsNow();
 
+  Date? get actionsInitialDate => null;
+
   void showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -25,7 +27,8 @@ mixin ExpenseActions<T extends StatefulWidget> on State<T> {
   Future<void> openExpenseForm([Expense? expense]) async {
     final saved = await ExpenseFormPage.open(
       context,
-      initialDate: defaultExpenseDate(actionsMonth, actionsNow()),
+      initialDate:
+          actionsInitialDate ?? defaultExpenseDate(actionsMonth, actionsNow()),
       expense: expense,
     );
     if (saved == true && mounted) {
@@ -36,7 +39,8 @@ mixin ExpenseActions<T extends StatefulWidget> on State<T> {
   Future<void> openIncomeForm() async {
     final saved = await IncomeFormPage.open(
       context,
-      initialDate: defaultExpenseDate(actionsMonth, actionsNow()),
+      initialDate:
+          actionsInitialDate ?? defaultExpenseDate(actionsMonth, actionsNow()),
     );
     if (saved == true && mounted) {
       showMessage('Receita salva.');

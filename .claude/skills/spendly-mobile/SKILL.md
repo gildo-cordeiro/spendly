@@ -44,7 +44,7 @@ exibe, ordena, filtra e valida formato (campo obrigatório, valor positivo, núm
 
 ## Telas (spec, seção 4)
 
-Navegação inferior com três destinos: Tarefas (esquerda, registro rápido de despesas),
+Navegação inferior com três destinos: Tarefas (esquerda, registro rápido de despesas; abre em hoje e navega por dia com setas ou deslizando, via `/v1/expenses/daily?date=`),
 Resumo (centro, destino padrão) e Planilha mensal (direita, todas as despesas do mês com
 filtros, pagamentos e parcelas). Mês e ano sempre visíveis, com navegação entre meses.
 O Resumo segue a especificação funcional (doc "Tela Resumo"): orçamento do mês, receitas e despesas, atenção neste mês, mascote e compromissos do próximo mês, tudo
