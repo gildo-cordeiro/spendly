@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendly/app/app.dart';
 import 'package:spendly/app/theme/spendly_palette.dart';
 import 'package:spendly/core/auth/auth_repository.dart';
 import 'package:spendly/core/date/reference_month.dart';
+import 'package:spendly/core/quick_entry/quick_entry_source.dart';
 
 import 'support/fake_api.dart';
 
@@ -11,6 +14,28 @@ const login = 'POST /v1/auth/login';
 const register = 'POST /v1/auth/register';
 const refresh = 'POST /v1/auth/refresh';
 const logout = 'POST /v1/auth/logout';
+
+class FakeQuickEntrySource implements QuickEntrySource {
+  FakeQuickEntrySource([this.pending]);
+
+  QuickEntryKind? pending;
+  final _opens = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get opens => _opens.stream;
+
+  @override
+  Future<QuickEntryKind?> consume() async {
+    final kind = pending;
+    pending = null;
+    return kind;
+  }
+
+  void tap(QuickEntryKind kind) {
+    pending = kind;
+    _opens.add(null);
+  }
+}
 
 void main() {
   late FakeApi api;
@@ -29,7 +54,10 @@ void main() {
 
   tearDown(() => repository.dispose());
 
-  Future<void> pumpApp(WidgetTester tester) async {
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    QuickEntrySource? quickEntry,
+  }) async {
     await tester.pumpWidget(
       SpendlyApp(
         initialMonth: const ReferenceMonth(2026, 12),
@@ -37,6 +65,7 @@ void main() {
         themeModeStore: themeStore,
         reminderStore: MemoryReminderStore(),
         reminderScheduler: scheduler,
+        quickEntry: quickEntry,
         initialThemeMode: themeStore.mode ?? ThemeMode.system,
       ),
     );
@@ -72,6 +101,63 @@ void main() {
     scheduler.launched = true;
 
     await pumpApp(tester);
+
+    expect(find.text('Nova despesa'), findsOneWidget);
+  });
+
+  testWidgets('atalho da tela inicial abre o formulário de despesa', (
+    tester,
+  ) async {
+    store.token = 'refresh-0';
+    api
+      ..on(refresh, (_) => (200, tokensJson()))
+      ..on('GET /v1/summaries/2026-12', (_) => (200, summaryJson()))
+      ..on('GET /v1/categories', (_) => (200, <Object>[]));
+
+    await pumpApp(
+      tester,
+      quickEntry: FakeQuickEntrySource(QuickEntryKind.expense),
+    );
+
+    expect(find.text('Nova despesa'), findsOneWidget);
+  });
+
+  testWidgets('toque no widget com o app aberto abre o formulário de receita', (
+    tester,
+  ) async {
+    store.token = 'refresh-0';
+    api
+      ..on(refresh, (_) => (200, tokensJson()))
+      ..on('GET /v1/summaries/2026-12', (_) => (200, summaryJson()))
+      ..on('GET /v1/categories', (_) => (200, <Object>[]));
+    final quickEntry = FakeQuickEntrySource();
+    await pumpApp(tester, quickEntry: quickEntry);
+    expect(find.text('Nova receita'), findsNothing);
+
+    quickEntry.tap(QuickEntryKind.income);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nova receita'), findsOneWidget);
+  });
+
+  testWidgets('pedido do widget sem sessão espera o login e depois abre', (
+    tester,
+  ) async {
+    api
+      ..on(login, (_) => (200, tokensJson()))
+      ..on('GET /v1/summaries/2026-12', (_) => (200, summaryJson()))
+      ..on('GET /v1/categories', (_) => (200, <Object>[]));
+
+    await pumpApp(
+      tester,
+      quickEntry: FakeQuickEntrySource(QuickEntryKind.expense),
+    );
+    expect(find.text('Nova despesa'), findsNothing);
+
+    await tester.enterText(field('E-mail'), 'gildo@example.com');
+    await tester.enterText(field('Senha'), 'segredo123');
+    await tester.tap(find.widgetWithText(FilledButton, 'Entrar'));
+    await tester.pumpAndSettle();
 
     expect(find.text('Nova despesa'), findsOneWidget);
   });
