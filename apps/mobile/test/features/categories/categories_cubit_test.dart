@@ -8,6 +8,7 @@ import '../../support/fake_api.dart';
 
 const list = 'GET /v1/categories';
 const spending = 'GET /v1/categories/spending';
+const comparison = 'GET /v1/categories/comparison';
 const december = ReferenceMonth(2026, 12);
 
 void main() {
@@ -91,6 +92,55 @@ void main() {
       isA<CategoriesState>()
           .having((s) => s.status, 'status', CategoriesStatus.failed)
           .having((s) => s.message, 'mensagem', contains('Sem conexão')),
+    ],
+  );
+
+  blocTest<CategoriesCubit, CategoriesState>(
+    'carrega a comparação com o mês anterior',
+    setUp: () {
+      api
+        ..on(list, (_) => (200, [categoryJson()]))
+        ..on(spending, (_) => (200, <Object>[]))
+        ..on(
+          comparison,
+          (_) => (200, categoryComparisonJson(items: [categoryChangeJson()])),
+        );
+    },
+    build: () => CategoriesCubit(repository, december),
+    act: (cubit) => cubit.load(),
+    skip: 1,
+    expect: () => [
+      isA<CategoriesState>()
+          .having((s) => s.status, 'status', CategoriesStatus.loaded)
+          .having(
+            (s) => s.comparison?.items.single.changeBasisPoints,
+            'variação',
+            2000,
+          ),
+    ],
+    verify: (_) {
+      expect(
+        api.requestsTo(comparison).single.queryParameters['month'],
+        '2026-12',
+      );
+    },
+  );
+
+  blocTest<CategoriesCubit, CategoriesState>(
+    'falha na comparação não derruba as categorias',
+    setUp: () {
+      api
+        ..on(list, (_) => (200, [categoryJson()]))
+        ..on(spending, (_) => (200, <Object>[]))
+        ..offline(comparison);
+    },
+    build: () => CategoriesCubit(repository, december),
+    act: (cubit) => cubit.load(),
+    skip: 1,
+    expect: () => [
+      isA<CategoriesState>()
+          .having((s) => s.status, 'status', CategoriesStatus.loaded)
+          .having((s) => s.comparison, 'comparação', isNull),
     ],
   );
 }

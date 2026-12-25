@@ -22,9 +22,10 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UpdateCategoryProfileEnum = exports.UnarchiveCategoryProfileEnum = exports.ListCategorySpendingProfileEnum = exports.ListCategoriesProfileEnum = exports.ListCategoriesKindEnum = exports.GetCategoryProfileEnum = exports.DeleteCategoryProfileEnum = exports.CreateCategoryProfileEnum = exports.ArchiveCategoryProfileEnum = exports.CategoriesApi = void 0;
+exports.UpdateCategoryProfileEnum = exports.UnarchiveCategoryProfileEnum = exports.ListCategorySpendingProfileEnum = exports.ListCategoriesProfileEnum = exports.ListCategoriesKindEnum = exports.GetCategoryComparisonProfileEnum = exports.GetCategoryProfileEnum = exports.DeleteCategoryProfileEnum = exports.CreateCategoryProfileEnum = exports.ArchiveCategoryProfileEnum = exports.CategoriesApi = void 0;
 const runtime = require("../runtime");
 const Category_1 = require("../models/Category");
+const CategoryComparison_1 = require("../models/CategoryComparison");
 const CategoryRequest_1 = require("../models/CategoryRequest");
 const CategorySpending_1 = require("../models/CategorySpending");
 /**
@@ -233,6 +234,59 @@ class CategoriesApi extends runtime.BaseAPI {
     getCategory(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
             const response = yield this.getCategoryRaw(requestParameters, initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
+     * Creates request options for getCategoryComparison without sending the request
+     */
+    getCategoryComparisonRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['month'] == null) {
+                throw new runtime.RequiredError('month', 'Required parameter "month" was null or undefined when calling getCategoryComparison().');
+            }
+            const queryParameters = {};
+            if (requestParameters['month'] != null) {
+                queryParameters['month'] = requestParameters['month'];
+            }
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
+            const headerParameters = {};
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/categories/comparison`;
+            return {
+                path: urlPath,
+                method: 'GET',
+                headers: headerParameters,
+                query: queryParameters,
+            };
+        });
+    }
+    /**
+     * Categorias do perfil ativo com gasto no mês ou no anterior, pela maior diferença em reais. Soma as parcelas que vencem em cada mês.
+     * Compara o gasto por categoria com o mês anterior
+     */
+    getCategoryComparisonRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.getCategoryComparisonRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => (0, CategoryComparison_1.CategoryComparisonFromJSON)(jsonValue));
+        });
+    }
+    /**
+     * Categorias do perfil ativo com gasto no mês ou no anterior, pela maior diferença em reais. Soma as parcelas que vencem em cada mês.
+     * Compara o gasto por categoria com o mês anterior
+     */
+    getCategoryComparison(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.getCategoryComparisonRaw(requestParameters, initOverrides);
             return yield response.value();
         });
     }
@@ -472,6 +526,13 @@ exports.DeleteCategoryProfileEnum = {
  * @export
  */
 exports.GetCategoryProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+exports.GetCategoryComparisonProfileEnum = {
     Personal: 'PERSONAL',
     Couple: 'COUPLE',
 };

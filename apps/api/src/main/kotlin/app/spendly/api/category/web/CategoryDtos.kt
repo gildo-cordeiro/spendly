@@ -4,7 +4,10 @@ import app.spendly.api.category.domain.BudgetGroup
 import app.spendly.api.category.domain.Category
 import app.spendly.api.category.domain.CategoryDetails
 import app.spendly.api.category.domain.CategoryKind
+import app.spendly.api.category.service.CategoryChange
+import app.spendly.api.category.service.CategoryComparison
 import app.spendly.api.category.service.CategorySpending
+import app.spendly.api.category.service.ChangeTrend
 import app.spendly.api.category.service.LimitStatus
 import app.spendly.api.category.service.LimitUsage
 import app.spendly.api.error.ApiException
@@ -15,6 +18,7 @@ import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.PositiveOrZero
 import jakarta.validation.constraints.Size
+import java.time.YearMonth
 import java.util.UUID
 
 private const val COLOR_PATTERN = "^#[0-9A-Fa-f]{6}$"
@@ -104,6 +108,63 @@ data class CategoryResponse(
             category.kind,
             category.isArchived,
             category.monthlyLimitCents,
+        )
+    }
+}
+
+@Schema(name = "CategoryChange")
+data class CategoryChangeResponse(
+    val category: CategoryResponse,
+    @field:Schema(description = "Soma das parcelas da categoria que vencem no mês, em centavos") val totalCents: Long,
+    @field:Schema(description = "Mesma soma no mês anterior, em centavos") val previousTotalCents: Long,
+    @field:Schema(description = "Mês menos mês anterior, em centavos; negativo quando o gasto caiu") val differenceCents: Long,
+    @field:Schema(
+        description = "Variação sobre o mês anterior em pontos-base (10000 = 100%); ausente quando o mês anterior não teve gasto",
+        nullable = true,
+    )
+    val changeBasisPoints: Long?,
+    @field:Schema(description = "UP, DOWN, SAME, NEW (sem gasto no mês anterior) ou NONE (sem gasto no mês)")
+    val trend: ChangeTrend,
+) {
+    companion object {
+        fun from(change: CategoryChange) = CategoryChangeResponse(
+            CategoryResponse.from(change.category),
+            change.totalCents,
+            change.previousTotalCents,
+            change.differenceCents,
+            change.changeBasisPoints,
+            change.trend,
+        )
+    }
+}
+
+@Schema(name = "CategoryComparison")
+data class CategoryComparisonResponse(
+    val month: YearMonth,
+    val previousMonth: YearMonth,
+    val totalCents: Long,
+    val previousTotalCents: Long,
+    val differenceCents: Long,
+    @field:Schema(description = "Variação do total em pontos-base; ausente sem gasto no mês anterior", nullable = true)
+    val changeBasisPoints: Long?,
+    @field:Schema(description = "Categorias com gasto em algum dos dois meses, pela maior diferença absoluta")
+    val items: List<CategoryChangeResponse>,
+    @field:Schema(description = "Maior alta em reais entre categorias que já tinham gasto no mês anterior", nullable = true)
+    val biggestIncrease: CategoryChangeResponse?,
+    @field:Schema(description = "Maior queda em reais entre categorias que já tinham gasto no mês anterior", nullable = true)
+    val biggestDecrease: CategoryChangeResponse?,
+) {
+    companion object {
+        fun from(comparison: CategoryComparison) = CategoryComparisonResponse(
+            comparison.month,
+            comparison.previousMonth,
+            comparison.totalCents,
+            comparison.previousTotalCents,
+            comparison.differenceCents,
+            comparison.changeBasisPoints,
+            comparison.items.map(CategoryChangeResponse::from),
+            comparison.biggestIncrease?.let(CategoryChangeResponse::from),
+            comparison.biggestDecrease?.let(CategoryChangeResponse::from),
         )
     }
 }

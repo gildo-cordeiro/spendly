@@ -178,6 +178,15 @@ class ExpenseRepository {
     return spending.toList();
   }
 
+  Future<CategoryComparison> categoryComparison(ReferenceMonth month) =>
+      _auth.authorized(
+        (api, headers) => api.getCategoriesApi().getCategoryComparison(
+          month: month.toApi(),
+          profile: _profile,
+          headers: headers,
+        ),
+      );
+
   Future<Category> createCategory(CategoryRequest request) => _changing(
     _auth.authorized(
       (api, headers) => api.getCategoriesApi().createCategory(

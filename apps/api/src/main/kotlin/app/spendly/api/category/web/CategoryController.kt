@@ -66,6 +66,19 @@ internal class CategoryController(
     ): List<CategorySpendingResponse> =
         categories.spending(owner, month).map(CategorySpendingResponse::from)
 
+    @GetMapping(path = ["/comparison"], produces = [MediaType.APPLICATION_JSON_VALUE])
+    @Operation(
+        operationId = "getCategoryComparison",
+        summary = "Compara o gasto por categoria com o mês anterior",
+        description = "Categorias do perfil ativo com gasto no mês ou no anterior, pela maior diferença em reais. " +
+            "Soma as parcelas que vencem em cada mês.",
+    )
+    fun comparison(
+        @ActiveOwnership owner: Ownership,
+        @RequestParam month: YearMonth,
+    ): CategoryComparisonResponse =
+        CategoryComparisonResponse.from(categories.comparison(owner, month))
+
     @GetMapping(path = ["/{id}"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @Operation(operationId = "getCategory", summary = "Devolve uma categoria do perfil ativo")
     fun get(

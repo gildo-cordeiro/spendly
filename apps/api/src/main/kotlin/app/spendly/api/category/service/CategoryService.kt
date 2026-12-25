@@ -15,6 +15,7 @@ import app.spendly.api.sharedaccount.domain.Ownership
 import java.time.Instant
 import java.time.YearMonth
 import java.util.UUID
+import kotlin.math.abs
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -116,6 +117,30 @@ class CategoryService(
             .sortedWith(compareByDescending<CategorySpending> { it.totalCents }.thenBy { it.category.name.lowercase() })
     }
 
+    @Transactional(readOnly = true)
+    fun comparison(owner: Ownership, month: YearMonth): CategoryComparison {
+        val previousMonth = month.minusMonths(1)
+        val current = totalsOf(owner, month)
+        val previous = totalsOf(owner, previousMonth)
+        val ids = current.keys + previous.keys
+        val categoriesById = categories.findAllById(ids).associateBy { it.id }
+        val items = ids.map {
+            CategoryChange(categoriesById.getValue(it), current[it] ?: 0, previous[it] ?: 0)
+        }.sortedWith(
+            compareByDescending<CategoryChange> { abs(it.differenceCents) }.thenBy { it.category.name.lowercase() },
+        )
+        return CategoryComparison(
+            month = month,
+            previousMonth = previousMonth,
+            totalCents = current.values.sum(),
+            previousTotalCents = previous.values.sum(),
+            items = items,
+        )
+    }
+
+    private fun totalsOf(owner: Ownership, month: YearMonth): Map<UUID, Long> =
+        expenses.totalsByCategory(owner, month.atDay(1), month.atEndOfMonth()).associate { it.categoryId to it.totalCents }
+
     private fun find(owner: Ownership, id: UUID): Category =
         categories.findOwned(id, owner) ?: throw ApiException(ErrorCode.NOT_FOUND)
 
@@ -171,4 +196,42 @@ data class LimitUsage(
 
 data class CategorySpending(val category: Category, val totalCents: Long) {
     val limit: LimitUsage? get() = LimitUsage.of(category.monthlyLimitCents, totalCents)
+}
+
+enum class ChangeTrend { UP, DOWN, SAME, NEW, NONE }
+
+data class CategoryChange(val category: Category, val totalCents: Long, val previousTotalCents: Long) {
+    val differenceCents: Long get() = totalCents - previousTotalCents
+    val changeBasisPoints: Long? get() = ChangeCalculator.basisPoints(previousTotalCents, totalCents)
+    val trend: ChangeTrend
+        get() = when {
+            previousTotalCents == 0L && totalCents > 0 -> ChangeTrend.NEW
+            totalCents == 0L && previousTotalCents > 0 -> ChangeTrend.NONE
+            differenceCents > 0 -> ChangeTrend.UP
+            differenceCents < 0 -> ChangeTrend.DOWN
+            else -> ChangeTrend.SAME
+        }
+}
+
+data class CategoryComparison(
+    val month: YearMonth,
+    val previousMonth: YearMonth,
+    val totalCents: Long,
+    val previousTotalCents: Long,
+    val items: List<CategoryChange>,
+) {
+    val differenceCents: Long get() = totalCents - previousTotalCents
+    val changeBasisPoints: Long? get() = ChangeCalculator.basisPoints(previousTotalCents, totalCents)
+    val biggestIncrease: CategoryChange?
+        get() = items.filter { it.previousTotalCents > 0 && it.differenceCents > 0 }.maxByOrNull { it.differenceCents }
+    val biggestDecrease: CategoryChange?
+        get() = items.filter { it.previousTotalCents > 0 && it.differenceCents < 0 }.minByOrNull { it.differenceCents }
+}
+
+internal object ChangeCalculator {
+    fun basisPoints(previous: Long, current: Long): Long? {
+        if (previous <= 0) return null
+        val scaled = (current - previous) * 10_000
+        return (scaled + if (scaled >= 0) previous / 2 else -(previous / 2)) / previous
+    }
 }

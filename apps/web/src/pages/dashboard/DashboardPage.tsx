@@ -20,6 +20,7 @@ import { useExpensesGateway } from '../expenses/expensesGateway'
 import { useApiResource } from '../expenses/useApiResource'
 import { PageHeader } from '../PageHeader'
 import { MonthTotals, MonthTotalsSkeleton } from '../summary/MonthTotals'
+import { CategoryComparisonCard } from './CategoryComparisonCard'
 import { AttentionCard, CommitmentsSection } from './CommitmentsCards'
 import { PaymentMethodCard, PlanTargetsCard } from './DistributionCards'
 import { ForecastCard } from './ForecastCard'
@@ -85,6 +86,7 @@ export function DashboardPage() {
               <UpcomingCard installments={data.upcomingInstallments} />
             </div>
           </div>
+          <CategoryComparisonCard month={month} />
           <HistoryCard month={month} />
           <div className="grid gap-6 lg:grid-cols-2">
             <PlanTargetsCard plan={plan} />

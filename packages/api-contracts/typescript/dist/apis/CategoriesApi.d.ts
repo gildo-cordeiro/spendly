@@ -11,6 +11,7 @@
  */
 import * as runtime from '../runtime';
 import { type Category } from '../models/Category';
+import { type CategoryComparison } from '../models/CategoryComparison';
 import { type CategoryRequest } from '../models/CategoryRequest';
 import { type CategorySpending } from '../models/CategorySpending';
 export interface ArchiveCategoryRequest {
@@ -56,6 +57,16 @@ export interface GetCategoryRequest {
      *
      */
     profile?: GetCategoryProfileEnum;
+}
+export interface GetCategoryComparisonRequest {
+    /**
+     *
+     */
+    month: string;
+    /**
+     *
+     */
+    profile?: GetCategoryComparisonProfileEnum;
 }
 export interface ListCategoriesRequest {
     /**
@@ -164,6 +175,20 @@ export declare class CategoriesApi extends runtime.BaseAPI {
      */
     getCategory(requestParameters: GetCategoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Category>;
     /**
+     * Creates request options for getCategoryComparison without sending the request
+     */
+    getCategoryComparisonRequestOpts(requestParameters: GetCategoryComparisonRequest): Promise<runtime.RequestOpts>;
+    /**
+     * Categorias do perfil ativo com gasto no mês ou no anterior, pela maior diferença em reais. Soma as parcelas que vencem em cada mês.
+     * Compara o gasto por categoria com o mês anterior
+     */
+    getCategoryComparisonRaw(requestParameters: GetCategoryComparisonRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CategoryComparison>>;
+    /**
+     * Categorias do perfil ativo com gasto no mês ou no anterior, pela maior diferença em reais. Soma as parcelas que vencem em cada mês.
+     * Compara o gasto por categoria com o mês anterior
+     */
+    getCategoryComparison(requestParameters: GetCategoryComparisonRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CategoryComparison>;
+    /**
      * Creates request options for listCategories without sending the request
      */
     listCategoriesRequestOpts(requestParameters: ListCategoriesRequest): Promise<runtime.RequestOpts>;
@@ -248,6 +273,14 @@ export declare const GetCategoryProfileEnum: {
     readonly Couple: "COUPLE";
 };
 export type GetCategoryProfileEnum = typeof GetCategoryProfileEnum[keyof typeof GetCategoryProfileEnum];
+/**
+ * @export
+ */
+export declare const GetCategoryComparisonProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type GetCategoryComparisonProfileEnum = typeof GetCategoryComparisonProfileEnum[keyof typeof GetCategoryComparisonProfileEnum];
 /**
  * @export
  */

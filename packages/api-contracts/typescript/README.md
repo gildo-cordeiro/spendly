@@ -82,6 +82,7 @@ All URIs are relative to *http://localhost*
 *CategoriesApi* | [**createCategory**](docs/CategoriesApi.md#createcategory) | **POST** /v1/categories | Cria uma categoria
 *CategoriesApi* | [**deleteCategory**](docs/CategoriesApi.md#deletecategory) | **DELETE** /v1/categories/{id} | Exclui a categoria
 *CategoriesApi* | [**getCategory**](docs/CategoriesApi.md#getcategory) | **GET** /v1/categories/{id} | Devolve uma categoria do perfil ativo
+*CategoriesApi* | [**getCategoryComparison**](docs/CategoriesApi.md#getcategorycomparison) | **GET** /v1/categories/comparison | Compara o gasto por categoria com o mês anterior
 *CategoriesApi* | [**listCategories**](docs/CategoriesApi.md#listcategories) | **GET** /v1/categories | Lista as categorias do perfil ativo, em ordem alfabética
 *CategoriesApi* | [**listCategorySpending**](docs/CategoriesApi.md#listcategoryspending) | **GET** /v1/categories/spending | Total gasto por categoria no mês
 *CategoriesApi* | [**unarchiveCategory**](docs/CategoriesApi.md#unarchivecategory) | **POST** /v1/categories/{id}/unarchive | Reativa uma categoria arquivada
@@ -140,6 +141,8 @@ All URIs are relative to *http://localhost*
 - [CardInvoiceSummary](docs/CardInvoiceSummary.md)
 - [CardRequest](docs/CardRequest.md)
 - [Category](docs/Category.md)
+- [CategoryChange](docs/CategoryChange.md)
+- [CategoryComparison](docs/CategoryComparison.md)
 - [CategoryLimit](docs/CategoryLimit.md)
 - [CategoryRequest](docs/CategoryRequest.md)
 - [CategoryShare](docs/CategoryShare.md)

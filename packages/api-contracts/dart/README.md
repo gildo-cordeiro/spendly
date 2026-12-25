@@ -97,6 +97,7 @@ Class | Method | HTTP request | Description
 [*CategoriesApi*](doc/CategoriesApi.md) | [**createCategory**](doc/CategoriesApi.md#createcategory) | **POST** /v1/categories | Cria uma categoria
 [*CategoriesApi*](doc/CategoriesApi.md) | [**deleteCategory**](doc/CategoriesApi.md#deletecategory) | **DELETE** /v1/categories/{id} | Exclui a categoria
 [*CategoriesApi*](doc/CategoriesApi.md) | [**getCategory**](doc/CategoriesApi.md#getcategory) | **GET** /v1/categories/{id} | Devolve uma categoria do perfil ativo
+[*CategoriesApi*](doc/CategoriesApi.md) | [**getCategoryComparison**](doc/CategoriesApi.md#getcategorycomparison) | **GET** /v1/categories/comparison | Compara o gasto por categoria com o mês anterior
 [*CategoriesApi*](doc/CategoriesApi.md) | [**listCategories**](doc/CategoriesApi.md#listcategories) | **GET** /v1/categories | Lista as categorias do perfil ativo, em ordem alfabética
 [*CategoriesApi*](doc/CategoriesApi.md) | [**listCategorySpending**](doc/CategoriesApi.md#listcategoryspending) | **GET** /v1/categories/spending | Total gasto por categoria no mês
 [*CategoriesApi*](doc/CategoriesApi.md) | [**unarchiveCategory**](doc/CategoriesApi.md#unarchivecategory) | **POST** /v1/categories/{id}/unarchive | Reativa uma categoria arquivada
@@ -155,6 +156,8 @@ Class | Method | HTTP request | Description
  - [CardInvoiceSummary](doc/CardInvoiceSummary.md)
  - [CardRequest](doc/CardRequest.md)
  - [Category](doc/Category.md)
+ - [CategoryChange](doc/CategoryChange.md)
+ - [CategoryComparison](doc/CategoryComparison.md)
  - [CategoryLimit](doc/CategoryLimit.md)
  - [CategoryRequest](doc/CategoryRequest.md)
  - [CategoryShare](doc/CategoryShare.md)
