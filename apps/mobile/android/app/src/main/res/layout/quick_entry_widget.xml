@@ -8,6 +8,7 @@
 
     <TextView
         android:id="@+id/quick_entry_expense"
+        android:contentDescription="@string/quick_entry_new_expense"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_marginEnd="4dp"
@@ -22,6 +23,7 @@
 
     <TextView
         android:id="@+id/quick_entry_income"
+        android:contentDescription="@string/quick_entry_new_income"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_marginStart="4dp"

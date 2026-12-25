@@ -124,6 +124,7 @@ class _SpendlyViewState extends State<_SpendlyView> {
   var _reviewTapPending = false;
   StreamSubscription<void>? _quickEntryOpens;
   QuickEntryKind? _quickEntryPending;
+  var _wasSignedIn = false;
   var _reminderTapPending = false;
 
   @override
@@ -189,7 +190,6 @@ class _SpendlyViewState extends State<_SpendlyView> {
     final navigatorContext = _navigatorKey.currentContext;
     if (navigator == null || navigatorContext == null) return;
     _quickEntryPending = null;
-    navigator.popUntil((route) => route.isFirst);
     final now = DateTime.now();
     final date = defaultExpenseDate(ReferenceMonth.fromDate(now), now);
     unawaited(switch (kind) {
@@ -277,6 +277,8 @@ class _SpendlyViewState extends State<_SpendlyView> {
           if (state is SignedIn && _reviewTapPending) {
             _openReview();
           }
+          if (state is SignedOut && _wasSignedIn) _quickEntryPending = null;
+          _wasSignedIn = state is SignedIn;
           if (state is SignedIn) _openQuickEntry();
         },
         child: child,
