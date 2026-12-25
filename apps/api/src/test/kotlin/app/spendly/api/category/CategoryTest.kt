@@ -245,6 +245,57 @@ class CategoryTest(
     }
 
     @Test
+    fun `comparativo com o mes anterior calcula diferenca, variacao e destaques`() {
+        val mercado = idOf(gildo, "Alimentação")
+        val lazer = idOf(gildo, "Lazer")
+        val moradia = idOf(gildo, "Moradia")
+        val transporte = idOf(gildo, "Transporte")
+        createExpense(gildo, mercado, 90000, "2026-11-10")
+        createExpense(gildo, mercado, 108000, "2026-12-10")
+        createExpense(gildo, lazer, 60000, "2026-11-20")
+        createExpense(gildo, lazer, 39000, "2026-12-20")
+        createExpense(gildo, moradia, 74800, "2026-12-05")
+        createExpense(gildo, transporte, 57300, "2026-11-05")
+        createExpense(other, idOf(other, "Lazer"), 77777, "2026-12-10")
+
+        mvc.get("/v1/categories/comparison?month=2026-12") { with(jwt().jwt { it.subject(gildo.toString()) }) }
+            .andExpect {
+                status { isOk() }
+                jsonPath("$.previousMonth") { value("2026-11") }
+                jsonPath("$.totalCents") { value(221800) }
+                jsonPath("$.previousTotalCents") { value(207300) }
+                jsonPath("$.differenceCents") { value(14500) }
+                jsonPath("$.changeBasisPoints") { value(700) }
+                jsonPath("$.items.length()") { value(4) }
+                jsonPath("$.items[0].category.name") { value("Moradia") }
+                jsonPath("$.items[0].trend") { value("NEW") }
+                jsonPath("$.items[0].changeBasisPoints") { doesNotExist() }
+                jsonPath("$.items[1].category.name") { value("Transporte") }
+                jsonPath("$.items[1].trend") { value("NONE") }
+                jsonPath("$.items[1].differenceCents") { value(-57300) }
+                jsonPath("$.items[2].category.name") { value("Lazer") }
+                jsonPath("$.items[2].trend") { value("DOWN") }
+                jsonPath("$.items[2].changeBasisPoints") { value(-3500) }
+                jsonPath("$.items[3].category.name") { value("Alimentação") }
+                jsonPath("$.items[3].trend") { value("UP") }
+                jsonPath("$.items[3].changeBasisPoints") { value(2000) }
+                jsonPath("$.biggestIncrease.category.name") { value("Alimentação") }
+                jsonPath("$.biggestDecrease.category.name") { value("Lazer") }
+            }
+    }
+
+    @Test
+    fun `comparativo sem despesas vem vazio`() {
+        mvc.get("/v1/categories/comparison?month=2026-12") { with(jwt().jwt { it.subject(gildo.toString()) }) }
+            .andExpect {
+                status { isOk() }
+                jsonPath("$.items.length()") { value(0) }
+                jsonPath("$.changeBasisPoints") { doesNotExist() }
+                jsonPath("$.biggestIncrease") { doesNotExist() }
+            }
+    }
+
+    @Test
     fun `usuario nao enxerga nem altera categoria de outro`() {
         val moradiaDaOutra = idOf(other, "Moradia")
         val asGildo = jwt().jwt { it.subject(gildo.toString()) }
