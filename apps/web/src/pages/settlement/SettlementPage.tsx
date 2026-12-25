@@ -14,6 +14,7 @@ import { toFailure, useApiResource } from '../expenses/useApiResource'
 import { PageHeader } from '../PageHeader'
 import { SettlementPaymentForm } from './SettlementPaymentForm'
 import { SettlementSettingsForm } from './SettlementSettingsForm'
+import { useSettlementEnabled } from './settlementEnabled'
 import { useSettlementGateway } from './settlementGateway'
 
 type Dialog = 'payment' | 'settings' | 'removal'
@@ -122,6 +123,7 @@ function MemberCard({ settlement, index }: { settlement: Settlement; index: numb
 export function SettlementPage() {
   useDocumentTitle('Acerto de contas')
   const gateway = useSettlementGateway()
+  const { reload: reloadMenu } = useSettlementEnabled()
   const profile = useActiveProfile()
   const [month] = useReferenceMonth()
   const [dialog, setDialog] = useState<Dialog>()
@@ -144,6 +146,7 @@ export function SettlementPage() {
       setDialog(undefined)
       setNotice(message)
       resource.reload()
+      reloadMenu()
     } catch (failure) {
       setError(toFailure(failure).message)
     } finally {

@@ -40,3 +40,8 @@ participação de cada um no que foi registrado, mas não responde "quem deve qu
 - `ExpenseResponse` ganha `paidBy`; clientes gerados precisam ser regenerados.
 - A regra financeira fica só na API, como manda o CLAUDE.md; web e app só exibem.
 - Orçamento zero preservado: nenhum serviço novo.
+
+## Conector MCP e menu da web
+
+- `create_expense`, `create_expenses` e `update_expense` aceitam `paidBy`, e `list_couple_members` devolve os ids das duas pessoas, para faturas lançadas pela IA saírem com o pagador certo. Documentado em [docs/mcp.md](../mcp.md).
+- Com o acerto desligado, o item "Acerto de contas" some do menu da web. Para ligar de novo há o card "Acerto de contas" em Conta compartilhada.
