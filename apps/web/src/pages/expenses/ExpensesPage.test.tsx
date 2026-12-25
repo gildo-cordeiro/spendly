@@ -722,3 +722,23 @@ describe('perfil da despesa', () => {
     expect(within(form).getByText(/Será salva no perfil/).textContent).toContain('Pessoal')
   })
 })
+
+describe('ExpensesPage exportação', () => {
+  it('abre o modal de exportação com a prévia e baixa o CSV do mês inteiro', async () => {
+    const gateway = renderPage()
+    const created = vi.fn(() => 'blob:csv')
+    URL.createObjectURL = created
+    URL.revokeObjectURL = vi.fn()
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Exportar' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Exportar o mês' })
+    expect(await within(dialog).findByRole('table', { name: 'Prévia das primeiras linhas do arquivo' })).toBeTruthy()
+    expect(gateway.listExpenses).toHaveBeenLastCalledWith('2026-12', {})
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Baixar CSV' }))
+    expect(created).toHaveBeenCalledOnce()
+    expect(click).toHaveBeenCalledOnce()
+    click.mockRestore()
+  })
+})

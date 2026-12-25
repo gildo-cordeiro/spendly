@@ -2,6 +2,7 @@ import type { ExpenseRequest, MonthlyExpense } from "@spendly/api-client";
 import {
   ArrowLeftRight,
   CircleCheck,
+  Download,
   Clock,
   Pencil,
   Plus,
@@ -52,6 +53,7 @@ import { type ExpenseFilters, useExpensesGateway } from "./expensesGateway";
 import { cardLabel } from "../cards/cardLabels";
 import { ErrorMessage } from "../ErrorMessage";
 import { PageHeader } from "../PageHeader";
+import { ExportMonthModal } from "./ExportMonthModal";
 import {
   MonthTotals,
   MonthTotalsSkeleton,
@@ -118,6 +120,7 @@ export function ExpensesPage() {
   });
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<Editing>();
+  const [exporting, setExporting] = useState(false);
   const [deleting, setDeleting] = useState<MonthlyExpense>();
   const [moving, setMoving] = useState<MonthlyExpense>();
   const [notice, setNotice] = useState<string>();
@@ -512,16 +515,28 @@ export function ExpensesPage() {
         eyebrow={formatReferenceMonth(month)}
         description="Todas as despesas do mês, com parcelas, responsáveis e status."
         actions={
-          <Button
-            icon={<Plus aria-hidden="true" />}
-            onClick={(event) => {
-              rememberFocus(event.currentTarget);
-              setNotice(undefined);
-              setEditing({ mode: "create" });
-            }}
-          >
-            Nova despesa
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="secondary"
+              icon={<Download aria-hidden="true" />}
+              onClick={(event) => {
+                rememberFocus(event.currentTarget);
+                setExporting(true);
+              }}
+            >
+              Exportar
+            </Button>
+            <Button
+              icon={<Plus aria-hidden="true" />}
+              onClick={(event) => {
+                rememberFocus(event.currentTarget);
+                setNotice(undefined);
+                setEditing({ mode: "create" });
+              }}
+            >
+              Nova despesa
+            </Button>
+          </div>
         }
       />
 
@@ -539,6 +554,15 @@ export function ExpensesPage() {
       <div role="alert" className="empty:sr-only">
         {actionError && <Alert tone="error">{actionError}</Alert>}
       </div>
+
+      {exporting && (
+        <ExportMonthModal
+          month={month}
+          profile={profile}
+          profileLabel={profileName(profile)}
+          onClose={() => setExporting(false)}
+        />
+      )}
 
       {editing && (
         <DetailsModal
