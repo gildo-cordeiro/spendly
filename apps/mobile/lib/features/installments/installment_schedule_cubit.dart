@@ -8,6 +8,11 @@ import '../auth/safe_emit.dart';
 
 enum InstallmentScheduleStatus { loading, loaded, failed }
 
+const allCardsKey = 'all';
+const noCardKey = 'none';
+
+String cardKeyOf(String? cardId) => cardId ?? noCardKey;
+
 enum ScheduleRange {
   sixMonths('6 meses', 6),
   twelveMonths('12 meses', 12),
@@ -25,6 +30,7 @@ final class InstallmentScheduleState extends Equatable {
     this.range = ScheduleRange.twelveMonths,
     this.schedule,
     this.selectedMonth,
+    this.selectedCard = allCardsKey,
     this.message,
   });
 
@@ -32,6 +38,7 @@ final class InstallmentScheduleState extends Equatable {
   final ScheduleRange range;
   final InstallmentSchedule? schedule;
   final String? selectedMonth;
+  final String selectedCard;
   final String? message;
 
   ScheduleMonth? get selected {
@@ -46,7 +53,14 @@ final class InstallmentScheduleState extends Equatable {
   }
 
   @override
-  List<Object?> get props => [status, range, schedule, selectedMonth, message];
+  List<Object?> get props => [
+    status,
+    range,
+    schedule,
+    selectedMonth,
+    selectedCard,
+    message,
+  ];
 }
 
 class InstallmentScheduleCubit extends Cubit<InstallmentScheduleState>
@@ -65,6 +79,7 @@ class InstallmentScheduleCubit extends Cubit<InstallmentScheduleState>
         range: target,
         schedule: state.schedule,
         selectedMonth: state.selectedMonth,
+        selectedCard: state.selectedCard,
       ),
     );
     try {
@@ -78,6 +93,7 @@ class InstallmentScheduleCubit extends Cubit<InstallmentScheduleState>
             range: target,
             schedule: schedule,
             selectedMonth: _firstEndingMonth(schedule),
+            selectedCard: state.selectedCard,
           ),
         );
       }
@@ -89,6 +105,7 @@ class InstallmentScheduleCubit extends Cubit<InstallmentScheduleState>
             range: target,
             schedule: state.schedule,
             selectedMonth: state.selectedMonth,
+            selectedCard: state.selectedCard,
             message: failure.message,
           ),
         );
@@ -102,6 +119,17 @@ class InstallmentScheduleCubit extends Cubit<InstallmentScheduleState>
       range: state.range,
       schedule: state.schedule,
       selectedMonth: month,
+      selectedCard: state.selectedCard,
+    ),
+  );
+
+  void selectCard(String key) => safeEmit(
+    InstallmentScheduleState(
+      status: state.status,
+      range: state.range,
+      schedule: state.schedule,
+      selectedMonth: state.selectedMonth,
+      selectedCard: key,
     ),
   );
 
