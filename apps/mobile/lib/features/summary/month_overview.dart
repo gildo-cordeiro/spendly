@@ -135,10 +135,7 @@ class BudgetOverviewCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: SpendlySpacing.xs),
-            Text(
-              'Teto = necessidades + desejos do planejamento',
-              style: muted,
-            ),
+            Text('Teto = necessidades + desejos do planejamento', style: muted),
             if (monthBalance != null) ...[
               const Divider(height: SpendlySpacing.xl),
               _MonthBalance(balanceCents: monthBalance),

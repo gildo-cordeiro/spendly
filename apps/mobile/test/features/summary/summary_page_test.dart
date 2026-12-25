@@ -188,10 +188,7 @@ void main() {
   });
 
   testWidgets('sem saldo do mês o card não mostra o rodapé', (tester) async {
-    api.on(
-      summary,
-      (_) => (200, summaryJson(budget: budgetStatusJson())),
-    );
+    api.on(summary, (_) => (200, summaryJson(budget: budgetStatusJson())));
 
     await pumpSummary(tester);
 
