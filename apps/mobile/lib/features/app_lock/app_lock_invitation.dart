@@ -8,6 +8,7 @@ class AppLockInvitation extends StatelessWidget {
   static Future<bool?> show(BuildContext context) => showModalBottomSheet<bool>(
     context: context,
     showDragHandle: true,
+    isScrollControlled: true,
     builder: (_) => const AppLockInvitation(),
   );
 
@@ -16,7 +17,7 @@ class AppLockInvitation extends StatelessWidget {
     final theme = Theme.of(context);
     final palette = context.palette;
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
           SpendlySpacing.xl,
           0,

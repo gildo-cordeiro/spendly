@@ -116,6 +116,7 @@ void main() {
 
     expect(find.text('Proteger o Spendly com a digital?'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Agora não'));
     await tester.tap(find.text('Agora não'));
     await tester.pumpAndSettle();
 
@@ -133,6 +134,7 @@ void main() {
     lockAuthenticator.supported = true;
 
     await tester.pumpShell();
+    await tester.ensureVisible(find.text('Ativar'));
     await tester.tap(find.text('Ativar'));
     await tester.pumpAndSettle();
 
