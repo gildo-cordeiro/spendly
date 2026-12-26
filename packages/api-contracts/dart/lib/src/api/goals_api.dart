@@ -11,11 +11,13 @@ import 'package:dio/dio.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:spendly_api/src/api_util.dart';
 import 'package:spendly_api/src/model/api_problem.dart';
+import 'package:spendly_api/src/model/contribution_kind_request.dart';
 import 'package:spendly_api/src/model/contribution_request.dart';
 import 'package:spendly_api/src/model/goal.dart';
 import 'package:spendly_api/src/model/goal_detail.dart';
 import 'package:spendly_api/src/model/goal_request.dart';
 import 'package:spendly_api/src/model/withdrawal_request.dart';
+import 'package:spendly_api/src/model/yield_adjustment_request.dart';
 
 class GoalsApi {
 
@@ -389,6 +391,117 @@ class GoalsApi {
     try {
       const _type = FullType(WithdrawalRequest);
       _bodyData = _serializers.serialize(withdrawalRequest, specifiedType: _type);
+
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+          queryParameters: _queryParameters,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    GoalDetail? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(GoalDetail),
+      ) as GoalDetail;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<GoalDetail>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Ajusta a reserva ao saldo real do banco
+  /// Rendimento a mais vira receita Rendimento e o mesmo valor guardado, sem mudar o saldo do mês. Rendimento a menos só reduz a reserva. Só vale para a reserva de emergência.
+  ///
+  /// Parameters:
+  /// * [id] 
+  /// * [yieldAdjustmentRequest] 
+  /// * [profile] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [GoalDetail] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<GoalDetail>> createGoalYieldAdjustment({ 
+    required String id,
+    required YieldAdjustmentRequest yieldAdjustmentRequest,
+    String? profile = 'PERSONAL',
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/goals/{id}/yield-adjustments'.replaceAll('{' r'id' '}', Uri.encodeComponent(encodeQueryParameter(_serializers, id, const FullType(String)).toString()),);
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
+    };
+
+    dynamic _bodyData;
+
+    try {
+      const _type = FullType(YieldAdjustmentRequest);
+      _bodyData = _serializers.serialize(yieldAdjustmentRequest, specifiedType: _type);
 
     } catch(error, stackTrace) {
       throw DioException(
@@ -855,6 +968,119 @@ class GoalsApi {
     try {
       const _type = FullType(GoalRequest);
       _bodyData = _serializers.serialize(goalRequest, specifiedType: _type);
+
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+          queryParameters: _queryParameters,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    GoalDetail? _responseData;
+
+    try {
+      final rawResponse = _response.data;
+      _responseData = rawResponse == null ? null : _serializers.deserialize(
+        rawResponse,
+        specifiedType: const FullType(GoalDetail),
+      ) as GoalDetail;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<GoalDetail>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Marca um depósito como rendimento (ou volta a depósito)
+  /// Só muda a etiqueta e o ponto de partida da estimativa; valores e saldo do mês não mudam.
+  ///
+  /// Parameters:
+  /// * [id] 
+  /// * [contributionId] 
+  /// * [contributionKindRequest] 
+  /// * [profile] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [GoalDetail] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<GoalDetail>> updateGoalContributionKind({ 
+    required String id,
+    required String contributionId,
+    required ContributionKindRequest contributionKindRequest,
+    String? profile = 'PERSONAL',
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/goals/{id}/contributions/{contributionId}/kind'.replaceAll('{' r'id' '}', Uri.encodeComponent(encodeQueryParameter(_serializers, id, const FullType(String)).toString()),).replaceAll('{' r'contributionId' '}', Uri.encodeComponent(encodeQueryParameter(_serializers, contributionId, const FullType(String)).toString()),);
+    final _options = Options(
+      method: r'PUT',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{
+      if (profile != null) r'profile': encodeQueryParameter(_serializers, profile, const FullType(String)),
+    };
+
+    dynamic _bodyData;
+
+    try {
+      const _type = FullType(ContributionKindRequest);
+      _bodyData = _serializers.serialize(contributionKindRequest, specifiedType: _type);
 
     } catch(error, stackTrace) {
       throw DioException(

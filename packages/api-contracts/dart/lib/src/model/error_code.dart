@@ -69,6 +69,10 @@ class ErrorCode extends EnumClass {
   static const ErrorCode GOAL_RESERVE_EXISTS = _$GOAL_RESERVE_EXISTS;
   @BuiltValueEnumConst(wireName: r'GOAL_INSUFFICIENT_FUNDS')
   static const ErrorCode GOAL_INSUFFICIENT_FUNDS = _$GOAL_INSUFFICIENT_FUNDS;
+  @BuiltValueEnumConst(wireName: r'GOAL_NOT_RESERVE')
+  static const ErrorCode GOAL_NOT_RESERVE = _$GOAL_NOT_RESERVE;
+  @BuiltValueEnumConst(wireName: r'GOAL_CONTRIBUTION_KIND_INVALID')
+  static const ErrorCode GOAL_CONTRIBUTION_KIND_INVALID = _$GOAL_CONTRIBUTION_KIND_INVALID;
   @BuiltValueEnumConst(wireName: r'GOAL_TARGET_REQUIRED')
   static const ErrorCode GOAL_TARGET_REQUIRED = _$GOAL_TARGET_REQUIRED;
   @BuiltValueEnumConst(wireName: r'INVALID_OAUTH_REQUEST')

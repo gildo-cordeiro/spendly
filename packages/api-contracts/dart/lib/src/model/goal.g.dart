@@ -70,6 +70,8 @@ class _$Goal extends Goal {
   @override
   final bool archived;
   @override
+  final int? cdiPercent;
+  @override
   final int? coverageMonthsHundredths;
   @override
   final DateTime createdAt;
@@ -95,12 +97,15 @@ class _$Goal extends Goal {
   final GoalStatusEnum status;
   @override
   final int targetCents;
+  @override
+  final YieldEstimate? yieldEstimate;
 
   factory _$Goal([void Function(GoalBuilder)? updates]) =>
       (GoalBuilder()..update(updates))._build();
 
   _$Goal._(
       {required this.archived,
+      this.cdiPercent,
       this.coverageMonthsHundredths,
       required this.createdAt,
       this.deadline,
@@ -113,7 +118,8 @@ class _$Goal extends Goal {
       this.reserveTargetMonths,
       required this.savedCents,
       required this.status,
-      required this.targetCents})
+      required this.targetCents,
+      this.yieldEstimate})
       : super._();
   @override
   Goal rebuild(void Function(GoalBuilder) updates) =>
@@ -127,6 +133,7 @@ class _$Goal extends Goal {
     if (identical(other, this)) return true;
     return other is Goal &&
         archived == other.archived &&
+        cdiPercent == other.cdiPercent &&
         coverageMonthsHundredths == other.coverageMonthsHundredths &&
         createdAt == other.createdAt &&
         deadline == other.deadline &&
@@ -139,13 +146,15 @@ class _$Goal extends Goal {
         reserveTargetMonths == other.reserveTargetMonths &&
         savedCents == other.savedCents &&
         status == other.status &&
-        targetCents == other.targetCents;
+        targetCents == other.targetCents &&
+        yieldEstimate == other.yieldEstimate;
   }
 
   @override
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, archived.hashCode);
+    _$hash = $jc(_$hash, cdiPercent.hashCode);
     _$hash = $jc(_$hash, coverageMonthsHundredths.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
     _$hash = $jc(_$hash, deadline.hashCode);
@@ -159,6 +168,7 @@ class _$Goal extends Goal {
     _$hash = $jc(_$hash, savedCents.hashCode);
     _$hash = $jc(_$hash, status.hashCode);
     _$hash = $jc(_$hash, targetCents.hashCode);
+    _$hash = $jc(_$hash, yieldEstimate.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -167,6 +177,7 @@ class _$Goal extends Goal {
   String toString() {
     return (newBuiltValueToStringHelper(r'Goal')
           ..add('archived', archived)
+          ..add('cdiPercent', cdiPercent)
           ..add('coverageMonthsHundredths', coverageMonthsHundredths)
           ..add('createdAt', createdAt)
           ..add('deadline', deadline)
@@ -179,7 +190,8 @@ class _$Goal extends Goal {
           ..add('reserveTargetMonths', reserveTargetMonths)
           ..add('savedCents', savedCents)
           ..add('status', status)
-          ..add('targetCents', targetCents))
+          ..add('targetCents', targetCents)
+          ..add('yieldEstimate', yieldEstimate))
         .toString();
   }
 }
@@ -190,6 +202,10 @@ class GoalBuilder implements Builder<Goal, GoalBuilder> {
   bool? _archived;
   bool? get archived => _$this._archived;
   set archived(bool? archived) => _$this._archived = archived;
+
+  int? _cdiPercent;
+  int? get cdiPercent => _$this._cdiPercent;
+  set cdiPercent(int? cdiPercent) => _$this._cdiPercent = cdiPercent;
 
   int? _coverageMonthsHundredths;
   int? get coverageMonthsHundredths => _$this._coverageMonthsHundredths;
@@ -249,6 +265,12 @@ class GoalBuilder implements Builder<Goal, GoalBuilder> {
   int? get targetCents => _$this._targetCents;
   set targetCents(int? targetCents) => _$this._targetCents = targetCents;
 
+  YieldEstimateBuilder? _yieldEstimate;
+  YieldEstimateBuilder get yieldEstimate =>
+      _$this._yieldEstimate ??= YieldEstimateBuilder();
+  set yieldEstimate(YieldEstimateBuilder? yieldEstimate) =>
+      _$this._yieldEstimate = yieldEstimate;
+
   GoalBuilder() {
     Goal._defaults(this);
   }
@@ -257,6 +279,7 @@ class GoalBuilder implements Builder<Goal, GoalBuilder> {
     final $v = _$v;
     if ($v != null) {
       _archived = $v.archived;
+      _cdiPercent = $v.cdiPercent;
       _coverageMonthsHundredths = $v.coverageMonthsHundredths;
       _createdAt = $v.createdAt;
       _deadline = $v.deadline;
@@ -270,6 +293,7 @@ class GoalBuilder implements Builder<Goal, GoalBuilder> {
       _savedCents = $v.savedCents;
       _status = $v.status;
       _targetCents = $v.targetCents;
+      _yieldEstimate = $v.yieldEstimate?.toBuilder();
       _$v = null;
     }
     return this;
@@ -289,31 +313,45 @@ class GoalBuilder implements Builder<Goal, GoalBuilder> {
   Goal build() => _build();
 
   _$Goal _build() {
-    final _$result = _$v ??
-        _$Goal._(
-          archived: BuiltValueNullFieldError.checkNotNull(
-              archived, r'Goal', 'archived'),
-          coverageMonthsHundredths: coverageMonthsHundredths,
-          createdAt: BuiltValueNullFieldError.checkNotNull(
-              createdAt, r'Goal', 'createdAt'),
-          deadline: deadline,
-          emergencyReserve: BuiltValueNullFieldError.checkNotNull(
-              emergencyReserve, r'Goal', 'emergencyReserve'),
-          id: BuiltValueNullFieldError.checkNotNull(id, r'Goal', 'id'),
-          monthlyEssentialCents: monthlyEssentialCents,
-          name: BuiltValueNullFieldError.checkNotNull(name, r'Goal', 'name'),
-          progressBasisPoints: BuiltValueNullFieldError.checkNotNull(
-              progressBasisPoints, r'Goal', 'progressBasisPoints'),
-          remainingCents: BuiltValueNullFieldError.checkNotNull(
-              remainingCents, r'Goal', 'remainingCents'),
-          reserveTargetMonths: reserveTargetMonths,
-          savedCents: BuiltValueNullFieldError.checkNotNull(
-              savedCents, r'Goal', 'savedCents'),
-          status:
-              BuiltValueNullFieldError.checkNotNull(status, r'Goal', 'status'),
-          targetCents: BuiltValueNullFieldError.checkNotNull(
-              targetCents, r'Goal', 'targetCents'),
-        );
+    _$Goal _$result;
+    try {
+      _$result = _$v ??
+          _$Goal._(
+            archived: BuiltValueNullFieldError.checkNotNull(
+                archived, r'Goal', 'archived'),
+            cdiPercent: cdiPercent,
+            coverageMonthsHundredths: coverageMonthsHundredths,
+            createdAt: BuiltValueNullFieldError.checkNotNull(
+                createdAt, r'Goal', 'createdAt'),
+            deadline: deadline,
+            emergencyReserve: BuiltValueNullFieldError.checkNotNull(
+                emergencyReserve, r'Goal', 'emergencyReserve'),
+            id: BuiltValueNullFieldError.checkNotNull(id, r'Goal', 'id'),
+            monthlyEssentialCents: monthlyEssentialCents,
+            name: BuiltValueNullFieldError.checkNotNull(name, r'Goal', 'name'),
+            progressBasisPoints: BuiltValueNullFieldError.checkNotNull(
+                progressBasisPoints, r'Goal', 'progressBasisPoints'),
+            remainingCents: BuiltValueNullFieldError.checkNotNull(
+                remainingCents, r'Goal', 'remainingCents'),
+            reserveTargetMonths: reserveTargetMonths,
+            savedCents: BuiltValueNullFieldError.checkNotNull(
+                savedCents, r'Goal', 'savedCents'),
+            status: BuiltValueNullFieldError.checkNotNull(
+                status, r'Goal', 'status'),
+            targetCents: BuiltValueNullFieldError.checkNotNull(
+                targetCents, r'Goal', 'targetCents'),
+            yieldEstimate: _yieldEstimate?.build(),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'yieldEstimate';
+        _yieldEstimate?.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(r'Goal', _$failedField, e.toString());
+      }
+      rethrow;
+    }
     replace(_$result);
     return _$result;
   }

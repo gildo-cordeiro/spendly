@@ -8,11 +8,13 @@ All URIs are relative to *http://localhost*
 | [**createGoal**](GoalsApi.md#creategoal) | **POST** /v1/goals | Cria uma meta no perfil ativo |
 | [**createGoalContribution**](GoalsApi.md#creategoalcontribution) | **POST** /v1/goals/{id}/contributions | Guarda dinheiro na meta, tirando-o do saldo do mês |
 | [**createGoalWithdrawal**](GoalsApi.md#creategoalwithdrawal) | **POST** /v1/goals/{id}/withdrawals | Retira dinheiro da meta, devolvendo-o ao saldo do mês |
+| [**createGoalYieldAdjustment**](GoalsApi.md#creategoalyieldadjustment) | **POST** /v1/goals/{id}/yield-adjustments | Ajusta a reserva ao saldo real do banco |
 | [**deleteGoalContribution**](GoalsApi.md#deletegoalcontribution) | **DELETE** /v1/goals/{id}/contributions/{contributionId} | Remove um aporte registrado por engano |
 | [**getGoal**](GoalsApi.md#getgoal) | **GET** /v1/goals/{id} | Devolve uma meta com seus aportes |
 | [**listGoals**](GoalsApi.md#listgoals) | **GET** /v1/goals | Lista as metas do perfil ativo, da mais recente para a mais antiga |
 | [**unarchiveGoal**](GoalsApi.md#unarchivegoal) | **POST** /v1/goals/{id}/unarchive | Reativa uma meta arquivada |
 | [**updateGoal**](GoalsApi.md#updategoal) | **PUT** /v1/goals/{id} | Altera nome, valor e prazo da meta |
+| [**updateGoalContributionKind**](GoalsApi.md#updategoalcontributionkind) | **PUT** /v1/goals/{id}/contributions/{contributionId}/kind | Marca um depósito como rendimento (ou volta a depósito) |
 
 
 
@@ -293,6 +295,84 @@ example().catch(console.error);
 |------------- | ------------- | ------------- | -------------|
 | **id** | `string` |  | [Defaults to `undefined`] |
 | **withdrawalRequest** | [WithdrawalRequest](WithdrawalRequest.md) |  | |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
+
+### Return type
+
+[**GoalDetail**](GoalDetail.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **201** | Created |  -  |
+| **0** | Erro em Problem Details (RFC 9457) |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## createGoalYieldAdjustment
+
+> GoalDetail createGoalYieldAdjustment(id, yieldAdjustmentRequest, profile)
+
+Ajusta a reserva ao saldo real do banco
+
+Rendimento a mais vira receita Rendimento e o mesmo valor guardado, sem mudar o saldo do mês. Rendimento a menos só reduz a reserva. Só vale para a reserva de emergência.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  GoalsApi,
+} from '@spendly/api-client';
+import type { CreateGoalYieldAdjustmentRequest } from '@spendly/api-client';
+
+async function example() {
+  console.log("🚀 Testing @spendly/api-client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearerAuth
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new GoalsApi(config);
+
+  const body = {
+    // string
+    id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // YieldAdjustmentRequest
+    yieldAdjustmentRequest: ...,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
+  } satisfies CreateGoalYieldAdjustmentRequest;
+
+  try {
+    const data = await api.createGoalYieldAdjustment(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **yieldAdjustmentRequest** | [YieldAdjustmentRequest](YieldAdjustmentRequest.md) |  | |
 | **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type
@@ -666,6 +746,87 @@ example().catch(console.error);
 |------------- | ------------- | ------------- | -------------|
 | **id** | `string` |  | [Defaults to `undefined`] |
 | **goalRequest** | [GoalRequest](GoalRequest.md) |  | |
+| **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
+
+### Return type
+
+[**GoalDetail**](GoalDetail.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+| **0** | Erro em Problem Details (RFC 9457) |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## updateGoalContributionKind
+
+> GoalDetail updateGoalContributionKind(id, contributionId, contributionKindRequest, profile)
+
+Marca um depósito como rendimento (ou volta a depósito)
+
+Só muda a etiqueta e o ponto de partida da estimativa; valores e saldo do mês não mudam.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  GoalsApi,
+} from '@spendly/api-client';
+import type { UpdateGoalContributionKindRequest } from '@spendly/api-client';
+
+async function example() {
+  console.log("🚀 Testing @spendly/api-client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearerAuth
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new GoalsApi(config);
+
+  const body = {
+    // string
+    id: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // string
+    contributionId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // ContributionKindRequest
+    contributionKindRequest: ...,
+    // 'PERSONAL' | 'COUPLE' (optional)
+    profile: profile_example,
+  } satisfies UpdateGoalContributionKindRequest;
+
+  try {
+    const data = await api.updateGoalContributionKind(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **contributionId** | `string` |  | [Defaults to `undefined`] |
+| **contributionKindRequest** | [ContributionKindRequest](ContributionKindRequest.md) |  | |
 | **profile** | `PERSONAL`, `COUPLE` |  | [Optional] [Defaults to `&#39;PERSONAL&#39;`] [Enum: PERSONAL, COUPLE] |
 
 ### Return type

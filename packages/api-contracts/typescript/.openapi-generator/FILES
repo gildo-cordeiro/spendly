@@ -27,6 +27,7 @@ docs/ConnectorAuthorizationPreview.md
 docs/ConnectorAuthorizationRequest.md
 docs/ConnectorAuthorizationResult.md
 docs/ConnectorsApi.md
+docs/ContributionKindRequest.md
 docs/ContributionRequest.md
 docs/CoupleAlerts.md
 docs/CoupleAlertsRequest.md
@@ -109,6 +110,8 @@ docs/UpcomingInstallment.md
 docs/User.md
 docs/WebAuthTokens.md
 docs/WithdrawalRequest.md
+docs/YieldAdjustmentRequest.md
+docs/YieldEstimate.md
 package.json
 src/apis/AccountApi.ts
 src/apis/AuthApi.ts
@@ -149,6 +152,7 @@ src/models/ConnectorAuthorizationDecision.ts
 src/models/ConnectorAuthorizationPreview.ts
 src/models/ConnectorAuthorizationRequest.ts
 src/models/ConnectorAuthorizationResult.ts
+src/models/ContributionKindRequest.ts
 src/models/ContributionRequest.ts
 src/models/CoupleAlerts.ts
 src/models/CoupleAlertsRequest.ts
@@ -221,6 +225,8 @@ src/models/UpcomingInstallment.ts
 src/models/User.ts
 src/models/WebAuthTokens.ts
 src/models/WithdrawalRequest.ts
+src/models/YieldAdjustmentRequest.ts
+src/models/YieldEstimate.ts
 src/models/index.ts
 src/runtime.ts
 tsconfig.esm.json

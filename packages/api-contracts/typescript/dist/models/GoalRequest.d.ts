@@ -16,6 +16,10 @@
  */
 export interface GoalRequest {
     /**
+     * Quanto do CDI a caixinha da reserva rende, em %; padrão 100
+     */
+    cdiPercent?: number | null;
+    /**
      * Prazo opcional
      */
     deadline?: Date | null;

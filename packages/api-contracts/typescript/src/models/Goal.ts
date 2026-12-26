@@ -13,6 +13,14 @@
  */
 
 import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime';
+import type { YieldEstimate } from './YieldEstimate';
+import {
+    YieldEstimateFromJSON,
+    YieldEstimateFromJSONTyped,
+    YieldEstimateToJSON,
+    YieldEstimateToJSONTyped,
+} from './YieldEstimate';
+
 /**
  * 
  * @export
@@ -23,6 +31,10 @@ export interface Goal {
      * 
      */
     archived: boolean;
+    /**
+     * Quanto do CDI a caixinha rende, em %; só na reserva
+     */
+    cdiPercent?: number | null;
     /**
      * Meses de gastos essenciais cobertos pelo guardado, em centésimos (340 = 3,4 meses); só na reserva
      */
@@ -75,6 +87,10 @@ export interface Goal {
      * Valor da meta em centavos; na reserva de emergência é meses de alvo vezes os gastos essenciais mensais
      */
     targetCents: number;
+    /**
+     * Rendimento estimado; só na reserva e quando há taxas do CDI
+     */
+    yieldEstimate?: YieldEstimate;
 }
 
 
@@ -117,6 +133,7 @@ export function GoalFromJSONTyped(json: any, ignoreDiscriminator: boolean): Goal
     return {
         
         'archived': json['archived'],
+        'cdiPercent': json['cdiPercent'] === undefined ? undefined : json['cdiPercent'] === null ? null : json['cdiPercent'],
         'coverageMonthsHundredths': json['coverageMonthsHundredths'] === undefined ? undefined : json['coverageMonthsHundredths'] === null ? null : json['coverageMonthsHundredths'],
         'createdAt': (json['createdAt'] == null ? json['createdAt'] : parseDateTime(json['createdAt'])),
         'deadline': json['deadline'] === undefined ? undefined : json['deadline'] === null ? null : (parseDate(json['deadline'])),
@@ -130,6 +147,7 @@ export function GoalFromJSONTyped(json: any, ignoreDiscriminator: boolean): Goal
         'savedCents': json['savedCents'],
         'status': json['status'],
         'targetCents': json['targetCents'],
+        'yieldEstimate': json['yieldEstimate'] == null ? undefined : YieldEstimateFromJSON(json['yieldEstimate']),
     };
 }
 
@@ -145,6 +163,7 @@ export function GoalToJSONTyped(value?: Goal | null, ignoreDiscriminator: boolea
     return {
         
         'archived': value['archived'],
+        'cdiPercent': value['cdiPercent'],
         'coverageMonthsHundredths': value['coverageMonthsHundredths'],
         'createdAt': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),
         'deadline': value['deadline'] == null ? value['deadline'] : serializeDate(value['deadline']),
@@ -158,6 +177,7 @@ export function GoalToJSONTyped(value?: Goal | null, ignoreDiscriminator: boolea
         'savedCents': value['savedCents'],
         'status': value['status'],
         'targetCents': value['targetCents'],
+        'yieldEstimate': YieldEstimateToJSON(value['yieldEstimate']),
     };
 }
 

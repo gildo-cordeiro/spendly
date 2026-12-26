@@ -13,6 +13,14 @@
  */
 import { parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime';
 /**
+ * @export
+ */
+export const GoalContributionKindEnum = {
+    Deposit: 'DEPOSIT',
+    Withdrawal: 'WITHDRAWAL',
+    Yield: 'YIELD',
+};
+/**
  * Check if a given object implements the GoalContribution interface.
  */
 export function instanceOfGoalContribution(value) {
@@ -23,6 +31,8 @@ export function instanceOfGoalContribution(value) {
     if (!('date' in value) || value['date'] === undefined)
         return false;
     if (!('id' in value) || value['id'] === undefined)
+        return false;
+    if (!('kind' in value) || value['kind'] === undefined)
         return false;
     if (!('registeredBy' in value) || value['registeredBy'] === undefined)
         return false;
@@ -42,6 +52,7 @@ export function GoalContributionFromJSONTyped(json, ignoreDiscriminator) {
         'createdAt': (json['createdAt'] == null ? json['createdAt'] : parseDateTime(json['createdAt'])),
         'date': (json['date'] == null ? json['date'] : parseDate(json['date'])),
         'id': json['id'],
+        'kind': json['kind'],
         'note': json['note'] === undefined ? undefined : json['note'] === null ? null : json['note'],
         'registeredBy': json['registeredBy'],
         'registeredByName': json['registeredByName'],
@@ -59,6 +70,7 @@ export function GoalContributionToJSONTyped(value, ignoreDiscriminator = false) 
         'createdAt': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),
         'date': value['date'] == null ? value['date'] : serializeDate(value['date']),
         'id': value['id'],
+        'kind': value['kind'],
         'note': value['note'],
         'registeredBy': value['registeredBy'],
         'registeredByName': value['registeredByName'],

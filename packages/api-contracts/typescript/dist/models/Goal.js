@@ -20,6 +20,7 @@ exports.GoalFromJSONTyped = GoalFromJSONTyped;
 exports.GoalToJSON = GoalToJSON;
 exports.GoalToJSONTyped = GoalToJSONTyped;
 const runtime_1 = require("../runtime");
+const YieldEstimate_1 = require("./YieldEstimate");
 /**
  * @export
  */
@@ -63,6 +64,7 @@ function GoalFromJSONTyped(json, ignoreDiscriminator) {
     }
     return {
         'archived': json['archived'],
+        'cdiPercent': json['cdiPercent'] === undefined ? undefined : json['cdiPercent'] === null ? null : json['cdiPercent'],
         'coverageMonthsHundredths': json['coverageMonthsHundredths'] === undefined ? undefined : json['coverageMonthsHundredths'] === null ? null : json['coverageMonthsHundredths'],
         'createdAt': (json['createdAt'] == null ? json['createdAt'] : (0, runtime_1.parseDateTime)(json['createdAt'])),
         'deadline': json['deadline'] === undefined ? undefined : json['deadline'] === null ? null : ((0, runtime_1.parseDate)(json['deadline'])),
@@ -76,6 +78,7 @@ function GoalFromJSONTyped(json, ignoreDiscriminator) {
         'savedCents': json['savedCents'],
         'status': json['status'],
         'targetCents': json['targetCents'],
+        'yieldEstimate': json['yieldEstimate'] == null ? undefined : (0, YieldEstimate_1.YieldEstimateFromJSON)(json['yieldEstimate']),
     };
 }
 function GoalToJSON(json) {
@@ -87,6 +90,7 @@ function GoalToJSONTyped(value, ignoreDiscriminator = false) {
     }
     return {
         'archived': value['archived'],
+        'cdiPercent': value['cdiPercent'],
         'coverageMonthsHundredths': value['coverageMonthsHundredths'],
         'createdAt': value['createdAt'] == null ? value['createdAt'] : (0, runtime_1.serializeDateTime)(value['createdAt']),
         'deadline': value['deadline'] == null ? value['deadline'] : (0, runtime_1.serializeDate)(value['deadline']),
@@ -100,5 +104,6 @@ function GoalToJSONTyped(value, ignoreDiscriminator = false) {
         'savedCents': value['savedCents'],
         'status': value['status'],
         'targetCents': value['targetCents'],
+        'yieldEstimate': (0, YieldEstimate_1.YieldEstimateToJSON)(value['yieldEstimate']),
     };
 }

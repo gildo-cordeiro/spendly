@@ -102,11 +102,13 @@ All URIs are relative to *http://localhost*
 *GoalsApi* | [**createGoal**](docs/GoalsApi.md#creategoal) | **POST** /v1/goals | Cria uma meta no perfil ativo
 *GoalsApi* | [**createGoalContribution**](docs/GoalsApi.md#creategoalcontribution) | **POST** /v1/goals/{id}/contributions | Guarda dinheiro na meta, tirando-o do saldo do mês
 *GoalsApi* | [**createGoalWithdrawal**](docs/GoalsApi.md#creategoalwithdrawal) | **POST** /v1/goals/{id}/withdrawals | Retira dinheiro da meta, devolvendo-o ao saldo do mês
+*GoalsApi* | [**createGoalYieldAdjustment**](docs/GoalsApi.md#creategoalyieldadjustment) | **POST** /v1/goals/{id}/yield-adjustments | Ajusta a reserva ao saldo real do banco
 *GoalsApi* | [**deleteGoalContribution**](docs/GoalsApi.md#deletegoalcontribution) | **DELETE** /v1/goals/{id}/contributions/{contributionId} | Remove um aporte registrado por engano
 *GoalsApi* | [**getGoal**](docs/GoalsApi.md#getgoal) | **GET** /v1/goals/{id} | Devolve uma meta com seus aportes
 *GoalsApi* | [**listGoals**](docs/GoalsApi.md#listgoals) | **GET** /v1/goals | Lista as metas do perfil ativo, da mais recente para a mais antiga
 *GoalsApi* | [**unarchiveGoal**](docs/GoalsApi.md#unarchivegoal) | **POST** /v1/goals/{id}/unarchive | Reativa uma meta arquivada
 *GoalsApi* | [**updateGoal**](docs/GoalsApi.md#updategoal) | **PUT** /v1/goals/{id} | Altera nome, valor e prazo da meta
+*GoalsApi* | [**updateGoalContributionKind**](docs/GoalsApi.md#updategoalcontributionkind) | **PUT** /v1/goals/{id}/contributions/{contributionId}/kind | Marca um depósito como rendimento (ou volta a depósito)
 *HistoryApi* | [**getMonthDistribution**](docs/HistoryApi.md#getmonthdistribution) | **GET** /v1/history/months/{month}/distribution | Distribuição do mês por forma de pagamento e por categoria
 *HistoryApi* | [**listMonthlyHistory**](docs/HistoryApi.md#listmonthlyhistory) | **GET** /v1/history/months | Série mensal de despesas, receitas e saldo para um intervalo de meses
 *IncomesApi* | [**createIncome**](docs/IncomesApi.md#createincome) | **POST** /v1/incomes | Registra uma receita do usuário logado
@@ -159,6 +161,7 @@ All URIs are relative to *http://localhost*
 - [ConnectorAuthorizationPreview](docs/ConnectorAuthorizationPreview.md)
 - [ConnectorAuthorizationRequest](docs/ConnectorAuthorizationRequest.md)
 - [ConnectorAuthorizationResult](docs/ConnectorAuthorizationResult.md)
+- [ContributionKindRequest](docs/ContributionKindRequest.md)
 - [ContributionRequest](docs/ContributionRequest.md)
 - [CoupleAlerts](docs/CoupleAlerts.md)
 - [CoupleAlertsRequest](docs/CoupleAlertsRequest.md)
@@ -231,6 +234,8 @@ All URIs are relative to *http://localhost*
 - [User](docs/User.md)
 - [WebAuthTokens](docs/WebAuthTokens.md)
 - [WithdrawalRequest](docs/WithdrawalRequest.md)
+- [YieldAdjustmentRequest](docs/YieldAdjustmentRequest.md)
+- [YieldEstimate](docs/YieldEstimate.md)
 
 ### Authorization
 

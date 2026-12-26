@@ -10,6 +10,7 @@ Name | Type
 `createdAt` | Date
 `date` | Date
 `id` | string
+`kind` | string
 `note` | string
 `registeredBy` | string
 `registeredByName` | string
@@ -25,6 +26,7 @@ const example = {
   "createdAt": null,
   "date": null,
   "id": null,
+  "kind": null,
   "note": null,
   "registeredBy": null,
   "registeredByName": null,

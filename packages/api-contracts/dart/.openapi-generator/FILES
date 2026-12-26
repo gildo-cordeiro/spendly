@@ -28,6 +28,7 @@ doc/ConnectorAuthorizationPreview.md
 doc/ConnectorAuthorizationRequest.md
 doc/ConnectorAuthorizationResult.md
 doc/ConnectorsApi.md
+doc/ContributionKindRequest.md
 doc/ContributionRequest.md
 doc/CoupleAlerts.md
 doc/CoupleAlertsRequest.md
@@ -110,6 +111,8 @@ doc/UpcomingInstallment.md
 doc/User.md
 doc/WebAuthTokens.md
 doc/WithdrawalRequest.md
+doc/YieldAdjustmentRequest.md
+doc/YieldEstimate.md
 lib/spendly_api.dart
 lib/src/api.dart
 lib/src/api/account_api.dart
@@ -156,6 +159,7 @@ lib/src/model/connector_authorization_decision.dart
 lib/src/model/connector_authorization_preview.dart
 lib/src/model/connector_authorization_request.dart
 lib/src/model/connector_authorization_result.dart
+lib/src/model/contribution_kind_request.dart
 lib/src/model/contribution_request.dart
 lib/src/model/couple_alerts.dart
 lib/src/model/couple_alerts_request.dart
@@ -229,5 +233,7 @@ lib/src/model/upcoming_installment.dart
 lib/src/model/user.dart
 lib/src/model/web_auth_tokens.dart
 lib/src/model/withdrawal_request.dart
+lib/src/model/yield_adjustment_request.dart
+lib/src/model/yield_estimate.dart
 lib/src/serializers.dart
 pubspec.yaml

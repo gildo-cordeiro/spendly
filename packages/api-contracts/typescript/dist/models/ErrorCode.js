@@ -53,6 +53,8 @@ exports.ErrorCode = {
     GoalArchived: 'GOAL_ARCHIVED',
     GoalReserveExists: 'GOAL_RESERVE_EXISTS',
     GoalInsufficientFunds: 'GOAL_INSUFFICIENT_FUNDS',
+    GoalNotReserve: 'GOAL_NOT_RESERVE',
+    GoalContributionKindInvalid: 'GOAL_CONTRIBUTION_KIND_INVALID',
     GoalTargetRequired: 'GOAL_TARGET_REQUIRED',
     InvalidOauthRequest: 'INVALID_OAUTH_REQUEST',
     TooManyLoginAttempts: 'TOO_MANY_LOGIN_ATTEMPTS',

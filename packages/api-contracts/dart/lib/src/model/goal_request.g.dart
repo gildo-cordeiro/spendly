@@ -8,6 +8,8 @@ part of 'goal_request.dart';
 
 class _$GoalRequest extends GoalRequest {
   @override
+  final int? cdiPercent;
+  @override
   final Date? deadline;
   @override
   final bool? emergencyReserve;
@@ -22,7 +24,8 @@ class _$GoalRequest extends GoalRequest {
       (GoalRequestBuilder()..update(updates))._build();
 
   _$GoalRequest._(
-      {this.deadline,
+      {this.cdiPercent,
+      this.deadline,
       this.emergencyReserve,
       required this.name,
       this.reserveTargetMonths,
@@ -39,6 +42,7 @@ class _$GoalRequest extends GoalRequest {
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
     return other is GoalRequest &&
+        cdiPercent == other.cdiPercent &&
         deadline == other.deadline &&
         emergencyReserve == other.emergencyReserve &&
         name == other.name &&
@@ -49,6 +53,7 @@ class _$GoalRequest extends GoalRequest {
   @override
   int get hashCode {
     var _$hash = 0;
+    _$hash = $jc(_$hash, cdiPercent.hashCode);
     _$hash = $jc(_$hash, deadline.hashCode);
     _$hash = $jc(_$hash, emergencyReserve.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
@@ -61,6 +66,7 @@ class _$GoalRequest extends GoalRequest {
   @override
   String toString() {
     return (newBuiltValueToStringHelper(r'GoalRequest')
+          ..add('cdiPercent', cdiPercent)
           ..add('deadline', deadline)
           ..add('emergencyReserve', emergencyReserve)
           ..add('name', name)
@@ -72,6 +78,10 @@ class _$GoalRequest extends GoalRequest {
 
 class GoalRequestBuilder implements Builder<GoalRequest, GoalRequestBuilder> {
   _$GoalRequest? _$v;
+
+  int? _cdiPercent;
+  int? get cdiPercent => _$this._cdiPercent;
+  set cdiPercent(int? cdiPercent) => _$this._cdiPercent = cdiPercent;
 
   Date? _deadline;
   Date? get deadline => _$this._deadline;
@@ -102,6 +112,7 @@ class GoalRequestBuilder implements Builder<GoalRequest, GoalRequestBuilder> {
   GoalRequestBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
+      _cdiPercent = $v.cdiPercent;
       _deadline = $v.deadline;
       _emergencyReserve = $v.emergencyReserve;
       _name = $v.name;
@@ -128,6 +139,7 @@ class GoalRequestBuilder implements Builder<GoalRequest, GoalRequestBuilder> {
   _$GoalRequest _build() {
     final _$result = _$v ??
         _$GoalRequest._(
+          cdiPercent: cdiPercent,
           deadline: deadline,
           emergencyReserve: emergencyReserve,
           name: BuiltValueNullFieldError.checkNotNull(

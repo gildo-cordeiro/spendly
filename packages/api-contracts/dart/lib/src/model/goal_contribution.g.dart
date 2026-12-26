@@ -6,6 +6,67 @@ part of 'goal_contribution.dart';
 // BuiltValueGenerator
 // **************************************************************************
 
+const GoalContributionKindEnum _$goalContributionKindEnum_DEPOSIT =
+    const GoalContributionKindEnum._('DEPOSIT');
+const GoalContributionKindEnum _$goalContributionKindEnum_WITHDRAWAL =
+    const GoalContributionKindEnum._('WITHDRAWAL');
+const GoalContributionKindEnum _$goalContributionKindEnum_YIELD =
+    const GoalContributionKindEnum._('YIELD');
+
+GoalContributionKindEnum _$goalContributionKindEnumValueOf(String name) {
+  switch (name) {
+    case 'DEPOSIT':
+      return _$goalContributionKindEnum_DEPOSIT;
+    case 'WITHDRAWAL':
+      return _$goalContributionKindEnum_WITHDRAWAL;
+    case 'YIELD':
+      return _$goalContributionKindEnum_YIELD;
+    default:
+      throw ArgumentError(name);
+  }
+}
+
+final BuiltSet<GoalContributionKindEnum> _$goalContributionKindEnumValues =
+    BuiltSet<GoalContributionKindEnum>(const <GoalContributionKindEnum>[
+  _$goalContributionKindEnum_DEPOSIT,
+  _$goalContributionKindEnum_WITHDRAWAL,
+  _$goalContributionKindEnum_YIELD,
+]);
+
+Serializer<GoalContributionKindEnum> _$goalContributionKindEnumSerializer =
+    _$GoalContributionKindEnumSerializer();
+
+class _$GoalContributionKindEnumSerializer
+    implements PrimitiveSerializer<GoalContributionKindEnum> {
+  static const Map<String, Object> _toWire = const <String, Object>{
+    'DEPOSIT': 'DEPOSIT',
+    'WITHDRAWAL': 'WITHDRAWAL',
+    'YIELD': 'YIELD',
+  };
+  static const Map<Object, String> _fromWire = const <Object, String>{
+    'DEPOSIT': 'DEPOSIT',
+    'WITHDRAWAL': 'WITHDRAWAL',
+    'YIELD': 'YIELD',
+  };
+
+  @override
+  final Iterable<Type> types = const <Type>[GoalContributionKindEnum];
+  @override
+  final String wireName = 'GoalContributionKindEnum';
+
+  @override
+  Object serialize(Serializers serializers, GoalContributionKindEnum object,
+          {FullType specifiedType = FullType.unspecified}) =>
+      _toWire[object.name] ?? object.name;
+
+  @override
+  GoalContributionKindEnum deserialize(
+          Serializers serializers, Object serialized,
+          {FullType specifiedType = FullType.unspecified}) =>
+      GoalContributionKindEnum.valueOf(
+          _fromWire[serialized] ?? (serialized is String ? serialized : ''));
+}
+
 class _$GoalContribution extends GoalContribution {
   @override
   final int amountCents;
@@ -15,6 +76,8 @@ class _$GoalContribution extends GoalContribution {
   final Date date;
   @override
   final String id;
+  @override
+  final GoalContributionKindEnum kind;
   @override
   final String? note;
   @override
@@ -31,6 +94,7 @@ class _$GoalContribution extends GoalContribution {
       required this.createdAt,
       required this.date,
       required this.id,
+      required this.kind,
       this.note,
       required this.registeredBy,
       required this.registeredByName})
@@ -51,6 +115,7 @@ class _$GoalContribution extends GoalContribution {
         createdAt == other.createdAt &&
         date == other.date &&
         id == other.id &&
+        kind == other.kind &&
         note == other.note &&
         registeredBy == other.registeredBy &&
         registeredByName == other.registeredByName;
@@ -63,6 +128,7 @@ class _$GoalContribution extends GoalContribution {
     _$hash = $jc(_$hash, createdAt.hashCode);
     _$hash = $jc(_$hash, date.hashCode);
     _$hash = $jc(_$hash, id.hashCode);
+    _$hash = $jc(_$hash, kind.hashCode);
     _$hash = $jc(_$hash, note.hashCode);
     _$hash = $jc(_$hash, registeredBy.hashCode);
     _$hash = $jc(_$hash, registeredByName.hashCode);
@@ -77,6 +143,7 @@ class _$GoalContribution extends GoalContribution {
           ..add('createdAt', createdAt)
           ..add('date', date)
           ..add('id', id)
+          ..add('kind', kind)
           ..add('note', note)
           ..add('registeredBy', registeredBy)
           ..add('registeredByName', registeredByName))
@@ -104,6 +171,10 @@ class GoalContributionBuilder
   String? get id => _$this._id;
   set id(String? id) => _$this._id = id;
 
+  GoalContributionKindEnum? _kind;
+  GoalContributionKindEnum? get kind => _$this._kind;
+  set kind(GoalContributionKindEnum? kind) => _$this._kind = kind;
+
   String? _note;
   String? get note => _$this._note;
   set note(String? note) => _$this._note = note;
@@ -128,6 +199,7 @@ class GoalContributionBuilder
       _createdAt = $v.createdAt;
       _date = $v.date;
       _id = $v.id;
+      _kind = $v.kind;
       _note = $v.note;
       _registeredBy = $v.registeredBy;
       _registeredByName = $v.registeredByName;
@@ -160,6 +232,8 @@ class GoalContributionBuilder
               date, r'GoalContribution', 'date'),
           id: BuiltValueNullFieldError.checkNotNull(
               id, r'GoalContribution', 'id'),
+          kind: BuiltValueNullFieldError.checkNotNull(
+              kind, r'GoalContribution', 'kind'),
           note: note,
           registeredBy: BuiltValueNullFieldError.checkNotNull(
               registeredBy, r'GoalContribution', 'registeredBy'),

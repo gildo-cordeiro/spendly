@@ -35,6 +35,7 @@ function GoalRequestFromJSONTyped(json, ignoreDiscriminator) {
         return json;
     }
     return {
+        'cdiPercent': json['cdiPercent'] === undefined ? undefined : json['cdiPercent'] === null ? null : json['cdiPercent'],
         'deadline': json['deadline'] === undefined ? undefined : json['deadline'] === null ? null : ((0, runtime_1.parseDate)(json['deadline'])),
         'emergencyReserve': json['emergencyReserve'] === undefined ? undefined : json['emergencyReserve'] === null ? null : json['emergencyReserve'],
         'name': json['name'],
@@ -50,6 +51,7 @@ function GoalRequestToJSONTyped(value, ignoreDiscriminator = false) {
         return value;
     }
     return {
+        'cdiPercent': value['cdiPercent'],
         'deadline': value['deadline'] == null ? value['deadline'] : (0, runtime_1.serializeDate)(value['deadline']),
         'emergencyReserve': value['emergencyReserve'],
         'name': value['name'],

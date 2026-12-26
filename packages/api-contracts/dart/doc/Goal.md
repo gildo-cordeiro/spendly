@@ -9,6 +9,7 @@ import 'package:spendly_api/api.dart';
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **archived** | **bool** |  | 
+**cdiPercent** | **int** | Quanto do CDI a caixinha rende, em %; só na reserva | [optional] 
 **coverageMonthsHundredths** | **int** | Meses de gastos essenciais cobertos pelo guardado, em centésimos (340 = 3,4 meses); só na reserva | [optional] 
 **createdAt** | [**DateTime**](DateTime.md) |  | 
 **deadline** | [**Date**](Date.md) |  | [optional] 
@@ -22,6 +23,7 @@ Name | Type | Description | Notes
 **savedCents** | **int** | Soma dos aportes menos as retiradas, em centavos | 
 **status** | **String** |  | 
 **targetCents** | **int** | Valor da meta em centavos; na reserva de emergência é meses de alvo vezes os gastos essenciais mensais | 
+**yieldEstimate** | [**YieldEstimate**](YieldEstimate.md) | Rendimento estimado; só na reserva e quando há taxas do CDI | [optional] 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

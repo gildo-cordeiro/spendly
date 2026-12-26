@@ -19,6 +19,11 @@ import {
     ApiProblemToJSON,
 } from '../models/ApiProblem';
 import {
+    type ContributionKindRequest,
+    ContributionKindRequestFromJSON,
+    ContributionKindRequestToJSON,
+} from '../models/ContributionKindRequest';
+import {
     type ContributionRequest,
     ContributionRequestFromJSON,
     ContributionRequestToJSON,
@@ -43,6 +48,11 @@ import {
     WithdrawalRequestFromJSON,
     WithdrawalRequestToJSON,
 } from '../models/WithdrawalRequest';
+import {
+    type YieldAdjustmentRequest,
+    YieldAdjustmentRequestFromJSON,
+    YieldAdjustmentRequestToJSON,
+} from '../models/YieldAdjustmentRequest';
 
 export interface ArchiveGoalRequest {
     /**
@@ -94,6 +104,21 @@ export interface CreateGoalWithdrawalRequest {
      * 
      */
     profile?: CreateGoalWithdrawalProfileEnum;
+}
+
+export interface CreateGoalYieldAdjustmentRequest {
+    /**
+     * 
+     */
+    id: string;
+    /**
+     * 
+     */
+    yieldAdjustmentRequest: YieldAdjustmentRequest;
+    /**
+     * 
+     */
+    profile?: CreateGoalYieldAdjustmentProfileEnum;
 }
 
 export interface DeleteGoalContributionRequest {
@@ -157,6 +182,25 @@ export interface UpdateGoalRequest {
      * 
      */
     profile?: UpdateGoalProfileEnum;
+}
+
+export interface UpdateGoalContributionKindRequest {
+    /**
+     * 
+     */
+    id: string;
+    /**
+     * 
+     */
+    contributionId: string;
+    /**
+     * 
+     */
+    contributionKindRequest: ContributionKindRequest;
+    /**
+     * 
+     */
+    profile?: UpdateGoalContributionKindProfileEnum;
 }
 
 /**
@@ -415,6 +459,75 @@ export class GoalsApi extends runtime.BaseAPI {
      */
     async createGoalWithdrawal(requestParameters: CreateGoalWithdrawalRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GoalDetail> {
         const response = await this.createGoalWithdrawalRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for createGoalYieldAdjustment without sending the request
+     */
+    async createGoalYieldAdjustmentRequestOpts(requestParameters: CreateGoalYieldAdjustmentRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling createGoalYieldAdjustment().'
+            );
+        }
+
+        if (requestParameters['yieldAdjustmentRequest'] == null) {
+            throw new runtime.RequiredError(
+                'yieldAdjustmentRequest',
+                'Required parameter "yieldAdjustmentRequest" was null or undefined when calling createGoalYieldAdjustment().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/goals/{id}/yield-adjustments`;
+        urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: YieldAdjustmentRequestToJSON(requestParameters['yieldAdjustmentRequest']),
+        };
+    }
+
+    /**
+     * Rendimento a mais vira receita Rendimento e o mesmo valor guardado, sem mudar o saldo do mês. Rendimento a menos só reduz a reserva. Só vale para a reserva de emergência.
+     * Ajusta a reserva ao saldo real do banco
+     */
+    async createGoalYieldAdjustmentRaw(requestParameters: CreateGoalYieldAdjustmentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GoalDetail>> {
+        const requestOptions = await this.createGoalYieldAdjustmentRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GoalDetailFromJSON(jsonValue));
+    }
+
+    /**
+     * Rendimento a mais vira receita Rendimento e o mesmo valor guardado, sem mudar o saldo do mês. Rendimento a menos só reduz a reserva. Só vale para a reserva de emergência.
+     * Ajusta a reserva ao saldo real do banco
+     */
+    async createGoalYieldAdjustment(requestParameters: CreateGoalYieldAdjustmentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GoalDetail> {
+        const response = await this.createGoalYieldAdjustmentRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -719,6 +832,83 @@ export class GoalsApi extends runtime.BaseAPI {
         return await response.value();
     }
 
+    /**
+     * Creates request options for updateGoalContributionKind without sending the request
+     */
+    async updateGoalContributionKindRequestOpts(requestParameters: UpdateGoalContributionKindRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling updateGoalContributionKind().'
+            );
+        }
+
+        if (requestParameters['contributionId'] == null) {
+            throw new runtime.RequiredError(
+                'contributionId',
+                'Required parameter "contributionId" was null or undefined when calling updateGoalContributionKind().'
+            );
+        }
+
+        if (requestParameters['contributionKindRequest'] == null) {
+            throw new runtime.RequiredError(
+                'contributionKindRequest',
+                'Required parameter "contributionKindRequest" was null or undefined when calling updateGoalContributionKind().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/goals/{id}/contributions/{contributionId}/kind`;
+        urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace('{contributionId}', encodeURIComponent(String(requestParameters['contributionId'])));
+
+        return {
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+            body: ContributionKindRequestToJSON(requestParameters['contributionKindRequest']),
+        };
+    }
+
+    /**
+     * Só muda a etiqueta e o ponto de partida da estimativa; valores e saldo do mês não mudam.
+     * Marca um depósito como rendimento (ou volta a depósito)
+     */
+    async updateGoalContributionKindRaw(requestParameters: UpdateGoalContributionKindRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GoalDetail>> {
+        const requestOptions = await this.updateGoalContributionKindRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GoalDetailFromJSON(jsonValue));
+    }
+
+    /**
+     * Só muda a etiqueta e o ponto de partida da estimativa; valores e saldo do mês não mudam.
+     * Marca um depósito como rendimento (ou volta a depósito)
+     */
+    async updateGoalContributionKind(requestParameters: UpdateGoalContributionKindRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GoalDetail> {
+        const response = await this.updateGoalContributionKindRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
 }
 
 /**
@@ -753,6 +943,14 @@ export const CreateGoalWithdrawalProfileEnum = {
     Couple: 'COUPLE',
 } as const;
 export type CreateGoalWithdrawalProfileEnum = typeof CreateGoalWithdrawalProfileEnum[keyof typeof CreateGoalWithdrawalProfileEnum];
+/**
+ * @export
+ */
+export const CreateGoalYieldAdjustmentProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type CreateGoalYieldAdjustmentProfileEnum = typeof CreateGoalYieldAdjustmentProfileEnum[keyof typeof CreateGoalYieldAdjustmentProfileEnum];
 /**
  * @export
  */
@@ -793,3 +991,11 @@ export const UpdateGoalProfileEnum = {
     Couple: 'COUPLE',
 } as const;
 export type UpdateGoalProfileEnum = typeof UpdateGoalProfileEnum[keyof typeof UpdateGoalProfileEnum];
+/**
+ * @export
+ */
+export const UpdateGoalContributionKindProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type UpdateGoalContributionKindProfileEnum = typeof UpdateGoalContributionKindProfileEnum[keyof typeof UpdateGoalContributionKindProfileEnum];

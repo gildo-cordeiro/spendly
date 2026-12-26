@@ -7,6 +7,7 @@
 Name | Type
 ------------ | -------------
 `archived` | boolean
+`cdiPercent` | number
 `coverageMonthsHundredths` | number
 `createdAt` | Date
 `deadline` | Date
@@ -20,6 +21,7 @@ Name | Type
 `savedCents` | number
 `status` | string
 `targetCents` | number
+`yieldEstimate` | [YieldEstimate](YieldEstimate.md)
 
 ## Example
 
@@ -29,6 +31,7 @@ import type { Goal } from '@spendly/api-client'
 // TODO: Update the object below with actual values
 const example = {
   "archived": null,
+  "cdiPercent": null,
   "coverageMonthsHundredths": null,
   "createdAt": null,
   "deadline": null,
@@ -42,6 +45,7 @@ const example = {
   "savedCents": null,
   "status": null,
   "targetCents": null,
+  "yieldEstimate": null,
 } satisfies Goal
 
 console.log(example)

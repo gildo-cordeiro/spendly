@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:spendly_api/src/model/date.dart';
+import 'package:built_collection/built_collection.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -16,6 +17,7 @@ part 'goal_contribution.g.dart';
 /// * [createdAt] 
 /// * [date] 
 /// * [id] 
+/// * [kind] - Depósito, retirada ou rendimento
 /// * [note] 
 /// * [registeredBy] 
 /// * [registeredByName] 
@@ -33,6 +35,11 @@ abstract class GoalContribution implements Built<GoalContribution, GoalContribut
 
   @BuiltValueField(wireName: r'id')
   String get id;
+
+  /// Depósito, retirada ou rendimento
+  @BuiltValueField(wireName: r'kind')
+  GoalContributionKindEnum get kind;
+  // enum kindEnum {  DEPOSIT,  WITHDRAWAL,  YIELD,  };
 
   @BuiltValueField(wireName: r'note')
   String? get note;
@@ -85,6 +92,11 @@ class _$GoalContributionSerializer implements PrimitiveSerializer<GoalContributi
     yield serializers.serialize(
       object.id,
       specifiedType: const FullType(String),
+    );
+    yield r'kind';
+    yield serializers.serialize(
+      object.kind,
+      specifiedType: const FullType(GoalContributionKindEnum),
     );
     if (object.note != null) {
       yield r'note';
@@ -154,6 +166,13 @@ class _$GoalContributionSerializer implements PrimitiveSerializer<GoalContributi
           ) as String;
           result.id = valueDes;
           break;
+        case r'kind':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(GoalContributionKindEnum),
+          ) as GoalContributionKindEnum;
+          result.kind = valueDes;
+          break;
         case r'note':
           final valueDes = serializers.deserialize(
             value,
@@ -205,4 +224,22 @@ class _$GoalContributionSerializer implements PrimitiveSerializer<GoalContributi
   }
 }
 
+
+/// Depósito, retirada ou rendimento
+class GoalContributionKindEnum extends EnumClass {
+
+  @BuiltValueEnumConst(wireName: r'DEPOSIT')
+  static const GoalContributionKindEnum DEPOSIT = _$goalContributionKindEnum_DEPOSIT;
+  @BuiltValueEnumConst(wireName: r'WITHDRAWAL')
+  static const GoalContributionKindEnum WITHDRAWAL = _$goalContributionKindEnum_WITHDRAWAL;
+  @BuiltValueEnumConst(wireName: r'YIELD')
+  static const GoalContributionKindEnum YIELD = _$goalContributionKindEnum_YIELD;
+
+  static Serializer<GoalContributionKindEnum> get serializer => _$goalContributionKindEnumSerializer;
+
+  const GoalContributionKindEnum._(String name): super(name);
+
+  static BuiltSet<GoalContributionKindEnum> get values => _$goalContributionKindEnumValues;
+  static GoalContributionKindEnum valueOf(String name) => _$goalContributionKindEnumValueOf(name);
+}
 
