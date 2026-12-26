@@ -298,6 +298,148 @@ void main() {
     expect(find.text('Nenhuma movimentação ainda.'), findsOneWidget);
   });
 
+  testWidgets('etiqueta cada movimentação como depósito, retirada ou '
+      'rendimento', (tester) async {
+    api.on(
+      detail,
+      (_) => (
+        200,
+        goalDetailJson(
+          contributions: [
+            contributionJson(
+              id: 'b0000000-0000-4000-8000-000000000003',
+              amountCents: 29472,
+              kind: 'YIELD',
+            ),
+            contributionJson(
+              id: 'b0000000-0000-4000-8000-000000000002',
+              amountCents: -8000,
+            ),
+            contributionJson(),
+          ],
+        ),
+      ),
+    );
+    await pumpPage(tester);
+
+    await tester.tap(find.text('Viagem'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rendimento'), findsOneWidget);
+    expect(find.text('Retirada'), findsOneWidget);
+    expect(find.text('Depósito'), findsOneWidget);
+    expect(find.text('R\$ 80,00'), findsOneWidget);
+  });
+
+  group('rendimento da reserva', () {
+    final reserve = goalJson(
+      name: 'Reserva',
+      emergencyReserve: true,
+      reserveTargetMonths: 6,
+      cdiPercent: 100,
+      savedCents: 603991,
+      progressBasisPoints: 2131,
+      yieldEstimate: yieldEstimateJson(),
+    );
+
+    setUp(() {
+      api
+        ..on(list, (_) => (200, [reserve]))
+        ..on(detail, (_) => (200, goalDetailJson(goal: reserve)));
+    });
+
+    testWidgets('mostra a linha discreta na lista e os detalhes na meta', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+
+      expect(find.textContaining('Rendimento estimado'), findsOneWidget);
+      expect(find.text('Detalhes'), findsNothing);
+
+      await tester.tap(find.text('Reserva'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Detalhes'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Rendimento da reserva'), findsOneWidget);
+      expect(find.text('R\$ 64,70'), findsOneWidget);
+      expect(find.text('− R\$ 14,56'), findsOneWidget);
+      expect(find.textContaining('13,65% ao ano'), findsOneWidget);
+    });
+
+    testWidgets('ajusta ao saldo real do banco', (tester) async {
+      api.on(
+        'POST /v1/goals/$goalId/yield-adjustments',
+        (_) => (201, goalDetailJson(goal: reserve)),
+      );
+      await pumpPage(tester);
+
+      await tester.tap(find.text('Reserva'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Detalhes'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ajustar ao saldo real'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Saldo no banco hoje'),
+        '608130',
+      );
+      await tester.pump();
+      expect(find.text('+ R\$ 41,39'), findsOneWidget);
+      await tester.tap(find.text('Confirmar ajuste'));
+      await tester.pumpAndSettle();
+
+      final body = api
+          .requestsTo('POST /v1/goals/$goalId/yield-adjustments')
+          .single
+          .data;
+      expect(body, containsPair('balanceCents', 608130));
+      expect(find.text('Reserva ajustada ao saldo do banco.'), findsOneWidget);
+    });
+
+    testWidgets('salva o percentual do CDI da caixinha', (tester) async {
+      api.on(
+        'PUT /v1/goals/$goalId',
+        (_) => (200, goalDetailJson(goal: reserve)),
+      );
+      await pumpPage(tester);
+
+      await tester.tap(find.text('Reserva'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Detalhes'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(
+          TextFormField,
+          'Quanto do CDI a caixinha rende (%)',
+        ),
+        '90',
+      );
+      await tester.pump();
+      await tester.tap(find.text('Salvar'));
+      await tester.pumpAndSettle();
+
+      expect(
+        api.requestsTo('PUT /v1/goals/$goalId').single.data,
+        containsPair('cdiPercent', 90),
+      );
+    });
+
+    testWidgets('marca um depósito como rendimento', (tester) async {
+      const contributionId = 'b0000000-0000-4000-8000-000000000001';
+      const route = 'PUT /v1/goals/$goalId/contributions/$contributionId/kind';
+      api.on(route, (_) => (200, goalDetailJson(goal: reserve)));
+      await pumpPage(tester);
+
+      await tester.tap(find.text('Reserva'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Marcar R\$ 250,00 como rendimento'));
+      await tester.pumpAndSettle();
+
+      expect(api.requestsTo(route).single.data, containsPair('kind', 'YIELD'));
+    });
+  });
+
   testWidgets('mostra o erro quando a lista não carrega', (tester) async {
     api.offline(list);
     await pumpPage(tester);
