@@ -40,6 +40,10 @@ void main() {
   });
 
   Future<void> pumpPage(WidgetTester tester) async {
+    tester.view
+      ..physicalSize = const Size(800, 2000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       RepositoryProvider.value(
         value: repository,

@@ -22,7 +22,7 @@ class BcbCdiRateSourceTest {
     private val from = LocalDate.of(2026, 12, 1)
     private val to = LocalDate.of(2026, 12, 3)
     private val url =
-        "https://bcb.test/dados/serie/bcdata.sgs.12/dados?formato=json&dataInicial=01/12/2026&dataFinal=03/12/2026"
+        "https://bcb.test/dados/serie/bcdata.sgs.12/dados?formato=json&dataInicial=01%2F12%2F2026&dataFinal=03%2F12%2F2026"
 
     @Test
     fun `converte a taxa percentual diaria em fracao`() {
