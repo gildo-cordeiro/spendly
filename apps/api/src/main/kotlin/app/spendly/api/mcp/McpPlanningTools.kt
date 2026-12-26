@@ -1,11 +1,14 @@
 package app.spendly.api.mcp
 
+import app.spendly.api.goal.domain.ContributionKind
 import app.spendly.api.goal.service.GoalService
+import app.spendly.api.goal.web.ContributionKindRequest
 import app.spendly.api.goal.web.ContributionRequest
 import app.spendly.api.goal.web.GoalDetailResponse
 import app.spendly.api.goal.web.GoalRequest
 import app.spendly.api.goal.web.GoalResponse
 import app.spendly.api.goal.web.WithdrawalRequest
+import app.spendly.api.goal.web.YieldAdjustmentRequest
 import app.spendly.api.history.service.HistoryService
 import app.spendly.api.history.web.MonthDistributionResponse
 import app.spendly.api.history.web.MonthPointResponse
@@ -187,6 +190,7 @@ internal class McpPlanningTools(
         @McpToolParam(description = "Novo valor em centavos", required = false) targetCents: Long?,
         @McpToolParam(description = "Novo prazo AAAA-MM-DD; não dá para remover o prazo por aqui", required = false) deadline: LocalDate?,
         @McpToolParam(description = "Novos meses de gastos essenciais (só na reserva de emergência)", required = false) reserveTargetMonths: Int?,
+        @McpToolParam(description = "Quanto do CDI a caixinha da reserva rende, em % (padrão 100)", required = false) cdiPercent: Int?,
     ): GoalDetailResponse {
         val owner = ownership.resolve(profile)
         val current = goals.get(owner, id).progress
@@ -195,6 +199,7 @@ internal class McpPlanningTools(
             targetCents ?: current.goal.targetCents,
             deadline ?: current.goal.deadline,
             reserveTargetMonths = reserveTargetMonths,
+            cdiPercent = cdiPercent,
         ).validated(validator)
         return GoalDetailResponse.from(goals.update(owner, id, request.toDetails()))
     }
@@ -255,6 +260,43 @@ internal class McpPlanningTools(
         return GoalDetailResponse.from(
             goals.withdraw(ownership.resolve(profile), id, request.amountCents!!, request.date!!, request.note),
         )
+    }
+
+    @McpTool(
+        name = "adjust_reserve_to_balance",
+        description = "Iguala a reserva de emergência ao saldo real da caixinha no banco (centavos). Rendimento a mais " +
+            "vira receita Rendimento e o mesmo valor guardado, sem mudar o saldo do mês; a menos só reduz a reserva. " +
+            "Confirme o saldo com o usuário antes.",
+        annotations = McpTool.McpAnnotations(readOnlyHint = false, destructiveHint = false, idempotentHint = false),
+    )
+    @Transactional
+    fun adjustReserveToBalance(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+        @McpToolParam(description = "Id da reserva") id: UUID,
+        @McpToolParam(description = "Saldo atual da caixinha no banco, em centavos") balanceCents: Long?,
+        @McpToolParam(description = "Data do ajuste AAAA-MM-DD") date: LocalDate?,
+    ): GoalDetailResponse {
+        val request = YieldAdjustmentRequest(balanceCents, date).validated(validator)
+        return GoalDetailResponse.from(
+            goals.adjustToBalance(ownership.resolve(profile), id, request.balanceCents!!, request.date!!),
+        )
+    }
+
+    @McpTool(
+        name = "set_goal_contribution_kind",
+        description = "Marca um depósito de meta como rendimento (YIELD) ou volta a depósito (DEPOSIT). Só muda a " +
+            "etiqueta; valores e saldo do mês não mudam.",
+        annotations = McpTool.McpAnnotations(readOnlyHint = false, destructiveHint = false, idempotentHint = true),
+    )
+    @Transactional
+    fun setGoalContributionKind(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+        @McpToolParam(description = "Id da meta") id: UUID,
+        @McpToolParam(description = "Id da movimentação") contributionId: UUID,
+        @McpToolParam(description = "DEPOSIT ou YIELD") kind: ContributionKind?,
+    ): GoalDetailResponse {
+        val request = ContributionKindRequest(kind).validated(validator)
+        return GoalDetailResponse.from(goals.reclassify(ownership.resolve(profile), id, contributionId, request.kind!!))
     }
 
     @McpTool(

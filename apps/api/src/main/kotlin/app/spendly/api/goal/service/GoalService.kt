@@ -3,11 +3,18 @@ package app.spendly.api.goal.service
 import app.spendly.api.config.UserTimeZone
 import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
+import app.spendly.api.goal.domain.ContributionKind
 import app.spendly.api.goal.domain.Goal
 import app.spendly.api.goal.domain.GoalContribution
 import app.spendly.api.goal.domain.GoalDetails
 import app.spendly.api.goal.repository.GoalContributionRepository
+import app.spendly.api.goal.interest.ReserveYieldService
+import app.spendly.api.goal.interest.YieldEstimate
 import app.spendly.api.goal.repository.GoalRepository
+import app.spendly.api.category.domain.CategoryKind
+import app.spendly.api.category.repository.CategoryRepository
+import app.spendly.api.income.domain.IncomeDetails
+import app.spendly.api.income.service.IncomeService
 import app.spendly.api.category.domain.BudgetGroup
 import app.spendly.api.sharedaccount.domain.Ownership
 import app.spendly.api.summary.service.MonthlySummaryService
@@ -23,6 +30,8 @@ import org.springframework.transaction.annotation.Transactional
 private const val FULL_BASIS_POINTS = 10_000L
 private const val HUNDREDTHS = 100L
 private const val ESSENTIAL_LOOKBACK_MONTHS = 3
+private const val YIELD_INCOME_DESCRIPTION = "Rendimento da reserva"
+private const val YIELD_CATEGORY_NAME = "Rendimento"
 
 enum class GoalStatus { IN_PROGRESS, ACHIEVED, OVERDUE }
 
@@ -35,6 +44,7 @@ data class GoalProgress(
     val remainingCents: Long,
     val progressBasisPoints: Long,
     val status: GoalStatus,
+    val yieldEstimate: YieldEstimate? = null,
 )
 
 data class ContributionView(val contribution: GoalContribution, val registeredByName: String)
@@ -47,6 +57,9 @@ class GoalService(
     private val contributions: GoalContributionRepository,
     private val users: UserRepository,
     private val summaries: MonthlySummaryService,
+    private val reserveYield: ReserveYieldService,
+    private val incomes: IncomeService,
+    private val categories: CategoryRepository,
 ) {
 
     @Transactional(readOnly = true)
@@ -55,7 +68,7 @@ class GoalService(
         if (found.isEmpty()) return emptyList()
         val sums = contributions.sumsByGoal(found.map { it.id }).associate { (it[0] as UUID) to (it[1] as Long) }
         val essential = if (found.any { it.emergencyReserve }) monthlyEssentialCents(owner) else 0L
-        return found.map { progressOf(it, sums[it.id] ?: 0, essential) }
+        return found.map { progressOf(it, sums[it.id] ?: 0, essential, estimateOf(it)) }
     }
 
     @Transactional(readOnly = true)
@@ -113,13 +126,64 @@ class GoalService(
         return detail(owner, goal)
     }
 
+    /**
+     * Iguala a reserva ao saldo informado do banco. Rendimento a mais vira receita "Rendimento" e o mesmo valor
+     * guardado, então o saldo do mês não muda. Rendimento a menos só reduz a reserva: o dinheiro nunca passou pelo mês.
+     */
+    @Transactional
+    fun adjustToBalance(owner: Ownership, id: UUID, balanceCents: Long, date: LocalDate): GoalDetail {
+        val goal = goals.findOwnedForUpdate(id, owner) ?: throw ApiException(ErrorCode.NOT_FOUND)
+        if (goal.archived) throw ApiException(ErrorCode.GOAL_ARCHIVED)
+        if (!goal.emergencyReserve) throw ApiException(ErrorCode.GOAL_NOT_RESERVE)
+        val saved = contributions.sumsByGoal(listOf(goal.id)).firstOrNull()?.let { it[1] as Long } ?: 0L
+        val difference = balanceCents - saved
+        if (difference == 0L) return detail(owner, goal)
+        val incomeId = if (difference > 0) createYieldIncome(owner, difference, date).id else null
+        contributions.save(
+            GoalContribution(
+                goal.id, owner.userId, difference, date, Instant.now(),
+                affectsBalance = difference > 0, kind = ContributionKind.YIELD, incomeId = incomeId,
+            ),
+        )
+        return detail(owner, goal)
+    }
+
+    @Transactional
+    fun reclassify(owner: Ownership, id: UUID, contributionId: UUID, kind: ContributionKind): GoalDetail {
+        val goal = goals.findOwnedForUpdate(id, owner) ?: throw ApiException(ErrorCode.NOT_FOUND)
+        val item = contributions.findOfGoal(contributionId, goal.id) ?: throw ApiException(ErrorCode.NOT_FOUND)
+        if (item.amountCents < 0 || kind == ContributionKind.WITHDRAWAL || item.incomeId != null) {
+            throw ApiException(ErrorCode.GOAL_CONTRIBUTION_KIND_INVALID)
+        }
+        item.reclassify(kind)
+        return detail(owner, goal)
+    }
+
+    private fun createYieldIncome(owner: Ownership, amountCents: Long, date: LocalDate) =
+        incomes.create(
+            owner,
+            IncomeDetails(
+                description = YIELD_INCOME_DESCRIPTION,
+                amountCents = amountCents,
+                date = date,
+                referenceMonth = YearMonth.from(date),
+                categoryId = categories.findActiveOwned(owner, CategoryKind.INCOME)
+                    .firstOrNull { it.name.equals(YIELD_CATEGORY_NAME, ignoreCase = true) }?.id,
+            ),
+        )
+
     @Transactional
     fun withdraw(owner: Ownership, id: UUID, amountCents: Long, date: LocalDate, note: String?): GoalDetail {
         val goal = goals.findOwnedForUpdate(id, owner) ?: throw ApiException(ErrorCode.NOT_FOUND)
         if (goal.archived) throw ApiException(ErrorCode.GOAL_ARCHIVED)
         val saved = contributions.sumsByGoal(listOf(goal.id)).firstOrNull()?.let { it[1] as Long } ?: 0L
         if (amountCents > saved) throw ApiException(ErrorCode.GOAL_INSUFFICIENT_FUNDS)
-        contributions.save(GoalContribution(goal.id, owner.userId, -amountCents, date, Instant.now(), note?.trim()?.ifBlank { null }))
+        contributions.save(
+            GoalContribution(
+                goal.id, owner.userId, -amountCents, date, Instant.now(), note?.trim()?.ifBlank { null },
+                kind = ContributionKind.WITHDRAWAL,
+            ),
+        )
         return detail(owner, goal)
     }
 
@@ -131,6 +195,7 @@ class GoalService(
         if (saved - item.amountCents < 0) throw ApiException(ErrorCode.GOAL_INSUFFICIENT_FUNDS)
         contributions.delete(item)
         contributions.flush()
+        item.incomeId?.let { incomes.delete(owner, it) }
         return detail(owner, goal)
     }
 
@@ -139,7 +204,7 @@ class GoalService(
         val names = users.findAllById(items.map { it.registeredBy }.toSet()).associate { it.id to it.name }
         val essential = if (goal.emergencyReserve) monthlyEssentialCents(owner) else 0L
         return GoalDetail(
-            progressOf(goal, items.sumOf { it.amountCents }, essential),
+            progressOf(goal, items.sumOf { it.amountCents }, essential, reserveYield.estimate(goal, items)),
             items.map { ContributionView(it, names[it.registeredBy].orEmpty()) },
         )
     }
@@ -160,7 +225,10 @@ class GoalService(
         return if (totals.isEmpty()) 0L else totals.sum() / totals.size
     }
 
-    private fun progressOf(goal: Goal, savedCents: Long, essentialCents: Long): GoalProgress {
+    private fun estimateOf(goal: Goal): YieldEstimate? =
+        if (goal.emergencyReserve) reserveYield.estimate(goal, contributions.findOfGoal(goal.id)) else null
+
+    private fun progressOf(goal: Goal, savedCents: Long, essentialCents: Long, estimate: YieldEstimate?): GoalProgress {
         val months = goal.reserveTargetMonths
         val target = maxOf(1L, if (months != null && essentialCents > 0) essentialCents * months else goal.targetCents)
         val saved = maxOf(savedCents, 0L)
@@ -180,6 +248,7 @@ class GoalService(
                 overdue -> GoalStatus.OVERDUE
                 else -> GoalStatus.IN_PROGRESS
             },
+            yieldEstimate = estimate,
         )
     }
 

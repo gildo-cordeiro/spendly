@@ -3,6 +3,8 @@ package app.spendly.api.goal.domain
 import app.spendly.api.persistence.UuidEntity
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
 import jakarta.persistence.Table
 import java.time.Instant
 import java.time.LocalDate
@@ -18,6 +20,8 @@ class GoalContribution(
     now: Instant,
     note: String? = null,
     affectsBalance: Boolean = true,
+    kind: ContributionKind = if (amountCents < 0) ContributionKind.WITHDRAWAL else ContributionKind.DEPOSIT,
+    incomeId: UUID? = null,
 ) : UuidEntity() {
     @Column(name = "goal_id", nullable = false, updatable = false)
     var goalId: UUID = goalId
@@ -43,7 +47,20 @@ class GoalContribution(
     var affectsBalance: Boolean = affectsBalance
         protected set
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "kind", nullable = false)
+    var kind: ContributionKind = kind
+        protected set
+
+    @Column(name = "income_id", updatable = false)
+    var incomeId: UUID? = incomeId
+        protected set
+
     @Column(name = "created_at", nullable = false)
     var createdAt: Instant = now
         protected set
+
+    fun reclassify(kind: ContributionKind) {
+        this.kind = kind
+    }
 }

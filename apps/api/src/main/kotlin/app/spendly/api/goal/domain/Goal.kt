@@ -8,6 +8,8 @@ import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 
+const val DEFAULT_CDI_PERCENT = 100
+
 @Entity
 @Table(name = "goals")
 class Goal(
@@ -44,6 +46,10 @@ class Goal(
     var reserveTargetMonths: Int? = details.reserveTargetMonths
         protected set
 
+    @Column(name = "cdi_percent", nullable = false)
+    var cdiPercent: Int = details.cdiPercent ?: DEFAULT_CDI_PERCENT
+        protected set
+
     @Column(name = "shared_account_id", updatable = false)
     var sharedAccountId: UUID? = sharedAccountId
         protected set
@@ -62,7 +68,10 @@ class Goal(
         name = details.name
         targetCents = details.targetCents
         deadline = details.deadline
-        if (emergencyReserve) reserveTargetMonths = details.reserveTargetMonths ?: reserveTargetMonths
+        if (emergencyReserve) {
+            reserveTargetMonths = details.reserveTargetMonths ?: reserveTargetMonths
+            cdiPercent = details.cdiPercent ?: cdiPercent
+        }
         updatedAt = now
     }
 
@@ -82,4 +91,5 @@ data class GoalDetails(
     val targetCents: Long,
     val deadline: LocalDate?,
     val reserveTargetMonths: Int? = null,
+    val cdiPercent: Int? = null,
 )

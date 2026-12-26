@@ -118,6 +118,16 @@ enum class ErrorCode(val status: HttpStatus, val title: String, val defaultDetai
         "Saldo insuficiente na meta",
         "O valor da retirada é maior do que o guardado na meta.",
     ),
+    GOAL_NOT_RESERVE(
+        HttpStatus.BAD_REQUEST,
+        "Meta não é a reserva de emergência",
+        "O ajuste ao saldo do banco só vale para a reserva de emergência.",
+    ),
+    GOAL_CONTRIBUTION_KIND_INVALID(
+        HttpStatus.BAD_REQUEST,
+        "Tipo de movimentação inválido",
+        "Só um depósito sem receita ligada pode virar rendimento (e voltar a depósito).",
+    ),
     GOAL_TARGET_REQUIRED(
         HttpStatus.BAD_REQUEST,
         "Informe o valor da meta",

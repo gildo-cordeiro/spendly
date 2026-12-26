@@ -44,7 +44,7 @@ class GoalTest(
     @AfterEach
     fun clean() {
         listOf(
-            "goal_contributions", "goals", "expense_installments", "expenses", "incomes",
+            "goal_contributions", "goals", "cdi_rates", "expense_installments", "expenses", "incomes",
             "monthly_plans", "categories", "shared_account_invitations", "shared_account_members",
             "shared_accounts", "refresh_tokens", "auth_sessions", "email_verification_tokens", "users",
         ).forEach { jdbc.update("delete from $it") }
@@ -292,6 +292,174 @@ class GoalTest(
         mvc.delete("/v1/goals/$id/contributions/$contributionId") { with(asUser(gildo)) }
             .andExpect { status { isConflict() } }
     }
+
+    @Test
+    fun `ajustar ao saldo real para mais lanca receita Rendimento e guarda o mesmo valor, sem mudar o saldo do mes`() {
+        val id = createReserve(gildo, "Reserva", 600000, "PERSONAL")
+        contribute(gildo, id, 100000, "2026-12-01")
+        val before = balance("2026-12")
+
+        adjust(gildo, id, 101500, "2026-12-10").andExpect {
+            status { isCreated() }
+            jsonPath("$.goal.savedCents") { value(101500) }
+            jsonPath("$.contributions[0].kind") { value("YIELD") }
+            jsonPath("$.contributions[0].amountCents") { value(1500) }
+            jsonPath("$.contributions[1].kind") { value("DEPOSIT") }
+        }
+
+        mvc.get("/v1/summaries/2026-12") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.incomeCents") { value(1500) }
+            jsonPath("$.transfersCents") { value(101500) }
+            jsonPath("$.availableBalanceCents") { value(before) }
+        }
+        mvc.get("/v1/incomes?month=2026-12") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$[0].description") { value("Rendimento da reserva") }
+        }
+    }
+
+    @Test
+    fun `ajustar ao saldo real para menos so reduz a reserva e nao mexe no saldo do mes`() {
+        val id = createReserve(gildo, "Reserva", 600000, "PERSONAL")
+        contribute(gildo, id, 100000, "2026-12-01")
+        val before = balance("2026-12")
+
+        adjust(gildo, id, 99000, "2026-12-10").andExpect {
+            status { isCreated() }
+            jsonPath("$.goal.savedCents") { value(99000) }
+            jsonPath("$.contributions[0].kind") { value("YIELD") }
+            jsonPath("$.contributions[0].amountCents") { value(-1000) }
+        }
+
+        mvc.get("/v1/summaries/2026-12") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.incomeCents") { value(0) }
+            jsonPath("$.transfersCents") { value(100000) }
+            jsonPath("$.availableBalanceCents") { value(before) }
+        }
+    }
+
+    @Test
+    fun `ajuste com o mesmo saldo nao cria movimentacao, e so a reserva aceita ajuste`() {
+        val reserve = createReserve(gildo, "Reserva", 600000, "PERSONAL")
+        contribute(gildo, reserve, 100000, "2026-12-01")
+        adjust(gildo, reserve, 100000, "2026-12-10").andExpect {
+            status { isCreated() }
+            jsonPath("$.contributions.length()") { value(1) }
+        }
+
+        val common = createGoal(gildo, "Viagem", 100000, null)
+        adjust(gildo, common, 5000, "2026-12-10").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("GOAL_NOT_RESERVE") }
+        }
+        adjust(gildo, reserve, -1, "2026-12-10").andExpect { status { isBadRequest() } }
+    }
+
+    @Test
+    fun `remover o rendimento ajustado apaga a receita ligada`() {
+        val id = createReserve(gildo, "Reserva", 600000, "PERSONAL")
+        contribute(gildo, id, 100000, "2026-12-01")
+        val body = adjust(gildo, id, 101500, "2026-12-10").andReturn().response.contentAsString
+        val yieldId = json.readTree(body)["contributions"][0]["id"].asString()
+
+        mvc.delete("/v1/goals/$id/contributions/$yieldId") { with(asUser(gildo)) }.andExpect {
+            status { isOk() }
+            jsonPath("$.goal.savedCents") { value(100000) }
+        }
+        mvc.get("/v1/summaries/2026-12") { with(asUser(gildo)) }.andExpect { jsonPath("$.incomeCents") { value(0) } }
+    }
+
+    @Test
+    fun `marcar um deposito como rendimento so troca a etiqueta`() {
+        val id = createReserve(gildo, "Reserva", 600000, "PERSONAL")
+        val body = contribute(gildo, id, 29472, "2026-12-26").andReturn().response.contentAsString
+        val contributionId = json.readTree(body)["contributions"][0]["id"].asString()
+        val before = balance("2026-12")
+
+        setKind(gildo, id, contributionId, "YIELD").andExpect {
+            status { isOk() }
+            jsonPath("$.contributions[0].kind") { value("YIELD") }
+            jsonPath("$.goal.savedCents") { value(29472) }
+        }
+        setKind(gildo, id, contributionId, "WITHDRAWAL").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("GOAL_CONTRIBUTION_KIND_INVALID") }
+        }
+        setKind(gildo, id, contributionId, "DEPOSIT").andExpect { jsonPath("$.contributions[0].kind") { value("DEPOSIT") } }
+        org.junit.jupiter.api.Assertions.assertEquals(before, balance("2026-12"))
+    }
+
+    @Test
+    fun `retiradas e depositos trazem o tipo da movimentacao`() {
+        val id = createGoal(gildo, "Viagem", 100000, null)
+        contribute(gildo, id, 30000, "2026-12-05")
+        withdraw(gildo, id, 10000, "2026-12-10", null).andExpect {
+            jsonPath("$.contributions[0].kind") { value("WITHDRAWAL") }
+            jsonPath("$.contributions[1].kind") { value("DEPOSIT") }
+        }
+    }
+
+    @Test
+    fun `reserva traz a estimativa do rendimento com as taxas do CDI e respeita o percentual`() {
+        val id = createReserve(gildo, "Reserva", 600000, "PERSONAL")
+        val deposit = LocalDate.now().minusDays(40)
+        contribute(gildo, id, 100000, deposit.toString())
+        jdbc.update(
+            "insert into cdi_rates (rate_date, daily_rate) select d::date, 0.0005 from generate_series(?::date, ?::date, interval '1 day') d",
+            deposit.minusDays(5), LocalDate.now(),
+        )
+
+        val estimate = mvc.get("/v1/goals/$id") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.goal.cdiPercent") { value(100) }
+            jsonPath("$.goal.yieldEstimate.cdiPercent") { value(100) }
+            jsonPath("$.goal.yieldEstimate.sinceDate") { value(deposit.toString()) }
+        }.andReturn().response.contentAsString
+        val net = json.readTree(estimate)["goal"]["yieldEstimate"]["netCents"].asLong()
+        org.junit.jupiter.api.Assertions.assertTrue(net > 0)
+
+        mvc.put("/v1/goals/$id") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"name":"Reserva","targetCents":600000,"cdiPercent":50}"""
+        }.andExpect {
+            status { isOk() }
+            jsonPath("$.goal.cdiPercent") { value(50) }
+            jsonPath("$.goal.yieldEstimate.cdiPercent") { value(50) }
+        }
+        mvc.get("/v1/goals") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$[0].yieldEstimate.netCents") { exists() }
+        }
+    }
+
+    @Test
+    fun `sem taxas do CDI a reserva continua funcionando, sem estimativa`() {
+        val id = createReserve(gildo, "Reserva", 600000, "PERSONAL")
+        contribute(gildo, id, 100000, "2026-12-01")
+        mvc.get("/v1/goals/$id") { with(asUser(gildo)) }.andExpect {
+            status { isOk() }
+            jsonPath("$.goal.yieldEstimate") { doesNotExist() }
+        }
+        val common = createGoal(gildo, "Viagem", 100000, null)
+        mvc.get("/v1/goals/$common") { with(asUser(gildo)) }.andExpect { jsonPath("$.goal.cdiPercent") { doesNotExist() } }
+    }
+
+    private fun balance(month: String): Long {
+        val body = mvc.get("/v1/summaries/$month") { with(asUser(gildo)) }.andReturn().response.contentAsString
+        return json.readTree(body)["availableBalanceCents"].asLong()
+    }
+
+    private fun adjust(user: UUID, goal: UUID, balanceCents: Long, date: String): ResultActionsDsl =
+        mvc.post("/v1/goals/$goal/yield-adjustments") {
+            with(asUser(user))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"balanceCents":$balanceCents,"date":"$date"}"""
+        }
+
+    private fun setKind(user: UUID, goal: UUID, contributionId: String, kind: String): ResultActionsDsl =
+        mvc.put("/v1/goals/$goal/contributions/$contributionId/kind") {
+            with(asUser(user))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"kind":"$kind"}"""
+        }
 
     private fun postReserve(user: UUID, name: String, targetCents: Long?, profile: String): ResultActionsDsl =
         mvc.post("/v1/goals?profile=$profile") {
