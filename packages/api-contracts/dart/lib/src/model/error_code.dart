@@ -65,6 +65,12 @@ class ErrorCode extends EnumClass {
   static const ErrorCode SHARED_ACCOUNT_FULL = _$SHARED_ACCOUNT_FULL;
   @BuiltValueEnumConst(wireName: r'GOAL_ARCHIVED')
   static const ErrorCode GOAL_ARCHIVED = _$GOAL_ARCHIVED;
+  @BuiltValueEnumConst(wireName: r'GOAL_RESERVE_EXISTS')
+  static const ErrorCode GOAL_RESERVE_EXISTS = _$GOAL_RESERVE_EXISTS;
+  @BuiltValueEnumConst(wireName: r'GOAL_INSUFFICIENT_FUNDS')
+  static const ErrorCode GOAL_INSUFFICIENT_FUNDS = _$GOAL_INSUFFICIENT_FUNDS;
+  @BuiltValueEnumConst(wireName: r'GOAL_TARGET_REQUIRED')
+  static const ErrorCode GOAL_TARGET_REQUIRED = _$GOAL_TARGET_REQUIRED;
   @BuiltValueEnumConst(wireName: r'INVALID_OAUTH_REQUEST')
   static const ErrorCode INVALID_OAUTH_REQUEST = _$INVALID_OAUTH_REQUEST;
   @BuiltValueEnumConst(wireName: r'TOO_MANY_LOGIN_ATTEMPTS')

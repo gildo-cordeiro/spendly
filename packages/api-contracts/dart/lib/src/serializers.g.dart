@@ -127,6 +127,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(User.serializer)
       ..add(WebAuthTokens.serializer)
       ..add(WebAuthTokensTokenTypeEnum.serializer)
+      ..add(WithdrawalRequest.serializer)
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(BudgetGroupShare)]),
           () => ListBuilder<BudgetGroupShare>())

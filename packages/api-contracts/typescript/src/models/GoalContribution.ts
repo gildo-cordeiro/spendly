@@ -20,7 +20,7 @@ import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime }
  */
 export interface GoalContribution {
     /**
-     * Valor do aporte em centavos
+     * Valor em centavos: positivo é guardado, negativo é retirada
      */
     amountCents: number;
     /**
@@ -35,6 +35,10 @@ export interface GoalContribution {
      * 
      */
     id: string;
+    /**
+     * 
+     */
+    note?: string | null;
     /**
      * 
      */
@@ -72,6 +76,7 @@ export function GoalContributionFromJSONTyped(json: any, ignoreDiscriminator: bo
         'createdAt': (json['createdAt'] == null ? json['createdAt'] : parseDateTime(json['createdAt'])),
         'date': (json['date'] == null ? json['date'] : parseDate(json['date'])),
         'id': json['id'],
+        'note': json['note'] === undefined ? undefined : json['note'] === null ? null : json['note'],
         'registeredBy': json['registeredBy'],
         'registeredByName': json['registeredByName'],
     };
@@ -92,6 +97,7 @@ export function GoalContributionToJSONTyped(value?: GoalContribution | null, ign
         'createdAt': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),
         'date': value['date'] == null ? value['date'] : serializeDate(value['date']),
         'id': value['id'],
+        'note': value['note'],
         'registeredBy': value['registeredBy'],
         'registeredByName': value['registeredByName'],
     };

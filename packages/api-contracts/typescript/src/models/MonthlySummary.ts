@@ -77,7 +77,7 @@ import {
  */
 export interface MonthlySummary {
     /**
-     * Receitas do mês menos o total de despesas do mês, em centavos, sem somar meses anteriores; negativo quando as despesas passam das receitas; nulo quando o controle de receitas está desligado
+     * Receitas do mês menos despesas e transferências para metas, em centavos, sem somar meses anteriores; negativo quando as despesas passam das receitas; nulo quando o controle de receitas está desligado
      */
     availableBalanceCents?: number | null;
     /**
@@ -141,6 +141,10 @@ export interface MonthlySummary {
      */
     totalCents: number;
     /**
+     * Transferências líquidas do mês para metas, em centavos: positivo é guardado, negativo é retirado. Mexem no saldo, mas não são despesa nem receita
+     */
+    transfersCents: number;
+    /**
      * Até 10 parcelas pendentes de compras parceladas que vencem depois do mês
      */
     upcomingInstallments: Array<UpcomingInstallment>;
@@ -163,6 +167,7 @@ export function instanceOfMonthlySummary(value: object): value is MonthlySummary
     if (!('pendingCents' in value) || value['pendingCents'] === undefined) return false;
     if (!('previousMonth' in value) || value['previousMonth'] === undefined) return false;
     if (!('totalCents' in value) || value['totalCents'] === undefined) return false;
+    if (!('transfersCents' in value) || value['transfersCents'] === undefined) return false;
     if (!('upcomingInstallments' in value) || value['upcomingInstallments'] === undefined) return false;
     return true;
 }
@@ -193,6 +198,7 @@ export function MonthlySummaryFromJSONTyped(json: any, ignoreDiscriminator: bool
         'pendingCents': json['pendingCents'],
         'previousMonth': json['previousMonth'],
         'totalCents': json['totalCents'],
+        'transfersCents': json['transfersCents'],
         'upcomingInstallments': ((json['upcomingInstallments'] as Array<any>).map(UpcomingInstallmentFromJSON)),
     };
 }
@@ -224,6 +230,7 @@ export function MonthlySummaryToJSONTyped(value?: MonthlySummary | null, ignoreD
         'pendingCents': value['pendingCents'],
         'previousMonth': value['previousMonth'],
         'totalCents': value['totalCents'],
+        'transfersCents': value['transfersCents'],
         'upcomingInstallments': ((value['upcomingInstallments'] as Array<any>).map(UpcomingInstallmentToJSON)),
     };
 }

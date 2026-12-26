@@ -108,3 +108,4 @@ __exportStar(require("./SharedAccountRequest"), exports);
 __exportStar(require("./UpcomingInstallment"), exports);
 __exportStar(require("./User"), exports);
 __exportStar(require("./WebAuthTokens"), exports);
+__exportStar(require("./WithdrawalRequest"), exports);

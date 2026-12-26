@@ -42,6 +42,7 @@ export function GoalContributionFromJSONTyped(json, ignoreDiscriminator) {
         'createdAt': (json['createdAt'] == null ? json['createdAt'] : parseDateTime(json['createdAt'])),
         'date': (json['date'] == null ? json['date'] : parseDate(json['date'])),
         'id': json['id'],
+        'note': json['note'] === undefined ? undefined : json['note'] === null ? null : json['note'],
         'registeredBy': json['registeredBy'],
         'registeredByName': json['registeredByName'],
     };
@@ -58,6 +59,7 @@ export function GoalContributionToJSONTyped(value, ignoreDiscriminator = false) 
         'createdAt': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),
         'date': value['date'] == null ? value['date'] : serializeDate(value['date']),
         'id': value['id'],
+        'note': value['note'],
         'registeredBy': value['registeredBy'],
         'registeredByName': value['registeredByName'],
     };

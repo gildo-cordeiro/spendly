@@ -22,6 +22,7 @@ Name | Type
 `pendingCents` | number
 `previousMonth` | string
 `totalCents` | number
+`transfersCents` | number
 `upcomingInstallments` | [Array&lt;UpcomingInstallment&gt;](UpcomingInstallment.md)
 
 ## Example
@@ -47,6 +48,7 @@ const example = {
   "pendingCents": null,
   "previousMonth": 2026-12,
   "totalCents": null,
+  "transfersCents": null,
   "upcomingInstallments": null,
 } satisfies MonthlySummary
 

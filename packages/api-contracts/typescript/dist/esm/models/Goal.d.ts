@@ -20,6 +20,10 @@ export interface Goal {
      */
     archived: boolean;
     /**
+     * Meses de gastos essenciais cobertos pelo guardado, em centésimos (340 = 3,4 meses); só na reserva
+     */
+    coverageMonthsHundredths?: number | null;
+    /**
      *
      */
     createdAt: Date;
@@ -28,9 +32,17 @@ export interface Goal {
      */
     deadline?: Date | null;
     /**
+     * Marca a reserva de emergência do perfil
+     */
+    emergencyReserve: boolean;
+    /**
      *
      */
     id: string;
+    /**
+     * Gastos essenciais mensais (média dos últimos 3 meses com gasto), em centavos; só na reserva
+     */
+    monthlyEssentialCents?: number | null;
     /**
      *
      */
@@ -44,7 +56,11 @@ export interface Goal {
      */
     remainingCents: number;
     /**
-     * Soma dos aportes, em centavos
+     * Meses de gastos essenciais que a reserva deve cobrir
+     */
+    reserveTargetMonths?: number | null;
+    /**
+     * Soma dos aportes menos as retiradas, em centavos
      */
     savedCents: number;
     /**
@@ -52,7 +68,7 @@ export interface Goal {
      */
     status: GoalStatusEnum;
     /**
-     * Valor da meta em centavos
+     * Valor da meta em centavos; na reserva de emergência é meses de alvo vezes os gastos essenciais mensais
      */
     targetCents: number;
 }

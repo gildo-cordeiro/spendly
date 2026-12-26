@@ -106,6 +106,7 @@ import 'package:spendly_api/src/model/shared_account_request.dart';
 import 'package:spendly_api/src/model/upcoming_installment.dart';
 import 'package:spendly_api/src/model/user.dart';
 import 'package:spendly_api/src/model/web_auth_tokens.dart';
+import 'package:spendly_api/src/model/withdrawal_request.dart';
 
 part 'serializers.g.dart';
 
@@ -202,6 +203,7 @@ part 'serializers.g.dart';
   UpcomingInstallment,
   User,
   WebAuthTokens,
+  WithdrawalRequest,
 ])
 Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(

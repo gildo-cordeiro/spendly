@@ -14,19 +14,27 @@ part 'goal.g.dart';
 ///
 /// Properties:
 /// * [archived] 
+/// * [coverageMonthsHundredths] - Meses de gastos essenciais cobertos pelo guardado, em centésimos (340 = 3,4 meses); só na reserva
 /// * [createdAt] 
 /// * [deadline] 
+/// * [emergencyReserve] - Marca a reserva de emergência do perfil
 /// * [id] 
+/// * [monthlyEssentialCents] - Gastos essenciais mensais (média dos últimos 3 meses com gasto), em centavos; só na reserva
 /// * [name] 
 /// * [progressBasisPoints] - Progresso em pontos-base (10000 = 100%), limitado a 10000
 /// * [remainingCents] - Quanto falta para a meta, em centavos (0 quando atingida)
-/// * [savedCents] - Soma dos aportes, em centavos
+/// * [reserveTargetMonths] - Meses de gastos essenciais que a reserva deve cobrir
+/// * [savedCents] - Soma dos aportes menos as retiradas, em centavos
 /// * [status] 
-/// * [targetCents] - Valor da meta em centavos
+/// * [targetCents] - Valor da meta em centavos; na reserva de emergência é meses de alvo vezes os gastos essenciais mensais
 @BuiltValue()
 abstract class Goal implements Built<Goal, GoalBuilder> {
   @BuiltValueField(wireName: r'archived')
   bool get archived;
+
+  /// Meses de gastos essenciais cobertos pelo guardado, em centésimos (340 = 3,4 meses); só na reserva
+  @BuiltValueField(wireName: r'coverageMonthsHundredths')
+  int? get coverageMonthsHundredths;
 
   @BuiltValueField(wireName: r'createdAt')
   DateTime get createdAt;
@@ -34,8 +42,16 @@ abstract class Goal implements Built<Goal, GoalBuilder> {
   @BuiltValueField(wireName: r'deadline')
   Date? get deadline;
 
+  /// Marca a reserva de emergência do perfil
+  @BuiltValueField(wireName: r'emergencyReserve')
+  bool get emergencyReserve;
+
   @BuiltValueField(wireName: r'id')
   String get id;
+
+  /// Gastos essenciais mensais (média dos últimos 3 meses com gasto), em centavos; só na reserva
+  @BuiltValueField(wireName: r'monthlyEssentialCents')
+  int? get monthlyEssentialCents;
 
   @BuiltValueField(wireName: r'name')
   String get name;
@@ -48,7 +64,11 @@ abstract class Goal implements Built<Goal, GoalBuilder> {
   @BuiltValueField(wireName: r'remainingCents')
   int get remainingCents;
 
-  /// Soma dos aportes, em centavos
+  /// Meses de gastos essenciais que a reserva deve cobrir
+  @BuiltValueField(wireName: r'reserveTargetMonths')
+  int? get reserveTargetMonths;
+
+  /// Soma dos aportes menos as retiradas, em centavos
   @BuiltValueField(wireName: r'savedCents')
   int get savedCents;
 
@@ -56,7 +76,7 @@ abstract class Goal implements Built<Goal, GoalBuilder> {
   GoalStatusEnum get status;
   // enum statusEnum {  IN_PROGRESS,  ACHIEVED,  OVERDUE,  };
 
-  /// Valor da meta em centavos
+  /// Valor da meta em centavos; na reserva de emergência é meses de alvo vezes os gastos essenciais mensais
   @BuiltValueField(wireName: r'targetCents')
   int get targetCents;
 
@@ -88,6 +108,13 @@ class _$GoalSerializer implements PrimitiveSerializer<Goal> {
       object.archived,
       specifiedType: const FullType(bool),
     );
+    if (object.coverageMonthsHundredths != null) {
+      yield r'coverageMonthsHundredths';
+      yield serializers.serialize(
+        object.coverageMonthsHundredths,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
     yield r'createdAt';
     yield serializers.serialize(
       object.createdAt,
@@ -100,11 +127,23 @@ class _$GoalSerializer implements PrimitiveSerializer<Goal> {
         specifiedType: const FullType.nullable(Date),
       );
     }
+    yield r'emergencyReserve';
+    yield serializers.serialize(
+      object.emergencyReserve,
+      specifiedType: const FullType(bool),
+    );
     yield r'id';
     yield serializers.serialize(
       object.id,
       specifiedType: const FullType(String),
     );
+    if (object.monthlyEssentialCents != null) {
+      yield r'monthlyEssentialCents';
+      yield serializers.serialize(
+        object.monthlyEssentialCents,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
     yield r'name';
     yield serializers.serialize(
       object.name,
@@ -120,6 +159,13 @@ class _$GoalSerializer implements PrimitiveSerializer<Goal> {
       object.remainingCents,
       specifiedType: const FullType(int),
     );
+    if (object.reserveTargetMonths != null) {
+      yield r'reserveTargetMonths';
+      yield serializers.serialize(
+        object.reserveTargetMonths,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
     yield r'savedCents';
     yield serializers.serialize(
       object.savedCents,
@@ -165,6 +211,14 @@ class _$GoalSerializer implements PrimitiveSerializer<Goal> {
           ) as bool;
           result.archived = valueDes;
           break;
+        case r'coverageMonthsHundredths':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.coverageMonthsHundredths = valueDes;
+          break;
         case r'createdAt':
           final valueDes = serializers.deserialize(
             value,
@@ -180,12 +234,27 @@ class _$GoalSerializer implements PrimitiveSerializer<Goal> {
           if (valueDes == null) continue;
           result.deadline = valueDes;
           break;
+        case r'emergencyReserve':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.emergencyReserve = valueDes;
+          break;
         case r'id':
           final valueDes = serializers.deserialize(
             value,
             specifiedType: const FullType(String),
           ) as String;
           result.id = valueDes;
+          break;
+        case r'monthlyEssentialCents':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.monthlyEssentialCents = valueDes;
           break;
         case r'name':
           final valueDes = serializers.deserialize(
@@ -207,6 +276,14 @@ class _$GoalSerializer implements PrimitiveSerializer<Goal> {
             specifiedType: const FullType(int),
           ) as int;
           result.remainingCents = valueDes;
+          break;
+        case r'reserveTargetMonths':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.reserveTargetMonths = valueDes;
           break;
         case r'savedCents':
           final valueDes = serializers.deserialize(

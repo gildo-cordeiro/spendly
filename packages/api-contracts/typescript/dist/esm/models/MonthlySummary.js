@@ -49,6 +49,8 @@ export function instanceOfMonthlySummary(value) {
         return false;
     if (!('totalCents' in value) || value['totalCents'] === undefined)
         return false;
+    if (!('transfersCents' in value) || value['transfersCents'] === undefined)
+        return false;
     if (!('upcomingInstallments' in value) || value['upcomingInstallments'] === undefined)
         return false;
     return true;
@@ -77,6 +79,7 @@ export function MonthlySummaryFromJSONTyped(json, ignoreDiscriminator) {
         'pendingCents': json['pendingCents'],
         'previousMonth': json['previousMonth'],
         'totalCents': json['totalCents'],
+        'transfersCents': json['transfersCents'],
         'upcomingInstallments': (json['upcomingInstallments'].map(UpcomingInstallmentFromJSON)),
     };
 }
@@ -104,6 +107,7 @@ export function MonthlySummaryToJSONTyped(value, ignoreDiscriminator = false) {
         'pendingCents': value['pendingCents'],
         'previousMonth': value['previousMonth'],
         'totalCents': value['totalCents'],
+        'transfersCents': value['transfersCents'],
         'upcomingInstallments': (value['upcomingInstallments'].map(UpcomingInstallmentToJSON)),
     };
 }

@@ -38,6 +38,11 @@ import {
     GoalRequestFromJSON,
     GoalRequestToJSON,
 } from '../models/GoalRequest';
+import {
+    type WithdrawalRequest,
+    WithdrawalRequestFromJSON,
+    WithdrawalRequestToJSON,
+} from '../models/WithdrawalRequest';
 
 export interface ArchiveGoalRequest {
     /**
@@ -74,6 +79,21 @@ export interface CreateGoalContributionRequest {
      * 
      */
     profile?: CreateGoalContributionProfileEnum;
+}
+
+export interface CreateGoalWithdrawalRequest {
+    /**
+     * 
+     */
+    id: string;
+    /**
+     * 
+     */
+    withdrawalRequest: WithdrawalRequest;
+    /**
+     * 
+     */
+    profile?: CreateGoalWithdrawalProfileEnum;
 }
 
 export interface DeleteGoalContributionRequest {
@@ -310,7 +330,8 @@ export class GoalsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Registra um aporte manual na meta
+     * É uma transferência: reduz o saldo do mês, sem contar como despesa.
+     * Guarda dinheiro na meta, tirando-o do saldo do mês
      */
     async createGoalContributionRaw(requestParameters: CreateGoalContributionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GoalDetail>> {
         const requestOptions = await this.createGoalContributionRequestOpts(requestParameters);
@@ -320,10 +341,80 @@ export class GoalsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Registra um aporte manual na meta
+     * É uma transferência: reduz o saldo do mês, sem contar como despesa.
+     * Guarda dinheiro na meta, tirando-o do saldo do mês
      */
     async createGoalContribution(requestParameters: CreateGoalContributionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GoalDetail> {
         const response = await this.createGoalContributionRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for createGoalWithdrawal without sending the request
+     */
+    async createGoalWithdrawalRequestOpts(requestParameters: CreateGoalWithdrawalRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling createGoalWithdrawal().'
+            );
+        }
+
+        if (requestParameters['withdrawalRequest'] == null) {
+            throw new runtime.RequiredError(
+                'withdrawalRequest',
+                'Required parameter "withdrawalRequest" was null or undefined when calling createGoalWithdrawal().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/goals/{id}/withdrawals`;
+        urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: WithdrawalRequestToJSON(requestParameters['withdrawalRequest']),
+        };
+    }
+
+    /**
+     * É uma transferência: soma ao saldo do mês, sem contar como receita. Não pode passar do guardado.
+     * Retira dinheiro da meta, devolvendo-o ao saldo do mês
+     */
+    async createGoalWithdrawalRaw(requestParameters: CreateGoalWithdrawalRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GoalDetail>> {
+        const requestOptions = await this.createGoalWithdrawalRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GoalDetailFromJSON(jsonValue));
+    }
+
+    /**
+     * É uma transferência: soma ao saldo do mês, sem contar como receita. Não pode passar do guardado.
+     * Retira dinheiro da meta, devolvendo-o ao saldo do mês
+     */
+    async createGoalWithdrawal(requestParameters: CreateGoalWithdrawalRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GoalDetail> {
+        const response = await this.createGoalWithdrawalRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -654,6 +745,14 @@ export const CreateGoalContributionProfileEnum = {
     Couple: 'COUPLE',
 } as const;
 export type CreateGoalContributionProfileEnum = typeof CreateGoalContributionProfileEnum[keyof typeof CreateGoalContributionProfileEnum];
+/**
+ * @export
+ */
+export const CreateGoalWithdrawalProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type CreateGoalWithdrawalProfileEnum = typeof CreateGoalWithdrawalProfileEnum[keyof typeof CreateGoalWithdrawalProfileEnum];
 /**
  * @export
  */

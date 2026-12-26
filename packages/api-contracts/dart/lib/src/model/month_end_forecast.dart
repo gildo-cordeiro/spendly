@@ -20,6 +20,7 @@ part 'month_end_forecast.g.dart';
 /// * [incomeCents] - Receitas do mês, em centavos
 /// * [shares] 
 /// * [spentCents] - Parcelas do mês já pagas ou vencidas até hoje, em centavos
+/// * [transfersCents] - Transferências líquidas do mês para metas, em centavos
 /// * [upcoming] - O que ainda vence no mês, em ordem de data
 /// * [upcomingFixedCents] - Despesas fixas pendentes que ainda vencem no mês, em centavos
 /// * [upcomingInstallmentsCents] - Parcelas pendentes que ainda vencem no mês, exceto as de despesas fixas, em centavos
@@ -44,6 +45,10 @@ abstract class MonthEndForecast implements Built<MonthEndForecast, MonthEndForec
   /// Parcelas do mês já pagas ou vencidas até hoje, em centavos
   @BuiltValueField(wireName: r'spentCents')
   int get spentCents;
+
+  /// Transferências líquidas do mês para metas, em centavos
+  @BuiltValueField(wireName: r'transfersCents')
+  int get transfersCents;
 
   /// O que ainda vence no mês, em ordem de data
   @BuiltValueField(wireName: r'upcoming')
@@ -107,6 +112,11 @@ class _$MonthEndForecastSerializer implements PrimitiveSerializer<MonthEndForeca
     yield r'spentCents';
     yield serializers.serialize(
       object.spentCents,
+      specifiedType: const FullType(int),
+    );
+    yield r'transfersCents';
+    yield serializers.serialize(
+      object.transfersCents,
       specifiedType: const FullType(int),
     );
     yield r'upcoming';
@@ -186,6 +196,13 @@ class _$MonthEndForecastSerializer implements PrimitiveSerializer<MonthEndForeca
             specifiedType: const FullType(int),
           ) as int;
           result.spentCents = valueDes;
+          break;
+        case r'transfersCents':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.transfersCents = valueDes;
           break;
         case r'upcoming':
           final valueDes = serializers.deserialize(

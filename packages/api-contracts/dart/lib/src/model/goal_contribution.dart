@@ -12,15 +12,16 @@ part 'goal_contribution.g.dart';
 /// GoalContribution
 ///
 /// Properties:
-/// * [amountCents] - Valor do aporte em centavos
+/// * [amountCents] - Valor em centavos: positivo é guardado, negativo é retirada
 /// * [createdAt] 
 /// * [date] 
 /// * [id] 
+/// * [note] 
 /// * [registeredBy] 
 /// * [registeredByName] 
 @BuiltValue()
 abstract class GoalContribution implements Built<GoalContribution, GoalContributionBuilder> {
-  /// Valor do aporte em centavos
+  /// Valor em centavos: positivo é guardado, negativo é retirada
   @BuiltValueField(wireName: r'amountCents')
   int get amountCents;
 
@@ -32,6 +33,9 @@ abstract class GoalContribution implements Built<GoalContribution, GoalContribut
 
   @BuiltValueField(wireName: r'id')
   String get id;
+
+  @BuiltValueField(wireName: r'note')
+  String? get note;
 
   @BuiltValueField(wireName: r'registeredBy')
   String get registeredBy;
@@ -82,6 +86,13 @@ class _$GoalContributionSerializer implements PrimitiveSerializer<GoalContributi
       object.id,
       specifiedType: const FullType(String),
     );
+    if (object.note != null) {
+      yield r'note';
+      yield serializers.serialize(
+        object.note,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
     yield r'registeredBy';
     yield serializers.serialize(
       object.registeredBy,
@@ -142,6 +153,14 @@ class _$GoalContributionSerializer implements PrimitiveSerializer<GoalContributi
             specifiedType: const FullType(String),
           ) as String;
           result.id = valueDes;
+          break;
+        case r'note':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.note = valueDes;
           break;
         case r'registeredBy':
           final valueDes = serializers.deserialize(

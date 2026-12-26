@@ -20,7 +20,7 @@ part 'monthly_summary.g.dart';
 /// MonthlySummary
 ///
 /// Properties:
-/// * [availableBalanceCents] - Receitas do mês menos o total de despesas do mês, em centavos, sem somar meses anteriores; negativo quando as despesas passam das receitas; nulo quando o controle de receitas está desligado
+/// * [availableBalanceCents] - Receitas do mês menos despesas e transferências para metas, em centavos, sem somar meses anteriores; negativo quando as despesas passam das receitas; nulo quando o controle de receitas está desligado
 /// * [budget] - Teto de gastos do mês (necessidades mais desejos do 50/30/20 sobre as receitas do mês) com saldo e percentual usado; nulo quando o mês não tem receitas
 /// * [byBudgetGroup] - Os quatro grupos do 50/30/20, sempre presentes
 /// * [byCategory] - Categorias com gasto no mês, da maior para a menor
@@ -36,10 +36,11 @@ part 'monthly_summary.g.dart';
 /// * [pendingCents] - Parte do total ainda pendente, em centavos
 /// * [previousMonth] 
 /// * [totalCents] - Soma das parcelas que vencem no mês, em centavos
+/// * [transfersCents] - Transferências líquidas do mês para metas, em centavos: positivo é guardado, negativo é retirado. Mexem no saldo, mas não são despesa nem receita
 /// * [upcomingInstallments] - Até 10 parcelas pendentes de compras parceladas que vencem depois do mês
 @BuiltValue()
 abstract class MonthlySummary implements Built<MonthlySummary, MonthlySummaryBuilder> {
-  /// Receitas do mês menos o total de despesas do mês, em centavos, sem somar meses anteriores; negativo quando as despesas passam das receitas; nulo quando o controle de receitas está desligado
+  /// Receitas do mês menos despesas e transferências para metas, em centavos, sem somar meses anteriores; negativo quando as despesas passam das receitas; nulo quando o controle de receitas está desligado
   @BuiltValueField(wireName: r'availableBalanceCents')
   int? get availableBalanceCents;
 
@@ -99,6 +100,10 @@ abstract class MonthlySummary implements Built<MonthlySummary, MonthlySummaryBui
   /// Soma das parcelas que vencem no mês, em centavos
   @BuiltValueField(wireName: r'totalCents')
   int get totalCents;
+
+  /// Transferências líquidas do mês para metas, em centavos: positivo é guardado, negativo é retirado. Mexem no saldo, mas não são despesa nem receita
+  @BuiltValueField(wireName: r'transfersCents')
+  int get transfersCents;
 
   /// Até 10 parcelas pendentes de compras parceladas que vencem depois do mês
   @BuiltValueField(wireName: r'upcomingInstallments')
@@ -211,6 +216,11 @@ class _$MonthlySummarySerializer implements PrimitiveSerializer<MonthlySummary> 
     yield r'totalCents';
     yield serializers.serialize(
       object.totalCents,
+      specifiedType: const FullType(int),
+    );
+    yield r'transfersCents';
+    yield serializers.serialize(
+      object.transfersCents,
       specifiedType: const FullType(int),
     );
     yield r'upcomingInstallments';
@@ -355,6 +365,13 @@ class _$MonthlySummarySerializer implements PrimitiveSerializer<MonthlySummary> 
             specifiedType: const FullType(int),
           ) as int;
           result.totalCents = valueDes;
+          break;
+        case r'transfersCents':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.transfersCents = valueDes;
           break;
         case r'upcomingInstallments':
           final valueDes = serializers.deserialize(

@@ -11,7 +11,8 @@ Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**archiveGoal**](GoalsApi.md#archivegoal) | **POST** /v1/goals/{id}/archive | Arquiva a meta, preservando o histórico de aportes
 [**createGoal**](GoalsApi.md#creategoal) | **POST** /v1/goals | Cria uma meta no perfil ativo
-[**createGoalContribution**](GoalsApi.md#creategoalcontribution) | **POST** /v1/goals/{id}/contributions | Registra um aporte manual na meta
+[**createGoalContribution**](GoalsApi.md#creategoalcontribution) | **POST** /v1/goals/{id}/contributions | Guarda dinheiro na meta, tirando-o do saldo do mês
+[**createGoalWithdrawal**](GoalsApi.md#creategoalwithdrawal) | **POST** /v1/goals/{id}/withdrawals | Retira dinheiro da meta, devolvendo-o ao saldo do mês
 [**deleteGoalContribution**](GoalsApi.md#deletegoalcontribution) | **DELETE** /v1/goals/{id}/contributions/{contributionId} | Remove um aporte registrado por engano
 [**getGoal**](GoalsApi.md#getgoal) | **GET** /v1/goals/{id} | Devolve uma meta com seus aportes
 [**listGoals**](GoalsApi.md#listgoals) | **GET** /v1/goals | Lista as metas do perfil ativo, da mais recente para a mais antiga
@@ -108,7 +109,9 @@ Name | Type | Description  | Notes
 # **createGoalContribution**
 > GoalDetail createGoalContribution(id, contributionRequest, profile)
 
-Registra um aporte manual na meta
+Guarda dinheiro na meta, tirando-o do saldo do mês
+
+É uma transferência: reduz o saldo do mês, sem contar como despesa.
 
 ### Example
 ```dart
@@ -133,6 +136,53 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **id** | **String**|  | 
  **contributionRequest** | [**ContributionRequest**](ContributionRequest.md)|  | 
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
+
+### Return type
+
+[**GoalDetail**](GoalDetail.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json, application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **createGoalWithdrawal**
+> GoalDetail createGoalWithdrawal(id, withdrawalRequest, profile)
+
+Retira dinheiro da meta, devolvendo-o ao saldo do mês
+
+É uma transferência: soma ao saldo do mês, sem contar como receita. Não pode passar do guardado.
+
+### Example
+```dart
+import 'package:spendly_api/api.dart';
+
+final api = SpendlyApi().getGoalsApi();
+final String id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final WithdrawalRequest withdrawalRequest = ; // WithdrawalRequest | 
+final String profile = profile_example; // String | 
+
+try {
+    final response = api.createGoalWithdrawal(id, withdrawalRequest, profile);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling GoalsApi->createGoalWithdrawal: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  | 
+ **withdrawalRequest** | [**WithdrawalRequest**](WithdrawalRequest.md)|  | 
  **profile** | **String**|  | [optional] [default to 'PERSONAL']
 
 ### Return type

@@ -14,6 +14,7 @@ import { type ContributionRequest } from '../models/ContributionRequest';
 import { type Goal } from '../models/Goal';
 import { type GoalDetail } from '../models/GoalDetail';
 import { type GoalRequest } from '../models/GoalRequest';
+import { type WithdrawalRequest } from '../models/WithdrawalRequest';
 export interface ArchiveGoalRequest {
     /**
      *
@@ -47,6 +48,20 @@ export interface CreateGoalContributionRequest {
      *
      */
     profile?: CreateGoalContributionProfileEnum;
+}
+export interface CreateGoalWithdrawalRequest {
+    /**
+     *
+     */
+    id: string;
+    /**
+     *
+     */
+    withdrawalRequest: WithdrawalRequest;
+    /**
+     *
+     */
+    profile?: CreateGoalWithdrawalProfileEnum;
 }
 export interface DeleteGoalContributionRequest {
     /**
@@ -139,13 +154,29 @@ export declare class GoalsApi extends runtime.BaseAPI {
      */
     createGoalContributionRequestOpts(requestParameters: CreateGoalContributionRequest): Promise<runtime.RequestOpts>;
     /**
-     * Registra um aporte manual na meta
+     * É uma transferência: reduz o saldo do mês, sem contar como despesa.
+     * Guarda dinheiro na meta, tirando-o do saldo do mês
      */
     createGoalContributionRaw(requestParameters: CreateGoalContributionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GoalDetail>>;
     /**
-     * Registra um aporte manual na meta
+     * É uma transferência: reduz o saldo do mês, sem contar como despesa.
+     * Guarda dinheiro na meta, tirando-o do saldo do mês
      */
     createGoalContribution(requestParameters: CreateGoalContributionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GoalDetail>;
+    /**
+     * Creates request options for createGoalWithdrawal without sending the request
+     */
+    createGoalWithdrawalRequestOpts(requestParameters: CreateGoalWithdrawalRequest): Promise<runtime.RequestOpts>;
+    /**
+     * É uma transferência: soma ao saldo do mês, sem contar como receita. Não pode passar do guardado.
+     * Retira dinheiro da meta, devolvendo-o ao saldo do mês
+     */
+    createGoalWithdrawalRaw(requestParameters: CreateGoalWithdrawalRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GoalDetail>>;
+    /**
+     * É uma transferência: soma ao saldo do mês, sem contar como receita. Não pode passar do guardado.
+     * Retira dinheiro da meta, devolvendo-o ao saldo do mês
+     */
+    createGoalWithdrawal(requestParameters: CreateGoalWithdrawalRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GoalDetail>;
     /**
      * Creates request options for deleteGoalContribution without sending the request
      */
@@ -233,6 +264,14 @@ export declare const CreateGoalContributionProfileEnum: {
     readonly Couple: "COUPLE";
 };
 export type CreateGoalContributionProfileEnum = typeof CreateGoalContributionProfileEnum[keyof typeof CreateGoalContributionProfileEnum];
+/**
+ * @export
+ */
+export declare const CreateGoalWithdrawalProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type CreateGoalWithdrawalProfileEnum = typeof CreateGoalWithdrawalProfileEnum[keyof typeof CreateGoalWithdrawalProfileEnum];
 /**
  * @export
  */

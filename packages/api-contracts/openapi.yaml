@@ -1835,6 +1835,7 @@ paths:
       - goals
   /v1/goals/{id}/contributions:
     post:
+      description: "É uma transferência: reduz o saldo do mês, sem contar como despesa."
       operationId: createGoalContribution
       parameters:
       - in: path
@@ -1874,7 +1875,7 @@ paths:
           description: Erro em Problem Details (RFC 9457)
       security:
       - bearerAuth: []
-      summary: Registra um aporte manual na meta
+      summary: "Guarda dinheiro na meta, tirando-o do saldo do mês"
       tags:
       - goals
   /v1/goals/{id}/contributions/{contributionId}:
@@ -1957,6 +1958,52 @@ paths:
       security:
       - bearerAuth: []
       summary: Reativa uma meta arquivada
+      tags:
+      - goals
+  /v1/goals/{id}/withdrawals:
+    post:
+      description: "É uma transferência: soma ao saldo do mês, sem contar como receita.\
+        \ Não pode passar do guardado."
+      operationId: createGoalWithdrawal
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WithdrawalRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GoalDetail"
+          description: Created
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: "Retira dinheiro da meta, devolvendo-o ao saldo do mês"
       tags:
       - goals
   /v1/history/months:
@@ -3635,6 +3682,9 @@ components:
       - ALREADY_IN_SHARED_ACCOUNT
       - SHARED_ACCOUNT_FULL
       - GOAL_ARCHIVED
+      - GOAL_RESERVE_EXISTS
+      - GOAL_INSUFFICIENT_FUNDS
+      - GOAL_TARGET_REQUIRED
       - INVALID_OAUTH_REQUEST
       - TOO_MANY_LOGIN_ATTEMPTS
       - INVITATION_TOO_SOON
@@ -3922,6 +3972,13 @@ components:
       properties:
         archived:
           type: boolean
+        coverageMonthsHundredths:
+          type:
+          - integer
+          - "null"
+          format: int64
+          description: "Meses de gastos essenciais cobertos pelo guardado, em centé\
+            simos (340 = 3,4 meses); só na reserva"
         createdAt:
           type: string
           format: date-time
@@ -3930,9 +3987,19 @@ components:
           - string
           - "null"
           format: date
+        emergencyReserve:
+          type: boolean
+          description: Marca a reserva de emergência do perfil
         id:
           type: string
           format: uuid
+        monthlyEssentialCents:
+          type:
+          - integer
+          - "null"
+          format: int64
+          description: "Gastos essenciais mensais (média dos últimos 3 meses com gasto),\
+            \ em centavos; só na reserva"
         name:
           type: string
         progressBasisPoints:
@@ -3943,10 +4010,16 @@ components:
           type: integer
           format: int64
           description: "Quanto falta para a meta, em centavos (0 quando atingida)"
+        reserveTargetMonths:
+          type:
+          - integer
+          - "null"
+          format: int32
+          description: Meses de gastos essenciais que a reserva deve cobrir
         savedCents:
           type: integer
           format: int64
-          description: "Soma dos aportes, em centavos"
+          description: "Soma dos aportes menos as retiradas, em centavos"
         status:
           type: string
           enum:
@@ -3956,10 +4029,12 @@ components:
         targetCents:
           type: integer
           format: int64
-          description: Valor da meta em centavos
+          description: Valor da meta em centavos; na reserva de emergência é meses
+            de alvo vezes os gastos essenciais mensais
       required:
       - archived
       - createdAt
+      - emergencyReserve
       - id
       - name
       - progressBasisPoints
@@ -3973,7 +4048,7 @@ components:
         amountCents:
           type: integer
           format: int64
-          description: Valor do aporte em centavos
+          description: "Valor em centavos: positivo é guardado, negativo é retirada"
         createdAt:
           type: string
           format: date-time
@@ -3983,6 +4058,10 @@ components:
         id:
           type: string
           format: uuid
+        note:
+          type:
+          - string
+          - "null"
         registeredBy:
           type: string
           format: uuid
@@ -4017,20 +4096,36 @@ components:
           - "null"
           format: date
           description: Prazo opcional
+        emergencyReserve:
+          type:
+          - boolean
+          - "null"
+          description: Marca a meta como reserva de emergência (uma ativa por perfil)
         name:
           type: string
           maxLength: 80
           minLength: 0
+        reserveTargetMonths:
+          type:
+          - integer
+          - "null"
+          format: int32
+          description: Meses de gastos essenciais que a reserva deve cobrir; padrão
+            6
+          maximum: 36
+          minimum: 1
         targetCents:
-          type: integer
+          type:
+          - integer
+          - "null"
           format: int64
-          description: Valor da meta em centavos
+          description: Valor da meta em centavos; na reserva de emergência é calculado
+            pela API e só vale sem histórico de gastos
           example: 1000000
           exclusiveMinimum: 0
           maximum: 100000000000
       required:
       - name
-      - targetCents
     GroupIndicator:
       type: object
       properties:
@@ -4406,6 +4501,10 @@ components:
           type: integer
           format: int64
           description: "Parcelas do mês já pagas ou vencidas até hoje, em centavos"
+        transfersCents:
+          type: integer
+          format: int64
+          description: "Transferências líquidas do mês para metas, em centavos"
         upcoming:
           type: array
           description: "O que ainda vence no mês, em ordem de data"
@@ -4430,6 +4529,7 @@ components:
       - incomeCents
       - shares
       - spentCents
+      - transfersCents
       - upcoming
       - upcomingFixedCents
       - upcomingInstallmentsCents
@@ -4518,9 +4618,9 @@ components:
           - integer
           - "null"
           format: int64
-          description: "Receitas do mês menos o total de despesas do mês, em centavos,\
-            \ sem somar meses anteriores; negativo quando as despesas passam das receitas;\
-            \ nulo quando o controle de receitas está desligado"
+          description: "Receitas do mês menos despesas e transferências para metas,\
+            \ em centavos, sem somar meses anteriores; negativo quando as despesas\
+            \ passam das receitas; nulo quando o controle de receitas está desligado"
         budget:
           type: "null"
           $ref: "#/components/schemas/BudgetStatus"
@@ -4591,6 +4691,12 @@ components:
           type: integer
           format: int64
           description: "Soma das parcelas que vencem no mês, em centavos"
+        transfersCents:
+          type: integer
+          format: int64
+          description: "Transferências líquidas do mês para metas, em centavos: positivo\
+            \ é guardado, negativo é retirado. Mexem no saldo, mas não são despesa\
+            \ nem receita"
         upcomingInstallments:
           type: array
           description: Até 10 parcelas pendentes de compras parceladas que vencem
@@ -4611,6 +4717,7 @@ components:
       - pendingCents
       - previousMonth
       - totalCents
+      - transfersCents
       - upcomingInstallments
     Mood:
       type: object
@@ -5476,6 +5583,30 @@ components:
       - accessTokenExpiresAt
       - tokenType
       - user
+    WithdrawalRequest:
+      type: object
+      properties:
+        amountCents:
+          type: integer
+          format: int64
+          description: Valor da retirada em centavos
+          example: 80000
+          exclusiveMinimum: 0
+          maximum: 100000000000
+        date:
+          type: string
+          format: date
+          description: Data da retirada
+        note:
+          type:
+          - string
+          - "null"
+          description: Motivo opcional
+          maxLength: 120
+          minLength: 0
+      required:
+      - amountCents
+      - date
   securitySchemes:
     bearerAuth:
       bearerFormat: JWT

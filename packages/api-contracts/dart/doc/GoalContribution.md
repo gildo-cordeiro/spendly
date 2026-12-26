@@ -8,10 +8,11 @@ import 'package:spendly_api/api.dart';
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**amountCents** | **int** | Valor do aporte em centavos | 
+**amountCents** | **int** | Valor em centavos: positivo é guardado, negativo é retirada | 
 **createdAt** | [**DateTime**](DateTime.md) |  | 
 **date** | [**Date**](Date.md) |  | 
 **id** | **String** |  | 
+**note** | **String** |  | [optional] 
 **registeredBy** | **String** |  | 
 **registeredByName** | **String** |  | 
 

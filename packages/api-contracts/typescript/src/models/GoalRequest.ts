@@ -24,13 +24,21 @@ export interface GoalRequest {
      */
     deadline?: Date | null;
     /**
+     * Marca a meta como reserva de emergência (uma ativa por perfil)
+     */
+    emergencyReserve?: boolean | null;
+    /**
      * 
      */
     name: string;
     /**
-     * Valor da meta em centavos
+     * Meses de gastos essenciais que a reserva deve cobrir; padrão 6
      */
-    targetCents: number;
+    reserveTargetMonths?: number | null;
+    /**
+     * Valor da meta em centavos; na reserva de emergência é calculado pela API e só vale sem histórico de gastos
+     */
+    targetCents?: number | null;
 }
 
 /**
@@ -38,7 +46,6 @@ export interface GoalRequest {
  */
 export function instanceOfGoalRequest(value: object): value is GoalRequest {
     if (!('name' in value) || value['name'] === undefined) return false;
-    if (!('targetCents' in value) || value['targetCents'] === undefined) return false;
     return true;
 }
 
@@ -53,8 +60,10 @@ export function GoalRequestFromJSONTyped(json: any, ignoreDiscriminator: boolean
     return {
         
         'deadline': json['deadline'] === undefined ? undefined : json['deadline'] === null ? null : (parseDate(json['deadline'])),
+        'emergencyReserve': json['emergencyReserve'] === undefined ? undefined : json['emergencyReserve'] === null ? null : json['emergencyReserve'],
         'name': json['name'],
-        'targetCents': json['targetCents'],
+        'reserveTargetMonths': json['reserveTargetMonths'] === undefined ? undefined : json['reserveTargetMonths'] === null ? null : json['reserveTargetMonths'],
+        'targetCents': json['targetCents'] === undefined ? undefined : json['targetCents'] === null ? null : json['targetCents'],
     };
 }
 
@@ -70,7 +79,9 @@ export function GoalRequestToJSONTyped(value?: GoalRequest | null, ignoreDiscrim
     return {
         
         'deadline': value['deadline'] == null ? value['deadline'] : serializeDate(value['deadline']),
+        'emergencyReserve': value['emergencyReserve'],
         'name': value['name'],
+        'reserveTargetMonths': value['reserveTargetMonths'],
         'targetCents': value['targetCents'],
     };
 }

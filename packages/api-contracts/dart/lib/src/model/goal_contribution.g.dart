@@ -16,6 +16,8 @@ class _$GoalContribution extends GoalContribution {
   @override
   final String id;
   @override
+  final String? note;
+  @override
   final String registeredBy;
   @override
   final String registeredByName;
@@ -29,6 +31,7 @@ class _$GoalContribution extends GoalContribution {
       required this.createdAt,
       required this.date,
       required this.id,
+      this.note,
       required this.registeredBy,
       required this.registeredByName})
       : super._();
@@ -48,6 +51,7 @@ class _$GoalContribution extends GoalContribution {
         createdAt == other.createdAt &&
         date == other.date &&
         id == other.id &&
+        note == other.note &&
         registeredBy == other.registeredBy &&
         registeredByName == other.registeredByName;
   }
@@ -59,6 +63,7 @@ class _$GoalContribution extends GoalContribution {
     _$hash = $jc(_$hash, createdAt.hashCode);
     _$hash = $jc(_$hash, date.hashCode);
     _$hash = $jc(_$hash, id.hashCode);
+    _$hash = $jc(_$hash, note.hashCode);
     _$hash = $jc(_$hash, registeredBy.hashCode);
     _$hash = $jc(_$hash, registeredByName.hashCode);
     _$hash = $jf(_$hash);
@@ -72,6 +77,7 @@ class _$GoalContribution extends GoalContribution {
           ..add('createdAt', createdAt)
           ..add('date', date)
           ..add('id', id)
+          ..add('note', note)
           ..add('registeredBy', registeredBy)
           ..add('registeredByName', registeredByName))
         .toString();
@@ -98,6 +104,10 @@ class GoalContributionBuilder
   String? get id => _$this._id;
   set id(String? id) => _$this._id = id;
 
+  String? _note;
+  String? get note => _$this._note;
+  set note(String? note) => _$this._note = note;
+
   String? _registeredBy;
   String? get registeredBy => _$this._registeredBy;
   set registeredBy(String? registeredBy) => _$this._registeredBy = registeredBy;
@@ -118,6 +128,7 @@ class GoalContributionBuilder
       _createdAt = $v.createdAt;
       _date = $v.date;
       _id = $v.id;
+      _note = $v.note;
       _registeredBy = $v.registeredBy;
       _registeredByName = $v.registeredByName;
       _$v = null;
@@ -149,6 +160,7 @@ class GoalContributionBuilder
               date, r'GoalContribution', 'date'),
           id: BuiltValueNullFieldError.checkNotNull(
               id, r'GoalContribution', 'id'),
+          note: note,
           registeredBy: BuiltValueNullFieldError.checkNotNull(
               registeredBy, r'GoalContribution', 'registeredBy'),
           registeredByName: BuiltValueNullFieldError.checkNotNull(
