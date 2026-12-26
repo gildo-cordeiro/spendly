@@ -43,102 +43,105 @@ class _CoupleAlertsView extends StatelessWidget {
     final active = wantsPush && state.permitted;
     return Scaffold(
       appBar: AppBar(title: const Text('Avisos')),
-      body: !state.loaded
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.all(SpendlySpacing.xl),
-              children: [
-                if (!cubit.available) ...[
-                  const FormAlert(
-                    'Os avisos do casal não estão disponíveis nesta versão do app.',
+      body: SafeArea(
+        top: false,
+        child: !state.loaded
+            ? const Center(child: CircularProgressIndicator())
+            : ListView(
+                padding: const EdgeInsets.all(SpendlySpacing.xl),
+                children: [
+                  if (!cubit.available) ...[
+                    const FormAlert(
+                      'Os avisos do casal não estão disponíveis nesta versão do app.',
+                    ),
+                    const SizedBox(height: SpendlySpacing.lg),
+                  ],
+                  if (state.message != null) ...[
+                    FormAlert(state.message!),
+                    const SizedBox(height: SpendlySpacing.lg),
+                  ],
+                  if (!hasCouple) ...[
+                    const FormAlert(
+                      'Convide seu par para receber avisos do perfil Casal.',
+                    ),
+                    const SizedBox(height: SpendlySpacing.lg),
+                  ],
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Receber avisos do casal'),
+                    subtitle: const Text(
+                      'Quando seu par lançar algo no perfil Casal',
+                    ),
+                    value: preferences.enabled,
+                    onChanged: cubit.available ? cubit.setEnabled : null,
                   ),
-                  const SizedBox(height: SpendlySpacing.lg),
-                ],
-                if (state.message != null) ...[
-                  FormAlert(state.message!),
-                  const SizedBox(height: SpendlySpacing.lg),
-                ],
-                if (!hasCouple) ...[
-                  const FormAlert(
-                    'Convide seu par para receber avisos do perfil Casal.',
-                  ),
-                  const SizedBox(height: SpendlySpacing.lg),
-                ],
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Receber avisos do casal'),
-                  subtitle: const Text(
-                    'Quando seu par lançar algo no perfil Casal',
-                  ),
-                  value: preferences.enabled,
-                  onChanged: cubit.available ? cubit.setEnabled : null,
-                ),
-                if (wantsPush && cubit.available && !state.permitted)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: SpendlySpacing.md),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: FilledButton(
-                        onPressed: cubit.allowNotifications,
-                        child: const Text('Permitir notificações'),
+                  if (wantsPush && cubit.available && !state.permitted)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: SpendlySpacing.md),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: FilledButton(
+                          onPressed: cubit.allowNotifications,
+                          child: const Text('Permitir notificações'),
+                        ),
                       ),
                     ),
+                  const SizedBox(height: SpendlySpacing.sm),
+                  Text('Avisar quando', style: textTheme.titleSmall),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Nova despesa'),
+                    value: preferences.expenses,
+                    onChanged: preferences.enabled ? cubit.setExpenses : null,
                   ),
-                const SizedBox(height: SpendlySpacing.sm),
-                Text('Avisar quando', style: textTheme.titleSmall),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Nova despesa'),
-                  value: preferences.expenses,
-                  onChanged: preferences.enabled ? cubit.setExpenses : null,
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Nova receita'),
-                  value: preferences.incomes,
-                  onChanged: preferences.enabled ? cubit.setIncomes : null,
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Fatura marcada como paga'),
-                  value: preferences.invoices,
-                  onChanged: preferences.enabled ? cubit.setInvoices : null,
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Mostrar o valor no aviso'),
-                  subtitle: const Text(
-                    'Desligado: "Seu par lançou uma despesa"',
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Nova receita'),
+                    value: preferences.incomes,
+                    onChanged: preferences.enabled ? cubit.setIncomes : null,
                   ),
-                  value: preferences.showAmount,
-                  onChanged: preferences.enabled ? cubit.setShowAmount : null,
-                ),
-                const SizedBox(height: SpendlySpacing.md),
-                Text('Limites de categoria', style: textTheme.titleSmall),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Avisar o limite da categoria'),
-                  subtitle: const Text(
-                    'Quando uma categoria com limite chegar a 80% ou estourar, '
-                    'no perfil Pessoal ou no Casal',
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Fatura marcada como paga'),
+                    value: preferences.invoices,
+                    onChanged: preferences.enabled ? cubit.setInvoices : null,
                   ),
-                  value: preferences.categoryLimits,
-                  onChanged: cubit.available ? cubit.setCategoryLimits : null,
-                ),
-                const SizedBox(height: SpendlySpacing.md),
-                if (active)
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Mostrar o valor no aviso'),
+                    subtitle: const Text(
+                      'Desligado: "Seu par lançou uma despesa"',
+                    ),
+                    value: preferences.showAmount,
+                    onChanged: preferences.enabled ? cubit.setShowAmount : null,
+                  ),
+                  const SizedBox(height: SpendlySpacing.md),
+                  Text('Limites de categoria', style: textTheme.titleSmall),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Avisar o limite da categoria'),
+                    subtitle: const Text(
+                      'Quando uma categoria com limite chegar a 80% ou estourar, '
+                      'no perfil Pessoal ou no Casal',
+                    ),
+                    value: preferences.categoryLimits,
+                    onChanged: cubit.available ? cubit.setCategoryLimits : null,
+                  ),
+                  const SizedBox(height: SpendlySpacing.md),
+                  if (active)
+                    Text(
+                      'Este aparelho está pronto para receber os avisos.',
+                      style: textTheme.bodySmall,
+                    ),
+                  const SizedBox(height: SpendlySpacing.sm),
                   Text(
-                    'Este aparelho está pronto para receber os avisos.',
+                    'Seus próprios lançamentos e tudo do perfil Pessoal não geram '
+                    'aviso do casal.',
                     style: textTheme.bodySmall,
                   ),
-                const SizedBox(height: SpendlySpacing.sm),
-                Text(
-                  'Seus próprios lançamentos e tudo do perfil Pessoal não geram '
-                  'aviso do casal.',
-                  style: textTheme.bodySmall,
-                ),
-              ],
-            ),
+                ],
+              ),
+      ),
     );
   }
 }

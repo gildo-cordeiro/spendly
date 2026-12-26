@@ -55,70 +55,76 @@ class GoalsView extends StatelessWidget {
         icon: const Icon(Icons.add),
         label: const Text('Nova meta'),
       ),
-      body: RefreshIndicator(
-        onRefresh: cubit.load,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            SpendlySpacing.lg,
-            SpendlySpacing.md,
-            SpendlySpacing.lg,
-            SpendlySpacing.xxl * 3,
-          ),
-          children: [
-            if (state.status == GoalsStatus.loading)
-              const Padding(
-                padding: EdgeInsets.only(bottom: SpendlySpacing.md),
-                child: LinearProgressIndicator(
-                  semanticsLabel: 'Carregando metas',
-                ),
-              ),
-            if (state.status == GoalsStatus.failed && state.message != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: SpendlySpacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    FormAlert(state.message!),
-                    TextButton(
-                      onPressed: cubit.load,
-                      child: const Text('Tentar de novo'),
-                    ),
-                  ],
-                ),
-              ),
-            if (state.goals != null && active.isEmpty) ...[
-              const Center(
-                child: Companion(
-                  key: ValueKey('companion'),
-                  pose: 'acenando',
-                  couplePose: 'planejando',
-                ),
-              ),
-              const EmptyState(
-                icon: Icons.savings_outlined,
-                message: 'Nenhuma meta ainda. Que tal criar a primeira?',
-              ),
-            ],
-            if (active.isNotEmpty)
-              const Padding(
-                padding: EdgeInsets.only(bottom: SpendlySpacing.md),
-                child: Center(
-                  child: Companion(
-                    key: ValueKey('companion'),
-                    pose: 'moeda',
-                    couplePose: 'meta',
-                    height: 96,
+      body: SafeArea(
+        top: false,
+        child: RefreshIndicator(
+          onRefresh: cubit.load,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              SpendlySpacing.lg,
+              SpendlySpacing.md,
+              SpendlySpacing.lg,
+              SpendlySpacing.xxl * 3,
+            ),
+            children: [
+              if (state.status == GoalsStatus.loading)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: SpendlySpacing.md),
+                  child: LinearProgressIndicator(
+                    semanticsLabel: 'Carregando metas',
                   ),
                 ),
-              ),
-            for (final goal in active) _GoalCard(goal: goal),
-            if (archived.isNotEmpty) ...[
-              const SizedBox(height: SpendlySpacing.lg),
-              Text('Arquivadas', style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: SpendlySpacing.sm),
-              for (final goal in archived) _GoalCard(goal: goal),
+              if (state.status == GoalsStatus.failed && state.message != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: SpendlySpacing.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      FormAlert(state.message!),
+                      TextButton(
+                        onPressed: cubit.load,
+                        child: const Text('Tentar de novo'),
+                      ),
+                    ],
+                  ),
+                ),
+              if (state.goals != null && active.isEmpty) ...[
+                const Center(
+                  child: Companion(
+                    key: ValueKey('companion'),
+                    pose: 'acenando',
+                    couplePose: 'planejando',
+                  ),
+                ),
+                const EmptyState(
+                  icon: Icons.savings_outlined,
+                  message: 'Nenhuma meta ainda. Que tal criar a primeira?',
+                ),
+              ],
+              if (active.isNotEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: SpendlySpacing.md),
+                  child: Center(
+                    child: Companion(
+                      key: ValueKey('companion'),
+                      pose: 'moeda',
+                      couplePose: 'meta',
+                      height: 96,
+                    ),
+                  ),
+                ),
+              for (final goal in active) _GoalCard(goal: goal),
+              if (archived.isNotEmpty) ...[
+                const SizedBox(height: SpendlySpacing.lg),
+                Text(
+                  'Arquivadas',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: SpendlySpacing.sm),
+                for (final goal in archived) _GoalCard(goal: goal),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

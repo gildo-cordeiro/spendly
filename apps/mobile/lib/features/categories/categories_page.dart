@@ -90,112 +90,115 @@ class CategoriesView extends StatelessWidget {
         icon: const Icon(Icons.add),
         label: const Text('Nova categoria'),
       ),
-      body: RefreshIndicator(
-        onRefresh: cubit.load,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            SpendlySpacing.lg,
-            SpendlySpacing.md,
-            SpendlySpacing.lg,
-            SpendlySpacing.xxl * 3,
-          ),
-          children: [
-            Text(
-              'Gasto em ${state.month.label}',
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: context.palette.textSecondary),
+      body: SafeArea(
+        top: false,
+        child: RefreshIndicator(
+          onRefresh: cubit.load,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              SpendlySpacing.lg,
+              SpendlySpacing.md,
+              SpendlySpacing.lg,
+              SpendlySpacing.xxl * 3,
             ),
-            const SizedBox(height: SpendlySpacing.sm),
-            if (state.comparison case final comparison?)
-              ChangesCard(comparison: comparison),
-            if (state.status == CategoriesStatus.loading)
-              const Padding(
-                padding: EdgeInsets.only(bottom: SpendlySpacing.md),
-                child: LinearProgressIndicator(
-                  semanticsLabel: 'Carregando categorias',
+            children: [
+              Text(
+                'Gasto em ${state.month.label}',
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: context.palette.textSecondary),
+              ),
+              const SizedBox(height: SpendlySpacing.sm),
+              if (state.comparison case final comparison?)
+                ChangesCard(comparison: comparison),
+              if (state.status == CategoriesStatus.loading)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: SpendlySpacing.md),
+                  child: LinearProgressIndicator(
+                    semanticsLabel: 'Carregando categorias',
+                  ),
                 ),
-              ),
-            if (state.status == CategoriesStatus.failed &&
-                state.message != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: SpendlySpacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    FormAlert(state.message!),
-                    TextButton(
-                      onPressed: cubit.load,
-                      child: const Text('Tentar de novo'),
-                    ),
-                  ],
-                ),
-              ),
-            if (state.categories != null &&
-                active.isEmpty &&
-                state.activeIncome.isEmpty)
-              const EmptyState(
-                icon: Icons.category_outlined,
-                message:
-                    'Nenhuma categoria ativa. Crie uma para organizar '
-                    'suas despesas.',
-              ),
-            for (final (group, label, items) in groups) ...[
-              _GroupHeader(label: label, icon: budgetGroupIcons[group.name]),
-              SpendlyCard(
-                padding: EdgeInsets.zero,
-                child: Column(
-                  children: [
-                    for (final category in items)
-                      _CategoryRow(
-                        category: category,
-                        spending: state.spentCents,
-                        limit: state.limits?[category.id],
-                        change: changes[category.id],
-                        onTap: () => _openForm(context, category),
+              if (state.status == CategoriesStatus.failed &&
+                  state.message != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: SpendlySpacing.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      FormAlert(state.message!),
+                      TextButton(
+                        onPressed: cubit.load,
+                        child: const Text('Tentar de novo'),
                       ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: SpendlySpacing.md),
+              if (state.categories != null &&
+                  active.isEmpty &&
+                  state.activeIncome.isEmpty)
+                const EmptyState(
+                  icon: Icons.category_outlined,
+                  message:
+                      'Nenhuma categoria ativa. Crie uma para organizar '
+                      'suas despesas.',
+                ),
+              for (final (group, label, items) in groups) ...[
+                _GroupHeader(label: label, icon: budgetGroupIcons[group.name]),
+                SpendlyCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    children: [
+                      for (final category in items)
+                        _CategoryRow(
+                          category: category,
+                          spending: state.spentCents,
+                          limit: state.limits?[category.id],
+                          change: changes[category.id],
+                          onTap: () => _openForm(context, category),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: SpendlySpacing.md),
+              ],
+              if (state.activeIncome.isNotEmpty) ...[
+                const _GroupHeader(label: 'Receitas', icon: Icons.south_west),
+                SpendlyCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    children: [
+                      for (final category in state.activeIncome)
+                        _CategoryRow(
+                          category: category,
+                          spending: null,
+                          onTap: () => _openForm(context, category),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: SpendlySpacing.md),
+              ],
+              if (archived.isNotEmpty)
+                SpendlyCard(
+                  padding: EdgeInsets.zero,
+                  child: ExpansionTile(
+                    shape: const Border(),
+                    collapsedShape: const Border(),
+                    leading: const Icon(Icons.archive_outlined),
+                    title: Text('Arquivadas (${archived.length})'),
+                    children: [
+                      for (final category in archived)
+                        _CategoryRow(
+                          category: category,
+                          spending: category.kind == CategoryKindEnum.INCOME
+                              ? null
+                              : state.spentCents,
+                          onTap: () => _openForm(context, category),
+                        ),
+                    ],
+                  ),
+                ),
             ],
-            if (state.activeIncome.isNotEmpty) ...[
-              const _GroupHeader(label: 'Receitas', icon: Icons.south_west),
-              SpendlyCard(
-                padding: EdgeInsets.zero,
-                child: Column(
-                  children: [
-                    for (final category in state.activeIncome)
-                      _CategoryRow(
-                        category: category,
-                        spending: null,
-                        onTap: () => _openForm(context, category),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: SpendlySpacing.md),
-            ],
-            if (archived.isNotEmpty)
-              SpendlyCard(
-                padding: EdgeInsets.zero,
-                child: ExpansionTile(
-                  shape: const Border(),
-                  collapsedShape: const Border(),
-                  leading: const Icon(Icons.archive_outlined),
-                  title: Text('Arquivadas (${archived.length})'),
-                  children: [
-                    for (final category in archived)
-                      _CategoryRow(
-                        category: category,
-                        spending: category.kind == CategoryKindEnum.INCOME
-                            ? null
-                            : state.spentCents,
-                        onTap: () => _openForm(context, category),
-                      ),
-                  ],
-                ),
-              ),
-          ],
+          ),
         ),
       ),
     );

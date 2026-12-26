@@ -104,60 +104,65 @@ class _MascotPageState extends State<MascotPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Seu mascote')),
-      body: ListView(
-        padding: const EdgeInsets.all(SpendlySpacing.lg),
-        children: [
-          if (_loading)
-            const LinearProgressIndicator(semanticsLabel: 'Carregando mascote'),
-          if (_error != null) ...[
-            FormAlert(_error!),
-            TextButton(
-              onPressed: _loading ? null : _load,
-              child: const Text('Tentar de novo'),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.all(SpendlySpacing.lg),
+          children: [
+            if (_loading)
+              const LinearProgressIndicator(
+                semanticsLabel: 'Carregando mascote',
+              ),
+            if (_error != null) ...[
+              FormAlert(_error!),
+              TextButton(
+                onPressed: _loading ? null : _load,
+                child: const Text('Tentar de novo'),
+              ),
+            ],
+            Text(
+              'Escolha quem acompanha as suas finanças e a cor da pelagem. '
+              'O mascote muda de humor conforme o mês.',
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: context.palette.textSecondary),
+            ),
+            const SizedBox(height: SpendlySpacing.lg),
+            for (final character in MascotPreferenceCharacterEnum.values)
+              Padding(
+                padding: const EdgeInsets.only(bottom: SpendlySpacing.md),
+                child: _CharacterCard(
+                  character: character,
+                  colorHex: _color,
+                  selected: _character == character,
+                  onSelected: () => setState(() => _character = character),
+                ),
+              ),
+            const SizedBox(height: SpendlySpacing.sm),
+            Text('Cor', style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: SpendlySpacing.sm),
+            Wrap(
+              spacing: SpendlySpacing.md,
+              runSpacing: SpendlySpacing.md,
+              children: [
+                for (final option in mascotColors)
+                  _ColorDot(
+                    option: option,
+                    selected:
+                        mascotColorFolder(_color) ==
+                        mascotColorFolder(option.hex),
+                    onSelected: () => setState(() => _color = option.hex),
+                  ),
+              ],
+            ),
+            const SizedBox(height: SpendlySpacing.xl),
+            SpendlyButton(
+              label: 'Salvar mascote',
+              loading: _saving,
+              expand: true,
+              onPressed: _changed && !_loading && !_loadFailed ? _save : null,
             ),
           ],
-          Text(
-            'Escolha quem acompanha as suas finanças e a cor da pelagem. '
-            'O mascote muda de humor conforme o mês.',
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: context.palette.textSecondary),
-          ),
-          const SizedBox(height: SpendlySpacing.lg),
-          for (final character in MascotPreferenceCharacterEnum.values)
-            Padding(
-              padding: const EdgeInsets.only(bottom: SpendlySpacing.md),
-              child: _CharacterCard(
-                character: character,
-                colorHex: _color,
-                selected: _character == character,
-                onSelected: () => setState(() => _character = character),
-              ),
-            ),
-          const SizedBox(height: SpendlySpacing.sm),
-          Text('Cor', style: Theme.of(context).textTheme.titleSmall),
-          const SizedBox(height: SpendlySpacing.sm),
-          Wrap(
-            spacing: SpendlySpacing.md,
-            runSpacing: SpendlySpacing.md,
-            children: [
-              for (final option in mascotColors)
-                _ColorDot(
-                  option: option,
-                  selected:
-                      mascotColorFolder(_color) ==
-                      mascotColorFolder(option.hex),
-                  onSelected: () => setState(() => _color = option.hex),
-                ),
-            ],
-          ),
-          const SizedBox(height: SpendlySpacing.xl),
-          SpendlyButton(
-            label: 'Salvar mascote',
-            loading: _saving,
-            expand: true,
-            onPressed: _changed && !_loading && !_loadFailed ? _save : null,
-          ),
-        ],
+        ),
       ),
     );
   }
