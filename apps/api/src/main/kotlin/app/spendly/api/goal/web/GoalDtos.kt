@@ -1,6 +1,8 @@
 package app.spendly.api.goal.web
 
+import app.spendly.api.goal.domain.ContributionKind
 import app.spendly.api.goal.domain.GoalDetails
+import app.spendly.api.goal.interest.YieldEstimate
 import app.spendly.api.goal.service.ContributionView
 import app.spendly.api.goal.service.GoalDetail
 import app.spendly.api.goal.service.GoalProgress
@@ -12,6 +14,7 @@ import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Positive
+import jakarta.validation.constraints.PositiveOrZero
 import jakarta.validation.constraints.Size
 import java.time.Instant
 import java.time.LocalDate
@@ -20,6 +23,7 @@ import java.util.UUID
 private const val MAX_AMOUNT_CENTS = 100_000_000_000L
 private const val MAX_RESERVE_MONTHS = 36L
 private const val DEFAULT_RESERVE_MONTHS = 6
+private const val MAX_CDI_PERCENT = 200L
 
 data class GoalRequest(
     @field:NotBlank @field:Size(max = 80) val name: String?,
@@ -31,10 +35,13 @@ data class GoalRequest(
     @field:Min(1) @field:Max(MAX_RESERVE_MONTHS)
     @field:Schema(description = "Meses de gastos essenciais que a reserva deve cobrir; padrão 6", nullable = true)
     val reserveTargetMonths: Int? = null,
+    @field:Min(1) @field:Max(MAX_CDI_PERCENT)
+    @field:Schema(description = "Quanto do CDI a caixinha da reserva rende, em %; padrão 100", nullable = true)
+    val cdiPercent: Int? = null,
 ) {
     fun toDetails(): GoalDetails {
         val months = if (emergencyReserve == true) reserveTargetMonths ?: DEFAULT_RESERVE_MONTHS else reserveTargetMonths
-        return GoalDetails(name!!.trim(), targetCents ?: 0L, deadline, months)
+        return GoalDetails(name!!.trim(), targetCents ?: 0L, deadline, months, cdiPercent)
     }
 
     @get:AssertTrue(message = "Informe o valor da meta")
@@ -48,6 +55,17 @@ data class WithdrawalRequest(
     val amountCents: Long?,
     @field:NotNull @field:Schema(description = "Data da retirada") val date: LocalDate?,
     @field:Size(max = 120) @field:Schema(description = "Motivo opcional", nullable = true) val note: String?,
+)
+
+data class YieldAdjustmentRequest(
+    @field:NotNull @field:PositiveOrZero @field:Max(MAX_AMOUNT_CENTS)
+    @field:Schema(description = "Saldo atual da caixinha no banco, em centavos", example = "608130")
+    val balanceCents: Long?,
+    @field:NotNull @field:Schema(description = "Data do ajuste") val date: LocalDate?,
+)
+
+data class ContributionKindRequest(
+    @field:NotNull @field:Schema(description = "DEPOSIT ou YIELD; retirada não muda de tipo") val kind: ContributionKind?,
 )
 
 data class ContributionRequest(
@@ -67,6 +85,7 @@ data class ContributionResponse(
     @field:Schema(description = "Valor em centavos: positivo é guardado, negativo é retirada") val amountCents: Long,
     val date: LocalDate,
     @field:Schema(nullable = true) val note: String?,
+    @field:Schema(description = "Depósito, retirada ou rendimento") val kind: ContributionKind,
     val registeredBy: UUID,
     val registeredByName: String,
     val createdAt: Instant,
@@ -77,9 +96,29 @@ data class ContributionResponse(
             view.contribution.amountCents,
             view.contribution.date,
             view.contribution.note,
+            view.contribution.kind,
             view.contribution.registeredBy,
             view.registeredByName,
             view.contribution.createdAt,
+        )
+    }
+}
+
+@Schema(name = "YieldEstimate", description = "Estimativa do rendimento líquido da reserva desde o último ajuste; não entra no saldo do mês")
+data class YieldEstimateResponse(
+    @field:Schema(description = "Data do último ajuste ao saldo real (ou do primeiro depósito)") val sinceDate: LocalDate,
+    @field:Schema(description = "Rendimento bruto estimado, em centavos") val grossCents: Long,
+    @field:Schema(description = "IOF provisionado, em centavos") val iofCents: Long,
+    @field:Schema(description = "IR provisionado, em centavos") val irCents: Long,
+    @field:Schema(description = "Rendimento líquido estimado, em centavos") val netCents: Long,
+    @field:Schema(description = "Percentual do CDI usado") val cdiPercent: Int,
+    @field:Schema(description = "CDI anualizado em pontos-base (1365 = 13,65% ao ano), pela última taxa diária") val cdiAnnualBasisPoints: Long,
+    @field:Schema(description = "Última data com taxa publicada pelo Banco Central") val ratesUpTo: LocalDate,
+) {
+    companion object {
+        fun from(estimate: YieldEstimate) = YieldEstimateResponse(
+            estimate.sinceDate, estimate.grossCents, estimate.iofCents, estimate.irCents, estimate.netCents,
+            estimate.cdiPercent, estimate.cdiAnnualBasisPoints, estimate.ratesUpTo,
         )
     }
 }
@@ -100,6 +139,8 @@ data class GoalResponse(
     val status: GoalStatus,
     val archived: Boolean,
     val createdAt: Instant,
+    @field:Schema(description = "Quanto do CDI a caixinha rende, em %; só na reserva", nullable = true) val cdiPercent: Int?,
+    @field:Schema(description = "Rendimento estimado; só na reserva e quando há taxas do CDI", nullable = true) val yieldEstimate: YieldEstimateResponse?,
 ) {
     companion object {
         fun from(progress: GoalProgress) = GoalResponse(
@@ -117,6 +158,8 @@ data class GoalResponse(
             progress.status,
             progress.goal.archived,
             progress.goal.createdAt,
+            progress.goal.cdiPercent.takeIf { progress.goal.emergencyReserve },
+            progress.yieldEstimate?.let(YieldEstimateResponse::from),
         )
     }
 }

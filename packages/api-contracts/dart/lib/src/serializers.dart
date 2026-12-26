@@ -35,6 +35,7 @@ import 'package:spendly_api/src/model/connector_authorization_decision.dart';
 import 'package:spendly_api/src/model/connector_authorization_preview.dart';
 import 'package:spendly_api/src/model/connector_authorization_request.dart';
 import 'package:spendly_api/src/model/connector_authorization_result.dart';
+import 'package:spendly_api/src/model/contribution_kind_request.dart';
 import 'package:spendly_api/src/model/contribution_request.dart';
 import 'package:spendly_api/src/model/couple_alerts.dart';
 import 'package:spendly_api/src/model/couple_alerts_request.dart';
@@ -107,6 +108,8 @@ import 'package:spendly_api/src/model/upcoming_installment.dart';
 import 'package:spendly_api/src/model/user.dart';
 import 'package:spendly_api/src/model/web_auth_tokens.dart';
 import 'package:spendly_api/src/model/withdrawal_request.dart';
+import 'package:spendly_api/src/model/yield_adjustment_request.dart';
+import 'package:spendly_api/src/model/yield_estimate.dart';
 
 part 'serializers.g.dart';
 
@@ -132,6 +135,7 @@ part 'serializers.g.dart';
   ConnectorAuthorizationPreview,
   ConnectorAuthorizationRequest,
   ConnectorAuthorizationResult,
+  ContributionKindRequest,
   ContributionRequest,
   CoupleAlerts,
   CoupleAlertsRequest,
@@ -204,6 +208,8 @@ part 'serializers.g.dart';
   User,
   WebAuthTokens,
   WithdrawalRequest,
+  YieldAdjustmentRequest,
+  YieldEstimate,
 ])
 Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(

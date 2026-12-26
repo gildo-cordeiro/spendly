@@ -1,4 +1,6 @@
 spendly:
+  cdi:
+    base-url: http://localhost:1
   auth:
     tokens:
       jwt-secret: dGVzdGUtc29tZW50ZS1jaGF2ZS1qd3Qtc3BlbmRseS0zMi1ieXRlcy1vdS1tYWlz

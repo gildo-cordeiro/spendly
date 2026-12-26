@@ -13,12 +13,21 @@
  * Do not edit the class manually.
  */
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.GoalContributionKindEnum = void 0;
 exports.instanceOfGoalContribution = instanceOfGoalContribution;
 exports.GoalContributionFromJSON = GoalContributionFromJSON;
 exports.GoalContributionFromJSONTyped = GoalContributionFromJSONTyped;
 exports.GoalContributionToJSON = GoalContributionToJSON;
 exports.GoalContributionToJSONTyped = GoalContributionToJSONTyped;
 const runtime_1 = require("../runtime");
+/**
+ * @export
+ */
+exports.GoalContributionKindEnum = {
+    Deposit: 'DEPOSIT',
+    Withdrawal: 'WITHDRAWAL',
+    Yield: 'YIELD',
+};
 /**
  * Check if a given object implements the GoalContribution interface.
  */
@@ -30,6 +39,8 @@ function instanceOfGoalContribution(value) {
     if (!('date' in value) || value['date'] === undefined)
         return false;
     if (!('id' in value) || value['id'] === undefined)
+        return false;
+    if (!('kind' in value) || value['kind'] === undefined)
         return false;
     if (!('registeredBy' in value) || value['registeredBy'] === undefined)
         return false;
@@ -49,6 +60,7 @@ function GoalContributionFromJSONTyped(json, ignoreDiscriminator) {
         'createdAt': (json['createdAt'] == null ? json['createdAt'] : (0, runtime_1.parseDateTime)(json['createdAt'])),
         'date': (json['date'] == null ? json['date'] : (0, runtime_1.parseDate)(json['date'])),
         'id': json['id'],
+        'kind': json['kind'],
         'note': json['note'] === undefined ? undefined : json['note'] === null ? null : json['note'],
         'registeredBy': json['registeredBy'],
         'registeredByName': json['registeredByName'],
@@ -66,6 +78,7 @@ function GoalContributionToJSONTyped(value, ignoreDiscriminator = false) {
         'createdAt': value['createdAt'] == null ? value['createdAt'] : (0, runtime_1.serializeDateTime)(value['createdAt']),
         'date': value['date'] == null ? value['date'] : (0, runtime_1.serializeDate)(value['date']),
         'id': value['id'],
+        'kind': value['kind'],
         'note': value['note'],
         'registeredBy': value['registeredBy'],
         'registeredByName': value['registeredByName'],

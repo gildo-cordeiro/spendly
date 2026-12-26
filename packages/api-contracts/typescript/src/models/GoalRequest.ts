@@ -20,6 +20,10 @@ import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime }
  */
 export interface GoalRequest {
     /**
+     * Quanto do CDI a caixinha da reserva rende, em %; padrão 100
+     */
+    cdiPercent?: number | null;
+    /**
      * Prazo opcional
      */
     deadline?: Date | null;
@@ -59,6 +63,7 @@ export function GoalRequestFromJSONTyped(json: any, ignoreDiscriminator: boolean
     }
     return {
         
+        'cdiPercent': json['cdiPercent'] === undefined ? undefined : json['cdiPercent'] === null ? null : json['cdiPercent'],
         'deadline': json['deadline'] === undefined ? undefined : json['deadline'] === null ? null : (parseDate(json['deadline'])),
         'emergencyReserve': json['emergencyReserve'] === undefined ? undefined : json['emergencyReserve'] === null ? null : json['emergencyReserve'],
         'name': json['name'],
@@ -78,6 +83,7 @@ export function GoalRequestToJSONTyped(value?: GoalRequest | null, ignoreDiscrim
 
     return {
         
+        'cdiPercent': value['cdiPercent'],
         'deadline': value['deadline'] == null ? value['deadline'] : serializeDate(value['deadline']),
         'emergencyReserve': value['emergencyReserve'],
         'name': value['name'],

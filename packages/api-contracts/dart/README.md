@@ -117,11 +117,13 @@ Class | Method | HTTP request | Description
 [*GoalsApi*](doc/GoalsApi.md) | [**createGoal**](doc/GoalsApi.md#creategoal) | **POST** /v1/goals | Cria uma meta no perfil ativo
 [*GoalsApi*](doc/GoalsApi.md) | [**createGoalContribution**](doc/GoalsApi.md#creategoalcontribution) | **POST** /v1/goals/{id}/contributions | Guarda dinheiro na meta, tirando-o do saldo do mês
 [*GoalsApi*](doc/GoalsApi.md) | [**createGoalWithdrawal**](doc/GoalsApi.md#creategoalwithdrawal) | **POST** /v1/goals/{id}/withdrawals | Retira dinheiro da meta, devolvendo-o ao saldo do mês
+[*GoalsApi*](doc/GoalsApi.md) | [**createGoalYieldAdjustment**](doc/GoalsApi.md#creategoalyieldadjustment) | **POST** /v1/goals/{id}/yield-adjustments | Ajusta a reserva ao saldo real do banco
 [*GoalsApi*](doc/GoalsApi.md) | [**deleteGoalContribution**](doc/GoalsApi.md#deletegoalcontribution) | **DELETE** /v1/goals/{id}/contributions/{contributionId} | Remove um aporte registrado por engano
 [*GoalsApi*](doc/GoalsApi.md) | [**getGoal**](doc/GoalsApi.md#getgoal) | **GET** /v1/goals/{id} | Devolve uma meta com seus aportes
 [*GoalsApi*](doc/GoalsApi.md) | [**listGoals**](doc/GoalsApi.md#listgoals) | **GET** /v1/goals | Lista as metas do perfil ativo, da mais recente para a mais antiga
 [*GoalsApi*](doc/GoalsApi.md) | [**unarchiveGoal**](doc/GoalsApi.md#unarchivegoal) | **POST** /v1/goals/{id}/unarchive | Reativa uma meta arquivada
 [*GoalsApi*](doc/GoalsApi.md) | [**updateGoal**](doc/GoalsApi.md#updategoal) | **PUT** /v1/goals/{id} | Altera nome, valor e prazo da meta
+[*GoalsApi*](doc/GoalsApi.md) | [**updateGoalContributionKind**](doc/GoalsApi.md#updategoalcontributionkind) | **PUT** /v1/goals/{id}/contributions/{contributionId}/kind | Marca um depósito como rendimento (ou volta a depósito)
 [*HistoryApi*](doc/HistoryApi.md) | [**getMonthDistribution**](doc/HistoryApi.md#getmonthdistribution) | **GET** /v1/history/months/{month}/distribution | Distribuição do mês por forma de pagamento e por categoria
 [*HistoryApi*](doc/HistoryApi.md) | [**listMonthlyHistory**](doc/HistoryApi.md#listmonthlyhistory) | **GET** /v1/history/months | Série mensal de despesas, receitas e saldo para um intervalo de meses
 [*IncomesApi*](doc/IncomesApi.md) | [**createIncome**](doc/IncomesApi.md#createincome) | **POST** /v1/incomes | Registra uma receita do usuário logado
@@ -174,6 +176,7 @@ Class | Method | HTTP request | Description
  - [ConnectorAuthorizationPreview](doc/ConnectorAuthorizationPreview.md)
  - [ConnectorAuthorizationRequest](doc/ConnectorAuthorizationRequest.md)
  - [ConnectorAuthorizationResult](doc/ConnectorAuthorizationResult.md)
+ - [ContributionKindRequest](doc/ContributionKindRequest.md)
  - [ContributionRequest](doc/ContributionRequest.md)
  - [CoupleAlerts](doc/CoupleAlerts.md)
  - [CoupleAlertsRequest](doc/CoupleAlertsRequest.md)
@@ -246,6 +249,8 @@ Class | Method | HTTP request | Description
  - [User](doc/User.md)
  - [WebAuthTokens](doc/WebAuthTokens.md)
  - [WithdrawalRequest](doc/WithdrawalRequest.md)
+ - [YieldAdjustmentRequest](doc/YieldAdjustmentRequest.md)
+ - [YieldEstimate](doc/YieldEstimate.md)
 
 
 ## Documentation For Authorization

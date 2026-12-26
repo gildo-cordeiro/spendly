@@ -6,6 +6,7 @@
 
 Name | Type
 ------------ | -------------
+`cdiPercent` | number
 `deadline` | Date
 `emergencyReserve` | boolean
 `name` | string
@@ -19,6 +20,7 @@ import type { GoalRequest } from '@spendly/api-client'
 
 // TODO: Update the object below with actual values
 const example = {
+  "cdiPercent": null,
   "deadline": null,
   "emergencyReserve": null,
   "name": null,

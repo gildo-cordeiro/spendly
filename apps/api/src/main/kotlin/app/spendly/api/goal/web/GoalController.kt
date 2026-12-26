@@ -108,6 +108,35 @@ internal class GoalController(private val goals: GoalService) {
     ): GoalDetailResponse =
         GoalDetailResponse.from(goals.withdraw(owner, id, request.amountCents!!, request.date!!, request.note))
 
+    @PostMapping(path = ["/{id}/yield-adjustments"], produces = [MediaType.APPLICATION_JSON_VALUE])
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(
+        operationId = "createGoalYieldAdjustment",
+        summary = "Ajusta a reserva ao saldo real do banco",
+        description = "Rendimento a mais vira receita Rendimento e o mesmo valor guardado, sem mudar o saldo do mês. " +
+            "Rendimento a menos só reduz a reserva. Só vale para a reserva de emergência.",
+    )
+    fun adjustYield(
+        @ActiveOwnership owner: Ownership,
+        @PathVariable id: UUID,
+        @Valid @RequestBody request: YieldAdjustmentRequest,
+    ): GoalDetailResponse =
+        GoalDetailResponse.from(goals.adjustToBalance(owner, id, request.balanceCents!!, request.date!!))
+
+    @PutMapping(path = ["/{id}/contributions/{contributionId}/kind"], produces = [MediaType.APPLICATION_JSON_VALUE])
+    @Operation(
+        operationId = "updateGoalContributionKind",
+        summary = "Marca um depósito como rendimento (ou volta a depósito)",
+        description = "Só muda a etiqueta e o ponto de partida da estimativa; valores e saldo do mês não mudam.",
+    )
+    fun updateKind(
+        @ActiveOwnership owner: Ownership,
+        @PathVariable id: UUID,
+        @PathVariable contributionId: UUID,
+        @Valid @RequestBody request: ContributionKindRequest,
+    ): GoalDetailResponse =
+        GoalDetailResponse.from(goals.reclassify(owner, id, contributionId, request.kind!!))
+
     @DeleteMapping("/{id}/contributions/{contributionId}")
     @Operation(operationId = "deleteGoalContribution", summary = "Remove um aporte registrado por engano")
     fun removeContribution(

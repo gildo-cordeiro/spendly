@@ -8,6 +8,7 @@ import 'package:spendly_api/api.dart';
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**cdiPercent** | **int** | Quanto do CDI a caixinha da reserva rende, em %; padrão 100 | [optional] 
 **deadline** | [**Date**](Date.md) | Prazo opcional | [optional] 
 **emergencyReserve** | **bool** | Marca a meta como reserva de emergência (uma ativa por perfil) | [optional] 
 **name** | **String** |  | 

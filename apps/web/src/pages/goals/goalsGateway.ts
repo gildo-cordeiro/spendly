@@ -1,4 +1,12 @@
-import type { ContributionRequest, Goal, GoalDetail, GoalRequest, WithdrawalRequest } from '@spendly/api-client'
+import type {
+  ContributionKindRequest,
+  ContributionRequest,
+  Goal,
+  GoalDetail,
+  GoalRequest,
+  WithdrawalRequest,
+  YieldAdjustmentRequest,
+} from '@spendly/api-client'
 import { GoalsApi } from '@spendly/api-client'
 import { createContext, use, useMemo } from 'react'
 import { useAuthSession } from '../../auth/authContext'
@@ -16,6 +24,8 @@ export type GoalsGateway = {
   contribute(id: string, request: ContributionRequest): Promise<GoalDetail>
   withdraw(id: string, request: WithdrawalRequest): Promise<GoalDetail>
   removeContribution(id: string, contributionId: string): Promise<GoalDetail>
+  adjustYield(id: string, request: YieldAdjustmentRequest): Promise<GoalDetail>
+  setContributionKind(id: string, contributionId: string, request: ContributionKindRequest): Promise<GoalDetail>
 }
 
 export function apiGoalsGateway(session: AuthSession, profile: Profile = 'PERSONAL'): GoalsGateway {
@@ -31,6 +41,9 @@ export function apiGoalsGateway(session: AuthSession, profile: Profile = 'PERSON
     contribute: (id, request) => goals((api) => api.createGoalContribution({ id, contributionRequest: request })),
     withdraw: (id, request) => goals((api) => api.createGoalWithdrawal({ id, withdrawalRequest: request })),
     removeContribution: (id, contributionId) => goals((api) => api.deleteGoalContribution({ id, contributionId })),
+    adjustYield: (id, request) => goals((api) => api.createGoalYieldAdjustment({ id, yieldAdjustmentRequest: request })),
+    setContributionKind: (id, contributionId, request) =>
+      goals((api) => api.updateGoalContributionKind({ id, contributionId, contributionKindRequest: request })),
   }
 }
 

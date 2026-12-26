@@ -17,3 +17,14 @@ String goalCoverageLabel(int hundredths) {
   final tenths = hundredths ~/ 10;
   return '${tenths ~/ 10},${tenths % 10} meses';
 }
+
+String contributionKindLabel(GoalContributionKindEnum kind) => switch (kind) {
+  GoalContributionKindEnum.WITHDRAWAL => 'Retirada',
+  GoalContributionKindEnum.YIELD => 'Rendimento',
+  _ => 'Depósito',
+};
+
+String annualRateLabel(int basisPoints) {
+  final cents = (basisPoints % 100).toString().padLeft(2, '0');
+  return '${basisPoints ~/ 100},$cents% ao ano';
+}

@@ -1922,6 +1922,58 @@ paths:
       summary: Remove um aporte registrado por engano
       tags:
       - goals
+  /v1/goals/{id}/contributions/{contributionId}/kind:
+    put:
+      description: Só muda a etiqueta e o ponto de partida da estimativa; valores
+        e saldo do mês não mudam.
+      operationId: updateGoalContributionKind
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: contributionId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContributionKindRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GoalDetail"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Marca um depósito como rendimento (ou volta a depósito)
+      tags:
+      - goals
   /v1/goals/{id}/unarchive:
     post:
       operationId: unarchiveGoal
@@ -2004,6 +2056,53 @@ paths:
       security:
       - bearerAuth: []
       summary: "Retira dinheiro da meta, devolvendo-o ao saldo do mês"
+      tags:
+      - goals
+  /v1/goals/{id}/yield-adjustments:
+    post:
+      description: "Rendimento a mais vira receita Rendimento e o mesmo valor guardado,\
+        \ sem mudar o saldo do mês. Rendimento a menos só reduz a reserva. Só vale\
+        \ para a reserva de emergência."
+      operationId: createGoalYieldAdjustment
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/YieldAdjustmentRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GoalDetail"
+          description: Created
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Ajusta a reserva ao saldo real do banco
       tags:
       - goals
   /v1/history/months:
@@ -3576,6 +3675,18 @@ components:
           description: "Endereço para onde enviar o navegador, com o código ou o erro"
       required:
       - redirectUrl
+    ContributionKindRequest:
+      type: object
+      properties:
+        kind:
+          type: string
+          description: DEPOSIT ou YIELD; retirada não muda de tipo
+          enum:
+          - DEPOSIT
+          - WITHDRAWAL
+          - YIELD
+      required:
+      - kind
     ContributionRequest:
       type: object
       properties:
@@ -3684,6 +3795,10 @@ components:
       - GOAL_ARCHIVED
       - GOAL_RESERVE_EXISTS
       - GOAL_INSUFFICIENT_FUNDS
+      - GOAL_NOT_RESERVE
+      - GOAL_ADJUSTMENT_DATE_INVALID
+      - INCOME_LINKED_TO_GOAL
+      - GOAL_CONTRIBUTION_KIND_INVALID
       - GOAL_TARGET_REQUIRED
       - INVALID_OAUTH_REQUEST
       - TOO_MANY_LOGIN_ATTEMPTS
@@ -3972,6 +4087,12 @@ components:
       properties:
         archived:
           type: boolean
+        cdiPercent:
+          type:
+          - integer
+          - "null"
+          format: int32
+          description: "Quanto do CDI a caixinha rende, em %; só na reserva"
         coverageMonthsHundredths:
           type:
           - integer
@@ -4031,6 +4152,10 @@ components:
           format: int64
           description: Valor da meta em centavos; na reserva de emergência é meses
             de alvo vezes os gastos essenciais mensais
+        yieldEstimate:
+          type: "null"
+          $ref: "#/components/schemas/YieldEstimate"
+          description: Rendimento estimado; só na reserva e quando há taxas do CDI
       required:
       - archived
       - createdAt
@@ -4058,6 +4183,13 @@ components:
         id:
           type: string
           format: uuid
+        kind:
+          type: string
+          description: "Depósito, retirada ou rendimento"
+          enum:
+          - DEPOSIT
+          - WITHDRAWAL
+          - YIELD
         note:
           type:
           - string
@@ -4072,6 +4204,7 @@ components:
       - createdAt
       - date
       - id
+      - kind
       - registeredBy
       - registeredByName
     GoalDetail:
@@ -4090,6 +4223,14 @@ components:
     GoalRequest:
       type: object
       properties:
+        cdiPercent:
+          type:
+          - integer
+          - "null"
+          format: int32
+          description: "Quanto do CDI a caixinha da reserva rende, em %; padrão 100"
+          maximum: 200
+          minimum: 1
         deadline:
           type:
           - string
@@ -5607,6 +5748,70 @@ components:
       required:
       - amountCents
       - date
+    YieldAdjustmentRequest:
+      type: object
+      properties:
+        balanceCents:
+          type: integer
+          format: int64
+          description: "Saldo atual da caixinha no banco, em centavos"
+          example: 608130
+          maximum: 100000000000
+          minimum: 0
+        date:
+          type: string
+          format: date
+          description: Data do ajuste
+      required:
+      - balanceCents
+      - date
+    YieldEstimate:
+      type: object
+      description: Estimativa do rendimento líquido da reserva desde o último ajuste;
+        não entra no saldo do mês
+      properties:
+        cdiAnnualBasisPoints:
+          type: integer
+          format: int64
+          description: "CDI anualizado em pontos-base (1365 = 13,65% ao ano), pela\
+            \ última taxa diária"
+        cdiPercent:
+          type: integer
+          format: int32
+          description: Percentual do CDI usado
+        grossCents:
+          type: integer
+          format: int64
+          description: "Rendimento bruto estimado, em centavos"
+        iofCents:
+          type: integer
+          format: int64
+          description: "IOF provisionado, em centavos"
+        irCents:
+          type: integer
+          format: int64
+          description: "IR provisionado, em centavos"
+        netCents:
+          type: integer
+          format: int64
+          description: "Rendimento líquido estimado, em centavos"
+        ratesUpTo:
+          type: string
+          format: date
+          description: Última data com taxa publicada pelo Banco Central
+        sinceDate:
+          type: string
+          format: date
+          description: Data do último ajuste ao saldo real (ou do primeiro depósito)
+      required:
+      - cdiAnnualBasisPoints
+      - cdiPercent
+      - grossCents
+      - iofCents
+      - irCents
+      - netCents
+      - ratesUpTo
+      - sinceDate
   securitySchemes:
     bearerAuth:
       bearerFormat: JWT

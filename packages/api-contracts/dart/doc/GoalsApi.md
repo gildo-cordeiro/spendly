@@ -13,11 +13,13 @@ Method | HTTP request | Description
 [**createGoal**](GoalsApi.md#creategoal) | **POST** /v1/goals | Cria uma meta no perfil ativo
 [**createGoalContribution**](GoalsApi.md#creategoalcontribution) | **POST** /v1/goals/{id}/contributions | Guarda dinheiro na meta, tirando-o do saldo do mês
 [**createGoalWithdrawal**](GoalsApi.md#creategoalwithdrawal) | **POST** /v1/goals/{id}/withdrawals | Retira dinheiro da meta, devolvendo-o ao saldo do mês
+[**createGoalYieldAdjustment**](GoalsApi.md#creategoalyieldadjustment) | **POST** /v1/goals/{id}/yield-adjustments | Ajusta a reserva ao saldo real do banco
 [**deleteGoalContribution**](GoalsApi.md#deletegoalcontribution) | **DELETE** /v1/goals/{id}/contributions/{contributionId} | Remove um aporte registrado por engano
 [**getGoal**](GoalsApi.md#getgoal) | **GET** /v1/goals/{id} | Devolve uma meta com seus aportes
 [**listGoals**](GoalsApi.md#listgoals) | **GET** /v1/goals | Lista as metas do perfil ativo, da mais recente para a mais antiga
 [**unarchiveGoal**](GoalsApi.md#unarchivegoal) | **POST** /v1/goals/{id}/unarchive | Reativa uma meta arquivada
 [**updateGoal**](GoalsApi.md#updategoal) | **PUT** /v1/goals/{id} | Altera nome, valor e prazo da meta
+[**updateGoalContributionKind**](GoalsApi.md#updategoalcontributionkind) | **PUT** /v1/goals/{id}/contributions/{contributionId}/kind | Marca um depósito como rendimento (ou volta a depósito)
 
 
 # **archiveGoal**
@@ -183,6 +185,53 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **id** | **String**|  | 
  **withdrawalRequest** | [**WithdrawalRequest**](WithdrawalRequest.md)|  | 
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
+
+### Return type
+
+[**GoalDetail**](GoalDetail.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json, application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **createGoalYieldAdjustment**
+> GoalDetail createGoalYieldAdjustment(id, yieldAdjustmentRequest, profile)
+
+Ajusta a reserva ao saldo real do banco
+
+Rendimento a mais vira receita Rendimento e o mesmo valor guardado, sem mudar o saldo do mês. Rendimento a menos só reduz a reserva. Só vale para a reserva de emergência.
+
+### Example
+```dart
+import 'package:spendly_api/api.dart';
+
+final api = SpendlyApi().getGoalsApi();
+final String id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final YieldAdjustmentRequest yieldAdjustmentRequest = ; // YieldAdjustmentRequest | 
+final String profile = profile_example; // String | 
+
+try {
+    final response = api.createGoalYieldAdjustment(id, yieldAdjustmentRequest, profile);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling GoalsApi->createGoalYieldAdjustment: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  | 
+ **yieldAdjustmentRequest** | [**YieldAdjustmentRequest**](YieldAdjustmentRequest.md)|  | 
  **profile** | **String**|  | [optional] [default to 'PERSONAL']
 
 ### Return type
@@ -404,6 +453,55 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **id** | **String**|  | 
  **goalRequest** | [**GoalRequest**](GoalRequest.md)|  | 
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
+
+### Return type
+
+[**GoalDetail**](GoalDetail.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json, application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **updateGoalContributionKind**
+> GoalDetail updateGoalContributionKind(id, contributionId, contributionKindRequest, profile)
+
+Marca um depósito como rendimento (ou volta a depósito)
+
+Só muda a etiqueta e o ponto de partida da estimativa; valores e saldo do mês não mudam.
+
+### Example
+```dart
+import 'package:spendly_api/api.dart';
+
+final api = SpendlyApi().getGoalsApi();
+final String id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final String contributionId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final ContributionKindRequest contributionKindRequest = ; // ContributionKindRequest | 
+final String profile = profile_example; // String | 
+
+try {
+    final response = api.updateGoalContributionKind(id, contributionId, contributionKindRequest, profile);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling GoalsApi->updateGoalContributionKind: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  | 
+ **contributionId** | **String**|  | 
+ **contributionKindRequest** | [**ContributionKindRequest**](ContributionKindRequest.md)|  | 
  **profile** | **String**|  | [optional] [default to 'PERSONAL']
 
 ### Return type

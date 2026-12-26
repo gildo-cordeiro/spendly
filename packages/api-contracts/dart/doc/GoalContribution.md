@@ -12,6 +12,7 @@ Name | Type | Description | Notes
 **createdAt** | [**DateTime**](DateTime.md) |  | 
 **date** | [**Date**](Date.md) |  | 
 **id** | **String** |  | 
+**kind** | **String** | Depósito, retirada ou rendimento | 
 **note** | **String** |  | [optional] 
 **registeredBy** | **String** |  | 
 **registeredByName** | **String** |  | 

@@ -12,6 +12,7 @@
  * Do not edit the class manually.
  */
 import { parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime';
+import { YieldEstimateFromJSON, YieldEstimateToJSON, } from './YieldEstimate';
 /**
  * @export
  */
@@ -55,6 +56,7 @@ export function GoalFromJSONTyped(json, ignoreDiscriminator) {
     }
     return {
         'archived': json['archived'],
+        'cdiPercent': json['cdiPercent'] === undefined ? undefined : json['cdiPercent'] === null ? null : json['cdiPercent'],
         'coverageMonthsHundredths': json['coverageMonthsHundredths'] === undefined ? undefined : json['coverageMonthsHundredths'] === null ? null : json['coverageMonthsHundredths'],
         'createdAt': (json['createdAt'] == null ? json['createdAt'] : parseDateTime(json['createdAt'])),
         'deadline': json['deadline'] === undefined ? undefined : json['deadline'] === null ? null : (parseDate(json['deadline'])),
@@ -68,6 +70,7 @@ export function GoalFromJSONTyped(json, ignoreDiscriminator) {
         'savedCents': json['savedCents'],
         'status': json['status'],
         'targetCents': json['targetCents'],
+        'yieldEstimate': json['yieldEstimate'] == null ? undefined : YieldEstimateFromJSON(json['yieldEstimate']),
     };
 }
 export function GoalToJSON(json) {
@@ -79,6 +82,7 @@ export function GoalToJSONTyped(value, ignoreDiscriminator = false) {
     }
     return {
         'archived': value['archived'],
+        'cdiPercent': value['cdiPercent'],
         'coverageMonthsHundredths': value['coverageMonthsHundredths'],
         'createdAt': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),
         'deadline': value['deadline'] == null ? value['deadline'] : serializeDate(value['deadline']),
@@ -92,5 +96,6 @@ export function GoalToJSONTyped(value, ignoreDiscriminator = false) {
         'savedCents': value['savedCents'],
         'status': value['status'],
         'targetCents': value['targetCents'],
+        'yieldEstimate': YieldEstimateToJSON(value['yieldEstimate']),
     };
 }

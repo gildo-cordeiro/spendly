@@ -66,6 +66,8 @@ spendly:
     public-base-url: ${MCP_PUBLIC_BASE_URL:https://spendly-api-1025715122868.southamerica-east1.run.app}
   shared-account:
     invitation-url: ${INVITATION_URL:https://spendly-web-cgr.pages.dev/convite}
+  cdi:
+    base-url: ${CDI_BASE_URL:https://api.bcb.gov.br}
   push:
     fcm:
       project-id: ${FCM_PROJECT_ID:}

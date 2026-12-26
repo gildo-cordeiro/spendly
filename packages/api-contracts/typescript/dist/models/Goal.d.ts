@@ -9,6 +9,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import type { YieldEstimate } from './YieldEstimate';
 /**
  *
  * @export
@@ -19,6 +20,10 @@ export interface Goal {
      *
      */
     archived: boolean;
+    /**
+     * Quanto do CDI a caixinha rende, em %; só na reserva
+     */
+    cdiPercent?: number | null;
     /**
      * Meses de gastos essenciais cobertos pelo guardado, em centésimos (340 = 3,4 meses); só na reserva
      */
@@ -71,6 +76,10 @@ export interface Goal {
      * Valor da meta em centavos; na reserva de emergência é meses de alvo vezes os gastos essenciais mensais
      */
     targetCents: number;
+    /**
+     * Rendimento estimado; só na reserva e quando há taxas do CDI
+     */
+    yieldEstimate?: YieldEstimate;
 }
 /**
  * @export

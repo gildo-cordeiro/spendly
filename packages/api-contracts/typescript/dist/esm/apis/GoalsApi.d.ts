@@ -10,11 +10,13 @@
  * Do not edit the class manually.
  */
 import * as runtime from '../runtime';
+import { type ContributionKindRequest } from '../models/ContributionKindRequest';
 import { type ContributionRequest } from '../models/ContributionRequest';
 import { type Goal } from '../models/Goal';
 import { type GoalDetail } from '../models/GoalDetail';
 import { type GoalRequest } from '../models/GoalRequest';
 import { type WithdrawalRequest } from '../models/WithdrawalRequest';
+import { type YieldAdjustmentRequest } from '../models/YieldAdjustmentRequest';
 export interface ArchiveGoalRequest {
     /**
      *
@@ -62,6 +64,20 @@ export interface CreateGoalWithdrawalRequest {
      *
      */
     profile?: CreateGoalWithdrawalProfileEnum;
+}
+export interface CreateGoalYieldAdjustmentRequest {
+    /**
+     *
+     */
+    id: string;
+    /**
+     *
+     */
+    yieldAdjustmentRequest: YieldAdjustmentRequest;
+    /**
+     *
+     */
+    profile?: CreateGoalYieldAdjustmentProfileEnum;
 }
 export interface DeleteGoalContributionRequest {
     /**
@@ -121,6 +137,24 @@ export interface UpdateGoalRequest {
      */
     profile?: UpdateGoalProfileEnum;
 }
+export interface UpdateGoalContributionKindRequest {
+    /**
+     *
+     */
+    id: string;
+    /**
+     *
+     */
+    contributionId: string;
+    /**
+     *
+     */
+    contributionKindRequest: ContributionKindRequest;
+    /**
+     *
+     */
+    profile?: UpdateGoalContributionKindProfileEnum;
+}
 /**
  *
  */
@@ -177,6 +211,20 @@ export declare class GoalsApi extends runtime.BaseAPI {
      * Retira dinheiro da meta, devolvendo-o ao saldo do mês
      */
     createGoalWithdrawal(requestParameters: CreateGoalWithdrawalRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GoalDetail>;
+    /**
+     * Creates request options for createGoalYieldAdjustment without sending the request
+     */
+    createGoalYieldAdjustmentRequestOpts(requestParameters: CreateGoalYieldAdjustmentRequest): Promise<runtime.RequestOpts>;
+    /**
+     * Rendimento a mais vira receita Rendimento e o mesmo valor guardado, sem mudar o saldo do mês. Rendimento a menos só reduz a reserva. Só vale para a reserva de emergência.
+     * Ajusta a reserva ao saldo real do banco
+     */
+    createGoalYieldAdjustmentRaw(requestParameters: CreateGoalYieldAdjustmentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GoalDetail>>;
+    /**
+     * Rendimento a mais vira receita Rendimento e o mesmo valor guardado, sem mudar o saldo do mês. Rendimento a menos só reduz a reserva. Só vale para a reserva de emergência.
+     * Ajusta a reserva ao saldo real do banco
+     */
+    createGoalYieldAdjustment(requestParameters: CreateGoalYieldAdjustmentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GoalDetail>;
     /**
      * Creates request options for deleteGoalContribution without sending the request
      */
@@ -239,6 +287,20 @@ export declare class GoalsApi extends runtime.BaseAPI {
      * Altera nome, valor e prazo da meta
      */
     updateGoal(requestParameters: UpdateGoalRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GoalDetail>;
+    /**
+     * Creates request options for updateGoalContributionKind without sending the request
+     */
+    updateGoalContributionKindRequestOpts(requestParameters: UpdateGoalContributionKindRequest): Promise<runtime.RequestOpts>;
+    /**
+     * Só muda a etiqueta e o ponto de partida da estimativa; valores e saldo do mês não mudam.
+     * Marca um depósito como rendimento (ou volta a depósito)
+     */
+    updateGoalContributionKindRaw(requestParameters: UpdateGoalContributionKindRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GoalDetail>>;
+    /**
+     * Só muda a etiqueta e o ponto de partida da estimativa; valores e saldo do mês não mudam.
+     * Marca um depósito como rendimento (ou volta a depósito)
+     */
+    updateGoalContributionKind(requestParameters: UpdateGoalContributionKindRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GoalDetail>;
 }
 /**
  * @export
@@ -272,6 +334,14 @@ export declare const CreateGoalWithdrawalProfileEnum: {
     readonly Couple: "COUPLE";
 };
 export type CreateGoalWithdrawalProfileEnum = typeof CreateGoalWithdrawalProfileEnum[keyof typeof CreateGoalWithdrawalProfileEnum];
+/**
+ * @export
+ */
+export declare const CreateGoalYieldAdjustmentProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type CreateGoalYieldAdjustmentProfileEnum = typeof CreateGoalYieldAdjustmentProfileEnum[keyof typeof CreateGoalYieldAdjustmentProfileEnum];
 /**
  * @export
  */
@@ -312,3 +382,11 @@ export declare const UpdateGoalProfileEnum: {
     readonly Couple: "COUPLE";
 };
 export type UpdateGoalProfileEnum = typeof UpdateGoalProfileEnum[keyof typeof UpdateGoalProfileEnum];
+/**
+ * @export
+ */
+export declare const UpdateGoalContributionKindProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type UpdateGoalContributionKindProfileEnum = typeof UpdateGoalContributionKindProfileEnum[keyof typeof UpdateGoalContributionKindProfileEnum];

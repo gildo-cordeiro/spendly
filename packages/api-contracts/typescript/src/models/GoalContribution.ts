@@ -36,6 +36,10 @@ export interface GoalContribution {
      */
     id: string;
     /**
+     * Depósito, retirada ou rendimento
+     */
+    kind: GoalContributionKindEnum;
+    /**
      * 
      */
     note?: string | null;
@@ -49,6 +53,18 @@ export interface GoalContribution {
     registeredByName: string;
 }
 
+
+/**
+ * @export
+ */
+export const GoalContributionKindEnum = {
+    Deposit: 'DEPOSIT',
+    Withdrawal: 'WITHDRAWAL',
+    Yield: 'YIELD',
+} as const;
+export type GoalContributionKindEnum = typeof GoalContributionKindEnum[keyof typeof GoalContributionKindEnum];
+
+
 /**
  * Check if a given object implements the GoalContribution interface.
  */
@@ -57,6 +73,7 @@ export function instanceOfGoalContribution(value: object): value is GoalContribu
     if (!('createdAt' in value) || value['createdAt'] === undefined) return false;
     if (!('date' in value) || value['date'] === undefined) return false;
     if (!('id' in value) || value['id'] === undefined) return false;
+    if (!('kind' in value) || value['kind'] === undefined) return false;
     if (!('registeredBy' in value) || value['registeredBy'] === undefined) return false;
     if (!('registeredByName' in value) || value['registeredByName'] === undefined) return false;
     return true;
@@ -76,6 +93,7 @@ export function GoalContributionFromJSONTyped(json: any, ignoreDiscriminator: bo
         'createdAt': (json['createdAt'] == null ? json['createdAt'] : parseDateTime(json['createdAt'])),
         'date': (json['date'] == null ? json['date'] : parseDate(json['date'])),
         'id': json['id'],
+        'kind': json['kind'],
         'note': json['note'] === undefined ? undefined : json['note'] === null ? null : json['note'],
         'registeredBy': json['registeredBy'],
         'registeredByName': json['registeredByName'],
@@ -97,6 +115,7 @@ export function GoalContributionToJSONTyped(value?: GoalContribution | null, ign
         'createdAt': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),
         'date': value['date'] == null ? value['date'] : serializeDate(value['date']),
         'id': value['id'],
+        'kind': value['kind'],
         'note': value['note'],
         'registeredBy': value['registeredBy'],
         'registeredByName': value['registeredByName'],

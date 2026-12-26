@@ -5,6 +5,7 @@
 // ignore_for_file: unused_element
 import 'package:spendly_api/src/model/date.dart';
 import 'package:built_collection/built_collection.dart';
+import 'package:spendly_api/src/model/yield_estimate.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -14,6 +15,7 @@ part 'goal.g.dart';
 ///
 /// Properties:
 /// * [archived] 
+/// * [cdiPercent] - Quanto do CDI a caixinha rende, em %; só na reserva
 /// * [coverageMonthsHundredths] - Meses de gastos essenciais cobertos pelo guardado, em centésimos (340 = 3,4 meses); só na reserva
 /// * [createdAt] 
 /// * [deadline] 
@@ -27,10 +29,15 @@ part 'goal.g.dart';
 /// * [savedCents] - Soma dos aportes menos as retiradas, em centavos
 /// * [status] 
 /// * [targetCents] - Valor da meta em centavos; na reserva de emergência é meses de alvo vezes os gastos essenciais mensais
+/// * [yieldEstimate] - Rendimento estimado; só na reserva e quando há taxas do CDI
 @BuiltValue()
 abstract class Goal implements Built<Goal, GoalBuilder> {
   @BuiltValueField(wireName: r'archived')
   bool get archived;
+
+  /// Quanto do CDI a caixinha rende, em %; só na reserva
+  @BuiltValueField(wireName: r'cdiPercent')
+  int? get cdiPercent;
 
   /// Meses de gastos essenciais cobertos pelo guardado, em centésimos (340 = 3,4 meses); só na reserva
   @BuiltValueField(wireName: r'coverageMonthsHundredths')
@@ -80,6 +87,10 @@ abstract class Goal implements Built<Goal, GoalBuilder> {
   @BuiltValueField(wireName: r'targetCents')
   int get targetCents;
 
+  /// Rendimento estimado; só na reserva e quando há taxas do CDI
+  @BuiltValueField(wireName: r'yieldEstimate')
+  YieldEstimate? get yieldEstimate;
+
   Goal._();
 
   factory Goal([void updates(GoalBuilder b)]) = _$Goal;
@@ -108,6 +119,13 @@ class _$GoalSerializer implements PrimitiveSerializer<Goal> {
       object.archived,
       specifiedType: const FullType(bool),
     );
+    if (object.cdiPercent != null) {
+      yield r'cdiPercent';
+      yield serializers.serialize(
+        object.cdiPercent,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
     if (object.coverageMonthsHundredths != null) {
       yield r'coverageMonthsHundredths';
       yield serializers.serialize(
@@ -181,6 +199,13 @@ class _$GoalSerializer implements PrimitiveSerializer<Goal> {
       object.targetCents,
       specifiedType: const FullType(int),
     );
+    if (object.yieldEstimate != null) {
+      yield r'yieldEstimate';
+      yield serializers.serialize(
+        object.yieldEstimate,
+        specifiedType: const FullType(YieldEstimate),
+      );
+    }
   }
 
   @override
@@ -210,6 +235,14 @@ class _$GoalSerializer implements PrimitiveSerializer<Goal> {
             specifiedType: const FullType(bool),
           ) as bool;
           result.archived = valueDes;
+          break;
+        case r'cdiPercent':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.cdiPercent = valueDes;
           break;
         case r'coverageMonthsHundredths':
           final valueDes = serializers.deserialize(
@@ -305,6 +338,14 @@ class _$GoalSerializer implements PrimitiveSerializer<Goal> {
             specifiedType: const FullType(int),
           ) as int;
           result.targetCents = valueDes;
+          break;
+        case r'yieldEstimate':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(YieldEstimate),
+          ) as YieldEstimate?;
+          if (valueDes == null) continue;
+          result.yieldEstimate.replace(valueDes);
           break;
         default:
           unhandled.add(key);

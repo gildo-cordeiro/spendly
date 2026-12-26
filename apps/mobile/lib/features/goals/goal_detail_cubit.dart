@@ -81,6 +81,44 @@ class GoalDetailCubit extends Cubit<GoalDetailState>
     'Valor retirado. O saldo do mês aumentou.',
   );
 
+  Future<bool> adjustYield(int balanceCents, Date date) => _run(
+    () => _repository.adjustGoalYield(
+      goalId,
+      YieldAdjustmentRequest(
+        (b) => b
+          ..balanceCents = balanceCents
+          ..date = date,
+      ),
+    ),
+    'Reserva ajustada ao saldo do banco.',
+  );
+
+  Future<bool> setCdiPercent(Goal goal, int percent) => _run(
+    () => _repository.updateGoal(
+      goalId,
+      GoalRequest(
+        (b) => b
+          ..name = goal.name
+          ..targetCents = goal.targetCents
+          ..deadline = goal.deadline
+          ..reserveTargetMonths = goal.reserveTargetMonths
+          ..cdiPercent = percent,
+      ),
+    ),
+    'Percentual do CDI salvo.',
+  );
+
+  Future<bool> markAsYield(String contributionId) => _run(
+    () => _repository.setGoalContributionKind(
+      goalId,
+      contributionId,
+      ContributionKindRequest(
+        (b) => b..kind = ContributionKindRequestKindEnum.YIELD,
+      ),
+    ),
+    'Movimentação marcada como rendimento.',
+  );
+
   Future<bool> removeContribution(String contributionId) => _run(
     () => _repository.removeGoalContribution(goalId, contributionId),
     'Movimentação removida.',

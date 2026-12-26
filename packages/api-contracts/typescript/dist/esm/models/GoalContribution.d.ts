@@ -32,6 +32,10 @@ export interface GoalContribution {
      */
     id: string;
     /**
+     * Depósito, retirada ou rendimento
+     */
+    kind: GoalContributionKindEnum;
+    /**
      *
      */
     note?: string | null;
@@ -44,6 +48,15 @@ export interface GoalContribution {
      */
     registeredByName: string;
 }
+/**
+ * @export
+ */
+export declare const GoalContributionKindEnum: {
+    readonly Deposit: "DEPOSIT";
+    readonly Withdrawal: "WITHDRAWAL";
+    readonly Yield: "YIELD";
+};
+export type GoalContributionKindEnum = typeof GoalContributionKindEnum[keyof typeof GoalContributionKindEnum];
 /**
  * Check if a given object implements the GoalContribution interface.
  */

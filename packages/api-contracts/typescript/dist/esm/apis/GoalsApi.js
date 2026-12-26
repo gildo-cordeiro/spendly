@@ -21,11 +21,13 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 import * as runtime from '../runtime';
+import { ContributionKindRequestToJSON, } from '../models/ContributionKindRequest';
 import { ContributionRequestToJSON, } from '../models/ContributionRequest';
 import { GoalFromJSON, } from '../models/Goal';
 import { GoalDetailFromJSON, } from '../models/GoalDetail';
 import { GoalRequestToJSON, } from '../models/GoalRequest';
 import { WithdrawalRequestToJSON, } from '../models/WithdrawalRequest';
+import { YieldAdjustmentRequestToJSON, } from '../models/YieldAdjustmentRequest';
 /**
  *
  */
@@ -238,6 +240,62 @@ export class GoalsApi extends runtime.BaseAPI {
     createGoalWithdrawal(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
             const response = yield this.createGoalWithdrawalRaw(requestParameters, initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
+     * Creates request options for createGoalYieldAdjustment without sending the request
+     */
+    createGoalYieldAdjustmentRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['id'] == null) {
+                throw new runtime.RequiredError('id', 'Required parameter "id" was null or undefined when calling createGoalYieldAdjustment().');
+            }
+            if (requestParameters['yieldAdjustmentRequest'] == null) {
+                throw new runtime.RequiredError('yieldAdjustmentRequest', 'Required parameter "yieldAdjustmentRequest" was null or undefined when calling createGoalYieldAdjustment().');
+            }
+            const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
+            const headerParameters = {};
+            headerParameters['Content-Type'] = 'application/json';
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/goals/{id}/yield-adjustments`;
+            urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+            return {
+                path: urlPath,
+                method: 'POST',
+                headers: headerParameters,
+                query: queryParameters,
+                body: YieldAdjustmentRequestToJSON(requestParameters['yieldAdjustmentRequest']),
+            };
+        });
+    }
+    /**
+     * Rendimento a mais vira receita Rendimento e o mesmo valor guardado, sem mudar o saldo do mês. Rendimento a menos só reduz a reserva. Só vale para a reserva de emergência.
+     * Ajusta a reserva ao saldo real do banco
+     */
+    createGoalYieldAdjustmentRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.createGoalYieldAdjustmentRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => GoalDetailFromJSON(jsonValue));
+        });
+    }
+    /**
+     * Rendimento a mais vira receita Rendimento e o mesmo valor guardado, sem mudar o saldo do mês. Rendimento a menos só reduz a reserva. Só vale para a reserva de emergência.
+     * Ajusta a reserva ao saldo real do banco
+     */
+    createGoalYieldAdjustment(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.createGoalYieldAdjustmentRaw(requestParameters, initOverrides);
             return yield response.value();
         });
     }
@@ -496,6 +554,66 @@ export class GoalsApi extends runtime.BaseAPI {
             return yield response.value();
         });
     }
+    /**
+     * Creates request options for updateGoalContributionKind without sending the request
+     */
+    updateGoalContributionKindRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['id'] == null) {
+                throw new runtime.RequiredError('id', 'Required parameter "id" was null or undefined when calling updateGoalContributionKind().');
+            }
+            if (requestParameters['contributionId'] == null) {
+                throw new runtime.RequiredError('contributionId', 'Required parameter "contributionId" was null or undefined when calling updateGoalContributionKind().');
+            }
+            if (requestParameters['contributionKindRequest'] == null) {
+                throw new runtime.RequiredError('contributionKindRequest', 'Required parameter "contributionKindRequest" was null or undefined when calling updateGoalContributionKind().');
+            }
+            const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
+            const headerParameters = {};
+            headerParameters['Content-Type'] = 'application/json';
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/goals/{id}/contributions/{contributionId}/kind`;
+            urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+            urlPath = urlPath.replace('{contributionId}', encodeURIComponent(String(requestParameters['contributionId'])));
+            return {
+                path: urlPath,
+                method: 'PUT',
+                headers: headerParameters,
+                query: queryParameters,
+                body: ContributionKindRequestToJSON(requestParameters['contributionKindRequest']),
+            };
+        });
+    }
+    /**
+     * Só muda a etiqueta e o ponto de partida da estimativa; valores e saldo do mês não mudam.
+     * Marca um depósito como rendimento (ou volta a depósito)
+     */
+    updateGoalContributionKindRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.updateGoalContributionKindRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => GoalDetailFromJSON(jsonValue));
+        });
+    }
+    /**
+     * Só muda a etiqueta e o ponto de partida da estimativa; valores e saldo do mês não mudam.
+     * Marca um depósito como rendimento (ou volta a depósito)
+     */
+    updateGoalContributionKind(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.updateGoalContributionKindRaw(requestParameters, initOverrides);
+            return yield response.value();
+        });
+    }
 }
 /**
  * @export
@@ -522,6 +640,13 @@ export const CreateGoalContributionProfileEnum = {
  * @export
  */
 export const CreateGoalWithdrawalProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const CreateGoalYieldAdjustmentProfileEnum = {
     Personal: 'PERSONAL',
     Couple: 'COUPLE',
 };
@@ -557,6 +682,13 @@ export const UnarchiveGoalProfileEnum = {
  * @export
  */
 export const UpdateGoalProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+export const UpdateGoalContributionKindProfileEnum = {
     Personal: 'PERSONAL',
     Couple: 'COUPLE',
 };

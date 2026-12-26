@@ -48,6 +48,7 @@ export 'package:spendly_api/src/model/connector_authorization_decision.dart';
 export 'package:spendly_api/src/model/connector_authorization_preview.dart';
 export 'package:spendly_api/src/model/connector_authorization_request.dart';
 export 'package:spendly_api/src/model/connector_authorization_result.dart';
+export 'package:spendly_api/src/model/contribution_kind_request.dart';
 export 'package:spendly_api/src/model/contribution_request.dart';
 export 'package:spendly_api/src/model/couple_alerts.dart';
 export 'package:spendly_api/src/model/couple_alerts_request.dart';
@@ -120,4 +121,6 @@ export 'package:spendly_api/src/model/upcoming_installment.dart';
 export 'package:spendly_api/src/model/user.dart';
 export 'package:spendly_api/src/model/web_auth_tokens.dart';
 export 'package:spendly_api/src/model/withdrawal_request.dart';
+export 'package:spendly_api/src/model/yield_adjustment_request.dart';
+export 'package:spendly_api/src/model/yield_estimate.dart';
 

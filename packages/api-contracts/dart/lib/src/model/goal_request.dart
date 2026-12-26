@@ -12,6 +12,7 @@ part 'goal_request.g.dart';
 /// GoalRequest
 ///
 /// Properties:
+/// * [cdiPercent] - Quanto do CDI a caixinha da reserva rende, em %; padrão 100
 /// * [deadline] - Prazo opcional
 /// * [emergencyReserve] - Marca a meta como reserva de emergência (uma ativa por perfil)
 /// * [name] 
@@ -19,6 +20,10 @@ part 'goal_request.g.dart';
 /// * [targetCents] - Valor da meta em centavos; na reserva de emergência é calculado pela API e só vale sem histórico de gastos
 @BuiltValue()
 abstract class GoalRequest implements Built<GoalRequest, GoalRequestBuilder> {
+  /// Quanto do CDI a caixinha da reserva rende, em %; padrão 100
+  @BuiltValueField(wireName: r'cdiPercent')
+  int? get cdiPercent;
+
   /// Prazo opcional
   @BuiltValueField(wireName: r'deadline')
   Date? get deadline;
@@ -61,6 +66,13 @@ class _$GoalRequestSerializer implements PrimitiveSerializer<GoalRequest> {
     GoalRequest object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
+    if (object.cdiPercent != null) {
+      yield r'cdiPercent';
+      yield serializers.serialize(
+        object.cdiPercent,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
     if (object.deadline != null) {
       yield r'deadline';
       yield serializers.serialize(
@@ -117,6 +129,14 @@ class _$GoalRequestSerializer implements PrimitiveSerializer<GoalRequest> {
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
+        case r'cdiPercent':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.cdiPercent = valueDes;
+          break;
         case r'deadline':
           final valueDes = serializers.deserialize(
             value,

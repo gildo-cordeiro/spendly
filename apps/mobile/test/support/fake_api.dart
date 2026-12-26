@@ -534,6 +534,8 @@ Map<String, Object?> goalJson({
   int? reserveTargetMonths,
   int? monthlyEssentialCents,
   int? coverageMonthsHundredths,
+  int? cdiPercent,
+  Map<String, Object?>? yieldEstimate,
 }) => {
   'id': id,
   'name': name,
@@ -549,6 +551,19 @@ Map<String, Object?> goalJson({
   'status': status,
   'archived': archived,
   'createdAt': '2026-12-01T10:00:00Z',
+  'cdiPercent': cdiPercent,
+  'yieldEstimate': yieldEstimate,
+};
+
+Map<String, Object?> yieldEstimateJson() => {
+  'sinceDate': '2026-12-26',
+  'grossCents': 6470,
+  'iofCents': 0,
+  'irCents': 1456,
+  'netCents': 5014,
+  'cdiPercent': 100,
+  'cdiAnnualBasisPoints': 1365,
+  'ratesUpTo': '2027-01-23',
 };
 
 Map<String, Object?> goalDetailJson({
@@ -564,11 +579,13 @@ Map<String, Object?> contributionJson({
   int amountCents = 25000,
   String date = '2026-12-02',
   String? note,
+  String? kind,
 }) => {
   'id': id,
   'amountCents': amountCents,
   'date': date,
   'note': note,
+  'kind': kind ?? (amountCents < 0 ? 'WITHDRAWAL' : 'DEPOSIT'),
   'registeredBy': '6f1c9a52-1d2b-4b7e-9f1e-0a6c2c1d3e4f',
   'registeredByName': 'Gildo Cordeiro',
   'createdAt': '2026-12-02T10:00:00Z',
