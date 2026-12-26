@@ -91,6 +91,77 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
     }
   }
 
+  void _openInvoice(DayInvoice invoice, TasksState state) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) => InvoiceSheet(
+        invoice: invoice,
+        day: state.day,
+        onOpenPurchase: (expense) {
+          Navigator.of(sheetContext).pop();
+          openExpenseDetails(expense);
+        },
+        onPay: () {
+          Navigator.of(sheetContext).pop();
+          _confirmInvoicePaid(invoice);
+        },
+        onUndo: () {
+          Navigator.of(sheetContext).pop();
+          _setInvoicePaid(invoice, paid: false);
+        },
+      ),
+    );
+  }
+
+  Future<void> _confirmInvoicePaid(DayInvoice invoice) async {
+    final month = ReferenceMonth.parse(invoice.summary.month);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Marcar a fatura como paga?'),
+        content: Text(
+          'Fatura ${invoice.card.name} de ${month.label}, '
+          '${formatBrl(invoice.summary.amountCents)}. '
+          'As ${invoice.purchases.length} compras serão marcadas como pagas.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Pagar fatura'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      await _setInvoicePaid(invoice, paid: true);
+    }
+  }
+
+  Future<void> _setInvoicePaid(DayInvoice invoice, {required bool paid}) async {
+    final cubit = context.read<TasksCubit>();
+    final result = await cubit.setInvoicePaid(invoice, paid: paid);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(result.message),
+          action: paid && result.ok
+              ? SnackBarAction(
+                  label: 'Desfazer',
+                  onPressed: () => _setInvoicePaid(invoice, paid: false),
+                )
+              : null,
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = context.watch<TasksCubit>().state;
@@ -180,9 +251,7 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
             children: [
               const Spacer(),
               Text(
-                expenses.length == 1
-                    ? '1 despesa'
-                    : '${expenses.length} despesas',
+                state.entryCount == 1 ? '1 item' : '${state.entryCount} itens',
                 style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(color: context.palette.textSecondary),
               ),
@@ -206,7 +275,15 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
             padding: const EdgeInsets.only(bottom: SpendlySpacing.sm),
             child: IncomeTile(income: income, onTap: () => _openIncome(income)),
           ),
-        for (final item in expenses)
+        for (final invoice in state.dayInvoices)
+          Padding(
+            padding: const EdgeInsets.only(bottom: SpendlySpacing.sm),
+            child: InvoiceTile(
+              invoice: invoice,
+              onTap: () => _openInvoice(invoice, state),
+            ),
+          ),
+        for (final item in state.looseExpenses)
           Padding(
             padding: const EdgeInsets.only(bottom: SpendlySpacing.sm),
             child: ExpenseTile(
@@ -392,6 +469,242 @@ class IncomeTile extends StatelessWidget {
               style: textTheme.titleMedium?.copyWith(color: palette.success),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class InvoiceTile extends StatelessWidget {
+  const InvoiceTile({required this.invoice, required this.onTap, super.key});
+
+  final DayInvoice invoice;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final palette = context.palette;
+    final digits = invoice.card.lastDigits;
+    final count = invoice.purchases.length;
+    return MergeSemantics(
+      child: SpendlyCard(
+        onTap: onTap,
+        padding: const EdgeInsets.all(SpendlySpacing.md),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: palette.accentSurface,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(Icons.credit_card, color: palette.onAccentSurface),
+            ),
+            const SizedBox(width: SpendlySpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Fatura ${invoice.card.name}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.titleMedium,
+                        ),
+                      ),
+                      const SizedBox(width: SpendlySpacing.sm),
+                      Text(
+                        formatBrl(invoice.summary.amountCents),
+                        softWrap: false,
+                        style: textTheme.titleMedium,
+                      ),
+                    ],
+                  ),
+                  Text(
+                    [
+                      if (digits != null) '•••• $digits',
+                      count == 1 ? '1 compra' : '$count compras',
+                    ].join(' · '),
+                    style: textTheme.bodySmall?.copyWith(
+                      color: palette.textSecondary,
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: SpendlySpacing.sm),
+                    child: invoice.paid
+                        ? _Badge(
+                            label: 'Fatura paga',
+                            background: palette.success.withValues(alpha: 0.16),
+                            foreground: palette.success,
+                          )
+                        : _Badge(
+                            label: 'Vence neste dia',
+                            background: palette.warning.withValues(alpha: 0.16),
+                            foreground: Color.lerp(
+                              palette.warning,
+                              palette.textPrimary,
+                              0.4,
+                            )!,
+                          ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right, color: palette.textSecondary),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class InvoiceSheet extends StatelessWidget {
+  const InvoiceSheet({
+    required this.invoice,
+    required this.day,
+    required this.onOpenPurchase,
+    required this.onPay,
+    required this.onUndo,
+    super.key,
+  });
+
+  final DayInvoice invoice;
+  final Date day;
+  final ValueChanged<Expense> onOpenPurchase;
+  final VoidCallback onPay;
+  final VoidCallback onUndo;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final palette = context.palette;
+    final month = ReferenceMonth.parse(invoice.summary.month);
+    final count = invoice.purchases.length;
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            SpendlySpacing.lg,
+            0,
+            SpendlySpacing.lg,
+            SpendlySpacing.lg,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Fatura ${invoice.card.name}', style: textTheme.titleLarge),
+              Text(
+                '${month.label} · vence ${_shortDate(invoice.summary.dueDate)}'
+                ' · ${count == 1 ? '1 compra' : '$count compras'}',
+                style: textTheme.bodySmall?.copyWith(
+                  color: palette.textSecondary,
+                ),
+              ),
+              const SizedBox(height: SpendlySpacing.md),
+              Row(
+                children: [
+                  Text(
+                    invoice.paid ? 'Total pago' : 'Total em aberto',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: palette.textSecondary,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    formatBrl(invoice.summary.amountCents),
+                    style: textTheme.headlineSmall,
+                  ),
+                ],
+              ),
+              const Divider(),
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    for (final item in invoice.purchases)
+                      _PurchaseRow(
+                        item: item,
+                        onTap: () => onOpenPurchase(item.expense),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: SpendlySpacing.md),
+              if (invoice.paid)
+                SpendlyButton.secondary(
+                  label: 'Desfazer pagamento',
+                  onPressed: onUndo,
+                )
+              else
+                SpendlyButton(label: 'Pagar fatura', onPressed: onPay),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PurchaseRow extends StatelessWidget {
+  const _PurchaseRow({required this.item, required this.onTap});
+
+  final MonthlyExpense item;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final expense = item.expense;
+    final installments = expense.installmentCount > 1;
+    return MergeSemantics(
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: SpendlySpacing.sm),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        expense.description,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.bodyMedium,
+                      ),
+                      Text(
+                        installments
+                            ? 'Parcela ${item.installment.number}/'
+                                  '${expense.installmentCount} · '
+                                  'compra ${_shortDate(expense.date)}'
+                            : 'Compra ${_shortDate(expense.date)}',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: context.palette.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: SpendlySpacing.sm),
+                Text(
+                  formatBrl(item.installment.amountCents),
+                  style: textTheme.bodyMedium,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
