@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendly/core/notification_import/bank.dart';
 import 'package:spendly/core/notification_import/bank_notification.dart';
+import 'package:spendly/core/notification_import/purchase_draft.dart';
 import 'package:spendly/core/notification_import/purchase_parser.dart';
 
 BankNotification notification({
@@ -153,5 +154,84 @@ void main() {
     );
     expect(parser.parse(notification(packageName: 'com.outro')), isNull);
     expect(parser.parse(notification(text: 'Compra aprovada')), isNull);
+  });
+
+  group('Pix recebido', () {
+    test('vira rascunho de receita com o nome de quem enviou', () {
+      final draft = parser.parse(
+        notification(
+          packageName: 'com.itau',
+          title: 'Pix recebido',
+          text: 'Você recebeu R\$ 123,45 de Maria Exemplo, CPF XXX.000.000-XX.',
+        ),
+      )!;
+
+      expect(draft.isIncome, isTrue);
+      expect(draft.bank, Bank.itau);
+      expect(draft.amountCents, 12345);
+      expect(draft.description, 'Pix de Maria Exemplo');
+      expect(draft.date, DateTime(2026, 12, 21));
+    });
+
+    test('sem nome usa descrição genérica', () {
+      final draft = parser.parse(
+        notification(
+          packageName: 'com.itau',
+          title: 'Pix recebido',
+          text: 'Você recebeu R\$ 10,00.',
+        ),
+      )!;
+
+      expect(draft.description, 'Pix recebido Itaú');
+    });
+
+    test('ignora estorno e devolução de Pix', () {
+      expect(
+        parser.parse(
+          notification(
+            packageName: 'com.itau',
+            title: 'Pix recebido',
+            text: 'Estorno de R\$ 10,00 recebido de Loja Exemplo',
+          ),
+        ),
+        isNull,
+      );
+    });
+
+    test('Pix enviado que cita "recebeu" não vira receita', () {
+      final draft = parser.parse(
+        notification(
+          packageName: 'com.itau',
+          title: 'Pix enviado',
+          text: 'Você enviou R\$ 20,00 para Fulano, que recebeu em segundos.',
+        ),
+      );
+
+      expect(draft?.isIncome, isNot(true));
+    });
+
+    test('lê o nome em "recebeu um Pix de NOME"', () {
+      final draft = parser.parse(
+        notification(
+          packageName: 'com.itau',
+          title: 'Pix recebido',
+          text: 'Você recebeu um Pix de R\$ 8,00 de Ciclano Exemplo.',
+        ),
+      )!;
+
+      expect(draft.description, 'Pix de Ciclano Exemplo');
+    });
+
+    test('o rascunho de receita sobrevive ao JSON', () {
+      final draft = parser.parse(
+        notification(
+          packageName: 'com.itau',
+          title: 'Pix recebido',
+          text: 'Você recebeu R\$ 5,00 de Fulano Exemplo, CPF XXX.',
+        ),
+      )!;
+
+      expect(PurchaseDraft.fromJson(draft.toJson()), draft);
+    });
   });
 }

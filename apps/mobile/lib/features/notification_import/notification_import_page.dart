@@ -3,12 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendly_api/spendly_api.dart';
 
 import '../../app/ui/ui.dart';
-import '../../core/format/date_format.dart';
-import '../../core/format/money_format.dart';
 import '../../core/notification_import/bank.dart';
 import '../../core/notification_import/notification_import_service.dart';
 import '../../core/notification_import/purchase_draft.dart';
 import '../expenses/expense_form_page.dart';
+import '../incomes/income_form_page.dart';
+import 'draft_tile.dart';
 import 'notification_import_cubit.dart';
 
 class NotificationImportPage extends StatelessWidget {
@@ -41,11 +41,17 @@ class _NotificationImportView extends StatelessWidget {
 
   Future<void> _register(BuildContext context, PurchaseDraft draft) async {
     final cubit = context.read<NotificationImportCubit>();
-    final saved = await ExpenseFormPage.open(
-      context,
-      initialDate: draft.date.toDate(),
-      draft: draft,
-    );
+    final saved = draft.isIncome
+        ? await IncomeFormPage.open(
+            context,
+            initialDate: draft.date.toDate(),
+            draft: draft,
+          )
+        : await ExpenseFormPage.open(
+            context,
+            initialDate: draft.date.toDate(),
+            draft: draft,
+          );
     if (saved == true) {
       await cubit.dismiss(draft.id);
     }
@@ -72,7 +78,7 @@ class _NotificationImportView extends StatelessWidget {
                     const SizedBox(height: SpendlySpacing.lg),
                   ],
                   Text(
-                    'O Spendly lê as notificações de compra dos bancos que você '
+                    'O Spendly lê as notificações de compra e de Pix recebido dos bancos que você '
                     'escolher e cria rascunhos para você confirmar. Tudo fica '
                     'neste aparelho. Só funciona com o app aberto ou em segundo '
                     'plano, e só no Android.',
@@ -102,32 +108,18 @@ class _NotificationImportView extends StatelessWidget {
                   const SizedBox(height: SpendlySpacing.sm),
                   if (state.pending.isEmpty)
                     Text(
-                      'Nenhuma compra para revisar.',
+                      'Nada para revisar.',
                       style: textTheme.bodyMedium?.copyWith(
                         color: context.palette.textSecondary,
                       ),
                     )
                   else
                     for (final draft in state.pending)
-                      ListTile(
+                      DraftTile(
                         key: ValueKey(draft.id),
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(draft.description),
-                        subtitle: Text(
-                          '${draft.bank.label} · ${formatDate(draft.date.toDate())}',
-                        ),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(formatBrl(draft.amountCents)),
-                            IconButton(
-                              tooltip: 'Descartar',
-                              icon: const Icon(Icons.close),
-                              onPressed: () => cubit.dismiss(draft.id),
-                            ),
-                          ],
-                        ),
+                        draft: draft,
                         onTap: () => _register(context, draft),
+                        onDismiss: () => cubit.dismiss(draft.id),
                       ),
                 ],
               ),
