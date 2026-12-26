@@ -1,11 +1,12 @@
 import type { Goal, GoalContribution } from '@spendly/api-client'
-import { Archive, ArchiveRestore, ChevronDown, ChevronUp, Minus, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react'
+import { Archive, ArchiveRestore, ChevronDown, ChevronUp, Minus, Pencil, Plus, ShieldCheck, Trash2, TrendingUp } from 'lucide-react'
 import { useState } from 'react'
 import { Alert, Button, Card, DetailsModal, MoneyInput, TextInput } from '../../components/ui'
 import { formatDate, fromIsoDate, todayIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
 import { cn } from '../../lib/cn'
-import { formatCoverage, statusLabels } from './goalLabels'
+import { contributionKindLabels, formatCoverage, statusLabels } from './goalLabels'
+import { YieldLine } from './YieldPanel'
 import { GoalForm, type GoalFormValues } from './GoalForm'
 import type { GoalsActions } from './GoalsPage'
 import { useGoalsGateway } from './goalsGateway'
@@ -111,6 +112,13 @@ export function GoalCard({ goal, actions }: GoalCardProps) {
               )}
             </p>
           )}
+          <YieldLine
+            goal={goal}
+            actions={actions}
+            onChanged={() => {
+              setContributions(undefined)
+            }}
+          />
         </div>
         {editing && (
           <DetailsModal title="Editar meta" subtitle={goal.name} busy={actions.busy} onClose={() => setEditing(false)}>
@@ -267,6 +275,12 @@ function WithdrawalForm({ goal, actions, onDone, onCancel }: WithdrawalFormProps
   )
 }
 
+const kindClass: Record<GoalContribution['kind'], string> = {
+  DEPOSIT: 'bg-secondary text-secondary-foreground',
+  WITHDRAWAL: 'bg-muted text-muted-foreground',
+  YIELD: 'bg-success-soft text-success-text',
+}
+
 type ContributionListProps = {
   goal: Goal
   contributions: GoalContribution[]
@@ -282,14 +296,35 @@ function ContributionList({ goal, contributions, actions, onChange }: Contributi
       {contributions.map((item) => (
         <li key={item.id} className="flex items-center justify-between gap-3 py-2 text-sm">
           <span className="flex flex-col">
-            <span className="font-medium">
-              {item.amountCents < 0 ? `Retirada de ${formatBrl(-item.amountCents)}` : formatBrl(item.amountCents)}
+            <span className="flex items-center gap-2 font-medium">
+              {formatBrl(Math.abs(item.amountCents))}
+              <span className={cn('rounded-full px-2 py-0.5 text-xs font-medium', kindClass[item.kind])}>
+                {contributionKindLabels[item.kind]}
+              </span>
             </span>
             <span className="text-muted-foreground">
               {formatDate(item.date)} · {item.registeredByName}
               {item.note ? ` · ${item.note}` : ''}
             </span>
           </span>
+          <span className="flex items-center">
+          {goal.emergencyReserve && item.kind === 'DEPOSIT' && (
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-label={`Marcar ${formatBrl(item.amountCents)} como rendimento`}
+              title="Marcar como rendimento"
+              disabled={actions.busy}
+              onClick={() =>
+                actions.run(
+                  async () => onChange((await gateway.setContributionKind(goal.id, item.id, { kind: 'YIELD' })).contributions),
+                  'Movimentação marcada como rendimento.',
+                )
+              }
+            >
+              <TrendingUp aria-hidden="true" />
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="sm"
@@ -301,6 +336,7 @@ function ContributionList({ goal, contributions, actions, onChange }: Contributi
           >
             <Trash2 aria-hidden="true" />
           </Button>
+          </span>
         </li>
       ))}
     </ul>
