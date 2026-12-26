@@ -393,10 +393,9 @@ class GoalTest(
         insertRates(deposit.minusDays(5), previous.atEndOfMonth())
         val before = balance(previous.toString())
 
-        runJob(previous.toString()).andExpect {
-            status { isOk() }
-            jsonPath("$.posted") { value(1) }
-        }
+        val first = runJob(previous.toString()).andReturn().response
+        org.junit.jupiter.api.Assertions.assertEquals(200, first.status, first.contentAsString)
+        org.junit.jupiter.api.Assertions.assertTrue(first.contentAsString.contains("\"posted\":1"), first.contentAsString)
         runJob(previous.toString()).andExpect { jsonPath("$.posted") { value(0) } }
 
         mvc.get("/v1/goals/$id") { with(asUser(gildo)) }.andExpect {
@@ -516,7 +515,7 @@ class GoalTest(
     }
 
     private fun runJob(month: String): ResultActionsDsl =
-        mvc.post("/internal/jobs/reserve-yield?month=$month") { header("X-Job-Token", "token-de-teste") }.andDo { print() }
+        mvc.post("/internal/jobs/reserve-yield?month=$month") { header("X-Job-Token", "token-de-teste") }
 
     private fun insertRates(from: LocalDate, to: LocalDate) {
         jdbc.update(
