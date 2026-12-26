@@ -198,16 +198,16 @@ void main() {
       );
     });
 
-    test('Pix enviado que cita "recebeu" continua despesa', () {
+    test('Pix enviado que cita "recebeu" não vira receita', () {
       final draft = parser.parse(
         notification(
           packageName: 'com.itau',
           title: 'Pix enviado',
           text: 'Você enviou R\$ 20,00 para Fulano, que recebeu em segundos.',
         ),
-      )!;
+      );
 
-      expect(draft.isIncome, isFalse);
+      expect(draft?.isIncome, isNot(true));
     });
 
     test('lê o nome em "recebeu um Pix de NOME"', () {

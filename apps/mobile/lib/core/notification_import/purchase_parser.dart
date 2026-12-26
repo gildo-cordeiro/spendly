@@ -102,7 +102,11 @@ class PurchaseParser {
       return null;
     }
     final rawName = _pixSender
-        .firstMatch(notification.text.replaceAll(_amount, ''))
+        .firstMatch(
+          notification.text
+              .replaceAll(_amount, '')
+              .replaceAll(RegExp(r'\bde\s+(?=de\b)', caseSensitive: false), ''),
+        )
         ?.group(1);
     final name = rawName == null ? null : _cleanName(rawName);
     return PurchaseDraft(
