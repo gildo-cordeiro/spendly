@@ -41,6 +41,10 @@ base da tela. Vale para qualquer aparelho, inclusive os da Jenny e do Gildo.
 - Botão fixo no rodapé também vai dentro do `SafeArea`; FAB não pode cobrir o último item
   (reserve espaço no fim da lista).
 - Abas da `HomeShell` já têm a barra tratada pela `NavigationBar`; não duplique.
+- Fonte ampliada e telas estreitas (ex.: Poco X6 com letra grande): valores em dinheiro ficam em
+  uma linha (`FittedBox(fit: BoxFit.scaleDown)`, `maxLines: 1`) para o "R$" não quebrar do número;
+  rótulos da barra de baixo limitam a escala do texto (`MediaQuery.withClampedTextScaling`) para
+  que os quatro nomes tenham o mesmo tamanho e caibam.
 - Teste conteúdo longo com fonte grande (`textScaler`) e tela baixa, e confira o fim da rolagem.
 
 ## O app não calcula regra financeira

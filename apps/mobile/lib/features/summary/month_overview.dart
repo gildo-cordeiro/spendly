@@ -270,11 +270,16 @@ class _FigureCard extends StatelessWidget {
           children: [
             Text(label, style: textTheme.labelMedium?.copyWith(color: muted)),
             const SizedBox(height: SpendlySpacing.sm),
-            Text(
-              value,
-              style: textTheme.titleLarge?.copyWith(
-                color: color,
-                fontWeight: FontWeight.w700,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                value,
+                maxLines: 1,
+                style: textTheme.titleLarge?.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             if (hint != null)

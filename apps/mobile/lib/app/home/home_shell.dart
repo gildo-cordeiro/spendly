@@ -262,19 +262,22 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             ),
           ],
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _destination.index,
-          onDestinationSelected: (index) =>
-              setState(() => _destination = HomeDestination.values[index]),
-          destinations: [
-            for (final destination in HomeDestination.values)
-              NavigationDestination(
-                icon: Icon(destination.icon),
-                selectedIcon: Icon(destination.selectedIcon),
-                label: destination.label,
-                tooltip: destination.title,
-              ),
-          ],
+        bottomNavigationBar: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.1,
+          child: NavigationBar(
+            selectedIndex: _destination.index,
+            onDestinationSelected: (index) =>
+                setState(() => _destination = HomeDestination.values[index]),
+            destinations: [
+              for (final destination in HomeDestination.values)
+                NavigationDestination(
+                  icon: Icon(destination.icon),
+                  selectedIcon: Icon(destination.selectedIcon),
+                  label: destination.label,
+                  tooltip: destination.title,
+                ),
+            ],
+          ),
         ),
       ),
     );
