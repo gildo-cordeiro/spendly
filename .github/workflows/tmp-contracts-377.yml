@@ -23,7 +23,7 @@ jobs:
       - name: Build e testes da API
         working-directory: apps/api
         run: |
-          for attempt in 1 2 3; do ./gradlew build && exit 0; sleep 60; done; exit 1
+          ./gradlew build
       - name: Gerar clientes
         run: |
           for attempt in 1 2 3; do ./packages/api-contracts/generate.sh && exit 0; sleep 60; done; exit 1
