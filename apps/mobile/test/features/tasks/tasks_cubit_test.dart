@@ -76,6 +76,31 @@ void main() {
   );
 
   blocTest<TasksCubit, TasksState>(
+    'receita fixa de um mês futuro aparece no dia dela',
+    setUp: () {
+      api.on(list, (_) => (200, <Object>[]));
+      api.on(
+        'GET /v1/incomes',
+        (request) => (
+          200,
+          request.queryParameters['month'] == '2027-01'
+              ? [
+                  {...incomeJson('i3', '2027-01-05'), 'recurring': true},
+                  incomeJson('i4', '2027-01-20'),
+                ]
+              : <Object>[],
+        ),
+      );
+    },
+    build: () => TasksCubit(repository, () => DateTime(2027, 1, 5, 9)),
+    act: (cubit) => cubit.load(),
+    verify: (cubit) {
+      expect(cubit.state.incomes, hasLength(1));
+      expect(cubit.state.incomes.single.recurring, isTrue);
+    },
+  );
+
+  blocTest<TasksCubit, TasksState>(
     'sem rede mostra o erro',
     setUp: () => api.offline(list),
     build: () => TasksCubit(repository, morning),
