@@ -76,51 +76,54 @@ class PlanningView extends StatelessWidget {
       appBar: embedded
           ? null
           : AppBar(title: Text('Planejamento de ${state.month.label}')),
-      body: RefreshIndicator(
-        onRefresh: cubit.load,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            SpendlySpacing.lg,
-            SpendlySpacing.lg,
-            SpendlySpacing.lg,
-            SpendlySpacing.xxl * 3,
-          ),
-          children: [
-            if (state.status == PlanningStatus.loading || state.busy)
-              const Padding(
-                padding: EdgeInsets.only(bottom: SpendlySpacing.md),
-                child: LinearProgressIndicator(
-                  semanticsLabel: 'Carregando planejamento',
+      body: SafeArea(
+        top: false,
+        child: RefreshIndicator(
+          onRefresh: cubit.load,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              SpendlySpacing.lg,
+              SpendlySpacing.lg,
+              SpendlySpacing.lg,
+              SpendlySpacing.xxl * 3,
+            ),
+            children: [
+              if (state.status == PlanningStatus.loading || state.busy)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: SpendlySpacing.md),
+                  child: LinearProgressIndicator(
+                    semanticsLabel: 'Carregando planejamento',
+                  ),
                 ),
-              ),
-            if (state.message != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: SpendlySpacing.md),
-                child: state.error
-                    ? FormAlert(state.message!)
-                    : Text(
-                        state.message!,
-                        style: TextStyle(color: context.palette.success),
-                      ),
-              ),
-            if (state.status == PlanningStatus.failed && state.revision == 0)
-              TextButton(
-                onPressed: cubit.load,
-                child: const Text('Tentar de novo'),
-              ),
-            if (loaded && state.revision > 0) ...[
-              _PlanSection(
-                key: ValueKey('plan-${state.revision}'),
-                state: state,
-              ),
-              const SizedBox(height: SpendlySpacing.lg),
-              if (state.forecast != null) ...[
-                ForecastSection(forecast: state.forecast!),
+              if (state.message != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: SpendlySpacing.md),
+                  child: state.error
+                      ? FormAlert(state.message!)
+                      : Text(
+                          state.message!,
+                          style: TextStyle(color: context.palette.success),
+                        ),
+                ),
+              if (state.status == PlanningStatus.failed && state.revision == 0)
+                TextButton(
+                  onPressed: cubit.load,
+                  child: const Text('Tentar de novo'),
+                ),
+              if (loaded && state.revision > 0) ...[
+                _PlanSection(
+                  key: ValueKey('plan-${state.revision}'),
+                  state: state,
+                ),
                 const SizedBox(height: SpendlySpacing.lg),
+                if (state.forecast != null) ...[
+                  ForecastSection(forecast: state.forecast!),
+                  const SizedBox(height: SpendlySpacing.lg),
+                ],
+                _IncomeSection(state: state),
               ],
-              _IncomeSection(state: state),
             ],
-          ],
+          ),
         ),
       ),
     );

@@ -29,6 +29,20 @@ em `docs/architecture.md`; comandos em `docs/development.md`.
   `lib/core/` (API, datas, formatação) e `lib/features/<feature>/` (telas). Não reorganize o
   que existe sem motivo.
 
+## Aparelhos Android (barra de navegação, gestos e fontes)
+
+O Android desenha o app de borda a borda: a barra de 3 botões ou a de gestos cobre o que ficar na
+base da tela. Vale para qualquer aparelho, inclusive os da Jenny e do Gildo.
+
+- Tela empilhada (Scaffold sem `bottomNavigationBar`): o `body` fica em `SafeArea(top: false)`.
+  `ListView` com `padding` explícito não soma a barra sozinho.
+- Folha (`showModalBottomSheet`): o conteúdo fica em `SafeArea`, principalmente com
+  `isScrollControlled: true` e botão no fim. `useSafeArea` só trata o topo.
+- Botão fixo no rodapé também vai dentro do `SafeArea`; FAB não pode cobrir o último item
+  (reserve espaço no fim da lista).
+- Abas da `HomeShell` já têm a barra tratada pela `NavigationBar`; não duplique.
+- Teste conteúdo longo com fonte grande (`textScaler`) e tela baixa, e confira o fim da rolagem.
+
 ## O app não calcula regra financeira
 
 Totais, 50/30/20, distribuição de parcelas, saldo e indicadores vêm prontos da API. O app só
