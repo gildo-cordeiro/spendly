@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendly_api/spendly_api.dart';
 
 import '../../app/ui/ui.dart';
+import '../../core/api/api_failure.dart';
 import '../../core/date/reference_month.dart';
 import '../../core/expenses/expense_repository.dart';
 import '../../core/format/date_format.dart';
@@ -12,6 +13,7 @@ import '../../core/format/money_format.dart';
 import '../expenses/category_picker.dart';
 import '../expenses/expense_actions.dart';
 import '../expenses/expense_labels.dart';
+import '../incomes/income_details_sheet.dart';
 import '../incomes/income_form_page.dart';
 import 'tasks_cubit.dart';
 
@@ -80,7 +82,50 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
     super.dispose();
   }
 
+  Future<String?> _incomeCategoryName(Income income) async {
+    final id = income.categoryId;
+    if (id == null) {
+      return null;
+    }
+    try {
+      final categories = await context.read<ExpenseRepository>().listCategories(
+        includeArchived: true,
+        kind: CategoryKind.income,
+      );
+      return categories
+          .where((category) => category.id == id)
+          .firstOrNull
+          ?.name;
+    } on ApiFailure {
+      return null;
+    }
+  }
+
   Future<void> _openIncome(Income income) async {
+    final categoryName = await _incomeCategoryName(income);
+    if (!mounted) {
+      return;
+    }
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) => IncomeDetailsSheet(
+        income: income,
+        categoryName: categoryName,
+        onEdit: () {
+          Navigator.of(sheetContext).pop();
+          _editIncome(income);
+        },
+        onDelete: () {
+          Navigator.of(sheetContext).pop();
+          _confirmDeleteIncome(income);
+        },
+      ),
+    );
+  }
+
+  Future<void> _editIncome(Income income) async {
     final saved = await IncomeFormPage.open(
       context,
       initialDate: income.date,
@@ -88,6 +133,39 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
     );
     if (saved == true && mounted) {
       showMessage('Receita salva.');
+    }
+  }
+
+  Future<void> _confirmDeleteIncome(Income income) async {
+    final repository = context.read<ExpenseRepository>();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('Excluir ${income.description}?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Excluir receita'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) {
+      return;
+    }
+    try {
+      await repository.deleteIncome(income.id);
+      if (mounted) {
+        showMessage('Receita excluída.');
+      }
+    } on ApiFailure catch (failure) {
+      if (mounted) {
+        showMessage(failure.message);
+      }
     }
   }
 

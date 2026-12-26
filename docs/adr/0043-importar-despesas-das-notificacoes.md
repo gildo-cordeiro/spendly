@@ -30,7 +30,7 @@ Registrar cada compra à mão é o maior atrito do app (issue #223). Os bancos j
   valor e data); a receita só existe depois de confirmada. Estorno, reembolso, devolução e cashback seguem ignorados, e
   entradas sem a palavra "Pix" (transferência recebida, depósito) também.
   Depois de confirmada, a receita aparece na aba Tarefas, no dia da data dela, em verde com "+" e sem status de pagar;
-  receitas lançadas à mão aparecem do mesmo jeito. O app lê `GET /v1/incomes` do mês do dia e dos vizinhos (o mês de
+  receitas lançadas à mão aparecem do mesmo jeito. Tocar numa receita abre a folha de detalhes (valor, categoria, data, mês de referência, se é fixa) com Editar e Excluir; a receita não guarda quem registrou nem pode ser movida entre Pessoal e Casal, então esses itens ficam de fora. O app lê `GET /v1/incomes` do mês do dia e dos vizinhos (o mês de
   referência pode diferir do mês da data) e filtra pela data; não há mudança na API. Os textos reais de cada banco ainda precisam ser confirmados.
 
 ## Consequências

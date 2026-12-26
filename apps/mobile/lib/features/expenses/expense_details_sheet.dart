@@ -52,20 +52,20 @@ class ExpenseDetailsSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: SpendlySpacing.lg),
-            _DetailRow('Categoria', expense.category.name),
-            _DetailRow(
+            DetailRow('Categoria', expense.category.name),
+            DetailRow(
               'Forma de pagamento',
               paymentMethodLabels[expense.paymentMethod.name] ??
                   expense.paymentMethod.name,
             ),
             if (expense.card case final card?)
-              _DetailRow(
+              DetailRow(
                 'Cartão',
                 cardLabel(card),
                 leadingColor: cardColor(card.color),
               ),
-            _DetailRow('Data da compra', formatDate(expense.date)),
-            _DetailRow('Registrada por', expense.registeredBy.name),
+            DetailRow('Data da compra', formatDate(expense.date)),
+            DetailRow('Registrada por', expense.registeredBy.name),
             if (expense.note case final note?) ...[
               const SizedBox(height: SpendlySpacing.md),
               Container(
@@ -126,8 +126,8 @@ class ExpenseDetailsSheet extends StatelessWidget {
   }
 }
 
-class _DetailRow extends StatelessWidget {
-  const _DetailRow(this.label, this.value, {this.leadingColor});
+class DetailRow extends StatelessWidget {
+  const DetailRow(this.label, this.value, {this.leadingColor, super.key});
 
   final String label;
   final String value;
