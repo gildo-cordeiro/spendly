@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:spendly_api/spendly_api.dart';
 
 import '../../core/api/api_failure.dart';
+import '../../core/date/reference_month.dart';
 import '../../core/expenses/expense_repository.dart';
 import '../auth/safe_emit.dart';
 
@@ -16,6 +17,7 @@ final class TasksState extends Equatable {
     Date? today,
     this.status = TasksStatus.loading,
     this.expenses = const [],
+    this.incomes = const [],
     this.message,
     // ignore: prefer_initializing_formals, o campo é privado para o getter.
   }) : _today = today;
@@ -24,6 +26,7 @@ final class TasksState extends Equatable {
   final Date? _today;
   final TasksStatus status;
   final List<MonthlyExpense> expenses;
+  final List<Income> incomes;
   final String? message;
 
   Date get today => _today ?? day;
@@ -31,7 +34,7 @@ final class TasksState extends Equatable {
   bool get isToday => day == today;
 
   @override
-  List<Object?> get props => [day, today, status, expenses, message];
+  List<Object?> get props => [day, today, status, expenses, incomes, message];
 }
 
 /// Tarefas de um dia, aberto sempre em hoje: a API devolve as parcelas que
@@ -70,14 +73,38 @@ class TasksCubit extends Cubit<TasksState> with SafeEmit<TasksState> {
 
   Future<void> _show(Date day) => _load(day, _now().toDate());
 
+  /// A receita pertence a um mês de referência que pode diferir do mês da data,
+  /// então olha o mês do dia e os vizinhos e filtra pela data.
+  Future<List<Income>> _incomesOf(Date day) async {
+    final month = ReferenceMonth.fromDate(day.toDateTime());
+    try {
+      final lists = await Future.wait([
+        _repository.listIncomes(month.previous),
+        _repository.listIncomes(month),
+        _repository.listIncomes(month.next),
+      ]);
+      final byId = {
+        for (final income in lists.expand((list) => list))
+          if (income.date == day) income.id: income,
+      };
+      return byId.values.toList();
+    } on ApiFailure {
+      return const [];
+    }
+  }
+
   Date _shifted(Date day, int days) =>
       DateTime(day.year, day.month, day.day + days).toDate();
 
   Future<void> _load(Date day, Date today) async {
     final kept = day == state.day ? state.expenses : <MonthlyExpense>[];
-    safeEmit(TasksState(day: day, today: today, expenses: kept));
+    final keptIncomes = day == state.day ? state.incomes : <Income>[];
+    safeEmit(
+      TasksState(day: day, today: today, expenses: kept, incomes: keptIncomes),
+    );
     try {
       final expenses = await _repository.listDay(day);
+      final incomes = await _incomesOf(day);
       if (state.day == day) {
         safeEmit(
           TasksState(
@@ -85,6 +112,7 @@ class TasksCubit extends Cubit<TasksState> with SafeEmit<TasksState> {
             today: today,
             status: TasksStatus.loaded,
             expenses: expenses,
+            incomes: incomes,
           ),
         );
       }
@@ -96,6 +124,7 @@ class TasksCubit extends Cubit<TasksState> with SafeEmit<TasksState> {
             today: today,
             status: TasksStatus.failed,
             expenses: kept,
+            incomes: keptIncomes,
             message: failure.message,
           ),
         );

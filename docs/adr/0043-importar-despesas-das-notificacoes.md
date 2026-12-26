@@ -28,7 +28,10 @@ Registrar cada compra à mão é o maior atrito do app (issue #223). Os bancos j
 - Exceção (issue #367): "Pix recebido" / "Você recebeu R$ X de NOME" vira rascunho de **receita** (`isIncome`), listado em
   "Para revisar" com o valor em verde e "+". Ao tocar, abre o formulário de receita preenchido (descrição "Pix de NOME",
   valor e data); a receita só existe depois de confirmada. Estorno, reembolso, devolução e cashback seguem ignorados, e
-  entradas sem a palavra "Pix" (transferência recebida, depósito) também. Os textos reais de cada banco ainda precisam ser confirmados.
+  entradas sem a palavra "Pix" (transferência recebida, depósito) também.
+  Depois de confirmada, a receita aparece na aba Tarefas, no dia da data dela, em verde com "+" e sem status de pagar;
+  receitas lançadas à mão aparecem do mesmo jeito. O app lê `GET /v1/incomes` do mês do dia e dos vizinhos (o mês de
+  referência pode diferir do mês da data) e filtra pela data; não há mudança na API. Os textos reais de cada banco ainda precisam ser confirmados.
 
 ## Consequências
 

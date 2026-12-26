@@ -12,6 +12,16 @@ const expenseId = 'e0000000-0000-4000-8000-000000000001';
 const remove = 'DELETE /v1/expenses/$expenseId';
 final today = Date(2026, 12, 10);
 
+Map<String, Object?> incomeJson(String id, String date) => {
+  'id': '10000000-0000-4000-8000-00000000000${id.substring(1)}',
+  'description': 'Pix de Maria Exemplo $id',
+  'amountCents': 15500,
+  'date': date,
+  'referenceMonth': date.substring(0, 7),
+  'recurring': false,
+  'createdAt': '2026-12-10T09:00:00Z',
+};
+
 DateTime morning() => DateTime(2026, 12, 10, 9);
 
 void main() {
@@ -42,6 +52,26 @@ void main() {
     verify: (_) => expect(
       api.requestsTo(list).single.queryParameters['date'],
       '2026-12-10',
+    ),
+  );
+
+  blocTest<TasksCubit, TasksState>(
+    'traz as receitas da data do dia e ignora as de outros dias',
+    setUp: () {
+      api.on(list, (_) => (200, <Object>[]));
+      api.on(
+        'GET /v1/incomes',
+        (_) => (
+          200,
+          [incomeJson('i1', '2026-12-10'), incomeJson('i2', '2026-12-09')],
+        ),
+      );
+    },
+    build: () => TasksCubit(repository, morning),
+    act: (cubit) => cubit.load(),
+    verify: (cubit) => expect(
+      cubit.state.incomes.map((income) => income.description),
+      ['Pix de Maria Exemplo i1'],
     ),
   );
 

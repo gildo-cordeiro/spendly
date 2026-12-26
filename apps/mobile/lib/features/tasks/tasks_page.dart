@@ -12,6 +12,7 @@ import '../../core/format/money_format.dart';
 import '../expenses/category_picker.dart';
 import '../expenses/expense_actions.dart';
 import '../expenses/expense_labels.dart';
+import '../incomes/income_form_page.dart';
 import 'tasks_cubit.dart';
 
 class TasksPage extends StatelessWidget {
@@ -79,6 +80,17 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
     super.dispose();
   }
 
+  Future<void> _openIncome(Income income) async {
+    final saved = await IncomeFormPage.open(
+      context,
+      initialDate: income.date,
+      income: income,
+    );
+    if (saved == true && mounted) {
+      showMessage('Receita salva.');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = context.watch<TasksCubit>().state;
@@ -112,7 +124,7 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
                   child: KeyedSubtree(
                     key: ValueKey(
                       '${state.day}-'
-                      '${state.expenses.isEmpty ? state.status : 'list'}',
+                      '${state.expenses.isEmpty && state.incomes.isEmpty ? state.status : 'list'}',
                     ),
                     child: _buildBody(state),
                   ),
@@ -127,7 +139,7 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
 
   Widget _buildBody(TasksState state) {
     final expenses = state.expenses;
-    if (expenses.isEmpty) {
+    if (expenses.isEmpty && state.incomes.isEmpty) {
       return CustomScrollView(
         slivers: [
           SliverFillRemaining(
@@ -188,6 +200,11 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
           Padding(
             padding: const EdgeInsets.only(bottom: SpendlySpacing.md),
             child: FormAlert(state.message!),
+          ),
+        for (final income in state.incomes)
+          Padding(
+            padding: const EdgeInsets.only(bottom: SpendlySpacing.sm),
+            child: IncomeTile(income: income, onTap: () => _openIncome(income)),
           ),
         for (final item in expenses)
           Padding(
@@ -320,6 +337,63 @@ class _LoadError extends StatelessWidget {
           onPressed: onRetry,
         ),
       ],
+    );
+  }
+}
+
+class IncomeTile extends StatelessWidget {
+  const IncomeTile({required this.income, required this.onTap, super.key});
+
+  final Income income;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final palette = context.palette;
+    return MergeSemantics(
+      child: SpendlyCard(
+        onTap: onTap,
+        padding: const EdgeInsets.all(SpendlySpacing.md),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: palette.success.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(Icons.add, color: palette.success),
+            ),
+            const SizedBox(width: SpendlySpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    income.description,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.titleMedium,
+                  ),
+                  Text(
+                    income.recurring ? 'Receita fixa' : 'Receita',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: palette.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: SpendlySpacing.sm),
+            Text(
+              '+ ${formatBrl(income.amountCents)}',
+              style: textTheme.titleMedium?.copyWith(color: palette.success),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
