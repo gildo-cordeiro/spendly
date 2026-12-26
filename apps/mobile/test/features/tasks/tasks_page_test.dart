@@ -212,7 +212,7 @@ void main() {
 
     expect(find.text('Vence hoje'), findsOneWidget);
     expect(find.text('Alimentação · Pix · compra 01/12'), findsOneWidget);
-    expect(find.text('1 despesa'), findsOneWidget);
+    expect(find.text('1 item'), findsOneWidget);
   });
 
   testWidgets('sem despesas hoje mostra o estado vazio', (tester) async {

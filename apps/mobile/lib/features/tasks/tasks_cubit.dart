@@ -18,6 +18,7 @@ final class TasksState extends Equatable {
     this.status = TasksStatus.loading,
     this.expenses = const [],
     this.incomes = const [],
+    this.invoices = const [],
     this.message,
     // ignore: prefer_initializing_formals, o campo é privado para o getter.
   }) : _today = today;
@@ -27,14 +28,70 @@ final class TasksState extends Equatable {
   final TasksStatus status;
   final List<MonthlyExpense> expenses;
   final List<Income> incomes;
+  final List<CardInvoiceSummary> invoices;
   final String? message;
 
   Date get today => _today ?? day;
 
   bool get isToday => day == today;
 
+  /// Faturas que vencem no dia e têm compras nele, uma linha por cartão.
+  List<DayInvoice> get dayInvoices => [
+    for (final invoice in invoices)
+      if (_purchasesOf(invoice) case final purchases when purchases.isNotEmpty)
+        DayInvoice(
+          summary: invoice,
+          card: purchases.first.expense.card!,
+          purchases: purchases,
+        ),
+  ];
+
+  /// Despesas que não entram em nenhuma fatura do dia.
+  List<MonthlyExpense> get looseExpenses {
+    final grouped = {for (final invoice in dayInvoices) ...invoice.purchases};
+    return [
+      for (final item in expenses)
+        if (!grouped.contains(item)) item,
+    ];
+  }
+
+  int get entryCount =>
+      incomes.length + dayInvoices.length + looseExpenses.length;
+
+  List<MonthlyExpense> _purchasesOf(CardInvoiceSummary invoice) => [
+    for (final item in expenses)
+      if (item.expense.card?.id == invoice.cardId &&
+          item.installment.dueDate == day)
+        item,
+  ];
+
   @override
-  List<Object?> get props => [day, today, status, expenses, incomes, message];
+  List<Object?> get props => [
+    day,
+    today,
+    status,
+    expenses,
+    incomes,
+    invoices,
+    message,
+  ];
+}
+
+final class DayInvoice extends Equatable {
+  const DayInvoice({
+    required this.summary,
+    required this.card,
+    required this.purchases,
+  });
+
+  final CardInvoiceSummary summary;
+  final Card card;
+  final List<MonthlyExpense> purchases;
+
+  bool get paid => summary.paid;
+
+  @override
+  List<Object?> get props => [summary, card, purchases];
 }
 
 /// Tarefas de um dia, aberto sempre em hoje: a API devolve as parcelas que
@@ -93,18 +150,56 @@ class TasksCubit extends Cubit<TasksState> with SafeEmit<TasksState> {
     }
   }
 
+  Future<List<CardInvoiceSummary>> _invoicesOf(Date day) async {
+    try {
+      final invoices = await _repository.listCardInvoices();
+      return [
+        for (final invoice in invoices)
+          if (invoice.dueDate == day) invoice,
+      ];
+    } on ApiFailure {
+      return const [];
+    }
+  }
+
+  Future<String> setInvoicePaid(
+    DayInvoice invoice, {
+    required bool paid,
+  }) async {
+    final month = ReferenceMonth.parse(invoice.summary.month);
+    try {
+      await _repository.setCardInvoicePaid(invoice.card.id, month, paid: paid);
+      final label = '${month.label} do cartão ${invoice.card.name}';
+      return paid
+          ? 'Fatura de $label marcada como paga.'
+          : 'Pagamento da fatura de $label desfeito.';
+    } on ApiFailure catch (failure) {
+      return failure.message;
+    }
+  }
+
   Date _shifted(Date day, int days) =>
       DateTime(day.year, day.month, day.day + days).toDate();
 
   Future<void> _load(Date day, Date today) async {
     final kept = day == state.day ? state.expenses : <MonthlyExpense>[];
     final keptIncomes = day == state.day ? state.incomes : <Income>[];
+    final keptInvoices = day == state.day
+        ? state.invoices
+        : <CardInvoiceSummary>[];
     safeEmit(
-      TasksState(day: day, today: today, expenses: kept, incomes: keptIncomes),
+      TasksState(
+        day: day,
+        today: today,
+        expenses: kept,
+        incomes: keptIncomes,
+        invoices: keptInvoices,
+      ),
     );
     try {
       final expenses = await _repository.listDay(day);
       final incomes = await _incomesOf(day);
+      final invoices = await _invoicesOf(day);
       if (state.day == day) {
         safeEmit(
           TasksState(
@@ -113,6 +208,7 @@ class TasksCubit extends Cubit<TasksState> with SafeEmit<TasksState> {
             status: TasksStatus.loaded,
             expenses: expenses,
             incomes: incomes,
+            invoices: invoices,
           ),
         );
       }
@@ -125,6 +221,7 @@ class TasksCubit extends Cubit<TasksState> with SafeEmit<TasksState> {
             status: TasksStatus.failed,
             expenses: kept,
             incomes: keptIncomes,
+            invoices: keptInvoices,
             message: failure.message,
           ),
         );
