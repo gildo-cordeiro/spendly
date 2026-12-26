@@ -9,6 +9,7 @@ import '../../core/format/money_format.dart';
 import 'goal_detail_cubit.dart';
 import 'goal_form_page.dart';
 import 'goal_progress.dart';
+import 'goal_transfer_sheet.dart';
 
 class GoalPage extends StatelessWidget {
   const GoalPage({required this.goal, super.key});
@@ -73,10 +74,10 @@ class _GoalViewState extends State<GoalView> {
 
   Future<void> _withdraw(Goal goal) async {
     final cubit = context.read<GoalDetailCubit>();
-    final result = await showModalBottomSheet<_Withdrawal>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => _WithdrawalSheet(goal: goal),
+    final result = await GoalTransferSheet.show(
+      context,
+      goal: goal,
+      withdrawal: true,
     );
     if (result != null) {
       await cubit.withdraw(result.cents, result.date, result.note);
@@ -254,105 +255,6 @@ class _GoalViewState extends State<GoalView> {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _Withdrawal {
-  const _Withdrawal(this.cents, this.date, this.note);
-
-  final int cents;
-  final Date date;
-  final String? note;
-}
-
-class _WithdrawalSheet extends StatefulWidget {
-  const _WithdrawalSheet({required this.goal});
-
-  final Goal goal;
-
-  @override
-  State<_WithdrawalSheet> createState() => _WithdrawalSheetState();
-}
-
-class _WithdrawalSheetState extends State<_WithdrawalSheet> {
-  final _note = TextEditingController();
-  int? _cents;
-  Date _date = DateTime.now().toDate();
-
-  @override
-  void dispose() {
-    _note.dispose();
-    super.dispose();
-  }
-
-  Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _date.toDateTime(),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100, 12, 31),
-      helpText: 'Data da retirada',
-    );
-    if (picked != null && mounted) {
-      setState(() => _date = picked.toDate());
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final cents = _cents;
-    final valid = cents != null && cents > 0 && cents <= widget.goal.savedCents;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        SpendlySpacing.lg,
-        SpendlySpacing.lg,
-        SpendlySpacing.lg,
-        MediaQuery.of(context).viewInsets.bottom + SpendlySpacing.lg,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Retirar de ${widget.goal.name}',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: SpendlySpacing.xs),
-          Text(
-            'É uma transferência: o valor volta para o saldo do mês e não '
-            'conta como receita. Guardado: '
-            '${formatBrl(widget.goal.savedCents)}.',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          const SizedBox(height: SpendlySpacing.md),
-          MoneyField(
-            label: 'Valor a retirar',
-            onChanged: (value) => setState(() => _cents = value),
-          ),
-          const SizedBox(height: SpendlySpacing.sm),
-          OutlinedButton.icon(
-            onPressed: _pickDate,
-            icon: const Icon(Icons.event_outlined),
-            label: Text('Data: ${formatDate(_date)}'),
-          ),
-          const SizedBox(height: SpendlySpacing.sm),
-          SpendlyTextField(label: 'Motivo (opcional)', controller: _note),
-          const SizedBox(height: SpendlySpacing.md),
-          SpendlyButton(
-            label: 'Retirar',
-            expand: true,
-            onPressed: valid
-                ? () {
-                    final note = _note.text.trim();
-                    Navigator.of(context).pop(
-                      _Withdrawal(cents, _date, note.isEmpty ? null : note),
-                    );
-                  }
-                : null,
-          ),
-        ],
       ),
     );
   }

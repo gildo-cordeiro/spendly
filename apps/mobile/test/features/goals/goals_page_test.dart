@@ -113,7 +113,7 @@ void main() {
 
     await tester.enterText(find.byType(TextFormField), '5000');
     await tester.pump();
-    await tester.tap(find.text('Guardar'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Guardar'));
     await tester.pumpAndSettle();
 
     final body = api
@@ -127,6 +127,47 @@ void main() {
     );
   });
 
+  testWidgets('guarda e retira direto do cartão da lista', (tester) async {
+    api
+      ..on(
+        'POST /v1/goals/$goalId/contributions',
+        (_) => (201, goalDetailJson()),
+      )
+      ..on(
+        'POST /v1/goals/$goalId/withdrawals',
+        (_) => (201, goalDetailJson()),
+      );
+    await pumpPage(tester);
+
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Guardar').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Valor a guardar'),
+      '5000',
+    );
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Guardar'));
+    await tester.pumpAndSettle();
+    expect(
+      api.requestsTo('POST /v1/goals/$goalId/contributions').single.data,
+      containsPair('amountCents', 5000),
+    );
+
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Retirar').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Valor a retirar'),
+      '8000',
+    );
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Retirar'));
+    await tester.pumpAndSettle();
+    expect(
+      api.requestsTo('POST /v1/goals/$goalId/withdrawals').single.data,
+      containsPair('amountCents', 8000),
+    );
+  });
+
   testWidgets('retira dinheiro da meta com motivo', (tester) async {
     api.on(
       'POST /v1/goals/$goalId/withdrawals',
@@ -136,7 +177,7 @@ void main() {
 
     await tester.tap(find.text('Viagem'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Retirar'));
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Retirar').last);
     await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Valor a retirar'),
