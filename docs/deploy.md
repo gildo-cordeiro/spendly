@@ -11,7 +11,7 @@ workflow manualmente (**Actions → Run workflow**) na `main`. Depois de cadastr
 | `web.yml` | `apps/web/**` | lint, typecheck, testes, build | Deploy no Cloudflare Pages (site e proxy `/v1` em `functions/`; `API_ORIGIN` vem de `API_BASE_URL` e vai para o `wrangler.toml` no deploy, não pelo painel) |
 | `mobile.yml` | `apps/mobile/**` | analyze, formatação, testes | APK assinado com a chave fixa, como artefato do workflow, só após o merge na `main` (o PR roda só formatação, analyze e testes) |
 | `supabase-keepalive.yml` | agenda (a cada 3 dias) ou manual | — | `GET /health` da API |
-| `reserve-yield.yml` | agenda (dias 3 a 10, 09:30 em Fortaleza) ou manual | — | `POST /internal/jobs/reserve-yield` da API, que lança o rendimento do mês anterior nas reservas |
+| `reserve-yield.yml` | agenda (dias 3 a 10, 09:30 em Fortaleza) ou manual | — | `POST /internal/jobs/reserve-yield` da API, que lança o rendimento do mês anterior nas reservas. Sem segredo: a API valida o token OIDC que o GitHub Actions emite para este workflow na `main` |
 
 O build da imagem da API usa Buildx com cache de camadas no GitHub Actions (gratuito), então as
 dependências do Gradle só são baixadas de novo quando os arquivos de build mudam. Se o download
@@ -45,7 +45,6 @@ Em **Settings → Secrets and variables → Actions**.
 | `CLOUDFLARE_API_TOKEN` | Token com permissão "Cloudflare Pages: Edit" |
 | `CLOUDFLARE_ACCOUNT_ID` | ID da conta Cloudflare |
 | `JWT_SECRET` | Chave HS256 dos access tokens, em Base64 com pelo menos 32 bytes. Gere com `openssl rand -base64 48`. Trocar a chave derruba os access tokens em uso (os apps renovam pelo refresh) |
-| `JOBS_TOKEN` | Senha dos endpoints `/internal/jobs/*`, usada pelo agendamento `reserve-yield.yml` e pela API (envia no cabeçalho `X-Job-Token`). Gere com `openssl rand -base64 32`. Sem ela o lançamento automático do rendimento fica desligado |
 | `ANDROID_KEYSTORE_BASE64` | Keystore (`.jks`) de assinatura do APK, em base64 numa linha só. Ver "Chave de assinatura do APK" |
 | `ANDROID_KEYSTORE_PASSWORD` | Senha do keystore (a mesma da chave, no formato PKCS12) |
 | `ANDROID_KEY_ALIAS` | Alias da chave no keystore (`spendly`) |

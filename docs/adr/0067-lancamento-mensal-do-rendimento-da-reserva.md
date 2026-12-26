@@ -14,8 +14,10 @@ tarefa agendada dentro dela, e o orçamento é zero.
 ## Decisão
 
 - Um workflow do GitHub Actions (`reserve-yield.yml`, gratuito) chama `POST /internal/jobs/reserve-yield` todo dia de 3
-  a 10, às 09:30 em Fortaleza. O endpoint exige o cabeçalho `X-Job-Token` com o segredo `JOBS_TOKEN`; sem o segredo
-  configurado na API ele responde 404 e o recurso fica desligado. Não entra no contrato OpenAPI.
+  a 10, às 09:30 em Fortaleza. O endpoint não usa segredo cadastrado: exige o token OIDC que o próprio GitHub Actions
+  emite (`permissions: id-token: write`), e a API confere a assinatura com as chaves públicas do GitHub, o emissor, a
+  audiência `spendly-api-jobs`, o repositório e o workflow `reserve-yield.yml` na `main`. Um token de outro
+  repositório, de outra branch ou de outro workflow é recusado. Não entra no contrato OpenAPI.
 - Para cada reserva ativa, o job lança o rendimento líquido estimado do mês anterior, datado do último dia do mês, como
   Rendimento (receita Rendimento mais depósito do mesmo valor, como no ajuste manual), sem mudar a sobra do mês. A
   estimativa recomeça no dia seguinte, como em qualquer ajuste.
@@ -35,4 +37,4 @@ tarefa agendada dentro dela, e o orçamento é zero.
 - Se o agendamento falhar nos 8 dias, o mês não é lançado; o job pode ser chamado de novo à mão com `?month=AAAA-MM`.
 - O valor lançado é uma estimativa; a correção é pelo ajuste ao saldo real, que cria uma segunda movimentação em vez de
   editar a automática.
-- O `JOBS_TOKEN` precisa existir como secret do GitHub (API e agendamento usam o mesmo valor).
+- A API precisa alcançar `token.actions.githubusercontent.com` para ler as chaves públicas (já tem saída para a internet).

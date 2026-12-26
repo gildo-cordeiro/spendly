@@ -68,8 +68,6 @@ spendly:
     invitation-url: ${INVITATION_URL:https://spendly-web-cgr.pages.dev/convite}
   cdi:
     base-url: ${CDI_BASE_URL:https://api.bcb.gov.br}
-  jobs:
-    token: ${JOBS_TOKEN:}
   push:
     fcm:
       project-id: ${FCM_PROJECT_ID:}

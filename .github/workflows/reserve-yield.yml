@@ -2,6 +2,7 @@ name: reserve-yield
 
 # Lança o rendimento do mês anterior nas reservas. Roda todo dia de 3 a 10: se o CDI do Banco Central
 # ainda não saiu, o dia seguinte tenta de novo, e a API nunca lança duas vezes o mesmo mês.
+# Sem segredo cadastrado: a API confere o token OIDC que o GitHub emite para este workflow na main.
 on:
   schedule:
     - cron: "30 12 3-10 * *"
@@ -9,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   post:
@@ -18,12 +20,15 @@ jobs:
       - name: POST /internal/jobs/reserve-yield
         env:
           API_BASE_URL: ${{ vars.API_BASE_URL }}
-          JOBS_TOKEN: ${{ secrets.JOBS_TOKEN }}
         run: |
-          if [ -z "$API_BASE_URL" ] || [ -z "$JOBS_TOKEN" ]; then
-            echo "::warning::API_BASE_URL ou JOBS_TOKEN não configurados (ver docs/deploy.md)."
+          if [ -z "$API_BASE_URL" ]; then
+            echo "::warning::Variable API_BASE_URL não configurada (ver docs/deploy.md)."
             exit 0
           fi
+          TOKEN=$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=spendly-api-jobs" | jq -r .value)
+          echo "::add-mask::$TOKEN"
           curl --fail --silent --show-error --retry 5 --retry-delay 10 --retry-all-errors \
-            --max-time 120 -X POST -H "X-Job-Token: $JOBS_TOKEN" \
+            --max-time 120 -X POST -H "Authorization: Bearer $TOKEN" \
             "$API_BASE_URL/internal/jobs/reserve-yield"

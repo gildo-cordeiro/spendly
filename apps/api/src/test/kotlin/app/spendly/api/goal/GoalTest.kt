@@ -2,6 +2,7 @@ package app.spendly.api.goal
 
 import app.spendly.api.TestcontainersConfig
 import app.spendly.api.config.UserTimeZone
+import app.spendly.api.job.JobAuthorizer
 import java.time.LocalDate
 import java.time.YearMonth
 import java.util.UUID
@@ -11,7 +12,10 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.boot.test.context.TestConfiguration
+import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Import
+import org.springframework.context.annotation.Primary
 import org.springframework.http.MediaType
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
@@ -27,12 +31,19 @@ import tools.jackson.databind.ObjectMapper
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import(TestcontainersConfig::class)
+@Import(TestcontainersConfig::class, GoalTest.JobTestConfig::class)
 class GoalTest(
     @Autowired private val mvc: MockMvc,
     @Autowired private val jdbc: JdbcTemplate,
     @Autowired private val json: ObjectMapper,
 ) {
+    @TestConfiguration
+    class JobTestConfig {
+        @Bean
+        @Primary
+        fun testJobAuthorizer() = JobAuthorizer { it == "token-de-teste" }
+    }
+
     private lateinit var gildo: UUID
     private lateinit var parceira: UUID
 
@@ -421,7 +432,7 @@ class GoalTest(
             jsonPath("$.posted") { value(0) }
             jsonPath("$.waitingForCdi") { value(1) }
         }
-        mvc.post("/internal/jobs/reserve-yield?month=$previous") { header("X-Job-Token", "errado") }
+        mvc.post("/internal/jobs/reserve-yield?month=$previous") { header("Authorization", "Bearer errado") }
             .andExpect { status { isUnauthorized() } }
         runJob(YearMonth.now(UserTimeZone.zone).toString()).andExpect { status { isBadRequest() } }
     }
@@ -515,7 +526,7 @@ class GoalTest(
     }
 
     private fun runJob(month: String): ResultActionsDsl =
-        mvc.post("/internal/jobs/reserve-yield?month=$month") { header("X-Job-Token", "token-de-teste") }
+        mvc.post("/internal/jobs/reserve-yield?month=$month") { header("Authorization", "Bearer token-de-teste") }
 
     private fun insertRates(from: LocalDate, to: LocalDate) {
         jdbc.update(
