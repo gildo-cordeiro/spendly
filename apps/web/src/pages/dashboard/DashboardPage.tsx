@@ -281,7 +281,7 @@ function UpcomingCard({ installments }: { installments: UpcomingInstallment[] })
           </ul>
           <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3 text-sm">
             <span className="text-muted-foreground">
-              Total das próximas parcelas{' '}
+              Total das parcelas listadas{' '}
               <span className="font-semibold text-foreground tabular-nums">
                 {formatBrl(installments.reduce((sum, installment) => sum + installment.amountCents, 0))}
               </span>
