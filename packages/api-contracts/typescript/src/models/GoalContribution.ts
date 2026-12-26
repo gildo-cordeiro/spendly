@@ -24,6 +24,10 @@ export interface GoalContribution {
      */
     amountCents: number;
     /**
+     * true quando o Spendly lançou o rendimento sozinho no fim do mês
+     */
+    automatic: boolean;
+    /**
      * 
      */
     createdAt: Date;
@@ -70,6 +74,7 @@ export type GoalContributionKindEnum = typeof GoalContributionKindEnum[keyof typ
  */
 export function instanceOfGoalContribution(value: object): value is GoalContribution {
     if (!('amountCents' in value) || value['amountCents'] === undefined) return false;
+    if (!('automatic' in value) || value['automatic'] === undefined) return false;
     if (!('createdAt' in value) || value['createdAt'] === undefined) return false;
     if (!('date' in value) || value['date'] === undefined) return false;
     if (!('id' in value) || value['id'] === undefined) return false;
@@ -90,6 +95,7 @@ export function GoalContributionFromJSONTyped(json: any, ignoreDiscriminator: bo
     return {
         
         'amountCents': json['amountCents'],
+        'automatic': json['automatic'],
         'createdAt': (json['createdAt'] == null ? json['createdAt'] : parseDateTime(json['createdAt'])),
         'date': (json['date'] == null ? json['date'] : parseDate(json['date'])),
         'id': json['id'],
@@ -112,6 +118,7 @@ export function GoalContributionToJSONTyped(value?: GoalContribution | null, ign
     return {
         
         'amountCents': value['amountCents'],
+        'automatic': value['automatic'],
         'createdAt': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),
         'date': value['date'] == null ? value['date'] : serializeDate(value['date']),
         'id': value['id'],

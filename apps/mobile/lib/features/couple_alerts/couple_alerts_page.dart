@@ -39,7 +39,10 @@ class _CoupleAlertsView extends StatelessWidget {
     final preferences = state.preferences;
     final hasCouple = state.hasCouple;
     final textTheme = Theme.of(context).textTheme;
-    final wantsPush = preferences.enabled || preferences.categoryLimits;
+    final wantsPush =
+        preferences.enabled ||
+        preferences.categoryLimits ||
+        preferences.reserveYield;
     final active = wantsPush && state.permitted;
     return Scaffold(
       appBar: AppBar(title: const Text('Avisos')),
@@ -126,6 +129,18 @@ class _CoupleAlertsView extends StatelessWidget {
                     ),
                     value: preferences.categoryLimits,
                     onChanged: cubit.available ? cubit.setCategoryLimits : null,
+                  ),
+                  const SizedBox(height: SpendlySpacing.md),
+                  Text('Reserva de emergência', style: textTheme.titleSmall),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Avisar o rendimento da reserva'),
+                    subtitle: const Text(
+                      'Quando o Spendly lançar o rendimento do mês, para você '
+                      'conferir com o saldo do banco',
+                    ),
+                    value: preferences.reserveYield,
+                    onChanged: cubit.available ? cubit.setReserveYield : null,
                   ),
                   const SizedBox(height: SpendlySpacing.md),
                   if (active)

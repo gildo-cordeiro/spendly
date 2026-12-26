@@ -24,3 +24,9 @@ const annualFormat = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, 
 export function formatAnnualRate(basisPoints: number): string {
   return `${annualFormat.format(basisPoints / 100)}% ao ano`
 }
+
+const monthFormat = new Intl.DateTimeFormat('pt-BR', { month: 'long' })
+
+export function monthName(date: Date): string {
+  return monthFormat.format(date)
+}

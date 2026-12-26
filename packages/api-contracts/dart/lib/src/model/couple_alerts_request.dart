@@ -16,6 +16,7 @@ part 'couple_alerts_request.g.dart';
 /// * [expenses] 
 /// * [incomes] 
 /// * [invoices] 
+/// * [reserveYield] 
 /// * [showAmount] 
 @BuiltValue()
 abstract class CoupleAlertsRequest implements Built<CoupleAlertsRequest, CoupleAlertsRequestBuilder> {
@@ -33,6 +34,9 @@ abstract class CoupleAlertsRequest implements Built<CoupleAlertsRequest, CoupleA
 
   @BuiltValueField(wireName: r'invoices')
   bool get invoices;
+
+  @BuiltValueField(wireName: r'reserveYield')
+  bool? get reserveYield;
 
   @BuiltValueField(wireName: r'showAmount')
   bool get showAmount;
@@ -87,6 +91,13 @@ class _$CoupleAlertsRequestSerializer implements PrimitiveSerializer<CoupleAlert
       object.invoices,
       specifiedType: const FullType(bool),
     );
+    if (object.reserveYield != null) {
+      yield r'reserveYield';
+      yield serializers.serialize(
+        object.reserveYield,
+        specifiedType: const FullType(bool),
+      );
+    }
     yield r'showAmount';
     yield serializers.serialize(
       object.showAmount,
@@ -150,6 +161,14 @@ class _$CoupleAlertsRequestSerializer implements PrimitiveSerializer<CoupleAlert
             specifiedType: const FullType(bool),
           ) as bool;
           result.invoices = valueDes;
+          break;
+        case r'reserveYield':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(bool),
+          ) as bool?;
+          if (valueDes == null) continue;
+          result.reserveYield = valueDes;
           break;
         case r'showAmount':
           final valueDes = serializers.deserialize(

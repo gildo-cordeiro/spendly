@@ -40,6 +40,10 @@ export interface CoupleAlerts {
      */
     invoices: boolean;
     /**
+     * Avisar quando o rendimento mensal da reserva for lançado
+     */
+    reserveYield: boolean;
+    /**
      * Mostrar o valor no texto do aviso
      */
     showAmount: boolean;
@@ -54,6 +58,7 @@ export function instanceOfCoupleAlerts(value: object): value is CoupleAlerts {
     if (!('expenses' in value) || value['expenses'] === undefined) return false;
     if (!('incomes' in value) || value['incomes'] === undefined) return false;
     if (!('invoices' in value) || value['invoices'] === undefined) return false;
+    if (!('reserveYield' in value) || value['reserveYield'] === undefined) return false;
     if (!('showAmount' in value) || value['showAmount'] === undefined) return false;
     return true;
 }
@@ -73,6 +78,7 @@ export function CoupleAlertsFromJSONTyped(json: any, ignoreDiscriminator: boolea
         'expenses': json['expenses'],
         'incomes': json['incomes'],
         'invoices': json['invoices'],
+        'reserveYield': json['reserveYield'],
         'showAmount': json['showAmount'],
     };
 }
@@ -93,6 +99,7 @@ export function CoupleAlertsToJSONTyped(value?: CoupleAlerts | null, ignoreDiscr
         'expenses': value['expenses'],
         'incomes': value['incomes'],
         'invoices': value['invoices'],
+        'reserveYield': value['reserveYield'],
         'showAmount': value['showAmount'],
     };
 }

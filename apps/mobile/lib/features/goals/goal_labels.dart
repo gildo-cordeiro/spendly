@@ -28,3 +28,20 @@ String annualRateLabel(int basisPoints) {
   final cents = (basisPoints % 100).toString().padLeft(2, '0');
   return '${basisPoints ~/ 100},$cents% ao ano';
 }
+
+const _monthNames = [
+  'janeiro',
+  'fevereiro',
+  'março',
+  'abril',
+  'maio',
+  'junho',
+  'julho',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'dezembro',
+];
+
+String monthNameLabel(int month) => _monthNames[month - 1];

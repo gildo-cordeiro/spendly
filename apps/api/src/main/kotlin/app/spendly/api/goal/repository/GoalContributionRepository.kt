@@ -14,6 +14,8 @@ interface GoalContributionRepository : JpaRepository<GoalContribution, UUID> {
 
     fun existsByIncomeId(incomeId: UUID): Boolean
 
+    fun existsByGoalIdAndAutomaticTrueAndDate(goalId: UUID, date: LocalDate): Boolean
+
     @Query("select c from GoalContribution c where c.id = :id and c.goalId = :goalId")
     fun findOfGoal(id: UUID, goalId: UUID): GoalContribution?
 

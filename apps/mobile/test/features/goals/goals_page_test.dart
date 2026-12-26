@@ -429,6 +429,93 @@ void main() {
       expect(confirm.onPressed, isNull);
     });
 
+    testWidgets('rendimento automático pode ser conferido com o banco', (
+      tester,
+    ) async {
+      api.on(
+        detail,
+        (_) => (
+          200,
+          goalDetailJson(
+            goal: reserve,
+            contributions: [
+              contributionJson(
+                amountCents: 5830,
+                date: '2026-12-31',
+                kind: 'YIELD',
+                automatic: true,
+              ),
+            ],
+          ),
+        ),
+      );
+      api.on(
+        'POST /v1/goals/$goalId/yield-adjustments',
+        (_) => (201, goalDetailJson(goal: reserve)),
+      );
+      await pumpPage(tester);
+
+      await tester.tap(find.text('Reserva'));
+      await tester.pumpAndSettle();
+      expect(find.text('Automático'), findsOneWidget);
+      await tester.tap(find.text('Conferir com o banco'));
+      await tester.pumpAndSettle();
+      expect(find.text('Conferir rendimento de dezembro'), findsOneWidget);
+      expect(find.text('+ R\$ 58,30'), findsOneWidget);
+      await tester.tap(find.text('Está certo'));
+      await tester.pumpAndSettle();
+
+      expect(
+        api.requestsTo('POST /v1/goals/$goalId/yield-adjustments'),
+        isEmpty,
+      );
+    });
+
+    testWidgets('corrige o rendimento automático pelo saldo do banco', (
+      tester,
+    ) async {
+      api.on(
+        detail,
+        (_) => (
+          200,
+          goalDetailJson(
+            goal: reserve,
+            contributions: [
+              contributionJson(
+                amountCents: 5830,
+                date: '2026-12-31',
+                kind: 'YIELD',
+                automatic: true,
+              ),
+            ],
+          ),
+        ),
+      );
+      api.on(
+        'POST /v1/goals/$goalId/yield-adjustments',
+        (_) => (201, goalDetailJson(goal: reserve)),
+      );
+      await pumpPage(tester);
+
+      await tester.tap(find.text('Reserva'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Remover movimentação de R\$ 58,30'), findsNothing);
+      await tester.tap(find.text('Conferir com o banco'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Saldo no banco hoje'),
+        '600000',
+      );
+      await tester.pump();
+      await tester.tap(find.text('Corrigir para o saldo do banco'));
+      await tester.pumpAndSettle();
+
+      expect(
+        api.requestsTo('POST /v1/goals/$goalId/yield-adjustments').single.data,
+        containsPair('balanceCents', 600000),
+      );
+    });
+
     testWidgets('salva o percentual do CDI da caixinha', (tester) async {
       api.on(
         'PUT /v1/goals/$goalId',

@@ -170,6 +170,17 @@ class _GoalViewState extends State<GoalView> {
     }
   }
 
+  Future<void> _checkWithBank(Goal goal, GoalContribution item) async {
+    final cubit = context.read<GoalDetailCubit>();
+    final adjustment = await GoalAdjustSheet.show(
+      context,
+      goal,
+      checking: item,
+    );
+    if (!mounted || adjustment == null) return;
+    await cubit.adjustYield(adjustment.balanceCents, adjustment.date);
+  }
+
   Future<void> _edit(Goal goal) async {
     final cubit = context.read<GoalDetailCubit>();
     final message = await GoalFormPage.open(context, goal: goal);
@@ -292,11 +303,28 @@ class _GoalViewState extends State<GoalView> {
                             ),
                             const SizedBox(width: SpendlySpacing.sm),
                             _KindChip(kind: item.kind),
+                            if (item.automatic) ...[
+                              const SizedBox(width: SpendlySpacing.xs),
+                              const _AutomaticChip(),
+                            ],
                           ],
                         ),
-                        subtitle: Text(
-                          '${formatDate(item.date)} · ${item.registeredByName}'
-                          '${item.note == null ? '' : ' · ${item.note}'}',
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${formatDate(item.date)} · '
+                              '${item.automatic ? 'lançado pelo Spendly' : item.registeredByName}'
+                              '${item.note == null ? '' : ' · ${item.note}'}',
+                            ),
+                            if (item.automatic)
+                              TextButton(
+                                onPressed: state.busy
+                                    ? null
+                                    : () => _checkWithBank(goal, item),
+                                child: const Text('Conferir com o banco'),
+                              ),
+                          ],
                         ),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -312,15 +340,16 @@ class _GoalViewState extends State<GoalView> {
                                     ? null
                                     : () => _confirmYield(item),
                               ),
-                            IconButton(
-                              tooltip:
-                                  'Remover movimentação de '
-                                  '${formatBrl(item.amountCents.abs())}',
-                              icon: const Icon(Icons.delete_outline),
-                              onPressed: state.busy
-                                  ? null
-                                  : () => _confirmRemoval(item),
-                            ),
+                            if (!item.automatic)
+                              IconButton(
+                                tooltip:
+                                    'Remover movimentação de '
+                                    '${formatBrl(item.amountCents.abs())}',
+                                icon: const Icon(Icons.delete_outline),
+                                onPressed: state.busy
+                                    ? null
+                                    : () => _confirmRemoval(item),
+                              ),
                           ],
                         ),
                       ),
@@ -364,6 +393,29 @@ class _KindChip extends StatelessWidget {
           contributionKindLabel(kind),
           style: Theme.of(context).textTheme.labelSmall
               ?.copyWith(color: foreground),
+        ),
+      ),
+    );
+  }
+}
+
+class _AutomaticChip extends StatelessWidget {
+  const _AutomaticChip();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: palette.accentSurface,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        child: Text(
+          'Automático',
+          style: Theme.of(context).textTheme.labelSmall
+              ?.copyWith(color: palette.onAccentSurface),
         ),
       ),
     );

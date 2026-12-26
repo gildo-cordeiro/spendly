@@ -22,6 +22,7 @@ class GoalContribution(
     affectsBalance: Boolean = true,
     kind: ContributionKind = if (amountCents < 0) ContributionKind.WITHDRAWAL else ContributionKind.DEPOSIT,
     incomeId: UUID? = null,
+    automatic: Boolean = false,
 ) : UuidEntity() {
     @Column(name = "goal_id", nullable = false, updatable = false)
     var goalId: UUID = goalId
@@ -54,6 +55,10 @@ class GoalContribution(
 
     @Column(name = "income_id", updatable = false)
     var incomeId: UUID? = incomeId
+        protected set
+
+    @Column(name = "automatic", nullable = false, updatable = false)
+    var automatic: Boolean = automatic
         protected set
 
     @Column(name = "created_at", nullable = false)

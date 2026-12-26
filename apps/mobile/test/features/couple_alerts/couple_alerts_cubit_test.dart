@@ -45,6 +45,7 @@ Map<String, Object?> alertsJson({
   bool invoices = true,
   bool showAmount = true,
   bool categoryLimits = true,
+  bool reserveYield = true,
 }) => {
   'enabled': enabled,
   'expenses': expenses,
@@ -52,6 +53,7 @@ Map<String, Object?> alertsJson({
   'invoices': invoices,
   'showAmount': showAmount,
   'categoryLimits': categoryLimits,
+  'reserveYield': reserveYield,
 };
 
 void main() {
@@ -99,6 +101,22 @@ void main() {
     final body = api.requestsTo('PUT /v1/account/couple-alerts').single.data;
     expect(body, containsPair('incomes', false));
     expect(body, containsPair('expenses', true));
+  });
+
+  test('desligar o aviso do rendimento envia reserveYield', () async {
+    api.on(
+      'PUT /v1/account/couple-alerts',
+      (_) => (200, alertsJson(reserveYield: false)),
+    );
+    final cubit = build(FakePushMessaging());
+    await cubit.load();
+    await cubit.setReserveYield(false);
+
+    expect(cubit.state.preferences.reserveYield, isFalse);
+    expect(
+      api.requestsTo('PUT /v1/account/couple-alerts').single.data,
+      containsPair('reserveYield', false),
+    );
   });
 
   test('desligar o aviso de limite envia categoryLimits', () async {

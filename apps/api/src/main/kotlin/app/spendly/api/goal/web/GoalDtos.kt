@@ -88,6 +88,7 @@ data class ContributionResponse(
     @field:Schema(description = "Depósito, retirada ou rendimento") val kind: ContributionKind,
     val registeredBy: UUID,
     val registeredByName: String,
+    @field:Schema(description = "true quando o Spendly lançou o rendimento sozinho no fim do mês") val automatic: Boolean,
     val createdAt: Instant,
 ) {
     companion object {
@@ -99,6 +100,7 @@ data class ContributionResponse(
             view.contribution.kind,
             view.contribution.registeredBy,
             view.registeredByName,
+            view.contribution.automatic,
             view.contribution.createdAt,
         )
     }

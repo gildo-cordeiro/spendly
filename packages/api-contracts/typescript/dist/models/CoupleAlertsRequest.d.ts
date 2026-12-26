@@ -38,6 +38,10 @@ export interface CoupleAlertsRequest {
     /**
      *
      */
+    reserveYield?: boolean;
+    /**
+     *
+     */
     showAmount: boolean;
 }
 /**

@@ -2,6 +2,7 @@ package app.spendly.api.config
 
 import app.spendly.api.auth.token.AuthProperties
 import app.spendly.api.auth.web.WebRefreshCookie
+import app.spendly.api.job.JobProperties
 import app.spendly.api.oauth.OAuthProperties
 import jakarta.servlet.http.HttpServletResponse
 import java.time.Duration
@@ -60,7 +61,7 @@ private val OAUTH_ROUTES = listOf(
 private val PUBLIC_REQUESTS: RequestMatcher = OrRequestMatcher(
     PUBLIC_AUTH_ROUTES.map { pathPattern(HttpMethod.POST, it) } +
         OAUTH_ROUTES +
-        listOf(pathPattern("/health"), pathPattern("/health/**")),
+        listOf(pathPattern("/health"), pathPattern("/health/**"), pathPattern(HttpMethod.POST, "/internal/jobs/**")),
 )
 
 private const val MCP_PATH = "/mcp"
@@ -71,6 +72,7 @@ private const val MCP_PATH = "/mcp"
     AuthProperties::class,
     WebRefreshCookie::class,
     OAuthProperties::class,
+    JobProperties::class,
 )
 class SecurityConfig {
 

@@ -1,9 +1,9 @@
-import type { Goal } from '@spendly/api-client'
+import type { Goal, GoalContribution } from '@spendly/api-client'
 import { useState } from 'react'
 import { Alert, Button, DetailsModal, MoneyInput, TextInput } from '../../components/ui'
 import { formatDate, fromIsoDate, todayIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
-import { formatAnnualRate } from './goalLabels'
+import { formatAnnualRate, monthName } from './goalLabels'
 import type { GoalsActions } from './GoalsPage'
 import { useGoalsGateway } from './goalsGateway'
 
@@ -125,7 +125,15 @@ function YieldDetails({ goal, actions, onClose, onChanged }: YieldProps & { onCl
   )
 }
 
-function AdjustYield({ goal, actions, onCancel, onDone }: { goal: Goal; actions: GoalsActions; onCancel: () => void; onDone: () => void }) {
+type AdjustYieldProps = {
+  goal: Goal
+  actions: GoalsActions
+  onCancel: () => void
+  onDone: () => void
+  checking?: GoalContribution
+}
+
+export function AdjustYield({ goal, actions, onCancel, onDone, checking }: AdjustYieldProps) {
   const gateway = useGoalsGateway()
   const [cents, setCents] = useState<number | null>(null)
   const [date, setDate] = useState(todayIsoDate())
@@ -133,10 +141,14 @@ function AdjustYield({ goal, actions, onCancel, onDone }: { goal: Goal; actions:
   const difference = cents === null ? null : cents - goal.savedCents
   const valid = cents !== null && parsed !== null && difference !== 0
   return (
-    <DetailsModal title="Ajustar ao saldo real" subtitle={goal.name} busy={actions.busy} onClose={onCancel}>
+    <DetailsModal
+      title={checking ? `Conferir rendimento de ${monthName(checking.date)}` : 'Ajustar ao saldo real'}
+      subtitle={goal.name} busy={actions.busy}
+      onClose={onCancel}
+    >
       <form
         className="flex flex-col gap-4"
-        aria-label="Ajustar ao saldo real"
+        aria-label={checking ? 'Conferir rendimento' : 'Ajustar ao saldo real'}
         onSubmit={async (event) => {
           event.preventDefault()
           if (!valid || cents === null || parsed === null) return
@@ -148,6 +160,12 @@ function AdjustYield({ goal, actions, onCancel, onDone }: { goal: Goal; actions:
         <MoneyInput label="Saldo no banco hoje" valueCents={cents} onChange={setCents} />
         <TextInput label="Data" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
         <dl className="flex flex-col gap-2 text-sm">
+          {checking && (
+            <div className="flex justify-between">
+              <dt className="text-muted-foreground">Rendimento lançado</dt>
+              <dd className="text-success-text">+ {formatBrl(checking.amountCents)}</dd>
+            </div>
+          )}
           <div className="flex justify-between">
             <dt className="text-muted-foreground">Guardado registrado</dt>
             <dd>{formatBrl(goal.savedCents)}</dd>
@@ -171,10 +189,10 @@ function AdjustYield({ goal, actions, onCancel, onDone }: { goal: Goal; actions:
         </p>
         <div className="form-actions">
           <Button variant="secondary" onClick={onCancel}>
-            Cancelar
+            {checking ? 'Está certo' : 'Cancelar'}
           </Button>
           <Button type="submit" disabled={!valid || actions.busy}>
-            Confirmar ajuste
+            {checking ? 'Corrigir para o saldo do banco' : 'Confirmar ajuste'}
           </Button>
         </div>
       </form>

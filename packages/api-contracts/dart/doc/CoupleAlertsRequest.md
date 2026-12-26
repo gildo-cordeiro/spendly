@@ -13,6 +13,7 @@ Name | Type | Description | Notes
 **expenses** | **bool** |  | 
 **incomes** | **bool** |  | 
 **invoices** | **bool** |  | 
+**reserveYield** | **bool** |  | [optional] 
 **showAmount** | **bool** |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

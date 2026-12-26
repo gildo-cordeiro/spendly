@@ -32,6 +32,8 @@ function instanceOfCoupleAlerts(value) {
         return false;
     if (!('invoices' in value) || value['invoices'] === undefined)
         return false;
+    if (!('reserveYield' in value) || value['reserveYield'] === undefined)
+        return false;
     if (!('showAmount' in value) || value['showAmount'] === undefined)
         return false;
     return true;
@@ -49,6 +51,7 @@ function CoupleAlertsFromJSONTyped(json, ignoreDiscriminator) {
         'expenses': json['expenses'],
         'incomes': json['incomes'],
         'invoices': json['invoices'],
+        'reserveYield': json['reserveYield'],
         'showAmount': json['showAmount'],
     };
 }
@@ -65,6 +68,7 @@ function CoupleAlertsToJSONTyped(value, ignoreDiscriminator = false) {
         'expenses': value['expenses'],
         'incomes': value['incomes'],
         'invoices': value['invoices'],
+        'reserveYield': value['reserveYield'],
         'showAmount': value['showAmount'],
     };
 }

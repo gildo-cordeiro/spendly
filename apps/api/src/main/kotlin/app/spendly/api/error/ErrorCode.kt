@@ -128,6 +128,11 @@ enum class ErrorCode(val status: HttpStatus, val title: String, val defaultDetai
         "Data do ajuste inválida",
         "A data do ajuste não pode ser futura nem anterior à última movimentação da reserva.",
     ),
+    GOAL_CONTRIBUTION_AUTOMATIC(
+        HttpStatus.CONFLICT,
+        "Rendimento lançado automaticamente",
+        "O rendimento do mês foi lançado pelo Spendly. Para corrigir o valor, ajuste ao saldo real do banco.",
+    ),
     INCOME_LINKED_TO_GOAL(
         HttpStatus.CONFLICT,
         "Receita ligada a uma meta",

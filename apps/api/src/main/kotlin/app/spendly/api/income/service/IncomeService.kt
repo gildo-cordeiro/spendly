@@ -34,11 +34,11 @@ class IncomeService(
     fun get(owner: Ownership, id: UUID): Income = find(owner, id)
 
     @Transactional
-    fun create(owner: Ownership, details: IncomeDetails): Income {
+    fun create(owner: Ownership, details: IncomeDetails, announce: Boolean = true): Income {
         ensureUsableCategory(owner, details.categoryId, current = null)
         val income = incomes.save(Income(owner.userId, details, Instant.now(), owner.sharedAccountId))
         fixedIncomes.sync(owner, income, details.recurring, until = details.recurringUntil)
-        owner.sharedAccountId?.let {
+        owner.sharedAccountId?.takeIf { announce }?.let {
             coupleActivity.record(CoupleActivity.IncomeAdded(owner.userId, it, details.description, details.amountCents))
         }
         return income

@@ -11,6 +11,7 @@ workflow manualmente (**Actions → Run workflow**) na `main`. Depois de cadastr
 | `web.yml` | `apps/web/**` | lint, typecheck, testes, build | Deploy no Cloudflare Pages (site e proxy `/v1` em `functions/`; `API_ORIGIN` vem de `API_BASE_URL` e vai para o `wrangler.toml` no deploy, não pelo painel) |
 | `mobile.yml` | `apps/mobile/**` | analyze, formatação, testes | APK assinado com a chave fixa, como artefato do workflow, só após o merge na `main` (o PR roda só formatação, analyze e testes) |
 | `supabase-keepalive.yml` | agenda (a cada 3 dias) ou manual | — | `GET /health` da API |
+| `reserve-yield.yml` | agenda (dias 3 a 10, 09:30 em Fortaleza) ou manual | — | `POST /internal/jobs/reserve-yield` da API, que lança o rendimento do mês anterior nas reservas. Sem segredo: a API valida o token OIDC que o GitHub Actions emite para este workflow na `main` |
 
 O build da imagem da API usa Buildx com cache de camadas no GitHub Actions (gratuito), então as
 dependências do Gradle só são baixadas de novo quando os arquivos de build mudam. Se o download

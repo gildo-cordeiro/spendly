@@ -161,15 +161,22 @@ class GoalYieldAdjustment {
 }
 
 class GoalAdjustSheet extends StatefulWidget {
-  const GoalAdjustSheet({required this.goal, super.key});
+  const GoalAdjustSheet({required this.goal, this.checking, super.key});
 
   final Goal goal;
+  final GoalContribution? checking;
 
-  static Future<GoalYieldAdjustment?> show(BuildContext context, Goal goal) {
+  static Future<GoalYieldAdjustment?> show(
+    BuildContext context,
+    Goal goal, {
+    GoalContribution? checking,
+  }) {
     return showModalBottomSheet<GoalYieldAdjustment>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => SafeArea(child: GoalAdjustSheet(goal: goal)),
+      builder: (_) => SafeArea(
+        child: GoalAdjustSheet(goal: goal, checking: checking),
+      ),
     );
   }
 
@@ -199,6 +206,7 @@ class _GoalAdjustSheetState extends State<GoalAdjustSheet> {
     final textTheme = Theme.of(context).textTheme;
     final cents = _cents;
     final difference = cents == null ? null : cents - widget.goal.savedCents;
+    final checking = widget.checking;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         SpendlySpacing.lg,
@@ -210,12 +218,25 @@ class _GoalAdjustSheetState extends State<GoalAdjustSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Ajustar ao saldo real', style: textTheme.titleMedium),
+          Text(
+            checking == null
+                ? 'Ajustar ao saldo real'
+                : 'Conferir rendimento de ${monthNameLabel(checking.date.month)}',
+            style: textTheme.titleMedium,
+          ),
           const SizedBox(height: SpendlySpacing.xs),
           Text(
             'Veja o saldo da caixinha no app do banco e informe aqui.',
             style: textTheme.bodySmall,
           ),
+          if (checking != null) ...[
+            const SizedBox(height: SpendlySpacing.md),
+            _Row(
+              'Rendimento lançado',
+              '+ ${formatBrl(checking.amountCents)}',
+              color: context.palette.success,
+            ),
+          ],
           const SizedBox(height: SpendlySpacing.md),
           MoneyField(
             label: 'Saldo no banco hoje',
@@ -251,7 +272,9 @@ class _GoalAdjustSheetState extends State<GoalAdjustSheet> {
           }, style: textTheme.bodySmall),
           const SizedBox(height: SpendlySpacing.md),
           SpendlyButton(
-            label: 'Confirmar ajuste',
+            label: checking == null
+                ? 'Confirmar ajuste'
+                : 'Corrigir para o saldo do banco',
             expand: true,
             onPressed: cents == null || difference == 0
                 ? null
@@ -259,6 +282,14 @@ class _GoalAdjustSheetState extends State<GoalAdjustSheet> {
                       Navigator.of(context)
                           .pop(GoalYieldAdjustment(cents, _date)),
           ),
+          if (checking != null) ...[
+            const SizedBox(height: SpendlySpacing.sm),
+            SpendlyButton.secondary(
+              label: 'Está certo',
+              expand: true,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ],
         ],
       ),
     );

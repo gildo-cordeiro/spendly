@@ -14,6 +14,7 @@ data class CoupleAlertPreferences(
     val invoices: Boolean,
     val showAmount: Boolean,
     val categoryLimits: Boolean = true,
+    val reserveYield: Boolean = true,
 ) {
     companion object {
         val DEFAULT = CoupleAlertPreferences(
@@ -61,12 +62,16 @@ class CoupleAlertSettings(
     var categoryLimits: Boolean = preferences.categoryLimits
         protected set
 
+    @Column(name = "reserve_yield", nullable = false)
+    var reserveYield: Boolean = preferences.reserveYield
+        protected set
+
     @Column(name = "updated_at", nullable = false)
     var updatedAt: Instant = now
         protected set
 
     val preferences: CoupleAlertPreferences
-        get() = CoupleAlertPreferences(enabled, expenses, incomes, invoices, showAmount, categoryLimits)
+        get() = CoupleAlertPreferences(enabled, expenses, incomes, invoices, showAmount, categoryLimits, reserveYield)
 
     fun change(preferences: CoupleAlertPreferences, now: Instant) {
         enabled = preferences.enabled
@@ -75,6 +80,7 @@ class CoupleAlertSettings(
         invoices = preferences.invoices
         showAmount = preferences.showAmount
         categoryLimits = preferences.categoryLimits
+        reserveYield = preferences.reserveYield
         updatedAt = now
     }
 }

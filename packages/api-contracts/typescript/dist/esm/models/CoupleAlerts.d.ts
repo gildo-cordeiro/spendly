@@ -36,6 +36,10 @@ export interface CoupleAlerts {
      */
     invoices: boolean;
     /**
+     * Avisar quando o rendimento mensal da reserva for lançado
+     */
+    reserveYield: boolean;
+    /**
      * Mostrar o valor no texto do aviso
      */
     showAmount: boolean;

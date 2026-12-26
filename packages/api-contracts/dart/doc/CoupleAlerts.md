@@ -13,6 +13,7 @@ Name | Type | Description | Notes
 **expenses** | **bool** | Avisar quando o par lançar uma despesa no Casal | 
 **incomes** | **bool** | Avisar quando o par lançar uma receita no Casal | 
 **invoices** | **bool** | Avisar quando o par marcar uma fatura do Casal como paga | 
+**reserveYield** | **bool** | Avisar quando o rendimento mensal da reserva for lançado | 
 **showAmount** | **bool** | Mostrar o valor no texto do aviso | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
