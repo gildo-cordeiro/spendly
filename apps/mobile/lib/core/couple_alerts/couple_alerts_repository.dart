@@ -27,7 +27,8 @@ class CoupleAlertsRepository {
             ..incomes = preferences.incomes
             ..invoices = preferences.invoices
             ..showAmount = preferences.showAmount
-            ..categoryLimits = preferences.categoryLimits,
+            ..categoryLimits = preferences.categoryLimits
+            ..reserveYield = preferences.reserveYield,
         ),
         headers: headers,
       ),
@@ -57,5 +58,6 @@ class CoupleAlertsRepository {
         invoices: alerts.invoices,
         showAmount: alerts.showAmount,
         categoryLimits: alerts.categoryLimits,
+        reserveYield: alerts.reserveYield,
       );
 }

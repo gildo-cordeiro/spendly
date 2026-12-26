@@ -6,7 +6,7 @@ import { formatDate, fromIsoDate, todayIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
 import { cn } from '../../lib/cn'
 import { contributionKindLabels, formatCoverage, statusLabels } from './goalLabels'
-import { YieldLine } from './YieldPanel'
+import { AdjustYield, YieldLine } from './YieldPanel'
 import { GoalForm, type GoalFormValues } from './GoalForm'
 import type { GoalsActions } from './GoalsPage'
 import { useGoalsGateway } from './goalsGateway'
@@ -290,55 +290,76 @@ type ContributionListProps = {
 
 function ContributionList({ goal, contributions, actions, onChange }: ContributionListProps) {
   const gateway = useGoalsGateway()
+  const [checking, setChecking] = useState<GoalContribution>()
   if (contributions.length === 0) return <p className="mt-2 text-sm text-muted-foreground">Nenhuma movimentação ainda.</p>
   return (
-    <ul className="mt-2 flex flex-col divide-y divide-border/70" aria-label={`Movimentações de ${goal.name}`}>
-      {contributions.map((item) => (
-        <li key={item.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-          <span className="flex flex-col">
-            <span className="flex items-center gap-2 font-medium">
-              {formatBrl(Math.abs(item.amountCents))}
-              <span className={cn('rounded-full px-2 py-0.5 text-xs font-medium', kindClass[item.kind])}>
-                {contributionKindLabels[item.kind]}
+    <>
+      <ul className="mt-2 flex flex-col divide-y divide-border/70" aria-label={`Movimentações de ${goal.name}`}>
+        {contributions.map((item) => (
+          <li key={item.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+            <span className="flex flex-col">
+              <span className="flex items-center gap-2 font-medium">
+                {formatBrl(Math.abs(item.amountCents))}
+                <span className={cn('rounded-full px-2 py-0.5 text-xs font-medium', kindClass[item.kind])}>
+                  {contributionKindLabels[item.kind]}
+                </span>
+                {item.automatic && <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium">Automático</span>}
+              </span>
+              <span className="text-muted-foreground">
+                {formatDate(item.date)} · {item.automatic ? 'lançado pelo Spendly' : item.registeredByName}
+                {item.note ? ` · ${item.note}` : ''}
               </span>
             </span>
-            <span className="text-muted-foreground">
-              {formatDate(item.date)} · {item.registeredByName}
-              {item.note ? ` · ${item.note}` : ''}
-            </span>
-          </span>
-          <span className="flex items-center">
-          {goal.emergencyReserve && item.kind === 'DEPOSIT' && (
+            <span className="flex items-center">
+            {item.automatic && (
+              <Button variant="ghost" size="sm" disabled={actions.busy} onClick={() => setChecking(item)}>
+                Conferir com o banco
+              </Button>
+            )}
+            {goal.emergencyReserve && item.kind === 'DEPOSIT' && (
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={`Marcar ${formatBrl(item.amountCents)} como rendimento`}
+                title="Marcar como rendimento"
+                disabled={actions.busy}
+                onClick={() =>
+                  actions.run(
+                    async () => onChange((await gateway.setContributionKind(goal.id, item.id, { kind: 'YIELD' })).contributions),
+                    'Movimentação marcada como rendimento.',
+                  )
+                }
+              >
+                <TrendingUp aria-hidden="true" />
+              </Button>
+            )}
             <Button
               variant="ghost"
               size="sm"
-              aria-label={`Marcar ${formatBrl(item.amountCents)} como rendimento`}
-              title="Marcar como rendimento"
+              aria-label={`${item.amountCents < 0 ? 'Remover retirada de' : 'Remover aporte de'} ${formatBrl(Math.abs(item.amountCents))}`}
               disabled={actions.busy}
               onClick={() =>
-                actions.run(
-                  async () => onChange((await gateway.setContributionKind(goal.id, item.id, { kind: 'YIELD' })).contributions),
-                  'Movimentação marcada como rendimento.',
-                )
+                actions.run(async () => onChange((await gateway.removeContribution(goal.id, item.id)).contributions), 'Aporte removido.')
               }
             >
-              <TrendingUp aria-hidden="true" />
+              <Trash2 aria-hidden="true" />
             </Button>
-          )}
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-label={`${item.amountCents < 0 ? 'Remover retirada de' : 'Remover aporte de'} ${formatBrl(Math.abs(item.amountCents))}`}
-            disabled={actions.busy}
-            onClick={() =>
-              actions.run(async () => onChange((await gateway.removeContribution(goal.id, item.id)).contributions), 'Aporte removido.')
-            }
-          >
-            <Trash2 aria-hidden="true" />
-          </Button>
-          </span>
-        </li>
-      ))}
-    </ul>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {checking && (
+        <AdjustYield
+          goal={goal}
+          actions={actions}
+          checking={checking}
+          onCancel={() => setChecking(undefined)}
+          onDone={async () => {
+            setChecking(undefined)
+            await actions.run(async () => onChange((await gateway.get(goal.id)).contributions), undefined)
+          }}
+        />
+      )}
+    </>
   )
 }

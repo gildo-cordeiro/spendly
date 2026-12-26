@@ -580,6 +580,7 @@ Map<String, Object?> contributionJson({
   String date = '2026-12-02',
   String? note,
   String? kind,
+  bool automatic = false,
 }) => {
   'id': id,
   'amountCents': amountCents,
@@ -588,6 +589,7 @@ Map<String, Object?> contributionJson({
   'kind': kind ?? (amountCents < 0 ? 'WITHDRAWAL' : 'DEPOSIT'),
   'registeredBy': '6f1c9a52-1d2b-4b7e-9f1e-0a6c2c1d3e4f',
   'registeredByName': 'Gildo Cordeiro',
+  'automatic': automatic,
   'createdAt': '2026-12-02T10:00:00Z',
 };
 

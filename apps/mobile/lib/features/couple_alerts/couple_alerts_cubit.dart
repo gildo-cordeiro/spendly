@@ -129,6 +129,11 @@ class CoupleAlertsCubit extends Cubit<CoupleAlertsState> {
     askPermission: value && !state.permitted,
   );
 
+  Future<void> setReserveYield(bool value) => _change(
+    state.preferences.copyWith(reserveYield: value),
+    askPermission: value && !state.permitted,
+  );
+
   Future<void> _change(
     CoupleAlertPreferences next, {
     bool askPermission = false,

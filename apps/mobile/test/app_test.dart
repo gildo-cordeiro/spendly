@@ -405,6 +405,7 @@ void main() {
             'invoices': true,
             'showAmount': true,
             'categoryLimits': true,
+            'reserveYield': true,
           },
         ),
       );

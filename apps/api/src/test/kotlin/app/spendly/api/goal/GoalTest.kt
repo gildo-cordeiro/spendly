@@ -516,7 +516,7 @@ class GoalTest(
     }
 
     private fun runJob(month: String): ResultActionsDsl =
-        mvc.post("/internal/jobs/reserve-yield?month=$month") { header("X-Job-Token", "token-de-teste") }
+        mvc.post("/internal/jobs/reserve-yield?month=$month") { header("X-Job-Token", "token-de-teste") }.andDo { print() }
 
     private fun insertRates(from: LocalDate, to: LocalDate) {
         jdbc.update(

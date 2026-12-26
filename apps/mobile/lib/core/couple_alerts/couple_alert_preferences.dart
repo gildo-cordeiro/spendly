@@ -8,6 +8,7 @@ class CoupleAlertPreferences extends Equatable {
     this.invoices = true,
     this.showAmount = true,
     this.categoryLimits = true,
+    this.reserveYield = true,
   });
 
   final bool enabled;
@@ -16,6 +17,7 @@ class CoupleAlertPreferences extends Equatable {
   final bool invoices;
   final bool showAmount;
   final bool categoryLimits;
+  final bool reserveYield;
 
   CoupleAlertPreferences copyWith({
     bool? enabled,
@@ -24,6 +26,7 @@ class CoupleAlertPreferences extends Equatable {
     bool? invoices,
     bool? showAmount,
     bool? categoryLimits,
+    bool? reserveYield,
   }) {
     return CoupleAlertPreferences(
       enabled: enabled ?? this.enabled,
@@ -32,6 +35,7 @@ class CoupleAlertPreferences extends Equatable {
       invoices: invoices ?? this.invoices,
       showAmount: showAmount ?? this.showAmount,
       categoryLimits: categoryLimits ?? this.categoryLimits,
+      reserveYield: reserveYield ?? this.reserveYield,
     );
   }
 
@@ -43,5 +47,6 @@ class CoupleAlertPreferences extends Equatable {
     invoices,
     showAmount,
     categoryLimits,
+    reserveYield,
   ];
 }
