@@ -35,7 +35,6 @@ final class TasksState extends Equatable {
 
   bool get isToday => day == today;
 
-  /// Faturas que vencem no dia e têm compras nele, uma linha por cartão.
   List<DayInvoice> get dayInvoices => [
     for (final invoice in invoices)
       if (_purchasesOf(invoice) case final purchases when purchases.isNotEmpty)
@@ -46,7 +45,6 @@ final class TasksState extends Equatable {
         ),
   ];
 
-  /// Despesas que não entram em nenhuma fatura do dia.
   List<MonthlyExpense> get looseExpenses {
     final grouped = {for (final invoice in dayInvoices) ...invoice.purchases};
     return [
@@ -162,7 +160,7 @@ class TasksCubit extends Cubit<TasksState> with SafeEmit<TasksState> {
     }
   }
 
-  Future<String> setInvoicePaid(
+  Future<({bool ok, String message})> setInvoicePaid(
     DayInvoice invoice, {
     required bool paid,
   }) async {
@@ -170,11 +168,14 @@ class TasksCubit extends Cubit<TasksState> with SafeEmit<TasksState> {
     try {
       await _repository.setCardInvoicePaid(invoice.card.id, month, paid: paid);
       final label = '${month.label} do cartão ${invoice.card.name}';
-      return paid
-          ? 'Fatura de $label marcada como paga.'
-          : 'Pagamento da fatura de $label desfeito.';
+      return (
+        ok: true,
+        message: paid
+            ? 'Fatura de $label marcada como paga.'
+            : 'Pagamento da fatura de $label desfeito.',
+      );
     } on ApiFailure catch (failure) {
-      return failure.message;
+      return (ok: false, message: failure.message);
     }
   }
 

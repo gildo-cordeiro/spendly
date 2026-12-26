@@ -215,6 +215,124 @@ void main() {
     expect(find.text('1 item'), findsOneWidget);
   });
 
+  group('fatura do cartão', () {
+    const invoices = 'GET /v1/cards/invoices';
+    const pay =
+        'POST /v1/cards/d0000000-0000-4000-8000-000000000001/invoices/2026-12/pay';
+
+    Map<String, Object?> purchase(String id, String name, int cents) =>
+        monthlyExpenseJson(
+          expenseJson(
+            id: id,
+            description: name,
+            amountCents: cents,
+            paymentMethod: 'CREDIT',
+            date: '2026-11-30',
+            card: cardJson(),
+            installments: [
+              installmentJson(amountCents: cents, dueDate: '2026-12-10'),
+            ],
+          ),
+        );
+
+    setUp(() {
+      api.on(
+        list,
+        (_) => (
+          200,
+          [
+            purchase('e0000000-0000-4000-8000-000000000011', 'Mercado', 8240),
+            purchase('e0000000-0000-4000-8000-000000000012', 'Farmácia', 4790),
+            monthlyExpenseJson(
+              expenseJson(
+                description: 'Aluguel',
+                id: 'e0000000-0000-4000-8000-000000000013',
+              ),
+            ),
+            monthlyExpenseJson(
+              expenseJson(
+                description: 'Padaria',
+                id: 'e0000000-0000-4000-8000-000000000014',
+                paymentMethod: 'CREDIT',
+                card: cardJson(),
+                installments: [installmentJson(dueDate: '2027-01-10')],
+              ),
+            ),
+          ],
+        ),
+      );
+      api.on(
+        invoices,
+        (_) => (
+          200,
+          [
+            {
+              'cardId': 'd0000000-0000-4000-8000-000000000001',
+              'month': '2026-12',
+              'dueDate': '2026-12-10',
+              'amountCents': 13030,
+              'paid': false,
+            },
+          ],
+        ),
+      );
+    });
+
+    testWidgets('junta as compras que vencem no dia numa linha só', (
+      tester,
+    ) async {
+      await pumpTasks(tester);
+
+      expect(find.text('Fatura Nubank'), findsOneWidget);
+      expect(find.textContaining('130,30'), findsOneWidget);
+      expect(find.text('•••• 1234 · 2 compras'), findsOneWidget);
+      expect(find.text('Mercado'), findsNothing);
+      expect(find.text('Aluguel'), findsOneWidget);
+      expect(find.text('Padaria'), findsOneWidget);
+      expect(find.text('3 itens'), findsOneWidget);
+    });
+
+    testWidgets('tocar mostra as compras e paga a fatura inteira', (
+      tester,
+    ) async {
+      api.on(
+        pay,
+        (_) => (
+          200,
+          {
+            'cardId': 'd0000000-0000-4000-8000-000000000001',
+            'month': '2026-12',
+            'installmentCount': 2,
+          },
+        ),
+      );
+      await pumpTasks(tester);
+
+      await tester.tap(find.text('Fatura Nubank'));
+      await tester.pumpAndSettle();
+      expect(find.text('Mercado'), findsOneWidget);
+      expect(find.text('Farmácia'), findsOneWidget);
+
+      await tester.tap(find.text('Pagar fatura'));
+      await tester.pumpAndSettle();
+      expect(find.text('Marcar a fatura como paga?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Pagar fatura'));
+      await tester.pumpAndSettle();
+
+      expect(api.requestsTo(pay), hasLength(1));
+      expect(find.textContaining('marcada como paga'), findsOneWidget);
+    });
+
+    testWidgets('sem a lista de faturas mostra cada compra', (tester) async {
+      api.on(invoices, (_) => (500, {'title': 'Erro'}));
+
+      await pumpTasks(tester);
+
+      expect(find.text('Mercado'), findsOneWidget);
+      expect(find.text('Fatura Nubank'), findsNothing);
+    });
+  });
+
   testWidgets('sem despesas hoje mostra o estado vazio', (tester) async {
     api.on(list, (_) => (200, <Object>[]));
 

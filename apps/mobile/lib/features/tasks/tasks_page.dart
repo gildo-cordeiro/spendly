@@ -145,14 +145,14 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
 
   Future<void> _setInvoicePaid(DayInvoice invoice, {required bool paid}) async {
     final cubit = context.read<TasksCubit>();
-    final message = await cubit.setInvoicePaid(invoice, paid: paid);
+    final result = await cubit.setInvoicePaid(invoice, paid: paid);
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(message),
-          action: paid && message.contains('marcada como paga')
+          content: Text(result.message),
+          action: paid && result.ok
               ? SnackBarAction(
                   label: 'Desfazer',
                   onPressed: () => _setInvoicePaid(invoice, paid: false),
@@ -538,7 +538,7 @@ class InvoiceTile extends StatelessWidget {
                     padding: const EdgeInsets.only(top: SpendlySpacing.sm),
                     child: invoice.paid
                         ? _Badge(
-                            label: '✓ Fatura paga',
+                            label: 'Fatura paga',
                             background: palette.success.withValues(alpha: 0.16),
                             foreground: palette.success,
                           )
@@ -665,41 +665,46 @@ class _PurchaseRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final expense = item.expense;
     final installments = expense.installmentCount > 1;
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: SpendlySpacing.sm),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    expense.description,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.bodyMedium,
+    return MergeSemantics(
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: SpendlySpacing.sm),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        expense.description,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.bodyMedium,
+                      ),
+                      Text(
+                        installments
+                            ? 'Parcela ${item.installment.number}/'
+                                  '${expense.installmentCount} · '
+                                  'compra ${_shortDate(expense.date)}'
+                            : 'Compra ${_shortDate(expense.date)}',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: context.palette.textSecondary,
+                        ),
+                      ),
+                    ],
                   ),
-                  Text(
-                    installments
-                        ? 'Parcela ${item.installment.number}/'
-                              '${expense.installmentCount} · '
-                              'compra ${_shortDate(expense.date)}'
-                        : 'Compra ${_shortDate(expense.date)}',
-                    style: textTheme.bodySmall?.copyWith(
-                      color: context.palette.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(width: SpendlySpacing.sm),
+                Text(
+                  formatBrl(item.installment.amountCents),
+                  style: textTheme.bodyMedium,
+                ),
+              ],
             ),
-            const SizedBox(width: SpendlySpacing.sm),
-            Text(
-              formatBrl(item.installment.amountCents),
-              style: textTheme.bodyMedium,
-            ),
-          ],
+          ),
         ),
       ),
     );
