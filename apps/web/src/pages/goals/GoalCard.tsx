@@ -5,9 +5,8 @@ import { Alert, Button, Card, DetailsModal, MoneyInput, TextInput } from '../../
 import { formatDate, fromIsoDate, todayIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
 import { cn } from '../../lib/cn'
-import { statusLabels } from './goalLabels'
+import { formatCoverage, statusLabels } from './goalLabels'
 import { GoalForm, type GoalFormValues } from './GoalForm'
-import { formatCoverage } from './goalLabels'
 import type { GoalsActions } from './GoalsPage'
 import { useGoalsGateway } from './goalsGateway'
 
@@ -52,7 +51,7 @@ export function GoalCard({ goal, actions }: GoalCardProps) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
             <h3 className="flex items-center gap-2 text-base font-semibold">
-              {goal.emergencyReserve && <ShieldCheck className="size-5 text-primary" aria-label="Reserva de emergência" />}
+              {goal.emergencyReserve && <ShieldCheck className="size-5 text-primary" role="img" aria-label="Reserva de emergência" />}
               {goal.name}
             </h3>
             <p className="text-sm text-muted-foreground">
@@ -101,7 +100,7 @@ export function GoalCard({ goal, actions }: GoalCardProps) {
             </span>
           </p>
           {goal.emergencyReserve && (
-            <p className="rounded-lg bg-secondary-light px-3 py-2 text-sm">
+            <p className="rounded-lg bg-muted px-3 py-2 text-sm">
               {goal.coverageMonthsHundredths != null ? (
                 <>
                   Cobre <strong>{formatCoverage(goal.coverageMonthsHundredths)}</strong> dos seus gastos essenciais
@@ -294,7 +293,7 @@ function ContributionList({ goal, contributions, actions, onChange }: Contributi
           <Button
             variant="ghost"
             size="sm"
-            aria-label={`Remover aporte de ${formatBrl(item.amountCents)}`}
+            aria-label={`${item.amountCents < 0 ? 'Remover retirada de' : 'Remover aporte de'} ${formatBrl(Math.abs(item.amountCents))}`}
             disabled={actions.busy}
             onClick={() =>
               actions.run(async () => onChange((await gateway.removeContribution(goal.id, item.id)).contributions), 'Aporte removido.')

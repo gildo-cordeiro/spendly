@@ -17,3 +17,5 @@ alter table goal_contributions
   add column affects_balance boolean not null default true;
 
 update goal_contributions set affects_balance = false;
+
+create index goal_contributions_goal_date_idx on goal_contributions (goal_id, contribution_date);

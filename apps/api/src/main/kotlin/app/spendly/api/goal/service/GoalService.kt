@@ -16,6 +16,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 import java.util.UUID
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -66,15 +67,27 @@ class GoalService(
         if (resolved.reserveTargetMonths != null && goals.findActiveReserve(owner) != null) {
             throw ApiException(ErrorCode.GOAL_RESERVE_EXISTS)
         }
-        return detail(owner, goals.save(Goal(owner.userId, resolved, Instant.now(), owner.sharedAccountId)))
+        val saved = try {
+            goals.saveAndFlush(Goal(owner.userId, resolved, Instant.now(), owner.sharedAccountId))
+        } catch (_: DataIntegrityViolationException) {
+            throw ApiException(ErrorCode.GOAL_RESERVE_EXISTS)
+        }
+        return detail(owner, saved)
     }
 
     @Transactional
     fun update(owner: Ownership, id: UUID, details: GoalDetails): GoalDetail {
         val goal = find(owner, id)
         val resolved = if (goal.emergencyReserve) {
-            resolveReserveTarget(owner, details.copy(reserveTargetMonths = details.reserveTargetMonths ?: goal.reserveTargetMonths))
+            resolveReserveTarget(
+                owner,
+                details.copy(
+                    targetCents = details.targetCents.takeIf { it > 0 } ?: goal.targetCents,
+                    reserveTargetMonths = details.reserveTargetMonths ?: goal.reserveTargetMonths,
+                ),
+            )
         } else {
+            if (details.targetCents <= 0) throw ApiException(ErrorCode.GOAL_TARGET_REQUIRED)
             details.copy(reserveTargetMonths = null)
         }
         return detail(owner, goal.also { it.update(resolved, Instant.now()) })
@@ -102,7 +115,7 @@ class GoalService(
 
     @Transactional
     fun withdraw(owner: Ownership, id: UUID, amountCents: Long, date: LocalDate, note: String?): GoalDetail {
-        val goal = find(owner, id)
+        val goal = goals.findOwnedForUpdate(id, owner) ?: throw ApiException(ErrorCode.NOT_FOUND)
         if (goal.archived) throw ApiException(ErrorCode.GOAL_ARCHIVED)
         val saved = contributions.sumsByGoal(listOf(goal.id)).firstOrNull()?.let { it[1] as Long } ?: 0L
         if (amountCents > saved) throw ApiException(ErrorCode.GOAL_INSUFFICIENT_FUNDS)
@@ -112,8 +125,11 @@ class GoalService(
 
     @Transactional
     fun removeContribution(owner: Ownership, id: UUID, contributionId: UUID): GoalDetail {
-        val goal = find(owner, id)
-        contributions.delete(contributions.findOfGoal(contributionId, goal.id) ?: throw ApiException(ErrorCode.NOT_FOUND))
+        val goal = goals.findOwnedForUpdate(id, owner) ?: throw ApiException(ErrorCode.NOT_FOUND)
+        val item = contributions.findOfGoal(contributionId, goal.id) ?: throw ApiException(ErrorCode.NOT_FOUND)
+        val saved = contributions.sumsByGoal(listOf(goal.id)).firstOrNull()?.let { it[1] as Long } ?: 0L
+        if (saved - item.amountCents < 0) throw ApiException(ErrorCode.GOAL_INSUFFICIENT_FUNDS)
+        contributions.delete(item)
         contributions.flush()
         return detail(owner, goal)
     }
@@ -146,8 +162,9 @@ class GoalService(
 
     private fun progressOf(goal: Goal, savedCents: Long, essentialCents: Long): GoalProgress {
         val months = goal.reserveTargetMonths
-        val target = if (months != null && essentialCents > 0) essentialCents * months else goal.targetCents
+        val target = maxOf(1L, if (months != null && essentialCents > 0) essentialCents * months else goal.targetCents)
         val saved = maxOf(savedCents, 0L)
+        check(target > 0) { "Meta sem valor positivo" }
         val achieved = saved >= target
         val overdue = !achieved && goal.deadline?.isBefore(LocalDate.now(UserTimeZone.zone)) == true
         return GoalProgress(

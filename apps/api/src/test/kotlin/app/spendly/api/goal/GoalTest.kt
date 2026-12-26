@@ -278,6 +278,21 @@ class GoalTest(
         }
     }
 
+    @Test
+    fun `meta comum nao aceita alvo zerado nem ficar com saldo negativo ao remover aporte`() {
+        val id = createGoal(gildo, "Viagem", 100000, null)
+        mvc.put("/v1/goals/$id") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"name":"Viagem","emergencyReserve":true}"""
+        }.andExpect { status { isBadRequest() } }
+        val body = contribute(gildo, id, 30000, "2026-12-01").andReturn().response.contentAsString
+        val contributionId = json.readTree(body)["contributions"][0]["id"].asString()
+        withdraw(gildo, id, 10000, "2026-12-02", null)
+        mvc.delete("/v1/goals/$id/contributions/$contributionId") { with(asUser(gildo)) }
+            .andExpect { status { isConflict() } }
+    }
+
     private fun postReserve(user: UUID, name: String, targetCents: Long?, profile: String): ResultActionsDsl =
         mvc.post("/v1/goals?profile=$profile") {
             with(asUser(user))

@@ -138,7 +138,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(OutlinedButton, 'Retirar'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextFormField, 'Valor a retirar'), '8000');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Valor a retirar'),
+      '8000',
+    );
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Motivo (opcional)'),
       'Conserto do carro',
@@ -147,7 +150,10 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Retirar'));
     await tester.pumpAndSettle();
 
-    final body = api.requestsTo('POST /v1/goals/$goalId/withdrawals').single.data;
+    final body = api
+        .requestsTo('POST /v1/goals/$goalId/withdrawals')
+        .single
+        .data;
     expect(body, containsPair('amountCents', 8000));
     expect(body, containsPair('note', 'Conserto do carro'));
     expect(

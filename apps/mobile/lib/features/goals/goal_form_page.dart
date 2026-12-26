@@ -88,10 +88,10 @@ class _GoalFormPageState extends State<GoalFormPage> {
         await repository.updateGoal(goal.id, request);
       }
       if (mounted) {
-        Navigator.of(context)
-            .pop(goal == null
-                ? (_reserve ? 'Reserva de emergência criada.' : 'Meta criada.')
-                : 'Meta salva.');
+        final created = _reserve
+            ? 'Reserva de emergência criada.'
+            : 'Meta criada.';
+        Navigator.of(context).pop(goal == null ? created : 'Meta salva.');
       }
     } on ApiFailure catch (failure) {
       if (mounted) {
@@ -173,7 +173,8 @@ class _GoalFormPageState extends State<GoalFormPage> {
                       : 'Valor da meta',
                   initialCents: _cents,
                   onChanged: (cents) => _cents = cents,
-                  validator: (cents) => !_reserve && (cents == null || cents <= 0)
+                  validator: (cents) =>
+                      !_reserve && (cents == null || cents <= 0)
                       ? 'Informe um valor maior que zero.'
                       : null,
                 ),

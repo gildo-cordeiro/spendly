@@ -241,7 +241,8 @@ class _GoalViewState extends State<GoalView> {
                         ),
                         trailing: IconButton(
                           tooltip:
-                              'Remover movimentação de ${formatBrl(item.amountCents)}',
+                              'Remover movimentação de '
+                              '${formatBrl(item.amountCents.abs())}',
                           icon: const Icon(Icons.delete_outline),
                           onPressed: state.busy
                               ? null
