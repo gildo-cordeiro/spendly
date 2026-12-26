@@ -240,7 +240,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                       child: _FadeIndexedStack(
                         index: _destination.index,
                         children: [
-                          const TasksPage(),
+                          TasksPage(
+                            notificationImport: widget.notificationImport,
+                          ),
                           SummaryPage(month: _month),
                           MonthlySheetPage(month: _month),
                           PlanningPage(

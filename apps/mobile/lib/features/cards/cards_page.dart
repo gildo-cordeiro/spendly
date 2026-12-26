@@ -314,48 +314,51 @@ class CardsView extends StatelessWidget {
         icon: const Icon(Icons.add),
         label: const Text('Novo cartão'),
       ),
-      body: RefreshIndicator(
-        onRefresh: cubit.load,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            SpendlySpacing.lg,
-            SpendlySpacing.md,
-            SpendlySpacing.lg,
-            SpendlySpacing.xxl * 3,
-          ),
-          children: [
-            Text(
-              'Cadastre seus cartões de crédito para as parcelas caírem no '
-              'vencimento da fatura.',
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: context.palette.textSecondary),
+      body: SafeArea(
+        top: false,
+        child: RefreshIndicator(
+          onRefresh: cubit.load,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              SpendlySpacing.lg,
+              SpendlySpacing.md,
+              SpendlySpacing.lg,
+              SpendlySpacing.xxl * 3,
             ),
-            const SizedBox(height: SpendlySpacing.md),
-            if (state.status == CardsStatus.loading)
-              const LinearProgressIndicator(
-                semanticsLabel: 'Carregando cartões',
+            children: [
+              Text(
+                'Cadastre seus cartões de crédito para as parcelas caírem no '
+                'vencimento da fatura.',
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: context.palette.textSecondary),
               ),
-            if (state.status == CardsStatus.failed &&
-                state.message != null) ...[
-              FormAlert(state.message!),
-              TextButton(
-                onPressed: cubit.load,
-                child: const Text('Tentar de novo'),
-              ),
+              const SizedBox(height: SpendlySpacing.md),
+              if (state.status == CardsStatus.loading)
+                const LinearProgressIndicator(
+                  semanticsLabel: 'Carregando cartões',
+                ),
+              if (state.status == CardsStatus.failed &&
+                  state.message != null) ...[
+                FormAlert(state.message!),
+                TextButton(
+                  onPressed: cubit.load,
+                  child: const Text('Tentar de novo'),
+                ),
+              ],
+              if (state.cards != null && state.active.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: SpendlySpacing.lg),
+                  child: Text('Nenhum cartão cadastrado.'),
+                ),
+              for (final card in state.active) _tile(context, card),
+              if (archived.isNotEmpty)
+                ExpansionTile(
+                  tilePadding: EdgeInsets.zero,
+                  title: Text('Arquivados (${archived.length})'),
+                  children: [for (final card in archived) _tile(context, card)],
+                ),
             ],
-            if (state.cards != null && state.active.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: SpendlySpacing.lg),
-                child: Text('Nenhum cartão cadastrado.'),
-              ),
-            for (final card in state.active) _tile(context, card),
-            if (archived.isNotEmpty)
-              ExpansionTile(
-                tilePadding: EdgeInsets.zero,
-                title: Text('Arquivados (${archived.length})'),
-                children: [for (final card in archived) _tile(context, card)],
-              ),
-          ],
+          ),
         ),
       ),
     );

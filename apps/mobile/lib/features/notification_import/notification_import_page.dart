@@ -3,13 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendly_api/spendly_api.dart';
 
 import '../../app/ui/ui.dart';
-import '../../core/format/date_format.dart';
-import '../../core/format/money_format.dart';
 import '../../core/notification_import/bank.dart';
 import '../../core/notification_import/notification_import_service.dart';
 import '../../core/notification_import/purchase_draft.dart';
 import '../expenses/expense_form_page.dart';
 import '../incomes/income_form_page.dart';
+import 'draft_tile.dart';
 import 'notification_import_cubit.dart';
 
 class NotificationImportPage extends StatelessWidget {
@@ -65,87 +64,66 @@ class _NotificationImportView extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Importar do banco')),
-      body: !state.loaded
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.all(SpendlySpacing.xl),
-              children: [
-                if (state.failed) ...[
-                  const FormAlert('Não foi possível carregar. Tente de novo.'),
-                  const SizedBox(height: SpendlySpacing.lg),
-                ],
-                Text(
-                  'O Spendly lê as notificações de compra e de Pix recebido dos bancos que você '
-                  'escolher e cria rascunhos para você confirmar. Tudo fica '
-                  'neste aparelho. Só funciona com o app aberto ou em segundo '
-                  'plano, e só no Android.',
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: context.palette.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: SpendlySpacing.lg),
-                if (!state.permitted)
-                  SpendlyButton(
-                    label: 'Liberar acesso às notificações',
-                    icon: Icons.notifications_active_outlined,
-                    expand: true,
-                    onPressed: cubit.requestPermission,
-                  )
-                else
-                  for (final bank in Bank.values)
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(bank.label),
-                      value: state.banks.contains(bank),
-                      onChanged: (enabled) =>
-                          cubit.toggleBank(bank, enabled: enabled),
+      body: SafeArea(
+        top: false,
+        child: !state.loaded
+            ? const Center(child: CircularProgressIndicator())
+            : ListView(
+                padding: const EdgeInsets.all(SpendlySpacing.xl),
+                children: [
+                  if (state.failed) ...[
+                    const FormAlert(
+                      'Não foi possível carregar. Tente de novo.',
                     ),
-                const SizedBox(height: SpendlySpacing.xl),
-                Text('Para revisar', style: textTheme.titleMedium),
-                const SizedBox(height: SpendlySpacing.sm),
-                if (state.pending.isEmpty)
+                    const SizedBox(height: SpendlySpacing.lg),
+                  ],
                   Text(
-                    'Nada para revisar.',
+                    'O Spendly lê as notificações de compra e de Pix recebido dos bancos que você '
+                    'escolher e cria rascunhos para você confirmar. Tudo fica '
+                    'neste aparelho. Só funciona com o app aberto ou em segundo '
+                    'plano, e só no Android.',
                     style: textTheme.bodyMedium?.copyWith(
                       color: context.palette.textSecondary,
                     ),
-                  )
-                else
-                  for (final draft in state.pending)
-                    ListTile(
-                      key: ValueKey(draft.id),
-                      contentPadding: EdgeInsets.zero,
-                      leading: draft.isIncome
-                          ? Icon(Icons.add, color: context.palette.success)
-                          : null,
-                      title: Text(draft.description),
-                      subtitle: Text(
-                        '${draft.bank.label} · '
-                        '${formatDate(draft.date.toDate())}'
-                        '${draft.isIncome ? ' · Receita' : ''}',
+                  ),
+                  const SizedBox(height: SpendlySpacing.lg),
+                  if (!state.permitted)
+                    SpendlyButton(
+                      label: 'Liberar acesso às notificações',
+                      icon: Icons.notifications_active_outlined,
+                      expand: true,
+                      onPressed: cubit.requestPermission,
+                    )
+                  else
+                    for (final bank in Bank.values)
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(bank.label),
+                        value: state.banks.contains(bank),
+                        onChanged: (enabled) =>
+                            cubit.toggleBank(bank, enabled: enabled),
                       ),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            draft.isIncome
-                                ? '+ ${formatBrl(draft.amountCents)}'
-                                : formatBrl(draft.amountCents),
-                            style: draft.isIncome
-                                ? TextStyle(color: context.palette.success)
-                                : null,
-                          ),
-                          IconButton(
-                            tooltip: 'Descartar',
-                            icon: const Icon(Icons.close),
-                            onPressed: () => cubit.dismiss(draft.id),
-                          ),
-                        ],
+                  const SizedBox(height: SpendlySpacing.xl),
+                  Text('Para revisar', style: textTheme.titleMedium),
+                  const SizedBox(height: SpendlySpacing.sm),
+                  if (state.pending.isEmpty)
+                    Text(
+                      'Nada para revisar.',
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: context.palette.textSecondary,
                       ),
-                      onTap: () => _register(context, draft),
-                    ),
-              ],
-            ),
+                    )
+                  else
+                    for (final draft in state.pending)
+                      DraftTile(
+                        key: ValueKey(draft.id),
+                        draft: draft,
+                        onTap: () => _register(context, draft),
+                        onDismiss: () => cubit.dismiss(draft.id),
+                      ),
+                ],
+              ),
+      ),
     );
   }
 }
