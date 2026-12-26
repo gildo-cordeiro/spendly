@@ -47,6 +47,7 @@ export const ErrorCode = {
     GoalInsufficientFunds: 'GOAL_INSUFFICIENT_FUNDS',
     GoalNotReserve: 'GOAL_NOT_RESERVE',
     GoalAdjustmentDateInvalid: 'GOAL_ADJUSTMENT_DATE_INVALID',
+    GoalContributionAutomatic: 'GOAL_CONTRIBUTION_AUTOMATIC',
     IncomeLinkedToGoal: 'INCOME_LINKED_TO_GOAL',
     GoalContributionKindInvalid: 'GOAL_CONTRIBUTION_KIND_INVALID',
     GoalTargetRequired: 'GOAL_TARGET_REQUIRED',
