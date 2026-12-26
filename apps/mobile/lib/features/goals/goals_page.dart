@@ -3,11 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendly_api/spendly_api.dart';
 
 import '../../app/ui/ui.dart';
+import '../../core/api/api_failure.dart';
 import '../../core/expenses/expense_repository.dart';
 import '../mascot/companion.dart';
 import 'goal_form_page.dart';
 import 'goal_page.dart';
 import 'goal_progress.dart';
+import 'goal_transfer_sheet.dart';
 import 'goals_cubit.dart';
 
 class GoalsPage extends StatelessWidget {
@@ -142,6 +144,50 @@ class _GoalCard extends StatelessWidget {
 
   final Goal goal;
 
+  Future<void> _transfer(
+    BuildContext context, {
+    required bool withdrawal,
+  }) async {
+    final repository = context.read<ExpenseRepository>();
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await GoalTransferSheet.show(
+      context,
+      goal: goal,
+      withdrawal: withdrawal,
+    );
+    if (result == null) return;
+    String message;
+    try {
+      if (withdrawal) {
+        await repository.withdrawFromGoal(
+          goal.id,
+          WithdrawalRequest(
+            (b) => b
+              ..amountCents = result.cents
+              ..date = result.date
+              ..note = result.note,
+          ),
+        );
+        message = 'Valor retirado. O saldo do mês aumentou.';
+      } else {
+        await repository.contributeToGoal(
+          goal.id,
+          ContributionRequest(
+            (b) => b
+              ..amountCents = result.cents
+              ..date = result.date,
+          ),
+        );
+        message = 'Valor guardado. O saldo do mês foi reduzido.';
+      }
+    } on ApiFailure catch (failure) {
+      message = failure.message;
+    }
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -170,6 +216,30 @@ class _GoalCard extends StatelessWidget {
             ),
             const SizedBox(height: SpendlySpacing.sm),
             GoalProgress(goal: goal),
+            if (!goal.archived) ...[
+              const SizedBox(height: SpendlySpacing.md),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _transfer(context, withdrawal: false),
+                      icon: const Icon(Icons.add),
+                      label: const Text('Guardar'),
+                    ),
+                  ),
+                  const SizedBox(width: SpendlySpacing.sm),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: goal.savedCents <= 0
+                          ? null
+                          : () => _transfer(context, withdrawal: true),
+                      icon: const Icon(Icons.remove),
+                      label: const Text('Retirar'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
