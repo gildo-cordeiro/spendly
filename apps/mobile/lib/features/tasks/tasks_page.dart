@@ -9,38 +9,30 @@ import '../../core/date/reference_month.dart';
 import '../../core/expenses/expense_repository.dart';
 import '../../core/format/date_format.dart';
 import '../../core/format/money_format.dart';
-import '../../core/notification_import/notification_import_service.dart';
 import '../expenses/category_picker.dart';
 import '../expenses/expense_actions.dart';
 import '../expenses/expense_labels.dart';
-import '../notification_import/pending_income_drafts.dart';
 import 'tasks_cubit.dart';
 
 class TasksPage extends StatelessWidget {
-  const TasksPage({
-    this.now = DateTime.now,
-    this.notificationImport,
-    super.key,
-  });
+  const TasksPage({this.now = DateTime.now, super.key});
 
   final DateTime Function() now;
-  final NotificationImportService? notificationImport;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) =>
           TasksCubit(context.read<ExpenseRepository>(), now)..load(),
-      child: TasksView(now: now, notificationImport: notificationImport),
+      child: TasksView(now: now),
     );
   }
 }
 
 class TasksView extends StatefulWidget {
-  const TasksView({required this.now, this.notificationImport, super.key});
+  const TasksView({required this.now, super.key});
 
   final DateTime Function() now;
-  final NotificationImportService? notificationImport;
 
   @override
   State<TasksView> createState() => _TasksViewState();
@@ -104,8 +96,6 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
             onNext: cubit.nextDay,
             onToday: cubit.goToToday,
           ),
-          if (widget.notificationImport case final service?)
-            PendingIncomeDrafts(service: service, day: state.day),
           Expanded(
             child: GestureDetector(
               behavior: HitTestBehavior.translucent,
