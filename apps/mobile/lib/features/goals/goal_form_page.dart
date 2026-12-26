@@ -8,26 +8,39 @@ import '../../core/expenses/expense_repository.dart';
 import '../../core/format/date_format.dart';
 
 class GoalFormPage extends StatefulWidget {
-  const GoalFormPage({this.goal, super.key});
+  const GoalFormPage({this.goal, this.hasActiveReserve = false, super.key});
 
   final Goal? goal;
+  final bool hasActiveReserve;
 
   /// Devolve a mensagem de sucesso, ou nulo se o usuário cancelou.
-  static Future<String?> open(BuildContext context, {Goal? goal}) {
-    return Navigator.of(
-      context,
-    ).push<String>(MaterialPageRoute(builder: (_) => GoalFormPage(goal: goal)));
+  static Future<String?> open(
+    BuildContext context, {
+    Goal? goal,
+    bool hasActiveReserve = false,
+  }) {
+    return Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) =>
+            GoalFormPage(goal: goal, hasActiveReserve: hasActiveReserve),
+      ),
+    );
   }
 
   @override
   State<GoalFormPage> createState() => _GoalFormPageState();
 }
 
+const _defaultReserveMonths = 6;
+const _reserveMonthOptions = [3, 4, 5, 6, 9, 12];
+
 class _GoalFormPageState extends State<GoalFormPage> {
   final _formKey = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.goal?.name ?? '');
   late int? _cents = widget.goal?.targetCents;
   late Date? _deadline = widget.goal?.deadline;
+  late var _reserve = widget.goal?.emergencyReserve ?? false;
+  late var _months = widget.goal?.reserveTargetMonths ?? _defaultReserveMonths;
   var _saving = false;
   String? _error;
 
@@ -52,14 +65,17 @@ class _GoalFormPageState extends State<GoalFormPage> {
 
   Future<void> _save() async {
     final cents = _cents;
-    if (!_formKey.currentState!.validate() || cents == null) return;
+    if (!_formKey.currentState!.validate()) return;
+    if (!_reserve && cents == null) return;
     final repository = context.read<ExpenseRepository>();
     final goal = widget.goal;
     final request = GoalRequest(
       (b) => b
         ..name = _name.text.trim()
         ..targetCents = cents
-        ..deadline = _deadline,
+        ..deadline = _deadline
+        ..emergencyReserve = _reserve && goal == null ? true : null
+        ..reserveTargetMonths = _reserve ? _months : null,
     );
     setState(() {
       _saving = true;
@@ -72,8 +88,10 @@ class _GoalFormPageState extends State<GoalFormPage> {
         await repository.updateGoal(goal.id, request);
       }
       if (mounted) {
-        Navigator.of(context)
-            .pop(goal == null ? 'Meta criada.' : 'Meta salva.');
+        final created = _reserve
+            ? 'Reserva de emergência criada.'
+            : 'Meta criada.';
+        Navigator.of(context).pop(goal == null ? created : 'Meta salva.');
       }
     } on ApiFailure catch (failure) {
       if (mounted) {
@@ -111,15 +129,57 @@ class _GoalFormPageState extends State<GoalFormPage> {
                     : null,
               ),
               const SizedBox(height: SpendlySpacing.md),
-              MoneyField(
-                label: 'Valor da meta',
-                initialCents: _cents,
-                onChanged: (cents) => _cents = cents,
-                validator: (cents) => cents == null || cents <= 0
-                    ? 'Informe um valor maior que zero.'
-                    : null,
-              ),
-              const SizedBox(height: SpendlySpacing.md),
+              if (widget.goal == null) ...[
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Esta é a reserva de emergência'),
+                  subtitle: Text(
+                    widget.hasActiveReserve
+                        ? 'Este perfil já tem uma reserva de emergência. '
+                              'Só pode haver uma por perfil.'
+                        : 'O valor da meta passa a ser meses dos seus gastos '
+                              'essenciais (Necessidades).',
+                  ),
+                  value: _reserve,
+                  onChanged: widget.hasActiveReserve
+                      ? null
+                      : (value) => setState(() => _reserve = value),
+                ),
+                const SizedBox(height: SpendlySpacing.md),
+              ],
+              if (_reserve) ...[
+                DropdownButtonFormField<int>(
+                  initialValue: _months,
+                  decoration: const InputDecoration(
+                    labelText: 'Meses de gastos essenciais',
+                    helperText: 'Referência comum: de 3 a 6 meses.',
+                  ),
+                  items: [
+                    for (final months in _reserveMonthOptions)
+                      DropdownMenuItem(
+                        value: months,
+                        child: Text('$months meses'),
+                      ),
+                  ],
+                  onChanged: (value) =>
+                      setState(() => _months = value ?? _months),
+                ),
+                const SizedBox(height: SpendlySpacing.md),
+              ],
+              if (!_reserve || widget.goal == null) ...[
+                MoneyField(
+                  label: _reserve
+                      ? 'Valor se ainda não houver gastos (opcional)'
+                      : 'Valor da meta',
+                  initialCents: _cents,
+                  onChanged: (cents) => _cents = cents,
+                  validator: (cents) =>
+                      !_reserve && (cents == null || cents <= 0)
+                      ? 'Informe um valor maior que zero.'
+                      : null,
+                ),
+                const SizedBox(height: SpendlySpacing.md),
+              ],
               OutlinedButton.icon(
                 onPressed: _pickDeadline,
                 icon: const Icon(Icons.event_outlined),

@@ -109,6 +109,7 @@ doc/SummariesApi.md
 doc/UpcomingInstallment.md
 doc/User.md
 doc/WebAuthTokens.md
+doc/WithdrawalRequest.md
 lib/spendly_api.dart
 lib/src/api.dart
 lib/src/api/account_api.dart
@@ -227,5 +228,6 @@ lib/src/model/shared_account_request.dart
 lib/src/model/upcoming_installment.dart
 lib/src/model/user.dart
 lib/src/model/web_auth_tokens.dart
+lib/src/model/withdrawal_request.dart
 lib/src/serializers.dart
 pubspec.yaml

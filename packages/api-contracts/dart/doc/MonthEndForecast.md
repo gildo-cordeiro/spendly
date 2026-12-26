@@ -13,6 +13,7 @@ Name | Type | Description | Notes
 **incomeCents** | **int** | Receitas do mês, em centavos | 
 **shares** | [**ForecastShares**](ForecastShares.md) |  | 
 **spentCents** | **int** | Parcelas do mês já pagas ou vencidas até hoje, em centavos | 
+**transfersCents** | **int** | Transferências líquidas do mês para metas, em centavos | 
 **upcoming** | [**BuiltList&lt;ForecastItem&gt;**](ForecastItem.md) | O que ainda vence no mês, em ordem de data | 
 **upcomingFixedCents** | **int** | Despesas fixas pendentes que ainda vencem no mês, em centavos | 
 **upcomingInstallmentsCents** | **int** | Parcelas pendentes que ainda vencem no mês, exceto as de despesas fixas, em centavos | 

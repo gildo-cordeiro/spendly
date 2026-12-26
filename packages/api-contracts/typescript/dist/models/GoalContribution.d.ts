@@ -16,7 +16,7 @@
  */
 export interface GoalContribution {
     /**
-     * Valor do aporte em centavos
+     * Valor em centavos: positivo é guardado, negativo é retirada
      */
     amountCents: number;
     /**
@@ -31,6 +31,10 @@ export interface GoalContribution {
      *
      */
     id: string;
+    /**
+     *
+     */
+    note?: string | null;
     /**
      *
      */

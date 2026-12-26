@@ -15,6 +15,10 @@ const trip: Goal = {
   name: 'Viagem',
   targetCents: 100000,
   deadline: new Date(2027, 5, 1),
+  emergencyReserve: false,
+  reserveTargetMonths: null,
+  monthlyEssentialCents: null,
+  coverageMonthsHundredths: null,
   savedCents: 25000,
   remainingCents: 75000,
   progressBasisPoints: 2500,
@@ -27,6 +31,7 @@ const contribution: GoalContribution = {
   id: 'c-1',
   amountCents: 25000,
   date: new Date(2026, 11, 2),
+  note: null,
   registeredBy: 'u-1',
   registeredByName: 'Gildo',
   createdAt: new Date(2026, 11, 2),
@@ -45,6 +50,7 @@ function fakeGateway(overrides: Partial<GoalsGateway> = {}): GoalsGateway {
     archive: vi.fn(async () => detail({ ...trip, archived: true })),
     unarchive: vi.fn(async () => detail()),
     contribute: vi.fn(async () => detail()),
+    withdraw: vi.fn(async () => detail()),
     removeContribution: vi.fn(async () => detail(trip, [])),
     ...overrides,
   }
@@ -107,28 +113,90 @@ describe('metas', () => {
     expect(await within(dialog).findByText('Meta inválida.')).toBeTruthy()
   })
 
-  it('registra um aporte', async () => {
+  it('guarda dinheiro na meta', async () => {
     const gateway = fakeGateway()
     renderPage(gateway)
-    fireEvent.click(await screen.findByRole('button', { name: 'Novo aporte' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Guardar' }))
     const form = await screen.findByRole('form', { name: 'Novo aporte em Viagem' })
-    fireEvent.change(within(form).getByLabelText('Valor do aporte'), { target: { value: '5000' } })
-    fireEvent.click(within(form).getByRole('button', { name: 'Registrar aporte' }))
+    fireEvent.change(within(form).getByLabelText('Valor a guardar'), { target: { value: '5000' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Guardar' }))
     await waitFor(() =>
       expect(gateway.contribute).toHaveBeenCalledWith('g-1', { amountCents: 5000, date: expect.any(Date) }),
     )
-    expect(await screen.findByText('Aporte registrado.')).toBeTruthy()
+    expect(await screen.findByText('Valor guardado. O saldo do mês foi reduzido.')).toBeTruthy()
   })
 
-  it('lista os aportes e remove um', async () => {
+  it('lista as movimentações e remove uma', async () => {
     const gateway = fakeGateway()
     renderPage(gateway)
-    fireEvent.click(await screen.findByRole('button', { name: 'Aportes' }))
-    const list = await screen.findByRole('list', { name: 'Aportes de Viagem' })
+    fireEvent.click(await screen.findByRole('button', { name: 'Movimentações' }))
+    const list = await screen.findByRole('list', { name: 'Movimentações de Viagem' })
     expect(within(list).getByText(/Gildo/)).toBeTruthy()
     fireEvent.click(within(list).getByRole('button', { name: /Remover aporte/ }))
     await waitFor(() => expect(gateway.removeContribution).toHaveBeenCalledWith('g-1', 'c-1'))
-    expect(await screen.findByText('Nenhum aporte ainda.')).toBeTruthy()
+    expect(await screen.findByText('Nenhuma movimentação ainda.')).toBeTruthy()
+  })
+
+  it('retira dinheiro da meta com motivo', async () => {
+    const gateway = fakeGateway()
+    renderPage(gateway)
+    fireEvent.click(await screen.findByRole('button', { name: 'Retirar' }))
+    const form = await screen.findByRole('form', { name: 'Retirar de Viagem' })
+    fireEvent.change(within(form).getByLabelText('Valor a retirar'), { target: { value: '8000' } })
+    fireEvent.change(within(form).getByLabelText('Motivo (opcional)'), { target: { value: 'Conserto do carro' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Retirar' }))
+    await waitFor(() =>
+      expect(gateway.withdraw).toHaveBeenCalledWith('g-1', { amountCents: 8000, date: expect.any(Date), note: 'Conserto do carro' }),
+    )
+    expect(await screen.findByText('Valor retirado. O saldo do mês aumentou.')).toBeTruthy()
+  })
+
+  it('não deixa retirar mais do que o guardado', async () => {
+    renderPage(fakeGateway())
+    fireEvent.click(await screen.findByRole('button', { name: 'Retirar' }))
+    const form = await screen.findByRole('form', { name: 'Retirar de Viagem' })
+    fireEvent.change(within(form).getByLabelText('Valor a retirar'), { target: { value: '25001' } })
+    expect((within(form).getByRole('button', { name: 'Retirar' }) as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('mostra a cobertura da reserva de emergência', async () => {
+    const reserve: Goal = {
+      ...trip,
+      id: 'g-2',
+      name: 'Reserva de emergência',
+      emergencyReserve: true,
+      reserveTargetMonths: 6,
+      monthlyEssentialCents: 366667,
+      coverageMonthsHundredths: 342,
+      targetCents: 2200002,
+      savedCents: 1254000,
+    }
+    renderPage(fakeGateway({ list: vi.fn(async () => [reserve]) }))
+    expect(await screen.findByText('3,4 meses')).toBeTruthy()
+    expect(screen.getByLabelText('Reserva de emergência', { selector: 'svg' })).toBeTruthy()
+  })
+
+  it('cria a reserva de emergência com 6 meses', async () => {
+    const gateway = fakeGateway()
+    renderPage(gateway)
+    await screen.findByText('Viagem')
+    fireEvent.click(screen.getByRole('button', { name: 'Nova meta' }))
+    const dialog = screen.getByRole('dialog', { name: 'Nova meta' })
+    fireEvent.change(within(dialog).getByLabelText('Nome da meta'), { target: { value: 'Reserva' } })
+    fireEvent.click(within(dialog).getByRole('switch', { name: 'Esta é a reserva de emergência' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Salvar meta' }))
+    await waitFor(() =>
+      expect(gateway.create).toHaveBeenCalledWith({ name: 'Reserva', deadline: null, emergencyReserve: true, reserveTargetMonths: 6 }),
+    )
+  })
+
+  it('bloqueia a segunda reserva do perfil', async () => {
+    const reserve: Goal = { ...trip, id: 'g-2', name: 'Reserva', emergencyReserve: true, reserveTargetMonths: 6 }
+    renderPage(fakeGateway({ list: vi.fn(async () => [reserve]) }))
+    await screen.findByText('Reserva')
+    fireEvent.click(screen.getByRole('button', { name: 'Nova meta' }))
+    const toggle = within(screen.getByRole('dialog', { name: 'Nova meta' })).getByRole('switch', { name: 'Esta é a reserva de emergência' })
+    expect((toggle as HTMLButtonElement).disabled).toBe(true)
   })
 
   it('arquiva a meta e mostra o erro da API quando falha', async () => {

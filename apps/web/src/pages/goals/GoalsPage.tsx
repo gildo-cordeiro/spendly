@@ -49,7 +49,17 @@ export function GoalsPage() {
   }
 
   async function create(values: GoalFormValues) {
-    const saved = await actions.run(() => gateway.create(values), 'Meta criada.')
+    const saved = await actions.run(
+      () =>
+        gateway.create({
+          name: values.name,
+          targetCents: values.targetCents ?? undefined,
+          deadline: values.deadline,
+          emergencyReserve: values.emergencyReserve || undefined,
+          reserveTargetMonths: values.reserveTargetMonths ?? undefined,
+        }),
+      values.emergencyReserve ? 'Reserva de emergência criada.' : 'Meta criada.',
+    )
     if (saved) setCreating(false)
   }
 
@@ -86,7 +96,7 @@ export function GoalsPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Metas"
-        description="Guarde para o que importa. Os aportes são registrados por você e o progresso vem da API."
+        description="Guarde para o que importa. Guardar e retirar movem o saldo do mês, sem contar como despesa nem receita."
         actions={
           <Button icon={<Plus aria-hidden="true" />} onClick={() => setCreating(true)}>
             Nova meta
@@ -96,7 +106,7 @@ export function GoalsPage() {
       {goals && goals.length > 0 && (
         <div className="flex items-center gap-4">
           <Companion pose="moeda" couplePose="meta" className="h-24 w-28 shrink-0" decorative />
-          <p className="text-sm text-muted-foreground">Cada aporte deixa a meta mais perto.</p>
+          <p className="text-sm text-muted-foreground">Cada valor guardado deixa a meta mais perto.</p>
         </div>
       )}
       {notice && (
@@ -106,7 +116,7 @@ export function GoalsPage() {
       )}
       {creating && (
         <DetailsModal title="Nova meta" subtitle="Guarde para o que importa" busy={busy} onClose={() => setCreating(false)}>
-          <GoalForm busy={busy} error={actions.error} onSave={create} onCancel={() => setCreating(false)} />
+          <GoalForm hasActiveReserve={goals?.some((goal) => goal.emergencyReserve && !goal.archived)} busy={busy} error={actions.error} onSave={create} onCancel={() => setCreating(false)} />
         </DetailsModal>
       )}
       <Switch label="Mostrar arquivadas" checked={includeArchived} onChange={setIncludeArchived} />

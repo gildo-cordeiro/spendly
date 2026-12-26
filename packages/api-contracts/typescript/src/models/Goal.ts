@@ -24,6 +24,10 @@ export interface Goal {
      */
     archived: boolean;
     /**
+     * Meses de gastos essenciais cobertos pelo guardado, em centésimos (340 = 3,4 meses); só na reserva
+     */
+    coverageMonthsHundredths?: number | null;
+    /**
      * 
      */
     createdAt: Date;
@@ -32,9 +36,17 @@ export interface Goal {
      */
     deadline?: Date | null;
     /**
+     * Marca a reserva de emergência do perfil
+     */
+    emergencyReserve: boolean;
+    /**
      * 
      */
     id: string;
+    /**
+     * Gastos essenciais mensais (média dos últimos 3 meses com gasto), em centavos; só na reserva
+     */
+    monthlyEssentialCents?: number | null;
     /**
      * 
      */
@@ -48,7 +60,11 @@ export interface Goal {
      */
     remainingCents: number;
     /**
-     * Soma dos aportes, em centavos
+     * Meses de gastos essenciais que a reserva deve cobrir
+     */
+    reserveTargetMonths?: number | null;
+    /**
+     * Soma dos aportes menos as retiradas, em centavos
      */
     savedCents: number;
     /**
@@ -56,7 +72,7 @@ export interface Goal {
      */
     status: GoalStatusEnum;
     /**
-     * Valor da meta em centavos
+     * Valor da meta em centavos; na reserva de emergência é meses de alvo vezes os gastos essenciais mensais
      */
     targetCents: number;
 }
@@ -79,6 +95,7 @@ export type GoalStatusEnum = typeof GoalStatusEnum[keyof typeof GoalStatusEnum];
 export function instanceOfGoal(value: object): value is Goal {
     if (!('archived' in value) || value['archived'] === undefined) return false;
     if (!('createdAt' in value) || value['createdAt'] === undefined) return false;
+    if (!('emergencyReserve' in value) || value['emergencyReserve'] === undefined) return false;
     if (!('id' in value) || value['id'] === undefined) return false;
     if (!('name' in value) || value['name'] === undefined) return false;
     if (!('progressBasisPoints' in value) || value['progressBasisPoints'] === undefined) return false;
@@ -100,12 +117,16 @@ export function GoalFromJSONTyped(json: any, ignoreDiscriminator: boolean): Goal
     return {
         
         'archived': json['archived'],
+        'coverageMonthsHundredths': json['coverageMonthsHundredths'] === undefined ? undefined : json['coverageMonthsHundredths'] === null ? null : json['coverageMonthsHundredths'],
         'createdAt': (json['createdAt'] == null ? json['createdAt'] : parseDateTime(json['createdAt'])),
         'deadline': json['deadline'] === undefined ? undefined : json['deadline'] === null ? null : (parseDate(json['deadline'])),
+        'emergencyReserve': json['emergencyReserve'],
         'id': json['id'],
+        'monthlyEssentialCents': json['monthlyEssentialCents'] === undefined ? undefined : json['monthlyEssentialCents'] === null ? null : json['monthlyEssentialCents'],
         'name': json['name'],
         'progressBasisPoints': json['progressBasisPoints'],
         'remainingCents': json['remainingCents'],
+        'reserveTargetMonths': json['reserveTargetMonths'] === undefined ? undefined : json['reserveTargetMonths'] === null ? null : json['reserveTargetMonths'],
         'savedCents': json['savedCents'],
         'status': json['status'],
         'targetCents': json['targetCents'],
@@ -124,12 +145,16 @@ export function GoalToJSONTyped(value?: Goal | null, ignoreDiscriminator: boolea
     return {
         
         'archived': value['archived'],
+        'coverageMonthsHundredths': value['coverageMonthsHundredths'],
         'createdAt': value['createdAt'] == null ? value['createdAt'] : serializeDateTime(value['createdAt']),
         'deadline': value['deadline'] == null ? value['deadline'] : serializeDate(value['deadline']),
+        'emergencyReserve': value['emergencyReserve'],
         'id': value['id'],
+        'monthlyEssentialCents': value['monthlyEssentialCents'],
         'name': value['name'],
         'progressBasisPoints': value['progressBasisPoints'],
         'remainingCents': value['remainingCents'],
+        'reserveTargetMonths': value['reserveTargetMonths'],
         'savedCents': value['savedCents'],
         'status': value['status'],
         'targetCents': value['targetCents'],

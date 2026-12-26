@@ -100,7 +100,8 @@ All URIs are relative to *http://localhost*
 *ExpensesApi* | [**updateExpense**](docs/ExpensesApi.md#updateexpense) | **PUT** /v1/expenses/{id} | Altera uma despesa
 *GoalsApi* | [**archiveGoal**](docs/GoalsApi.md#archivegoal) | **POST** /v1/goals/{id}/archive | Arquiva a meta, preservando o histórico de aportes
 *GoalsApi* | [**createGoal**](docs/GoalsApi.md#creategoal) | **POST** /v1/goals | Cria uma meta no perfil ativo
-*GoalsApi* | [**createGoalContribution**](docs/GoalsApi.md#creategoalcontribution) | **POST** /v1/goals/{id}/contributions | Registra um aporte manual na meta
+*GoalsApi* | [**createGoalContribution**](docs/GoalsApi.md#creategoalcontribution) | **POST** /v1/goals/{id}/contributions | Guarda dinheiro na meta, tirando-o do saldo do mês
+*GoalsApi* | [**createGoalWithdrawal**](docs/GoalsApi.md#creategoalwithdrawal) | **POST** /v1/goals/{id}/withdrawals | Retira dinheiro da meta, devolvendo-o ao saldo do mês
 *GoalsApi* | [**deleteGoalContribution**](docs/GoalsApi.md#deletegoalcontribution) | **DELETE** /v1/goals/{id}/contributions/{contributionId} | Remove um aporte registrado por engano
 *GoalsApi* | [**getGoal**](docs/GoalsApi.md#getgoal) | **GET** /v1/goals/{id} | Devolve uma meta com seus aportes
 *GoalsApi* | [**listGoals**](docs/GoalsApi.md#listgoals) | **GET** /v1/goals | Lista as metas do perfil ativo, da mais recente para a mais antiga
@@ -229,6 +230,7 @@ All URIs are relative to *http://localhost*
 - [UpcomingInstallment](docs/UpcomingInstallment.md)
 - [User](docs/User.md)
 - [WebAuthTokens](docs/WebAuthTokens.md)
+- [WithdrawalRequest](docs/WithdrawalRequest.md)
 
 ### Authorization
 

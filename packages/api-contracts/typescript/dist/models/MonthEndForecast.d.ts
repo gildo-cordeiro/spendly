@@ -39,6 +39,10 @@ export interface MonthEndForecast {
      */
     spentCents: number;
     /**
+     * Transferências líquidas do mês para metas, em centavos
+     */
+    transfersCents: number;
+    /**
      * O que ainda vence no mês, em ordem de data
      */
     upcoming: Array<ForecastItem>;

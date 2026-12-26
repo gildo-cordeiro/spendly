@@ -35,6 +35,8 @@ function instanceOfMonthEndForecast(value) {
         return false;
     if (!('spentCents' in value) || value['spentCents'] === undefined)
         return false;
+    if (!('transfersCents' in value) || value['transfersCents'] === undefined)
+        return false;
     if (!('upcoming' in value) || value['upcoming'] === undefined)
         return false;
     if (!('upcomingFixedCents' in value) || value['upcomingFixedCents'] === undefined)
@@ -58,6 +60,7 @@ function MonthEndForecastFromJSONTyped(json, ignoreDiscriminator) {
         'incomeCents': json['incomeCents'],
         'shares': (0, ForecastShares_1.ForecastSharesFromJSON)(json['shares']),
         'spentCents': json['spentCents'],
+        'transfersCents': json['transfersCents'],
         'upcoming': (json['upcoming'].map(ForecastItem_1.ForecastItemFromJSON)),
         'upcomingFixedCents': json['upcomingFixedCents'],
         'upcomingInstallmentsCents': json['upcomingInstallmentsCents'],
@@ -77,6 +80,7 @@ function MonthEndForecastToJSONTyped(value, ignoreDiscriminator = false) {
         'incomeCents': value['incomeCents'],
         'shares': (0, ForecastShares_1.ForecastSharesToJSON)(value['shares']),
         'spentCents': value['spentCents'],
+        'transfersCents': value['transfersCents'],
         'upcoming': (value['upcoming'].map(ForecastItem_1.ForecastItemToJSON)),
         'upcomingFixedCents': value['upcomingFixedCents'],
         'upcomingInstallmentsCents': value['upcomingInstallmentsCents'],

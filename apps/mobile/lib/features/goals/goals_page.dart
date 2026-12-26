@@ -33,7 +33,13 @@ class GoalsView extends StatelessWidget {
 
   Future<void> _create(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
-    final message = await GoalFormPage.open(context);
+    final hasReserve = context.read<GoalsCubit>().state.active.any(
+      (goal) => goal.emergencyReserve,
+    );
+    final message = await GoalFormPage.open(
+      context,
+      hasActiveReserve: hasReserve,
+    );
     if (message != null) {
       messenger
         ..hideCurrentSnackBar()
@@ -145,7 +151,23 @@ class _GoalCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(goal.name, style: Theme.of(context).textTheme.titleMedium),
+            Row(
+              children: [
+                if (goal.emergencyReserve) ...[
+                  const Icon(
+                    Icons.shield_outlined,
+                    semanticLabel: 'Reserva de emergência',
+                  ),
+                  const SizedBox(width: SpendlySpacing.sm),
+                ],
+                Expanded(
+                  child: Text(
+                    goal.name,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: SpendlySpacing.sm),
             GoalProgress(goal: goal),
           ],

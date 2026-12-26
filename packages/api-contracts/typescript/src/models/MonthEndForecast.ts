@@ -62,6 +62,10 @@ export interface MonthEndForecast {
      */
     spentCents: number;
     /**
+     * Transferências líquidas do mês para metas, em centavos
+     */
+    transfersCents: number;
+    /**
      * O que ainda vence no mês, em ordem de data
      */
     upcoming: Array<ForecastItem>;
@@ -88,6 +92,7 @@ export function instanceOfMonthEndForecast(value: object): value is MonthEndFore
     if (!('incomeCents' in value) || value['incomeCents'] === undefined) return false;
     if (!('shares' in value) || value['shares'] === undefined) return false;
     if (!('spentCents' in value) || value['spentCents'] === undefined) return false;
+    if (!('transfersCents' in value) || value['transfersCents'] === undefined) return false;
     if (!('upcoming' in value) || value['upcoming'] === undefined) return false;
     if (!('upcomingFixedCents' in value) || value['upcomingFixedCents'] === undefined) return false;
     if (!('upcomingInstallmentsCents' in value) || value['upcomingInstallmentsCents'] === undefined) return false;
@@ -110,6 +115,7 @@ export function MonthEndForecastFromJSONTyped(json: any, ignoreDiscriminator: bo
         'incomeCents': json['incomeCents'],
         'shares': ForecastSharesFromJSON(json['shares']),
         'spentCents': json['spentCents'],
+        'transfersCents': json['transfersCents'],
         'upcoming': ((json['upcoming'] as Array<any>).map(ForecastItemFromJSON)),
         'upcomingFixedCents': json['upcomingFixedCents'],
         'upcomingInstallmentsCents': json['upcomingInstallmentsCents'],
@@ -133,6 +139,7 @@ export function MonthEndForecastToJSONTyped(value?: MonthEndForecast | null, ign
         'incomeCents': value['incomeCents'],
         'shares': ForecastSharesToJSON(value['shares']),
         'spentCents': value['spentCents'],
+        'transfersCents': value['transfersCents'],
         'upcoming': ((value['upcoming'] as Array<any>).map(ForecastItemToJSON)),
         'upcomingFixedCents': value['upcomingFixedCents'],
         'upcomingInstallmentsCents': value['upcomingInstallmentsCents'],

@@ -494,6 +494,18 @@ class ExpenseRepository {
         ),
       );
 
+  Future<GoalDetail> withdrawFromGoal(String id, WithdrawalRequest request) =>
+      _changing(
+        _auth.authorized(
+          (api, headers) => api.getGoalsApi().createGoalWithdrawal(
+            id: id,
+            withdrawalRequest: request,
+            profile: _profile,
+            headers: headers,
+          ),
+        ),
+      );
+
   Future<GoalDetail> removeGoalContribution(String id, String contributionId) =>
       _changing(
         _auth.authorized(

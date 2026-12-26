@@ -1,4 +1,4 @@
-import type { ContributionRequest, Goal, GoalDetail, GoalRequest } from '@spendly/api-client'
+import type { ContributionRequest, Goal, GoalDetail, GoalRequest, WithdrawalRequest } from '@spendly/api-client'
 import { GoalsApi } from '@spendly/api-client'
 import { createContext, use, useMemo } from 'react'
 import { useAuthSession } from '../../auth/authContext'
@@ -14,6 +14,7 @@ export type GoalsGateway = {
   archive(id: string): Promise<GoalDetail>
   unarchive(id: string): Promise<GoalDetail>
   contribute(id: string, request: ContributionRequest): Promise<GoalDetail>
+  withdraw(id: string, request: WithdrawalRequest): Promise<GoalDetail>
   removeContribution(id: string, contributionId: string): Promise<GoalDetail>
 }
 
@@ -28,6 +29,7 @@ export function apiGoalsGateway(session: AuthSession, profile: Profile = 'PERSON
     archive: (id) => goals((api) => api.archiveGoal({ id })),
     unarchive: (id) => goals((api) => api.unarchiveGoal({ id })),
     contribute: (id, request) => goals((api) => api.createGoalContribution({ id, contributionRequest: request })),
+    withdraw: (id, request) => goals((api) => api.createGoalWithdrawal({ id, withdrawalRequest: request })),
     removeContribution: (id, contributionId) => goals((api) => api.deleteGoalContribution({ id, contributionId })),
   }
 }

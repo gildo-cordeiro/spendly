@@ -70,17 +70,25 @@ class _$Goal extends Goal {
   @override
   final bool archived;
   @override
+  final int? coverageMonthsHundredths;
+  @override
   final DateTime createdAt;
   @override
   final Date? deadline;
   @override
+  final bool emergencyReserve;
+  @override
   final String id;
+  @override
+  final int? monthlyEssentialCents;
   @override
   final String name;
   @override
   final int progressBasisPoints;
   @override
   final int remainingCents;
+  @override
+  final int? reserveTargetMonths;
   @override
   final int savedCents;
   @override
@@ -93,12 +101,16 @@ class _$Goal extends Goal {
 
   _$Goal._(
       {required this.archived,
+      this.coverageMonthsHundredths,
       required this.createdAt,
       this.deadline,
+      required this.emergencyReserve,
       required this.id,
+      this.monthlyEssentialCents,
       required this.name,
       required this.progressBasisPoints,
       required this.remainingCents,
+      this.reserveTargetMonths,
       required this.savedCents,
       required this.status,
       required this.targetCents})
@@ -115,12 +127,16 @@ class _$Goal extends Goal {
     if (identical(other, this)) return true;
     return other is Goal &&
         archived == other.archived &&
+        coverageMonthsHundredths == other.coverageMonthsHundredths &&
         createdAt == other.createdAt &&
         deadline == other.deadline &&
+        emergencyReserve == other.emergencyReserve &&
         id == other.id &&
+        monthlyEssentialCents == other.monthlyEssentialCents &&
         name == other.name &&
         progressBasisPoints == other.progressBasisPoints &&
         remainingCents == other.remainingCents &&
+        reserveTargetMonths == other.reserveTargetMonths &&
         savedCents == other.savedCents &&
         status == other.status &&
         targetCents == other.targetCents;
@@ -130,12 +146,16 @@ class _$Goal extends Goal {
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, archived.hashCode);
+    _$hash = $jc(_$hash, coverageMonthsHundredths.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
     _$hash = $jc(_$hash, deadline.hashCode);
+    _$hash = $jc(_$hash, emergencyReserve.hashCode);
     _$hash = $jc(_$hash, id.hashCode);
+    _$hash = $jc(_$hash, monthlyEssentialCents.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
     _$hash = $jc(_$hash, progressBasisPoints.hashCode);
     _$hash = $jc(_$hash, remainingCents.hashCode);
+    _$hash = $jc(_$hash, reserveTargetMonths.hashCode);
     _$hash = $jc(_$hash, savedCents.hashCode);
     _$hash = $jc(_$hash, status.hashCode);
     _$hash = $jc(_$hash, targetCents.hashCode);
@@ -147,12 +167,16 @@ class _$Goal extends Goal {
   String toString() {
     return (newBuiltValueToStringHelper(r'Goal')
           ..add('archived', archived)
+          ..add('coverageMonthsHundredths', coverageMonthsHundredths)
           ..add('createdAt', createdAt)
           ..add('deadline', deadline)
+          ..add('emergencyReserve', emergencyReserve)
           ..add('id', id)
+          ..add('monthlyEssentialCents', monthlyEssentialCents)
           ..add('name', name)
           ..add('progressBasisPoints', progressBasisPoints)
           ..add('remainingCents', remainingCents)
+          ..add('reserveTargetMonths', reserveTargetMonths)
           ..add('savedCents', savedCents)
           ..add('status', status)
           ..add('targetCents', targetCents))
@@ -167,6 +191,11 @@ class GoalBuilder implements Builder<Goal, GoalBuilder> {
   bool? get archived => _$this._archived;
   set archived(bool? archived) => _$this._archived = archived;
 
+  int? _coverageMonthsHundredths;
+  int? get coverageMonthsHundredths => _$this._coverageMonthsHundredths;
+  set coverageMonthsHundredths(int? coverageMonthsHundredths) =>
+      _$this._coverageMonthsHundredths = coverageMonthsHundredths;
+
   DateTime? _createdAt;
   DateTime? get createdAt => _$this._createdAt;
   set createdAt(DateTime? createdAt) => _$this._createdAt = createdAt;
@@ -175,9 +204,19 @@ class GoalBuilder implements Builder<Goal, GoalBuilder> {
   Date? get deadline => _$this._deadline;
   set deadline(Date? deadline) => _$this._deadline = deadline;
 
+  bool? _emergencyReserve;
+  bool? get emergencyReserve => _$this._emergencyReserve;
+  set emergencyReserve(bool? emergencyReserve) =>
+      _$this._emergencyReserve = emergencyReserve;
+
   String? _id;
   String? get id => _$this._id;
   set id(String? id) => _$this._id = id;
+
+  int? _monthlyEssentialCents;
+  int? get monthlyEssentialCents => _$this._monthlyEssentialCents;
+  set monthlyEssentialCents(int? monthlyEssentialCents) =>
+      _$this._monthlyEssentialCents = monthlyEssentialCents;
 
   String? _name;
   String? get name => _$this._name;
@@ -192,6 +231,11 @@ class GoalBuilder implements Builder<Goal, GoalBuilder> {
   int? get remainingCents => _$this._remainingCents;
   set remainingCents(int? remainingCents) =>
       _$this._remainingCents = remainingCents;
+
+  int? _reserveTargetMonths;
+  int? get reserveTargetMonths => _$this._reserveTargetMonths;
+  set reserveTargetMonths(int? reserveTargetMonths) =>
+      _$this._reserveTargetMonths = reserveTargetMonths;
 
   int? _savedCents;
   int? get savedCents => _$this._savedCents;
@@ -213,12 +257,16 @@ class GoalBuilder implements Builder<Goal, GoalBuilder> {
     final $v = _$v;
     if ($v != null) {
       _archived = $v.archived;
+      _coverageMonthsHundredths = $v.coverageMonthsHundredths;
       _createdAt = $v.createdAt;
       _deadline = $v.deadline;
+      _emergencyReserve = $v.emergencyReserve;
       _id = $v.id;
+      _monthlyEssentialCents = $v.monthlyEssentialCents;
       _name = $v.name;
       _progressBasisPoints = $v.progressBasisPoints;
       _remainingCents = $v.remainingCents;
+      _reserveTargetMonths = $v.reserveTargetMonths;
       _savedCents = $v.savedCents;
       _status = $v.status;
       _targetCents = $v.targetCents;
@@ -245,15 +293,20 @@ class GoalBuilder implements Builder<Goal, GoalBuilder> {
         _$Goal._(
           archived: BuiltValueNullFieldError.checkNotNull(
               archived, r'Goal', 'archived'),
+          coverageMonthsHundredths: coverageMonthsHundredths,
           createdAt: BuiltValueNullFieldError.checkNotNull(
               createdAt, r'Goal', 'createdAt'),
           deadline: deadline,
+          emergencyReserve: BuiltValueNullFieldError.checkNotNull(
+              emergencyReserve, r'Goal', 'emergencyReserve'),
           id: BuiltValueNullFieldError.checkNotNull(id, r'Goal', 'id'),
+          monthlyEssentialCents: monthlyEssentialCents,
           name: BuiltValueNullFieldError.checkNotNull(name, r'Goal', 'name'),
           progressBasisPoints: BuiltValueNullFieldError.checkNotNull(
               progressBasisPoints, r'Goal', 'progressBasisPoints'),
           remainingCents: BuiltValueNullFieldError.checkNotNull(
               remainingCents, r'Goal', 'remainingCents'),
+          reserveTargetMonths: reserveTargetMonths,
           savedCents: BuiltValueNullFieldError.checkNotNull(
               savedCents, r'Goal', 'savedCents'),
           status:

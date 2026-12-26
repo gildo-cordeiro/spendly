@@ -24,7 +24,7 @@ import type { BudgetGroupShare } from './BudgetGroupShare';
  */
 export interface MonthlySummary {
     /**
-     * Receitas do mês menos o total de despesas do mês, em centavos, sem somar meses anteriores; negativo quando as despesas passam das receitas; nulo quando o controle de receitas está desligado
+     * Receitas do mês menos despesas e transferências para metas, em centavos, sem somar meses anteriores; negativo quando as despesas passam das receitas; nulo quando o controle de receitas está desligado
      */
     availableBalanceCents?: number | null;
     /**
@@ -87,6 +87,10 @@ export interface MonthlySummary {
      * Soma das parcelas que vencem no mês, em centavos
      */
     totalCents: number;
+    /**
+     * Transferências líquidas do mês para metas, em centavos: positivo é guardado, negativo é retirado. Mexem no saldo, mas não são despesa nem receita
+     */
+    transfersCents: number;
     /**
      * Até 10 parcelas pendentes de compras parceladas que vencem depois do mês
      */

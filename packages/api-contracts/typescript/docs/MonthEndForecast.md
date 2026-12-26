@@ -11,6 +11,7 @@ Name | Type
 `incomeCents` | number
 `shares` | [ForecastShares](ForecastShares.md)
 `spentCents` | number
+`transfersCents` | number
 `upcoming` | [Array&lt;ForecastItem&gt;](ForecastItem.md)
 `upcomingFixedCents` | number
 `upcomingInstallmentsCents` | number
@@ -28,6 +29,7 @@ const example = {
   "incomeCents": null,
   "shares": null,
   "spentCents": null,
+  "transfersCents": null,
   "upcoming": null,
   "upcomingFixedCents": null,
   "upcomingInstallmentsCents": null,

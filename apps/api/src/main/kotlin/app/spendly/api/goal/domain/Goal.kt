@@ -36,6 +36,14 @@ class Goal(
     var archivedAt: Instant? = null
         protected set
 
+    @Column(name = "emergency_reserve", nullable = false, updatable = false)
+    var emergencyReserve: Boolean = details.reserveTargetMonths != null
+        protected set
+
+    @Column(name = "reserve_target_months")
+    var reserveTargetMonths: Int? = details.reserveTargetMonths
+        protected set
+
     @Column(name = "shared_account_id", updatable = false)
     var sharedAccountId: UUID? = sharedAccountId
         protected set
@@ -54,6 +62,7 @@ class Goal(
         name = details.name
         targetCents = details.targetCents
         deadline = details.deadline
+        if (emergencyReserve) reserveTargetMonths = details.reserveTargetMonths ?: reserveTargetMonths
         updatedAt = now
     }
 
@@ -68,4 +77,9 @@ class Goal(
     }
 }
 
-data class GoalDetails(val name: String, val targetCents: Long, val deadline: LocalDate?)
+data class GoalDetails(
+    val name: String,
+    val targetCents: Long,
+    val deadline: LocalDate?,
+    val reserveTargetMonths: Int? = null,
+)

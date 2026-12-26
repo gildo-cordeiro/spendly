@@ -108,6 +108,7 @@ docs/SummariesApi.md
 docs/UpcomingInstallment.md
 docs/User.md
 docs/WebAuthTokens.md
+docs/WithdrawalRequest.md
 package.json
 src/apis/AccountApi.ts
 src/apis/AuthApi.ts
@@ -219,6 +220,7 @@ src/models/SharedAccountRequest.ts
 src/models/UpcomingInstallment.ts
 src/models/User.ts
 src/models/WebAuthTokens.ts
+src/models/WithdrawalRequest.ts
 src/models/index.ts
 src/runtime.ts
 tsconfig.esm.json

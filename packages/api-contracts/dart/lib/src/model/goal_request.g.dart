@@ -10,15 +10,23 @@ class _$GoalRequest extends GoalRequest {
   @override
   final Date? deadline;
   @override
+  final bool? emergencyReserve;
+  @override
   final String name;
   @override
-  final int targetCents;
+  final int? reserveTargetMonths;
+  @override
+  final int? targetCents;
 
   factory _$GoalRequest([void Function(GoalRequestBuilder)? updates]) =>
       (GoalRequestBuilder()..update(updates))._build();
 
   _$GoalRequest._(
-      {this.deadline, required this.name, required this.targetCents})
+      {this.deadline,
+      this.emergencyReserve,
+      required this.name,
+      this.reserveTargetMonths,
+      this.targetCents})
       : super._();
   @override
   GoalRequest rebuild(void Function(GoalRequestBuilder) updates) =>
@@ -32,7 +40,9 @@ class _$GoalRequest extends GoalRequest {
     if (identical(other, this)) return true;
     return other is GoalRequest &&
         deadline == other.deadline &&
+        emergencyReserve == other.emergencyReserve &&
         name == other.name &&
+        reserveTargetMonths == other.reserveTargetMonths &&
         targetCents == other.targetCents;
   }
 
@@ -40,7 +50,9 @@ class _$GoalRequest extends GoalRequest {
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, deadline.hashCode);
+    _$hash = $jc(_$hash, emergencyReserve.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
+    _$hash = $jc(_$hash, reserveTargetMonths.hashCode);
     _$hash = $jc(_$hash, targetCents.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -50,7 +62,9 @@ class _$GoalRequest extends GoalRequest {
   String toString() {
     return (newBuiltValueToStringHelper(r'GoalRequest')
           ..add('deadline', deadline)
+          ..add('emergencyReserve', emergencyReserve)
           ..add('name', name)
+          ..add('reserveTargetMonths', reserveTargetMonths)
           ..add('targetCents', targetCents))
         .toString();
   }
@@ -63,9 +77,19 @@ class GoalRequestBuilder implements Builder<GoalRequest, GoalRequestBuilder> {
   Date? get deadline => _$this._deadline;
   set deadline(Date? deadline) => _$this._deadline = deadline;
 
+  bool? _emergencyReserve;
+  bool? get emergencyReserve => _$this._emergencyReserve;
+  set emergencyReserve(bool? emergencyReserve) =>
+      _$this._emergencyReserve = emergencyReserve;
+
   String? _name;
   String? get name => _$this._name;
   set name(String? name) => _$this._name = name;
+
+  int? _reserveTargetMonths;
+  int? get reserveTargetMonths => _$this._reserveTargetMonths;
+  set reserveTargetMonths(int? reserveTargetMonths) =>
+      _$this._reserveTargetMonths = reserveTargetMonths;
 
   int? _targetCents;
   int? get targetCents => _$this._targetCents;
@@ -79,7 +103,9 @@ class GoalRequestBuilder implements Builder<GoalRequest, GoalRequestBuilder> {
     final $v = _$v;
     if ($v != null) {
       _deadline = $v.deadline;
+      _emergencyReserve = $v.emergencyReserve;
       _name = $v.name;
+      _reserveTargetMonths = $v.reserveTargetMonths;
       _targetCents = $v.targetCents;
       _$v = null;
     }
@@ -103,10 +129,11 @@ class GoalRequestBuilder implements Builder<GoalRequest, GoalRequestBuilder> {
     final _$result = _$v ??
         _$GoalRequest._(
           deadline: deadline,
+          emergencyReserve: emergencyReserve,
           name: BuiltValueNullFieldError.checkNotNull(
               name, r'GoalRequest', 'name'),
-          targetCents: BuiltValueNullFieldError.checkNotNull(
-              targetCents, r'GoalRequest', 'targetCents'),
+          reserveTargetMonths: reserveTargetMonths,
+          targetCents: targetCents,
         );
     replace(_$result);
     return _$result;

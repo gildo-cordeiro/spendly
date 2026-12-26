@@ -231,6 +231,7 @@ describe('dashboard', () => {
     const over = summary({
       forecast: {
         incomeCents: 100000,
+        transfersCents: 0,
         spentCents: 80000,
         upcomingInstallmentsCents: 20000,
         upcomingFixedCents: 10000,
@@ -273,6 +274,7 @@ describe('dashboard', () => {
     const many = summary({
       forecast: {
         incomeCents: 100000,
+        transfersCents: 0,
         spentCents: 0,
         upcomingInstallmentsCents: 8000,
         upcomingFixedCents: 0,
@@ -304,6 +306,7 @@ describe('dashboard', () => {
     const ok = summary({
       forecast: {
         incomeCents: 100000,
+        transfersCents: 0,
         spentCents: 40000,
         upcomingInstallmentsCents: 0,
         upcomingFixedCents: 0,

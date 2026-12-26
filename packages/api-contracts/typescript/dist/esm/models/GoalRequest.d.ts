@@ -20,13 +20,21 @@ export interface GoalRequest {
      */
     deadline?: Date | null;
     /**
+     * Marca a meta como reserva de emergência (uma ativa por perfil)
+     */
+    emergencyReserve?: boolean | null;
+    /**
      *
      */
     name: string;
     /**
-     * Valor da meta em centavos
+     * Meses de gastos essenciais que a reserva deve cobrir; padrão 6
      */
-    targetCents: number;
+    reserveTargetMonths?: number | null;
+    /**
+     * Valor da meta em centavos; na reserva de emergência é calculado pela API e só vale sem histórico de gastos
+     */
+    targetCents?: number | null;
 }
 /**
  * Check if a given object implements the GoalRequest interface.

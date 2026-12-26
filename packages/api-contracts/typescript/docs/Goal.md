@@ -7,12 +7,16 @@
 Name | Type
 ------------ | -------------
 `archived` | boolean
+`coverageMonthsHundredths` | number
 `createdAt` | Date
 `deadline` | Date
+`emergencyReserve` | boolean
 `id` | string
+`monthlyEssentialCents` | number
 `name` | string
 `progressBasisPoints` | number
 `remainingCents` | number
+`reserveTargetMonths` | number
 `savedCents` | number
 `status` | string
 `targetCents` | number
@@ -25,12 +29,16 @@ import type { Goal } from '@spendly/api-client'
 // TODO: Update the object below with actual values
 const example = {
   "archived": null,
+  "coverageMonthsHundredths": null,
   "createdAt": null,
   "deadline": null,
+  "emergencyReserve": null,
   "id": null,
+  "monthlyEssentialCents": null,
   "name": null,
   "progressBasisPoints": null,
   "remainingCents": null,
+  "reserveTargetMonths": null,
   "savedCents": null,
   "status": null,
   "targetCents": null,

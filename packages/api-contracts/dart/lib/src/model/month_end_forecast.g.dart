@@ -18,6 +18,8 @@ class _$MonthEndForecast extends MonthEndForecast {
   @override
   final int spentCents;
   @override
+  final int transfersCents;
+  @override
   final BuiltList<ForecastItem> upcoming;
   @override
   final int upcomingFixedCents;
@@ -36,6 +38,7 @@ class _$MonthEndForecast extends MonthEndForecast {
       required this.incomeCents,
       required this.shares,
       required this.spentCents,
+      required this.transfersCents,
       required this.upcoming,
       required this.upcomingFixedCents,
       required this.upcomingInstallmentsCents,
@@ -58,6 +61,7 @@ class _$MonthEndForecast extends MonthEndForecast {
         incomeCents == other.incomeCents &&
         shares == other.shares &&
         spentCents == other.spentCents &&
+        transfersCents == other.transfersCents &&
         upcoming == other.upcoming &&
         upcomingFixedCents == other.upcomingFixedCents &&
         upcomingInstallmentsCents == other.upcomingInstallmentsCents &&
@@ -72,6 +76,7 @@ class _$MonthEndForecast extends MonthEndForecast {
     _$hash = $jc(_$hash, incomeCents.hashCode);
     _$hash = $jc(_$hash, shares.hashCode);
     _$hash = $jc(_$hash, spentCents.hashCode);
+    _$hash = $jc(_$hash, transfersCents.hashCode);
     _$hash = $jc(_$hash, upcoming.hashCode);
     _$hash = $jc(_$hash, upcomingFixedCents.hashCode);
     _$hash = $jc(_$hash, upcomingInstallmentsCents.hashCode);
@@ -88,6 +93,7 @@ class _$MonthEndForecast extends MonthEndForecast {
           ..add('incomeCents', incomeCents)
           ..add('shares', shares)
           ..add('spentCents', spentCents)
+          ..add('transfersCents', transfersCents)
           ..add('upcoming', upcoming)
           ..add('upcomingFixedCents', upcomingFixedCents)
           ..add('upcomingInstallmentsCents', upcomingInstallmentsCents)
@@ -123,6 +129,11 @@ class MonthEndForecastBuilder
   int? get spentCents => _$this._spentCents;
   set spentCents(int? spentCents) => _$this._spentCents = spentCents;
 
+  int? _transfersCents;
+  int? get transfersCents => _$this._transfersCents;
+  set transfersCents(int? transfersCents) =>
+      _$this._transfersCents = transfersCents;
+
   ListBuilder<ForecastItem>? _upcoming;
   ListBuilder<ForecastItem> get upcoming =>
       _$this._upcoming ??= ListBuilder<ForecastItem>();
@@ -156,6 +167,7 @@ class MonthEndForecastBuilder
       _incomeCents = $v.incomeCents;
       _shares = $v.shares.toBuilder();
       _spentCents = $v.spentCents;
+      _transfersCents = $v.transfersCents;
       _upcoming = $v.upcoming.toBuilder();
       _upcomingFixedCents = $v.upcomingFixedCents;
       _upcomingInstallmentsCents = $v.upcomingInstallmentsCents;
@@ -191,6 +203,8 @@ class MonthEndForecastBuilder
             shares: shares.build(),
             spentCents: BuiltValueNullFieldError.checkNotNull(
                 spentCents, r'MonthEndForecast', 'spentCents'),
+            transfersCents: BuiltValueNullFieldError.checkNotNull(
+                transfersCents, r'MonthEndForecast', 'transfersCents'),
             upcoming: upcoming.build(),
             upcomingFixedCents: BuiltValueNullFieldError.checkNotNull(
                 upcomingFixedCents, r'MonthEndForecast', 'upcomingFixedCents'),

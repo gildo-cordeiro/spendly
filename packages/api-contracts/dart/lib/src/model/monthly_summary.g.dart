@@ -40,6 +40,8 @@ class _$MonthlySummary extends MonthlySummary {
   @override
   final int totalCents;
   @override
+  final int transfersCents;
+  @override
   final BuiltList<UpcomingInstallment> upcomingInstallments;
 
   factory _$MonthlySummary([void Function(MonthlySummaryBuilder)? updates]) =>
@@ -62,6 +64,7 @@ class _$MonthlySummary extends MonthlySummary {
       required this.pendingCents,
       required this.previousMonth,
       required this.totalCents,
+      required this.transfersCents,
       required this.upcomingInstallments})
       : super._();
   @override
@@ -91,6 +94,7 @@ class _$MonthlySummary extends MonthlySummary {
         pendingCents == other.pendingCents &&
         previousMonth == other.previousMonth &&
         totalCents == other.totalCents &&
+        transfersCents == other.transfersCents &&
         upcomingInstallments == other.upcomingInstallments;
   }
 
@@ -113,6 +117,7 @@ class _$MonthlySummary extends MonthlySummary {
     _$hash = $jc(_$hash, pendingCents.hashCode);
     _$hash = $jc(_$hash, previousMonth.hashCode);
     _$hash = $jc(_$hash, totalCents.hashCode);
+    _$hash = $jc(_$hash, transfersCents.hashCode);
     _$hash = $jc(_$hash, upcomingInstallments.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -137,6 +142,7 @@ class _$MonthlySummary extends MonthlySummary {
           ..add('pendingCents', pendingCents)
           ..add('previousMonth', previousMonth)
           ..add('totalCents', totalCents)
+          ..add('transfersCents', transfersCents)
           ..add('upcomingInstallments', upcomingInstallments))
         .toString();
   }
@@ -226,6 +232,11 @@ class MonthlySummaryBuilder
   int? get totalCents => _$this._totalCents;
   set totalCents(int? totalCents) => _$this._totalCents = totalCents;
 
+  int? _transfersCents;
+  int? get transfersCents => _$this._transfersCents;
+  set transfersCents(int? transfersCents) =>
+      _$this._transfersCents = transfersCents;
+
   ListBuilder<UpcomingInstallment>? _upcomingInstallments;
   ListBuilder<UpcomingInstallment> get upcomingInstallments =>
       _$this._upcomingInstallments ??= ListBuilder<UpcomingInstallment>();
@@ -256,6 +267,7 @@ class MonthlySummaryBuilder
       _pendingCents = $v.pendingCents;
       _previousMonth = $v.previousMonth;
       _totalCents = $v.totalCents;
+      _transfersCents = $v.transfersCents;
       _upcomingInstallments = $v.upcomingInstallments.toBuilder();
       _$v = null;
     }
@@ -303,6 +315,8 @@ class MonthlySummaryBuilder
                 previousMonth, r'MonthlySummary', 'previousMonth'),
             totalCents: BuiltValueNullFieldError.checkNotNull(
                 totalCents, r'MonthlySummary', 'totalCents'),
+            transfersCents: BuiltValueNullFieldError.checkNotNull(
+                transfersCents, r'MonthlySummary', 'transfersCents'),
             upcomingInstallments: upcomingInstallments.build(),
           );
     } catch (_) {

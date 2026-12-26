@@ -22,12 +22,13 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UpdateGoalProfileEnum = exports.UnarchiveGoalProfileEnum = exports.ListGoalsProfileEnum = exports.GetGoalProfileEnum = exports.DeleteGoalContributionProfileEnum = exports.CreateGoalContributionProfileEnum = exports.CreateGoalProfileEnum = exports.ArchiveGoalProfileEnum = exports.GoalsApi = void 0;
+exports.UpdateGoalProfileEnum = exports.UnarchiveGoalProfileEnum = exports.ListGoalsProfileEnum = exports.GetGoalProfileEnum = exports.DeleteGoalContributionProfileEnum = exports.CreateGoalWithdrawalProfileEnum = exports.CreateGoalContributionProfileEnum = exports.CreateGoalProfileEnum = exports.ArchiveGoalProfileEnum = exports.GoalsApi = void 0;
 const runtime = require("../runtime");
 const ContributionRequest_1 = require("../models/ContributionRequest");
 const Goal_1 = require("../models/Goal");
 const GoalDetail_1 = require("../models/GoalDetail");
 const GoalRequest_1 = require("../models/GoalRequest");
+const WithdrawalRequest_1 = require("../models/WithdrawalRequest");
 /**
  *
  */
@@ -167,7 +168,8 @@ class GoalsApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Registra um aporte manual na meta
+     * É uma transferência: reduz o saldo do mês, sem contar como despesa.
+     * Guarda dinheiro na meta, tirando-o do saldo do mês
      */
     createGoalContributionRaw(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -177,11 +179,68 @@ class GoalsApi extends runtime.BaseAPI {
         });
     }
     /**
-     * Registra um aporte manual na meta
+     * É uma transferência: reduz o saldo do mês, sem contar como despesa.
+     * Guarda dinheiro na meta, tirando-o do saldo do mês
      */
     createGoalContribution(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
             const response = yield this.createGoalContributionRaw(requestParameters, initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
+     * Creates request options for createGoalWithdrawal without sending the request
+     */
+    createGoalWithdrawalRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['id'] == null) {
+                throw new runtime.RequiredError('id', 'Required parameter "id" was null or undefined when calling createGoalWithdrawal().');
+            }
+            if (requestParameters['withdrawalRequest'] == null) {
+                throw new runtime.RequiredError('withdrawalRequest', 'Required parameter "withdrawalRequest" was null or undefined when calling createGoalWithdrawal().');
+            }
+            const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
+            const headerParameters = {};
+            headerParameters['Content-Type'] = 'application/json';
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/goals/{id}/withdrawals`;
+            urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+            return {
+                path: urlPath,
+                method: 'POST',
+                headers: headerParameters,
+                query: queryParameters,
+                body: (0, WithdrawalRequest_1.WithdrawalRequestToJSON)(requestParameters['withdrawalRequest']),
+            };
+        });
+    }
+    /**
+     * É uma transferência: soma ao saldo do mês, sem contar como receita. Não pode passar do guardado.
+     * Retira dinheiro da meta, devolvendo-o ao saldo do mês
+     */
+    createGoalWithdrawalRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.createGoalWithdrawalRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => (0, GoalDetail_1.GoalDetailFromJSON)(jsonValue));
+        });
+    }
+    /**
+     * É uma transferência: soma ao saldo do mês, sem contar como receita. Não pode passar do guardado.
+     * Retira dinheiro da meta, devolvendo-o ao saldo do mês
+     */
+    createGoalWithdrawal(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.createGoalWithdrawalRaw(requestParameters, initOverrides);
             return yield response.value();
         });
     }
@@ -460,6 +519,13 @@ exports.CreateGoalProfileEnum = {
  * @export
  */
 exports.CreateGoalContributionProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+exports.CreateGoalWithdrawalProfileEnum = {
     Personal: 'PERSONAL',
     Couple: 'COUPLE',
 };

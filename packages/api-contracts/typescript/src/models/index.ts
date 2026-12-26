@@ -92,3 +92,4 @@ export * from './SharedAccountRequest';
 export * from './UpcomingInstallment';
 export * from './User';
 export * from './WebAuthTokens';
+export * from './WithdrawalRequest';

@@ -53,6 +53,7 @@ void main() {
           summaryJson(
             forecast: {
               'incomeCents': 100000,
+              'transfersCents': 0,
               'spentCents': 80000,
               'upcomingInstallmentsCents': 20000,
               'upcomingFixedCents': 10000,

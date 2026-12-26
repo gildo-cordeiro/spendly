@@ -25,7 +25,7 @@ Para desconectar, revogue a sessão "Claude (...)" na lista de sessões do Spend
 | `create_category`, `update_category`, `archive_category`, `unarchive_category`, `delete_category`, `get_category_spending` | Categorias e gasto por categoria |
 | `create_card`, `update_card`, `archive_card`, `unarchive_card`, `pay_card_invoice`, `unpay_card_invoice` | Cartões e pagamento da fatura (por mês de vencimento) |
 | `get_monthly_summary`, `get_plan`, `set_plan`, `repeat_previous_plan`, `delete_plan`, `get_history`, `get_month_distribution`, `get_installment_schedule` | Resumo, planejamento 50/30/20, histórico e parcelas por mês, com os totais por cartão (todos os cálculos vêm da API) |
-| `list_goals`, `get_goal`, `create_goal`, `update_goal`, `archive_goal`, `unarchive_goal`, `add_goal_contribution`, `remove_goal_contribution` | Metas e aportes |
+| `list_goals`, `get_goal`, `create_goal`, `update_goal`, `archive_goal`, `unarchive_goal`, `add_goal_contribution`, `withdraw_from_goal`, `remove_goal_contribution` | Metas, reserva de emergência (`create_goal` com `emergencyReserve`), e guardar/retirar como transferência: mexem no saldo do mês sem virar despesa nem receita ([ADR 0065](adr/0065-reserva-de-emergencia-e-transferencias-nas-metas.md)) |
 
 Toda ferramenta recebe `profile` (`PERSONAL` ou `COUPLE`). Valores em centavos e meses em `AAAA-MM`. Compra parcelada em
 andamento (ex.: 3 de 10): `installmentCount` 10 e `firstInstallmentNumber` 3. As regras são as do app: parcela paga

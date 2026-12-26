@@ -115,7 +115,8 @@ Class | Method | HTTP request | Description
 [*ExpensesApi*](doc/ExpensesApi.md) | [**updateExpense**](doc/ExpensesApi.md#updateexpense) | **PUT** /v1/expenses/{id} | Altera uma despesa
 [*GoalsApi*](doc/GoalsApi.md) | [**archiveGoal**](doc/GoalsApi.md#archivegoal) | **POST** /v1/goals/{id}/archive | Arquiva a meta, preservando o histórico de aportes
 [*GoalsApi*](doc/GoalsApi.md) | [**createGoal**](doc/GoalsApi.md#creategoal) | **POST** /v1/goals | Cria uma meta no perfil ativo
-[*GoalsApi*](doc/GoalsApi.md) | [**createGoalContribution**](doc/GoalsApi.md#creategoalcontribution) | **POST** /v1/goals/{id}/contributions | Registra um aporte manual na meta
+[*GoalsApi*](doc/GoalsApi.md) | [**createGoalContribution**](doc/GoalsApi.md#creategoalcontribution) | **POST** /v1/goals/{id}/contributions | Guarda dinheiro na meta, tirando-o do saldo do mês
+[*GoalsApi*](doc/GoalsApi.md) | [**createGoalWithdrawal**](doc/GoalsApi.md#creategoalwithdrawal) | **POST** /v1/goals/{id}/withdrawals | Retira dinheiro da meta, devolvendo-o ao saldo do mês
 [*GoalsApi*](doc/GoalsApi.md) | [**deleteGoalContribution**](doc/GoalsApi.md#deletegoalcontribution) | **DELETE** /v1/goals/{id}/contributions/{contributionId} | Remove um aporte registrado por engano
 [*GoalsApi*](doc/GoalsApi.md) | [**getGoal**](doc/GoalsApi.md#getgoal) | **GET** /v1/goals/{id} | Devolve uma meta com seus aportes
 [*GoalsApi*](doc/GoalsApi.md) | [**listGoals**](doc/GoalsApi.md#listgoals) | **GET** /v1/goals | Lista as metas do perfil ativo, da mais recente para a mais antiga
@@ -244,6 +245,7 @@ Class | Method | HTTP request | Description
  - [UpcomingInstallment](doc/UpcomingInstallment.md)
  - [User](doc/User.md)
  - [WebAuthTokens](doc/WebAuthTokens.md)
+ - [WithdrawalRequest](doc/WithdrawalRequest.md)
 
 
 ## Documentation For Authorization

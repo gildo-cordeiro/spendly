@@ -138,7 +138,10 @@ class BudgetOverviewCard extends StatelessWidget {
             Text('Teto = necessidades + desejos do planejamento', style: muted),
             if (monthBalance != null) ...[
               const Divider(height: SpendlySpacing.xl),
-              _MonthBalance(balanceCents: monthBalance),
+              _MonthBalance(
+                balanceCents: monthBalance,
+                transfersCents: summary.transfersCents,
+              ),
             ],
           ],
         ),
@@ -151,10 +154,22 @@ String _monthBalanceText(int balanceCents) => balanceCents < 0
     ? 'Faltaram ${formatBrl(-balanceCents)} para fechar o mês'
     : 'Sobraram ${formatBrl(balanceCents)} no mês';
 
+String _balanceFormula(int transfersCents) {
+  if (transfersCents == 0) return 'receitas − despesas';
+  final sign = transfersCents > 0 ? '−' : '+';
+  final word = transfersCents > 0 ? 'guardados' : 'retirados';
+  return 'receitas − despesas $sign ${formatBrl(transfersCents.abs())} '
+      '$word em metas';
+}
+
 class _MonthBalance extends StatelessWidget {
-  const _MonthBalance({required this.balanceCents});
+  const _MonthBalance({
+    required this.balanceCents,
+    required this.transfersCents,
+  });
 
   final int balanceCents;
+  final int transfersCents;
 
   @override
   Widget build(BuildContext context) {
@@ -175,7 +190,7 @@ class _MonthBalance extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Saldo do mês', style: textTheme.bodyMedium),
-                  Text('receitas − despesas', style: muted),
+                  Text(_balanceFormula(transfersCents), style: muted),
                 ],
               ),
             ),

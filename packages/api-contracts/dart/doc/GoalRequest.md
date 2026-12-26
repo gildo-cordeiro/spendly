@@ -9,8 +9,10 @@ import 'package:spendly_api/api.dart';
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **deadline** | [**Date**](Date.md) | Prazo opcional | [optional] 
+**emergencyReserve** | **bool** | Marca a meta como reserva de emergência (uma ativa por perfil) | [optional] 
 **name** | **String** |  | 
-**targetCents** | **int** | Valor da meta em centavos | 
+**reserveTargetMonths** | **int** | Meses de gastos essenciais que a reserva deve cobrir; padrão 6 | [optional] 
+**targetCents** | **int** | Valor da meta em centavos; na reserva de emergência é calculado pela API e só vale sem histórico de gastos | [optional] 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

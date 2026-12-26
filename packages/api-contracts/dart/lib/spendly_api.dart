@@ -119,4 +119,5 @@ export 'package:spendly_api/src/model/shared_account_request.dart';
 export 'package:spendly_api/src/model/upcoming_installment.dart';
 export 'package:spendly_api/src/model/user.dart';
 export 'package:spendly_api/src/model/web_auth_tokens.dart';
+export 'package:spendly_api/src/model/withdrawal_request.dart';
 

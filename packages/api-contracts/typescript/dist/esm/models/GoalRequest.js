@@ -18,8 +18,6 @@ import { parseDate, serializeDate } from '../runtime';
 export function instanceOfGoalRequest(value) {
     if (!('name' in value) || value['name'] === undefined)
         return false;
-    if (!('targetCents' in value) || value['targetCents'] === undefined)
-        return false;
     return true;
 }
 export function GoalRequestFromJSON(json) {
@@ -31,8 +29,10 @@ export function GoalRequestFromJSONTyped(json, ignoreDiscriminator) {
     }
     return {
         'deadline': json['deadline'] === undefined ? undefined : json['deadline'] === null ? null : (parseDate(json['deadline'])),
+        'emergencyReserve': json['emergencyReserve'] === undefined ? undefined : json['emergencyReserve'] === null ? null : json['emergencyReserve'],
         'name': json['name'],
-        'targetCents': json['targetCents'],
+        'reserveTargetMonths': json['reserveTargetMonths'] === undefined ? undefined : json['reserveTargetMonths'] === null ? null : json['reserveTargetMonths'],
+        'targetCents': json['targetCents'] === undefined ? undefined : json['targetCents'] === null ? null : json['targetCents'],
     };
 }
 export function GoalRequestToJSON(json) {
@@ -44,7 +44,9 @@ export function GoalRequestToJSONTyped(value, ignoreDiscriminator = false) {
     }
     return {
         'deadline': value['deadline'] == null ? value['deadline'] : serializeDate(value['deadline']),
+        'emergencyReserve': value['emergencyReserve'],
         'name': value['name'],
+        'reserveTargetMonths': value['reserveTargetMonths'],
         'targetCents': value['targetCents'],
     };
 }

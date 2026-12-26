@@ -118,8 +118,10 @@ class McpToolsTest(
         run("get_goal", """{$p,"id":"$goal"}""")
         run("update_goal", """{$p,"id":"$goal","targetCents":1200000}""")
         val withContribution = run("add_goal_contribution", """{$p,"id":"$goal","amountCents":50000,"date":"2026-12-10"}""")
-        val contribution = withContribution["contributions"][0]["id"].asString()
-        run("remove_goal_contribution", """{$p,"id":"$goal","contributionId":"$contribution"}""")
+        kotlin.test.assertNotNull(withContribution["contributions"][0]["id"])
+        val withWithdrawal = run("withdraw_from_goal", """{$p,"id":"$goal","amountCents":10000,"date":"2026-12-11","note":"Imprevisto"}""")
+        val withdrawal = withWithdrawal["contributions"][0]["id"].asString()
+        run("remove_goal_contribution", """{$p,"id":"$goal","contributionId":"$withdrawal"}""")
         run("archive_goal", """{$p,"id":"$goal"}""")
         run("unarchive_goal", """{$p,"id":"$goal"}""")
 
@@ -160,7 +162,7 @@ class McpToolsTest(
     fun `lista as ferramentas`() {
         val tools = rpc("tools/list", "{}")["result"]["tools"]
         val names = (0 until tools.size()).map { tools[it]["name"].asString() }
-        kotlin.test.assertEquals(45, names.toSet().size)
+        kotlin.test.assertEquals(46, names.toSet().size)
         kotlin.test.assertTrue(names.none { it.contains("password") || it.contains("session") || it.contains("invite") })
     }
 

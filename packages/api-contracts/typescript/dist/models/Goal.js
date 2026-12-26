@@ -36,6 +36,8 @@ function instanceOfGoal(value) {
         return false;
     if (!('createdAt' in value) || value['createdAt'] === undefined)
         return false;
+    if (!('emergencyReserve' in value) || value['emergencyReserve'] === undefined)
+        return false;
     if (!('id' in value) || value['id'] === undefined)
         return false;
     if (!('name' in value) || value['name'] === undefined)
@@ -61,12 +63,16 @@ function GoalFromJSONTyped(json, ignoreDiscriminator) {
     }
     return {
         'archived': json['archived'],
+        'coverageMonthsHundredths': json['coverageMonthsHundredths'] === undefined ? undefined : json['coverageMonthsHundredths'] === null ? null : json['coverageMonthsHundredths'],
         'createdAt': (json['createdAt'] == null ? json['createdAt'] : (0, runtime_1.parseDateTime)(json['createdAt'])),
         'deadline': json['deadline'] === undefined ? undefined : json['deadline'] === null ? null : ((0, runtime_1.parseDate)(json['deadline'])),
+        'emergencyReserve': json['emergencyReserve'],
         'id': json['id'],
+        'monthlyEssentialCents': json['monthlyEssentialCents'] === undefined ? undefined : json['monthlyEssentialCents'] === null ? null : json['monthlyEssentialCents'],
         'name': json['name'],
         'progressBasisPoints': json['progressBasisPoints'],
         'remainingCents': json['remainingCents'],
+        'reserveTargetMonths': json['reserveTargetMonths'] === undefined ? undefined : json['reserveTargetMonths'] === null ? null : json['reserveTargetMonths'],
         'savedCents': json['savedCents'],
         'status': json['status'],
         'targetCents': json['targetCents'],
@@ -81,12 +87,16 @@ function GoalToJSONTyped(value, ignoreDiscriminator = false) {
     }
     return {
         'archived': value['archived'],
+        'coverageMonthsHundredths': value['coverageMonthsHundredths'],
         'createdAt': value['createdAt'] == null ? value['createdAt'] : (0, runtime_1.serializeDateTime)(value['createdAt']),
         'deadline': value['deadline'] == null ? value['deadline'] : (0, runtime_1.serializeDate)(value['deadline']),
+        'emergencyReserve': value['emergencyReserve'],
         'id': value['id'],
+        'monthlyEssentialCents': value['monthlyEssentialCents'],
         'name': value['name'],
         'progressBasisPoints': value['progressBasisPoints'],
         'remainingCents': value['remainingCents'],
+        'reserveTargetMonths': value['reserveTargetMonths'],
         'savedCents': value['savedCents'],
         'status': value['status'],
         'targetCents': value['targetCents'],
