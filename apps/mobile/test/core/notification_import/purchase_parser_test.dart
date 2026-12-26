@@ -198,6 +198,30 @@ void main() {
       );
     });
 
+    test('Pix enviado que cita "recebeu" continua despesa', () {
+      final draft = parser.parse(
+        notification(
+          packageName: 'com.itau',
+          title: 'Pix enviado',
+          text: 'Você enviou R\$ 20,00 para Fulano, que recebeu em segundos.',
+        ),
+      )!;
+
+      expect(draft.isIncome, isFalse);
+    });
+
+    test('lê o nome em "recebeu um Pix de NOME"', () {
+      final draft = parser.parse(
+        notification(
+          packageName: 'com.itau',
+          title: 'Pix recebido',
+          text: 'Você recebeu um Pix de R\$ 8,00 de Ciclano Exemplo.',
+        ),
+      )!;
+
+      expect(draft.description, 'Pix de Ciclano Exemplo');
+    });
+
     test('o rascunho de receita sobrevive ao JSON', () {
       final draft = parser.parse(
         notification(

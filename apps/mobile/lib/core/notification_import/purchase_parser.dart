@@ -27,12 +27,16 @@ class PurchaseParser {
     r'compra|pagamento|d[ée]bito|cr[ée]dito|aprovad|pix enviado|voc[êe] enviou',
     caseSensitive: false,
   );
-  static final _pixReceived = RegExp(
-    r'(?=[\s\S]*\bpix\b)[\s\S]*(?:recebid|recebeu)',
+  static final _pixReceivedTitle = RegExp(
+    r'^\s*pix recebido',
+    caseSensitive: false,
+  );
+  static final _pixReceivedText = RegExp(
+    r'^\s*voc[êe] recebeu\b',
     caseSensitive: false,
   );
   static final _pixSender = RegExp(
-    r'\bde\s+(.+?)(?=\s*(?:[,.;\n]|\sCPF\s|\sCNPJ\s|$))',
+    r'\brecebeu\s+(?:um\s+pix\s+)?de\s+(.+?)(?=\s*(?:[,.;\n]|\sCPF\s|\sCNPJ\s|$))',
     caseSensitive: false,
   );
   static final _notAnIncome = RegExp(
@@ -50,7 +54,7 @@ class PurchaseParser {
       return null;
     }
     final body = '${notification.title}\n${notification.text}';
-    if (_pixReceived.hasMatch(body) && !_notAnIncome.hasMatch(body)) {
+    if (_isPixReceived(notification) && !_notAnIncome.hasMatch(body)) {
       return _parseIncome(notification, bank);
     }
     if (!_purchaseHint.hasMatch(body) || _notAnExpense.hasMatch(body)) {
@@ -81,6 +85,14 @@ class PurchaseParser {
       cardLastDigits: _lastDigits.firstMatch(body)?.group(1),
       paymentMethod: isPix ? 'PIX' : _paymentMethod(body),
     );
+  }
+
+  bool _isPixReceived(BankNotification notification) {
+    if (_pixReceivedTitle.hasMatch(notification.title)) {
+      return true;
+    }
+    return _pixReceivedText.hasMatch(notification.text) &&
+        RegExp(r'\bpix\b', caseSensitive: false).hasMatch(notification.title);
   }
 
   PurchaseDraft? _parseIncome(BankNotification notification, Bank bank) {
