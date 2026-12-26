@@ -303,8 +303,7 @@ class _WithdrawalSheetState extends State<_WithdrawalSheet> {
   @override
   Widget build(BuildContext context) {
     final cents = _cents;
-    final valid =
-        cents != null && cents > 0 && cents <= widget.goal.savedCents;
+    final valid = cents != null && cents > 0 && cents <= widget.goal.savedCents;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         SpendlySpacing.lg,
