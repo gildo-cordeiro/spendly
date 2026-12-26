@@ -35,6 +35,7 @@ const contribution: GoalContribution = {
   kind: 'DEPOSIT',
   registeredBy: 'u-1',
   registeredByName: 'Gildo',
+  automatic: false,
   createdAt: new Date(2026, 11, 2),
 }
 
@@ -274,6 +275,27 @@ describe('metas', () => {
       fireEvent.change(within(form).getByLabelText('Saldo no banco hoje'), { target: { value: '600000' } })
       expect(within(form).getByText('− R$ 39,91')).toBeTruthy()
       expect(within(form).getByText('A reserva diminui e o saldo do mês não muda.')).toBeTruthy()
+    })
+
+    it('confere com o banco o rendimento lançado sozinho', async () => {
+      const automatic: GoalContribution = {
+        ...contribution,
+        id: 'c-2',
+        amountCents: 5830,
+        date: new Date(2026, 11, 31),
+        kind: 'YIELD',
+        automatic: true,
+      }
+      const gateway = reserveGateway({ get: vi.fn(async () => detail(reserve, [automatic])) })
+      renderPage(gateway)
+      fireEvent.click(await screen.findByRole('button', { name: 'Movimentações' }))
+      expect(await screen.findByText('Automático')).toBeTruthy()
+      fireEvent.click(screen.getByRole('button', { name: 'Conferir com o banco' }))
+      const dialog = await screen.findByRole('dialog', { name: 'Conferir rendimento de dezembro' })
+      expect(within(dialog).getByText('+ R$ 58,30')).toBeTruthy()
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Está certo' }))
+      await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Conferir rendimento de dezembro' })).toBeNull())
+      expect(gateway.adjustYield).not.toHaveBeenCalled()
     })
 
     it('marca um depósito da reserva como rendimento', async () => {

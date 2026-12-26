@@ -20,6 +20,10 @@ export interface GoalContribution {
      */
     amountCents: number;
     /**
+     * true quando o Spendly lançou o rendimento sozinho no fim do mês
+     */
+    automatic: boolean;
+    /**
      *
      */
     createdAt: Date;

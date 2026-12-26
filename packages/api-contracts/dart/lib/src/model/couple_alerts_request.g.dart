@@ -18,6 +18,8 @@ class _$CoupleAlertsRequest extends CoupleAlertsRequest {
   @override
   final bool invoices;
   @override
+  final bool? reserveYield;
+  @override
   final bool showAmount;
 
   factory _$CoupleAlertsRequest(
@@ -30,6 +32,7 @@ class _$CoupleAlertsRequest extends CoupleAlertsRequest {
       required this.expenses,
       required this.incomes,
       required this.invoices,
+      this.reserveYield,
       required this.showAmount})
       : super._();
   @override
@@ -50,6 +53,7 @@ class _$CoupleAlertsRequest extends CoupleAlertsRequest {
         expenses == other.expenses &&
         incomes == other.incomes &&
         invoices == other.invoices &&
+        reserveYield == other.reserveYield &&
         showAmount == other.showAmount;
   }
 
@@ -61,6 +65,7 @@ class _$CoupleAlertsRequest extends CoupleAlertsRequest {
     _$hash = $jc(_$hash, expenses.hashCode);
     _$hash = $jc(_$hash, incomes.hashCode);
     _$hash = $jc(_$hash, invoices.hashCode);
+    _$hash = $jc(_$hash, reserveYield.hashCode);
     _$hash = $jc(_$hash, showAmount.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -74,6 +79,7 @@ class _$CoupleAlertsRequest extends CoupleAlertsRequest {
           ..add('expenses', expenses)
           ..add('incomes', incomes)
           ..add('invoices', invoices)
+          ..add('reserveYield', reserveYield)
           ..add('showAmount', showAmount))
         .toString();
   }
@@ -104,6 +110,10 @@ class CoupleAlertsRequestBuilder
   bool? get invoices => _$this._invoices;
   set invoices(bool? invoices) => _$this._invoices = invoices;
 
+  bool? _reserveYield;
+  bool? get reserveYield => _$this._reserveYield;
+  set reserveYield(bool? reserveYield) => _$this._reserveYield = reserveYield;
+
   bool? _showAmount;
   bool? get showAmount => _$this._showAmount;
   set showAmount(bool? showAmount) => _$this._showAmount = showAmount;
@@ -120,6 +130,7 @@ class CoupleAlertsRequestBuilder
       _expenses = $v.expenses;
       _incomes = $v.incomes;
       _invoices = $v.invoices;
+      _reserveYield = $v.reserveYield;
       _showAmount = $v.showAmount;
       _$v = null;
     }
@@ -151,6 +162,7 @@ class CoupleAlertsRequestBuilder
               incomes, r'CoupleAlertsRequest', 'incomes'),
           invoices: BuiltValueNullFieldError.checkNotNull(
               invoices, r'CoupleAlertsRequest', 'invoices'),
+          reserveYield: reserveYield,
           showAmount: BuiltValueNullFieldError.checkNotNull(
               showAmount, r'CoupleAlertsRequest', 'showAmount'),
         );

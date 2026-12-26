@@ -39,7 +39,8 @@ class _CoupleAlertsView extends StatelessWidget {
     final preferences = state.preferences;
     final hasCouple = state.hasCouple;
     final textTheme = Theme.of(context).textTheme;
-    final wantsPush = preferences.enabled ||
+    final wantsPush =
+        preferences.enabled ||
         preferences.categoryLimits ||
         preferences.reserveYield;
     final active = wantsPush && state.permitted;

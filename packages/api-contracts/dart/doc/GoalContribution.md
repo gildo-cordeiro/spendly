@@ -9,6 +9,7 @@ import 'package:spendly_api/api.dart';
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **amountCents** | **int** | Valor em centavos: positivo é guardado, negativo é retirada | 
+**automatic** | **bool** | true quando o Spendly lançou o rendimento sozinho no fim do mês | 
 **createdAt** | [**DateTime**](DateTime.md) |  | 
 **date** | [**Date**](Date.md) |  | 
 **id** | **String** |  | 

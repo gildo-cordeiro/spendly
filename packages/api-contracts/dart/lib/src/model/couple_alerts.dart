@@ -16,6 +16,7 @@ part 'couple_alerts.g.dart';
 /// * [expenses] - Avisar quando o par lançar uma despesa no Casal
 /// * [incomes] - Avisar quando o par lançar uma receita no Casal
 /// * [invoices] - Avisar quando o par marcar uma fatura do Casal como paga
+/// * [reserveYield] - Avisar quando o rendimento mensal da reserva for lançado
 /// * [showAmount] - Mostrar o valor no texto do aviso
 @BuiltValue()
 abstract class CoupleAlerts implements Built<CoupleAlerts, CoupleAlertsBuilder> {
@@ -38,6 +39,10 @@ abstract class CoupleAlerts implements Built<CoupleAlerts, CoupleAlertsBuilder> 
   /// Avisar quando o par marcar uma fatura do Casal como paga
   @BuiltValueField(wireName: r'invoices')
   bool get invoices;
+
+  /// Avisar quando o rendimento mensal da reserva for lançado
+  @BuiltValueField(wireName: r'reserveYield')
+  bool get reserveYield;
 
   /// Mostrar o valor no texto do aviso
   @BuiltValueField(wireName: r'showAmount')
@@ -89,6 +94,11 @@ class _$CoupleAlertsSerializer implements PrimitiveSerializer<CoupleAlerts> {
     yield r'invoices';
     yield serializers.serialize(
       object.invoices,
+      specifiedType: const FullType(bool),
+    );
+    yield r'reserveYield';
+    yield serializers.serialize(
+      object.reserveYield,
       specifiedType: const FullType(bool),
     );
     yield r'showAmount';
@@ -153,6 +163,13 @@ class _$CoupleAlertsSerializer implements PrimitiveSerializer<CoupleAlerts> {
             specifiedType: const FullType(bool),
           ) as bool;
           result.invoices = valueDes;
+          break;
+        case r'reserveYield':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.reserveYield = valueDes;
           break;
         case r'showAmount':
           final valueDes = serializers.deserialize(

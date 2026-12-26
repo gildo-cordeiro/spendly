@@ -34,6 +34,8 @@ exports.GoalContributionKindEnum = {
 function instanceOfGoalContribution(value) {
     if (!('amountCents' in value) || value['amountCents'] === undefined)
         return false;
+    if (!('automatic' in value) || value['automatic'] === undefined)
+        return false;
     if (!('createdAt' in value) || value['createdAt'] === undefined)
         return false;
     if (!('date' in value) || value['date'] === undefined)
@@ -57,6 +59,7 @@ function GoalContributionFromJSONTyped(json, ignoreDiscriminator) {
     }
     return {
         'amountCents': json['amountCents'],
+        'automatic': json['automatic'],
         'createdAt': (json['createdAt'] == null ? json['createdAt'] : (0, runtime_1.parseDateTime)(json['createdAt'])),
         'date': (json['date'] == null ? json['date'] : (0, runtime_1.parseDate)(json['date'])),
         'id': json['id'],
@@ -75,6 +78,7 @@ function GoalContributionToJSONTyped(value, ignoreDiscriminator = false) {
     }
     return {
         'amountCents': value['amountCents'],
+        'automatic': value['automatic'],
         'createdAt': value['createdAt'] == null ? value['createdAt'] : (0, runtime_1.serializeDateTime)(value['createdAt']),
         'date': value['date'] == null ? value['date'] : (0, runtime_1.serializeDate)(value['date']),
         'id': value['id'],

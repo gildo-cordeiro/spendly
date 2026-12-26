@@ -71,6 +71,8 @@ class _$GoalContribution extends GoalContribution {
   @override
   final int amountCents;
   @override
+  final bool automatic;
+  @override
   final DateTime createdAt;
   @override
   final Date date;
@@ -91,6 +93,7 @@ class _$GoalContribution extends GoalContribution {
 
   _$GoalContribution._(
       {required this.amountCents,
+      required this.automatic,
       required this.createdAt,
       required this.date,
       required this.id,
@@ -112,6 +115,7 @@ class _$GoalContribution extends GoalContribution {
     if (identical(other, this)) return true;
     return other is GoalContribution &&
         amountCents == other.amountCents &&
+        automatic == other.automatic &&
         createdAt == other.createdAt &&
         date == other.date &&
         id == other.id &&
@@ -125,6 +129,7 @@ class _$GoalContribution extends GoalContribution {
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, amountCents.hashCode);
+    _$hash = $jc(_$hash, automatic.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
     _$hash = $jc(_$hash, date.hashCode);
     _$hash = $jc(_$hash, id.hashCode);
@@ -140,6 +145,7 @@ class _$GoalContribution extends GoalContribution {
   String toString() {
     return (newBuiltValueToStringHelper(r'GoalContribution')
           ..add('amountCents', amountCents)
+          ..add('automatic', automatic)
           ..add('createdAt', createdAt)
           ..add('date', date)
           ..add('id', id)
@@ -158,6 +164,10 @@ class GoalContributionBuilder
   int? _amountCents;
   int? get amountCents => _$this._amountCents;
   set amountCents(int? amountCents) => _$this._amountCents = amountCents;
+
+  bool? _automatic;
+  bool? get automatic => _$this._automatic;
+  set automatic(bool? automatic) => _$this._automatic = automatic;
 
   DateTime? _createdAt;
   DateTime? get createdAt => _$this._createdAt;
@@ -196,6 +206,7 @@ class GoalContributionBuilder
     final $v = _$v;
     if ($v != null) {
       _amountCents = $v.amountCents;
+      _automatic = $v.automatic;
       _createdAt = $v.createdAt;
       _date = $v.date;
       _id = $v.id;
@@ -226,6 +237,8 @@ class GoalContributionBuilder
         _$GoalContribution._(
           amountCents: BuiltValueNullFieldError.checkNotNull(
               amountCents, r'GoalContribution', 'amountCents'),
+          automatic: BuiltValueNullFieldError.checkNotNull(
+              automatic, r'GoalContribution', 'automatic'),
           createdAt: BuiltValueNullFieldError.checkNotNull(
               createdAt, r'GoalContribution', 'createdAt'),
           date: BuiltValueNullFieldError.checkNotNull(

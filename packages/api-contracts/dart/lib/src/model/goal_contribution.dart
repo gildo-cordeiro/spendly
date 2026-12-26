@@ -14,6 +14,7 @@ part 'goal_contribution.g.dart';
 ///
 /// Properties:
 /// * [amountCents] - Valor em centavos: positivo é guardado, negativo é retirada
+/// * [automatic] - true quando o Spendly lançou o rendimento sozinho no fim do mês
 /// * [createdAt] 
 /// * [date] 
 /// * [id] 
@@ -26,6 +27,10 @@ abstract class GoalContribution implements Built<GoalContribution, GoalContribut
   /// Valor em centavos: positivo é guardado, negativo é retirada
   @BuiltValueField(wireName: r'amountCents')
   int get amountCents;
+
+  /// true quando o Spendly lançou o rendimento sozinho no fim do mês
+  @BuiltValueField(wireName: r'automatic')
+  bool get automatic;
 
   @BuiltValueField(wireName: r'createdAt')
   DateTime get createdAt;
@@ -77,6 +82,11 @@ class _$GoalContributionSerializer implements PrimitiveSerializer<GoalContributi
     yield serializers.serialize(
       object.amountCents,
       specifiedType: const FullType(int),
+    );
+    yield r'automatic';
+    yield serializers.serialize(
+      object.automatic,
+      specifiedType: const FullType(bool),
     );
     yield r'createdAt';
     yield serializers.serialize(
@@ -144,6 +154,13 @@ class _$GoalContributionSerializer implements PrimitiveSerializer<GoalContributi
             specifiedType: const FullType(int),
           ) as int;
           result.amountCents = valueDes;
+          break;
+        case r'automatic':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.automatic = valueDes;
           break;
         case r'createdAt':
           final valueDes = serializers.deserialize(

@@ -11,6 +11,7 @@ Name | Type
 `expenses` | boolean
 `incomes` | boolean
 `invoices` | boolean
+`reserveYield` | boolean
 `showAmount` | boolean
 
 ## Example
@@ -25,6 +26,7 @@ const example = {
   "expenses": null,
   "incomes": null,
   "invoices": null,
+  "reserveYield": null,
   "showAmount": null,
 } satisfies CoupleAlertsRequest
 

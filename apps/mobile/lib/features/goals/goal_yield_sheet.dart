@@ -174,8 +174,9 @@ class GoalAdjustSheet extends StatefulWidget {
     return showModalBottomSheet<GoalYieldAdjustment>(
       context: context,
       isScrollControlled: true,
-      builder: (_) =>
-          SafeArea(child: GoalAdjustSheet(goal: goal, checking: checking)),
+      builder: (_) => SafeArea(
+        child: GoalAdjustSheet(goal: goal, checking: checking),
+      ),
     );
   }
 

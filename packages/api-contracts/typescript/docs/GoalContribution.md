@@ -7,6 +7,7 @@
 Name | Type
 ------------ | -------------
 `amountCents` | number
+`automatic` | boolean
 `createdAt` | Date
 `date` | Date
 `id` | string
@@ -23,6 +24,7 @@ import type { GoalContribution } from '@spendly/api-client'
 // TODO: Update the object below with actual values
 const example = {
   "amountCents": null,
+  "automatic": null,
   "createdAt": null,
   "date": null,
   "id": null,

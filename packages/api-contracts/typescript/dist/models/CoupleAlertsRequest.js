@@ -47,6 +47,7 @@ function CoupleAlertsRequestFromJSONTyped(json, ignoreDiscriminator) {
         'expenses': json['expenses'],
         'incomes': json['incomes'],
         'invoices': json['invoices'],
+        'reserveYield': json['reserveYield'] == null ? undefined : json['reserveYield'],
         'showAmount': json['showAmount'],
     };
 }
@@ -63,6 +64,7 @@ function CoupleAlertsRequestToJSONTyped(value, ignoreDiscriminator = false) {
         'expenses': value['expenses'],
         'incomes': value['incomes'],
         'invoices': value['invoices'],
+        'reserveYield': value['reserveYield'],
         'showAmount': value['showAmount'],
     };
 }
