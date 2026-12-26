@@ -26,4 +26,11 @@ interface GoalRepository : JpaRepository<Goal, UUID> {
 
     @Query("select g from Goal g where g.emergencyReserve = true and g.archivedAt is null and $GOAL_OWNED")
     fun findActiveReserve(owner: Ownership): Goal?
+
+    @Query("select g.id from Goal g where g.emergencyReserve = true and g.archivedAt is null")
+    fun findActiveReserveIds(): List<UUID>
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select g from Goal g where g.id = :id")
+    fun lockById(id: UUID): Goal?
 }

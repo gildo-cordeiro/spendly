@@ -47,6 +47,8 @@ data class CoupleAlertsResponse(
     val showAmount: Boolean,
     @field:Schema(description = "Avisar quando uma categoria com limite chegar a 80% ou estourar")
     val categoryLimits: Boolean,
+    @field:Schema(description = "Avisar quando o rendimento mensal da reserva for lançado")
+    val reserveYield: Boolean,
 )
 
 data class CoupleAlertsRequest(
@@ -56,10 +58,11 @@ data class CoupleAlertsRequest(
     @field:NotNull val invoices: Boolean?,
     @field:NotNull val showAmount: Boolean?,
     val categoryLimits: Boolean? = null,
+    val reserveYield: Boolean? = null,
 )
 
 private fun CoupleAlertPreferences.toResponse() =
-    CoupleAlertsResponse(enabled, expenses, incomes, invoices, showAmount, categoryLimits)
+    CoupleAlertsResponse(enabled, expenses, incomes, invoices, showAmount, categoryLimits, reserveYield)
 
 @RestController
 @RequestMapping("/account")
@@ -102,6 +105,7 @@ internal class CoupleAlertsController(private val alerts: DeviceAlertService) {
                 invoices = request.invoices!!,
                 showAmount = request.showAmount!!,
                 categoryLimits = request.categoryLimits ?: current.categoryLimits,
+                reserveYield = request.reserveYield ?: current.reserveYield,
             ),
         ).toResponse()
     }

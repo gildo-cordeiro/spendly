@@ -9,6 +9,7 @@ import app.spendly.api.goal.domain.GoalContribution
 import app.spendly.api.goal.domain.GoalDetails
 import app.spendly.api.goal.repository.GoalContributionRepository
 import app.spendly.api.goal.interest.ReserveYieldService
+import app.spendly.api.goal.interest.YieldPosting
 import app.spendly.api.goal.interest.YieldEstimate
 import app.spendly.api.goal.repository.GoalRepository
 import app.spendly.api.category.domain.CategoryKind
@@ -163,7 +164,30 @@ class GoalService(
         return detail(owner, goal)
     }
 
-    private fun createYieldIncome(owner: Ownership, amountCents: Long, date: LocalDate) =
+    @Transactional
+    fun postMonthlyYield(goalId: UUID, month: YearMonth): YieldPosting {
+        val goal = goals.lockById(goalId) ?: return YieldPosting.Skipped
+        if (goal.archived || !goal.emergencyReserve) return YieldPosting.Skipped
+        val monthEnd = month.atEndOfMonth()
+        if (contributions.existsByGoalIdAndAutomaticTrueAndDate(goal.id, monthEnd)) return YieldPosting.Skipped
+        val items = contributions.findOfGoal(goal.id)
+        if (items.any { it.kind == ContributionKind.YIELD && it.date.isAfter(monthEnd) }) return YieldPosting.Skipped
+        val result = reserveYield.estimateUntil(goal, items, monthEnd)
+        if (!result.ready) return YieldPosting.NotReady
+        val amount = result.estimate?.netCents?.takeIf { it > 0 } ?: return YieldPosting.Skipped
+        val owner = Ownership(goal.userId, goal.sharedAccountId)
+        val income = createYieldIncome(owner, amount, monthEnd, announce = false)
+        contributions.save(
+            GoalContribution(
+                goal.id, goal.userId, amount, monthEnd, Instant.now(),
+                kind = ContributionKind.YIELD, incomeId = income.id, automatic = true,
+            ),
+        )
+        val saved = items.sumOf { it.amountCents } + amount
+        return YieldPosting.Posted(goal.id, goal.userId, goal.sharedAccountId, month, amount, saved, goal.cdiPercent)
+    }
+
+    private fun createYieldIncome(owner: Ownership, amountCents: Long, date: LocalDate, announce: Boolean = true) =
         incomes.create(
             owner,
             IncomeDetails(
@@ -174,6 +198,7 @@ class GoalService(
                 categoryId = categories.findActiveOwned(owner, CategoryKind.INCOME)
                     .firstOrNull { it.name.equals(YIELD_CATEGORY_NAME, ignoreCase = true) }?.id,
             ),
+            announce,
         )
 
     @Transactional

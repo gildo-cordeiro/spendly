@@ -90,3 +90,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0064](0064-graficos-do-dashboard-com-recharts.md) | Gráficos do dashboard da web com Recharts, cores coral e verde e colunas na mesma altura | Aceita |
 | [0065](0065-reserva-de-emergencia-e-transferencias-nas-metas.md) | Guardar e retirar das metas viram transferências e a meta pode ser a reserva de emergência | Aceita |
 | [0066](0066-rendimento-estimado-da-reserva-pelo-cdi.md) | Rendimento estimado da reserva pelo CDI do Banco Central e ajuste ao saldo real | Aceita |
+| [0067](0067-lancamento-mensal-do-rendimento-da-reserva.md) | Lançamento mensal automático do rendimento da reserva, com aviso e conferência com o banco | Aceita |

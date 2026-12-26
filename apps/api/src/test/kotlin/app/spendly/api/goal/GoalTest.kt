@@ -3,6 +3,7 @@ package app.spendly.api.goal
 import app.spendly.api.TestcontainersConfig
 import app.spendly.api.config.UserTimeZone
 import java.time.LocalDate
+import java.time.YearMonth
 import java.util.UUID
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -384,6 +385,49 @@ class GoalTest(
     }
 
     @Test
+    fun `job mensal lanca o rendimento do mes anterior uma unica vez e sem mudar o saldo`() {
+        val previous = YearMonth.now(UserTimeZone.zone).minusMonths(1)
+        val id = createReserve(gildo, "Reserva", 600000, "PERSONAL")
+        val deposit = previous.atDay(1)
+        contribute(gildo, id, 100000, deposit.toString())
+        insertRates(deposit.minusDays(5), previous.atEndOfMonth())
+        val before = balance(previous.toString())
+
+        runJob(previous.toString()).andExpect {
+            status { isOk() }
+            jsonPath("$.posted") { value(1) }
+        }
+        runJob(previous.toString()).andExpect { jsonPath("$.posted") { value(0) } }
+
+        mvc.get("/v1/goals/$id") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.contributions[0].kind") { value("YIELD") }
+            jsonPath("$.contributions[0].automatic") { value(true) }
+            jsonPath("$.contributions[0].date") { value(previous.atEndOfMonth().toString()) }
+            jsonPath("$.contributions.length()") { value(2) }
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(before, balance(previous.toString()))
+        mvc.get("/v1/incomes?month=$previous") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.length()") { value(1) }
+        }
+    }
+
+    @Test
+    fun `job espera o CDI do fim do mes e rejeita token errado ou mes atual`() {
+        val previous = YearMonth.now(UserTimeZone.zone).minusMonths(1)
+        val id = createReserve(gildo, "Reserva", 600000, "PERSONAL")
+        contribute(gildo, id, 100000, previous.atDay(1).toString())
+        insertRates(previous.atDay(1).minusDays(5), previous.atDay(10))
+
+        runJob(previous.toString()).andExpect {
+            jsonPath("$.posted") { value(0) }
+            jsonPath("$.waitingForCdi") { value(1) }
+        }
+        mvc.post("/internal/jobs/reserve-yield?month=$previous") { header("X-Job-Token", "errado") }
+            .andExpect { status { isUnauthorized() } }
+        runJob(YearMonth.now(UserTimeZone.zone).toString()).andExpect { status { isBadRequest() } }
+    }
+
+    @Test
     fun `remover o rendimento ajustado apaga a receita ligada`() {
         val id = createReserve(gildo, "Reserva", 600000, "PERSONAL")
         contribute(gildo, id, 100000, "2026-12-01")
@@ -469,6 +513,16 @@ class GoalTest(
         }
         val common = createGoal(gildo, "Viagem", 100000, null)
         mvc.get("/v1/goals/$common") { with(asUser(gildo)) }.andExpect { jsonPath("$.goal.cdiPercent") { doesNotExist() } }
+    }
+
+    private fun runJob(month: String): ResultActionsDsl =
+        mvc.post("/internal/jobs/reserve-yield?month=$month") { header("X-Job-Token", "token-de-teste") }
+
+    private fun insertRates(from: LocalDate, to: LocalDate) {
+        jdbc.update(
+            "insert into cdi_rates (rate_date, daily_rate) select d::date, 0.0005 from generate_series(?::date, ?::date, interval '1 day') d",
+            from, to,
+        )
     }
 
     private fun balance(month: String): Long {

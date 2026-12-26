@@ -1,0 +1,29 @@
+name: reserve-yield
+
+# Lança o rendimento do mês anterior nas reservas. Roda todo dia de 3 a 10: se o CDI do Banco Central
+# ainda não saiu, o dia seguinte tenta de novo, e a API nunca lança duas vezes o mesmo mês.
+on:
+  schedule:
+    - cron: "30 12 3-10 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: POST /internal/jobs/reserve-yield
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          JOBS_TOKEN: ${{ secrets.JOBS_TOKEN }}
+        run: |
+          if [ -z "$API_BASE_URL" ] || [ -z "$JOBS_TOKEN" ]; then
+            echo "::warning::API_BASE_URL ou JOBS_TOKEN não configurados (ver docs/deploy.md)."
+            exit 0
+          fi
+          curl --fail --silent --show-error --retry 5 --retry-delay 10 --retry-all-errors \
+            --max-time 120 -X POST -H "X-Job-Token: $JOBS_TOKEN" \
+            "$API_BASE_URL/internal/jobs/reserve-yield"
