@@ -48,6 +48,8 @@ export const ErrorCode = {
     GoalReserveExists: 'GOAL_RESERVE_EXISTS',
     GoalInsufficientFunds: 'GOAL_INSUFFICIENT_FUNDS',
     GoalNotReserve: 'GOAL_NOT_RESERVE',
+    GoalAdjustmentDateInvalid: 'GOAL_ADJUSTMENT_DATE_INVALID',
+    IncomeLinkedToGoal: 'INCOME_LINKED_TO_GOAL',
     GoalContributionKindInvalid: 'GOAL_CONTRIBUTION_KIND_INVALID',
     GoalTargetRequired: 'GOAL_TARGET_REQUIRED',
     InvalidOauthRequest: 'INVALID_OAUTH_REQUEST',

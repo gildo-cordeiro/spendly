@@ -44,6 +44,8 @@ export declare const ErrorCode: {
     readonly GoalReserveExists: "GOAL_RESERVE_EXISTS";
     readonly GoalInsufficientFunds: "GOAL_INSUFFICIENT_FUNDS";
     readonly GoalNotReserve: "GOAL_NOT_RESERVE";
+    readonly GoalAdjustmentDateInvalid: "GOAL_ADJUSTMENT_DATE_INVALID";
+    readonly IncomeLinkedToGoal: "INCOME_LINKED_TO_GOAL";
     readonly GoalContributionKindInvalid: "GOAL_CONTRIBUTION_KIND_INVALID";
     readonly GoalTargetRequired: "GOAL_TARGET_REQUIRED";
     readonly InvalidOauthRequest: "INVALID_OAUTH_REQUEST";
