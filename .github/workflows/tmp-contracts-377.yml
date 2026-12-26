@@ -4,7 +4,7 @@ on:
     branches: [feat/377-reserva-emergencia]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -27,14 +27,10 @@ jobs:
       - name: Gerar clientes
         run: |
           for attempt in 1 2 3; do ./packages/api-contracts/generate.sh && exit 0; sleep 60; done; exit 1
-      - name: Relatórios de teste
-        if: always()
-        run: tar czf /tmp/reports.tgz -C apps/api build/reports build/test-results || true
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: contracts
-          path: |
-            packages/api-contracts
-            /tmp/reports.tgz
-            !packages/api-contracts/**/node_modules/**
+      - name: Enviar contrato e clientes para a branch
+        run: |
+          git config user.name gildo-cordeiro
+          git config user.email 48166645+gildo-cordeiro@users.noreply.github.com
+          git add packages/api-contracts
+          git commit -m "chore(contracts): regenera contrato e clientes (#377)" -m "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>" || exit 0
+          git push origin HEAD:feat/377-reserva-emergencia
