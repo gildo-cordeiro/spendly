@@ -66,16 +66,19 @@ class _AcceptViewState extends State<_AcceptView> {
       },
       child: Scaffold(
         appBar: AppBar(title: const Text('Aceitar convite do casal')),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(SpendlySpacing.xl),
-          child: state.step == AcceptStep.review
-              ? _Review(state: state)
-              : _EnterToken(
-                  formKey: _formKey,
-                  controller: _token,
-                  state: state,
-                  onSubmit: _inspect,
-                ),
+        body: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(SpendlySpacing.xl),
+            child: state.step == AcceptStep.review
+                ? _Review(state: state)
+                : _EnterToken(
+                    formKey: _formKey,
+                    controller: _token,
+                    state: state,
+                    onSubmit: _inspect,
+                  ),
+          ),
         ),
       ),
     );

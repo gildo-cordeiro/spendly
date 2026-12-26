@@ -23,32 +23,35 @@ class NotificationsPage extends StatelessWidget {
     final empty = toReview == 0 && dueToday.isEmpty;
     return Scaffold(
       appBar: AppBar(title: const Text('Notificações')),
-      body: empty
-          ? const EmptyState(
-              icon: Icons.notifications_none,
-              message: 'Nada novo por aqui.',
-            )
-          : ListView(
-              padding: const EdgeInsets.all(SpendlySpacing.lg),
-              children: [
-                if (toReview > 0)
-                  _NotificationTile(
-                    icon: Icons.fact_check_outlined,
-                    title: 'Para revisar',
-                    subtitle: toReview == 1
-                        ? '1 compra lida das notificações do banco'
-                        : '$toReview compras lidas das notificações do banco',
-                    onTap: onOpenReview,
-                  ),
-                for (final item in dueToday)
-                  _NotificationTile(
-                    icon: Icons.event_outlined,
-                    title: 'Vence hoje: ${item.expense.description}',
-                    subtitle: formatBrl(item.installment.amountCents),
-                    onTap: () => onOpenExpense(item.expense),
-                  ),
-              ],
-            ),
+      body: SafeArea(
+        top: false,
+        child: empty
+            ? const EmptyState(
+                icon: Icons.notifications_none,
+                message: 'Nada novo por aqui.',
+              )
+            : ListView(
+                padding: const EdgeInsets.all(SpendlySpacing.lg),
+                children: [
+                  if (toReview > 0)
+                    _NotificationTile(
+                      icon: Icons.fact_check_outlined,
+                      title: 'Para revisar',
+                      subtitle: toReview == 1
+                          ? '1 compra lida das notificações do banco'
+                          : '$toReview compras lidas das notificações do banco',
+                      onTap: onOpenReview,
+                    ),
+                  for (final item in dueToday)
+                    _NotificationTile(
+                      icon: Icons.event_outlined,
+                      title: 'Vence hoje: ${item.expense.description}',
+                      subtitle: formatBrl(item.installment.amountCents),
+                      onTap: () => onOpenExpense(item.expense),
+                    ),
+                ],
+              ),
+      ),
     );
   }
 }

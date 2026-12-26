@@ -70,51 +70,54 @@ class InstallmentScheduleView extends StatelessWidget {
     final selected = state.selected;
     return Scaffold(
       appBar: AppBar(title: const Text('Parcelas por mês')),
-      body: RefreshIndicator(
-        onRefresh: cubit.load,
-        child: ListView(
-          padding: const EdgeInsets.all(SpendlySpacing.lg),
-          children: [
-            Row(
-              children: [
-                for (final range in ScheduleRange.values) ...[
-                  Expanded(
-                    child: ChoicePill(
-                      label: range.label,
-                      selected: state.range == range,
-                      onSelected: () => cubit.load(range: range),
+      body: SafeArea(
+        top: false,
+        child: RefreshIndicator(
+          onRefresh: cubit.load,
+          child: ListView(
+            padding: const EdgeInsets.all(SpendlySpacing.lg),
+            children: [
+              Row(
+                children: [
+                  for (final range in ScheduleRange.values) ...[
+                    Expanded(
+                      child: ChoicePill(
+                        label: range.label,
+                        selected: state.range == range,
+                        onSelected: () => cubit.load(range: range),
+                      ),
                     ),
-                  ),
-                  if (range != ScheduleRange.values.last)
-                    const SizedBox(width: SpendlySpacing.sm),
+                    if (range != ScheduleRange.values.last)
+                      const SizedBox(width: SpendlySpacing.sm),
+                  ],
                 ],
+              ),
+              const SizedBox(height: SpendlySpacing.md),
+              if (state.status == InstallmentScheduleStatus.loading)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: SpendlySpacing.md),
+                  child: LinearProgressIndicator(
+                    semanticsLabel: 'Carregando as parcelas',
+                  ),
+                ),
+              if (state.message != null) ...[
+                FormAlert(state.message!),
+                if (state.status == InstallmentScheduleStatus.failed)
+                  TextButton(
+                    onPressed: cubit.load,
+                    child: const Text('Tentar de novo'),
+                  ),
               ],
-            ),
-            const SizedBox(height: SpendlySpacing.md),
-            if (state.status == InstallmentScheduleStatus.loading)
-              const Padding(
-                padding: EdgeInsets.only(bottom: SpendlySpacing.md),
-                child: LinearProgressIndicator(
-                  semanticsLabel: 'Carregando as parcelas',
+              if (schedule != null && schedule.purchases.isEmpty)
+                const SpendlyCard(
+                  child: Text('Nenhuma compra parcelada em aberto.'),
                 ),
-              ),
-            if (state.message != null) ...[
-              FormAlert(state.message!),
-              if (state.status == InstallmentScheduleStatus.failed)
-                TextButton(
-                  onPressed: cubit.load,
-                  child: const Text('Tentar de novo'),
-                ),
+              if (schedule != null &&
+                  schedule.purchases.isNotEmpty &&
+                  selected != null)
+                ..._content(context, state, schedule, selected),
             ],
-            if (schedule != null && schedule.purchases.isEmpty)
-              const SpendlyCard(
-                child: Text('Nenhuma compra parcelada em aberto.'),
-              ),
-            if (schedule != null &&
-                schedule.purchases.isNotEmpty &&
-                selected != null)
-              ..._content(context, state, schedule, selected),
-          ],
+          ),
         ),
       ),
     );

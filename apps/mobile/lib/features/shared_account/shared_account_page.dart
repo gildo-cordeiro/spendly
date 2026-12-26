@@ -71,79 +71,87 @@ class _SharedAccountView extends StatelessWidget {
     final account = state.account;
     return Scaffold(
       appBar: AppBar(title: const Text('Conta compartilhada')),
-      body: !state.loaded
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.all(SpendlySpacing.xl),
-              children: [
-                if (state.message != null) ...[
-                  FormAlert(state.message!),
-                  const SizedBox(height: SpendlySpacing.lg),
-                ],
-                if (account == null)
-                  Text(
-                    'Você não participa de uma conta compartilhada.',
-                    style: textTheme.bodyMedium,
-                  )
-                else ...[
-                  Text(
-                    'Pessoas · ${account.members.length} de 2',
-                    style: textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: SpendlySpacing.xs),
-                  Text(
-                    'Os dois têm as mesmas permissões.',
-                    style: textTheme.bodySmall?.copyWith(
-                      color: context.palette.textSecondary,
+      body: SafeArea(
+        top: false,
+        child: !state.loaded
+            ? const Center(child: CircularProgressIndicator())
+            : ListView(
+                padding: const EdgeInsets.all(SpendlySpacing.xl),
+                children: [
+                  if (state.message != null) ...[
+                    FormAlert(state.message!),
+                    const SizedBox(height: SpendlySpacing.lg),
+                  ],
+                  if (account == null)
+                    Text(
+                      'Você não participa de uma conta compartilhada.',
+                      style: textTheme.bodyMedium,
+                    )
+                  else ...[
+                    Text(
+                      'Pessoas · ${account.members.length} de 2',
+                      style: textTheme.titleMedium,
                     ),
-                  ),
-                  const SizedBox(height: SpendlySpacing.md),
-                  for (final member in account.members)
-                    _MemberTile(member: member),
-                  for (final invitation in state.pending)
-                    _PendingTile(
-                      invitation: invitation,
-                      busy: state.busy,
-                      onResend: () => cubit.resend(invitation),
-                      onCancel: () => cubit.cancel(invitation),
+                    const SizedBox(height: SpendlySpacing.xs),
+                    Text(
+                      'Os dois têm as mesmas permissões.',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: context.palette.textSecondary,
+                      ),
                     ),
-                  if (account.members.length + state.pending.length < 2) ...[
                     const SizedBox(height: SpendlySpacing.md),
-                    SpendlyButton(
-                      label: 'Convidar por e-mail',
-                      icon: Icons.mail_outline,
+                    for (final member in account.members)
+                      _MemberTile(member: member),
+                    for (final invitation in state.pending)
+                      _PendingTile(
+                        invitation: invitation,
+                        busy: state.busy,
+                        onResend: () => cubit.resend(invitation),
+                        onCancel: () => cubit.cancel(invitation),
+                      ),
+                    if (account.members.length + state.pending.length < 2) ...[
+                      const SizedBox(height: SpendlySpacing.md),
+                      SpendlyButton(
+                        label: 'Convidar por e-mail',
+                        icon: Icons.mail_outline,
+                        expand: true,
+                        onPressed: state.busy
+                            ? null
+                            : () async {
+                                final invited = await InvitePage.open(context);
+                                if (invited == true) {
+                                  await cubit.load();
+                                }
+                              },
+                      ),
+                    ],
+                    const SizedBox(height: SpendlySpacing.xl),
+                    Text(
+                      'Sair do perfil do casal',
+                      style: textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: SpendlySpacing.xs),
+                    Text(
+                      'Qualquer pessoa pode sair quando quiser. Você mantém o '
+                      'perfil Pessoal; os registros do casal ficam com quem '
+                      'permanece.',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: context.palette.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: SpendlySpacing.md),
+                    SpendlyButton.secondary(
+                      label: 'Sair do casal',
+                      icon: Icons.logout,
                       expand: true,
                       onPressed: state.busy
                           ? null
-                          : () async {
-                              final invited = await InvitePage.open(context);
-                              if (invited == true) {
-                                await cubit.load();
-                              }
-                            },
+                          : () => _confirmLeave(context),
                     ),
                   ],
-                  const SizedBox(height: SpendlySpacing.xl),
-                  Text('Sair do perfil do casal', style: textTheme.titleSmall),
-                  const SizedBox(height: SpendlySpacing.xs),
-                  Text(
-                    'Qualquer pessoa pode sair quando quiser. Você mantém o '
-                    'perfil Pessoal; os registros do casal ficam com quem '
-                    'permanece.',
-                    style: textTheme.bodySmall?.copyWith(
-                      color: context.palette.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: SpendlySpacing.md),
-                  SpendlyButton.secondary(
-                    label: 'Sair do casal',
-                    icon: Icons.logout,
-                    expand: true,
-                    onPressed: state.busy ? null : () => _confirmLeave(context),
-                  ),
                 ],
-              ],
-            ),
+              ),
+      ),
     );
   }
 }

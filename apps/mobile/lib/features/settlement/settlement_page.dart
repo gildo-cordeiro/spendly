@@ -80,82 +80,85 @@ class _SettlementViewState extends State<SettlementView> {
             ),
           ],
         ),
-        body: RefreshIndicator(
-          onRefresh: cubit.load,
-          child: ListView(
-            padding: const EdgeInsets.all(SpendlySpacing.lg),
-            children: [
-              MonthPicker(
-                value: state.month,
-                expand: true,
-                onChanged: (month) => cubit.load(month: month),
-              ),
-              const SizedBox(height: SpendlySpacing.md),
-              if (state.status == SettlementStatus.loading)
-                const Padding(
-                  padding: EdgeInsets.only(bottom: SpendlySpacing.md),
-                  child: LinearProgressIndicator(
-                    semanticsLabel: 'Carregando o acerto',
-                  ),
+        body: SafeArea(
+          top: false,
+          child: RefreshIndicator(
+            onRefresh: cubit.load,
+            child: ListView(
+              padding: const EdgeInsets.all(SpendlySpacing.lg),
+              children: [
+                MonthPicker(
+                  value: state.month,
+                  expand: true,
+                  onChanged: (month) => cubit.load(month: month),
                 ),
-              if (state.message != null) ...[
-                FormAlert(state.message!),
-                if (state.status == SettlementStatus.failed)
-                  TextButton(
-                    onPressed: cubit.load,
-                    child: const Text('Tentar de novo'),
-                  ),
                 const SizedBox(height: SpendlySpacing.md),
-              ],
-              if (settlement != null && !settlement.enabled)
-                _DisabledCard(
-                  onEnable: () =>
-                      SettlementSettingsPage.open(context, cubit: cubit),
-                ),
-              if (settlement != null &&
-                  settlement.enabled &&
-                  settlement.members.length < 2)
-                const SpendlyCard(
-                  child: Text(
-                    'O acerto de contas precisa dos dois integrantes do casal. '
-                    'Convide a outra pessoa em Conta compartilhada.',
+                if (state.status == SettlementStatus.loading)
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: SpendlySpacing.md),
+                    child: LinearProgressIndicator(
+                      semanticsLabel: 'Carregando o acerto',
+                    ),
                   ),
-                ),
-              if (ready) ...[
-                _Hero(settlement: settlement, colorOf: _colorOf),
-                const SizedBox(height: SpendlySpacing.md),
-                for (final member in settlement.members) ...[
-                  _MemberCard(
-                    member: member,
-                    color: _colorOf(settlement, member.person),
-                  ),
+                if (state.message != null) ...[
+                  FormAlert(state.message!),
+                  if (state.status == SettlementStatus.failed)
+                    TextButton(
+                      onPressed: cubit.load,
+                      child: const Text('Tentar de novo'),
+                    ),
                   const SizedBox(height: SpendlySpacing.md),
                 ],
-                SpendlyButton(
-                  label: 'Registrar acerto',
-                  icon: Icons.handshake_outlined,
-                  expand: true,
-                  onPressed: state.busy
-                      ? null
-                      : () => SettlementPaymentSheet.open(
-                          context,
-                          cubit: cubit,
-                          settlement: settlement,
-                        ),
-                ),
-                const SizedBox(height: SpendlySpacing.lg),
-                _ExpensesCard(
-                  settlement: settlement,
-                  colorOf: _colorOf,
-                  showAll: _showAllExpenses,
-                  limit: _visibleExpenses,
-                  onToggle: () =>
-                      setState(() => _showAllExpenses = !_showAllExpenses),
-                ),
-                const SizedBox(height: SpendlySpacing.md),
-                _PaymentsCard(settlement: settlement, busy: state.busy),
+                if (settlement != null && !settlement.enabled)
+                  _DisabledCard(
+                    onEnable: () =>
+                        SettlementSettingsPage.open(context, cubit: cubit),
+                  ),
+                if (settlement != null &&
+                    settlement.enabled &&
+                    settlement.members.length < 2)
+                  const SpendlyCard(
+                    child: Text(
+                      'O acerto de contas precisa dos dois integrantes do casal. '
+                      'Convide a outra pessoa em Conta compartilhada.',
+                    ),
+                  ),
+                if (ready) ...[
+                  _Hero(settlement: settlement, colorOf: _colorOf),
+                  const SizedBox(height: SpendlySpacing.md),
+                  for (final member in settlement.members) ...[
+                    _MemberCard(
+                      member: member,
+                      color: _colorOf(settlement, member.person),
+                    ),
+                    const SizedBox(height: SpendlySpacing.md),
+                  ],
+                  SpendlyButton(
+                    label: 'Registrar acerto',
+                    icon: Icons.handshake_outlined,
+                    expand: true,
+                    onPressed: state.busy
+                        ? null
+                        : () => SettlementPaymentSheet.open(
+                            context,
+                            cubit: cubit,
+                            settlement: settlement,
+                          ),
+                  ),
+                  const SizedBox(height: SpendlySpacing.lg),
+                  _ExpensesCard(
+                    settlement: settlement,
+                    colorOf: _colorOf,
+                    showAll: _showAllExpenses,
+                    limit: _visibleExpenses,
+                    onToggle: () =>
+                        setState(() => _showAllExpenses = !_showAllExpenses),
+                  ),
+                  const SizedBox(height: SpendlySpacing.md),
+                  _PaymentsCard(settlement: settlement, busy: state.busy),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

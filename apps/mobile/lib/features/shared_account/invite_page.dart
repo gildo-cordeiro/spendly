@@ -60,53 +60,56 @@ class _InviteViewState extends State<_InviteView> {
       },
       child: Scaffold(
         appBar: AppBar(title: const Text('Convidar por e-mail')),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(SpendlySpacing.xl),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'A pessoa recebe um link para aceitar. O perfil do casal tem no '
-                  'máximo 2 pessoas, e vocês dois terão as mesmas permissões.',
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: context.palette.textSecondary,
+        body: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(SpendlySpacing.xl),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'A pessoa recebe um link para aceitar. O perfil do casal tem no '
+                    'máximo 2 pessoas, e vocês dois terão as mesmas permissões.',
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: context.palette.textSecondary,
+                    ),
                   ),
-                ),
-                const SizedBox(height: SpendlySpacing.lg),
-                if (state.status == SubmissionStatus.failed &&
-                    state.message != null) ...[
-                  FormAlert(state.message!),
                   const SizedBox(height: SpendlySpacing.lg),
-                ],
-                SpendlyTextField(
-                  label: 'E-mail de quem vai entrar',
-                  controller: _email,
-                  validator: AuthValidators.email,
-                  errorText: state.fieldErrors['email'],
-                  enabled: !state.submitting,
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.done,
-                  onFieldSubmitted: (_) => _submit(),
-                ),
-                const SizedBox(height: SpendlySpacing.md),
-                Text(
-                  'Seus dados pessoais não são compartilhados. Só o que for '
-                  'registrado no perfil Casal.',
-                  style: textTheme.bodySmall?.copyWith(
-                    color: context.palette.textSecondary,
+                  if (state.status == SubmissionStatus.failed &&
+                      state.message != null) ...[
+                    FormAlert(state.message!),
+                    const SizedBox(height: SpendlySpacing.lg),
+                  ],
+                  SpendlyTextField(
+                    label: 'E-mail de quem vai entrar',
+                    controller: _email,
+                    validator: AuthValidators.email,
+                    errorText: state.fieldErrors['email'],
+                    enabled: !state.submitting,
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.done,
+                    onFieldSubmitted: (_) => _submit(),
                   ),
-                ),
-                const SizedBox(height: SpendlySpacing.xl),
-                SpendlyButton(
-                  label: 'Enviar convite',
-                  icon: Icons.send_outlined,
-                  onPressed: _submit,
-                  loading: state.submitting,
-                  expand: true,
-                ),
-              ],
+                  const SizedBox(height: SpendlySpacing.md),
+                  Text(
+                    'Seus dados pessoais não são compartilhados. Só o que for '
+                    'registrado no perfil Casal.',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: context.palette.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: SpendlySpacing.xl),
+                  SpendlyButton(
+                    label: 'Enviar convite',
+                    icon: Icons.send_outlined,
+                    onPressed: _submit,
+                    loading: state.submitting,
+                    expand: true,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

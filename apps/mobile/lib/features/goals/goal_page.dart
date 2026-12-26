@@ -156,69 +156,75 @@ class _GoalViewState extends State<GoalView> {
             ],
           ],
         ),
-        body: RefreshIndicator(
-          onRefresh: cubit.load,
-          child: ListView(
-            padding: const EdgeInsets.all(SpendlySpacing.lg),
-            children: [
-              if (state.loading)
-                const Padding(
-                  padding: EdgeInsets.only(bottom: SpendlySpacing.md),
-                  child: LinearProgressIndicator(
-                    semanticsLabel: 'Carregando meta',
+        body: SafeArea(
+          top: false,
+          child: RefreshIndicator(
+            onRefresh: cubit.load,
+            child: ListView(
+              padding: const EdgeInsets.all(SpendlySpacing.lg),
+              children: [
+                if (state.loading)
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: SpendlySpacing.md),
+                    child: LinearProgressIndicator(
+                      semanticsLabel: 'Carregando meta',
+                    ),
                   ),
-                ),
-              if (state.message != null) ...[
-                FormAlert(state.message!),
-                const SizedBox(height: SpendlySpacing.md),
-              ],
-              if (goal != null && detail != null) ...[
-                SpendlyCard(child: GoalProgress(goal: goal)),
-                const SizedBox(height: SpendlySpacing.lg),
-                if (!goal.archived) ...[
-                  MoneyField(
-                    key: ValueKey(_fieldKey),
-                    label: 'Valor do aporte',
-                    onChanged: (cents) => setState(() => _cents = cents),
+                if (state.message != null) ...[
+                  FormAlert(state.message!),
+                  const SizedBox(height: SpendlySpacing.md),
+                ],
+                if (goal != null && detail != null) ...[
+                  SpendlyCard(child: GoalProgress(goal: goal)),
+                  const SizedBox(height: SpendlySpacing.lg),
+                  if (!goal.archived) ...[
+                    MoneyField(
+                      key: ValueKey(_fieldKey),
+                      label: 'Valor do aporte',
+                      onChanged: (cents) => setState(() => _cents = cents),
+                    ),
+                    const SizedBox(height: SpendlySpacing.sm),
+                    OutlinedButton.icon(
+                      onPressed: _pickDate,
+                      icon: const Icon(Icons.event_outlined),
+                      label: Text('Data: ${formatDate(_date)}'),
+                    ),
+                    const SizedBox(height: SpendlySpacing.md),
+                    SpendlyButton(
+                      label: 'Registrar aporte',
+                      loading: state.busy,
+                      expand: true,
+                      onPressed: (_cents ?? 0) > 0 ? _contribute : null,
+                    ),
+                    const SizedBox(height: SpendlySpacing.xl),
+                  ],
+                  Text(
+                    'Aportes',
+                    style: Theme.of(context).textTheme.titleSmall,
                   ),
                   const SizedBox(height: SpendlySpacing.sm),
-                  OutlinedButton.icon(
-                    onPressed: _pickDate,
-                    icon: const Icon(Icons.event_outlined),
-                    label: Text('Data: ${formatDate(_date)}'),
-                  ),
-                  const SizedBox(height: SpendlySpacing.md),
-                  SpendlyButton(
-                    label: 'Registrar aporte',
-                    loading: state.busy,
-                    expand: true,
-                    onPressed: (_cents ?? 0) > 0 ? _contribute : null,
-                  ),
-                  const SizedBox(height: SpendlySpacing.xl),
+                  if (detail.contributions.isEmpty)
+                    const Text('Nenhum aporte ainda.')
+                  else
+                    for (final item in detail.contributions)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(formatBrl(item.amountCents)),
+                        subtitle: Text(
+                          '${formatDate(item.date)} · ${item.registeredByName}',
+                        ),
+                        trailing: IconButton(
+                          tooltip:
+                              'Remover aporte de ${formatBrl(item.amountCents)}',
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: state.busy
+                              ? null
+                              : () => _confirmRemoval(item),
+                        ),
+                      ),
                 ],
-                Text('Aportes', style: Theme.of(context).textTheme.titleSmall),
-                const SizedBox(height: SpendlySpacing.sm),
-                if (detail.contributions.isEmpty)
-                  const Text('Nenhum aporte ainda.')
-                else
-                  for (final item in detail.contributions)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(formatBrl(item.amountCents)),
-                      subtitle: Text(
-                        '${formatDate(item.date)} · ${item.registeredByName}',
-                      ),
-                      trailing: IconButton(
-                        tooltip:
-                            'Remover aporte de ${formatBrl(item.amountCents)}',
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: state.busy
-                            ? null
-                            : () => _confirmRemoval(item),
-                      ),
-                    ),
               ],
-            ],
+            ),
           ),
         ),
       ),

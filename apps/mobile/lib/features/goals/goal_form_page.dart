@@ -92,54 +92,57 @@ class _GoalFormPageState extends State<GoalFormPage> {
       appBar: AppBar(
         title: Text(widget.goal == null ? 'Nova meta' : 'Editar meta'),
       ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(SpendlySpacing.lg),
-          children: [
-            if (_error != null) ...[
-              FormAlert(_error!),
+      body: SafeArea(
+        top: false,
+        child: Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.all(SpendlySpacing.lg),
+            children: [
+              if (_error != null) ...[
+                FormAlert(_error!),
+                const SizedBox(height: SpendlySpacing.md),
+              ],
+              SpendlyTextField(
+                label: 'Nome da meta',
+                controller: _name,
+                validator: (text) => (text ?? '').trim().isEmpty
+                    ? 'Informe o nome da meta.'
+                    : null,
+              ),
               const SizedBox(height: SpendlySpacing.md),
+              MoneyField(
+                label: 'Valor da meta',
+                initialCents: _cents,
+                onChanged: (cents) => _cents = cents,
+                validator: (cents) => cents == null || cents <= 0
+                    ? 'Informe um valor maior que zero.'
+                    : null,
+              ),
+              const SizedBox(height: SpendlySpacing.md),
+              OutlinedButton.icon(
+                onPressed: _pickDeadline,
+                icon: const Icon(Icons.event_outlined),
+                label: Text(
+                  deadline == null
+                      ? 'Definir prazo (opcional)'
+                      : 'Prazo: ${formatDate(deadline)}',
+                ),
+              ),
+              if (deadline != null)
+                TextButton(
+                  onPressed: () => setState(() => _deadline = null),
+                  child: const Text('Remover prazo'),
+                ),
+              const SizedBox(height: SpendlySpacing.xl),
+              SpendlyButton(
+                label: 'Salvar meta',
+                loading: _saving,
+                expand: true,
+                onPressed: _save,
+              ),
             ],
-            SpendlyTextField(
-              label: 'Nome da meta',
-              controller: _name,
-              validator: (text) => (text ?? '').trim().isEmpty
-                  ? 'Informe o nome da meta.'
-                  : null,
-            ),
-            const SizedBox(height: SpendlySpacing.md),
-            MoneyField(
-              label: 'Valor da meta',
-              initialCents: _cents,
-              onChanged: (cents) => _cents = cents,
-              validator: (cents) => cents == null || cents <= 0
-                  ? 'Informe um valor maior que zero.'
-                  : null,
-            ),
-            const SizedBox(height: SpendlySpacing.md),
-            OutlinedButton.icon(
-              onPressed: _pickDeadline,
-              icon: const Icon(Icons.event_outlined),
-              label: Text(
-                deadline == null
-                    ? 'Definir prazo (opcional)'
-                    : 'Prazo: ${formatDate(deadline)}',
-              ),
-            ),
-            if (deadline != null)
-              TextButton(
-                onPressed: () => setState(() => _deadline = null),
-                child: const Text('Remover prazo'),
-              ),
-            const SizedBox(height: SpendlySpacing.xl),
-            SpendlyButton(
-              label: 'Salvar meta',
-              loading: _saving,
-              expand: true,
-              onPressed: _save,
-            ),
-          ],
+          ),
         ),
       ),
     );

@@ -33,34 +33,37 @@ class SettingsPage extends StatelessWidget {
     final service = notificationImport;
     return Scaffold(
       appBar: AppBar(title: const Text('Configurações')),
-      body: ListView(
-        padding: const EdgeInsets.all(SpendlySpacing.xl),
-        children: [
-          const AppearancePicker(),
-          const SizedBox(height: SpendlySpacing.md),
-          _SettingsTile(
-            icon: Icons.pets_outlined,
-            title: 'Meu mascote',
-            onTap: () => MascotPage.open(context),
-          ),
-          _SettingsTile(
-            icon: Icons.notifications_outlined,
-            title: 'Lembretes',
-            onTap: () => RemindersPage.open(context),
-          ),
-          _SettingsTile(
-            icon: Icons.notifications_none,
-            title: 'Avisos',
-            onTap: () => CoupleAlertsPage.open(context),
-          ),
-          const _AppLockSwitch(),
-          if (service != null)
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.all(SpendlySpacing.xl),
+          children: [
+            const AppearancePicker(),
+            const SizedBox(height: SpendlySpacing.md),
             _SettingsTile(
-              icon: Icons.download_for_offline_outlined,
-              title: 'Importar do banco',
-              onTap: () => NotificationImportPage.open(context, service),
+              icon: Icons.pets_outlined,
+              title: 'Meu mascote',
+              onTap: () => MascotPage.open(context),
             ),
-        ],
+            _SettingsTile(
+              icon: Icons.notifications_outlined,
+              title: 'Lembretes',
+              onTap: () => RemindersPage.open(context),
+            ),
+            _SettingsTile(
+              icon: Icons.notifications_none,
+              title: 'Avisos',
+              onTap: () => CoupleAlertsPage.open(context),
+            ),
+            const _AppLockSwitch(),
+            if (service != null)
+              _SettingsTile(
+                icon: Icons.download_for_offline_outlined,
+                title: 'Importar do banco',
+                onTap: () => NotificationImportPage.open(context, service),
+              ),
+          ],
+        ),
       ),
     );
   }
