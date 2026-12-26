@@ -11,7 +11,6 @@ sealed interface YieldPosting {
         val sharedAccountId: UUID?,
         val month: YearMonth,
         val amountCents: Long,
-        val savedCents: Long,
         val cdiPercent: Int,
     ) : YieldPosting
 

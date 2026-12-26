@@ -34,6 +34,13 @@ tarefa agendada dentro dela, e o orçamento é zero.
 
 ## Consequências
 
+- A movimentação automática não pode ser removida (409): apagá-la faria o job lançar de novo no dia seguinte. A correção
+  é sempre o ajuste ao saldo real.
+- Se alguma reserva falhar, o endpoint responde 500 e o workflow fica vermelho (o GitHub avisa por e-mail); como o job é
+  idempotente, o dia seguinte repete só o que faltou.
+- O lançamento lê o CDI (e, se faltar, consulta o Banco Central, com limite de 3 segundos) dentro da transação da
+  reserva, uma reserva por vez; é o mesmo compromisso do ADR 0066.
+
 - Se o agendamento falhar nos 8 dias, o mês não é lançado; o job pode ser chamado de novo à mão com `?month=AAAA-MM`.
 - O valor lançado é uma estimativa; a correção é pelo ajuste ao saldo real, que cria uma segunda movimentação em vez de
   editar a automática.

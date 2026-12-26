@@ -183,8 +183,7 @@ class GoalService(
                 kind = ContributionKind.YIELD, incomeId = income.id, automatic = true,
             ),
         )
-        val saved = items.sumOf { it.amountCents } + amount
-        return YieldPosting.Posted(goal.id, goal.userId, goal.sharedAccountId, month, amount, saved, goal.cdiPercent)
+        return YieldPosting.Posted(goal.id, goal.userId, goal.sharedAccountId, month, amount, goal.cdiPercent)
     }
 
     private fun createYieldIncome(owner: Ownership, amountCents: Long, date: LocalDate, announce: Boolean = true) =
@@ -220,6 +219,7 @@ class GoalService(
     fun removeContribution(owner: Ownership, id: UUID, contributionId: UUID): GoalDetail {
         val goal = goals.findOwnedForUpdate(id, owner) ?: throw ApiException(ErrorCode.NOT_FOUND)
         val item = contributions.findOfGoal(contributionId, goal.id) ?: throw ApiException(ErrorCode.NOT_FOUND)
+        if (item.automatic) throw ApiException(ErrorCode.GOAL_CONTRIBUTION_AUTOMATIC)
         val saved = contributions.sumsByGoal(listOf(goal.id)).firstOrNull()?.let { it[1] as Long } ?: 0L
         if (saved - item.amountCents < 0) throw ApiException(ErrorCode.GOAL_INSUFFICIENT_FUNDS)
         contributions.delete(item)

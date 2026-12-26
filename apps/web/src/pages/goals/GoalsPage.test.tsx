@@ -290,7 +290,7 @@ describe('metas', () => {
       renderPage(gateway)
       fireEvent.click(await screen.findByRole('button', { name: 'Movimentações' }))
       expect(await screen.findByText('Automático')).toBeTruthy()
-      fireEvent.click(screen.getByRole('button', { name: 'Conferir com o banco' }))
+      fireEvent.click(screen.getByRole('button', { name: /Conferir rendimento de .*58,30 com o banco/ }))
       const dialog = await screen.findByRole('dialog', { name: 'Conferir rendimento de dezembro' })
       expect(within(dialog).getByText('+ R$ 58,30')).toBeTruthy()
       fireEvent.click(within(dialog).getByRole('button', { name: 'Está certo' }))

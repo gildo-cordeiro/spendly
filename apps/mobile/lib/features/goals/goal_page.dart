@@ -340,15 +340,16 @@ class _GoalViewState extends State<GoalView> {
                                     ? null
                                     : () => _confirmYield(item),
                               ),
-                            IconButton(
-                              tooltip:
-                                  'Remover movimentação de '
-                                  '${formatBrl(item.amountCents.abs())}',
-                              icon: const Icon(Icons.delete_outline),
-                              onPressed: state.busy
-                                  ? null
-                                  : () => _confirmRemoval(item),
-                            ),
+                            if (!item.automatic)
+                              IconButton(
+                                tooltip:
+                                    'Remover movimentação de '
+                                    '${formatBrl(item.amountCents.abs())}',
+                                icon: const Icon(Icons.delete_outline),
+                                onPressed: state.busy
+                                    ? null
+                                    : () => _confirmRemoval(item),
+                              ),
                           ],
                         ),
                       ),

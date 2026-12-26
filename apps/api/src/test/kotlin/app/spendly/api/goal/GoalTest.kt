@@ -416,6 +416,13 @@ class GoalTest(
             jsonPath("$.contributions.length()") { value(2) }
         }
         org.junit.jupiter.api.Assertions.assertEquals(before, balance(previous.toString()))
+        val automaticId = json.readTree(
+            mvc.get("/v1/goals/$id") { with(asUser(gildo)) }.andReturn().response.contentAsString,
+        )["contributions"][0]["id"].asString()
+        mvc.delete("/v1/goals/$id/contributions/$automaticId") { with(asUser(gildo)) }.andExpect {
+            status { isConflict() }
+            jsonPath("$.code") { value("GOAL_CONTRIBUTION_AUTOMATIC") }
+        }
         mvc.get("/v1/incomes?month=$previous") { with(asUser(gildo)) }.andExpect {
             jsonPath("$.length()") { value(1) }
         }

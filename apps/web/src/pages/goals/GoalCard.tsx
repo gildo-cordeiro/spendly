@@ -189,7 +189,7 @@ export function GoalCard({ goal, actions }: GoalCardProps) {
             Movimentações
           </Button>
           {contributions && (
-            <ContributionList goal={goal} contributions={contributions} actions={actions} onChange={setContributions} />
+            <ContributionList goal={goal} contributions={contributions} actions={actions} onChange={setContributions} onCollapse={() => setContributions(undefined)} />
           )}
         </div>
       </div>
@@ -286,9 +286,10 @@ type ContributionListProps = {
   contributions: GoalContribution[]
   actions: GoalsActions
   onChange: (contributions: GoalContribution[]) => void
+  onCollapse: () => void
 }
 
-function ContributionList({ goal, contributions, actions, onChange }: ContributionListProps) {
+function ContributionList({ goal, contributions, actions, onChange, onCollapse }: ContributionListProps) {
   const gateway = useGoalsGateway()
   const [checking, setChecking] = useState<GoalContribution>()
   if (contributions.length === 0) return <p className="mt-2 text-sm text-muted-foreground">Nenhuma movimentação ainda.</p>
@@ -303,7 +304,7 @@ function ContributionList({ goal, contributions, actions, onChange }: Contributi
                 <span className={cn('rounded-full px-2 py-0.5 text-xs font-medium', kindClass[item.kind])}>
                   {contributionKindLabels[item.kind]}
                 </span>
-                {item.automatic && <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium">Automático</span>}
+                {item.automatic && <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">Automático</span>}
               </span>
               <span className="text-muted-foreground">
                 {formatDate(item.date)} · {item.automatic ? 'lançado pelo Spendly' : item.registeredByName}
@@ -312,7 +313,13 @@ function ContributionList({ goal, contributions, actions, onChange }: Contributi
             </span>
             <span className="flex items-center">
             {item.automatic && (
-              <Button variant="ghost" size="sm" disabled={actions.busy} onClick={() => setChecking(item)}>
+              <Button
+              variant="ghost"
+              size="sm"
+              aria-label={`Conferir rendimento de ${formatBrl(item.amountCents)} com o banco`}
+              disabled={actions.busy}
+              onClick={() => setChecking(item)}
+            >
                 Conferir com o banco
               </Button>
             )}
@@ -333,17 +340,19 @@ function ContributionList({ goal, contributions, actions, onChange }: Contributi
                 <TrendingUp aria-hidden="true" />
               </Button>
             )}
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-label={`${item.amountCents < 0 ? 'Remover retirada de' : 'Remover aporte de'} ${formatBrl(Math.abs(item.amountCents))}`}
-              disabled={actions.busy}
-              onClick={() =>
-                actions.run(async () => onChange((await gateway.removeContribution(goal.id, item.id)).contributions), 'Aporte removido.')
-              }
-            >
-              <Trash2 aria-hidden="true" />
-            </Button>
+            {!item.automatic && (
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={`${item.amountCents < 0 ? 'Remover retirada de' : 'Remover aporte de'} ${formatBrl(Math.abs(item.amountCents))}`}
+                disabled={actions.busy}
+                onClick={() =>
+                  actions.run(async () => onChange((await gateway.removeContribution(goal.id, item.id)).contributions), 'Aporte removido.')
+                }
+              >
+                <Trash2 aria-hidden="true" />
+              </Button>
+            )}
             </span>
           </li>
         ))}
@@ -354,9 +363,9 @@ function ContributionList({ goal, contributions, actions, onChange }: Contributi
           actions={actions}
           checking={checking}
           onCancel={() => setChecking(undefined)}
-          onDone={async () => {
+          onDone={() => {
             setChecking(undefined)
-            await actions.run(async () => onChange((await gateway.get(goal.id)).contributions), undefined)
+            onCollapse()
           }}
         />
       )}
