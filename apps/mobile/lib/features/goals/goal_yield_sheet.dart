@@ -29,7 +29,7 @@ class GoalYieldSheet extends StatefulWidget {
     return showModalBottomSheet<GoalYieldChoice>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => GoalYieldSheet(goal: goal),
+      builder: (_) => SafeArea(child: GoalYieldSheet(goal: goal)),
     );
   }
 
@@ -169,7 +169,7 @@ class GoalAdjustSheet extends StatefulWidget {
     return showModalBottomSheet<GoalYieldAdjustment>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => GoalAdjustSheet(goal: goal),
+      builder: (_) => SafeArea(child: GoalAdjustSheet(goal: goal)),
     );
   }
 

@@ -31,7 +31,9 @@ class GoalTransferSheet extends StatefulWidget {
     return showModalBottomSheet<GoalTransfer>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => GoalTransferSheet(goal: goal, withdrawal: withdrawal),
+      builder: (_) => SafeArea(
+        child: GoalTransferSheet(goal: goal, withdrawal: withdrawal),
+      ),
     );
   }
 
