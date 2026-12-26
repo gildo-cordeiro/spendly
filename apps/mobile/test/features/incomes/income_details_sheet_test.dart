@@ -15,14 +15,20 @@ Income income({bool recurring = false, String? until}) => Income(
     ..createdAt = DateTime.utc(2026, 12, 26),
 );
 
-Future<void> pump(WidgetTester tester, Income value) => tester.pumpWidget(
+Future<void> pump(
+  WidgetTester tester,
+  Income value, {
+  VoidCallback? onEdit,
+  VoidCallback? onDelete,
+  String? categoryName = 'Salário',
+}) => tester.pumpWidget(
   MaterialApp(
     home: Scaffold(
       body: IncomeDetailsSheet(
         income: value,
-        categoryName: 'Salário',
-        onEdit: () {},
-        onDelete: () {},
+        categoryName: categoryName,
+        onEdit: onEdit ?? () {},
+        onDelete: onDelete ?? () {},
       ),
     ),
   ),
@@ -45,5 +51,28 @@ void main() {
     await pump(tester, income(recurring: true, until: '2027-12'));
 
     expect(find.text('Todo mês, até 12/2027'), findsOneWidget);
+  });
+
+  testWidgets('sem categoria some a linha', (tester) async {
+    await pump(tester, income(), categoryName: null);
+
+    expect(find.text('Categoria'), findsNothing);
+  });
+
+  testWidgets('Editar e Excluir chamam seus callbacks', (tester) async {
+    var edited = 0;
+    var deleted = 0;
+    await pump(
+      tester,
+      income(),
+      onEdit: () => edited++,
+      onDelete: () => deleted++,
+    );
+
+    await tester.tap(find.text('Editar'));
+    await tester.tap(find.text('Excluir'));
+
+    expect(edited, 1);
+    expect(deleted, 1);
   });
 }

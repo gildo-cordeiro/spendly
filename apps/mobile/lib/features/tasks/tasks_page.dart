@@ -102,25 +102,25 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
   }
 
   Future<void> _openIncome(Income income) async {
-    final categoryName = await _incomeCategoryName(income);
-    if (!mounted) {
-      return;
-    }
+    final categoryName = _incomeCategoryName(income);
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (sheetContext) => IncomeDetailsSheet(
-        income: income,
-        categoryName: categoryName,
-        onEdit: () {
-          Navigator.of(sheetContext).pop();
-          _editIncome(income);
-        },
-        onDelete: () {
-          Navigator.of(sheetContext).pop();
-          _confirmDeleteIncome(income);
-        },
+      builder: (sheetContext) => FutureBuilder<String?>(
+        future: categoryName,
+        builder: (_, snapshot) => IncomeDetailsSheet(
+          income: income,
+          categoryName: snapshot.data,
+          onEdit: () {
+            Navigator.of(sheetContext).pop();
+            _editIncome(income);
+          },
+          onDelete: () {
+            Navigator.of(sheetContext).pop();
+            _confirmDeleteIncome(income);
+          },
+        ),
       ),
     );
   }
@@ -142,6 +142,12 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text('Excluir ${income.description}?'),
+        content: income.recurring
+            ? const Text(
+                'Só esta receita será excluída. As dos outros meses '
+                'continuam.',
+              )
+            : null,
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -149,6 +155,9 @@ class _TasksViewState extends State<TasksView> with ExpenseActions {
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: TextButton.styleFrom(
+              foregroundColor: dialogContext.palette.danger,
+            ),
             child: const Text('Excluir receita'),
           ),
         ],
