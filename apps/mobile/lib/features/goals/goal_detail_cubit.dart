@@ -100,6 +100,8 @@ class GoalDetailCubit extends Cubit<GoalDetailState>
         (b) => b
           ..name = goal.name
           ..targetCents = goal.targetCents
+          ..deadline = goal.deadline
+          ..reserveTargetMonths = goal.reserveTargetMonths
           ..cdiPercent = percent,
       ),
     ),

@@ -8,6 +8,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue
 @ConfigurationProperties(prefix = "spendly.cdi")
 class CdiRateProperties(
     @DefaultValue("https://api.bcb.gov.br") val baseUrl: URI,
-    @DefaultValue("5s") val timeout: Duration,
+    @DefaultValue("3s") val timeout: Duration,
     @DefaultValue("6h") val refreshInterval: Duration,
+    @DefaultValue("10m") val retryInterval: Duration,
 )

@@ -9,7 +9,6 @@ import { useGoalsGateway } from './goalsGateway'
 
 type YieldProps = { goal: Goal; actions: GoalsActions; onChanged: () => void }
 
-/** Linha discreta com a estimativa; o cálculo e o ajuste ficam nos detalhes. */
 export function YieldLine({ goal, actions, onChanged }: YieldProps) {
   const [open, setOpen] = useState(false)
   const estimate = goal.yieldEstimate
@@ -53,7 +52,14 @@ function YieldDetails({ goal, actions, onClose, onChanged }: YieldProps & { onCl
   async function savePercent() {
     if (!percentValid) return
     const saved = await actions.run(
-      () => gateway.update(goal.id, { name: goal.name, targetCents: goal.targetCents, cdiPercent: parsed }),
+      () =>
+        gateway.update(goal.id, {
+          name: goal.name,
+          targetCents: goal.targetCents,
+          deadline: goal.deadline,
+          reserveTargetMonths: goal.reserveTargetMonths ?? undefined,
+          cdiPercent: parsed,
+        }),
       'Percentual do CDI salvo.',
     )
     if (saved) onChanged()
@@ -124,8 +130,8 @@ function AdjustYield({ goal, actions, onCancel, onDone }: { goal: Goal; actions:
   const [cents, setCents] = useState<number | null>(null)
   const [date, setDate] = useState(todayIsoDate())
   const parsed = fromIsoDate(date)
-  const valid = cents !== null && parsed !== null
   const difference = cents === null ? null : cents - goal.savedCents
+  const valid = cents !== null && parsed !== null && difference !== 0
   return (
     <DetailsModal title="Ajustar ao saldo real" subtitle={goal.name} busy={actions.busy} onClose={onCancel}>
       <form
@@ -157,9 +163,11 @@ function AdjustYield({ goal, actions, onCancel, onDone }: { goal: Goal; actions:
           )}
         </dl>
         <p className="text-sm text-muted-foreground">
-          {difference !== null && difference < 0
-            ? 'A reserva diminui e o saldo do mês não muda.'
-            : 'Lança o rendimento como receita e guarda o mesmo valor na reserva. O saldo do mês não muda.'}
+          {difference === 0
+            ? 'O saldo informado é igual ao guardado; não há o que ajustar.'
+            : difference !== null && difference < 0
+              ? 'A reserva diminui e o saldo do mês não muda.'
+              : 'Lança o rendimento como receita e guarda o mesmo valor na reserva. O saldo do mês não muda.'}
         </p>
         <div className="form-actions">
           <Button variant="secondary" onClick={onCancel}>

@@ -12,6 +12,8 @@ interface GoalContributionRepository : JpaRepository<GoalContribution, UUID> {
     @Query("select c from GoalContribution c where c.goalId = :goalId order by c.date desc, c.createdAt desc")
     fun findOfGoal(goalId: UUID): List<GoalContribution>
 
+    fun existsByIncomeId(incomeId: UUID): Boolean
+
     @Query("select c from GoalContribution c where c.id = :id and c.goalId = :goalId")
     fun findOfGoal(id: UUID, goalId: UUID): GoalContribution?
 

@@ -4,6 +4,7 @@ import app.spendly.api.category.domain.CategoryKind
 import app.spendly.api.category.repository.CategoryRepository
 import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
+import app.spendly.api.goal.repository.GoalContributionRepository
 import app.spendly.api.income.domain.Income
 import app.spendly.api.income.domain.IncomeDetails
 import app.spendly.api.income.repository.IncomeRepository
@@ -23,6 +24,7 @@ class IncomeService(
     private val categories: CategoryRepository,
     private val fixedIncomes: FixedIncomeService,
     private val coupleActivity: CoupleActivityRecorder,
+    private val goalContributions: GoalContributionRepository,
 ) {
 
     @Transactional(readOnly = true)
@@ -54,6 +56,7 @@ class IncomeService(
     @Transactional
     fun delete(owner: Ownership, id: UUID) {
         val income = find(owner, id)
+        if (goalContributions.existsByIncomeId(income.id)) throw ApiException(ErrorCode.INCOME_LINKED_TO_GOAL)
         incomes.delete(income)
         incomes.flush()
         fixedIncomes.afterDelete(income)

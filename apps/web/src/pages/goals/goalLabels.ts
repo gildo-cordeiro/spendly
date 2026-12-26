@@ -21,7 +21,6 @@ export const contributionKindLabels: Record<GoalContribution['kind'], string> = 
 
 const annualFormat = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
-/** 1365 vira "13,65% ao ano". */
 export function formatAnnualRate(basisPoints: number): string {
   return `${annualFormat.format(basisPoints / 100)}% ao ano`
 }

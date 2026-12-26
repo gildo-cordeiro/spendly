@@ -241,7 +241,13 @@ describe('metas', () => {
       fireEvent.change(within(dialog).getByLabelText('Quanto do CDI a caixinha rende (%)'), { target: { value: '90' } })
       fireEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }))
       await waitFor(() =>
-        expect(gateway.update).toHaveBeenCalledWith('g-2', { name: 'Reserva', targetCents: 100000, cdiPercent: 90 }),
+        expect(gateway.update).toHaveBeenCalledWith('g-2', {
+          name: 'Reserva',
+          targetCents: 100000,
+          deadline: trip.deadline,
+          reserveTargetMonths: 6,
+          cdiPercent: 90,
+        }),
       )
     })
 

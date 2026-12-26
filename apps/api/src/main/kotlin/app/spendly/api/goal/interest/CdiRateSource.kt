@@ -17,14 +17,14 @@ private const val CDI_DAILY_SERIES = 12
 private const val PERCENT = 100
 
 fun interface CdiRateSource {
-    fun fetch(from: LocalDate, to: LocalDate): Map<LocalDate, BigDecimal>
+    fun fetch(from: LocalDate, to: LocalDate): Map<LocalDate, BigDecimal>?
 }
 
 class BcbCdiRateSource(private val client: RestClient) : CdiRateSource {
 
     private data class Point(val data: String, val valor: String)
 
-    override fun fetch(from: LocalDate, to: LocalDate): Map<LocalDate, BigDecimal> =
+    override fun fetch(from: LocalDate, to: LocalDate): Map<LocalDate, BigDecimal>? =
         try {
             client.get()
                 .uri(
@@ -39,7 +39,7 @@ class BcbCdiRateSource(private val client: RestClient) : CdiRateSource {
                 .associate { LocalDate.parse(it.data, BCB_DATE) to BigDecimal(it.valor).divide(BigDecimal(PERCENT)) }
         } catch (e: RuntimeException) {
             log.warn("Não foi possível consultar o CDI no Banco Central: {}", e.message)
-            emptyMap()
+            null
         }
 }
 

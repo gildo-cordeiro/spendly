@@ -62,7 +62,7 @@ class GoalService(
     private val categories: CategoryRepository,
 ) {
 
-    @Transactional(readOnly = true)
+    @Transactional
     fun list(owner: Ownership, includeArchived: Boolean): List<GoalProgress> {
         val found = goals.findOfOwner(owner, includeArchived)
         if (found.isEmpty()) return emptyList()
@@ -71,7 +71,7 @@ class GoalService(
         return found.map { progressOf(it, sums[it.id] ?: 0, essential, estimateOf(it)) }
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     fun get(owner: Ownership, id: UUID): GoalDetail = detail(owner, find(owner, id))
 
     @Transactional
@@ -138,6 +138,10 @@ class GoalService(
         val saved = contributions.sumsByGoal(listOf(goal.id)).firstOrNull()?.let { it[1] as Long } ?: 0L
         val difference = balanceCents - saved
         if (difference == 0L) return detail(owner, goal)
+        val latest = contributions.findOfGoal(goal.id).maxOfOrNull { it.date }
+        if (date.isAfter(LocalDate.now(UserTimeZone.zone)) || (latest != null && date.isBefore(latest))) {
+            throw ApiException(ErrorCode.GOAL_ADJUSTMENT_DATE_INVALID)
+        }
         val incomeId = if (difference > 0) createYieldIncome(owner, difference, date).id else null
         contributions.save(
             GoalContribution(

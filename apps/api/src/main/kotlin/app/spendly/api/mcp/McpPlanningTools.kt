@@ -140,7 +140,7 @@ internal class McpPlanningTools(
         description = "Lista as metas com valor guardado, quanto falta e progresso.",
         annotations = McpTool.McpAnnotations(readOnlyHint = true),
     )
-    @Transactional(readOnly = true)
+    @Transactional
     fun listGoals(
         @McpToolParam(description = PROFILE_HELP) profile: Profile?,
         @McpToolParam(description = "true inclui as arquivadas", required = false) includeArchived: Boolean?,
@@ -152,7 +152,7 @@ internal class McpPlanningTools(
         description = "Devolve uma meta com seus aportes.",
         annotations = McpTool.McpAnnotations(readOnlyHint = true),
     )
-    @Transactional(readOnly = true)
+    @Transactional
     fun getGoal(
         @McpToolParam(description = PROFILE_HELP) profile: Profile?,
         @McpToolParam(description = "Id da meta") id: UUID,
@@ -267,7 +267,7 @@ internal class McpPlanningTools(
         description = "Iguala a reserva de emergência ao saldo real da caixinha no banco (centavos). Rendimento a mais " +
             "vira receita Rendimento e o mesmo valor guardado, sem mudar o saldo do mês; a menos só reduz a reserva. " +
             "Confirme o saldo com o usuário antes.",
-        annotations = McpTool.McpAnnotations(readOnlyHint = false, destructiveHint = false, idempotentHint = false),
+        annotations = McpTool.McpAnnotations(readOnlyHint = false, destructiveHint = false, idempotentHint = true),
     )
     @Transactional
     fun adjustReserveToBalance(

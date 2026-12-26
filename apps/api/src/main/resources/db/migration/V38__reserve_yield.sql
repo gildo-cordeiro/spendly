@@ -7,6 +7,8 @@ alter table goal_contributions
   add column income_id uuid references incomes (id) on delete set null,
   add constraint goal_contributions_kind_valid check (kind in ('DEPOSIT', 'WITHDRAWAL', 'YIELD'));
 
+create index goal_contributions_income_idx on goal_contributions (income_id) where income_id is not null;
+
 update goal_contributions set kind = 'WITHDRAWAL' where amount_cents < 0;
 
 create table cdi_rates (

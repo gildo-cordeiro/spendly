@@ -24,7 +24,6 @@ String contributionKindLabel(GoalContributionKindEnum kind) => switch (kind) {
   _ => 'Depósito',
 };
 
-/// 1365 vira "13,65% ao ano"; só formata o valor calculado pela API.
 String annualRateLabel(int basisPoints) {
   final cents = (basisPoints % 100).toString().padLeft(2, '0');
   return '${basisPoints ~/ 100},$cents% ao ano';

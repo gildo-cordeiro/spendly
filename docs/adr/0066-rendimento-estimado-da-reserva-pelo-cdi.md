@@ -35,4 +35,11 @@ diferença à mão (receita Rendimento mais um Guardar do mesmo valor). Pediu pa
 - A estimativa difere do banco (teste com o histórico de 2026: cerca de 20% a mais de rendimento), e o ajuste ao saldo
   real corrige a diferença e recomeça a estimativa dali.
 - A tabela de IR/IOF vale hoje; se a lei mudar, é uma alteração no calculador.
-- A primeira leitura depois de dias sem abrir a reserva espera a resposta do Banco Central (limite de 5 segundos).
+- A primeira leitura depois de dias sem abrir a reserva espera a resposta do Banco Central (limite de 3 segundos),
+  dentro da transação da consulta, sem conexão extra do pool. Se o Banco Central falhar, a reserva abre sem estimativa
+  e a próxima tentativa só acontece depois de 10 minutos (6 horas quando dá certo).
+- Convenção de dias: cada depósito rende a partir do dia seguinte; um ajuste ao saldo real recomeça a estimativa no dia
+  seguinte ao ajuste. A data do ajuste não pode ser futura nem anterior à última movimentação.
+- O "rendimento real" mostrado nas telas é uma subtração de exibição (saldo menos o que foi depositado), aprovada no
+  desenho; ela não é gravada.
+- A receita criada pelo ajuste só pode ser removida junto com a movimentação ligada a ela.

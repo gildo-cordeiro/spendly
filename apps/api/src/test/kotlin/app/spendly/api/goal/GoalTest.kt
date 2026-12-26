@@ -1,6 +1,7 @@
 package app.spendly.api.goal
 
 import app.spendly.api.TestcontainersConfig
+import app.spendly.api.config.UserTimeZone
 import java.time.LocalDate
 import java.util.UUID
 import org.junit.jupiter.api.AfterEach
@@ -352,6 +353,34 @@ class GoalTest(
             jsonPath("$.code") { value("GOAL_NOT_RESERVE") }
         }
         adjust(gildo, reserve, -1, "2026-12-10").andExpect { status { isBadRequest() } }
+    }
+
+    @Test
+    fun `ajuste rejeita data futura ou anterior a ultima movimentacao`() {
+        val id = createReserve(gildo, "Reserva", 600000, "PERSONAL")
+        contribute(gildo, id, 100000, "2026-12-05")
+        adjust(gildo, id, 101500, "2026-12-01").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("GOAL_ADJUSTMENT_DATE_INVALID") }
+        }
+        adjust(gildo, id, 101500, LocalDate.now(UserTimeZone.zone).plusDays(1).toString()).andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("GOAL_ADJUSTMENT_DATE_INVALID") }
+        }
+    }
+
+    @Test
+    fun `receita ligada ao rendimento da reserva nao pode ser apagada direto`() {
+        val id = createReserve(gildo, "Reserva", 600000, "PERSONAL")
+        contribute(gildo, id, 100000, "2026-12-01")
+        adjust(gildo, id, 101500, "2026-12-10")
+        val incomeId = json.readTree(
+            mvc.get("/v1/incomes?month=2026-12") { with(asUser(gildo)) }.andReturn().response.contentAsString,
+        )[0]["id"].asString()
+        mvc.delete("/v1/incomes/$incomeId") { with(asUser(gildo)) }.andExpect {
+            status { isConflict() }
+            jsonPath("$.code") { value("INCOME_LINKED_TO_GOAL") }
+        }
     }
 
     @Test

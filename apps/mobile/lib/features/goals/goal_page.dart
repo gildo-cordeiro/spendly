@@ -8,8 +8,8 @@ import '../../core/format/date_format.dart';
 import '../../core/format/money_format.dart';
 import 'goal_detail_cubit.dart';
 import 'goal_form_page.dart';
-import 'goal_progress.dart';
 import 'goal_labels.dart';
+import 'goal_progress.dart';
 import 'goal_transfer_sheet.dart';
 import 'goal_yield_sheet.dart';
 
@@ -125,6 +125,33 @@ class _GoalViewState extends State<GoalView> {
     }
   }
 
+  Future<void> _confirmYield(GoalContribution item) async {
+    final cubit = context.read<GoalDetailCubit>();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Marcar como rendimento?'),
+        content: Text(
+          'O depósito de ${formatBrl(item.amountCents)} passa a contar como '
+          'rendimento da reserva. O saldo do mês não muda.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Marcar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await cubit.markAsYield(item.id);
+    }
+  }
+
   Future<void> _yieldDetails(Goal goal) async {
     final cubit = context.read<GoalDetailCubit>();
     final choice = await GoalYieldSheet.show(context, goal);
@@ -134,6 +161,7 @@ class _GoalViewState extends State<GoalView> {
         await cubit.setCdiPercent(goal, percent);
       case GoalYieldAdjust():
         final adjustment = await GoalAdjustSheet.show(context, goal);
+        if (!mounted) return;
         if (adjustment != null) {
           await cubit.adjustYield(adjustment.balanceCents, adjustment.date);
         }
@@ -282,7 +310,7 @@ class _GoalViewState extends State<GoalView> {
                                 icon: const Icon(Icons.trending_up),
                                 onPressed: state.busy
                                     ? null
-                                    : () => cubit.markAsYield(item.id),
+                                    : () => _confirmYield(item),
                               ),
                             IconButton(
                               tooltip:

@@ -73,7 +73,7 @@ class _GoalYieldSheetState extends State<GoalYieldSheet> {
         children: [
           Text('Rendimento da reserva', style: textTheme.titleMedium),
           Text(
-            'Estimativa a ${widget.goal.cdiPercent ?? 100}% do CDI',
+            'Estimativa a ${estimate.cdiPercent}% do CDI',
             style: textTheme.bodySmall,
           ),
           const SizedBox(height: SpendlySpacing.md),
@@ -239,18 +239,21 @@ class _GoalAdjustSheetState extends State<GoalAdjustSheet> {
                   : context.palette.danger,
             ),
           const SizedBox(height: SpendlySpacing.sm),
-          Text(
-            difference != null && difference < 0
-                ? 'A reserva diminui e o saldo do mês não muda.'
-                : 'Lança o rendimento como receita e guarda o mesmo valor '
-                      'na reserva. O saldo do mês não muda.',
-            style: textTheme.bodySmall,
-          ),
+          Text(switch (difference) {
+            0 =>
+              'O saldo informado é igual ao guardado; não há o que '
+                  'ajustar.',
+            final int value when value < 0 =>
+              'A reserva diminui e o saldo do mês não muda.',
+            _ =>
+              'Lança o rendimento como receita e guarda o mesmo valor '
+                  'na reserva. O saldo do mês não muda.',
+          }, style: textTheme.bodySmall),
           const SizedBox(height: SpendlySpacing.md),
           SpendlyButton(
             label: 'Confirmar ajuste',
             expand: true,
-            onPressed: cents == null
+            onPressed: cents == null || difference == 0
                 ? null
                 : () =>
                       Navigator.of(context)

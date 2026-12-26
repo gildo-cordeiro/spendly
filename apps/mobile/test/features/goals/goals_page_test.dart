@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendly/app/theme/spendly_theme.dart';
+import 'package:spendly/app/ui/spendly_button.dart';
 import 'package:spendly/core/expenses/expense_repository.dart';
 import 'package:spendly/features/goals/goals_page.dart';
 
@@ -397,6 +398,33 @@ void main() {
       expect(find.text('Reserva ajustada ao saldo do banco.'), findsOneWidget);
     });
 
+    testWidgets('ajuste para menos explica e saldo igual não confirma', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+
+      await tester.tap(find.text('Reserva'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Detalhes'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ajustar ao saldo real'));
+      await tester.pumpAndSettle();
+      final field = find.widgetWithText(TextFormField, 'Saldo no banco hoje');
+      await tester.enterText(field, '600000');
+      await tester.pump();
+      expect(
+        find.text('A reserva diminui e o saldo do mês não muda.'),
+        findsOneWidget,
+      );
+      await tester.enterText(field, '603991');
+      await tester.pump();
+      expect(find.textContaining('não há o que ajustar'), findsOneWidget);
+      final confirm = tester.widget<SpendlyButton>(
+        find.widgetWithText(SpendlyButton, 'Confirmar ajuste'),
+      );
+      expect(confirm.onPressed, isNull);
+    });
+
     testWidgets('salva o percentual do CDI da caixinha', (tester) async {
       api.on(
         'PUT /v1/goals/$goalId',
@@ -434,6 +462,9 @@ void main() {
       await tester.tap(find.text('Reserva'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Marcar R\$ 250,00 como rendimento'));
+      await tester.pumpAndSettle();
+      expect(find.text('Marcar como rendimento?'), findsOneWidget);
+      await tester.tap(find.text('Marcar'));
       await tester.pumpAndSettle();
 
       expect(api.requestsTo(route).single.data, containsPair('kind', 'YIELD'));
