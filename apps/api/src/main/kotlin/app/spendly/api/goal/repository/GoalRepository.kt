@@ -17,4 +17,7 @@ interface GoalRepository : JpaRepository<Goal, UUID> {
 
     @Query("select g from Goal g where $GOAL_OWNED and (:includeArchived = true or g.archivedAt is null) order by g.createdAt desc")
     fun findOfOwner(owner: Ownership, includeArchived: Boolean): List<Goal>
+
+    @Query("select g from Goal g where g.emergencyReserve = true and g.archivedAt is null and $GOAL_OWNED")
+    fun findActiveReserve(owner: Ownership): Goal?
 }

@@ -65,12 +65,25 @@ class GoalDetailCubit extends Cubit<GoalDetailState>
           ..date = date,
       ),
     ),
-    'Aporte registrado.',
+    'Valor guardado. O saldo do mês foi reduzido.',
+  );
+
+  Future<bool> withdraw(int amountCents, Date date, String? note) => _run(
+    () => _repository.withdrawFromGoal(
+      goalId,
+      WithdrawalRequest(
+        (b) => b
+          ..amountCents = amountCents
+          ..date = date
+          ..note = note,
+      ),
+    ),
+    'Valor retirado. O saldo do mês aumentou.',
   );
 
   Future<bool> removeContribution(String contributionId) => _run(
     () => _repository.removeGoalContribution(goalId, contributionId),
-    'Aporte removido.',
+    'Movimentação removida.',
   );
 
   Future<bool> setArchived({required bool archived}) => _run(

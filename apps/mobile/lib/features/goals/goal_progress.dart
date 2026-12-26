@@ -17,6 +17,8 @@ class GoalProgress extends StatelessWidget {
     final percent = goalPercent(goal);
     final deadline = goal.deadline;
     final status = goalStatusLabel(goal);
+    final coverage = goal.coverageMonthsHundredths;
+    final essential = goal.monthlyEssentialCents;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -45,6 +47,17 @@ class GoalProgress extends StatelessWidget {
             'Faltam ${formatBrl(goal.remainingCents)}',
             style: textTheme.bodySmall,
           ),
+        if (goal.emergencyReserve) ...[
+          const SizedBox(height: SpendlySpacing.sm),
+          Text(
+            coverage == null
+                ? 'Sem gastos essenciais registrados para calcular a cobertura.'
+                : 'Cobre ${goalCoverageLabel(coverage)} dos seus gastos '
+                      'essenciais (${formatBrl(essential ?? 0)} por mês, '
+                      'alvo de ${goal.reserveTargetMonths} meses)',
+            style: textTheme.bodySmall,
+          ),
+        ],
       ],
     );
   }

@@ -1,11 +1,13 @@
 import type { Goal, GoalContribution } from '@spendly/api-client'
-import { Archive, ArchiveRestore, ChevronDown, ChevronUp, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Archive, ArchiveRestore, ChevronDown, ChevronUp, Minus, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Alert, Button, Card, DetailsModal, MoneyInput, TextInput } from '../../components/ui'
 import { formatDate, fromIsoDate, todayIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
+import { cn } from '../../lib/cn'
 import { statusLabels } from './goalLabels'
 import { GoalForm, type GoalFormValues } from './GoalForm'
+import { formatCoverage } from './goalLabels'
 import type { GoalsActions } from './GoalsPage'
 import { useGoalsGateway } from './goalsGateway'
 
@@ -15,6 +17,7 @@ export function GoalCard({ goal, actions }: GoalCardProps) {
   const gateway = useGoalsGateway()
   const [editing, setEditing] = useState(false)
   const [contributing, setContributing] = useState(false)
+  const [withdrawing, setWithdrawing] = useState(false)
   const [contributions, setContributions] = useState<GoalContribution[]>()
   const percent = Math.min(100, Math.floor(goal.progressBasisPoints / 100))
 
@@ -27,7 +30,16 @@ export function GoalCard({ goal, actions }: GoalCardProps) {
   }
 
   async function save(values: GoalFormValues) {
-    const saved = await actions.run(() => gateway.update(goal.id, values), 'Meta salva.')
+    const saved = await actions.run(
+      () =>
+        gateway.update(goal.id, {
+          name: values.name,
+          targetCents: values.targetCents ?? undefined,
+          deadline: values.deadline,
+          reserveTargetMonths: values.reserveTargetMonths ?? undefined,
+        }),
+      'Meta salva.',
+    )
     if (saved) {
       setEditing(false)
       setContributions(undefined)
@@ -35,11 +47,14 @@ export function GoalCard({ goal, actions }: GoalCardProps) {
   }
 
   return (
-    <Card className={goal.archived ? 'opacity-80' : undefined}>
+    <Card className={cn(goal.archived && 'opacity-80', goal.emergencyReserve && 'border-2 border-secondary')}>
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
-            <h3 className="text-base font-semibold">{goal.name}</h3>
+            <h3 className="flex items-center gap-2 text-base font-semibold">
+              {goal.emergencyReserve && <ShieldCheck className="size-5 text-primary" aria-label="Reserva de emergência" />}
+              {goal.name}
+            </h3>
             <p className="text-sm text-muted-foreground">
               {goal.archived ? 'Arquivada' : statusLabels[goal.status]}
               {goal.deadline ? ` · prazo ${formatDate(goal.deadline)}` : ''}
@@ -85,6 +100,18 @@ export function GoalCard({ goal, actions }: GoalCardProps) {
               {goal.status === 'ACHIEVED' ? '' : `Faltam ${formatBrl(goal.remainingCents)}`}
             </span>
           </p>
+          {goal.emergencyReserve && (
+            <p className="rounded-lg bg-secondary-light px-3 py-2 text-sm">
+              {goal.coverageMonthsHundredths != null ? (
+                <>
+                  Cobre <strong>{formatCoverage(goal.coverageMonthsHundredths)}</strong> dos seus gastos essenciais
+                  {goal.monthlyEssentialCents ? ` (${formatBrl(goal.monthlyEssentialCents)} por mês, alvo de ${goal.reserveTargetMonths} meses)` : ''}
+                </>
+              ) : (
+                'Sem gastos essenciais registrados para calcular a cobertura.'
+              )}
+            </p>
+          )}
         </div>
         {editing && (
           <DetailsModal title="Editar meta" subtitle={goal.name} busy={actions.busy} onClose={() => setEditing(false)}>
@@ -93,7 +120,7 @@ export function GoalCard({ goal, actions }: GoalCardProps) {
         )}
         {contributing && (
           <DetailsModal
-            title="Novo aporte"
+            title="Guardar na meta"
             subtitle={`${goal.name} · ${formatBrl(goal.savedCents)} de ${formatBrl(goal.targetCents)}`}
             busy={actions.busy}
             onClose={() => setContributing(false)}
@@ -109,10 +136,37 @@ export function GoalCard({ goal, actions }: GoalCardProps) {
             />
           </DetailsModal>
         )}
+        {withdrawing && (
+          <DetailsModal
+            title="Retirar da meta"
+            subtitle={`${goal.name} · ${formatBrl(goal.savedCents)} guardados`}
+            busy={actions.busy}
+            onClose={() => setWithdrawing(false)}
+          >
+            <WithdrawalForm
+              goal={goal}
+              actions={actions}
+              onDone={() => {
+                setWithdrawing(false)
+                setContributions(undefined)
+              }}
+              onCancel={() => setWithdrawing(false)}
+            />
+          </DetailsModal>
+        )}
         {!goal.archived && (
-          <div>
+          <div className="flex flex-wrap gap-2">
             <Button variant="secondary" size="sm" icon={<Plus aria-hidden="true" />} disabled={actions.busy} onClick={() => setContributing(true)}>
-              Novo aporte
+              Guardar
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<Minus aria-hidden="true" />}
+              disabled={actions.busy || goal.savedCents <= 0}
+              onClick={() => setWithdrawing(true)}
+            >
+              Retirar
             </Button>
           </div>
         )}
@@ -125,7 +179,7 @@ export function GoalCard({ goal, actions }: GoalCardProps) {
             disabled={actions.busy}
             onClick={toggleContributions}
           >
-            Aportes
+            Movimentações
           </Button>
           {contributions && (
             <ContributionList goal={goal} contributions={contributions} actions={actions} onChange={setContributions} />
@@ -151,7 +205,7 @@ function ContributionForm({ goal, actions, onDone, onCancel }: ContributionFormP
       onSubmit={async (event) => {
         event.preventDefault()
         if (!valid || cents === null || parsed === null) return
-        const saved = await actions.run(() => gateway.contribute(goal.id, { amountCents: cents, date: parsed }), 'Aporte registrado.')
+        const saved = await actions.run(() => gateway.contribute(goal.id, { amountCents: cents, date: parsed }), 'Valor guardado. O saldo do mês foi reduzido.')
         if (saved) {
           setCents(null)
           setDate(todayIsoDate())
@@ -160,14 +214,54 @@ function ContributionForm({ goal, actions, onDone, onCancel }: ContributionFormP
       }}
     >
       {actions.error && <Alert tone="error" role="alert">{actions.error}</Alert>}
-      <MoneyInput label="Valor do aporte" valueCents={cents} onChange={setCents} />
+      <MoneyInput label="Valor a guardar" valueCents={cents} onChange={setCents} />
       <TextInput label="Data" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
       <div className="form-actions">
         <Button variant="secondary" onClick={onCancel}>
           Cancelar
         </Button>
         <Button type="submit" disabled={!valid || actions.busy}>
-          Registrar aporte
+          Guardar
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+type WithdrawalFormProps = { goal: Goal; actions: GoalsActions; onDone: () => void; onCancel: () => void }
+
+function WithdrawalForm({ goal, actions, onDone, onCancel }: WithdrawalFormProps) {
+  const gateway = useGoalsGateway()
+  const [cents, setCents] = useState<number | null>(null)
+  const [date, setDate] = useState(todayIsoDate())
+  const [note, setNote] = useState('')
+  const parsed = fromIsoDate(date)
+  const valid = cents !== null && cents > 0 && cents <= goal.savedCents && parsed !== null
+  return (
+    <form
+      className="flex flex-col gap-4"
+      aria-label={`Retirar de ${goal.name}`}
+      onSubmit={async (event) => {
+        event.preventDefault()
+        if (!valid || cents === null || parsed === null) return
+        const saved = await actions.run(
+          () => gateway.withdraw(goal.id, { amountCents: cents, date: parsed, note: note.trim() === '' ? undefined : note.trim() }),
+          'Valor retirado. O saldo do mês aumentou.',
+        )
+        if (saved) onDone()
+      }}
+    >
+      {actions.error && <Alert tone="error" role="alert">{actions.error}</Alert>}
+      <p className="text-sm text-muted-foreground">É uma transferência: o valor volta para o saldo do mês e não conta como receita.</p>
+      <MoneyInput label="Valor a retirar" valueCents={cents} onChange={setCents} />
+      <TextInput label="Data" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+      <TextInput label="Motivo (opcional)" value={note} maxLength={120} onChange={(event) => setNote(event.target.value)} />
+      <div className="form-actions">
+        <Button variant="secondary" onClick={onCancel}>
+          Cancelar
+        </Button>
+        <Button type="submit" disabled={!valid || actions.busy}>
+          Retirar
         </Button>
       </div>
     </form>
@@ -183,15 +277,18 @@ type ContributionListProps = {
 
 function ContributionList({ goal, contributions, actions, onChange }: ContributionListProps) {
   const gateway = useGoalsGateway()
-  if (contributions.length === 0) return <p className="mt-2 text-sm text-muted-foreground">Nenhum aporte ainda.</p>
+  if (contributions.length === 0) return <p className="mt-2 text-sm text-muted-foreground">Nenhuma movimentação ainda.</p>
   return (
-    <ul className="mt-2 flex flex-col divide-y divide-border/70" aria-label={`Aportes de ${goal.name}`}>
+    <ul className="mt-2 flex flex-col divide-y divide-border/70" aria-label={`Movimentações de ${goal.name}`}>
       {contributions.map((item) => (
         <li key={item.id} className="flex items-center justify-between gap-3 py-2 text-sm">
           <span className="flex flex-col">
-            <span className="font-medium">{formatBrl(item.amountCents)}</span>
+            <span className="font-medium">
+              {item.amountCents < 0 ? `Retirada de ${formatBrl(-item.amountCents)}` : formatBrl(item.amountCents)}
+            </span>
             <span className="text-muted-foreground">
               {formatDate(item.date)} · {item.registeredByName}
+              {item.note ? ` · ${item.note}` : ''}
             </span>
           </span>
           <Button

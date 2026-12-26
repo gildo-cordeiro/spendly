@@ -5,6 +5,7 @@ import app.spendly.api.goal.web.ContributionRequest
 import app.spendly.api.goal.web.GoalDetailResponse
 import app.spendly.api.goal.web.GoalRequest
 import app.spendly.api.goal.web.GoalResponse
+import app.spendly.api.goal.web.WithdrawalRequest
 import app.spendly.api.history.service.HistoryService
 import app.spendly.api.history.web.MonthDistributionResponse
 import app.spendly.api.history.web.MonthPointResponse
@@ -156,17 +157,20 @@ internal class McpPlanningTools(
 
     @McpTool(
         name = "create_goal",
-        description = "Cria uma meta. Valor em centavos; prazo opcional.",
+        description = "Cria uma meta. Valor em centavos; prazo opcional. Com emergencyReserve=true cria a reserva de " +
+            "emergência (uma ativa por perfil): o valor vira meses de gastos essenciais e targetCents só vale sem histórico.",
         annotations = McpTool.McpAnnotations(readOnlyHint = false, destructiveHint = false, idempotentHint = false),
     )
     @Transactional
     fun createGoal(
         @McpToolParam(description = PROFILE_HELP) profile: Profile?,
         @McpToolParam(description = "Nome da meta") name: String?,
-        @McpToolParam(description = "Valor da meta em centavos") targetCents: Long?,
+        @McpToolParam(description = "Valor da meta em centavos; opcional na reserva de emergência", required = false) targetCents: Long?,
         @McpToolParam(description = "Prazo AAAA-MM-DD", required = false) deadline: LocalDate?,
+        @McpToolParam(description = "true marca a meta como reserva de emergência", required = false) emergencyReserve: Boolean?,
+        @McpToolParam(description = "Meses de gastos essenciais da reserva; padrão 6", required = false) reserveTargetMonths: Int?,
     ): GoalDetailResponse {
-        val request = GoalRequest(name, targetCents, deadline).validated(validator)
+        val request = GoalRequest(name, targetCents, deadline, emergencyReserve, reserveTargetMonths).validated(validator)
         return GoalDetailResponse.from(goals.create(ownership.resolve(profile), request.toDetails()))
     }
 
@@ -182,6 +186,7 @@ internal class McpPlanningTools(
         @McpToolParam(description = "Novo nome", required = false) name: String?,
         @McpToolParam(description = "Novo valor em centavos", required = false) targetCents: Long?,
         @McpToolParam(description = "Novo prazo AAAA-MM-DD; não dá para remover o prazo por aqui", required = false) deadline: LocalDate?,
+        @McpToolParam(description = "Novos meses de gastos essenciais (só na reserva de emergência)", required = false) reserveTargetMonths: Int?,
     ): GoalDetailResponse {
         val owner = ownership.resolve(profile)
         val current = goals.get(owner, id).progress
@@ -189,6 +194,7 @@ internal class McpPlanningTools(
             name ?: current.goal.name,
             targetCents ?: current.goal.targetCents,
             deadline ?: current.goal.deadline,
+            reserveTargetMonths = reserveTargetMonths,
         ).validated(validator)
         return GoalDetailResponse.from(goals.update(owner, id, request.toDetails()))
     }
@@ -217,7 +223,7 @@ internal class McpPlanningTools(
 
     @McpTool(
         name = "add_goal_contribution",
-        description = "Registra um aporte (valor em centavos) numa meta.",
+        description = "Guarda dinheiro (valor em centavos) numa meta. É uma transferência: reduz o saldo do mês, sem virar despesa.",
         annotations = McpTool.McpAnnotations(readOnlyHint = false, destructiveHint = false, idempotentHint = false),
     )
     @Transactional
@@ -229,6 +235,26 @@ internal class McpPlanningTools(
     ): GoalDetailResponse {
         val request = ContributionRequest(amountCents, date).validated(validator)
         return GoalDetailResponse.from(goals.contribute(ownership.resolve(profile), id, request.amount(), request.day()))
+    }
+
+    @McpTool(
+        name = "withdraw_from_goal",
+        description = "Retira dinheiro (valor em centavos) de uma meta. É uma transferência: aumenta o saldo do mês, " +
+            "sem virar receita. Não pode passar do guardado.",
+        annotations = McpTool.McpAnnotations(readOnlyHint = false, destructiveHint = false, idempotentHint = false),
+    )
+    @Transactional
+    fun withdrawFromGoal(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+        @McpToolParam(description = "Id da meta") id: UUID,
+        @McpToolParam(description = "Valor da retirada em centavos") amountCents: Long?,
+        @McpToolParam(description = "Data da retirada AAAA-MM-DD") date: LocalDate?,
+        @McpToolParam(description = "Motivo opcional", required = false) note: String?,
+    ): GoalDetailResponse {
+        val request = WithdrawalRequest(amountCents, date, note).validated(validator)
+        return GoalDetailResponse.from(
+            goals.withdraw(ownership.resolve(profile), id, request.amountCents!!, request.date!!, request.note),
+        )
     }
 
     @McpTool(

@@ -16,6 +16,8 @@ class GoalContribution(
     amountCents: Long,
     date: LocalDate,
     now: Instant,
+    note: String? = null,
+    affectsBalance: Boolean = true,
 ) : UuidEntity() {
     @Column(name = "goal_id", nullable = false, updatable = false)
     var goalId: UUID = goalId
@@ -31,6 +33,14 @@ class GoalContribution(
 
     @Column(name = "contribution_date", nullable = false, updatable = false)
     var date: LocalDate = date
+        protected set
+
+    @Column(name = "note", updatable = false)
+    var note: String? = note
+        protected set
+
+    @Column(name = "affects_balance", nullable = false, updatable = false)
+    var affectsBalance: Boolean = affectsBalance
         protected set
 
     @Column(name = "created_at", nullable = false)

@@ -1,6 +1,8 @@
 package app.spendly.api.goal.repository
 
 import app.spendly.api.goal.domain.GoalContribution
+import app.spendly.api.sharedaccount.domain.Ownership
+import java.time.LocalDate
 import java.util.UUID
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
@@ -15,4 +17,10 @@ interface GoalContributionRepository : JpaRepository<GoalContribution, UUID> {
 
     @Query("select c.goalId, sum(c.amountCents) from GoalContribution c where c.goalId in :goalIds group by c.goalId")
     fun sumsByGoal(goalIds: Collection<UUID>): List<Array<Any>>
+
+    @Query(
+        "select coalesce(sum(c.amountCents), 0) from GoalContribution c, Goal g " +
+            "where c.goalId = g.id and c.affectsBalance = true and c.date between :start and :end and $GOAL_OWNED",
+    )
+    fun netTransfersBetween(owner: Ownership, start: LocalDate, end: LocalDate): Long
 }

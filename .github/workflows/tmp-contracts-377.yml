@@ -1,0 +1,40 @@
+name: tmp-contracts-377
+on:
+  push:
+    branches: [feat/377-reserva-emergencia]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: dart-lang/setup-dart@v1
+      - name: Build e testes da API
+        working-directory: apps/api
+        run: |
+          for attempt in 1 2 3; do ./gradlew build && exit 0; sleep 60; done; exit 1
+      - name: Gerar clientes
+        run: |
+          for attempt in 1 2 3; do ./packages/api-contracts/generate.sh && exit 0; sleep 60; done; exit 1
+      - name: Relatórios de teste
+        if: always()
+        run: tar czf /tmp/reports.tgz -C apps/api build/reports build/test-results || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: contracts
+          path: |
+            packages/api-contracts
+            /tmp/reports.tgz
+            !packages/api-contracts/**/node_modules/**

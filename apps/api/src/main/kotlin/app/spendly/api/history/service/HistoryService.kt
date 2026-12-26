@@ -6,6 +6,7 @@ import app.spendly.api.expense.domain.PaymentMethod
 import app.spendly.api.expense.repository.ExpenseInstallmentRepository
 import app.spendly.api.expense.repository.ExpenseRepository
 import app.spendly.api.income.repository.IncomeRepository
+import app.spendly.api.goal.repository.GoalContributionRepository
 import app.spendly.api.sharedaccount.domain.Ownership
 import app.spendly.api.summary.service.BasisPoints
 import app.spendly.api.summary.service.CategoryShare
@@ -41,6 +42,7 @@ class HistoryService(
     private val expenses: ExpenseRepository,
     private val incomes: IncomeRepository,
     private val summaries: MonthlySummaryService,
+    private val goalContributions: GoalContributionRepository,
 ) {
 
     @Transactional(readOnly = true)
@@ -60,7 +62,7 @@ class HistoryService(
                 expensesCents = spent,
                 paidCents = items.filter { it.isPaid }.sumOf { it.amountCents },
                 incomeCents = income,
-                balanceCents = income - spent,
+                balanceCents = income - spent - goalContributions.netTransfersBetween(owner, month.atDay(1), month.atEndOfMonth()),
             )
         }.toList()
     }

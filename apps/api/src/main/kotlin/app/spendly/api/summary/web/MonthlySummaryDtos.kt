@@ -36,7 +36,12 @@ data class MonthlySummaryResponse(
     )
     val incomeCents: Long?,
     @field:Schema(
-        description = "Receitas do mês menos o total de despesas do mês, em centavos, sem somar meses anteriores; " +
+        description = "Transferências líquidas do mês para metas, em centavos: positivo é guardado, negativo é retirado. " +
+            "Mexem no saldo, mas não são despesa nem receita",
+    )
+    val transfersCents: Long,
+    @field:Schema(
+        description = "Receitas do mês menos despesas e transferências para metas, em centavos, sem somar meses anteriores; " +
             "negativo quando as despesas passam das receitas; nulo quando o controle de receitas está desligado",
         nullable = true,
     )
@@ -85,6 +90,7 @@ data class MonthlySummaryResponse(
                 RegistrantShareResponse(it.userId, it.name, it.totalCents, it.shareBasisPoints)
             },
             incomeCents = summary.incomeCents,
+            transfersCents = summary.transfersCents,
             availableBalanceCents = summary.availableBalanceCents,
             budget = summary.budget?.let {
                 BudgetStatusResponse(it.amountCents, it.balanceCents, it.usedBasisPoints)
@@ -120,6 +126,7 @@ data class MonthlySummaryResponse(
             committedCents = summary.committedCents,
             forecast = MonthEndForecastResponse(
                 incomeCents = summary.forecast.incomeCents,
+                transfersCents = summary.forecast.transfersCents,
                 spentCents = summary.forecast.spentCents,
                 upcomingInstallmentsCents = summary.forecast.upcomingInstallmentsCents,
                 upcomingFixedCents = summary.forecast.upcomingFixedCents,
@@ -228,6 +235,7 @@ data class RecurringCommitmentResponse(
 @Schema(name = "MonthEndForecast")
 data class MonthEndForecastResponse(
     @field:Schema(description = "Receitas do mês, em centavos") val incomeCents: Long,
+    @field:Schema(description = "Transferências líquidas do mês para metas, em centavos") val transfersCents: Long,
     @field:Schema(description = "Parcelas do mês já pagas ou vencidas até hoje, em centavos") val spentCents: Long,
     @field:Schema(description = "Parcelas pendentes que ainda vencem no mês, exceto as de despesas fixas, em centavos")
     val upcomingInstallmentsCents: Long,

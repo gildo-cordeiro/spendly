@@ -80,7 +80,11 @@ internal class GoalController(private val goals: GoalService) {
 
     @PostMapping(path = ["/{id}/contributions"], produces = [MediaType.APPLICATION_JSON_VALUE])
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(operationId = "createGoalContribution", summary = "Registra um aporte manual na meta")
+    @Operation(
+        operationId = "createGoalContribution",
+        summary = "Guarda dinheiro na meta, tirando-o do saldo do mês",
+        description = "É uma transferência: reduz o saldo do mês, sem contar como despesa.",
+    )
     fun contribute(
         @ActiveOwnership owner: Ownership,
         @PathVariable id: UUID,
@@ -89,6 +93,20 @@ internal class GoalController(private val goals: GoalService) {
         GoalDetailResponse.from(
             goals.contribute(owner, id, request.amount(), request.day()),
         )
+
+    @PostMapping(path = ["/{id}/withdrawals"], produces = [MediaType.APPLICATION_JSON_VALUE])
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(
+        operationId = "createGoalWithdrawal",
+        summary = "Retira dinheiro da meta, devolvendo-o ao saldo do mês",
+        description = "É uma transferência: soma ao saldo do mês, sem contar como receita. Não pode passar do guardado.",
+    )
+    fun withdraw(
+        @ActiveOwnership owner: Ownership,
+        @PathVariable id: UUID,
+        @Valid @RequestBody request: WithdrawalRequest,
+    ): GoalDetailResponse =
+        GoalDetailResponse.from(goals.withdraw(owner, id, request.amountCents!!, request.date!!, request.note))
 
     @DeleteMapping("/{id}/contributions/{contributionId}")
     @Operation(operationId = "deleteGoalContribution", summary = "Remove um aporte registrado por engano")

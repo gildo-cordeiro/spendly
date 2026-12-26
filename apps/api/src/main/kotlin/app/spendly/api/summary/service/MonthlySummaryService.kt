@@ -12,6 +12,7 @@ import app.spendly.api.expense.repository.ExpenseInstallmentRepository
 import app.spendly.api.expense.repository.ExpenseRepository
 import app.spendly.api.recurring.domain.RecurringExpense
 import app.spendly.api.recurring.repository.RecurringExpenseRepository
+import app.spendly.api.goal.repository.GoalContributionRepository
 import app.spendly.api.sharedaccount.domain.Ownership
 import app.spendly.api.income.repository.IncomeRepository
 import app.spendly.api.user.repository.UserRepository
@@ -35,6 +36,7 @@ data class MonthlySummary(
     val upcoming: List<UpcomingInstallment>,
     val byRegistrant: List<RegistrantShare>,
     val incomeCents: Long,
+    val transfersCents: Long,
     val availableBalanceCents: Long,
     val budget: BudgetStatus?,
     val nextMonthInstallments: NextMonthInstallments,
@@ -48,12 +50,13 @@ data class ForecastItem(val expense: Expense, val category: Category, val instal
 
 data class MonthEndForecast(
     val incomeCents: Long,
+    val transfersCents: Long,
     val spentCents: Long,
     val upcomingInstallmentsCents: Long,
     val upcomingFixedCents: Long,
     val upcoming: List<ForecastItem>,
 ) {
-    val balanceCents: Long get() = incomeCents - spentCents - upcomingInstallmentsCents - upcomingFixedCents
+    val balanceCents: Long get() = incomeCents - transfersCents - spentCents - upcomingInstallmentsCents - upcomingFixedCents
 
     val upcomingTotalCents: Long get() = upcoming.sumOf { it.installment.amountCents }
 
@@ -112,6 +115,7 @@ class MonthlySummaryService(
     private val plans: MonthlyPlanRepository,
     private val recurring: RecurringExpenseRepository,
     private val users: UserRepository,
+    private val goalContributions: GoalContributionRepository,
 ) {
 
     @Transactional(readOnly = true)
@@ -143,6 +147,7 @@ class MonthlySummaryService(
         }
         val byRegistrant = registrantShares(due, expensesById)
         val income = incomeCents(owner, month)
+        val transfers = goalContributions.netTransfersBetween(owner, month.atDay(1), month.atEndOfMonth())
         return MonthlySummary(
             month = month,
             totalCents = total,
@@ -152,16 +157,18 @@ class MonthlySummaryService(
             upcoming = upcoming.map { UpcomingInstallment(expensesById.getValue(it.expenseId), categoryOf(it), it) },
             byRegistrant = byRegistrant,
             incomeCents = income,
-            availableBalanceCents = income - total,
+            transfersCents = transfers,
+            availableBalanceCents = income - total - transfers,
             budget = spendingCeiling(owner, month, income, byGroup),
             nextMonthInstallments = nextMonthInstallments(owner, month.plusMonths(1)),
             nextMonthRecurring = nextMonthRecurring(owner, month.plusMonths(1)),
-            forecast = forecast(income, due, expensesById, categoriesById, today),
+            forecast = forecast(income, transfers, due, expensesById, categoriesById, today),
         )
     }
 
     private fun forecast(
         incomeCents: Long,
+        transfersCents: Long,
         due: List<ExpenseInstallment>,
         expensesById: Map<UUID, Expense>,
         categoriesById: Map<UUID, Category>,
@@ -176,6 +183,7 @@ class MonthlySummaryService(
             .sortedWith(compareBy({ it.installment.dueDate }, { it.expense.description.lowercase() }))
         return MonthEndForecast(
             incomeCents = incomeCents,
+            transfersCents = transfersCents,
             spentCents = spent.sumOf { it.amountCents },
             upcomingInstallmentsCents = items.filter { !it.fixed }.sumOf { it.installment.amountCents },
             upcomingFixedCents = items.filter { it.fixed }.sumOf { it.installment.amountCents },

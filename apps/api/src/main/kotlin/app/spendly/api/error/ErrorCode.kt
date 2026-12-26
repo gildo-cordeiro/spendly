@@ -108,6 +108,21 @@ enum class ErrorCode(val status: HttpStatus, val title: String, val defaultDetai
         "Meta arquivada",
         "Esta meta está arquivada. Reative-a para registrar aportes.",
     ),
+    GOAL_RESERVE_EXISTS(
+        HttpStatus.CONFLICT,
+        "Já existe uma reserva de emergência",
+        "Este perfil já tem uma reserva de emergência ativa. Só pode haver uma por perfil.",
+    ),
+    GOAL_INSUFFICIENT_FUNDS(
+        HttpStatus.CONFLICT,
+        "Saldo insuficiente na meta",
+        "O valor da retirada é maior do que o guardado na meta.",
+    ),
+    GOAL_TARGET_REQUIRED(
+        HttpStatus.BAD_REQUEST,
+        "Informe o valor da meta",
+        "Ainda não há gastos essenciais para calcular a reserva. Informe o valor da meta.",
+    ),
     INVALID_OAUTH_REQUEST(
         HttpStatus.BAD_REQUEST,
         "Pedido de conexão inválido",

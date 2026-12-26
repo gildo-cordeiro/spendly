@@ -99,7 +99,7 @@ void main() {
     expect(api.requestsTo(list), hasLength(2));
   });
 
-  testWidgets('abre a meta e registra um aporte', (tester) async {
+  testWidgets('abre a meta e guarda dinheiro', (tester) async {
     api.on(
       'POST /v1/goals/$goalId/contributions',
       (_) => (201, goalDetailJson()),
@@ -108,12 +108,12 @@ void main() {
 
     await tester.tap(find.text('Viagem'));
     await tester.pumpAndSettle();
-    expect(find.text('Aportes'), findsOneWidget);
+    expect(find.text('Movimentações'), findsOneWidget);
     expect(find.textContaining('Gildo Cordeiro'), findsOneWidget);
 
     await tester.enterText(find.byType(TextFormField), '5000');
     await tester.pump();
-    await tester.tap(find.text('Registrar aporte'));
+    await tester.tap(find.text('Guardar'));
     await tester.pumpAndSettle();
 
     final body = api
@@ -121,10 +121,83 @@ void main() {
         .single
         .data;
     expect(body, containsPair('amountCents', 5000));
-    expect(find.text('Aporte registrado.'), findsOneWidget);
+    expect(
+      find.text('Valor guardado. O saldo do mês foi reduzido.'),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('remove um aporte', (tester) async {
+  testWidgets('retira dinheiro da meta com motivo', (tester) async {
+    api.on(
+      'POST /v1/goals/$goalId/withdrawals',
+      (_) => (201, goalDetailJson()),
+    );
+    await pumpPage(tester);
+
+    await tester.tap(find.text('Viagem'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Retirar'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextFormField, 'Valor a retirar'), '8000');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Motivo (opcional)'),
+      'Conserto do carro',
+    );
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Retirar'));
+    await tester.pumpAndSettle();
+
+    final body = api.requestsTo('POST /v1/goals/$goalId/withdrawals').single.data;
+    expect(body, containsPair('amountCents', 8000));
+    expect(body, containsPair('note', 'Conserto do carro'));
+    expect(
+      find.text('Valor retirado. O saldo do mês aumentou.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('mostra a cobertura da reserva de emergência', (tester) async {
+    api.on(
+      list,
+      (_) => (
+        200,
+        [
+          goalJson(
+            name: 'Reserva de emergência',
+            targetCents: 2200002,
+            savedCents: 1254000,
+            progressBasisPoints: 5700,
+            emergencyReserve: true,
+            reserveTargetMonths: 6,
+            monthlyEssentialCents: 366667,
+            coverageMonthsHundredths: 342,
+          ),
+        ],
+      ),
+    );
+    await pumpPage(tester);
+
+    expect(find.textContaining('Cobre 3,4 meses'), findsOneWidget);
+  });
+
+  testWidgets('cria a reserva de emergência com 6 meses', (tester) async {
+    api.on('POST /v1/goals', (_) => (201, goalDetailJson()));
+    await pumpPage(tester);
+
+    await tester.tap(find.text('Nova meta'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).at(0), 'Reserva');
+    await tester.tap(find.text('Esta é a reserva de emergência'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Salvar meta'));
+    await tester.pumpAndSettle();
+
+    final body = api.requestsTo('POST /v1/goals').single.data;
+    expect(body, containsPair('emergencyReserve', true));
+    expect(body, containsPair('reserveTargetMonths', 6));
+  });
+
+  testWidgets('remove uma movimentação', (tester) async {
     const contributionId = 'b0000000-0000-4000-8000-000000000001';
     api.on(
       'DELETE /v1/goals/$goalId/contributions/$contributionId',
@@ -134,12 +207,12 @@ void main() {
 
     await tester.tap(find.text('Viagem'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Remover aporte de R\$ 250,00'));
+    await tester.tap(find.byTooltip('Remover movimentação de R\$ 250,00'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Remover'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Nenhum aporte ainda.'), findsOneWidget);
+    expect(find.text('Nenhuma movimentação ainda.'), findsOneWidget);
   });
 
   testWidgets('mostra o erro quando a lista não carrega', (tester) async {
