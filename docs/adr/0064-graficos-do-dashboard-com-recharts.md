@@ -2,7 +2,7 @@
 
 - Status: aceito
 - Data: 2026-12-26
-- Substitui em parte: [0013](0013-web-tailwind-shadcn.md) (gráficos só em CSS e SVG)
+- Substitui em parte: [0013](0013-estilo-da-web-com-tailwind-e-shadcn.md) (gráficos só em CSS e SVG)
 
 ## Contexto
 
