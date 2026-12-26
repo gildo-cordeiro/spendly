@@ -168,6 +168,42 @@ void main() {
     );
   });
 
+  testWidgets('guarda na meta mesmo com nada guardado ainda', (tester) async {
+    api
+      ..on(
+        list,
+        (_) => (200, [goalJson(savedCents: 0, progressBasisPoints: 0)]),
+      )
+      ..on(
+        'POST /v1/goals/$goalId/contributions',
+        (_) => (201, goalDetailJson()),
+      );
+    await pumpPage(tester);
+
+    expect(
+      tester
+          .widget<OutlinedButton>(
+            find.widgetWithText(OutlinedButton, 'Retirar'),
+          )
+          .onPressed,
+      isNull,
+    );
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Guardar'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Valor a guardar'),
+      '5000',
+    );
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Guardar'));
+    await tester.pumpAndSettle();
+
+    expect(
+      api.requestsTo('POST /v1/goals/$goalId/contributions'),
+      hasLength(1),
+    );
+  });
+
   testWidgets('retira dinheiro da meta com motivo', (tester) async {
     api.on(
       'POST /v1/goals/$goalId/withdrawals',

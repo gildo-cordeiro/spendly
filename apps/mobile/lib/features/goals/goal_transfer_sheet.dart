@@ -56,7 +56,7 @@ class _GoalTransferSheetState extends State<GoalTransferSheet> {
       initialDate: _date.toDateTime(),
       firstDate: DateTime(2000),
       lastDate: DateTime(2100, 12, 31),
-      helpText: widget.withdrawal ? 'Data da retirada' : 'Data',
+      helpText: widget.withdrawal ? 'Data da retirada' : 'Data do aporte',
     );
     if (picked != null && mounted) {
       setState(() => _date = picked.toDate());
@@ -66,7 +66,11 @@ class _GoalTransferSheetState extends State<GoalTransferSheet> {
   @override
   Widget build(BuildContext context) {
     final cents = _cents;
-    final valid = cents != null && cents > 0 && cents <= widget.goal.savedCents;
+    final withdrawal = widget.withdrawal;
+    final valid =
+        cents != null &&
+        cents > 0 &&
+        (!withdrawal || cents <= widget.goal.savedCents);
     return Padding(
       padding: EdgeInsets.fromLTRB(
         SpendlySpacing.lg,
