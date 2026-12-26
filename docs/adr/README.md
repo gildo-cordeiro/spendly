@@ -87,3 +87,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0060](0060-trava-do-app-por-biometria-ou-pin.md) | Trava opcional do app mobile pela biometria ou PIN do celular | Aceita |
 | [0062](0062-parcelas-por-mes.md) | Parcelas por mês: agenda de vencimentos e fim de cada compra parcelada, calculada na API | Aceita |
 | [0063](0063-parcelas-por-mes-por-cartao.md) | Parcelas por mês: visão unificada e por cartão, com os totais por cartão vindos da API | Aceita |
+| [0064](0064-graficos-do-dashboard-com-recharts.md) | Gráficos do dashboard da web com Recharts, cores coral e verde e colunas na mesma altura | Aceita |
