@@ -1,9 +1,9 @@
-import { act, render } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, render } from '@testing-library/react'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { formatBrl } from '../../lib/money'
 import { CountUp } from './CountUp'
 import { DonutChart } from './DonutChart'
-import { TrendLine } from './TrendLine'
+import { MonthlyBarsChart } from './MonthlyBarsChart'
 
 describe('CountUp', () => {
   const originalMatchMedia = globalThis.matchMedia
@@ -45,17 +45,55 @@ describe('DonutChart', () => {
     )
     expect(container.querySelectorAll('circle')).toHaveLength(2)
   })
+
+  it('mostra no centro a participação e o valor da fatia ativa', () => {
+    const { container, getByText } = render(
+      <DonutChart
+        centerLabel="gastos no mês"
+        centerDetail="R$ 100,00"
+        slices={[
+          { key: 'a', label: 'Moradia', basisPoints: 6000, color: '#5275D8', detail: 'R$ 60,00' },
+          { key: 'b', label: 'Lazer', basisPoints: 4000, color: '#A995E8', detail: 'R$ 40,00' },
+        ]}
+      />,
+    )
+    expect(getByText('R$ 100,00')).toBeTruthy()
+    fireEvent.mouseEnter(container.querySelectorAll('circle')[1])
+    expect(getByText('Lazer')).toBeTruthy()
+    expect(getByText('R$ 40,00')).toBeTruthy()
+  })
 })
 
-describe('TrendLine', () => {
-  it('desenha um ponto por mês e não renderiza com menos de dois', () => {
-    const points = [
-      { key: '1', label: 'jan', value: 100, display: 'R$ 1,00' },
-      { key: '2', label: 'fev', value: -50, display: '-R$ 0,50' },
-    ]
-    const { container, rerender } = render(<TrendLine points={points} />)
-    expect(container.querySelectorAll('circle')).toHaveLength(2)
-    rerender(<TrendLine points={points.slice(0, 1)} />)
-    expect(container.querySelectorAll('svg')).toHaveLength(0)
+const sizes = [
+  ['offsetWidth', 800],
+  ['offsetHeight', 288],
+  ['clientWidth', 800],
+  ['clientHeight', 288],
+] as const
+
+describe('MonthlyBarsChart', () => {
+  beforeAll(() => {
+    for (const [property, size] of sizes) Object.defineProperty(HTMLElement.prototype, property, { configurable: true, get: () => size })
+  })
+
+  afterAll(() => {
+    for (const [property] of sizes) Reflect.deleteProperty(HTMLElement.prototype, property)
+  })
+
+  const points = [
+    { key: '2027-01', label: 'jan 27', expensesCents: 10000, incomeCents: 15000, balanceCents: 5000 },
+    { key: '2027-02', label: 'fev 27', expensesCents: 20000, incomeCents: 15000, balanceCents: -5000 },
+  ]
+
+  it('desenha as barras de despesas e receitas e a linha de saldo', () => {
+    const { container } = render(<MonthlyBarsChart points={points} selected="2027-01" hasIncome />)
+    expect(container.querySelectorAll('.recharts-bar-rectangle')).toHaveLength(4)
+    expect(container.querySelector('.recharts-line')).toBeTruthy()
+  })
+
+  it('omite receitas e saldo quando o acompanhamento de receitas está desligado', () => {
+    const { container } = render(<MonthlyBarsChart points={points} selected="2027-01" hasIncome={false} />)
+    expect(container.querySelectorAll('.recharts-bar-rectangle')).toHaveLength(2)
+    expect(container.querySelector('.recharts-line')).toBeNull()
   })
 })

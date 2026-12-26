@@ -378,7 +378,8 @@ describe('dashboard', () => {
     ])
 
     const upcoming = screen.getByRole('region', { name: 'Próximas parcelas' })
-    const link = within(upcoming).getByRole('link')
+    const link = within(upcoming).getByRole('link', { name: /Vence em/ })
+    expect(within(upcoming).getByRole('link', { name: 'Ver todas' }).getAttribute('href')).toBe('/parcelas')
     expect(text(link)).toContain('Vence em 20 de janeiro de 2027')
     expect(text(link)).toContain('Parcela 4 de 10 · Transporte')
     expect(text(link)).toContain('R$ 300,00')

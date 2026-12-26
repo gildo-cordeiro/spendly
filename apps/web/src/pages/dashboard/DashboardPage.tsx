@@ -129,6 +129,7 @@ function RegistrantsCard({ registrants }: { registrants: RegistrantShare[] }) {
 }
 
 function CategoriesCard({ summary }: { summary: MonthlySummary }) {
+  const [activeKey, setActiveKey] = useState<string | null>(null)
   const monthName = formatReferenceMonth(summary.month).toLocaleLowerCase('pt-BR')
   return (
     <Card heading="Despesas por categoria" className="flex flex-col">
@@ -142,19 +143,23 @@ function CategoriesCard({ summary }: { summary: MonthlySummary }) {
         <>
           <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-3">
             <DonutChart
-              centerLabel="Categorias"
+              centerLabel="gastos no mês"
+              centerDetail={formatBrl(summary.totalCents)}
+              activeKey={activeKey}
+              onActiveChange={setActiveKey}
               slices={summary.byCategory.map((share) => ({
                 key: share.category.id,
                 label: share.category.name,
                 basisPoints: share.shareBasisPoints,
+                detail: formatBrl(share.totalCents),
                 color: hasCategoryColor(share.category.color) ? share.category.color : 'var(--primary)',
               }))}
             />
             <p className="text-sm text-muted-foreground">Participação de cada categoria nas despesas do mês.</p>
           </div>
-          <ul className="flex flex-col gap-4">
+          <ul className="flex flex-col gap-2">
             {summary.byCategory.map((share, index) => (
-              <CategoryRow key={share.category.id} share={share} index={index} />
+              <CategoryRow key={share.category.id} share={share} index={index} active={activeKey === share.category.id} onActive={setActiveKey} />
             ))}
           </ul>
           <div className="mt-5 flex justify-end">
@@ -166,10 +171,15 @@ function CategoriesCard({ summary }: { summary: MonthlySummary }) {
   )
 }
 
-function CategoryRow({ share, index }: { share: CategoryShare; index: number }) {
+function CategoryRow({ share, index, active, onActive }: { share: CategoryShare; index: number; active: boolean; onActive: (key: string | null) => void }) {
   const { category } = share
   return (
-    <li className="flex flex-col gap-2" style={{ '--i': index } as CSSProperties}>
+    <li
+      className={cn('-mx-2 flex flex-col gap-2 rounded-xl px-2 py-1 transition-colors duration-200', active && 'bg-secondary')}
+      style={{ '--i': index } as CSSProperties}
+      onMouseEnter={() => onActive(category.id)}
+      onMouseLeave={() => onActive(null)}
+    >
       <div className="flex items-baseline justify-between gap-3">
         <span className="flex min-w-0 items-center gap-2.5">
           <CategoryDot category={category} />
@@ -257,17 +267,30 @@ function BudgetGroupsCard({ summary }: { summary: MonthlySummary }) {
 
 function UpcomingCard({ installments }: { installments: UpcomingInstallment[] }) {
   return (
-    <Card heading="Próximas parcelas">
+    <Card heading="Próximas parcelas" className="flex flex-1 flex-col">
       {installments.length === 0 ? (
         <EmptyState icon={<CalendarClock className="size-5" />} message="Nenhuma parcela pendente nos próximos meses." />
       ) : (
-        <ul className="-mx-2 flex flex-col">
-          {installments.map((installment) => (
-            <li key={`${installment.expenseId}:${installment.number}`}>
-              <UpcomingRow installment={installment} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="-mx-2 flex flex-1 flex-col justify-between">
+            {installments.map((installment) => (
+              <li key={`${installment.expenseId}:${installment.number}`}>
+                <UpcomingRow installment={installment} />
+              </li>
+            ))}
+          </ul>
+          <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3 text-sm">
+            <span className="text-muted-foreground">
+              Total das parcelas listadas{' '}
+              <span className="font-semibold text-foreground tabular-nums">
+                {formatBrl(installments.reduce((sum, installment) => sum + installment.amountCents, 0))}
+              </span>
+            </span>
+            <Link to="/parcelas" className={buttonVariants({ variant: 'secondary', size: 'sm' })}>
+              Ver todas
+            </Link>
+          </div>
+        </>
       )}
     </Card>
   )
