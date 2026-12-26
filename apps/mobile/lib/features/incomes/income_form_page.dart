@@ -7,27 +7,38 @@ import '../../app/ui/ui.dart';
 import '../../core/date/reference_month.dart';
 import '../../core/expenses/expense_repository.dart';
 import '../../core/format/date_format.dart';
+import '../../core/notification_import/purchase_draft.dart';
 import '../auth/submission_state.dart';
 import '../expenses/category_picker.dart';
 import '../expenses/expense_form_page.dart' show FieldLabel;
 import 'income_form_cubit.dart';
 
 class IncomeFormPage extends StatelessWidget {
-  const IncomeFormPage({required this.initialDate, this.income, super.key});
+  const IncomeFormPage({
+    required this.initialDate,
+    this.income,
+    this.draft,
+    super.key,
+  });
 
   final Date initialDate;
   final Income? income;
+  final PurchaseDraft? draft;
 
   static Future<bool?> open(
     BuildContext context, {
     required Date initialDate,
     Income? income,
+    PurchaseDraft? draft,
   }) {
     return Navigator.of(context).push<bool>(
       MaterialPageRoute(
         fullscreenDialog: true,
-        builder: (_) =>
-            IncomeFormPage(initialDate: initialDate, income: income),
+        builder: (_) => IncomeFormPage(
+          initialDate: initialDate,
+          income: income,
+          draft: draft,
+        ),
       ),
     );
   }
@@ -39,16 +50,26 @@ class IncomeFormPage extends StatelessWidget {
         context.read<ExpenseRepository>(),
         incomeId: income?.id,
       )..loadCategories(),
-      child: IncomeFormView(initialDate: initialDate, income: income),
+      child: IncomeFormView(
+        initialDate: initialDate,
+        income: income,
+        draft: draft,
+      ),
     );
   }
 }
 
 class IncomeFormView extends StatefulWidget {
-  const IncomeFormView({required this.initialDate, this.income, super.key});
+  const IncomeFormView({
+    required this.initialDate,
+    this.income,
+    this.draft,
+    super.key,
+  });
 
   final Date initialDate;
   final Income? income;
+  final PurchaseDraft? draft;
 
   @override
   State<IncomeFormView> createState() => _IncomeFormViewState();
@@ -59,11 +80,13 @@ class _IncomeFormViewState extends State<IncomeFormView> {
 
   final _formKey = GlobalKey<FormState>();
   late final _description = TextEditingController(
-    text: widget.income?.description ?? '',
+    text: widget.income?.description ?? widget.draft?.description ?? '',
   );
-  late int? _amountCents = widget.income?.amountCents;
+  late int? _amountCents =
+      widget.income?.amountCents ?? widget.draft?.amountCents;
   late String? _categoryId = widget.income?.categoryId;
-  late Date _date = widget.income?.date ?? widget.initialDate;
+  late Date _date =
+      widget.income?.date ?? widget.draft?.date.toDate() ?? widget.initialDate;
   late bool _recurring = widget.income?.recurring ?? false;
   late ReferenceMonth? _recurringUntil = ReferenceMonth.tryParse(
     widget.income?.recurringUntil,

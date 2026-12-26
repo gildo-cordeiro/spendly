@@ -24,7 +24,11 @@ Registrar cada compra à mão é o maior atrito do app (issue #223). Os bancos j
 - Notificações já vistas ficam registradas (até 300) para que um rascunho descartado não volte ao reler as notificações
   ativas.
 - O interpretador (`PurchaseParser`) é genérico: exige palavra de compra, descarta entradas (recebido, estorno,
-  depósito) e lê `R$ 0,00` e `em <estabelecimento>`. Os textos reais de cada banco ainda precisam ser confirmados.
+  depósito) e lê `R$ 0,00` e `em <estabelecimento>`.
+- Exceção (issue #367): "Pix recebido" / "Você recebeu R$ X de NOME" vira rascunho de **receita** (`isIncome`), listado em
+  "Para revisar" com o valor em verde e "+". Ao tocar, abre o formulário de receita preenchido (descrição "Pix de NOME",
+  valor e data); a receita só existe depois de confirmada. Estorno, reembolso, devolução e cashback seguem ignorados, e
+  entradas sem a palavra "Pix" (transferência recebida, depósito) também. Os textos reais de cada banco ainda precisam ser confirmados.
 
 ## Consequências
 

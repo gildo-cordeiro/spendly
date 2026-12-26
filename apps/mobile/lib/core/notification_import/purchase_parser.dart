@@ -27,6 +27,18 @@ class PurchaseParser {
     r'compra|pagamento|d[ée]bito|cr[ée]dito|aprovad|pix enviado|voc[êe] enviou',
     caseSensitive: false,
   );
+  static final _pixReceived = RegExp(
+    r'(?=[\s\S]*\bpix\b)[\s\S]*(?:recebid|recebeu)',
+    caseSensitive: false,
+  );
+  static final _pixSender = RegExp(
+    r'\bde\s+(.+?)(?=\s*(?:[,.;\n]|\sCPF\s|\sCNPJ\s|$))',
+    caseSensitive: false,
+  );
+  static final _notAnIncome = RegExp(
+    r'estorn|reembols|devolv|cashback',
+    caseSensitive: false,
+  );
   static final _notAnExpense = RegExp(
     r'recebeu|recebid|estorn|reembols|dep[óo]sito|cashback|transfer[êe]ncia recebida',
     caseSensitive: false,
@@ -38,6 +50,9 @@ class PurchaseParser {
       return null;
     }
     final body = '${notification.title}\n${notification.text}';
+    if (_pixReceived.hasMatch(body) && !_notAnIncome.hasMatch(body)) {
+      return _parseIncome(notification, bank);
+    }
     if (!_purchaseHint.hasMatch(body) || _notAnExpense.hasMatch(body)) {
       return null;
     }
@@ -65,6 +80,32 @@ class PurchaseParser {
       date: _purchaseDate(notification),
       cardLastDigits: _lastDigits.firstMatch(body)?.group(1),
       paymentMethod: isPix ? 'PIX' : _paymentMethod(body),
+    );
+  }
+
+  PurchaseDraft? _parseIncome(BankNotification notification, Bank bank) {
+    final amountCents =
+        _parseAmount(notification.text) ?? _parseAmount(notification.title);
+    if (amountCents == null || amountCents <= 0) {
+      return null;
+    }
+    final rawName = _pixSender
+        .firstMatch(notification.text.replaceAll(_amount, ''))
+        ?.group(1);
+    final name = rawName == null ? null : _cleanName(rawName);
+    return PurchaseDraft(
+      id:
+          '${notification.packageName}:'
+          '${notification.postedAt.millisecondsSinceEpoch}:'
+          '${notification.text.length}',
+      bank: bank,
+      description: name == null || name.isEmpty
+          ? 'Pix recebido ${bank.label}'
+          : 'Pix de $name',
+      amountCents: amountCents,
+      date: _purchaseDate(notification),
+      paymentMethod: 'PIX',
+      isIncome: true,
     );
   }
 

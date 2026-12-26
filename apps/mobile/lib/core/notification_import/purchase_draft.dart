@@ -11,6 +11,7 @@ class PurchaseDraft extends Equatable {
     required this.date,
     this.cardLastDigits,
     this.paymentMethod,
+    this.isIncome = false,
   });
 
   factory PurchaseDraft.fromJson(Map<String, Object?> json) {
@@ -22,6 +23,7 @@ class PurchaseDraft extends Equatable {
       date: DateTime.parse(json['date']! as String),
       cardLastDigits: json['cardLastDigits'] as String?,
       paymentMethod: json['paymentMethod'] as String?,
+      isIncome: json['isIncome'] as bool? ?? false,
     );
   }
 
@@ -32,6 +34,7 @@ class PurchaseDraft extends Equatable {
   final DateTime date;
   final String? cardLastDigits;
   final String? paymentMethod;
+  final bool isIncome;
 
   Map<String, Object?> toJson() => {
     'id': id,
@@ -41,6 +44,7 @@ class PurchaseDraft extends Equatable {
     'date': date.toIso8601String(),
     'cardLastDigits': cardLastDigits,
     'paymentMethod': paymentMethod,
+    'isIncome': isIncome,
   };
 
   @override
@@ -52,5 +56,6 @@ class PurchaseDraft extends Equatable {
     date,
     cardLastDigits,
     paymentMethod,
+    isIncome,
   ];
 }

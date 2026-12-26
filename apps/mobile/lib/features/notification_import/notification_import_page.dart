@@ -9,6 +9,7 @@ import '../../core/notification_import/bank.dart';
 import '../../core/notification_import/notification_import_service.dart';
 import '../../core/notification_import/purchase_draft.dart';
 import '../expenses/expense_form_page.dart';
+import '../incomes/income_form_page.dart';
 import 'notification_import_cubit.dart';
 
 class NotificationImportPage extends StatelessWidget {
@@ -41,11 +42,17 @@ class _NotificationImportView extends StatelessWidget {
 
   Future<void> _register(BuildContext context, PurchaseDraft draft) async {
     final cubit = context.read<NotificationImportCubit>();
-    final saved = await ExpenseFormPage.open(
-      context,
-      initialDate: draft.date.toDate(),
-      draft: draft,
-    );
+    final saved = draft.isIncome
+        ? await IncomeFormPage.open(
+            context,
+            initialDate: draft.date.toDate(),
+            draft: draft,
+          )
+        : await ExpenseFormPage.open(
+            context,
+            initialDate: draft.date.toDate(),
+            draft: draft,
+          );
     if (saved == true) {
       await cubit.dismiss(draft.id);
     }
@@ -68,7 +75,7 @@ class _NotificationImportView extends StatelessWidget {
                   const SizedBox(height: SpendlySpacing.lg),
                 ],
                 Text(
-                  'O Spendly lê as notificações de compra dos bancos que você '
+                  'O Spendly lê as notificações de compra e de Pix recebido dos bancos que você '
                   'escolher e cria rascunhos para você confirmar. Tudo fica '
                   'neste aparelho. Só funciona com o app aberto ou em segundo '
                   'plano, e só no Android.',
@@ -98,7 +105,7 @@ class _NotificationImportView extends StatelessWidget {
                 const SizedBox(height: SpendlySpacing.sm),
                 if (state.pending.isEmpty)
                   Text(
-                    'Nenhuma compra para revisar.',
+                    'Nada para revisar.',
                     style: textTheme.bodyMedium?.copyWith(
                       color: context.palette.textSecondary,
                     ),
@@ -108,14 +115,26 @@ class _NotificationImportView extends StatelessWidget {
                     ListTile(
                       key: ValueKey(draft.id),
                       contentPadding: EdgeInsets.zero,
+                      leading: draft.isIncome
+                          ? Icon(Icons.add, color: context.palette.success)
+                          : null,
                       title: Text(draft.description),
                       subtitle: Text(
-                        '${draft.bank.label} · ${formatDate(draft.date.toDate())}',
+                        '${draft.bank.label} · '
+                        '${formatDate(draft.date.toDate())}'
+                        '${draft.isIncome ? ' · Receita' : ''}',
                       ),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(formatBrl(draft.amountCents)),
+                          Text(
+                            draft.isIncome
+                                ? '+ ${formatBrl(draft.amountCents)}'
+                                : formatBrl(draft.amountCents),
+                            style: draft.isIncome
+                                ? TextStyle(color: context.palette.success)
+                                : null,
+                          ),
                           IconButton(
                             tooltip: 'Descartar',
                             icon: const Icon(Icons.close),
