@@ -506,6 +506,36 @@ class ExpenseRepository {
         ),
       );
 
+  Future<GoalDetail> adjustGoalYield(
+    String id,
+    YieldAdjustmentRequest request,
+  ) => _changing(
+    _auth.authorized(
+      (api, headers) => api.getGoalsApi().createGoalYieldAdjustment(
+        id: id,
+        yieldAdjustmentRequest: request,
+        profile: _profile,
+        headers: headers,
+      ),
+    ),
+  );
+
+  Future<GoalDetail> setGoalContributionKind(
+    String id,
+    String contributionId,
+    ContributionKindRequest request,
+  ) => _changing(
+    _auth.authorized(
+      (api, headers) => api.getGoalsApi().updateGoalContributionKind(
+        id: id,
+        contributionId: contributionId,
+        contributionKindRequest: request,
+        profile: _profile,
+        headers: headers,
+      ),
+    ),
+  );
+
   Future<GoalDetail> removeGoalContribution(String id, String contributionId) =>
       _changing(
         _auth.authorized(

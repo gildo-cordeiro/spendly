@@ -1,15 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:spendly_api/spendly_api.dart';
 
+import '../../app/theme/spendly_palette.dart';
 import '../../app/theme/spendly_spacing.dart';
 import '../../core/format/date_format.dart';
 import '../../core/format/money_format.dart';
 import 'goal_labels.dart';
 
 class GoalProgress extends StatelessWidget {
-  const GoalProgress({required this.goal, super.key});
+  const GoalProgress({required this.goal, this.onYieldDetails, super.key});
 
   final Goal goal;
+  final VoidCallback? onYieldDetails;
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +60,48 @@ class GoalProgress extends StatelessWidget {
             style: textTheme.bodySmall,
           ),
         ],
+        if (goal.emergencyReserve && goal.yieldEstimate != null)
+          _YieldLine(estimate: goal.yieldEstimate!, onDetails: onYieldDetails),
       ],
+    );
+  }
+}
+
+class _YieldLine extends StatelessWidget {
+  const _YieldLine({required this.estimate, required this.onDetails});
+
+  final YieldEstimate estimate;
+  final VoidCallback? onDetails;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: SpendlySpacing.sm),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                text: 'Rendimento estimado ',
+                children: [
+                  TextSpan(
+                    text: '+ ${formatBrl(estimate.netCents)}',
+                    style: TextStyle(
+                      color: context.palette.success,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  TextSpan(text: ' desde ${formatDate(estimate.sinceDate)}'),
+                ],
+              ),
+              style: textTheme.bodySmall,
+            ),
+          ),
+          if (onDetails != null)
+            TextButton(onPressed: onDetails, child: const Text('Detalhes')),
+        ],
+      ),
     );
   }
 }

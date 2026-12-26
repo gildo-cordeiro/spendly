@@ -9,7 +9,9 @@ import '../../core/format/money_format.dart';
 import 'goal_detail_cubit.dart';
 import 'goal_form_page.dart';
 import 'goal_progress.dart';
+import 'goal_labels.dart';
 import 'goal_transfer_sheet.dart';
+import 'goal_yield_sheet.dart';
 
 class GoalPage extends StatelessWidget {
   const GoalPage({required this.goal, super.key});
@@ -123,6 +125,23 @@ class _GoalViewState extends State<GoalView> {
     }
   }
 
+  Future<void> _yieldDetails(Goal goal) async {
+    final cubit = context.read<GoalDetailCubit>();
+    final choice = await GoalYieldSheet.show(context, goal);
+    if (!mounted) return;
+    switch (choice) {
+      case GoalYieldPercent(:final percent):
+        await cubit.setCdiPercent(goal, percent);
+      case GoalYieldAdjust():
+        final adjustment = await GoalAdjustSheet.show(context, goal);
+        if (adjustment != null) {
+          await cubit.adjustYield(adjustment.balanceCents, adjustment.date);
+        }
+      case null:
+        break;
+    }
+  }
+
   Future<void> _edit(Goal goal) async {
     final cubit = context.read<GoalDetailCubit>();
     final message = await GoalFormPage.open(context, goal: goal);
@@ -189,7 +208,14 @@ class _GoalViewState extends State<GoalView> {
                   const SizedBox(height: SpendlySpacing.md),
                 ],
                 if (goal != null && detail != null) ...[
-                  SpendlyCard(child: GoalProgress(goal: goal)),
+                  SpendlyCard(
+                    child: GoalProgress(
+                      goal: goal,
+                      onYieldDetails: goal.emergencyReserve
+                          ? () => _yieldDetails(goal)
+                          : null,
+                    ),
+                  ),
                   const SizedBox(height: SpendlySpacing.lg),
                   if (!goal.archived) ...[
                     MoneyField(
@@ -231,29 +257,85 @@ class _GoalViewState extends State<GoalView> {
                     for (final item in detail.contributions)
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: Text(
-                          item.amountCents < 0
-                              ? 'Retirada de ${formatBrl(-item.amountCents)}'
-                              : formatBrl(item.amountCents),
+                        title: Row(
+                          children: [
+                            Flexible(
+                              child: Text(formatBrl(item.amountCents.abs())),
+                            ),
+                            const SizedBox(width: SpendlySpacing.sm),
+                            _KindChip(kind: item.kind),
+                          ],
                         ),
                         subtitle: Text(
                           '${formatDate(item.date)} · ${item.registeredByName}'
                           '${item.note == null ? '' : ' · ${item.note}'}',
                         ),
-                        trailing: IconButton(
-                          tooltip:
-                              'Remover movimentação de '
-                              '${formatBrl(item.amountCents.abs())}',
-                          icon: const Icon(Icons.delete_outline),
-                          onPressed: state.busy
-                              ? null
-                              : () => _confirmRemoval(item),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (goal.emergencyReserve &&
+                                item.kind == GoalContributionKindEnum.DEPOSIT)
+                              IconButton(
+                                tooltip:
+                                    'Marcar ${formatBrl(item.amountCents)} '
+                                    'como rendimento',
+                                icon: const Icon(Icons.trending_up),
+                                onPressed: state.busy
+                                    ? null
+                                    : () => cubit.markAsYield(item.id),
+                              ),
+                            IconButton(
+                              tooltip:
+                                  'Remover movimentação de '
+                                  '${formatBrl(item.amountCents.abs())}',
+                              icon: const Icon(Icons.delete_outline),
+                              onPressed: state.busy
+                                  ? null
+                                  : () => _confirmRemoval(item),
+                            ),
+                          ],
                         ),
                       ),
                 ],
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _KindChip extends StatelessWidget {
+  const _KindChip({required this.kind});
+
+  final GoalContributionKindEnum kind;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final (background, foreground) = switch (kind) {
+      GoalContributionKindEnum.YIELD => (
+        palette.success.withValues(alpha: 0.16),
+        palette.success,
+      ),
+      GoalContributionKindEnum.WITHDRAWAL => (
+        palette.border,
+        palette.textSecondary,
+      ),
+      _ => (palette.accentSurface, palette.onAccentSurface),
+    };
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        child: Text(
+          contributionKindLabel(kind),
+          style: Theme.of(context).textTheme.labelSmall
+              ?.copyWith(color: foreground),
         ),
       ),
     );
