@@ -11,8 +11,8 @@ export type MonthTotalsValues = {
 }
 
 /** Total, pago, pendente e saldo disponível do mês, como vêm do resumo da API. */
-export function MonthTotals({ totals }: { totals: MonthTotalsValues }) {
-  const balance = totals.availableBalanceCents ?? null
+export function MonthTotals({ totals, showBalance = true }: { totals: MonthTotalsValues; showBalance?: boolean }) {
+  const balance = showBalance ? (totals.availableBalanceCents ?? null) : null
   return (
     <dl className={cn('grid gap-4', balance === null ? 'sm:grid-cols-3' : 'sm:grid-cols-2 lg:grid-cols-4')}>
       <div className="relative overflow-hidden rounded-xl bg-linear-to-br from-primary-strong to-primary p-4 text-primary-foreground shadow-lg shadow-primary/25">
