@@ -8,6 +8,7 @@ Name | Type
 ------------ | -------------
 `balanceCents` | number
 `expensesCents` | number
+`goalTransfersCents` | number
 `incomeCents` | number
 `month` | string
 `paidCents` | number
@@ -21,6 +22,7 @@ import type { MonthPoint } from '@spendly/api-client'
 const example = {
   "balanceCents": null,
   "expensesCents": null,
+  "goalTransfersCents": null,
   "incomeCents": null,
   "month": 2026-12,
   "paidCents": null,

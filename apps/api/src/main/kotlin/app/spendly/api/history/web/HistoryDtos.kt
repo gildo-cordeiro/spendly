@@ -19,7 +19,12 @@ data class MonthPointResponse(
         nullable = true,
     )
     val incomeCents: Long?,
-    @field:Schema(description = "Receitas menos despesas do mês, em centavos; nulo com o controle desligado", nullable = true)
+    @field:Schema(description = "Guardado nas metas menos retirado delas no mês, em centavos; negativo quando saiu mais do que entrou")
+    val goalTransfersCents: Long,
+    @field:Schema(
+        description = "Receitas menos despesas e menos o guardado nas metas do mês, em centavos; nulo com o controle desligado",
+        nullable = true,
+    )
     val balanceCents: Long?,
 ) {
     companion object {
@@ -28,6 +33,7 @@ data class MonthPointResponse(
             point.expensesCents,
             point.paidCents,
             point.incomeCents,
+            point.goalTransfersCents,
             point.balanceCents,
         )
     }

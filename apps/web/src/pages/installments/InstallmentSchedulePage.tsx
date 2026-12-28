@@ -12,6 +12,8 @@ import { ErrorMessage } from '../ErrorMessage'
 import { useExpensesGateway } from '../expenses/expensesGateway'
 import { useApiResource } from '../expenses/useApiResource'
 import { PageHeader } from '../PageHeader'
+import { CommitmentsSection } from '../dashboard/CommitmentsCards'
+import { useReferenceMonth } from '../../app/useReferenceMonth'
 import { ScheduleChart } from './ScheduleChart'
 
 const ranges = [
@@ -40,7 +42,7 @@ function firstEndingMonth(schedule: InstallmentSchedule) {
 }
 
 export function InstallmentSchedulePage() {
-  useDocumentTitle('Parcelas por mês')
+  useDocumentTitle('Compromissos')
   const gateway = useExpensesGateway()
   const profile = useActiveProfile()
   const [months, setMonths] = useState<number | undefined>(12)
@@ -48,13 +50,15 @@ export function InstallmentSchedulePage() {
   const [tab, setTab] = useState(ALL)
   const schedule = useApiResource(`installments:${profile}:${months ?? 'all'}`, () => gateway.installmentSchedule(months))
   const data = schedule.data
+  const [refMonth] = useReferenceMonth()
+  const summary = useApiResource(`commitments:${profile}:${refMonth}`, () => gateway.monthlySummary(refMonth))
   const selected = data && (data.months.find((month) => month.month === chosen)?.month ?? firstEndingMonth(data))
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Parcelas por mês"
-        description="Quanto vence em cada mês e quando cada compra parcelada acaba."
+        title="Compromissos"
+        description="O que já está assumido para o próximo mês e quando cada compra parcelada acaba."
         actions={
           <div className="flex gap-2" role="group" aria-label="Período">
             {ranges.map((range) => (
@@ -68,6 +72,16 @@ export function InstallmentSchedulePage() {
           </div>
         }
       />
+      {summary.failure ? (
+        <ErrorMessage failure={summary.failure} onRetry={summary.reload} />
+      ) : (
+        (summary.data ? (
+          <CommitmentsSection summary={summary.data} />
+        ) : (
+          <div className="h-52 animate-pulse rounded-2xl bg-muted" role="status" aria-label="Carregando os compromissos" />
+        ))
+      )}
+      <h2 className="text-xs font-bold tracking-wide text-muted-foreground uppercase">Parcelas por mês</h2>
       {schedule.failure ? (
         <ErrorMessage failure={schedule.failure} onRetry={schedule.reload} />
       ) : !data || !selected ? (

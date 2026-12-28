@@ -20,13 +20,17 @@ import { mapValues } from '../runtime';
  */
 export interface MonthPoint {
     /**
-     * Receitas menos despesas do mês, em centavos; nulo com o controle desligado
+     * Receitas menos despesas e menos o guardado nas metas do mês, em centavos; nulo com o controle desligado
      */
     balanceCents?: number | null;
     /**
      * Soma das parcelas que vencem no mês, em centavos
      */
     expensesCents: number;
+    /**
+     * Guardado nas metas menos retirado delas no mês, em centavos; negativo quando saiu mais do que entrou
+     */
+    goalTransfersCents: number;
     /**
      * Receitas com mês de referência igual ao mês, em centavos; nulo com o controle de receitas desligado
      */
@@ -46,6 +50,7 @@ export interface MonthPoint {
  */
 export function instanceOfMonthPoint(value: object): value is MonthPoint {
     if (!('expensesCents' in value) || value['expensesCents'] === undefined) return false;
+    if (!('goalTransfersCents' in value) || value['goalTransfersCents'] === undefined) return false;
     if (!('month' in value) || value['month'] === undefined) return false;
     if (!('paidCents' in value) || value['paidCents'] === undefined) return false;
     return true;
@@ -63,6 +68,7 @@ export function MonthPointFromJSONTyped(json: any, ignoreDiscriminator: boolean)
         
         'balanceCents': json['balanceCents'] === undefined ? undefined : json['balanceCents'] === null ? null : json['balanceCents'],
         'expensesCents': json['expensesCents'],
+        'goalTransfersCents': json['goalTransfersCents'],
         'incomeCents': json['incomeCents'] === undefined ? undefined : json['incomeCents'] === null ? null : json['incomeCents'],
         'month': json['month'],
         'paidCents': json['paidCents'],
@@ -82,6 +88,7 @@ export function MonthPointToJSONTyped(value?: MonthPoint | null, ignoreDiscrimin
         
         'balanceCents': value['balanceCents'],
         'expensesCents': value['expensesCents'],
+        'goalTransfersCents': value['goalTransfersCents'],
         'incomeCents': value['incomeCents'],
         'month': value['month'],
         'paidCents': value['paidCents'],

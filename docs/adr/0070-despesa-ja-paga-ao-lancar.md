@@ -1,4 +1,4 @@
-# 0069. Despesa lançada já paga
+# 0070. Despesa lançada já paga
 
 - Status: aceito
 - Data: 2026-12-28

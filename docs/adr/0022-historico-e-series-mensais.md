@@ -11,8 +11,10 @@ pagamento (#35), e o histórico financeiro não pode ser reescrito por mudanças
 ## Decisão
 
 - `GET /v1/history/months?from=&to=` devolve um item por mês do intervalo (máximo 24 meses, `INVALID_PERIOD`),
-  inclusive meses vazios: despesas (parcelas que vencem no mês), parte paga, receitas e saldo. Receitas e saldo são
-  `null` com o controle de receitas desligado.
+  inclusive meses vazios: despesas (parcelas que vencem no mês), parte paga, receitas, `goalTransfersCents` (guardado nas metas menos
+  retirado, positivo quando guardou) e saldo (receitas − despesas − `goalTransfersCents`). Receitas e saldo são
+  `null` com o controle de receitas desligado. A web mostra o valor das metas na dica e nos cards do gráfico e
+  omite do gráfico os meses vazios do começo do período; a tabela mês a mês mostra todos.
 - `GET /v1/history/months/{mês}/distribution` devolve o total por forma de pagamento (as cinco, sempre presentes)
   e por categoria, em pontos-base somando 10000, com o perfil ativo (`profile`).
 - Nada é gravado como snapshot: os números saem de despesas, parcelas e receitas, que já têm data própria. O que

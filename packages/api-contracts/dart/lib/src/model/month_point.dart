@@ -11,20 +11,25 @@ part 'month_point.g.dart';
 /// MonthPoint
 ///
 /// Properties:
-/// * [balanceCents] - Receitas menos despesas do mês, em centavos; nulo com o controle desligado
+/// * [balanceCents] - Receitas menos despesas e menos o guardado nas metas do mês, em centavos; nulo com o controle desligado
 /// * [expensesCents] - Soma das parcelas que vencem no mês, em centavos
+/// * [goalTransfersCents] - Guardado nas metas menos retirado delas no mês, em centavos; negativo quando saiu mais do que entrou
 /// * [incomeCents] - Receitas com mês de referência igual ao mês, em centavos; nulo com o controle de receitas desligado
 /// * [month] 
 /// * [paidCents] - Parte das despesas do mês já marcada como paga, em centavos
 @BuiltValue()
 abstract class MonthPoint implements Built<MonthPoint, MonthPointBuilder> {
-  /// Receitas menos despesas do mês, em centavos; nulo com o controle desligado
+  /// Receitas menos despesas e menos o guardado nas metas do mês, em centavos; nulo com o controle desligado
   @BuiltValueField(wireName: r'balanceCents')
   int? get balanceCents;
 
   /// Soma das parcelas que vencem no mês, em centavos
   @BuiltValueField(wireName: r'expensesCents')
   int get expensesCents;
+
+  /// Guardado nas metas menos retirado delas no mês, em centavos; negativo quando saiu mais do que entrou
+  @BuiltValueField(wireName: r'goalTransfersCents')
+  int get goalTransfersCents;
 
   /// Receitas com mês de referência igual ao mês, em centavos; nulo com o controle de receitas desligado
   @BuiltValueField(wireName: r'incomeCents')
@@ -70,6 +75,11 @@ class _$MonthPointSerializer implements PrimitiveSerializer<MonthPoint> {
     yield r'expensesCents';
     yield serializers.serialize(
       object.expensesCents,
+      specifiedType: const FullType(int),
+    );
+    yield r'goalTransfersCents';
+    yield serializers.serialize(
+      object.goalTransfersCents,
       specifiedType: const FullType(int),
     );
     if (object.incomeCents != null) {
@@ -126,6 +136,13 @@ class _$MonthPointSerializer implements PrimitiveSerializer<MonthPoint> {
             specifiedType: const FullType(int),
           ) as int;
           result.expensesCents = valueDes;
+          break;
+        case r'goalTransfersCents':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.goalTransfersCents = valueDes;
           break;
         case r'incomeCents':
           final valueDes = serializers.deserialize(

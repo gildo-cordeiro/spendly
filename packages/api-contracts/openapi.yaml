@@ -4900,12 +4900,17 @@ components:
           - integer
           - "null"
           format: int64
-          description: "Receitas menos despesas do mês, em centavos; nulo com o controle\
-            \ desligado"
+          description: "Receitas menos despesas e menos o guardado nas metas do mê\
+            s, em centavos; nulo com o controle desligado"
         expensesCents:
           type: integer
           format: int64
           description: "Soma das parcelas que vencem no mês, em centavos"
+        goalTransfersCents:
+          type: integer
+          format: int64
+          description: "Guardado nas metas menos retirado delas no mês, em centavos;\
+            \ negativo quando saiu mais do que entrou"
         incomeCents:
           type:
           - integer
@@ -4923,6 +4928,7 @@ components:
           description: "Parte das despesas do mês já marcada como paga, em centavos"
       required:
       - expensesCents
+      - goalTransfersCents
       - month
       - paidCents
     MonthlyExpense:

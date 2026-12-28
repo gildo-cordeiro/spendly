@@ -1,5 +1,5 @@
-import type { Category, CategoryShare, MonthlySummary, RegistrantShare, UpcomingInstallment } from '@spendly/api-client'
-import { ArrowRight, CalendarClock, PieChart, Receipt, TableProperties } from 'lucide-react'
+import type { Category, CategoryShare, MonthlySummary, RegistrantShare } from '@spendly/api-client'
+import { PieChart, Receipt, TableProperties } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -8,7 +8,6 @@ import { DonutChart } from '../../components/charts/DonutChart'
 import { Card } from '../../components/ui'
 import { buttonVariants } from '../../components/ui/buttonVariants'
 import { cn } from '../../lib/cn'
-import { toIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
 import { type ReferenceMonth, formatReferenceMonth } from '../../lib/referenceMonth'
 import { formatShare, shareWidth } from '../../lib/share'
@@ -21,7 +20,7 @@ import { useApiResource } from '../expenses/useApiResource'
 import { PageHeader } from '../PageHeader'
 import { MonthTotals, MonthTotalsSkeleton } from '../summary/MonthTotals'
 import { CategoryComparisonCard } from './CategoryComparisonCard'
-import { AttentionCard, CommitmentsSection } from './CommitmentsCards'
+import { AttentionCard } from './CommitmentsCards'
 import { PaymentMethodCard, PlanTargetsCard } from './DistributionCards'
 import { ForecastCard } from './ForecastCard'
 import { HistoryCard } from './HistoryCard'
@@ -34,10 +33,6 @@ const budgetGroupTones: Record<BudgetGroup, string> = {
   SAVINGS: 'bg-success',
   UNCLASSIFIED: 'bg-muted-foreground/40',
 }
-
-const dueDay = new Intl.DateTimeFormat('pt-BR', { day: '2-digit' })
-const dueMonth = new Intl.DateTimeFormat('pt-BR', { month: 'short' })
-const dueFull = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long' })
 
 export function DashboardPage() {
   useDocumentTitle('Dashboard')
@@ -74,7 +69,6 @@ export function DashboardPage() {
           <ForecastCard summary={data} onChanged={summary.reload} />
           <AttentionCard plan={plan} />
           <MoodCard month={month} />
-          <CommitmentsSection summary={data} />
           <Card heading={profile === 'COUPLE' ? 'Resumo do casal' : 'Resumo do mês'}>
             <MonthTotals totals={data} showBalance={false} />
           </Card>
@@ -83,7 +77,6 @@ export function DashboardPage() {
             <CategoriesCard summary={data} />
             <div className="flex flex-col gap-6">
               <BudgetGroupsCard summary={data} />
-              <UpcomingCard installments={data.upcomingInstallments} />
             </div>
           </div>
           <CategoryComparisonCard month={month} />
@@ -262,71 +255,6 @@ function BudgetGroupsCard({ summary }: { summary: MonthlySummary }) {
         <EmptyState icon={<PieChart className="size-5" />} message="Sem despesas para distribuir neste mês." />
       )}
     </Card>
-  )
-}
-
-function UpcomingCard({ installments }: { installments: UpcomingInstallment[] }) {
-  return (
-    <Card heading="Próximas parcelas" className="flex flex-1 flex-col">
-      {installments.length === 0 ? (
-        <EmptyState icon={<CalendarClock className="size-5" />} message="Nenhuma parcela pendente nos próximos meses." />
-      ) : (
-        <>
-          <ul className="-mx-2 flex flex-1 flex-col justify-between">
-            {installments.map((installment) => (
-              <li key={`${installment.expenseId}:${installment.number}`}>
-                <UpcomingRow installment={installment} />
-              </li>
-            ))}
-          </ul>
-          <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3 text-sm">
-            <span className="text-muted-foreground">
-              Total das parcelas listadas{' '}
-              <span className="font-semibold text-foreground tabular-nums">
-                {formatBrl(installments.reduce((sum, installment) => sum + installment.amountCents, 0))}
-              </span>
-            </span>
-            <Link to="/parcelas" className={buttonVariants({ variant: 'secondary', size: 'sm' })}>
-              Ver todas
-            </Link>
-          </div>
-        </>
-      )}
-    </Card>
-  )
-}
-
-function UpcomingRow({ installment }: { installment: UpcomingInstallment }) {
-  const dueMonthParam = toIsoDate(installment.dueDate).slice(0, 7)
-  return (
-    <Link
-      to={{ pathname: '/planilha', search: `?${new URLSearchParams({ [monthParam]: dueMonthParam })}` }}
-      className="group flex items-center gap-3 rounded-xl px-2 py-2.5 outline-none transition-colors duration-200 hover:bg-secondary/70 focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      <time
-        dateTime={toIsoDate(installment.dueDate)}
-        className="flex w-12 shrink-0 flex-col items-center rounded-lg bg-secondary py-1 leading-tight"
-      >
-        <span className="sr-only">Vence em {dueFull.format(installment.dueDate)}</span>
-        <span className="text-base font-bold tabular-nums" aria-hidden="true">
-          {dueDay.format(installment.dueDate)}
-        </span>
-        <span className="text-[11px] font-medium text-muted-foreground uppercase" aria-hidden="true">
-          {dueMonth.format(installment.dueDate).replace('.', '')}
-        </span>
-      </time>
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-medium">{installment.description}</span>
-        <span className="truncate text-xs text-muted-foreground">
-          Parcela {installment.number} de {installment.installmentCount} · {installment.category.name}
-        </span>
-      </span>
-      <span className="font-semibold tabular-nums">{formatBrl(installment.amountCents)}</span>
-      <ArrowRight
-        className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primary"
-        aria-hidden="true"
-      />
-    </Link>
   )
 }
 
