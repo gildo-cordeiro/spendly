@@ -160,7 +160,7 @@ internal class SpendlyMcpTools(
 
     @McpTool(
         name = "get_account_balance",
-        description = "Diz se o ponto de partida do \"Quanto posso gastar\" já foi informado no perfil e lista as " +
+        description = "Diz se o ponto de partida do \"Saldo livre\" já foi informado no perfil e lista as " +
             "receitas ainda não recebidas. Só o perfil COUPLE mostra o número.",
         annotations = McpTool.McpAnnotations(readOnlyHint = true),
     )
@@ -171,7 +171,7 @@ internal class SpendlyMcpTools(
 
     @McpTool(
         name = "start_account_balance",
-        description = "Informa o saldo da conta hoje, que é o ponto de partida do \"Quanto posso gastar\". " +
+        description = "Informa o saldo da conta hoje, que é o ponto de partida do \"Saldo livre\". " +
             "receivedIncomeIds são as receitas com data futura que já caíram na conta e já estão no saldo. " +
             "Use get_account_balance para ver os ids. Só pergunte o saldo ao usuário, nunca invente.",
     )
