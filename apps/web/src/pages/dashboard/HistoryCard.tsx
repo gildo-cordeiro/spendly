@@ -24,8 +24,16 @@ function shortLabel(month: string) {
   return shortMonth.format(new Date(Date.UTC(year, value - 1, 1))).replace('.', '')
 }
 
+function hasActivity(point: MonthPoint) {
+  return point.expensesCents !== 0 || !!point.incomeCents
+}
+
+function isActive(point: MonthPoint) {
+  return point.expensesCents !== 0 || !!point.incomeCents || point.goalTransfersCents !== 0
+}
+
 function withoutEmptyStart(points: MonthPoint[], selected: string) {
-  const first = points.findIndex((point) => point.month === selected || point.expensesCents !== 0 || !!point.incomeCents)
+  const first = points.findIndex((point) => point.month === selected || hasActivity(point))
   return first <= 0 ? points : points.slice(first)
 }
 
@@ -81,7 +89,7 @@ function HistoryContent({ points, selected }: { points: MonthPoint[]; selected: 
             expensesCents: point.expensesCents,
             incomeCents: point.incomeCents ?? null,
             goalTransfersCents: point.goalTransfersCents,
-            balanceCents: point.expensesCents === 0 && !point.incomeCents ? null : (point.balanceCents ?? null),
+            balanceCents: !isActive(point) ? null : (point.balanceCents ?? null),
           }))}
         />
       </div>
@@ -108,7 +116,7 @@ function HistoryContent({ points, selected }: { points: MonthPoint[]; selected: 
                   {hasIncome && <th scope="col" className="py-1.5 pr-3 text-right font-medium">Receitas</th>}
                   <th scope="col" className="py-1.5 pr-3 text-right font-medium">Despesas</th>
                   <th scope="col" className="py-1.5 pr-3 text-right font-medium">Pago</th>
-                  {hasIncome && <th scope="col" className="py-1.5 pr-3 text-right font-medium">Metas</th>}
+                  {hasIncome && <th scope="col" className="py-1.5 pr-3 text-right font-medium">Metas (− guardado, + retirado)</th>}
                   {hasIncome && <th scope="col" className="py-1.5 text-right font-medium">Saldo</th>}
                 </tr>
               </thead>

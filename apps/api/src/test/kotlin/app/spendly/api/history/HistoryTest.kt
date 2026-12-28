@@ -45,6 +45,8 @@ class HistoryTest(
 
     @AfterEach
     fun clean() {
+        jdbc.update("delete from goal_contributions")
+        jdbc.update("delete from goals")
         jdbc.update("delete from incomes")
         jdbc.update("delete from monthly_plans")
         jdbc.update("delete from refresh_tokens")
@@ -81,6 +83,19 @@ class HistoryTest(
         series(gildo, "2026-11", "2026-12").andExpect {
             jsonPath("$[*].incomeCents") { value(contains(100000, 500000)) }
             jsonPath("$[*].balanceCents") { value(contains(-50000, 500000)) }
+        }
+    }
+
+    @Test
+    fun `saldo desconta o guardado nas metas e devolve o movimento delas`() {
+        createIncome(gildo, 500000, "2026-11-10", "2026-11")
+        val goal = createGoal(gildo)
+        goalPost("/v1/goals/$goal/contributions", gildo, """{"amountCents":120000,"date":"2026-11-12"}""")
+        goalPost("/v1/goals/$goal/withdrawals", gildo, """{"amountCents":50000,"date":"2026-12-03"}""")
+
+        series(gildo, "2026-11", "2026-12").andExpect {
+            jsonPath("$[*].goalTransfersCents") { value(contains(120000, -50000)) }
+            jsonPath("$[*].balanceCents") { value(contains(380000, 50000)) }
         }
     }
 
@@ -143,6 +158,23 @@ class HistoryTest(
         }
         mvc.get("/v1/history/months/2026-12/distribution").andExpect { status { isUnauthorized() } }
         mvc.get("/v1/history/months?from=2026-01&to=2026-02").andExpect { status { isUnauthorized() } }
+    }
+
+    private fun createGoal(user: UUID): String {
+        val body = mvc.post("/v1/goals?profile=PERSONAL") {
+            with(asUser(user))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"name":"Viagem","targetCents":1000000,"deadline":null}"""
+        }.andExpect { status { isCreated() } }.andReturn().response.contentAsString
+        return json.readTree(body)["goal"]["id"].asString()
+    }
+
+    private fun goalPost(path: String, user: UUID, body: String) {
+        mvc.post("$path?profile=PERSONAL") {
+            with(asUser(user))
+            contentType = MediaType.APPLICATION_JSON
+            content = body
+        }.andExpect { status { isCreated() } }
     }
 
     private fun series(user: UUID, from: String, to: String): ResultActionsDsl =
