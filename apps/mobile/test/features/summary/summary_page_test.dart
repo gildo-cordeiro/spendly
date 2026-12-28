@@ -170,7 +170,7 @@ void main() {
       await tester.tap(find.text('Ver a conta'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Saldo livre'), findsOneWidget);
+      expect(find.text('Saldo livre'), findsNWidgets(2));
       expect(find.text('Saldo na conta'), findsOneWidget);
       expect(find.text('R\$ 3.246,00'), findsOneWidget);
       expect(find.text('Aluguel · 05/01'), findsOneWidget);
