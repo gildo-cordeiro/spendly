@@ -259,7 +259,7 @@ data class ForecastSharesResponse(
     val spentBasisPoints: Int,
     val upcomingInstallmentsBasisPoints: Int,
     val upcomingFixedBasisPoints: Int,
-    @field:Schema(description = "Guardado em metas no mês; zero quando houve retirada líquida") val transfersBasisPoints: Int,
+    @field:Schema(description = "Guardado em metas no mês; zero quando houve retirada líquida, que soma à receita no total das fatias") val transfersBasisPoints: Int,
     @field:Schema(description = "Saldo previsto, ou o quanto falta se for negativo") val balanceBasisPoints: Int,
 )
 

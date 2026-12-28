@@ -15,7 +15,6 @@ const PREVIEW_COUNT = 6
 
 type Slice = { label: string; cents: number; basisPoints: number; swatch: string }
 
-const BALANCE_SWATCH = { positive: 'bg-success', negative: 'bg-destructive' }
 
 export function ForecastCard({ summary }: { summary: MonthlySummary }) {
   const { forecast } = summary
@@ -34,7 +33,7 @@ export function ForecastCard({ summary }: { summary: MonthlySummary }) {
     label: negative ? 'Falta' : 'Saldo previsto',
     cents: Math.abs(forecast.balanceCents),
     basisPoints: shares.balanceBasisPoints,
-    swatch: negative ? BALANCE_SWATCH.negative : BALANCE_SWATCH.positive,
+    swatch: negative ? 'bg-destructive' : 'bg-success',
   }
   const barSlices = [...slices, balanceSlice]
 
@@ -49,7 +48,7 @@ export function ForecastCard({ summary }: { summary: MonthlySummary }) {
             />
             <span className="flex items-center gap-2 text-sm text-muted-foreground">
               <span aria-hidden="true" className={cn('size-2.5 shrink-0 rounded-full', balanceSlice.swatch)} />
-              {negative ? 'falta até o fim do mês' : 'saldo previsto para o fim do mês'} · receitas − despesas{transfers > 0 ? ' − metas' : ''}
+              {negative ? 'falta até o fim do mês' : 'saldo previsto para o fim do mês'} · receitas − despesas{transfers > 0 ? ' − metas' : transfers < 0 ? ' + retiradas de metas' : ''}
             </span>
           </div>
           {negative && (

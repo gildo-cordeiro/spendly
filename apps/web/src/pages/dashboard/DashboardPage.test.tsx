@@ -239,6 +239,28 @@ describe('dashboard', () => {
     expect(within(card).getAllByText(/saldo previsto/i)).toHaveLength(1)
   })
 
+  const noUpcoming = {
+    incomeCents: 100000, spentCents: 50000, upcomingInstallmentsCents: 0, upcomingFixedCents: 0, upcomingTotalCents: 0, dailyTotals: [], upcoming: [],
+  }
+
+  it('sem metas a previsão não tem a fatia nem o "− metas"', async () => {
+    const base = noUpcoming
+    const none = summary({ forecast: { ...base, transfersCents: 0, balanceCents: 50000, shares: { spentBasisPoints: 5000, upcomingInstallmentsBasisPoints: 0, upcomingFixedBasisPoints: 0, transfersBasisPoints: 0, balanceBasisPoints: 5000 } } })
+    renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => none) }))
+    const card = await screen.findByRole('region', { name: 'Previsão do mês' })
+    expect(text(card)).not.toContain('Guardado em metas')
+    expect(text(card)).not.toContain('metas')
+  })
+
+  it('com retirada líquida de metas a previsão diz que a retirada soma', async () => {
+    const base = noUpcoming
+    const withdrawn = summary({ forecast: { ...base, transfersCents: -10000, balanceCents: 60000, shares: { spentBasisPoints: 4545, upcomingInstallmentsBasisPoints: 0, upcomingFixedBasisPoints: 0, transfersBasisPoints: 0, balanceBasisPoints: 5455 } } })
+    renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => withdrawn) }))
+    const card = await screen.findByRole('region', { name: 'Previsão do mês' })
+    expect(text(card)).toContain('receitas − despesas + retiradas de metas')
+    expect(text(card)).not.toContain('Guardado em metas')
+  })
+
   it('mostra a previsão do saldo do fim do mês, com o que ainda vence e o aviso de falta', async () => {
     const over = summary({
       forecast: {
