@@ -18,6 +18,7 @@ export function SalaryDaysCard() {
   const resource = useApiResource<SalaryDays>('settings:salary-days', () => gateway.salaryDays())
   const [editing, setEditing] = useState(false)
   const [error, setError] = useState<string>()
+  const [saving, setSaving] = useState(false)
 
   async function save(days: number[]) {
     await gateway.setSalaryDays(days)
@@ -27,10 +28,13 @@ export function SalaryDaysCard() {
   async function addSuggestedDay(day: number) {
     if (!resource.data) return
     setError(undefined)
+    setSaving(true)
     try {
-      await save([...resource.data.days, day].slice(0, MAX_DAYS))
+      await save([...resource.data.days, day].slice(0, MAX_DAYS).sort((a, b) => a - b))
     } catch (failure) {
       setError(toFailure(failure).message)
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -74,7 +78,7 @@ export function SalaryDaysCard() {
                       <Button
                         variant="secondary"
                         aria-label={`Usar o dia ${suggestion.day} de ${suggestion.description}`}
-                        disabled={resource.data!.days.length >= MAX_DAYS}
+                        disabled={saving || resource.data!.days.length >= MAX_DAYS}
                         onClick={() => addSuggestedDay(suggestion.day)}
                       >
                         Usar também
@@ -148,9 +152,16 @@ function EditModal({ days: initial, save, onClose }: EditModalProps) {
             </li>
           ))}
         </ul>
-        <div className="flex items-end gap-2">
+        <form
+          className="flex items-end gap-2"
+          onSubmit={(event) => {
+            event.preventDefault()
+            add()
+          }}
+        >
           <TextInput
             label="Adicionar dia (1 a 31)"
+            hint="Até 4 dias"
             type="number"
             inputMode="numeric"
             min={1}
@@ -159,10 +170,10 @@ function EditModal({ days: initial, save, onClose }: EditModalProps) {
             disabled={busy || days.length >= MAX_DAYS}
             onChange={(event) => setDraft(event.target.value)}
           />
-          <Button variant="secondary" disabled={busy || !draftValid || days.includes(draftDay) || days.length >= MAX_DAYS} onClick={add}>
+          <Button type="submit" variant="secondary" disabled={busy || !draftValid || days.includes(draftDay) || days.length >= MAX_DAYS}>
             Adicionar
           </Button>
-        </div>
+        </form>
         <p className="text-sm text-muted-foreground">
           Ao salvar, o Saldo livre é recalculado na hora. Nada do histórico muda.
         </p>

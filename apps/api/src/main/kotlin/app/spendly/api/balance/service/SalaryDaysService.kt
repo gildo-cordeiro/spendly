@@ -24,6 +24,7 @@ class SalaryDaysService(
     private val recurringIncomes: RecurringIncomeRepository,
 ) {
 
+    @Transactional(readOnly = true)
     fun days(owner: Ownership): List<Int> = salaryDays.findOf(owner)?.days ?: DEFAULT_SALARY_DAYS
 
     @Transactional(readOnly = true)
@@ -43,7 +44,7 @@ class SalaryDaysService(
         }
         val existing = salaryDays.findOf(owner)
         if (existing == null) {
-            salaryDays.save(SalaryDays(owner.userId, owner.sharedAccountId, normalized))
+            salaryDays.saveAndFlush(SalaryDays(owner.userId, owner.sharedAccountId, normalized))
         } else {
             existing.replace(normalized)
         }

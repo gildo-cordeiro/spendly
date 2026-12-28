@@ -65,6 +65,6 @@ describe('dias de salário', () => {
     expect(gateway.setSalaryDays).not.toHaveBeenCalled()
 
     fireEvent.click(screen.getByRole('button', { name: 'Usar o dia 5 de Salário Jenny' }))
-    await waitFor(() => expect(gateway.setSalaryDays).toHaveBeenCalledWith([15, 30, 5]))
+    await waitFor(() => expect(gateway.setSalaryDays).toHaveBeenCalledWith([5, 15, 30]))
   })
 })

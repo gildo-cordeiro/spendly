@@ -135,7 +135,7 @@ class _SalaryDaysPageState extends State<SalaryDaysPage> {
                   _SuggestionTile(
                     suggestion: suggestion,
                     enabled: !_busy && state.days.length < _maxDays,
-                    onUse: () => _save([...state.days, suggestion.day]),
+                    onUse: () => _save([...state.days, suggestion.day]..sort()),
                   ),
                 Text(
                   'Só entra como dia de salário o que você marcar.',
@@ -174,6 +174,9 @@ class _SuggestionTile extends StatelessWidget {
       trailing: suggestion.used
           ? const Text('Já usado')
           : Semantics(
+              button: true,
+              enabled: enabled,
+              onTap: enabled ? onUse : null,
               label:
                   'Usar o dia ${suggestion.day} de ${suggestion.description}',
               excludeSemantics: true,
@@ -247,6 +250,7 @@ class _EditSheetState extends State<_EditSheet> {
             children: [
               for (final day in _days)
                 InputChip(
+                  materialTapTargetSize: MaterialTapTargetSize.padded,
                   label: Text('Dia $day'),
                   deleteButtonTooltipMessage: 'Remover o dia $day',
                   onDeleted: _days.length == 1
