@@ -5,13 +5,13 @@ import { ApiError } from '../../api/apiFailure'
 import { AuthProvider } from '../../auth/AuthProvider'
 import { signedInSession } from '../../test/fakeAuth'
 import { formatBrl } from '../../lib/money'
-import { fakeExpensesGateway, installmentSchedule } from '../../test/fakeExpenses'
+import { fakeExpensesGateway, food, installmentSchedule, summary, transport } from '../../test/fakeExpenses'
 import { ExpensesGatewayContext } from '../expenses/expensesGateway'
 import { InstallmentSchedulePage } from './InstallmentSchedulePage'
 
 function renderPage(gateway = fakeExpensesGateway()) {
   const router = createMemoryRouter([{ path: '/parcelas', element: <InstallmentSchedulePage /> }], {
-    initialEntries: ['/parcelas'],
+    initialEntries: ['/parcelas?mes=2026-12'],
   })
   render(
     <AuthProvider session={signedInSession()}>
@@ -23,7 +23,76 @@ function renderPage(gateway = fakeExpensesGateway()) {
   return gateway
 }
 
+function text(element: HTMLElement) {
+  return element.textContent?.replace(/\s+/g, ' ')
+}
+
 describe('InstallmentSchedulePage', () => {
+  it('mostra o erro dos compromissos sem esconder o cronograma de parcelas', async () => {
+    renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => Promise.reject(new ApiError({ kind: 'network', message: 'Sem conexão.' }))) }))
+    expect(await screen.findByRole('table', { name: 'Compras de fevereiro de 2027' })).toBeTruthy()
+    expect(screen.queryByRole('region', { name: /Compromissos de/ })).toBeNull()
+  })
+
+  it('mostra os compromissos do próximo mês e abre os detalhes', async () => {
+    const commitments = summary({
+      nextMonth: '2027-01',
+      committedCents: 210000,
+      nextMonthInstallments: {
+        totalCents: 60000,
+        purchases: [
+          {
+            expenseId: 'e-3',
+            description: 'Celular',
+            category: transport,
+            amountCents: 60000,
+            dueDate: new Date(2027, 0, 10),
+            nextNumber: 6,
+            installmentCount: 10,
+            paidCount: 5,
+            remainingCount: 4,
+          },
+        ],
+      },
+      nextMonthRecurring: {
+        totalCents: 150000,
+        items: [{ id: 'r-1', description: 'Aluguel', category: food, amountCents: 150000, dueDate: new Date(2027, 0, 5) }],
+      },
+    })
+    renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => commitments) }))
+
+    const card = await screen.findByRole('region', { name: 'Compromissos de janeiro de 2027' })
+    expect(text(card)).toContain('Total comprometido (previsão)R$ 2.100,00')
+    expect(text(card)).toContain('1 compra parcelada prevista')
+    expect(text(card)).toContain('1 despesa recorrente prevista')
+    expect(within(card).getByText('R$ 600,00')).toBeTruthy()
+    expect(within(card).getByText('R$ 1.500,00')).toBeTruthy()
+    expect(within(card).queryByText('Celular')).toBeNull()
+
+    const buttons = within(card).getAllByRole('button', { name: /Ver detalhes/ })
+    fireEvent.click(buttons[0])
+    fireEvent.click(buttons[1])
+
+    expect(within(card).getByText('Celular')).toBeTruthy()
+    expect(text(card)).toContain('5/10 pagas')
+    expect(text(card)).toContain('6ª parcela')
+    expect(within(card).getByRole('progressbar', { name: /5 de 10 parcelas pagas/ })).toBeTruthy()
+    expect(within(card).getByText('Aluguel')).toBeTruthy()
+
+    const dialogs = within(card).getAllByRole('dialog')
+    fireEvent.click(within(dialogs[0]).getByRole('button', { name: 'Fechar' }))
+    await waitFor(() => expect(within(card).getAllByRole('dialog')).toHaveLength(1))
+    expect(within(card).queryByText('Celular')).toBeNull()
+  })
+
+  it('avisa quando não há compromissos no próximo mês', async () => {
+    renderPage()
+
+    const card = await screen.findByRole('region', { name: /Compromissos de/ })
+    expect(text(card)).toContain('Nenhuma parcela prevista')
+    expect(text(card)).toContain('Nenhuma despesa fixa prevista')
+  })
+
   it('mostra o total do mês e quanto cai no mês seguinte', async () => {
     const gateway = renderPage()
     expect(await screen.findByText('2 acabam · março de 2027 cai para R$ 0,00')).toBeTruthy()
