@@ -17,7 +17,7 @@ escolheu o Recharts.
   saldo e os destaques. A animação respeita `prefers-reduced-motion`.
 - A rosca de categorias continua em SVG próprio: fatias com folga, centro com total ou com a fatia ativa e destaque
   ligado à lista de categorias.
-- O card de próximas parcelas ocupa a altura da coluna e ganhou o total e o link "Ver todas" para `/parcelas`.
+- O card de próximas parcelas ocupa a altura da coluna e ganhou o total e o link "Ver todas" para `/parcelas`. O card saiu do dashboard no ADR [0069](0069-compromissos-do-proximo-mes-fora-do-dashboard.md).
 - `TrendLine` saiu: o saldo agora é uma linha no mesmo gráfico.
 
 ## Consequências
