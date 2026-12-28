@@ -11,6 +11,8 @@ import '../couple_alerts/couple_alerts_page.dart';
 import '../mascot/mascot_page.dart';
 import '../notification_import/notification_import_page.dart';
 import '../reminders/reminders_page.dart';
+import '../shared_account/profile_cubit.dart';
+import 'salary_days_page.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({this.notificationImport, super.key});
@@ -55,6 +57,12 @@ class SettingsPage extends StatelessWidget {
               title: 'Avisos',
               onTap: () => CoupleAlertsPage.open(context),
             ),
+            if (context.watch<ProfileCubit>().state.coupleActive)
+              _SettingsTile(
+                icon: Icons.event_outlined,
+                title: 'Dias de salário',
+                onTap: () => SalaryDaysPage.open(context),
+              ),
             const _AppLockSwitch(),
             if (service != null)
               _SettingsTile(
