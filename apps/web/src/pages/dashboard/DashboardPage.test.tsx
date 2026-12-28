@@ -500,6 +500,62 @@ describe('dashboard', () => {
     expect(within(card).queryByText('Saldo')).toBeNull()
   })
 
+  const spendableSummary = summary({
+    spendable: {
+      spendableCents: 143672,
+      accountBalanceCents: 324600,
+      until: new Date(2027, 0, 14),
+      payableCents: 180928,
+      payables: [
+        { expenseId: 'e-1', description: 'Aluguel', amountCents: 110200, dueDate: new Date(2027, 0, 5) },
+        { expenseId: 'e-2', description: 'Vivo', amountCents: 5745, dueDate: new Date(2026, 11, 30) },
+      ],
+      savingsMissingCents: 0,
+      pendingReceipts: [{ id: 'i-9', description: 'Salário', amountCents: 367405, date: new Date(2026, 11, 30) }],
+    },
+  })
+
+  it('com o saldo da conta informado o card vira "Quanto posso gastar", sem o saldo previsto', async () => {
+    renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => spendableSummary) }))
+    const card = await screen.findByRole('region', { name: 'Quanto posso gastar' })
+    expect(text(card)).toContain('R$ 1.436,72')
+    expect(text(card)).toContain('até 14/01')
+    expect(within(card).queryByText(/saldo previsto/i)).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Previsão do mês' })).toBeNull()
+  })
+
+  it('os detalhes listam o que vence e deixam marcar o salário que já caiu', async () => {
+    const gateway = fakeExpensesGateway({ monthlySummary: vi.fn(async () => spendableSummary) })
+    renderPage(gateway)
+    fireEvent.click(await screen.findByRole('button', { name: 'ver detalhes' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(text(dialog)).toContain('Aluguel')
+    expect(text(dialog)).toContain('R$ 1.102,00')
+    expect(text(dialog)).toContain('R$ 3.246,00')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Já caiu' }))
+    await waitFor(() => expect(gateway.markIncomeReceived).toHaveBeenCalledWith('i-9'))
+    await waitFor(() => expect(gateway.monthlySummary).toHaveBeenCalledTimes(2))
+  })
+
+  it('sem ponto de partida o Casal é convidado a informar o saldo da conta uma única vez', async () => {
+    const gateway = fakeExpensesGateway({
+      monthlySummary: vi.fn(async () => summary({ spendableSetupPending: true })),
+      accountBalance: vi.fn(async () => ({
+        configured: false,
+        futureIncomes: [{ id: 'i-9', description: 'Salário', amountCents: 367405, date: new Date(2026, 11, 30) }],
+      })),
+    })
+    renderPage(gateway)
+    fireEvent.click(await screen.findByRole('button', { name: 'Informar o saldo da conta' }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText('Saldo da conta hoje'), { target: { value: '324600' } })
+    fireEvent.click(await within(dialog).findByRole('checkbox', { name: /Salário/ }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+    await waitFor(() =>
+      expect(gateway.startAccountBalance).toHaveBeenCalledWith({ balanceCents: 324600, receivedIncomeIds: new Set(['i-9']) }),
+    )
+  })
+
   it('mostra despesas por forma de pagamento do mês', async () => {
     const { gateway } = renderPage(fakeExpensesGateway({ monthDistribution: vi.fn(async () => distribution()) }))
     const card = await screen.findByRole('region', { name: 'Despesas por forma de pagamento' })

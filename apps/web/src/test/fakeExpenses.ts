@@ -85,6 +85,7 @@ export function summary(overrides: Partial<MonthlySummary> = {}): MonthlySummary
     nextMonthRecurring: { totalCents: 0, items: [] },
     committedCents: 0,
     transfersCents: 0,
+    spendableSetupPending: false,
     forecast: { incomeCents: 0, transfersCents: 0, spentCents: 0, upcomingInstallmentsCents: 0, upcomingFixedCents: 0, balanceCents: 0, upcomingTotalCents: 0, dailyTotals: [], shares: noShares, upcoming: [] },
     ...overrides,
   }
@@ -275,6 +276,9 @@ export function fakeExpensesGateway(overrides: Partial<ExpensesGateway> = {}) {
     repeatPreviousPlan: vi.fn<ExpensesGateway['repeatPreviousPlan']>(async () => plan()),
     deleteMonthlyPlan: vi.fn<ExpensesGateway['deleteMonthlyPlan']>(async () => undefined),
     listIncomes: vi.fn<ExpensesGateway['listIncomes']>(async () => []),
+    accountBalance: vi.fn<ExpensesGateway['accountBalance']>(async () => ({ configured: false, futureIncomes: [] })),
+    startAccountBalance: vi.fn<ExpensesGateway['startAccountBalance']>(async () => ({ configured: true, futureIncomes: [] })),
+    markIncomeReceived: vi.fn<ExpensesGateway['markIncomeReceived']>(async () => salary),
     createIncome: vi.fn<ExpensesGateway['createIncome']>(async () => salary),
     updateIncome: vi.fn<ExpensesGateway['updateIncome']>(async () => salary),
     deleteIncome: vi.fn<ExpensesGateway['deleteIncome']>(async () => undefined),

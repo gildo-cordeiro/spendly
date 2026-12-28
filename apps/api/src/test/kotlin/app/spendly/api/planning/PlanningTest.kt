@@ -44,6 +44,8 @@ class PlanningTest(
 
     @AfterEach
     fun clean() {
+        jdbc.update("delete from goal_contributions")
+        jdbc.update("delete from goals")
         jdbc.update("delete from monthly_plans")
         jdbc.update("delete from incomes")
         jdbc.update("delete from refresh_tokens")
@@ -139,6 +141,28 @@ class PlanningTest(
 
         mvc.get("/v1/plans/2026-12") { with(asUser(gildo)) }.andExpect {
             jsonPath("$.groups[*].usedCents") { value(contains(50000, 0, 0)) }
+        }
+    }
+
+    @Test
+    fun `o guardado em metas conta no grupo de poupanca do mes, descontada a retirada`() {
+        val goalBody = mvc.post("/v1/goals") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"name":"Viagem","targetCents":1000000}"""
+        }.andExpect { status { isCreated() } }.andReturn().response.contentAsString
+        val goal = json.readTree(goalBody)["goal"]["id"].asString()
+        for ((amount, date) in listOf(30000 to "2026-12-10", -5000 to "2026-12-12", 99000 to "2027-01-03")) {
+            mvc.post("/v1/goals/$goal/contributions") {
+                with(asUser(gildo))
+                contentType = MediaType.APPLICATION_JSON
+                content = """{"amountCents":$amount,"date":"$date"}"""
+            }.andExpect { status { isCreated() } }
+        }
+
+        setPlan(gildo, "2026-12", 500000, """{}""").andExpect {
+            jsonPath("$.groups[2].budgetGroup") { value("SAVINGS") }
+            jsonPath("$.groups[2].usedCents") { value(25000) }
         }
     }
 

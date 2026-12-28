@@ -426,6 +426,37 @@ class ExpenseRepository {
     ),
   );
 
+  Future<AccountBalance> accountBalance() {
+    return _auth.authorized(
+      (api, headers) => api.getAccountBalanceApi().getAccountBalance(
+        profile: _profile,
+        headers: headers,
+      ),
+    );
+  }
+
+  Future<AccountBalance> startAccountBalance(
+    StartAccountBalanceRequest request,
+  ) => _changing(
+    _auth.authorized(
+      (api, headers) => api.getAccountBalanceApi().startAccountBalance(
+        startAccountBalanceRequest: request,
+        profile: _profile,
+        headers: headers,
+      ),
+    ),
+  );
+
+  Future<Income> markIncomeReceived(String id) => _changing(
+    _auth.authorized(
+      (api, headers) => api.getIncomesApi().markIncomeReceived(
+        id: id,
+        profile: _profile,
+        headers: headers,
+      ),
+    ),
+  );
+
   Future<void> dispose() => _changes.close();
 
   Future<List<Goal>> listGoals({bool includeArchived = false}) async {

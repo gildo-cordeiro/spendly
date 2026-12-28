@@ -26,3 +26,7 @@ com os componentes do doc) e web com a visão completa.
   nunca divergiam, pois `balanceCents` e `availableBalanceCents` são receitas − despesas do mês − transferências para metas.
 - `forecast.transfersCents` já entrava no saldo, mas não nas fatias. `shares` ganha `transfersBasisPoints` (guardado em metas)
   e as fatias passam a somar a receita do mês. Retirada líquida de metas conta como receita extra e não ocupa fatia.
+
+## Atualização
+
+No perfil Casal, no mês corrente, o título do card passa a ser "Quanto posso gastar" e o saldo previsto sai da lista, para ficar um saldo só ([0068](0068-quanto-posso-gastar-ate-o-proximo-salario.md)).

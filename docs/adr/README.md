@@ -91,3 +91,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0065](0065-reserva-de-emergencia-e-transferencias-nas-metas.md) | Guardar e retirar das metas viram transferências e a meta pode ser a reserva de emergência | Aceita |
 | [0066](0066-rendimento-estimado-da-reserva-pelo-cdi.md) | Rendimento estimado da reserva pelo CDI do Banco Central e ajuste ao saldo real | Aceita |
 | [0067](0067-lancamento-mensal-do-rendimento-da-reserva.md) | Lançamento mensal automático do rendimento da reserva, com aviso e conferência com o banco | Aceita |
+| [0068](0068-quanto-posso-gastar-ate-o-proximo-salario.md) | Quanto posso gastar até o próximo salário, com saldo da conta calculado a partir de um ponto de partida | Aceita |

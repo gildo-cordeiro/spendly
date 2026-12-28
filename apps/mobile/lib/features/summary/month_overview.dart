@@ -4,6 +4,7 @@ import 'package:spendly_api/spendly_api.dart';
 import '../../app/ui/ui.dart';
 import '../../core/format/money_format.dart';
 import '../../core/format/share_format.dart';
+import 'spendable_section.dart';
 
 class BudgetOverviewCard extends StatelessWidget {
   const BudgetOverviewCard({
@@ -57,13 +58,18 @@ class BudgetOverviewCard extends StatelessWidget {
     final remaining = exceeded
         ? 'Passou ${formatBrl(-budget.balanceCents)} do teto'
         : '${formatBrl(budget.balanceCents)} restantes';
+    final spendable = summary.spendable;
     final monthBalance = summary.availableBalanceCents;
     final status = exceeded ? 'Acima do teto' : 'Controlado';
     return Semantics(
       label:
           'Teto de gastos, $status: $spent de ${formatBrl(budget.amountCents)} '
           'de teto, $used do teto, $remaining'
-          '${monthBalance == null ? '' : ', ${_monthBalanceText(monthBalance)}'}',
+          '${spendable != null
+              ? ', posso gastar ${formatBrl(spendable.spendableCents)}'
+              : monthBalance == null
+              ? ''
+              : ', ${_monthBalanceText(monthBalance)}'}',
       excludeSemantics: true,
       child: SpendlyCard(
         child: Column(
@@ -136,7 +142,13 @@ class BudgetOverviewCard extends StatelessWidget {
             ),
             const SizedBox(height: SpendlySpacing.xs),
             Text('Teto = necessidades + desejos do planejamento', style: muted),
-            if (monthBalance != null) ...[
+            if (spendable != null) ...[
+              const Divider(height: SpendlySpacing.xl),
+              SpendableSection(spendable: spendable),
+            ] else if (summary.spendableSetupPending) ...[
+              const Divider(height: SpendlySpacing.xl),
+              const SpendableSetupPrompt(),
+            ] else if (monthBalance != null) ...[
               const Divider(height: SpendlySpacing.xl),
               _MonthBalance(
                 balanceCents: monthBalance,

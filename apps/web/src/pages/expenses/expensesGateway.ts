@@ -1,4 +1,6 @@
 import {
+  type AccountBalance,
+  AccountBalanceApi,
   type Card,
   type CardInvoice,
   type CardInvoiceSummary,
@@ -26,6 +28,7 @@ import {
   type MonthlyPlan,
   type MonthlySummary,
   type PlanRequest,
+  type StartAccountBalanceRequest,
   PlansApi,
   SummariesApi,
 } from '@spendly/api-client'
@@ -48,6 +51,9 @@ export type ExpenseFilters = {
 export type ExpensesGateway = {
   listExpenses(month: string, filters: ExpenseFilters): Promise<MonthlyExpense[]>
   monthlySummary(month: string): Promise<MonthlySummary>
+  accountBalance(): Promise<AccountBalance>
+  startAccountBalance(request: StartAccountBalanceRequest): Promise<AccountBalance>
+  markIncomeReceived(id: string): Promise<Income>
   listCategories(includeArchived?: boolean, kind?: CategoryKind): Promise<Category[]>
   listCards(includeArchived?: boolean): Promise<Card[]>
   createCard(request: CardRequest): Promise<Card>
@@ -117,6 +123,13 @@ export function apiExpensesGateway(session: AuthSession, profile: Profile = 'PER
     listExpenses: (month, filters) => expenses((api) => api.listExpenses({ month, ...filters })),
     monthlySummary: (month) =>
       session.authorized((token) => new SummariesApi(configuration(token, profile)).getMonthlySummary({ month })),
+    accountBalance: () =>
+      session.authorized((token) => new AccountBalanceApi(configuration(token, profile)).getAccountBalance()),
+    startAccountBalance: (request) =>
+      session.authorized((token) =>
+        new AccountBalanceApi(configuration(token, profile)).startAccountBalance({ startAccountBalanceRequest: request }),
+      ),
+    markIncomeReceived: (id) => incomes((api) => api.markIncomeReceived({ id })),
     listCategories: (includeArchived, kind = 'EXPENSE') => categories((api) => api.listCategories({ includeArchived, kind })),
     listCards: (includeArchived) => cards((api) => api.listCards({ includeArchived })),
     createCard: (request) => cards((api) => api.createCard({ cardRequest: request })),

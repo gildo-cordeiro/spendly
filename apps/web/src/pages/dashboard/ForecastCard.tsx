@@ -8,6 +8,7 @@ import { toIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
 import { formatShare, shareWidth } from '../../lib/share'
 import { CategoryBadge } from '../categories/CategoryBadge'
+import { SpendableHeadline, SpendableSetup } from './SpendableHeadline'
 
 const shortDate = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' })
 const dayHeading = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' })
@@ -16,8 +17,9 @@ const PREVIEW_COUNT = 6
 type Slice = { label: string; cents: number; basisPoints: number; swatch: string }
 
 
-export function ForecastCard({ summary }: { summary: MonthlySummary }) {
-  const { forecast } = summary
+export function ForecastCard({ summary, onChanged }: { summary: MonthlySummary; onChanged: () => void }) {
+  const { forecast, spendable } = summary
+  const spendableMode = Boolean(spendable) || summary.spendableSetupPending
   const { shares } = forecast
   const negative = forecast.balanceCents < 0
   const transfers = forecast.transfersCents
@@ -35,23 +37,29 @@ export function ForecastCard({ summary }: { summary: MonthlySummary }) {
     basisPoints: shares.balanceBasisPoints,
     swatch: negative ? 'bg-destructive' : 'bg-success',
   }
-  const barSlices = [...slices, balanceSlice]
+  const barSlices = spendableMode ? slices : [...slices, balanceSlice]
 
   return (
-    <Card heading="Previsão do mês">
+    <Card heading={spendableMode ? 'Quanto posso gastar' : 'Previsão do mês'}>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-5">
-          <div className="flex flex-col">
-            <CountUp
-              cents={forecast.balanceCents}
-              className={cn('text-3xl font-bold tabular-nums', negative ? 'text-destructive-text' : 'text-primary')}
-            />
-            <span className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span aria-hidden="true" className={cn('size-2.5 shrink-0 rounded-full', balanceSlice.swatch)} />
-              {negative ? 'falta até o fim do mês' : 'saldo previsto para o fim do mês'} · receitas − despesas{transfers > 0 ? ' − metas' : transfers < 0 ? ' + retiradas de metas' : ''}
-            </span>
-          </div>
-          {negative && (
+          {spendable ? (
+            <SpendableHeadline spendable={spendable} onChanged={onChanged} />
+          ) : summary.spendableSetupPending ? (
+            <SpendableSetup onChanged={onChanged} />
+          ) : (
+            <div className="flex flex-col">
+              <CountUp
+                cents={forecast.balanceCents}
+                className={cn('text-3xl font-bold tabular-nums', negative ? 'text-destructive-text' : 'text-primary')}
+              />
+              <span className="flex items-center gap-2 text-sm text-muted-foreground">
+                <span aria-hidden="true" className={cn('size-2.5 shrink-0 rounded-full', balanceSlice.swatch)} />
+                {negative ? 'falta até o fim do mês' : 'saldo previsto para o fim do mês'} · receitas − despesas{transfers > 0 ? ' − metas' : transfers < 0 ? ' + retiradas de metas' : ''}
+              </span>
+            </div>
+          )}
+          {negative && !spendableMode && (
             <p role="alert" className="rounded-lg bg-destructive-soft px-3 py-2 text-sm font-semibold text-destructive-text">
               Previsto faltar {formatBrl(-forecast.balanceCents)} até o fim do mês.
             </p>
