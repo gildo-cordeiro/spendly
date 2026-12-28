@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v6
         with: { node-version: 22 }
       - uses: gradle/actions/setup-gradle@v6
-      - run: ./gradlew build -x test
+      - run: ./gradlew build
         working-directory: apps/api
       - run: |
           curl -sSfL -o dart.zip https://storage.googleapis.com/dart-archive/channels/stable/release/3.14.4/sdk/dartsdk-linux-x64-release.zip
