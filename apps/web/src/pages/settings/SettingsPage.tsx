@@ -5,12 +5,15 @@ import { useMascotGateway } from '../../mascot/mascotGateway'
 import { useDocumentTitle } from '../auth/useDocumentTitle'
 import { ErrorMessage } from '../ErrorMessage'
 import { toFailure, useApiResource } from '../expenses/useApiResource'
+import { useActiveProfile } from '../../profile/profileContext'
 import { PageHeader } from '../PageHeader'
 import { AppearanceCard } from './AppearanceCard'
 import { MascotPicker } from './MascotPicker'
+import { SalaryDaysCard } from './SalaryDaysCard'
 
 export function SettingsPage() {
   useDocumentTitle('Configurações')
+  const profile = useActiveProfile()
   const gateway = useMascotGateway()
   const resource = useApiResource<{ mascot: MascotPreference | null }>('settings:mascot', async () => ({
     mascot: await gateway.mascot(),
@@ -35,6 +38,7 @@ export function SettingsPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Configurações" description="Preferências da sua conta." />
+      {profile === 'COUPLE' && <SalaryDaysCard />}
       <AppearanceCard />
       {notice && (
         <Alert tone={notice.tone} role={notice.tone === 'error' ? 'alert' : 'status'}>
