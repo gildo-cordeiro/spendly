@@ -236,7 +236,7 @@ class SpendableTest(
 
     @Test
     fun `receita fixa de salario vira sugestao e diz se o dia ja esta em uso`() {
-        val salary = categoryOf("Salário")
+        val salary = categoryOf("Salário", "INCOME")
         mvc.post("/v1/incomes?profile=COUPLE") {
             with(asUser(gildo))
             contentType = MediaType.APPLICATION_JSON
@@ -272,8 +272,8 @@ class SpendableTest(
         }.andExpect { status { isCreated() } }
     }
 
-    private fun categoryOf(name: String): UUID {
-        val body = mvc.get("/v1/categories?profile=COUPLE") { with(asUser(gildo)) }.andReturn().response.contentAsString
+    private fun categoryOf(name: String, kind: String = "EXPENSE"): UUID {
+        val body = mvc.get("/v1/categories?profile=COUPLE&kind=$kind") { with(asUser(gildo)) }.andReturn().response.contentAsString
         return UUID.fromString(json.readTree(body).first { it["name"].asString() == name }["id"].asString())
     }
 
