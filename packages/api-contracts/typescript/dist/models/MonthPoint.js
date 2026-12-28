@@ -24,6 +24,8 @@ exports.MonthPointToJSONTyped = MonthPointToJSONTyped;
 function instanceOfMonthPoint(value) {
     if (!('expensesCents' in value) || value['expensesCents'] === undefined)
         return false;
+    if (!('goalTransfersCents' in value) || value['goalTransfersCents'] === undefined)
+        return false;
     if (!('month' in value) || value['month'] === undefined)
         return false;
     if (!('paidCents' in value) || value['paidCents'] === undefined)
@@ -40,6 +42,7 @@ function MonthPointFromJSONTyped(json, ignoreDiscriminator) {
     return {
         'balanceCents': json['balanceCents'] === undefined ? undefined : json['balanceCents'] === null ? null : json['balanceCents'],
         'expensesCents': json['expensesCents'],
+        'goalTransfersCents': json['goalTransfersCents'],
         'incomeCents': json['incomeCents'] === undefined ? undefined : json['incomeCents'] === null ? null : json['incomeCents'],
         'month': json['month'],
         'paidCents': json['paidCents'],
@@ -55,6 +58,7 @@ function MonthPointToJSONTyped(value, ignoreDiscriminator = false) {
     return {
         'balanceCents': value['balanceCents'],
         'expensesCents': value['expensesCents'],
+        'goalTransfersCents': value['goalTransfersCents'],
         'incomeCents': value['incomeCents'],
         'month': value['month'],
         'paidCents': value['paidCents'],

@@ -67,7 +67,7 @@ API. O front só exibe, ordena, filtra e valida formato.
   geradas por `packages/mascots-3d`), `MascotImage` (respira devagar, desligado com reduced motion) `mascotGateway` e `Companion` (mascote em pose de apoio: metas e telas vazias; no Casal mostra a dupla).
 - Escolha em Configurações (`pages/settings`); o `MoodCard` do dashboard mostra o humor vindo de `GET /v1/mood`.
 
-## Configurações (#401, ADR 0069)
+## Configurações (#401, ADR 0070)
 
 - `pages/settings/SettingsPage`: três abas controladas por `?aba=` (`dados`, `casal`, `preferencias`). Meus dados (`MyDataCard`: nome e senha em modal; e-mail só leitura) usa `AuthSession.updateName` e `changePassword`.
 - A aba Casal reúne `SharedAccountPage` e `SettlementPage` (títulos de seção, sem título de aba); `/conta-compartilhada` e `/acerto-de-contas` só redirecionam para `?aba=casal` (`MovedToSettings`).

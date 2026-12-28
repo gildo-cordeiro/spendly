@@ -96,63 +96,11 @@ describe('dashboard', () => {
     expect(screen.getByRole('region', { name: 'Resumo do casal' })).toBeTruthy()
   })
 
-  it('mostra os compromissos do próximo mês e abre os detalhes', async () => {
-    const commitments = summary({
-      nextMonth: '2027-01',
-      committedCents: 210000,
-      nextMonthInstallments: {
-        totalCents: 60000,
-        purchases: [
-          {
-            expenseId: 'e-3',
-            description: 'Celular',
-            category: transport,
-            amountCents: 60000,
-            dueDate: new Date(2027, 0, 10),
-            nextNumber: 6,
-            installmentCount: 10,
-            paidCount: 5,
-            remainingCount: 4,
-          },
-        ],
-      },
-      nextMonthRecurring: {
-        totalCents: 150000,
-        items: [{ id: 'r-1', description: 'Aluguel', category: food, amountCents: 150000, dueDate: new Date(2027, 0, 5) }],
-      },
-    })
-    renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => commitments) }))
-
-    const card = await screen.findByRole('region', { name: 'Compromissos de janeiro de 2027' })
-    expect(text(card)).toContain('Total comprometido (previsão)R$ 2.100,00')
-    expect(text(card)).toContain('1 compra parcelada prevista')
-    expect(text(card)).toContain('1 despesa recorrente prevista')
-    expect(within(card).getByText('R$ 600,00')).toBeTruthy()
-    expect(within(card).getByText('R$ 1.500,00')).toBeTruthy()
-    expect(within(card).queryByText('Celular')).toBeNull()
-
-    const buttons = within(card).getAllByRole('button', { name: /Ver detalhes/ })
-    fireEvent.click(buttons[0])
-    fireEvent.click(buttons[1])
-
-    expect(within(card).getByText('Celular')).toBeTruthy()
-    expect(text(card)).toContain('5/10 pagas')
-    expect(text(card)).toContain('6ª parcela')
-    expect(within(card).getByRole('progressbar', { name: /5 de 10 parcelas pagas/ })).toBeTruthy()
-    expect(within(card).getByText('Aluguel')).toBeTruthy()
-
-    const dialogs = within(card).getAllByRole('dialog')
-    fireEvent.click(within(dialogs[0]).getByRole('button', { name: 'Fechar' }))
-    await waitFor(() => expect(within(card).getAllByRole('dialog')).toHaveLength(1))
-    expect(within(card).queryByText('Celular')).toBeNull()
-  })
-
-  it('avisa quando não há compromissos no próximo mês', async () => {
-    renderPage()
-
-    const card = await screen.findByRole('region', { name: /Compromissos de/ })
-    expect(text(card)).toContain('Nenhuma parcela prevista')
-    expect(text(card)).toContain('Nenhuma despesa fixa prevista')
+  it('não mistura compromissos de outros meses no dashboard', async () => {
+    renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => filledSummary) }))
+    await screen.findByRole('region', { name: 'Despesas por categoria' })
+    expect(screen.queryByRole('region', { name: /Compromissos de/ })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Próximas parcelas' })).toBeNull()
   })
 
   it('destaca só os grupos do 50/30/20 perto do limite ou estourados', async () => {
@@ -413,14 +361,6 @@ describe('dashboard', () => {
       'R$ 0,000%',
       'R$ 0,000%',
     ])
-
-    const upcoming = screen.getByRole('region', { name: 'Próximas parcelas' })
-    const link = within(upcoming).getByRole('link', { name: /Vence em/ })
-    expect(within(upcoming).getByRole('link', { name: 'Ver todas' }).getAttribute('href')).toBe('/parcelas')
-    expect(text(link)).toContain('Vence em 20 de janeiro de 2027')
-    expect(text(link)).toContain('Parcela 4 de 10 · Transporte')
-    expect(text(link)).toContain('R$ 300,00')
-    expect(link.getAttribute('href')).toBe('/planilha?mes=2027-01')
   })
 
   it('o resumo do mês do dashboard não repete o saldo, que fica na previsão', async () => {
@@ -445,7 +385,6 @@ describe('dashboard', () => {
       '/planilha?mes=2027-02',
     )
     expect(screen.getByText('Sem despesas para distribuir neste mês.')).toBeTruthy()
-    expect(screen.getByText('Nenhuma parcela pendente nos próximos meses.')).toBeTruthy()
   })
 
   it('mostra o erro e tenta de novo', async () => {
@@ -488,6 +427,23 @@ describe('dashboard', () => {
 
     await chooseOption(within(card).getByLabelText('Período'), '12')
     await waitFor(() => expect(gateway.monthlyHistory).toHaveBeenLastCalledWith('2026-01', '2026-12'))
+  })
+
+  it('mostra o que foi guardado ou retirado das metas e corta os meses vazios do começo', async () => {
+    const points = [
+      monthPoint({ month: '2026-09', expensesCents: 0, paidCents: 0, incomeCents: 0, goalTransfersCents: 627324, balanceCents: -627324 }),
+      monthPoint({ month: '2026-11', expensesCents: 876757, incomeCents: 847257, goalTransfersCents: -200001, balanceCents: 170501 }),
+      monthPoint({ month: '2026-12', expensesCents: 1025454, incomeCents: 1277243, goalTransfersCents: 189059, balanceCents: 62730 }),
+    ]
+    renderPage(fakeExpensesGateway({ monthlyHistory: vi.fn(async () => points) }))
+    const card = await screen.findByRole('region', { name: 'Receitas e despesas' })
+    const comparison = await within(card).findByRole('region', { name: 'Comparação com o mês anterior' })
+    expect(within(comparison).getByText('Guardado nas metas')).toBeTruthy()
+    expect(within(comparison).getByText('Retirado das metas')).toBeTruthy()
+    expect(within(card).getByRole('img').getAttribute('aria-label')).not.toMatch(/setembro/i)
+    fireEvent.click(within(card).getByRole('button', { name: /Consultar histórico mês a mês/ }))
+    expect(within(card).getByText('Setembro de 2026')).toBeTruthy()
+    expect(within(card).queryByText(/o filtro acima não se aplica/)).toBeNull()
   })
 
   it('sem receitas no histórico esconde a série e as colunas de receita', async () => {
