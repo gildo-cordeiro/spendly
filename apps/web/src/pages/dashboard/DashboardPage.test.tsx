@@ -205,26 +205,38 @@ describe('dashboard', () => {
 
   const overBudget = { amountCents: 400000, balanceCents: -50000, usedBasisPoints: 11250 }
 
-  it('mostra o saldo negativo do mês no card do teto', async () => {
-    const gateway = fakeExpensesGateway({ monthlySummary: vi.fn(async () => summary({ budget: overBudget, availableBalanceCents: -29500 })) })
-    renderPage(gateway)
-    const card = await screen.findByRole('region', { name: 'Teto de gastos' })
-    expect(text(card)).toContain('−R$ 295,00')
-    expect(text(card)).toContain('Faltaram R$ 295,00 para fechar o mês')
-  })
-
-  it('mostra o saldo positivo do mês no card do teto', async () => {
+  it('mostra o saldo só na previsão, não no card do teto', async () => {
     const budget = { ...overBudget, balanceCents: 100000, usedBasisPoints: 6000 }
     renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => summary({ budget, availableBalanceCents: 85000 })) }))
     const card = await screen.findByRole('region', { name: 'Teto de gastos' })
-    expect(text(card)).toContain('Sobraram R$ 850,00 no mês')
     expect(text(card)).toContain('restantes do teto')
+    expect(text(card)).not.toContain('Saldo do mês')
+    expect(text(card)).not.toContain('Sobraram')
   })
 
-  it('não mostra o saldo do mês no card do teto sem esse valor', async () => {
-    renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => summary({ budget: overBudget, availableBalanceCents: null })) }))
-    const card = await screen.findByRole('region', { name: 'Teto de gastos' })
-    expect(text(card)).not.toContain('Saldo do mês')
+  it('mostra o guardado em metas na previsão, e as fatias fecham com a receita', async () => {
+    const saved = summary({
+      forecast: {
+        incomeCents: 100000,
+        transfersCents: 30000,
+        spentCents: 50000,
+        upcomingInstallmentsCents: 0,
+        upcomingFixedCents: 10000,
+        balanceCents: 10000,
+        upcomingTotalCents: 10000,
+        dailyTotals: [],
+        shares: { spentBasisPoints: 5000, upcomingInstallmentsBasisPoints: 0, upcomingFixedBasisPoints: 1000, transfersBasisPoints: 3000, balanceBasisPoints: 1000 },
+        upcoming: [],
+      },
+    })
+    renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => saved) }))
+    const card = await screen.findByRole('region', { name: 'Previsão do mês' })
+    expect(text(card)).toContain('Guardado em metas')
+    expect(text(card)).toContain('R$ 300,00')
+    expect(text(card)).toContain('30%')
+    expect(text(card)).toContain('receitas − despesas − metas')
+    expect(within(card).getAllByText('R$ 100,00').length).toBeGreaterThan(0)
+    expect(within(card).getAllByText(/saldo previsto/i)).toHaveLength(1)
   })
 
   it('mostra a previsão do saldo do fim do mês, com o que ainda vence e o aviso de falta', async () => {
@@ -238,7 +250,7 @@ describe('dashboard', () => {
         balanceCents: -10000,
         upcomingTotalCents: 10000,
         dailyTotals: [{ date: new Date(2026, 11, 28), totalCents: 10000 }],
-        shares: { spentBasisPoints: 6667, upcomingInstallmentsBasisPoints: 1667, upcomingFixedBasisPoints: 833, balanceBasisPoints: 833 },
+        shares: { spentBasisPoints: 6667, upcomingInstallmentsBasisPoints: 1667, upcomingFixedBasisPoints: 833, transfersBasisPoints: 0, balanceBasisPoints: 833 },
         upcoming: [
           {
             expenseId: 'e1',
@@ -289,7 +301,7 @@ describe('dashboard', () => {
           { date: new Date(2026, 11, 25), totalCents: 1000 },
           { date: new Date(2026, 11, 26), totalCents: 1000 },
         ],
-        shares: { spentBasisPoints: 0, upcomingInstallmentsBasisPoints: 800, upcomingFixedBasisPoints: 0, balanceBasisPoints: 9200 },
+        shares: { spentBasisPoints: 0, upcomingInstallmentsBasisPoints: 800, upcomingFixedBasisPoints: 0, transfersBasisPoints: 0, balanceBasisPoints: 9200 },
         upcoming: [item(1, 20), item(2, 20), item(3, 21), item(4, 22), item(5, 23), item(6, 24), item(7, 25), item(8, 26)],
       },
     })
@@ -313,7 +325,7 @@ describe('dashboard', () => {
         balanceCents: 60000,
         upcomingTotalCents: 0,
         dailyTotals: [],
-        shares: { spentBasisPoints: 4000, upcomingInstallmentsBasisPoints: 0, upcomingFixedBasisPoints: 0, balanceBasisPoints: 6000 },
+        shares: { spentBasisPoints: 4000, upcomingInstallmentsBasisPoints: 0, upcomingFixedBasisPoints: 0, transfersBasisPoints: 0, balanceBasisPoints: 6000 },
         upcoming: [],
       },
     })

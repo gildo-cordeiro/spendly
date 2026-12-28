@@ -66,11 +66,13 @@ data class MonthEndForecast(
             .sortedBy { it.date }
 
     // Participação de cada parte no total considerado: a receita, ou a soma das partes se o mês fechar no negativo.
+    // Retirada de meta (transferência negativa) entra como receita extra, então não ocupa fatia.
     val shares: ForecastShares
         get() {
-            val (spent, installments, fixed, balance) =
-                BasisPoints.distribute(listOf(spentCents, upcomingInstallmentsCents, upcomingFixedCents, abs(balanceCents)))
-            return ForecastShares(spent, installments, fixed, balance)
+            val (spent, installments, fixed, transfers, balance) = BasisPoints.distribute(
+                listOf(spentCents, upcomingInstallmentsCents, upcomingFixedCents, transfersCents.coerceAtLeast(0), abs(balanceCents)),
+            )
+            return ForecastShares(spent, installments, fixed, transfers, balance)
         }
 }
 
@@ -80,6 +82,7 @@ data class ForecastShares(
     val spentBasisPoints: Int,
     val upcomingInstallmentsBasisPoints: Int,
     val upcomingFixedBasisPoints: Int,
+    val transfersBasisPoints: Int,
     val balanceBasisPoints: Int,
 )
 

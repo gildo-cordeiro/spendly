@@ -24,7 +24,6 @@ export function BudgetOverviewCard({ summary }: { summary: MonthlySummary }) {
     )
   }
   const exceeded = budget.balanceCents < 0
-  const monthBalance = summary.availableBalanceCents
   return (
     <Card heading="Teto de gastos">
       <div className="flex flex-col gap-3">
@@ -62,31 +61,8 @@ export function BudgetOverviewCard({ summary }: { summary: MonthlySummary }) {
           </span>
         </div>
         <p className="text-xs text-muted-foreground">Teto = necessidades + desejos do planejamento</p>
-        {monthBalance != null && <MonthBalance balanceCents={monthBalance} transfersCents={summary.transfersCents} />}
       </div>
     </Card>
-  )
-}
-
-function MonthBalance({ balanceCents, transfersCents }: { balanceCents: number; transfersCents: number }) {
-  const negative = balanceCents < 0
-  return (
-    <div className="mt-1 flex items-center justify-between gap-3 border-t border-border pt-3">
-      <div className="flex flex-col">
-        <span className="text-sm font-medium">Saldo do mês</span>
-        <span className="text-xs text-muted-foreground">
-          {transfersCents === 0
-            ? 'receitas − despesas'
-            : `receitas − despesas ${transfersCents > 0 ? '−' : '+'} ${formatBrl(Math.abs(transfersCents))} ${transfersCents > 0 ? 'guardados' : 'retirados'} em metas`}
-        </span>
-        <span className="mt-1 text-xs text-muted-foreground">
-          {negative ? `Faltaram ${formatBrl(-balanceCents)} para fechar o mês` : `Sobraram ${formatBrl(balanceCents)} no mês`}
-        </span>
-      </div>
-      <span className={cn('text-2xl font-bold tabular-nums', negative ? 'text-destructive-text' : 'text-success-text')}>
-        {negative ? `−${formatBrl(-balanceCents)}` : `+${formatBrl(balanceCents)}`}
-      </span>
-    </div>
   )
 }
 

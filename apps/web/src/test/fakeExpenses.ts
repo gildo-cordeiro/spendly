@@ -67,7 +67,7 @@ export const tvInstallments = expense({
   registeredBy: { id: 'u-2', name: 'Ana' },
 })
 
-const noShares = { spentBasisPoints: 0, upcomingInstallmentsBasisPoints: 0, upcomingFixedBasisPoints: 0, balanceBasisPoints: 0 }
+const noShares = { spentBasisPoints: 0, upcomingInstallmentsBasisPoints: 0, upcomingFixedBasisPoints: 0, transfersBasisPoints: 0, balanceBasisPoints: 0 }
 
 export function summary(overrides: Partial<MonthlySummary> = {}): MonthlySummary {
   return {

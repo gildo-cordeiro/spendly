@@ -15,16 +15,28 @@ const PREVIEW_COUNT = 6
 
 type Slice = { label: string; cents: number; basisPoints: number; swatch: string }
 
+const BALANCE_SWATCH = { positive: 'bg-success', negative: 'bg-destructive' }
+
 export function ForecastCard({ summary }: { summary: MonthlySummary }) {
   const { forecast } = summary
   const { shares } = forecast
   const negative = forecast.balanceCents < 0
+  const transfers = forecast.transfersCents
   const slices: Slice[] = [
     { label: 'Já gasto', cents: forecast.spentCents, basisPoints: shares.spentBasisPoints, swatch: 'bg-primary' },
     { label: 'Compras e parcelas a vencer', cents: forecast.upcomingInstallmentsCents, basisPoints: shares.upcomingInstallmentsBasisPoints, swatch: 'bg-[var(--mascot-blue)]' },
     { label: 'Fixas a vencer', cents: forecast.upcomingFixedCents, basisPoints: shares.upcomingFixedBasisPoints, swatch: 'bg-warning' },
-    { label: negative ? 'Falta' : 'Saldo previsto', cents: Math.abs(forecast.balanceCents), basisPoints: shares.balanceBasisPoints, swatch: negative ? 'bg-destructive' : 'bg-success' },
+    ...(transfers > 0
+      ? [{ label: 'Guardado em metas', cents: transfers, basisPoints: shares.transfersBasisPoints, swatch: 'bg-secondary-foreground' }]
+      : []),
   ]
+  const balanceSlice: Slice = {
+    label: negative ? 'Falta' : 'Saldo previsto',
+    cents: Math.abs(forecast.balanceCents),
+    basisPoints: shares.balanceBasisPoints,
+    swatch: negative ? BALANCE_SWATCH.negative : BALANCE_SWATCH.positive,
+  }
+  const barSlices = [...slices, balanceSlice]
 
   return (
     <Card heading="Previsão do mês">
@@ -35,7 +47,10 @@ export function ForecastCard({ summary }: { summary: MonthlySummary }) {
               cents={forecast.balanceCents}
               className={cn('text-3xl font-bold tabular-nums', negative ? 'text-destructive-text' : 'text-primary')}
             />
-            <span className="text-sm text-muted-foreground">saldo previsto para o fim do mês</span>
+            <span className="flex items-center gap-2 text-sm text-muted-foreground">
+              <span aria-hidden="true" className={cn('size-2.5 shrink-0 rounded-full', balanceSlice.swatch)} />
+              {negative ? 'falta até o fim do mês' : 'saldo previsto para o fim do mês'} · receitas − despesas{transfers > 0 ? ' − metas' : ''}
+            </span>
           </div>
           {negative && (
             <p role="alert" className="rounded-lg bg-destructive-soft px-3 py-2 text-sm font-semibold text-destructive-text">
@@ -49,10 +64,10 @@ export function ForecastCard({ summary }: { summary: MonthlySummary }) {
             </div>
             <div
               role="img"
-              aria-label={`Para onde vai a receita do mês: ${slices.map((slice) => `${slice.label} ${formatBrl(slice.cents)}`).join(', ')}`}
+              aria-label={`Para onde vai a receita do mês: ${barSlices.map((slice) => `${slice.label} ${formatBrl(slice.cents)}`).join(', ')}`}
               className="flex h-3.5 gap-0.5 overflow-hidden rounded-full bg-muted"
             >
-              {slices
+              {barSlices
                 .filter((slice) => slice.cents > 0)
                 .map((slice) => (
                   <span key={slice.label} className={cn('h-full first:rounded-l-full last:rounded-r-full', slice.swatch)} style={{ width: shareWidth(slice.basisPoints) }} />
