@@ -243,6 +243,43 @@ class GoalTest(
     }
 
     @Test
+    fun `previsao do mes mostra o guardado em metas e fecha com a receita`() {
+        mvc.post("/v1/incomes") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"description": "Salário", "amountCents": 100000, "date": "2026-12-05"}"""
+        }.andExpect { status { isCreated() } }
+        val id = createGoal(gildo, "Viagem", 100000, null)
+        contribute(gildo, id, 30000, "2026-12-05")
+
+        mvc.get("/v1/summaries/2026-12") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.forecast.transfersCents") { value(30000) }
+            jsonPath("$.forecast.balanceCents") { value(70000) }
+            jsonPath("$.forecast.shares.transfersBasisPoints") { value(3000) }
+            jsonPath("$.forecast.shares.balanceBasisPoints") { value(7000) }
+        }
+    }
+
+    @Test
+    fun `retirada liquida de meta nao ocupa fatia na previsao e soma ao saldo`() {
+        mvc.post("/v1/incomes") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"description": "Salário", "amountCents": 100000, "date": "2026-12-05"}"""
+        }.andExpect { status { isCreated() } }
+        val id = createGoal(gildo, "Viagem", 100000, null)
+        contribute(gildo, id, 30000, "2026-11-05")
+        withdraw(gildo, id, 10000, "2026-12-10", null)
+
+        mvc.get("/v1/summaries/2026-12") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.forecast.transfersCents") { value(-10000) }
+            jsonPath("$.forecast.balanceCents") { value(110000) }
+            jsonPath("$.forecast.shares.transfersBasisPoints") { value(0) }
+            jsonPath("$.forecast.shares.balanceBasisPoints") { value(10000) }
+        }
+    }
+
+    @Test
     fun `aportes antigos nao mexem no saldo do mes`() {
         val id = createGoal(gildo, "Viagem", 100000, null)
         contribute(gildo, id, 30000, "2026-12-05")

@@ -24,6 +24,10 @@ export interface ForecastShares {
      */
     spentBasisPoints: number;
     /**
+     * Guardado em metas no mês; zero quando houve retirada líquida
+     */
+    transfersBasisPoints: number;
+    /**
      *
      */
     upcomingFixedBasisPoints: number;

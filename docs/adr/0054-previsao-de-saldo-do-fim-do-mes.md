@@ -19,3 +19,10 @@ com os componentes do doc) e web com a visão completa.
 - Conta só o que já está lançado: compras novas ainda vão reduzir o saldo. Não projeta média de gastos.
 - Sem migração: tudo sai das parcelas e receitas existentes. As fixas do mês já viram parcelas pela geração do
   ADR 0038.
+
+## Atualização (2026-12-28)
+
+- O saldo previsto é o único saldo do dashboard da web: o "Saldo do mês" saiu do card "Teto de gastos". Os dois valores
+  nunca divergiam, pois `balanceCents` e `availableBalanceCents` são receitas − despesas do mês − transferências para metas.
+- `forecast.transfersCents` já entrava no saldo, mas não nas fatias. `shares` ganha `transfersBasisPoints` (guardado em metas)
+  e as fatias passam a somar a receita do mês. Retirada líquida de metas conta como receita extra e não ocupa fatia.

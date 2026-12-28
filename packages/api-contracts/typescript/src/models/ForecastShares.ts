@@ -28,6 +28,10 @@ export interface ForecastShares {
      */
     spentBasisPoints: number;
     /**
+     * Guardado em metas no mês; zero quando houve retirada líquida
+     */
+    transfersBasisPoints: number;
+    /**
      * 
      */
     upcomingFixedBasisPoints: number;
@@ -43,6 +47,7 @@ export interface ForecastShares {
 export function instanceOfForecastShares(value: object): value is ForecastShares {
     if (!('balanceBasisPoints' in value) || value['balanceBasisPoints'] === undefined) return false;
     if (!('spentBasisPoints' in value) || value['spentBasisPoints'] === undefined) return false;
+    if (!('transfersBasisPoints' in value) || value['transfersBasisPoints'] === undefined) return false;
     if (!('upcomingFixedBasisPoints' in value) || value['upcomingFixedBasisPoints'] === undefined) return false;
     if (!('upcomingInstallmentsBasisPoints' in value) || value['upcomingInstallmentsBasisPoints'] === undefined) return false;
     return true;
@@ -60,6 +65,7 @@ export function ForecastSharesFromJSONTyped(json: any, ignoreDiscriminator: bool
         
         'balanceBasisPoints': json['balanceBasisPoints'],
         'spentBasisPoints': json['spentBasisPoints'],
+        'transfersBasisPoints': json['transfersBasisPoints'],
         'upcomingFixedBasisPoints': json['upcomingFixedBasisPoints'],
         'upcomingInstallmentsBasisPoints': json['upcomingInstallmentsBasisPoints'],
     };
@@ -78,6 +84,7 @@ export function ForecastSharesToJSONTyped(value?: ForecastShares | null, ignoreD
         
         'balanceBasisPoints': value['balanceBasisPoints'],
         'spentBasisPoints': value['spentBasisPoints'],
+        'transfersBasisPoints': value['transfersBasisPoints'],
         'upcomingFixedBasisPoints': value['upcomingFixedBasisPoints'],
         'upcomingInstallmentsBasisPoints': value['upcomingInstallmentsBasisPoints'],
     };

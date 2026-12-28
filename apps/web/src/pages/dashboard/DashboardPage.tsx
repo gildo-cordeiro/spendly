@@ -76,7 +76,7 @@ export function DashboardPage() {
           <MoodCard month={month} />
           <CommitmentsSection summary={data} />
           <Card heading={profile === 'COUPLE' ? 'Resumo do casal' : 'Resumo do mês'}>
-            <MonthTotals totals={data} />
+            <MonthTotals totals={data} showBalance={false} />
           </Card>
           {profile === 'COUPLE' && <RegistrantsCard registrants={data.byRegistrant} />}
           <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">

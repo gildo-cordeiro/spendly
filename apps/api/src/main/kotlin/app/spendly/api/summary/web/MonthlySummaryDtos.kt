@@ -138,6 +138,7 @@ data class MonthlySummaryResponse(
                         spentBasisPoints = it.spentBasisPoints,
                         upcomingInstallmentsBasisPoints = it.upcomingInstallmentsBasisPoints,
                         upcomingFixedBasisPoints = it.upcomingFixedBasisPoints,
+                        transfersBasisPoints = it.transfersBasisPoints,
                         balanceBasisPoints = it.balanceBasisPoints,
                     )
                 },
@@ -258,6 +259,7 @@ data class ForecastSharesResponse(
     val spentBasisPoints: Int,
     val upcomingInstallmentsBasisPoints: Int,
     val upcomingFixedBasisPoints: Int,
+    @field:Schema(description = "Guardado em metas no mês; zero quando houve retirada líquida") val transfersBasisPoints: Int,
     @field:Schema(description = "Saldo previsto, ou o quanto falta se for negativo") val balanceBasisPoints: Int,
 )
 

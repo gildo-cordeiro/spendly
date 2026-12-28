@@ -66,6 +66,7 @@ void main() {
                 'spentBasisPoints': 6667,
                 'upcomingInstallmentsBasisPoints': 1667,
                 'upcomingFixedBasisPoints': 833,
+                'transfersBasisPoints': 0,
                 'balanceBasisPoints': 833,
               },
               'upcoming': [
