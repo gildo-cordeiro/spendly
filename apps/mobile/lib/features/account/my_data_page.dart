@@ -186,7 +186,6 @@ class _NameSheetState extends State<_NameSheet> {
               validator: AuthValidators.name,
               errorText: state.fieldErrors['name'],
               enabled: !state.submitting,
-              maxLength: 100,
               textInputAction: TextInputAction.done,
               autofillHints: const [AutofillHints.name],
               onFieldSubmitted: (_) => _submit(),

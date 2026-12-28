@@ -182,7 +182,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             onOpenSettings: () => SettingsPage.open(
               context,
               onOpenSharedAccount: () {
-                if (profile.account == null) {
+                if (context.read<ProfileCubit>().state.account == null) {
                   Navigator.of(context).popUntil((route) => route.isFirst);
                 }
                 _openSharedAccount();

@@ -1,5 +1,5 @@
 import type { MascotPreference } from '@spendly/api-client'
-import { useState } from 'react'
+import { type KeyboardEvent, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Alert, Card } from '../../components/ui'
 import { cn } from '../../lib/cn'
@@ -96,11 +96,25 @@ export function SettingsPage() {
     setParams(next, { replace: true })
   }
 
+  function moveWithKeys(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const last = tabs.length - 1
+    const target =
+      event.key === 'ArrowRight' ? (index + 1) % tabs.length
+      : event.key === 'ArrowLeft' ? (index + last) % tabs.length
+      : event.key === 'Home' ? 0
+      : event.key === 'End' ? last
+      : undefined
+    if (target === undefined) return
+    event.preventDefault()
+    select(tabs[target].key)
+    document.getElementById(`aba-${tabs[target].key}`)?.focus()
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Configurações" description="Sua conta, o casal e as preferências do app." />
       <div role="tablist" aria-label="Seções de Configurações" className="flex gap-1 border-b border-border">
-        {tabs.map(({ key, label }) => (
+        {tabs.map(({ key, label }, index) => (
           <button
             key={key}
             type="button"
@@ -108,6 +122,8 @@ export function SettingsPage() {
             id={`aba-${key}`}
             aria-selected={tab === key}
             aria-controls={`painel-${key}`}
+            tabIndex={tab === key ? 0 : -1}
+            onKeyDown={(event) => moveWithKeys(event, index)}
             onClick={() => select(key)}
             className={cn(
               '-mb-px border-b-2 px-4 py-2.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
@@ -118,7 +134,7 @@ export function SettingsPage() {
           </button>
         ))}
       </div>
-      <div role="tabpanel" id={`painel-${tab}`} aria-labelledby={`aba-${tab}`} className={cn(tab !== 'casal' && 'max-w-3xl')}>
+      <div role="tabpanel" id={`painel-${tab}`} aria-labelledby={`aba-${tab}`} tabIndex={0} className={cn(tab !== 'casal' && 'max-w-3xl')}>
         {tab === 'dados' && <MyDataCard />}
         {tab === 'casal' && <CoupleTab />}
         {tab === 'preferencias' && <PreferencesTab />}

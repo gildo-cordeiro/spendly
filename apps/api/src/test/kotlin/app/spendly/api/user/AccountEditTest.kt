@@ -106,6 +106,27 @@ class AccountEditTest(
     }
 
     @Test
+    fun `refresh token de outro aparelho deixa de valer depois da troca`() {
+        val other = json.readTree(
+            login("gildo@example.com", PASSWORD).andReturn().response.contentAsString,
+        )["refreshToken"].asString()
+
+        changePassword(PASSWORD, "outra-senha-456").andExpect { status { isNoContent() } }
+
+        mvc.post("/v1/auth/refresh") {
+            contentType = MediaType.APPLICATION_JSON
+            content = ${'"'}${'"'}${'"'}{"refreshToken": "${'$'}other"}${'"'}${'"'}${'"'}
+        }.andExpect { status { isUnauthorized() } }
+    }
+
+    @Test
+    fun `erros repetidos na senha atual bloqueiam novas tentativas`() {
+        repeat(5) { changePassword("senha-errada-000", "outra-senha-456") }
+
+        changePassword(PASSWORD, "outra-senha-456").andExpect { status { isTooManyRequests() } }
+    }
+
+    @Test
     fun `exige autenticacao`() {
         mvc.patch("/v1/account") {
             contentType = MediaType.APPLICATION_JSON

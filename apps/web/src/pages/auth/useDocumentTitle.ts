@@ -1,8 +1,7 @@
 import { useEffect } from 'react'
 
-/** Sem título (telas embutidas em outra página), não mexe no título da aba. */
-export function useDocumentTitle(title: string | undefined) {
+export function useDocumentTitle(title: string) {
   useEffect(() => {
-    if (title) document.title = `${title} · Spendly`
+    document.title = `${title} · Spendly`
   }, [title])
 }

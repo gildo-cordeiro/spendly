@@ -128,6 +128,8 @@ class _SectionTitle extends StatelessWidget {
       ),
       child: Semantics(
         header: true,
+        label: title,
+        excludeSemantics: true,
         child: Text(
           title.toUpperCase(),
           style: Theme.of(context).textTheme.labelMedium?.copyWith(

@@ -94,6 +94,27 @@ void main() {
     expect(find.text('Trocar senha'), findsOneWidget);
   });
 
+  testWidgets('troca a senha, fecha a folha e avisa', (tester) async {
+    api.on(passwordRoute, (_) => (204, null));
+    await pumpPage(tester);
+
+    await tester.tap(find.text('Senha'));
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'atual-123');
+    await tester.enterText(fields.at(1), 'nova-senha-1');
+    await tester.enterText(fields.at(2), 'nova-senha-1');
+    await tester.tap(find.text('Salvar senha'));
+    await tester.pumpAndSettle();
+
+    expect(api.requestsTo(passwordRoute).single.data, {
+      'currentPassword': 'atual-123',
+      'newPassword': 'nova-senha-1',
+    });
+    expect(find.text('Senha trocada.'), findsOneWidget);
+    expect(find.text('Trocar senha'), findsNothing);
+  });
+
   testWidgets('não envia quando a confirmação é diferente', (tester) async {
     await pumpPage(tester);
 

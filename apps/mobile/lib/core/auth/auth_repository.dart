@@ -133,12 +133,16 @@ class AuthRepository {
   }
 
   Future<void> updateName(String name) async {
+    final generation = _generation;
     final user = await authorized(
       (api, headers) => api.getAccountApi().updateAccount(
         updateAccountRequest: UpdateAccountRequest((b) => b..name = name),
         headers: headers,
       ),
     );
+    if (generation != _generation) {
+      throw const UnauthorizedFailure();
+    }
     _userChanges.add(user);
   }
 

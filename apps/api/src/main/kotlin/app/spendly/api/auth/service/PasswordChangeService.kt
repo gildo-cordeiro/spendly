@@ -23,12 +23,13 @@ class PasswordChangeService internal constructor(
     @Transactional(noRollbackFor = [ApiException::class])
     fun change(userId: UUID, currentSessionId: UUID?, currentPassword: String, newPassword: String) {
         val user = users.findByIdOrNull(userId) ?: throw ApiException(ErrorCode.UNAUTHORIZED)
-        throttle.ensureAllowed(user.email)
+        val throttleKey = "troca-de-senha:${user.email}"
+        throttle.ensureAllowed(throttleKey)
         if (!currentPassword.fitsBcrypt() || !passwordEncoder.matches(currentPassword, user.passwordHash)) {
-            throttle.recordFailure(user.email)
+            throttle.recordFailure(throttleKey)
             throw ApiException(ErrorCode.INVALID_CURRENT_PASSWORD)
         }
-        throttle.clear(user.email)
+        throttle.clear(throttleKey)
         val now = Instant.now()
         user.changePasswordHash(checkNotNull(passwordEncoder.encode(newPassword)), now)
         if (currentSessionId == null) sessions.revokeAllByUserId(user.id, now)
