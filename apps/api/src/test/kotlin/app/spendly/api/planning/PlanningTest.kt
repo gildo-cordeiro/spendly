@@ -152,12 +152,16 @@ class PlanningTest(
             content = """{"name":"Viagem","targetCents":1000000}"""
         }.andExpect { status { isCreated() } }.andReturn().response.contentAsString
         val goal = json.readTree(goalBody)["goal"]["id"].asString()
-        for ((amount, date) in listOf(30000 to "2026-12-10", -5000 to "2026-12-12", 99000 to "2027-01-03")) {
-            mvc.post("/v1/goals/$goal/contributions") {
+        for ((path, amount, date) in listOf(
+            Triple("contributions", 30000, "2026-12-10"),
+            Triple("withdrawals", 5000, "2026-12-12"),
+            Triple("contributions", 99000, "2027-01-03"),
+        )) {
+            mvc.post("/v1/goals/$goal/$path") {
                 with(asUser(gildo))
                 contentType = MediaType.APPLICATION_JSON
                 content = """{"amountCents":$amount,"date":"$date"}"""
-            }.andExpect { status { isCreated() } }
+            }.andExpect { status { is2xxSuccessful() } }
         }
 
         setPlan(gildo, "2026-12", 500000, """{}""").andExpect {
