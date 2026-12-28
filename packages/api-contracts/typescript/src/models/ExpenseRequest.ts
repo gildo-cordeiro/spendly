@@ -56,6 +56,10 @@ export interface ExpenseRequest {
      */
     note?: string;
     /**
+     * Só na criação: se a despesa já foi paga. Ausente: entra paga com Pix, débito, dinheiro ou outros e fica pendente no crédito e em despesa fixa. Parcelas com vencimento futuro ficam pendentes. No crédito, verdadeiro dá VALIDATION_FAILED, porque quem paga é a fatura. Ignorado na alteração.
+     */
+    paid?: boolean;
+    /**
      * Quem pagou a despesa, para o acerto de contas do casal. Só vale no perfil Casal e precisa ser um dos dois integrantes (INVALID_PAYER). Ausente: na criação é quem registra e na alteração mantém o atual.
      */
     paidBy?: string;
@@ -141,6 +145,7 @@ export function ExpenseRequestFromJSONTyped(json: any, ignoreDiscriminator: bool
         'firstInstallmentNumber': json['firstInstallmentNumber'] == null ? undefined : json['firstInstallmentNumber'],
         'installmentCount': json['installmentCount'],
         'note': json['note'] == null ? undefined : json['note'],
+        'paid': json['paid'] == null ? undefined : json['paid'],
         'paidBy': json['paidBy'] == null ? undefined : json['paidBy'],
         'paymentMethod': json['paymentMethod'],
         'recurring': json['recurring'] == null ? undefined : json['recurring'],
@@ -169,6 +174,7 @@ export function ExpenseRequestToJSONTyped(value?: ExpenseRequest | null, ignoreD
         'firstInstallmentNumber': value['firstInstallmentNumber'],
         'installmentCount': value['installmentCount'],
         'note': value['note'],
+        'paid': value['paid'],
         'paidBy': value['paidBy'],
         'paymentMethod': value['paymentMethod'],
         'recurring': value['recurring'],

@@ -183,6 +183,28 @@ describe('planilha de despesas', () => {
     await waitFor(() => expect(gateway.createExpense).toHaveBeenCalledWith(expect.objectContaining({ note: 'Feira do mês' })))
   })
 
+  it('mostra Já paguei ligado no Pix de data passada, deixa desmarcar e esconde no crédito', async () => {
+    const gateway = renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Nova despesa' }))
+    const form = await screen.findByRole('form', { name: 'Nova despesa' })
+    fireEvent.change(within(form).getByLabelText('Descrição'), { target: { value: 'Gás' } })
+    fireEvent.change(within(form).getByLabelText('Valor total'), { target: { value: '2100' } })
+    await chooseOption(within(form).getByLabelText('Categoria'), food.id)
+    fireEvent.change(within(form).getByLabelText('Data da compra'), { target: { value: '2026-12-10' } })
+    await chooseOption(within(form).getByLabelText('Forma de pagamento'), 'PIX')
+
+    const paid = within(form).getByRole('switch', { name: /Já paguei/ })
+    expect((paid as HTMLInputElement).checked).toBe(true)
+    fireEvent.click(paid)
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
+    await waitFor(() => expect(gateway.createExpense).toHaveBeenCalledWith(expect.objectContaining({ paid: false })))
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Nova despesa' }))
+    const second = await screen.findByRole('form', { name: 'Nova despesa' })
+    await chooseOption(within(second).getByLabelText('Forma de pagamento'), 'CREDIT')
+    expect(within(second).queryByRole('switch', { name: /Já paguei/ })).toBeNull()
+  })
+
   it('valida e cadastra uma despesa parcelada', async () => {
     const gateway = renderPage()
     await table()

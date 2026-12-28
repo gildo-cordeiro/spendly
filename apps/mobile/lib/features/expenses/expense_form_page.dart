@@ -104,12 +104,23 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
   );
   late String? _cardId = widget.expense?.card?.id;
   late String? _paidBy = widget.expense?.paidBy.id;
+  bool? _paidChoice;
 
   bool get _isInstallmentPurchase => _installmentCount > 1 && !_recurring;
 
   bool get _inProgress => _isInstallmentPurchase && _firstInstallmentNumber > 1;
 
   bool get _usesCard => _paymentMethod == 'CREDIT';
+
+  bool get _showsPaid =>
+      widget.expense == null && _paymentMethod != null && !_usesCard;
+
+  bool get _paidByDefault =>
+      !_recurring &&
+      _installmentCount == 1 &&
+      !_date.toDateTime().isAfter(DateTime.now());
+
+  bool get _paid => _paidChoice ?? _paidByDefault;
 
   List<SelectOption<String>>? get _payerOptions {
     final repository = context.read<ExpenseRepository>();
@@ -186,7 +197,8 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
               ? _cardId ??
                     _cardFromDraft(context.read<ExpenseFormCubit>().state.cards)
               : null
-          ..paidBy = _payerOptions == null ? null : _paidBy,
+          ..paidBy = _payerOptions == null ? null : _paidBy
+          ..paid = _showsPaid ? _paidChoice : null,
       ),
     );
   }
@@ -504,6 +516,18 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                             setState(() => _recurringUntil = month),
                       ),
                     ],
+                    if (_showsPaid)
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Já paguei'),
+                        subtitle: Text(
+                          _paid ? 'Desconta do Saldo livre agora.' : 'Fica como a pagar até você marcar o pagamento.',
+                        ),
+                        value: _paid,
+                        onChanged: enabled
+                            ? (value) => setState(() => _paidChoice = value)
+                            : null,
+                      ),
                     const SizedBox(height: SpendlySpacing.xl),
                     SpendlyButton(
                       label: 'Salvar despesa',

@@ -74,6 +74,54 @@ class ExpenseTest(
     }
 
     @Test
+    fun `pix debito e dinheiro de hoje ou antes entram pagos, futuro e credito ficam pendentes`() {
+        val alimentacao = categoryOf(gildo, "Alimentação")
+        val today = java.time.LocalDate.now(app.spendly.api.config.UserTimeZone.zone)
+
+        create(gildo, expense(alimentacao, description = "Pix hoje", date = today.toString())).andExpect { status { isCreated() } }
+        create(gildo, expense(alimentacao, description = "Debito", paymentMethod = "DEBIT", date = "2026-01-10")).andExpect { status { isCreated() } }
+        create(gildo, expense(alimentacao, description = "Pix futuro", date = today.plusDays(5).toString())).andExpect { status { isCreated() } }
+        create(gildo, expense(alimentacao, description = "Credito", paymentMethod = "CREDIT", date = today.toString())).andExpect { status { isCreated() } }
+        create(gildo, expense(alimentacao, description = "Pix pendente", date = today.toString(), paid = false)).andExpect { status { isCreated() } }
+
+        assertThat(paidOf("Pix hoje")).isTrue()
+        assertThat(paidOf("Debito")).isTrue()
+        assertThat(paidOf("Pix futuro")).isFalse()
+        assertThat(paidOf("Credito")).isFalse()
+        assertThat(paidOf("Pix pendente")).isFalse()
+    }
+
+    @Test
+    fun `pix lancado ja pago pode ter o valor corrigido sem perder o pagamento`() {
+        val lazer = categoryOf(gildo, "Lazer")
+        val id = create(gildo, expense(lazer, date = "2026-12-10")).id()
+        assertThat(paidOf("Cinema")).isTrue()
+
+        update(gildo, id, expense(lazer, amountCents = 7000, date = "2026-12-10")).andExpect {
+            status { isOk() }
+            jsonPath("$.installments[0].paid") { value(true) }
+            jsonPath("$.installments[0].amountCents") { value(7000) }
+        }
+
+        update(gildo, id, expense(lazer, amountCents = 7000, date = "2099-01-10")).andExpect {
+            status { isOk() }
+            jsonPath("$.installments[0].paid") { value(false) }
+        }
+    }
+
+    @Test
+    fun `pago explicito no credito e recusado`() {
+        val alimentacao = categoryOf(gildo, "Alimentação")
+
+        create(gildo, expense(alimentacao, paymentMethod = "CREDIT", paid = true)).andExpect { status { isBadRequest() } }
+    }
+
+    private fun paidOf(description: String): Boolean = jdbc.queryForObject<Boolean>(
+        "select bool_and(i.paid_at is not null) from expense_installments i join expenses e on e.id = i.expense_id where e.description = ?",
+        description,
+    )!!
+
+    @Test
     fun `guarda a observacao, mantem se ausente, limpa ao enviar vazia e recusa mais de 500 caracteres`() {
         val alimentacao = categoryOf(gildo, "Alimentação")
 
@@ -241,7 +289,7 @@ class ExpenseTest(
         val category = categoryOf(gildo, "Compras pessoais")
         fun statementsToCreate(installments: Int): Long {
             statistics.clear()
-            create(gildo, expense(category, amountCents = 120000, installmentCount = installments)).andExpect { status { isCreated() } }
+            create(gildo, expense(category, amountCents = 120000, installmentCount = installments, paid = false)).andExpect { status { isCreated() } }
             return statistics.prepareStatementCount
         }
 
@@ -524,12 +572,14 @@ class ExpenseTest(
         firstInstallmentNumber: Int? = null,
         amountType: String? = null,
         note: String? = null,
+        paid: Boolean? = null,
     ) = """
         {"description":"$description","amountCents":$amountCents,"categoryId":"$categoryId",
          "paymentMethod":"$paymentMethod","date":"$date","installmentCount":$installmentCount
          ${firstInstallmentNumber?.let { ""","firstInstallmentNumber":$it""" } ?: ""}
          ${amountType?.let { ""","amountType":"$it"""" } ?: ""}
-         ${note?.let { ""","note":"$it"""" } ?: ""}}
+         ${note?.let { ""","note":"$it"""" } ?: ""}
+         ${paid?.let { ""","paid":$it""" } ?: ""}}
     """
 
     private fun register(name: String, email: String): UUID {

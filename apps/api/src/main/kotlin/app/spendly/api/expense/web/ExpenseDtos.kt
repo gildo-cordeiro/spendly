@@ -98,6 +98,12 @@ data class ExpenseRequest(
             "vale para os lançamentos dos meses seguintes.",
     )
     val note: String? = null,
+    @field:Schema(
+        description = "Só na criação: se a despesa já foi paga. Ausente: entra paga com Pix, débito, dinheiro ou outros " +
+            "e fica pendente no crédito e em despesa fixa. Parcelas com vencimento futuro ficam pendentes. " +
+            "No crédito, verdadeiro dá VALIDATION_FAILED, porque quem paga é a fatura. Ignorado na alteração.",
+    )
+    val paid: Boolean? = null,
 ) {
     fun toDetails() = ExpenseDetails(
         description!!.trim(),
@@ -113,6 +119,7 @@ data class ExpenseRequest(
         recurringUntil,
         paidBy,
         note?.trim(),
+        paid,
     )
 
     private fun totalCents(): Long {
