@@ -11,21 +11,29 @@ import '../couple_alerts/couple_alerts_page.dart';
 import '../mascot/mascot_page.dart';
 import '../notification_import/notification_import_page.dart';
 import '../reminders/reminders_page.dart';
-import '../shared_account/profile_cubit.dart';
 import 'salary_days_page.dart';
 
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({this.notificationImport, super.key});
+  const SettingsPage({
+    this.notificationImport,
+    this.salaryDays = false,
+    super.key,
+  });
 
   final NotificationImportService? notificationImport;
+  final bool salaryDays;
 
   static Future<void> open(
     BuildContext context, {
     NotificationImportService? notificationImport,
+    bool salaryDays = false,
   }) {
     return Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => SettingsPage(notificationImport: notificationImport),
+        builder: (_) => SettingsPage(
+          notificationImport: notificationImport,
+          salaryDays: salaryDays,
+        ),
       ),
     );
   }
@@ -57,7 +65,7 @@ class SettingsPage extends StatelessWidget {
               title: 'Avisos',
               onTap: () => CoupleAlertsPage.open(context),
             ),
-            if (context.watch<ProfileCubit>().state.coupleActive)
+            if (salaryDays)
               _SettingsTile(
                 icon: Icons.event_outlined,
                 title: 'Dias de salário',

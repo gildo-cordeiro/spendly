@@ -184,6 +184,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             onOpenSettings: () => SettingsPage.open(
               context,
               notificationImport: widget.notificationImport,
+              salaryDays: profile.coupleActive,
             ),
           ),
           title: Column(
