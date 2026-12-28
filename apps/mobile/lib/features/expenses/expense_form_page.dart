@@ -198,7 +198,7 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                     _cardFromDraft(context.read<ExpenseFormCubit>().state.cards)
               : null
           ..paidBy = _payerOptions == null ? null : _paidBy
-          ..paid = _showsPaid ? _paid : null,
+          ..paid = _showsPaid ? _paidChoice : null,
       ),
     );
   }

@@ -6037,7 +6037,6 @@ components:
           uniqueItems: true
       required:
       - balanceCents
-      - receivedIncomeIds
     UpcomingInstallment:
       type: object
       properties:

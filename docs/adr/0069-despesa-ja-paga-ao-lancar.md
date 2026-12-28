@@ -25,3 +25,7 @@ da conta. A pendência ficava no aviso de tarefas e no "a pagar" do Saldo livre 
 - Como o pago passa a ser o normal à vista, a despesa à vista fora do cartão paga pode ter valor, data e forma
   corrigidos (o pagamento é refeito com o mesmo instante) e pode ser excluída. Parcelada e no cartão seguem bloqueadas
   enquanto houver parcela paga (`EXPENSE_HAS_PAID_INSTALLMENTS`).
+- Na correção, o pagamento é reavaliado pela mesma regra da criação (à vista, forma que paga na hora e vencimento até
+  hoje); data futura ou crédito voltam a pendente. Excluir devolve o valor ao saldo; o rastro da exclusão depende da
+  auditoria (#44, adiada).
+- O app só envia `paid` quando a pessoa mexe na linha; sem isso vale o padrão da API.

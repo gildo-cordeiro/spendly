@@ -127,7 +127,10 @@ class ExpenseService(
             installments.flush()
         }
         expense.update(details, Instant.now())
-        if (replanned) createInstallments(expense, owner).singleOrNull()?.let { replanned -> keptPaidAt?.let(replanned::markPaid) }
+        if (replanned) {
+            val recreated = createInstallments(expense, owner)
+            if (keptPaidAt != null && details.paymentMethod in PAID_ON_SPOT) markPaidUpToToday(recreated)
+        }
         fixedExpenses.sync(owner, expense, details.recurring, details.recurringScope, details.recurringUntil)
         limitAlerts.checkAfterCommit(expense.categoryId)
         return expense

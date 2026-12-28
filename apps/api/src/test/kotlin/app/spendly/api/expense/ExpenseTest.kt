@@ -102,6 +102,11 @@ class ExpenseTest(
             jsonPath("$.installments[0].paid") { value(true) }
             jsonPath("$.installments[0].amountCents") { value(7000) }
         }
+
+        update(gildo, id, expense(lazer, amountCents = 7000, date = "2099-01-10")).andExpect {
+            status { isOk() }
+            jsonPath("$.installments[0].paid") { value(false) }
+        }
     }
 
     @Test
