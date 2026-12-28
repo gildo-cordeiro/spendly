@@ -12,6 +12,7 @@
 import type { BudgetStatus } from './BudgetStatus';
 import type { CategoryShare } from './CategoryShare';
 import type { NextMonthRecurring } from './NextMonthRecurring';
+import type { Spendable } from './Spendable';
 import type { MonthEndForecast } from './MonthEndForecast';
 import type { UpcomingInstallment } from './UpcomingInstallment';
 import type { NextMonthInstallments } from './NextMonthInstallments';
@@ -83,6 +84,14 @@ export interface MonthlySummary {
      *
      */
     previousMonth: string;
+    /**
+     * Quanto pode gastar até o próximo salário; só no perfil Casal, no mês corrente e depois de informado o saldo da conta
+     */
+    spendable?: Spendable;
+    /**
+     * Verdadeiro quando o Casal, no mês corrente, ainda não informou o saldo da conta
+     */
+    spendableSetupPending: boolean;
     /**
      * Soma das parcelas que vencem no mês, em centavos
      */

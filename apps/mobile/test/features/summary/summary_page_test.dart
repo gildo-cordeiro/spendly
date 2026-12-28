@@ -127,6 +127,81 @@ void main() {
     expect(find.text('R\$ 5.000,00'), findsOneWidget);
   });
 
+  testWidgets(
+    'com o saldo da conta informado troca o saldo do mês por "posso gastar"',
+    (tester) async {
+      api
+        ..on(
+          summary,
+          (_) => (
+            200,
+            summaryJson(
+              incomeCents: 500000,
+              availableBalanceCents: 457010,
+              budget: budgetStatusJson(),
+              spendable: {
+                'spendableCents': 143672,
+                'accountBalanceCents': 324600,
+                'until': '2027-01-14',
+                'payableCents': 180928,
+                'payables': [
+                  {
+                    'expenseId': 'e-1',
+                    'description': 'Aluguel',
+                    'amountCents': 110200,
+                    'dueDate': '2027-01-05',
+                  },
+                ],
+                'savingsMissingCents': 0,
+                'pendingReceipts': <Object>[],
+              },
+            ),
+          ),
+        )
+        ..on('GET /v1/plans/2026-12', (_) => (200, planJson()));
+
+      await pumpSummary(tester);
+
+      expect(find.text('Posso gastar'), findsOneWidget);
+      expect(find.text('R\$ 1.436,72'), findsOneWidget);
+      expect(find.text('até 14/01'), findsOneWidget);
+      expect(find.text('Saldo do mês'), findsNothing);
+
+      await tester.tap(find.text('Ver a conta'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Quanto posso gastar'), findsOneWidget);
+      expect(find.text('Saldo na conta'), findsOneWidget);
+      expect(find.text('R\$ 3.246,00'), findsOneWidget);
+      expect(find.text('Aluguel · 05/01'), findsOneWidget);
+      expect(find.text('− R\$ 1.102,00'), findsOneWidget);
+    },
+  );
+
+  testWidgets('sem ponto de partida o Casal é convidado a informar o saldo', (
+    tester,
+  ) async {
+    api
+      ..on(
+        summary,
+        (_) => (
+          200,
+          summaryJson(
+            incomeCents: 500000,
+            availableBalanceCents: 457010,
+            budget: budgetStatusJson(),
+            spendableSetupPending: true,
+          ),
+        ),
+      )
+      ..on('GET /v1/plans/2026-12', (_) => (200, planJson()));
+
+    await pumpSummary(tester);
+
+    expect(find.text('Informar o saldo da conta'), findsOneWidget);
+    expect(find.text('Saldo do mês'), findsNothing);
+  });
+
   testWidgets('sem receitas convida a ver o planejamento', (tester) async {
     api.on(summary, (_) => (200, summaryJson()));
 

@@ -41,4 +41,26 @@ interface IncomeRepository : JpaRepository<Income, UUID> {
 
     @Query("select i from Income i where $INCOME_OWNED and i.referenceMonth between :from and :to")
     fun findBetween(owner: Ownership, from: YearMonth, to: YearMonth): List<Income>
+
+    @Query(
+        "select coalesce(sum(i.amountCents), 0) from Income i where $INCOME_OWNED and " +
+            "((i.receivedOn is not null and i.receivedOn > :after and i.receivedOn <= :until) or " +
+            "(i.receivedOn is null and i.date > :after and i.date <= :until))",
+    )
+    fun totalReceivedBetween(owner: Ownership, after: LocalDate, until: LocalDate): Long
+
+    @Query(
+        "select count(i) > 0 from Income i where $INCOME_OWNED and i.date = :date and " +
+            "i.receivedOn is not null and i.receivedOn <= :today",
+    )
+    fun existsReceivedEarly(owner: Ownership, date: LocalDate, today: LocalDate): Boolean
+
+    @Query(
+        "select i from Income i where $INCOME_OWNED and i.receivedOn is null and i.date > :after and i.date <= :until " +
+            "order by i.date, i.createdAt",
+    )
+    fun findNotYetReceived(owner: Ownership, after: LocalDate, until: LocalDate): List<Income>
+
+    @Query("select i from Income i where $INCOME_OWNED and i.receivedOn is null and i.date > :after order by i.date, i.createdAt")
+    fun findNotYetReceived(owner: Ownership, after: LocalDate): List<Income>
 }

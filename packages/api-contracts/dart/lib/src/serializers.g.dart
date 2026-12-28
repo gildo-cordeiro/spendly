@@ -7,6 +7,7 @@ part of 'serializers.dart';
 // **************************************************************************
 
 Serializers _$serializers = (Serializers().toBuilder()
+      ..add(AccountBalance.serializer)
       ..add(ApiProblem.serializer)
       ..add(AuthTokens.serializer)
       ..add(AuthTokensTokenTypeEnum.serializer)
@@ -95,8 +96,10 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(NextMonthInstallments.serializer)
       ..add(NextMonthRecurring.serializer)
       ..add(PasswordResetRequest.serializer)
+      ..add(Payable.serializer)
       ..add(PaymentMethodShare.serializer)
       ..add(PaymentMethodSharePaymentMethodEnum.serializer)
+      ..add(PendingIncome.serializer)
       ..add(PlanRequest.serializer)
       ..add(Preferences.serializer)
       ..add(PreferencesRequest.serializer)
@@ -126,6 +129,8 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(SharedAccountInvitationStatusEnum.serializer)
       ..add(SharedAccountMember.serializer)
       ..add(SharedAccountRequest.serializer)
+      ..add(Spendable.serializer)
+      ..add(StartAccountBalanceRequest.serializer)
       ..add(UpcomingInstallment.serializer)
       ..add(User.serializer)
       ..add(WebAuthTokens.serializer)
@@ -190,6 +195,15 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltList, const [const FullType(MoodReason)]),
           () => ListBuilder<MoodReason>())
       ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(Payable)]),
+          () => ListBuilder<Payable>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(PendingIncome)]),
+          () => ListBuilder<PendingIncome>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(PendingIncome)]),
+          () => ListBuilder<PendingIncome>())
+      ..addBuilderFactory(
           const FullType(
               BuiltList, const [const FullType(RecurringCommitment)]),
           () => ListBuilder<RecurringCommitment>())
@@ -217,7 +231,10 @@ Serializers _$serializers = (Serializers().toBuilder()
           () => ListBuilder<SharedAccountMember>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(String)]),
-          () => ListBuilder<String>()))
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltSet, const [const FullType(String)]),
+          () => SetBuilder<String>()))
     .build();
 
 // ignore_for_file: deprecated_member_use_from_same_package,type=lint

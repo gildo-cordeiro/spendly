@@ -17,6 +17,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 /* tslint:disable */
 /* eslint-disable */
 __exportStar(require("./AccountApi"), exports);
+__exportStar(require("./AccountBalanceApi"), exports);
 __exportStar(require("./AuthApi"), exports);
 __exportStar(require("./AuthWebApi"), exports);
 __exportStar(require("./CardsApi"), exports);

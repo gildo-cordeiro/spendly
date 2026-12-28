@@ -1,6 +1,8 @@
 .npmignore
 README.md
 docs/AccountApi.md
+docs/AccountBalance.md
+docs/AccountBalanceApi.md
 docs/ApiProblem.md
 docs/AuthApi.md
 docs/AuthTokens.md
@@ -75,7 +77,9 @@ docs/MoveExpenseRequest.md
 docs/NextMonthInstallments.md
 docs/NextMonthRecurring.md
 docs/PasswordResetRequest.md
+docs/Payable.md
 docs/PaymentMethodShare.md
+docs/PendingIncome.md
 docs/PlanRequest.md
 docs/PlansApi.md
 docs/Preferences.md
@@ -105,6 +109,8 @@ docs/SharedAccountApi.md
 docs/SharedAccountInvitation.md
 docs/SharedAccountMember.md
 docs/SharedAccountRequest.md
+docs/Spendable.md
+docs/StartAccountBalanceRequest.md
 docs/SummariesApi.md
 docs/UpcomingInstallment.md
 docs/User.md
@@ -114,6 +120,7 @@ docs/YieldAdjustmentRequest.md
 docs/YieldEstimate.md
 package.json
 src/apis/AccountApi.ts
+src/apis/AccountBalanceApi.ts
 src/apis/AuthApi.ts
 src/apis/AuthWebApi.ts
 src/apis/CardsApi.ts
@@ -131,6 +138,7 @@ src/apis/SharedAccountApi.ts
 src/apis/SummariesApi.ts
 src/apis/index.ts
 src/index.ts
+src/models/AccountBalance.ts
 src/models/ApiProblem.ts
 src/models/AuthTokens.ts
 src/models/BudgetGroupShare.ts
@@ -194,7 +202,9 @@ src/models/MoveExpenseRequest.ts
 src/models/NextMonthInstallments.ts
 src/models/NextMonthRecurring.ts
 src/models/PasswordResetRequest.ts
+src/models/Payable.ts
 src/models/PaymentMethodShare.ts
+src/models/PendingIncome.ts
 src/models/PlanRequest.ts
 src/models/Preferences.ts
 src/models/PreferencesRequest.ts
@@ -221,6 +231,8 @@ src/models/SharedAccount.ts
 src/models/SharedAccountInvitation.ts
 src/models/SharedAccountMember.ts
 src/models/SharedAccountRequest.ts
+src/models/Spendable.ts
+src/models/StartAccountBalanceRequest.ts
 src/models/UpcomingInstallment.ts
 src/models/User.ts
 src/models/WebAuthTokens.ts

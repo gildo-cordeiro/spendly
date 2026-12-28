@@ -71,7 +71,7 @@ export function DashboardPage() {
         >
           <BudgetOverviewCard summary={data} />
           <IncomeExpenseCards summary={data} />
-          <ForecastCard summary={data} />
+          <ForecastCard summary={data} onChanged={summary.reload} />
           <AttentionCard plan={plan} />
           <MoodCard month={month} />
           <CommitmentsSection summary={data} />

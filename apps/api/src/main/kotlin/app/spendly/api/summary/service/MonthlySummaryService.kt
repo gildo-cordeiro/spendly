@@ -1,5 +1,7 @@
 package app.spendly.api.summary.service
 
+import app.spendly.api.balance.service.Spendable
+import app.spendly.api.balance.service.SpendableService
 import app.spendly.api.config.UserTimeZone
 import app.spendly.api.planning.domain.PlanDetails
 import app.spendly.api.planning.repository.MonthlyPlanRepository
@@ -42,6 +44,8 @@ data class MonthlySummary(
     val nextMonthInstallments: NextMonthInstallments,
     val nextMonthRecurring: NextMonthRecurring,
     val forecast: MonthEndForecast,
+    val spendable: Spendable?,
+    val spendableSetupPending: Boolean,
 ) {
     val committedCents: Long get() = nextMonthInstallments.totalCents + nextMonthRecurring.totalCents
 }
@@ -120,10 +124,16 @@ class MonthlySummaryService(
     private val recurring: RecurringExpenseRepository,
     private val users: UserRepository,
     private val goalContributions: GoalContributionRepository,
+    private val spendableService: SpendableService,
 ) {
 
     @Transactional(readOnly = true)
-    fun summarize(owner: Ownership, month: YearMonth, today: LocalDate = LocalDate.now(UserTimeZone.zone)): MonthlySummary {
+    fun summarize(
+        owner: Ownership,
+        month: YearMonth,
+        today: LocalDate = LocalDate.now(UserTimeZone.zone),
+        withSpendable: Boolean = true,
+    ): MonthlySummary {
         val due = installments.findDueBetween(owner, month.atDay(1), month.atEndOfMonth())
         val upcoming = installments.findUpcomingPending(
             owner,
@@ -152,6 +162,11 @@ class MonthlySummaryService(
         val byRegistrant = registrantShares(due, expensesById)
         val income = incomeCents(owner, month)
         val transfers = goalContributions.netTransfersBetween(owner, month.atDay(1), month.atEndOfMonth())
+        val spendable = if (withSpendable && month == YearMonth.from(today)) {
+            spendableService.compute(owner, today, byGroup.first { it.group == BudgetGroup.SAVINGS }.totalCents)
+        } else {
+            null
+        }
         return MonthlySummary(
             month = month,
             totalCents = total,
@@ -167,6 +182,8 @@ class MonthlySummaryService(
             nextMonthInstallments = nextMonthInstallments(owner, month.plusMonths(1)),
             nextMonthRecurring = nextMonthRecurring(owner, month.plusMonths(1)),
             forecast = forecast(income, transfers, due, expensesById, categoriesById, today),
+            spendable = spendable?.spendable,
+            spendableSetupPending = spendable?.setupPending ?: false,
         )
     }
 

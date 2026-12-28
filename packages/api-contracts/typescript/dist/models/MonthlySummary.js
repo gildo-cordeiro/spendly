@@ -21,6 +21,7 @@ exports.MonthlySummaryToJSONTyped = MonthlySummaryToJSONTyped;
 const BudgetStatus_1 = require("./BudgetStatus");
 const CategoryShare_1 = require("./CategoryShare");
 const NextMonthRecurring_1 = require("./NextMonthRecurring");
+const Spendable_1 = require("./Spendable");
 const MonthEndForecast_1 = require("./MonthEndForecast");
 const UpcomingInstallment_1 = require("./UpcomingInstallment");
 const NextMonthInstallments_1 = require("./NextMonthInstallments");
@@ -54,6 +55,8 @@ function instanceOfMonthlySummary(value) {
         return false;
     if (!('previousMonth' in value) || value['previousMonth'] === undefined)
         return false;
+    if (!('spendableSetupPending' in value) || value['spendableSetupPending'] === undefined)
+        return false;
     if (!('totalCents' in value) || value['totalCents'] === undefined)
         return false;
     if (!('transfersCents' in value) || value['transfersCents'] === undefined)
@@ -85,6 +88,8 @@ function MonthlySummaryFromJSONTyped(json, ignoreDiscriminator) {
         'paidCents': json['paidCents'],
         'pendingCents': json['pendingCents'],
         'previousMonth': json['previousMonth'],
+        'spendable': json['spendable'] == null ? undefined : (0, Spendable_1.SpendableFromJSON)(json['spendable']),
+        'spendableSetupPending': json['spendableSetupPending'],
         'totalCents': json['totalCents'],
         'transfersCents': json['transfersCents'],
         'upcomingInstallments': (json['upcomingInstallments'].map(UpcomingInstallment_1.UpcomingInstallmentFromJSON)),
@@ -113,6 +118,8 @@ function MonthlySummaryToJSONTyped(value, ignoreDiscriminator = false) {
         'paidCents': value['paidCents'],
         'pendingCents': value['pendingCents'],
         'previousMonth': value['previousMonth'],
+        'spendable': (0, Spendable_1.SpendableToJSON)(value['spendable']),
+        'spendableSetupPending': value['spendableSetupPending'],
         'totalCents': value['totalCents'],
         'transfersCents': value['transfersCents'],
         'upcomingInstallments': (value['upcomingInstallments'].map(UpcomingInstallment_1.UpcomingInstallmentToJSON)),

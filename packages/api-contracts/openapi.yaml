@@ -27,6 +27,76 @@ paths:
       summary: Devolve o usuário logado
       tags:
       - account
+  /v1/account-balance:
+    get:
+      operationId: getAccountBalance
+      parameters:
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountBalance"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Diz se o ponto de partida do saldo da conta já foi informado
+      tags:
+      - account-balance
+    put:
+      operationId: startAccountBalance
+      parameters:
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartAccountBalanceRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountBalance"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: "Informa o saldo da conta hoje, o ponto de partida; daí em diante o\
+        \ saldo é calculado pelos lançamentos"
+      tags:
+      - account-balance
   /v1/account/couple-alerts:
     get:
       operationId: getCoupleAlerts
@@ -2390,6 +2460,45 @@ paths:
       summary: Altera uma receita
       tags:
       - incomes
+  /v1/incomes/{id}/received:
+    post:
+      operationId: markIncomeReceived
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Income"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: "Marca como já recebida uma receita com data futura, para o saldo da\
+        \ conta contá-la hoje"
+      tags:
+      - incomes
   /v1/installments/schedule:
     get:
       description: "Considera as compras parceladas do perfil ativo que ainda têm\
@@ -3111,6 +3220,21 @@ paths:
       - summaries
 components:
   schemas:
+    AccountBalance:
+      type: object
+      properties:
+        configured:
+          type: boolean
+          description: Se o ponto de partida do saldo da conta já foi informado
+        futureIncomes:
+          type: array
+          description: "Receitas com data futura ainda não recebidas, para o usuá\
+            rio dizer quais já caíram"
+          items:
+            $ref: "#/components/schemas/PendingIncome"
+      required:
+      - configured
+      - futureIncomes
     ApiProblem:
       type: object
       properties:
@@ -4845,6 +4969,15 @@ components:
           type: string
           example: 2026-12
           pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+        spendable:
+          type: "null"
+          $ref: "#/components/schemas/Spendable"
+          description: "Quanto pode gastar até o próximo salário; só no perfil Casal,\
+            \ no mês corrente e depois de informado o saldo da conta"
+        spendableSetupPending:
+          type: boolean
+          description: "Verdadeiro quando o Casal, no mês corrente, ainda não informou\
+            \ o saldo da conta"
         totalCents:
           type: integer
           format: int64
@@ -4874,6 +5007,7 @@ components:
       - paidCents
       - pendingCents
       - previousMonth
+      - spendableSetupPending
       - totalCents
       - transfersCents
       - upcomingInstallments
@@ -5019,6 +5153,26 @@ components:
           minLength: 0
       required:
       - email
+    Payable:
+      type: object
+      properties:
+        amountCents:
+          type: integer
+          format: int64
+          description: Valor em centavos
+        description:
+          type: string
+        dueDate:
+          type: string
+          format: date
+        expenseId:
+          type: string
+          format: uuid
+      required:
+      - amountCents
+      - description
+      - dueDate
+      - expenseId
     PaymentMethodShare:
       type: object
       properties:
@@ -5043,6 +5197,27 @@ components:
       - paymentMethod
       - shareBasisPoints
       - totalCents
+    PendingIncome:
+      type: object
+      description: Receita com data futura que ainda não foi marcada como recebida
+      properties:
+        amountCents:
+          type: integer
+          format: int64
+          description: Valor em centavos
+        date:
+          type: string
+          format: date
+        description:
+          type: string
+        id:
+          type: string
+          format: uuid
+      required:
+      - amountCents
+      - date
+      - description
+      - id
     PlanRequest:
       type: object
       properties:
@@ -5674,6 +5849,68 @@ components:
           minLength: 0
       required:
       - name
+    Spendable:
+      type: object
+      description: Saldo da conta menos o que vence até o dia antes do próximo salário
+        que ainda não caiu e menos o que falta guardar no mês pelo plano de poupança
+      properties:
+        accountBalanceCents:
+          type: integer
+          format: int64
+          description: "Saldo da conta hoje, em centavos: ponto de partida mais receitas,\
+            \ menos pagamentos e metas"
+        payableCents:
+          type: integer
+          format: int64
+          description: "Soma do que vence até essa data e não foi pago, em centavos"
+        payables:
+          type: array
+          items:
+            $ref: "#/components/schemas/Payable"
+        pendingReceipts:
+          type: array
+          description: Receitas que vencem nos próximos dias e podem já ter caído
+          items:
+            $ref: "#/components/schemas/PendingIncome"
+        savingsMissingCents:
+          type: integer
+          format: int64
+          description: "O que falta guardar no mês para cumprir o plano de poupanç\
+            a, sem contar rendimento, em centavos"
+        spendableCents:
+          type: integer
+          format: int64
+          description: "Quanto pode gastar, em centavos; negativo quando falta dinheiro"
+        until:
+          type: string
+          format: date
+          description: "Último dia considerado: o dia antes do próximo salário que\
+            \ ainda não caiu"
+      required:
+      - accountBalanceCents
+      - payableCents
+      - payables
+      - pendingReceipts
+      - savingsMissingCents
+      - spendableCents
+      - until
+    StartAccountBalanceRequest:
+      type: object
+      properties:
+        balanceCents:
+          type: integer
+          format: int64
+          description: "Saldo da conta hoje, em centavos"
+        receivedIncomeIds:
+          type: array
+          description: Receitas com data futura que já caíram e portanto já estão
+            no saldo informado
+          items:
+            type: string
+            format: uuid
+          uniqueItems: true
+      required:
+      - balanceCents
     UpcomingInstallment:
       type: object
       properties:

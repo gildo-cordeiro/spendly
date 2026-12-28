@@ -43,6 +43,23 @@ interface ExpenseInstallmentRepository : JpaRepository<ExpenseInstallment, UUID>
 
     @Query(
         """
+        select coalesce(sum(i.amountCents), 0) from ExpenseInstallment i, Expense e
+        where e.id = i.expenseId and $EXPENSE_OWNED and i.paidAt > :since
+        """,
+    )
+    fun totalPaidSince(owner: Ownership, since: Instant): Long
+
+    @Query(
+        """
+        select i from ExpenseInstallment i, Expense e
+        where e.id = i.expenseId and $EXPENSE_OWNED and i.paidAt is null and i.dueDate <= :until
+        order by i.dueDate, i.number
+        """,
+    )
+    fun findPendingDueUntil(owner: Ownership, until: LocalDate): List<ExpenseInstallment>
+
+    @Query(
+        """
         select i from ExpenseInstallment i, Expense e
         where e.id = i.expenseId and $EXPENSE_OWNED and e.installmentCount > 1
           and i.dueDate > :after and i.paidAt is null

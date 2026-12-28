@@ -3,6 +3,7 @@ package app.spendly.api.planning.service
 import app.spendly.api.category.domain.BudgetGroup
 import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
+import app.spendly.api.goal.repository.GoalContributionRepository
 import app.spendly.api.income.repository.IncomeRepository
 import app.spendly.api.planning.domain.PlanDetails
 import app.spendly.api.planning.repository.MonthlyPlanRepository
@@ -43,13 +44,16 @@ class PlanningService(
     private val plans: MonthlyPlanRepository,
     private val summaries: MonthlySummaryService,
     private val incomes: IncomeRepository,
+    private val goalContributions: GoalContributionRepository,
 ) {
 
     @Transactional(readOnly = true)
     fun indicators(owner: Ownership, month: YearMonth): PlanIndicators {
         val income = incomes.totalOfMonth(owner, month)
         val details = plans.findForMonth(owner, month)?.details ?: PlanDetails.DEFAULT
-        val spent = summaries.summarize(owner, month).byBudgetGroup.associate { it.group to it.totalCents }
+        val saved = goalContributions.netSavedBetween(owner, month.atDay(1), month.atEndOfMonth()).coerceAtLeast(0)
+        val spent = summaries.summarize(owner, month, withSpendable = false).byBudgetGroup.associate { it.group to it.totalCents }
+            .toMutableMap().apply { merge(BudgetGroup.SAVINGS, saved, Long::plus) }
         return PlanIndicators(
             month = month,
             incomeCents = income,
