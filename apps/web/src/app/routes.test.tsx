@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { RouterProvider, createMemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { AuthProvider } from '../auth/AuthProvider'
@@ -48,11 +48,11 @@ describe('perfil na web', () => {
 })
 
 describe('rotas da web', () => {
-  it('mostra o dashboard e o menu com as nove telas', async () => {
+  it('mostra o dashboard e o menu com as oito telas', async () => {
     await renderAt('/')
     expect(screen.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeTruthy()
     const nav = screen.getByRole('navigation', { name: 'Principal' })
-    expect(nav.querySelectorAll('a')).toHaveLength(9)
+    expect(nav.querySelectorAll('a')).toHaveLength(8)
     expect(screen.getByRole('link', { name: 'Dashboard' }).getAttribute('aria-current')).toBe('page')
   })
 
@@ -77,6 +77,14 @@ describe('rotas da web', () => {
     const picker = screen.getByRole('group', { name: 'Mês de referência' })
     expect(picker.textContent).toContain(formatReferenceMonth(currentReferenceMonth()))
     expect(screen.getByRole('link', { name: 'Planilha' }).getAttribute('href')).toBe('/planilha')
+  })
+
+  it.each(['/conta-compartilhada', '/acerto-de-contas'])('%s leva para a aba Casal, mantendo o mês', async (path) => {
+    const router = await renderAt(`${path}?mes=2026-12`)
+    await waitFor(() => expect(router.state.location.pathname).toBe('/configuracoes'))
+    expect(new URLSearchParams(router.state.location.search).get('aba')).toBe('casal')
+    expect(new URLSearchParams(router.state.location.search).get('mes')).toBe('2026-12')
+    expect(screen.getByRole('tab', { name: 'Casal' }).getAttribute('aria-selected')).toBe('true')
   })
 
   it('mostra página não encontrada para rota desconhecida', async () => {

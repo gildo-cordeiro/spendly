@@ -1,5 +1,5 @@
 import type { Settlement, SettlementPayment, SettlementPerson } from '@spendly/api-client'
-import { ArrowRight, HandCoins, Trash2 } from 'lucide-react'
+import { ArrowRight, HandCoins, Settings2, Trash2 } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { useReferenceMonth } from '../../app/useReferenceMonth'
 import { Alert, Button, Card, DetailsModal, Table } from '../../components/ui'
@@ -13,7 +13,6 @@ import { toFailure, useApiResource } from '../expenses/useApiResource'
 import { PageHeader } from '../PageHeader'
 import { SettlementPaymentForm } from './SettlementPaymentForm'
 import { SettlementSettingsForm } from './SettlementSettingsForm'
-import { useSettlementChanged } from './settlementChanged'
 import { useSettlementGateway } from './settlementGateway'
 
 type Dialog = 'payment' | 'settings' | 'removal'
@@ -121,7 +120,6 @@ function MemberCard({ settlement, index }: { settlement: Settlement; index: numb
 
 export function SettlementPage() {
   const gateway = useSettlementGateway()
-  const { reload: reloadMenu } = useSettlementChanged()
   const profile = useActiveProfile()
   const [month] = useReferenceMonth()
   const [dialog, setDialog] = useState<Dialog>()
@@ -144,7 +142,6 @@ export function SettlementPage() {
       setDialog(undefined)
       setNotice(message)
       resource.reload()
-      reloadMenu()
     } catch (failure) {
       setError(toFailure(failure).message)
     } finally {
@@ -160,6 +157,9 @@ export function SettlementPage() {
   const ready = settlement?.enabled && settlement.members.length === 2
   const actions = settlement && profile === 'COUPLE' && (
     <div className="flex flex-wrap gap-3">
+      <Button variant="secondary" icon={<Settings2 aria-hidden="true" />} onClick={() => open('settings')}>
+        Configurar
+      </Button>
       {ready && (
         <Button icon={<HandCoins aria-hidden="true" />} onClick={() => open('payment')}>
           Registrar acerto
@@ -198,7 +198,7 @@ export function SettlementPage() {
   } else if (settlement.members.length < 2) {
     content = (
       <Card>
-        <p className="text-sm text-muted-foreground">O acerto de contas precisa dos dois integrantes do casal. Convide a outra pessoa em Conta compartilhada.</p>
+        <p className="text-sm text-muted-foreground">O acerto de contas precisa dos dois integrantes do casal. Convide a outra pessoa na seção Conta compartilhada, logo acima.</p>
       </Card>
     )
   } else {

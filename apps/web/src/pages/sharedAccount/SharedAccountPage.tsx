@@ -8,7 +8,6 @@ import { useProfile } from '../../profile/profileContext'
 import { ErrorMessage } from '../ErrorMessage'
 import { PageHeader } from '../PageHeader'
 import { toFailure, useApiResource } from '../expenses/useApiResource'
-import { SettlementSettingsCard } from '../settlement/SettlementSettingsCard'
 import { useSharedAccountGateway } from './sharedAccountGateway'
 
 const emailFormat = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
@@ -200,8 +199,6 @@ export function SharedAccountPage() {
           </form>
         </DetailsModal>
       )}
-
-      {account && members.length === 2 && <SettlementSettingsCard />}
 
       {account && (
         <Card heading="Sair do perfil do casal">

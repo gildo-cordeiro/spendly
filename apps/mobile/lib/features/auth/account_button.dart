@@ -11,9 +11,8 @@ class AccountButton extends StatelessWidget {
     required this.onOpenCards,
     required this.onOpenInstallments,
     required this.onOpenGoals,
-    required this.onOpenSharedAccount,
     required this.onOpenSettings,
-    this.onOpenSettlement,
+    required this.onOpenAccount,
     super.key,
   });
 
@@ -23,9 +22,8 @@ class AccountButton extends StatelessWidget {
   final VoidCallback onOpenCards;
   final VoidCallback onOpenInstallments;
   final VoidCallback onOpenGoals;
-  final VoidCallback onOpenSharedAccount;
   final VoidCallback onOpenSettings;
-  final VoidCallback? onOpenSettlement;
+  final VoidCallback onOpenAccount;
 
   String get _initial {
     final name = user.name.trim();
@@ -50,13 +48,20 @@ class AccountButton extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(user.name, style: textTheme.titleMedium),
-                const SizedBox(height: SpendlySpacing.xs),
-                Text(
-                  user.email,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: sheetContext.palette.textSecondary,
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(user.name, style: textTheme.titleMedium),
+                  subtitle: Text(
+                    user.email,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: sheetContext.palette.textSecondary,
+                    ),
                   ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    onOpenAccount();
+                  },
                 ),
                 const SizedBox(height: SpendlySpacing.lg),
                 ListTile(
@@ -99,27 +104,6 @@ class AccountButton extends StatelessWidget {
                     onOpenGoals();
                   },
                 ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.favorite_border),
-                  title: const Text('Conta compartilhada'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    Navigator.of(sheetContext).pop();
-                    onOpenSharedAccount();
-                  },
-                ),
-                if (onOpenSettlement != null)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.handshake_outlined),
-                    title: const Text('Acerto de contas'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () {
-                      Navigator.of(sheetContext).pop();
-                      onOpenSettlement!();
-                    },
-                  ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.settings_outlined),

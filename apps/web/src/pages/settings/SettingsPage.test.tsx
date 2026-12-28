@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { ErrorCode } from '@spendly/api-client'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../api/apiFailure'
@@ -8,7 +9,7 @@ import { fakeExpensesGateway } from '../../test/fakeExpenses'
 import { coupleAccount } from '../../test/fakeSharedAccount'
 import { ExpensesGatewayContext } from '../expenses/expensesGateway'
 import { type MascotGateway, MascotGatewayContext } from '../../mascot/mascotGateway'
-import { signedInSession } from '../../test/fakeAuth'
+import { fakeGateway, problem, signedInSession, tokens } from '../../test/fakeAuth'
 import { fakeMascotGateway, maxBlue } from '../../test/fakeMascot'
 import { SettingsPage } from './SettingsPage'
 
@@ -16,7 +17,7 @@ function renderPage(gateway: MascotGateway = fakeMascotGateway()) {
   render(
     <AuthProvider session={signedInSession()}>
       <MascotGatewayContext value={gateway}>
-        <MemoryRouter>
+        <MemoryRouter initialEntries={['/configuracoes?aba=preferencias']}>
           <SettingsPage />
         </MemoryRouter>
       </MascotGatewayContext>
@@ -77,7 +78,7 @@ describe('configurações', () => {
         >
           <ExpensesGatewayContext value={expenses}>
             <MascotGatewayContext value={fakeMascotGateway()}>
-              <MemoryRouter>
+              <MemoryRouter initialEntries={['/configuracoes?aba=preferencias']}>
                 <SettingsPage />
               </MemoryRouter>
             </MascotGatewayContext>
@@ -87,5 +88,64 @@ describe('configurações', () => {
     )
     await screen.findByRole('button', { name: 'Salvar mascote' })
     await waitFor(() => expect(expenses.salaryDays).toHaveBeenCalledTimes(visible ? 1 : 0))
+  })
+})
+
+describe('configurações: abas e meus dados', () => {
+  function renderTab(gateway = fakeGateway({ refresh: vi.fn(async () => tokens()) }), aba = '') {
+    const session = signedInSession(gateway)
+    render(
+      <AuthProvider session={session}>
+        <MascotGatewayContext value={fakeMascotGateway()}>
+          <MemoryRouter initialEntries={[`/configuracoes${aba}`]}>
+            <SettingsPage />
+          </MemoryRouter>
+        </MascotGatewayContext>
+      </AuthProvider>,
+    )
+    return gateway
+  }
+
+  it('abre em Meus dados e troca de aba sem perder o resto da URL', async () => {
+    renderTab()
+    expect((await screen.findByRole('tab', { name: 'Meus dados' })).getAttribute('aria-selected')).toBe('true')
+    expect(await screen.findByText('gildo@example.com')).toBeTruthy()
+    fireEvent.click(screen.getByRole('tab', { name: 'Preferências' }))
+    expect((screen.getByRole('tab', { name: 'Preferências' })).getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('edita o nome e mostra o novo nome', async () => {
+    const gateway = renderTab()
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar' }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText('Nome'), { target: { value: 'Gildo Cordeiro' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+    await waitFor(() => expect(gateway.updateName).toHaveBeenCalledWith(expect.any(String), 'Gildo Cordeiro'))
+    expect(await screen.findByText('Nome salvo.')).toBeTruthy()
+    expect(screen.getByText('Gildo Cordeiro')).toBeTruthy()
+  })
+
+  it('troca a senha só com a nova confirmada e mostra erro da API', async () => {
+    const gateway = renderTab(
+      fakeGateway({
+        refresh: vi.fn(async () => tokens()),
+        changePassword: vi.fn(async () => {
+          throw problem(400, { code: ErrorCode.InvalidCurrentPassword, detail: 'A senha atual não confere.' })
+        }),
+      }),
+    )
+    fireEvent.click(await screen.findByRole('button', { name: 'Trocar' }))
+    const dialog = await screen.findByRole('dialog')
+    const save = within(dialog).getByRole('button', { name: 'Salvar senha' }) as HTMLButtonElement
+    expect(save.disabled).toBe(true)
+    fireEvent.change(within(dialog).getByLabelText('Senha atual'), { target: { value: 'errada-123' } })
+    fireEvent.change(within(dialog).getByLabelText('Nova senha'), { target: { value: 'nova-senha-1' } })
+    fireEvent.change(within(dialog).getByLabelText('Confirmar nova senha'), { target: { value: 'outra-coisa' } })
+    expect(await within(dialog).findByText('As senhas não são iguais.')).toBeTruthy()
+    expect(save.disabled).toBe(true)
+    fireEvent.change(within(dialog).getByLabelText('Confirmar nova senha'), { target: { value: 'nova-senha-1' } })
+    fireEvent.click(save)
+    await waitFor(() => expect(gateway.changePassword).toHaveBeenCalledWith(expect.any(String), 'errada-123', 'nova-senha-1'))
+    expect((await within(dialog).findByRole('alert')).textContent).toContain('A senha atual não confere.')
   })
 })

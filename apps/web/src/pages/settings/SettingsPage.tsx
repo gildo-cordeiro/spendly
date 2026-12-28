@@ -10,7 +10,6 @@ import { ErrorMessage } from '../ErrorMessage'
 import { toFailure, useApiResource } from '../expenses/useApiResource'
 import { PageHeader } from '../PageHeader'
 import { SettlementPage } from '../settlement/SettlementPage'
-import { SettlementChangedContext } from '../settlement/settlementChanged'
 import { SharedAccountPage } from '../sharedAccount/SharedAccountPage'
 import { AppearanceCard } from './AppearanceCard'
 import { MascotPicker } from './MascotPicker'
@@ -78,14 +77,11 @@ function PreferencesTab() {
 
 function CoupleTab() {
   const profile = useActiveProfile()
-  const [revision, setRevision] = useState(0)
   return (
-    <SettlementChangedContext value={{ reload: () => setRevision((current) => current + 1) }}>
-      <div className="flex flex-col gap-10">
-        <SharedAccountPage />
-        {profile === 'COUPLE' && <SettlementPage key={revision} />}
-      </div>
-    </SettlementChangedContext>
+    <div className="flex flex-col gap-10">
+      <SharedAccountPage />
+      {profile === 'COUPLE' && <SettlementPage />}
+    </div>
   )
 }
 

@@ -76,6 +76,8 @@ As chamadas de metas ficam no `ExpenseRepository`, que já segue o perfil ativo;
 
 ## Mascote (#138, #140)
 
+Configurações (#401, ADR 0069) é uma lista por seções (Conta, Casal, Preferências, Segurança e dados); `features/account/MyDataPage` edita nome e senha em folhas e o topo do menu da conta leva a ela. Conta compartilhada e Acerto de contas abrem por Configurações.
+
 `lib/features/mascot`: catálogo (personagem, cor e pose → `assets/mascots/<personagem>/<cor>/<pose>.webp`, geradas por
 `packages/mascots-3d`), `MascotImage` (respira devagar; parado com `disableAnimations`), tela de escolha (menu da conta) e
 `MoodCard` no Resumo. O humor vem de `GET /v1/mood`; sem humor o cartão some. No perfil Casal aparecem os dois mascotes. `Companion` mostra o mascote em pose de apoio (metas, telas vazias) e o `MoodCard` convida a escolher o mascote enquanto não há escolha.
