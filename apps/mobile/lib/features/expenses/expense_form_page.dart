@@ -521,9 +521,7 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                         contentPadding: EdgeInsets.zero,
                         title: const Text('Já paguei'),
                         subtitle: Text(
-                          _paid
-                              ? 'Desconta do Saldo livre agora.'
-                              : 'Fica como a pagar até você marcar o pagamento.',
+                          _paid ? 'Desconta do Saldo livre agora.' : 'Fica como a pagar até você marcar o pagamento.',
                         ),
                         value: _paid,
                         onChanged: enabled
