@@ -42,7 +42,7 @@ function firstEndingMonth(schedule: InstallmentSchedule) {
 }
 
 export function InstallmentSchedulePage() {
-  useDocumentTitle('Parcelas por mês')
+  useDocumentTitle('Compromissos')
   const gateway = useExpensesGateway()
   const profile = useActiveProfile()
   const [months, setMonths] = useState<number | undefined>(12)
@@ -75,7 +75,11 @@ export function InstallmentSchedulePage() {
       {summary.failure ? (
         <ErrorMessage failure={summary.failure} onRetry={summary.reload} />
       ) : (
-        summary.data && <CommitmentsSection summary={summary.data} />
+        (summary.data ? (
+          <CommitmentsSection summary={summary.data} />
+        ) : (
+          <div className="h-52 animate-pulse rounded-2xl bg-muted" role="status" aria-label="Carregando os compromissos" />
+        ))
       )}
       <h2 className="text-xs font-bold tracking-wide text-muted-foreground uppercase">Parcelas por mês</h2>
       {schedule.failure ? (

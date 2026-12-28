@@ -28,6 +28,12 @@ function text(element: HTMLElement) {
 }
 
 describe('InstallmentSchedulePage', () => {
+  it('mostra o erro dos compromissos sem esconder o cronograma de parcelas', async () => {
+    renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => Promise.reject(new ApiError({ kind: 'network', message: 'Sem conexão.' }))) }))
+    expect(await screen.findByRole('table', { name: 'Compras de fevereiro de 2027' })).toBeTruthy()
+    expect(screen.queryByRole('region', { name: /Compromissos de/ })).toBeNull()
+  })
+
   it('mostra os compromissos do próximo mês e abre os detalhes', async () => {
     const commitments = summary({
       nextMonth: '2027-01',
