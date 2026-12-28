@@ -66,7 +66,7 @@ class BudgetOverviewCard extends StatelessWidget {
           'Teto de gastos, $status: $spent de ${formatBrl(budget.amountCents)} '
           'de teto, $used do teto, $remaining'
           '${spendable != null
-              ? ', posso gastar ${formatBrl(spendable.spendableCents)}'
+              ? ', saldo livre ${formatBrl(spendable.spendableCents)}'
               : monthBalance == null
               ? ''
               : ', ${_monthBalanceText(monthBalance)}'}',

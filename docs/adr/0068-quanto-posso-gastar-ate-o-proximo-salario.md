@@ -1,4 +1,4 @@
-# 0068. Quanto posso gastar até o próximo salário
+# 0068. Saldo livre até o próximo salário
 
 - Status: aceito
 - Data: 2026-12-28
@@ -13,7 +13,7 @@ pediu um número só, no lugar do saldo do mês, que diga quanto ele pode gastar
 
 ## Decisão
 
-- **Quanto posso gastar** = saldo da conta − o que vence e não foi pago até o dia antes do próximo salário que ainda não
+- **Saldo livre** = saldo da conta − o que vence e não foi pago até o dia antes do próximo salário que ainda não
   caiu − o que falta guardar no mês pelo plano de poupança. Vem em `MonthlySummary.spendable`, calculado só na API, e
   substitui o saldo do mês na tela (app e web) onde existir. Aparece só no perfil Casal e no mês corrente; no Pessoal e
   nos outros meses as telas seguem como antes. O Pessoal não tem o número por ora.

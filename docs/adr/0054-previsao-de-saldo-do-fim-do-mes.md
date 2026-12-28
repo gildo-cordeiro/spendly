@@ -29,4 +29,4 @@ com os componentes do doc) e web com a visão completa.
 
 ## Atualização
 
-No perfil Casal, no mês corrente, o título do card passa a ser "Quanto posso gastar" e o saldo previsto sai da lista, para ficar um saldo só ([0068](0068-quanto-posso-gastar-ate-o-proximo-salario.md)).
+No perfil Casal, no mês corrente, o título do card passa a ser "Saldo livre" e o saldo previsto sai da lista, para ficar um saldo só ([0068](0068-quanto-posso-gastar-ate-o-proximo-salario.md)).

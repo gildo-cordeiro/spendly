@@ -128,7 +128,7 @@ void main() {
   });
 
   testWidgets(
-    'com o saldo da conta informado troca o saldo do mês por "posso gastar"',
+    'com o saldo da conta informado troca o saldo do mês por "saldo livre"',
     (tester) async {
       api
         ..on(
@@ -162,7 +162,7 @@ void main() {
 
       await pumpSummary(tester);
 
-      expect(find.text('Posso gastar'), findsOneWidget);
+      expect(find.text('Saldo livre'), findsOneWidget);
       expect(find.text('R\$ 1.436,72'), findsOneWidget);
       expect(find.text('até 14/01'), findsOneWidget);
       expect(find.text('Saldo do mês'), findsNothing);
@@ -170,7 +170,7 @@ void main() {
       await tester.tap(find.text('Ver a conta'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Quanto posso gastar'), findsOneWidget);
+      expect(find.text('Saldo livre'), findsOneWidget);
       expect(find.text('Saldo na conta'), findsOneWidget);
       expect(find.text('R\$ 3.246,00'), findsOneWidget);
       expect(find.text('Aluguel · 05/01'), findsOneWidget);
