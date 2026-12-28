@@ -66,6 +66,7 @@ exports.ErrorCode = {
     InvalidPasswordResetToken: 'INVALID_PASSWORD_RESET_TOKEN',
     InvalidVerificationToken: 'INVALID_VERIFICATION_TOKEN',
     InvalidCredentials: 'INVALID_CREDENTIALS',
+    InvalidCurrentPassword: 'INVALID_CURRENT_PASSWORD',
     InvalidRefreshToken: 'INVALID_REFRESH_TOKEN',
     InternalError: 'INTERNAL_ERROR',
 };

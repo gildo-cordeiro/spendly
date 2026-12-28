@@ -95,6 +95,8 @@ class ErrorCode extends EnumClass {
   static const ErrorCode INVALID_VERIFICATION_TOKEN = _$INVALID_VERIFICATION_TOKEN;
   @BuiltValueEnumConst(wireName: r'INVALID_CREDENTIALS')
   static const ErrorCode INVALID_CREDENTIALS = _$INVALID_CREDENTIALS;
+  @BuiltValueEnumConst(wireName: r'INVALID_CURRENT_PASSWORD')
+  static const ErrorCode INVALID_CURRENT_PASSWORD = _$INVALID_CURRENT_PASSWORD;
   @BuiltValueEnumConst(wireName: r'INVALID_REFRESH_TOKEN')
   static const ErrorCode INVALID_REFRESH_TOKEN = _$INVALID_REFRESH_TOKEN;
   @BuiltValueEnumConst(wireName: r'INTERNAL_ERROR')

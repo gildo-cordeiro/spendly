@@ -21,16 +21,66 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 import * as runtime from '../runtime';
+import { ChangePasswordRequestToJSON, } from '../models/ChangePasswordRequest';
 import { CoupleAlertsFromJSON, } from '../models/CoupleAlerts';
 import { CoupleAlertsRequestToJSON, } from '../models/CoupleAlertsRequest';
 import { DeviceTokenRequestToJSON, } from '../models/DeviceTokenRequest';
 import { PreferencesFromJSON, } from '../models/Preferences';
 import { PreferencesRequestToJSON, } from '../models/PreferencesRequest';
+import { UpdateAccountRequestToJSON, } from '../models/UpdateAccountRequest';
 import { UserFromJSON, } from '../models/User';
 /**
  *
  */
 export class AccountApi extends runtime.BaseAPI {
+    /**
+     * Creates request options for changePassword without sending the request
+     */
+    changePasswordRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['changePasswordRequest'] == null) {
+                throw new runtime.RequiredError('changePasswordRequest', 'Required parameter "changePasswordRequest" was null or undefined when calling changePassword().');
+            }
+            const queryParameters = {};
+            const headerParameters = {};
+            headerParameters['Content-Type'] = 'application/json';
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/account/password`;
+            return {
+                path: urlPath,
+                method: 'PUT',
+                headers: headerParameters,
+                query: queryParameters,
+                body: ChangePasswordRequestToJSON(requestParameters['changePasswordRequest']),
+            };
+        });
+    }
+    /**
+     * Exige a senha atual. Encerra as sessões dos outros aparelhos; a deste continua.
+     * Troca a senha do usuário logado
+     */
+    changePasswordRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.changePasswordRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.VoidApiResponse(response);
+        });
+    }
+    /**
+     * Exige a senha atual. Encerra as sessões dos outros aparelhos; a deste continua.
+     * Troca a senha do usuário logado
+     */
+    changePassword(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            yield this.changePasswordRaw(requestParameters, initOverrides);
+        });
+    }
     /**
      * Creates request options for getAccount without sending the request
      */
@@ -249,6 +299,53 @@ export class AccountApi extends runtime.BaseAPI {
     unregisterDevice(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
             yield this.unregisterDeviceRaw(requestParameters, initOverrides);
+        });
+    }
+    /**
+     * Creates request options for updateAccount without sending the request
+     */
+    updateAccountRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['updateAccountRequest'] == null) {
+                throw new runtime.RequiredError('updateAccountRequest', 'Required parameter "updateAccountRequest" was null or undefined when calling updateAccount().');
+            }
+            const queryParameters = {};
+            const headerParameters = {};
+            headerParameters['Content-Type'] = 'application/json';
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/account`;
+            return {
+                path: urlPath,
+                method: 'PATCH',
+                headers: headerParameters,
+                query: queryParameters,
+                body: UpdateAccountRequestToJSON(requestParameters['updateAccountRequest']),
+            };
+        });
+    }
+    /**
+     * Edita o nome do usuário logado
+     */
+    updateAccountRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.updateAccountRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => UserFromJSON(jsonValue));
+        });
+    }
+    /**
+     * Edita o nome do usuário logado
+     */
+    updateAccount(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.updateAccountRaw(requestParameters, initOverrides);
+            return yield response.value();
         });
     }
     /**

@@ -10,12 +10,20 @@
  * Do not edit the class manually.
  */
 import * as runtime from '../runtime';
+import { type ChangePasswordRequest } from '../models/ChangePasswordRequest';
 import { type CoupleAlerts } from '../models/CoupleAlerts';
 import { type CoupleAlertsRequest } from '../models/CoupleAlertsRequest';
 import { type DeviceTokenRequest } from '../models/DeviceTokenRequest';
 import { type Preferences } from '../models/Preferences';
 import { type PreferencesRequest } from '../models/PreferencesRequest';
+import { type UpdateAccountRequest } from '../models/UpdateAccountRequest';
 import { type User } from '../models/User';
+export interface ChangePasswordOperationRequest {
+    /**
+     *
+     */
+    changePasswordRequest: ChangePasswordRequest;
+}
 export interface RegisterDeviceRequest {
     /**
      *
@@ -27,6 +35,12 @@ export interface UnregisterDeviceRequest {
      *
      */
     deviceTokenRequest: DeviceTokenRequest;
+}
+export interface UpdateAccountOperationRequest {
+    /**
+     *
+     */
+    updateAccountRequest: UpdateAccountRequest;
 }
 export interface UpdateCoupleAlertsRequest {
     /**
@@ -44,6 +58,20 @@ export interface UpdatePreferencesRequest {
  *
  */
 export declare class AccountApi extends runtime.BaseAPI {
+    /**
+     * Creates request options for changePassword without sending the request
+     */
+    changePasswordRequestOpts(requestParameters: ChangePasswordOperationRequest): Promise<runtime.RequestOpts>;
+    /**
+     * Exige a senha atual. Encerra as sessões dos outros aparelhos; a deste continua.
+     * Troca a senha do usuário logado
+     */
+    changePasswordRaw(requestParameters: ChangePasswordOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
+    /**
+     * Exige a senha atual. Encerra as sessões dos outros aparelhos; a deste continua.
+     * Troca a senha do usuário logado
+     */
+    changePassword(requestParameters: ChangePasswordOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
     /**
      * Creates request options for getAccount without sending the request
      */
@@ -106,6 +134,18 @@ export declare class AccountApi extends runtime.BaseAPI {
      * Remove o aparelho dos avisos do casal
      */
     unregisterDevice(requestParameters: UnregisterDeviceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
+    /**
+     * Creates request options for updateAccount without sending the request
+     */
+    updateAccountRequestOpts(requestParameters: UpdateAccountOperationRequest): Promise<runtime.RequestOpts>;
+    /**
+     * Edita o nome do usuário logado
+     */
+    updateAccountRaw(requestParameters: UpdateAccountOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<User>>;
+    /**
+     * Edita o nome do usuário logado
+     */
+    updateAccount(requestParameters: UpdateAccountOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<User>;
     /**
      * Creates request options for updateCoupleAlerts without sending the request
      */
