@@ -17,6 +17,13 @@ interface RecurringIncomeRepository : JpaRepository<RecurringIncome, UUID> {
 
     fun existsByCategoryId(categoryId: UUID): Boolean
 
+    @Query(
+        "select r from RecurringIncome r where $RECURRING_INCOME_OWNED and r.active = true and r.categoryId in " +
+            "(select c.id from Category c where c.kind = app.spendly.api.category.domain.CategoryKind.INCOME " +
+            "and lower(c.name) = 'salário')",
+    )
+    fun findActiveSalaries(owner: Ownership): List<RecurringIncome>
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query(
         "select r from RecurringIncome r where $RECURRING_INCOME_OWNED and r.active = true " +

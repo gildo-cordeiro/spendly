@@ -23,6 +23,7 @@ Para desconectar, revogue a sessão "Claude (...)" na lista de sessões do Spend
 | `delete_expense`, `pay_installment`, `unpay_installment`, `move_expense` | Exclui, marca/desmarca parcela paga, move entre Pessoal e Casal |
 | `create_income`, `list_incomes`, `update_income`, `delete_income` | Receitas, inclusive fixas |
 | `get_account_balance`, `start_account_balance`, `mark_income_received` | Ponto de partida do "Saldo livre" (saldo da conta e receitas que já caíram) e "Já caiu" de uma receita futura |
+| `get_salary_days`, `set_salary_days` | Dias de salário do "Saldo livre" (padrão 15 e 30) e sugestões pelas receitas fixas de Salário |
 | `create_category`, `update_category`, `archive_category`, `unarchive_category`, `delete_category`, `get_category_spending` | Categorias e gasto por categoria |
 | `create_card`, `update_card`, `archive_card`, `unarchive_card`, `pay_card_invoice`, `unpay_card_invoice` | Cartões e pagamento da fatura (por mês de vencimento) |
 | `get_monthly_summary`, `get_plan`, `set_plan`, `repeat_previous_plan`, `delete_plan`, `get_history`, `get_month_distribution`, `get_installment_schedule` | Resumo, planejamento 50/30/20, histórico e parcelas por mês, com os totais por cartão (todos os cálculos vêm da API); no Casal, no mês corrente, o resumo traz `spendable`, saldo livre até o próximo salário ([ADR 0068](adr/0068-quanto-posso-gastar-ate-o-proximo-salario.md)) |

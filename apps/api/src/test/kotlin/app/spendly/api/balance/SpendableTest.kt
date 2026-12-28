@@ -64,6 +64,9 @@ class SpendableTest(
     @AfterEach
     fun clean() {
         jdbc.update("delete from account_balances")
+        jdbc.update("delete from salary_days")
+        jdbc.update("delete from recurring_occurrences")
+        jdbc.update("delete from recurring_incomes")
         jdbc.update("delete from expense_installments")
         jdbc.update("delete from expenses")
         jdbc.update("delete from recurring_occurrences")
@@ -202,6 +205,50 @@ class SpendableTest(
             contentType = MediaType.APPLICATION_JSON
             content = """{"balanceCents":1,"receivedIncomeIds":["$salary"]}"""
         }.andExpect { status { isNotFound() } }
+    }
+
+    @Test
+    fun `dias de salario comecam em 15 e 30 e podem ser trocados`() {
+        mvc.get("/v1/salary-days?profile=COUPLE") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.days[0]") { value(15) }; jsonPath("$.days[1]") { value(30) } }
+
+        mvc.put("/v1/salary-days?profile=COUPLE") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"days":[10,10]}"""
+        }.andExpect { status { isOk() }; jsonPath("$.days.length()") { value(1) }; jsonPath("$.days[0]") { value(10) } }
+
+        balance.start(couple, 324600, emptySet(), today = today)
+        val result = spendable.compute(couple, today, savingsExpensesCents = 0).spendable!!
+        assertThat(result.until).isEqualTo(LocalDate.of(2027, 1, 9))
+    }
+
+    @Test
+    fun `dias de salario invalidos sao recusados`() {
+        listOf("[]", "[0]", "[32]", "[1,2,3,4,5]").forEach { days ->
+            mvc.put("/v1/salary-days?profile=COUPLE") {
+                with(asUser(gildo))
+                contentType = MediaType.APPLICATION_JSON
+                content = """{"days":$days}"""
+            }.andExpect { status { isBadRequest() } }
+        }
+    }
+
+    @Test
+    fun `receita fixa de salario vira sugestao e diz se o dia ja esta em uso`() {
+        val salary = categoryOf("Salário")
+        mvc.post("/v1/incomes?profile=COUPLE") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"description":"Salário Jenny","amountCents":70000,"date":"2026-12-05","categoryId":"$salary",
+                "recurring":true}"""
+        }.andExpect { status { isCreated() } }
+
+        mvc.get("/v1/salary-days?profile=COUPLE") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.suggestions[0].description") { value("Salário Jenny") }
+            jsonPath("$.suggestions[0].day") { value(5) }
+            jsonPath("$.suggestions[0].used") { value(false) }
+        }
     }
 
     private fun summary(month: YearMonth) =
