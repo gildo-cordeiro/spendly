@@ -2,6 +2,11 @@ package app.spendly.api.mood
 
 import app.spendly.api.TestcontainersConfig
 import app.spendly.api.config.UserTimeZone
+import app.spendly.api.goal.interest.CdiRateSource
+import java.math.BigDecimal
+import org.springframework.boot.test.context.TestConfiguration
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Primary
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -30,12 +35,21 @@ import tools.jackson.databind.ObjectMapper
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import(TestcontainersConfig::class)
+@Import(TestcontainersConfig::class, MoodTest.FakeCdi::class)
 class MoodTest(
     @Autowired private val mvc: MockMvc,
     @Autowired private val jdbc: JdbcTemplate,
     @Autowired private val json: ObjectMapper,
 ) {
+    @TestConfiguration(proxyBeanMethods = false)
+    class FakeCdi {
+        @Bean
+        @Primary
+        fun fakeCdiRateSource() = CdiRateSource { from, to ->
+            generateSequence(from) { it.plusDays(1) }.takeWhile { !it.isAfter(to) }.associateWith { BigDecimal("0.0005") }
+        }
+    }
+
     private lateinit var gildo: UUID
     private lateinit var parceira: UUID
 
@@ -49,7 +63,7 @@ class MoodTest(
     @AfterEach
     fun clean() {
         listOf(
-            "goal_contributions", "goals", "expense_installments", "expenses", "incomes", "monthly_plans", "categories",
+            "goal_contributions", "goals", "cdi_rates", "expense_installments", "expenses", "incomes", "monthly_plans", "categories",
             "shared_account_invitations", "shared_account_members", "shared_accounts",
             "refresh_tokens", "auth_sessions", "email_verification_tokens", "users",
         ).forEach { jdbc.update("delete from $it") }
@@ -172,6 +186,24 @@ class MoodTest(
             jsonPath("$.mood") { value("SAD") }
             jsonPath("$.reasons[*].code") { value(contains("GOAL_OVERDUE", "GOAL_BEHIND_SCHEDULE")) }
         }
+    }
+
+    @Test
+    fun `reserva de emergencia sem CDI guardado nao derruba o humor`() {
+        val today = LocalDate.now(UserTimeZone.zone)
+        val reserve = UUID.randomUUID()
+        jdbc.update(
+            "insert into goals (id, user_id, name, target_cents, emergency_reserve, reserve_target_months, created_at, updated_at) " +
+                "values (?, ?, 'Reserva', 600000, true, 6, now(), now())",
+            reserve, gildo,
+        )
+        jdbc.update(
+            "insert into goal_contributions (id, goal_id, registered_by, amount_cents, contribution_date, created_at) values (?, ?, ?, 100000, ?, now())",
+            UUID.randomUUID(), reserve, gildo, today.minusDays(10),
+        )
+        jdbc.update("delete from cdi_rates")
+
+        mood(gildo, YearMonth.from(today).toString()).andExpect { status { isOk() } }
     }
 
     @Test

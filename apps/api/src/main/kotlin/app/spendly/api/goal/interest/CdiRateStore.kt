@@ -4,6 +4,8 @@ import java.math.BigDecimal
 import java.time.LocalDate
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Component
+import org.springframework.transaction.annotation.Propagation
+import org.springframework.transaction.annotation.Transactional
 
 @Component
 class CdiRateStore(private val jdbc: JdbcTemplate) {
@@ -21,6 +23,7 @@ class CdiRateStore(private val jdbc: JdbcTemplate) {
             rs.getDate(1)?.toLocalDate()?.let { it..rs.getDate(2).toLocalDate() }
         }.firstOrNull()
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     fun save(rates: Map<LocalDate, BigDecimal>) {
         val valid = rates.filterValues { it.signum() > 0 }.entries.toList()
         if (valid.isEmpty()) return
