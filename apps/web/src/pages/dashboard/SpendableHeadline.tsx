@@ -54,7 +54,7 @@ function SpendableDetails({ spendable, onChanged, onClose }: { spendable: Spenda
   }
 
   return (
-    <DetailsModal title="Quanto posso gastar" subtitle={`até ${shortDate.format(spendable.until)}`} busy={busy} onClose={onClose}>
+    <DetailsModal title="Saldo livre" subtitle={`até ${shortDate.format(spendable.until)}`} busy={busy} onClose={onClose}>
       <div className="flex flex-col gap-4">
         {error && <Alert tone="error" role="alert">{error}</Alert>}
         <p className="text-3xl font-bold text-success-text tabular-nums">{formatBrl(spendable.spendableCents)}</p>
@@ -129,7 +129,7 @@ export function SpendableSetup({ onChanged }: { onChanged: () => void }) {
   return (
     <div className="flex flex-col gap-2">
       <span className="text-sm text-muted-foreground">
-        Informe o saldo da conta uma vez para ver quanto você pode gastar até o próximo salário.
+        Informe o saldo da conta uma vez para ver o seu saldo livre até o próximo salário.
       </span>
       <Button className="self-start" variant="secondary" aria-haspopup="dialog" onClick={() => setOpen(true)}>
         Informar o saldo da conta

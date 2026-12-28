@@ -40,7 +40,7 @@ export function ForecastCard({ summary, onChanged }: { summary: MonthlySummary; 
   const barSlices = spendableMode ? slices : [...slices, balanceSlice]
 
   return (
-    <Card heading={spendableMode ? 'Quanto posso gastar' : 'Previsão do mês'}>
+    <Card heading={spendableMode ? 'Saldo livre' : 'Previsão do mês'}>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-5">
           {spendable ? (

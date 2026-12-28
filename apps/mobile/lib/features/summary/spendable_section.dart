@@ -26,7 +26,7 @@ class SpendableSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: Text('Posso gastar', style: textTheme.bodyMedium)),
+            Expanded(child: Text('Saldo livre', style: textTheme.bodyMedium)),
             Text(
               'até ${_day(spendable.until)}',
               style: textTheme.bodySmall?.copyWith(
@@ -72,9 +72,9 @@ class SpendableSetupPrompt extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Quanto posso gastar', style: textTheme.bodyMedium),
+        Text('Saldo livre', style: textTheme.bodyMedium),
         Text(
-          'Informe o saldo da conta uma vez para ver quanto você pode gastar '
+          'Informe o saldo da conta uma vez para ver o seu saldo livre '
           'até o próximo salário.',
           style: textTheme.bodySmall?.copyWith(
             color: context.palette.textSecondary,
@@ -141,7 +141,7 @@ class _SpendableSheetState extends State<_SpendableSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Quanto posso gastar', style: textTheme.titleMedium),
+          Text('Saldo livre', style: textTheme.titleMedium),
           Text(
             'até ${_day(spendable.until)}',
             style: textTheme.bodySmall?.copyWith(color: palette.textSecondary),

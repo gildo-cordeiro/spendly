@@ -515,9 +515,9 @@ describe('dashboard', () => {
     },
   })
 
-  it('com o saldo da conta informado o card vira "Quanto posso gastar", sem o saldo previsto', async () => {
+  it('com o saldo da conta informado o card vira "Saldo livre", sem o saldo previsto', async () => {
     renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => spendableSummary) }))
-    const card = await screen.findByRole('region', { name: 'Quanto posso gastar' })
+    const card = await screen.findByRole('region', { name: 'Saldo livre' })
     expect(text(card)).toContain('R$ 1.436,72')
     expect(text(card)).toContain('até 14/01')
     expect(text(card)).toContain('R$ 1.809,28 a pagar')
