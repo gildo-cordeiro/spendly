@@ -24,6 +24,7 @@ data class MonthPoint(
     val expensesCents: Long,
     val paidCents: Long,
     val incomeCents: Long?,
+    val goalTransfersCents: Long,
     val balanceCents: Long?,
 )
 
@@ -57,12 +58,14 @@ class HistoryService(
             val items = due[month].orEmpty()
             val spent = items.sumOf { it.amountCents }
             val income = incomeByMonth[month] ?: 0
+            val transfers = goalContributions.netTransfersBetween(owner, month.atDay(1), month.atEndOfMonth())
             MonthPoint(
                 month = month,
                 expensesCents = spent,
                 paidCents = items.filter { it.isPaid }.sumOf { it.amountCents },
                 incomeCents = income,
-                balanceCents = income - spent - goalContributions.netTransfersBetween(owner, month.atDay(1), month.atEndOfMonth()),
+                goalTransfersCents = transfers,
+                balanceCents = income - spent - transfers,
             )
         }.toList()
     }

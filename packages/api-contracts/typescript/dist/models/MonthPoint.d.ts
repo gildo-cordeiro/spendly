@@ -16,13 +16,17 @@
  */
 export interface MonthPoint {
     /**
-     * Receitas menos despesas do mês, em centavos; nulo com o controle desligado
+     * Receitas menos despesas e menos o guardado nas metas do mês, em centavos; nulo com o controle desligado
      */
     balanceCents?: number | null;
     /**
      * Soma das parcelas que vencem no mês, em centavos
      */
     expensesCents: number;
+    /**
+     * Guardado nas metas menos retirado delas no mês, em centavos; negativo quando saiu mais do que entrou
+     */
+    goalTransfersCents: number;
     /**
      * Receitas com mês de referência igual ao mês, em centavos; nulo com o controle de receitas desligado
      */

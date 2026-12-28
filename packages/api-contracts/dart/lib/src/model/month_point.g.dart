@@ -12,6 +12,8 @@ class _$MonthPoint extends MonthPoint {
   @override
   final int expensesCents;
   @override
+  final int goalTransfersCents;
+  @override
   final int? incomeCents;
   @override
   final String month;
@@ -24,6 +26,7 @@ class _$MonthPoint extends MonthPoint {
   _$MonthPoint._(
       {this.balanceCents,
       required this.expensesCents,
+      required this.goalTransfersCents,
       this.incomeCents,
       required this.month,
       required this.paidCents})
@@ -41,6 +44,7 @@ class _$MonthPoint extends MonthPoint {
     return other is MonthPoint &&
         balanceCents == other.balanceCents &&
         expensesCents == other.expensesCents &&
+        goalTransfersCents == other.goalTransfersCents &&
         incomeCents == other.incomeCents &&
         month == other.month &&
         paidCents == other.paidCents;
@@ -51,6 +55,7 @@ class _$MonthPoint extends MonthPoint {
     var _$hash = 0;
     _$hash = $jc(_$hash, balanceCents.hashCode);
     _$hash = $jc(_$hash, expensesCents.hashCode);
+    _$hash = $jc(_$hash, goalTransfersCents.hashCode);
     _$hash = $jc(_$hash, incomeCents.hashCode);
     _$hash = $jc(_$hash, month.hashCode);
     _$hash = $jc(_$hash, paidCents.hashCode);
@@ -63,6 +68,7 @@ class _$MonthPoint extends MonthPoint {
     return (newBuiltValueToStringHelper(r'MonthPoint')
           ..add('balanceCents', balanceCents)
           ..add('expensesCents', expensesCents)
+          ..add('goalTransfersCents', goalTransfersCents)
           ..add('incomeCents', incomeCents)
           ..add('month', month)
           ..add('paidCents', paidCents))
@@ -81,6 +87,11 @@ class MonthPointBuilder implements Builder<MonthPoint, MonthPointBuilder> {
   int? get expensesCents => _$this._expensesCents;
   set expensesCents(int? expensesCents) =>
       _$this._expensesCents = expensesCents;
+
+  int? _goalTransfersCents;
+  int? get goalTransfersCents => _$this._goalTransfersCents;
+  set goalTransfersCents(int? goalTransfersCents) =>
+      _$this._goalTransfersCents = goalTransfersCents;
 
   int? _incomeCents;
   int? get incomeCents => _$this._incomeCents;
@@ -103,6 +114,7 @@ class MonthPointBuilder implements Builder<MonthPoint, MonthPointBuilder> {
     if ($v != null) {
       _balanceCents = $v.balanceCents;
       _expensesCents = $v.expensesCents;
+      _goalTransfersCents = $v.goalTransfersCents;
       _incomeCents = $v.incomeCents;
       _month = $v.month;
       _paidCents = $v.paidCents;
@@ -130,6 +142,8 @@ class MonthPointBuilder implements Builder<MonthPoint, MonthPointBuilder> {
           balanceCents: balanceCents,
           expensesCents: BuiltValueNullFieldError.checkNotNull(
               expensesCents, r'MonthPoint', 'expensesCents'),
+          goalTransfersCents: BuiltValueNullFieldError.checkNotNull(
+              goalTransfersCents, r'MonthPoint', 'goalTransfersCents'),
           incomeCents: incomeCents,
           month: BuiltValueNullFieldError.checkNotNull(
               month, r'MonthPoint', 'month'),

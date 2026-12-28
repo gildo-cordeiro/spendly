@@ -429,6 +429,23 @@ describe('dashboard', () => {
     await waitFor(() => expect(gateway.monthlyHistory).toHaveBeenLastCalledWith('2026-01', '2026-12'))
   })
 
+  it('mostra o que foi guardado ou retirado das metas e corta os meses vazios do começo', async () => {
+    const points = [
+      monthPoint({ month: '2026-09', expensesCents: 0, paidCents: 0, incomeCents: 0, goalTransfersCents: 627324, balanceCents: -627324 }),
+      monthPoint({ month: '2026-11', expensesCents: 876757, incomeCents: 847257, goalTransfersCents: -200001, balanceCents: 170501 }),
+      monthPoint({ month: '2026-12', expensesCents: 1025454, incomeCents: 1277243, goalTransfersCents: 189059, balanceCents: 62730 }),
+    ]
+    renderPage(fakeExpensesGateway({ monthlyHistory: vi.fn(async () => points) }))
+    const card = await screen.findByRole('region', { name: 'Receitas e despesas' })
+    const comparison = await within(card).findByRole('region', { name: 'Comparação com o mês anterior' })
+    expect(within(comparison).getByText('Guardado nas metas')).toBeTruthy()
+    expect(within(comparison).getByText('Retirado das metas')).toBeTruthy()
+    expect(within(card).getByRole('img').getAttribute('aria-label')).not.toMatch(/setembro/i)
+    fireEvent.click(within(card).getByRole('button', { name: /Consultar histórico mês a mês/ }))
+    expect(within(card).getByText('Setembro de 2026')).toBeTruthy()
+    expect(within(card).queryByText(/o filtro acima não se aplica/)).toBeNull()
+  })
+
   it('sem receitas no histórico esconde a série e as colunas de receita', async () => {
     const points = [monthPoint({ incomeCents: null, balanceCents: null })]
     renderPage(fakeExpensesGateway({ monthlyHistory: vi.fn(async () => points) }))

@@ -103,7 +103,7 @@ export const salary: Income = {
 }
 
 export function monthPoint(overrides: Partial<MonthPoint> = {}): MonthPoint {
-  return { month: '2026-12', expensesCents: 123456, paidCents: 23456, incomeCents: 500000, balanceCents: 376544, ...overrides }
+  return { month: '2026-12', expensesCents: 123456, paidCents: 23456, incomeCents: 500000, goalTransfersCents: 0, balanceCents: 376544, ...overrides }
 }
 
 export function emptyComparison(month: string): CategoryComparison {

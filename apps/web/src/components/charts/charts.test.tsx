@@ -81,8 +81,8 @@ describe('MonthlyBarsChart', () => {
   })
 
   const points = [
-    { key: '2027-01', label: 'jan 27', expensesCents: 10000, incomeCents: 15000, balanceCents: 5000 },
-    { key: '2027-02', label: 'fev 27', expensesCents: 20000, incomeCents: 15000, balanceCents: -5000 },
+    { key: '2027-01', label: 'jan 27', expensesCents: 10000, incomeCents: 15000, goalTransfersCents: 0, balanceCents: 5000 },
+    { key: '2027-02', label: 'fev 27', expensesCents: 20000, incomeCents: 15000, goalTransfersCents: 0, balanceCents: -5000 },
   ]
 
   it('desenha as barras de despesas e receitas e a linha de saldo', () => {
