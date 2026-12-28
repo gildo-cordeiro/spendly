@@ -4078,6 +4078,10 @@ components:
         spentBasisPoints:
           type: integer
           format: int32
+        transfersBasisPoints:
+          type: integer
+          format: int32
+          description: Guardado em metas no mês; zero quando houve retirada líquida
         upcomingFixedBasisPoints:
           type: integer
           format: int32
@@ -4087,6 +4091,7 @@ components:
       required:
       - balanceBasisPoints
       - spentBasisPoints
+      - transfersBasisPoints
       - upcomingFixedBasisPoints
       - upcomingInstallmentsBasisPoints
     Goal:

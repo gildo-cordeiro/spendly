@@ -13,6 +13,7 @@ part 'forecast_shares.g.dart';
 /// Properties:
 /// * [balanceBasisPoints] - Saldo previsto, ou o quanto falta se for negativo
 /// * [spentBasisPoints] 
+/// * [transfersBasisPoints] - Guardado em metas no mês; zero quando houve retirada líquida
 /// * [upcomingFixedBasisPoints] 
 /// * [upcomingInstallmentsBasisPoints] 
 @BuiltValue()
@@ -23,6 +24,10 @@ abstract class ForecastShares implements Built<ForecastShares, ForecastSharesBui
 
   @BuiltValueField(wireName: r'spentBasisPoints')
   int get spentBasisPoints;
+
+  /// Guardado em metas no mês; zero quando houve retirada líquida
+  @BuiltValueField(wireName: r'transfersBasisPoints')
+  int get transfersBasisPoints;
 
   @BuiltValueField(wireName: r'upcomingFixedBasisPoints')
   int get upcomingFixedBasisPoints;
@@ -61,6 +66,11 @@ class _$ForecastSharesSerializer implements PrimitiveSerializer<ForecastShares> 
     yield r'spentBasisPoints';
     yield serializers.serialize(
       object.spentBasisPoints,
+      specifiedType: const FullType(int),
+    );
+    yield r'transfersBasisPoints';
+    yield serializers.serialize(
+      object.transfersBasisPoints,
       specifiedType: const FullType(int),
     );
     yield r'upcomingFixedBasisPoints';
@@ -109,6 +119,13 @@ class _$ForecastSharesSerializer implements PrimitiveSerializer<ForecastShares> 
             specifiedType: const FullType(int),
           ) as int;
           result.spentBasisPoints = valueDes;
+          break;
+        case r'transfersBasisPoints':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.transfersBasisPoints = valueDes;
           break;
         case r'upcomingFixedBasisPoints':
           final valueDes = serializers.deserialize(

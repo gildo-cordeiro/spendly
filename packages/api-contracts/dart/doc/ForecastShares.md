@@ -10,6 +10,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **balanceBasisPoints** | **int** | Saldo previsto, ou o quanto falta se for negativo | 
 **spentBasisPoints** | **int** |  | 
+**transfersBasisPoints** | **int** | Guardado em metas no mês; zero quando houve retirada líquida | 
 **upcomingFixedBasisPoints** | **int** |  | 
 **upcomingInstallmentsBasisPoints** | **int** |  | 
 

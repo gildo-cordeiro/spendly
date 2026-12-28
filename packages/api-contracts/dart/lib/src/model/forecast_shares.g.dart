@@ -12,6 +12,8 @@ class _$ForecastShares extends ForecastShares {
   @override
   final int spentBasisPoints;
   @override
+  final int transfersBasisPoints;
+  @override
   final int upcomingFixedBasisPoints;
   @override
   final int upcomingInstallmentsBasisPoints;
@@ -22,6 +24,7 @@ class _$ForecastShares extends ForecastShares {
   _$ForecastShares._(
       {required this.balanceBasisPoints,
       required this.spentBasisPoints,
+      required this.transfersBasisPoints,
       required this.upcomingFixedBasisPoints,
       required this.upcomingInstallmentsBasisPoints})
       : super._();
@@ -38,6 +41,7 @@ class _$ForecastShares extends ForecastShares {
     return other is ForecastShares &&
         balanceBasisPoints == other.balanceBasisPoints &&
         spentBasisPoints == other.spentBasisPoints &&
+        transfersBasisPoints == other.transfersBasisPoints &&
         upcomingFixedBasisPoints == other.upcomingFixedBasisPoints &&
         upcomingInstallmentsBasisPoints ==
             other.upcomingInstallmentsBasisPoints;
@@ -48,6 +52,7 @@ class _$ForecastShares extends ForecastShares {
     var _$hash = 0;
     _$hash = $jc(_$hash, balanceBasisPoints.hashCode);
     _$hash = $jc(_$hash, spentBasisPoints.hashCode);
+    _$hash = $jc(_$hash, transfersBasisPoints.hashCode);
     _$hash = $jc(_$hash, upcomingFixedBasisPoints.hashCode);
     _$hash = $jc(_$hash, upcomingInstallmentsBasisPoints.hashCode);
     _$hash = $jf(_$hash);
@@ -59,6 +64,7 @@ class _$ForecastShares extends ForecastShares {
     return (newBuiltValueToStringHelper(r'ForecastShares')
           ..add('balanceBasisPoints', balanceBasisPoints)
           ..add('spentBasisPoints', spentBasisPoints)
+          ..add('transfersBasisPoints', transfersBasisPoints)
           ..add('upcomingFixedBasisPoints', upcomingFixedBasisPoints)
           ..add('upcomingInstallmentsBasisPoints',
               upcomingInstallmentsBasisPoints))
@@ -80,6 +86,11 @@ class ForecastSharesBuilder
   set spentBasisPoints(int? spentBasisPoints) =>
       _$this._spentBasisPoints = spentBasisPoints;
 
+  int? _transfersBasisPoints;
+  int? get transfersBasisPoints => _$this._transfersBasisPoints;
+  set transfersBasisPoints(int? transfersBasisPoints) =>
+      _$this._transfersBasisPoints = transfersBasisPoints;
+
   int? _upcomingFixedBasisPoints;
   int? get upcomingFixedBasisPoints => _$this._upcomingFixedBasisPoints;
   set upcomingFixedBasisPoints(int? upcomingFixedBasisPoints) =>
@@ -100,6 +111,7 @@ class ForecastSharesBuilder
     if ($v != null) {
       _balanceBasisPoints = $v.balanceBasisPoints;
       _spentBasisPoints = $v.spentBasisPoints;
+      _transfersBasisPoints = $v.transfersBasisPoints;
       _upcomingFixedBasisPoints = $v.upcomingFixedBasisPoints;
       _upcomingInstallmentsBasisPoints = $v.upcomingInstallmentsBasisPoints;
       _$v = null;
@@ -127,6 +139,8 @@ class ForecastSharesBuilder
               balanceBasisPoints, r'ForecastShares', 'balanceBasisPoints'),
           spentBasisPoints: BuiltValueNullFieldError.checkNotNull(
               spentBasisPoints, r'ForecastShares', 'spentBasisPoints'),
+          transfersBasisPoints: BuiltValueNullFieldError.checkNotNull(
+              transfersBasisPoints, r'ForecastShares', 'transfersBasisPoints'),
           upcomingFixedBasisPoints: BuiltValueNullFieldError.checkNotNull(
               upcomingFixedBasisPoints,
               r'ForecastShares',

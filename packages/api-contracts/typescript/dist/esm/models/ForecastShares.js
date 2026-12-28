@@ -19,6 +19,8 @@ export function instanceOfForecastShares(value) {
         return false;
     if (!('spentBasisPoints' in value) || value['spentBasisPoints'] === undefined)
         return false;
+    if (!('transfersBasisPoints' in value) || value['transfersBasisPoints'] === undefined)
+        return false;
     if (!('upcomingFixedBasisPoints' in value) || value['upcomingFixedBasisPoints'] === undefined)
         return false;
     if (!('upcomingInstallmentsBasisPoints' in value) || value['upcomingInstallmentsBasisPoints'] === undefined)
@@ -35,6 +37,7 @@ export function ForecastSharesFromJSONTyped(json, ignoreDiscriminator) {
     return {
         'balanceBasisPoints': json['balanceBasisPoints'],
         'spentBasisPoints': json['spentBasisPoints'],
+        'transfersBasisPoints': json['transfersBasisPoints'],
         'upcomingFixedBasisPoints': json['upcomingFixedBasisPoints'],
         'upcomingInstallmentsBasisPoints': json['upcomingInstallmentsBasisPoints'],
     };
@@ -49,6 +52,7 @@ export function ForecastSharesToJSONTyped(value, ignoreDiscriminator = false) {
     return {
         'balanceBasisPoints': value['balanceBasisPoints'],
         'spentBasisPoints': value['spentBasisPoints'],
+        'transfersBasisPoints': value['transfersBasisPoints'],
         'upcomingFixedBasisPoints': value['upcomingFixedBasisPoints'],
         'upcomingInstallmentsBasisPoints': value['upcomingInstallmentsBasisPoints'],
     };

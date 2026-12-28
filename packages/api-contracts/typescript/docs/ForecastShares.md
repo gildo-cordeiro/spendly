@@ -9,6 +9,7 @@ Name | Type
 ------------ | -------------
 `balanceBasisPoints` | number
 `spentBasisPoints` | number
+`transfersBasisPoints` | number
 `upcomingFixedBasisPoints` | number
 `upcomingInstallmentsBasisPoints` | number
 
@@ -21,6 +22,7 @@ import type { ForecastShares } from '@spendly/api-client'
 const example = {
   "balanceBasisPoints": null,
   "spentBasisPoints": null,
+  "transfersBasisPoints": null,
   "upcomingFixedBasisPoints": null,
   "upcomingInstallmentsBasisPoints": null,
 } satisfies ForecastShares
