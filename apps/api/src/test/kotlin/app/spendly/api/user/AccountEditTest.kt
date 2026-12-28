@@ -115,7 +115,7 @@ class AccountEditTest(
 
         mvc.post("/v1/auth/refresh") {
             contentType = MediaType.APPLICATION_JSON
-            content = ${'"'}${'"'}${'"'}{"refreshToken": "${'$'}other"}${'"'}${'"'}${'"'}
+            content = """{"refreshToken": "$other"}"""
         }.andExpect { status { isUnauthorized() } }
     }
 
