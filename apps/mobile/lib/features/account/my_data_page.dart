@@ -14,9 +14,8 @@ class MyDataPage extends StatelessWidget {
   const MyDataPage({super.key});
 
   static Future<void> open(BuildContext context) {
-    return Navigator.of(
-      context,
-    ).push<void>(MaterialPageRoute(builder: (_) => const MyDataPage()));
+    return Navigator.of(context)
+        .push<void>(MaterialPageRoute(builder: (_) => const MyDataPage()));
   }
 
   @override
@@ -75,9 +74,8 @@ class MyDataPage extends StatelessWidget {
       ),
     );
     if (message != null && context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 }
@@ -118,9 +116,8 @@ class _SheetFrame extends StatelessWidget {
               const SizedBox(height: SpendlySpacing.xs),
               Text(
                 subtitle!,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: context.palette.textSecondary,
-                ),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: context.palette.textSecondary),
               ),
             ],
             const SizedBox(height: SpendlySpacing.lg),
