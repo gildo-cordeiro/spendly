@@ -28,5 +28,12 @@ internal interface AuthSessionRepository : JpaRepository<AuthSession, UUID> {
     @Query("update AuthSession s set s.revokedAt = :now where s.userId = :userId and s.revokedAt is null")
     fun revokeAllByUserId(userId: UUID, now: Instant): Int
 
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(
+        "update AuthSession s set s.revokedAt = :now " +
+            "where s.userId = :userId and s.id <> :keepSessionId and s.revokedAt is null",
+    )
+    fun revokeOthersByUserId(userId: UUID, keepSessionId: UUID, now: Instant): Int
+
     fun findByIdAndUserId(id: UUID, userId: UUID): AuthSession?
 }

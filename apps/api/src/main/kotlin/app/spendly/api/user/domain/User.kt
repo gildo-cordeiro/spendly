@@ -51,6 +51,11 @@ class User(
     val isEmailVerified: Boolean
         get() = emailVerifiedAt != null
 
+    fun rename(newName: String, now: Instant) {
+        name = newName
+        updatedAt = now
+    }
+
     fun changePasswordHash(newHash: String, now: Instant) {
         passwordHash = newHash
         updatedAt = now
