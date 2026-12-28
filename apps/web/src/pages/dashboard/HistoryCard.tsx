@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { MonthlyBarsChart } from '../../components/charts/MonthlyBarsChart'
 import { Card, DetailsModal, Select } from '../../components/ui'
 import { cn } from '../../lib/cn'
+import { goalTransferLine } from '../../lib/goalTransfers'
 import { formatBrl } from '../../lib/money'
 import { addMonths, formatReferenceMonth, type ReferenceMonth } from '../../lib/referenceMonth'
 import { ErrorMessage } from '../ErrorMessage'
@@ -23,6 +24,11 @@ function shortLabel(month: string) {
   return shortMonth.format(new Date(Date.UTC(year, value - 1, 1))).replace('.', '')
 }
 
+function withoutEmptyStart(points: MonthPoint[], selected: string) {
+  const first = points.findIndex((point) => point.month === selected || point.expensesCents !== 0 || !!point.incomeCents)
+  return first <= 0 ? points : points.slice(first)
+}
+
 export function HistoryCard({ month }: { month: ReferenceMonth }) {
   const gateway = useExpensesGateway()
   const [period, setPeriod] = useState('6')
@@ -33,7 +39,6 @@ export function HistoryCard({ month }: { month: ReferenceMonth }) {
   return (
     <Card heading="Receitas e despesas">
       <div className="flex flex-col gap-5" aria-busy={history.loading || undefined}>
-        <p className="text-sm text-muted-foreground">Inclui despesas pessoais e compartilhadas; o filtro acima não se aplica a este card.</p>
         <Select label="Período" options={periods} value={period} onChange={(event) => setPeriod(event.target.value)} />
         {history.failure ? (
           <ErrorMessage failure={history.failure} onRetry={history.reload} />
@@ -57,23 +62,25 @@ function HistoryContent({ points, selected }: { points: MonthPoint[]; selected: 
   const hasIncome = points.some((point) => point.incomeCents != null)
   const current = points.find((point) => point.month === selected)
   const previous = points.find((point) => point.month === addMonths(selected, -1))
+  const chartPoints = withoutEmptyStart(points, selected)
 
   return (
     <>
       <ul className="flex flex-wrap gap-4 text-sm" aria-label="Legenda">
-        <LegendItem tone="bg-destructive" label="Despesas" />
         {hasIncome && <LegendItem tone="bg-success" label="Receitas" />}
+        <LegendItem tone="bg-destructive" label="Despesas" />
         {hasIncome && <LegendItem tone="bg-primary h-1 w-4 rounded-full" label="Saldo do mês" />}
       </ul>
-      <div role="img" aria-label={chartDescription(points, hasIncome, selected)}>
+      <div role="img" aria-label={chartDescription(chartPoints, hasIncome, selected)}>
         <MonthlyBarsChart
           selected={selected}
           hasIncome={hasIncome}
-          points={points.map((point) => ({
+          points={chartPoints.map((point) => ({
             key: point.month,
             label: shortLabel(point.month),
             expensesCents: point.expensesCents,
             incomeCents: point.incomeCents ?? null,
+            goalTransfersCents: point.goalTransfersCents,
             balanceCents: point.expensesCents === 0 && !point.incomeCents ? null : (point.balanceCents ?? null),
           }))}
         />
@@ -98,9 +105,10 @@ function HistoryContent({ points, selected }: { points: MonthPoint[]; selected: 
               <thead>
                 <tr className="text-left text-muted-foreground">
                   <th scope="col" className="py-1.5 pr-3 font-medium">Mês</th>
+                  {hasIncome && <th scope="col" className="py-1.5 pr-3 text-right font-medium">Receitas</th>}
                   <th scope="col" className="py-1.5 pr-3 text-right font-medium">Despesas</th>
                   <th scope="col" className="py-1.5 pr-3 text-right font-medium">Pago</th>
-                  {hasIncome && <th scope="col" className="py-1.5 pr-3 text-right font-medium">Receitas</th>}
+                  {hasIncome && <th scope="col" className="py-1.5 pr-3 text-right font-medium">Metas</th>}
                   {hasIncome && <th scope="col" className="py-1.5 text-right font-medium">Saldo</th>}
                 </tr>
               </thead>
@@ -108,9 +116,10 @@ function HistoryContent({ points, selected }: { points: MonthPoint[]; selected: 
                 {[...points].reverse().map((point) => (
                   <tr key={point.month} className="border-t border-border/60">
                     <th scope="row" className="py-1.5 pr-3 text-left font-medium">{formatReferenceMonth(point.month)}</th>
+                    {hasIncome && <td className="py-1.5 pr-3 text-right">{money(point.incomeCents)}</td>}
                     <td className="py-1.5 pr-3 text-right">{formatBrl(point.expensesCents)}</td>
                     <td className="py-1.5 pr-3 text-right">{formatBrl(point.paidCents)}</td>
-                    {hasIncome && <td className="py-1.5 pr-3 text-right">{money(point.incomeCents)}</td>}
+                    {hasIncome && <td className="py-1.5 pr-3 text-right">{goalTransferLine(point.goalTransfersCents)?.value ?? '—'}</td>}
                     {hasIncome && <td className="py-1.5 text-right">{money(point.balanceCents)}</td>}
                   </tr>
                 ))}
@@ -130,7 +139,7 @@ function money(cents: number | null | undefined) {
 function chartDescription(points: MonthPoint[], hasIncome: boolean, selected: string) {
   const items = points.map(
     (point) =>
-      `${formatReferenceMonth(point.month)}${point.month === selected ? ' (mês selecionado)' : ''}: despesas ${formatBrl(point.expensesCents)}${hasIncome ? `, receitas ${money(point.incomeCents)}` : ''}`,
+      `${formatReferenceMonth(point.month)}${point.month === selected ? ' (mês selecionado)' : ''}: ${hasIncome ? `receitas ${money(point.incomeCents)}, ` : ''}despesas ${formatBrl(point.expensesCents)}`,
   )
   return `Gráfico de barras por mês. ${items.join('; ')}.`
 }
@@ -154,13 +163,15 @@ function Comparison({ current, previous, hasIncome }: { current: MonthPoint; pre
 }
 
 function ComparisonColumn({ title, point, hasIncome }: { title: string; point: MonthPoint; hasIncome: boolean }) {
+  const transfer = goalTransferLine(point.goalTransfersCents)
   return (
     <dl className="rounded-xl bg-secondary/60 p-3 text-sm">
       <dt className="font-semibold">{title}</dt>
-      <dd className="mt-1 flex justify-between tabular-nums"><span className="text-muted-foreground">Despesas</span>{formatBrl(point.expensesCents)}</dd>
+      {hasIncome && <dd className="mt-1 flex justify-between tabular-nums"><span className="text-muted-foreground">Receitas</span>{money(point.incomeCents)}</dd>}
+      <dd className={cn('flex justify-between tabular-nums', !hasIncome && 'mt-1')}><span className="text-muted-foreground">Despesas</span>{formatBrl(point.expensesCents)}</dd>
       {hasIncome && (
         <>
-          <dd className="flex justify-between tabular-nums"><span className="text-muted-foreground">Receitas</span>{money(point.incomeCents)}</dd>
+          {transfer && <dd className="flex justify-between tabular-nums"><span className="text-primary">{transfer.label}</span>{transfer.value}</dd>}
           <dd className="flex justify-between tabular-nums"><span className="text-muted-foreground">Saldo</span>{money(point.balanceCents)}</dd>
         </>
       )}

@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { Bar, CartesianGrid, ComposedChart, Line, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { goalTransferLine } from '../../lib/goalTransfers'
 import { formatBrl } from '../../lib/money'
 
 export type MonthlyBarsPoint = {
@@ -7,6 +8,7 @@ export type MonthlyBarsPoint = {
   label: string
   expensesCents: number
   incomeCents: number | null
+  goalTransfersCents: number
   balanceCents: number | null
 }
 
@@ -50,11 +52,13 @@ function VolumeBar({ x = 0, y = 0, width = 0, height = 0, fill, shine }: BarShap
 function ChartTooltip({ active, payload, hasIncome }: { active?: boolean; payload?: { payload: MonthlyBarsPoint }[]; hasIncome: boolean }) {
   const point = active ? payload?.[0]?.payload : undefined
   if (!point) return null
+  const transfer = hasIncome ? goalTransferLine(point.goalTransfersCents) : null
   return (
     <div className="rounded-xl bg-foreground px-3 py-2 text-xs leading-relaxed text-background shadow-lg">
       <p className="font-semibold">{point.label}</p>
-      <p>Despesas {formatBrl(point.expensesCents)}</p>
       {hasIncome && <p>Receitas {formatBrl(point.incomeCents ?? 0)}</p>}
+      <p>Despesas {formatBrl(point.expensesCents)}</p>
+      {transfer && <p>{transfer.label} {transfer.value}</p>}
       {hasIncome && point.balanceCents != null && <p>Saldo {formatBrl(point.balanceCents)}</p>}
     </div>
   )
@@ -79,10 +83,10 @@ export function MonthlyBarsChart({ points, selected, hasIncome }: { points: Mont
           <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }} />
           <YAxis width={64} axisLine={false} tickLine={false} tickFormatter={compactMoney} tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }} />
           <Tooltip cursor={{ fill: 'var(--secondary)', fillOpacity: 0.5, radius: 12 }} content={<ChartTooltip hasIncome={hasIncome} />} />
-          <Bar dataKey="expensesCents" name="Despesas" fill="var(--destructive)" maxBarSize={38} shape={<VolumeBar shine={shine} />} isAnimationActive={animate} animationDuration={900} animationEasing="ease-out" />
           {hasIncome && (
             <Bar dataKey="incomeCents" name="Receitas" fill="var(--success)" maxBarSize={38} shape={<VolumeBar shine={shine} />} isAnimationActive={animate} animationDuration={900} animationBegin={90} animationEasing="ease-out" />
           )}
+          <Bar dataKey="expensesCents" name="Despesas" fill="var(--destructive)" maxBarSize={38} shape={<VolumeBar shine={shine} />} isAnimationActive={animate} animationDuration={900} animationEasing="ease-out" />
           {hasIncome && (
             <Line
               dataKey="balanceCents"
