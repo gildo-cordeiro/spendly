@@ -58,8 +58,7 @@ internal class AccountController(
     @Operation(
         operationId = "changePassword",
         summary = "Troca a senha do usuário logado",
-        description = "Exige a senha atual. Encerra as sessões dos outros aparelhos; a deste continua. " +
-            "Sem sessão no token (conector), encerra todas.",
+        description = "Exige a senha atual. Encerra as sessões dos outros aparelhos; a deste continua.",
     )
     fun changePassword(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody request: ChangePasswordRequest) {
         val sessionId = jwt.getClaimAsString(SESSION_CLAIM)?.let(UUID::fromString)
