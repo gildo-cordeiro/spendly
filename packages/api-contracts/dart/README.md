@@ -71,6 +71,8 @@ Class | Method | HTTP request | Description
 [*AccountApi*](doc/AccountApi.md) | [**unregisterDevice**](doc/AccountApi.md#unregisterdevice) | **DELETE** /v1/account/devices | Remove o aparelho dos avisos do casal
 [*AccountApi*](doc/AccountApi.md) | [**updateCoupleAlerts**](doc/AccountApi.md#updatecouplealerts) | **PUT** /v1/account/couple-alerts | Altera as preferências dos avisos do casal
 [*AccountApi*](doc/AccountApi.md) | [**updatePreferences**](doc/AccountApi.md#updatepreferences) | **PUT** /v1/account/preferences | Altera as preferências do usuário logado
+[*AccountBalanceApi*](doc/AccountBalanceApi.md) | [**getAccountBalance**](doc/AccountBalanceApi.md#getaccountbalance) | **GET** /v1/account-balance | Diz se o ponto de partida do saldo da conta já foi informado
+[*AccountBalanceApi*](doc/AccountBalanceApi.md) | [**startAccountBalance**](doc/AccountBalanceApi.md#startaccountbalance) | **PUT** /v1/account-balance | Informa o saldo da conta hoje, o ponto de partida; daí em diante o saldo é calculado pelos lançamentos
 [*AuthApi*](doc/AuthApi.md) | [**confirmEmail**](doc/AuthApi.md#confirmemail) | **POST** /v1/auth/email-verification/confirm | Confirma o e-mail com o token recebido
 [*AuthApi*](doc/AuthApi.md) | [**confirmPasswordReset**](doc/AuthApi.md#confirmpasswordreset) | **POST** /v1/auth/password-reset/confirm | Troca a senha com o token recebido por e-mail
 [*AuthApi*](doc/AuthApi.md) | [**listSessions**](doc/AuthApi.md#listsessions) | **GET** /v1/auth/sessions | Lista as sessões ativas do usuário
@@ -130,6 +132,7 @@ Class | Method | HTTP request | Description
 [*IncomesApi*](doc/IncomesApi.md) | [**deleteIncome**](doc/IncomesApi.md#deleteincome) | **DELETE** /v1/incomes/{id} | Exclui uma receita
 [*IncomesApi*](doc/IncomesApi.md) | [**getIncome**](doc/IncomesApi.md#getincome) | **GET** /v1/incomes/{id} | Devolve uma receita
 [*IncomesApi*](doc/IncomesApi.md) | [**listIncomes**](doc/IncomesApi.md#listincomes) | **GET** /v1/incomes | Lista as receitas do mês de referência, da mais recente para a mais antiga
+[*IncomesApi*](doc/IncomesApi.md) | [**markIncomeReceived**](doc/IncomesApi.md#markincomereceived) | **POST** /v1/incomes/{id}/received | Marca como já recebida uma receita com data futura, para o saldo da conta contá-la hoje
 [*IncomesApi*](doc/IncomesApi.md) | [**updateIncome**](doc/IncomesApi.md#updateincome) | **PUT** /v1/incomes/{id} | Altera uma receita
 [*InstallmentsApi*](doc/InstallmentsApi.md) | [**getInstallmentSchedule**](doc/InstallmentsApi.md#getinstallmentschedule) | **GET** /v1/installments/schedule | Parcelas por mês: quanto vence em cada mês e quando cada compra parcelada acaba
 [*MoodApi*](doc/MoodApi.md) | [**getMood**](doc/MoodApi.md#getmood) | **GET** /v1/mood | Humor financeiro do mascote no mês, com os motivos
@@ -155,6 +158,7 @@ Class | Method | HTTP request | Description
 
 ## Documentation For Models
 
+ - [AccountBalance](doc/AccountBalance.md)
  - [ApiProblem](doc/ApiProblem.md)
  - [AuthTokens](doc/AuthTokens.md)
  - [BudgetGroupShare](doc/BudgetGroupShare.md)
@@ -218,7 +222,9 @@ Class | Method | HTTP request | Description
  - [NextMonthInstallments](doc/NextMonthInstallments.md)
  - [NextMonthRecurring](doc/NextMonthRecurring.md)
  - [PasswordResetRequest](doc/PasswordResetRequest.md)
+ - [Payable](doc/Payable.md)
  - [PaymentMethodShare](doc/PaymentMethodShare.md)
+ - [PendingIncome](doc/PendingIncome.md)
  - [PlanRequest](doc/PlanRequest.md)
  - [Preferences](doc/Preferences.md)
  - [PreferencesRequest](doc/PreferencesRequest.md)
@@ -245,6 +251,8 @@ Class | Method | HTTP request | Description
  - [SharedAccountInvitation](doc/SharedAccountInvitation.md)
  - [SharedAccountMember](doc/SharedAccountMember.md)
  - [SharedAccountRequest](doc/SharedAccountRequest.md)
+ - [Spendable](doc/Spendable.md)
+ - [StartAccountBalanceRequest](doc/StartAccountBalanceRequest.md)
  - [UpcomingInstallment](doc/UpcomingInstallment.md)
  - [User](doc/User.md)
  - [WebAuthTokens](doc/WebAuthTokens.md)

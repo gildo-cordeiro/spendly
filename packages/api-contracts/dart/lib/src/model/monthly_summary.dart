@@ -12,6 +12,7 @@ import 'package:spendly_api/src/model/upcoming_installment.dart';
 import 'package:spendly_api/src/model/budget_group_share.dart';
 import 'package:spendly_api/src/model/category_share.dart';
 import 'package:spendly_api/src/model/next_month_recurring.dart';
+import 'package:spendly_api/src/model/spendable.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -35,6 +36,8 @@ part 'monthly_summary.g.dart';
 /// * [paidCents] - Parte do total já marcada como paga, em centavos
 /// * [pendingCents] - Parte do total ainda pendente, em centavos
 /// * [previousMonth] 
+/// * [spendable] - Quanto pode gastar até o próximo salário; só no perfil Casal, no mês corrente e depois de informado o saldo da conta
+/// * [spendableSetupPending] - Verdadeiro quando o Casal, no mês corrente, ainda não informou o saldo da conta
 /// * [totalCents] - Soma das parcelas que vencem no mês, em centavos
 /// * [transfersCents] - Transferências líquidas do mês para metas, em centavos: positivo é guardado, negativo é retirado. Mexem no saldo, mas não são despesa nem receita
 /// * [upcomingInstallments] - Até 10 parcelas pendentes de compras parceladas que vencem depois do mês
@@ -96,6 +99,14 @@ abstract class MonthlySummary implements Built<MonthlySummary, MonthlySummaryBui
 
   @BuiltValueField(wireName: r'previousMonth')
   String get previousMonth;
+
+  /// Quanto pode gastar até o próximo salário; só no perfil Casal, no mês corrente e depois de informado o saldo da conta
+  @BuiltValueField(wireName: r'spendable')
+  Spendable? get spendable;
+
+  /// Verdadeiro quando o Casal, no mês corrente, ainda não informou o saldo da conta
+  @BuiltValueField(wireName: r'spendableSetupPending')
+  bool get spendableSetupPending;
 
   /// Soma das parcelas que vencem no mês, em centavos
   @BuiltValueField(wireName: r'totalCents')
@@ -212,6 +223,18 @@ class _$MonthlySummarySerializer implements PrimitiveSerializer<MonthlySummary> 
     yield serializers.serialize(
       object.previousMonth,
       specifiedType: const FullType(String),
+    );
+    if (object.spendable != null) {
+      yield r'spendable';
+      yield serializers.serialize(
+        object.spendable,
+        specifiedType: const FullType(Spendable),
+      );
+    }
+    yield r'spendableSetupPending';
+    yield serializers.serialize(
+      object.spendableSetupPending,
+      specifiedType: const FullType(bool),
     );
     yield r'totalCents';
     yield serializers.serialize(
@@ -358,6 +381,21 @@ class _$MonthlySummarySerializer implements PrimitiveSerializer<MonthlySummary> 
             specifiedType: const FullType(String),
           ) as String;
           result.previousMonth = valueDes;
+          break;
+        case r'spendable':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(Spendable),
+          ) as Spendable?;
+          if (valueDes == null) continue;
+          result.spendable.replace(valueDes);
+          break;
+        case r'spendableSetupPending':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.spendableSetupPending = valueDes;
           break;
         case r'totalCents':
           final valueDes = serializers.deserialize(

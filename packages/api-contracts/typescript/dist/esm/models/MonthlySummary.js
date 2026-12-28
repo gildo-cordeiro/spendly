@@ -14,6 +14,7 @@
 import { BudgetStatusFromJSON, BudgetStatusToJSON, } from './BudgetStatus';
 import { CategoryShareFromJSON, CategoryShareToJSON, } from './CategoryShare';
 import { NextMonthRecurringFromJSON, NextMonthRecurringToJSON, } from './NextMonthRecurring';
+import { SpendableFromJSON, SpendableToJSON, } from './Spendable';
 import { MonthEndForecastFromJSON, MonthEndForecastToJSON, } from './MonthEndForecast';
 import { UpcomingInstallmentFromJSON, UpcomingInstallmentToJSON, } from './UpcomingInstallment';
 import { NextMonthInstallmentsFromJSON, NextMonthInstallmentsToJSON, } from './NextMonthInstallments';
@@ -47,6 +48,8 @@ export function instanceOfMonthlySummary(value) {
         return false;
     if (!('previousMonth' in value) || value['previousMonth'] === undefined)
         return false;
+    if (!('spendableSetupPending' in value) || value['spendableSetupPending'] === undefined)
+        return false;
     if (!('totalCents' in value) || value['totalCents'] === undefined)
         return false;
     if (!('transfersCents' in value) || value['transfersCents'] === undefined)
@@ -78,6 +81,8 @@ export function MonthlySummaryFromJSONTyped(json, ignoreDiscriminator) {
         'paidCents': json['paidCents'],
         'pendingCents': json['pendingCents'],
         'previousMonth': json['previousMonth'],
+        'spendable': json['spendable'] == null ? undefined : SpendableFromJSON(json['spendable']),
+        'spendableSetupPending': json['spendableSetupPending'],
         'totalCents': json['totalCents'],
         'transfersCents': json['transfersCents'],
         'upcomingInstallments': (json['upcomingInstallments'].map(UpcomingInstallmentFromJSON)),
@@ -106,6 +111,8 @@ export function MonthlySummaryToJSONTyped(value, ignoreDiscriminator = false) {
         'paidCents': value['paidCents'],
         'pendingCents': value['pendingCents'],
         'previousMonth': value['previousMonth'],
+        'spendable': SpendableToJSON(value['spendable']),
+        'spendableSetupPending': value['spendableSetupPending'],
         'totalCents': value['totalCents'],
         'transfersCents': value['transfersCents'],
         'upcomingInstallments': (value['upcomingInstallments'].map(UpcomingInstallmentToJSON)),

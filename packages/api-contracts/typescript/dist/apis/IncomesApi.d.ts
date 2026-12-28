@@ -52,6 +52,16 @@ export interface ListIncomesRequest {
      */
     profile?: ListIncomesProfileEnum;
 }
+export interface MarkIncomeReceivedRequest {
+    /**
+     *
+     */
+    id: string;
+    /**
+     *
+     */
+    profile?: MarkIncomeReceivedProfileEnum;
+}
 export interface UpdateIncomeRequest {
     /**
      *
@@ -119,6 +129,18 @@ export declare class IncomesApi extends runtime.BaseAPI {
      */
     listIncomes(requestParameters: ListIncomesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Income>>;
     /**
+     * Creates request options for markIncomeReceived without sending the request
+     */
+    markIncomeReceivedRequestOpts(requestParameters: MarkIncomeReceivedRequest): Promise<runtime.RequestOpts>;
+    /**
+     * Marca como já recebida uma receita com data futura, para o saldo da conta contá-la hoje
+     */
+    markIncomeReceivedRaw(requestParameters: MarkIncomeReceivedRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Income>>;
+    /**
+     * Marca como já recebida uma receita com data futura, para o saldo da conta contá-la hoje
+     */
+    markIncomeReceived(requestParameters: MarkIncomeReceivedRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Income>;
+    /**
      * Creates request options for updateIncome without sending the request
      */
     updateIncomeRequestOpts(requestParameters: UpdateIncomeRequest): Promise<runtime.RequestOpts>;
@@ -163,6 +185,14 @@ export declare const ListIncomesProfileEnum: {
     readonly Couple: "COUPLE";
 };
 export type ListIncomesProfileEnum = typeof ListIncomesProfileEnum[keyof typeof ListIncomesProfileEnum];
+/**
+ * @export
+ */
+export declare const MarkIncomeReceivedProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type MarkIncomeReceivedProfileEnum = typeof MarkIncomeReceivedProfileEnum[keyof typeof MarkIncomeReceivedProfileEnum];
 /**
  * @export
  */

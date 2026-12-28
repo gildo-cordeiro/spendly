@@ -34,6 +34,13 @@ import {
     NextMonthRecurringToJSON,
     NextMonthRecurringToJSONTyped,
 } from './NextMonthRecurring';
+import type { Spendable } from './Spendable';
+import {
+    SpendableFromJSON,
+    SpendableFromJSONTyped,
+    SpendableToJSON,
+    SpendableToJSONTyped,
+} from './Spendable';
 import type { MonthEndForecast } from './MonthEndForecast';
 import {
     MonthEndForecastFromJSON,
@@ -137,6 +144,14 @@ export interface MonthlySummary {
      */
     previousMonth: string;
     /**
+     * Quanto pode gastar até o próximo salário; só no perfil Casal, no mês corrente e depois de informado o saldo da conta
+     */
+    spendable?: Spendable;
+    /**
+     * Verdadeiro quando o Casal, no mês corrente, ainda não informou o saldo da conta
+     */
+    spendableSetupPending: boolean;
+    /**
      * Soma das parcelas que vencem no mês, em centavos
      */
     totalCents: number;
@@ -166,6 +181,7 @@ export function instanceOfMonthlySummary(value: object): value is MonthlySummary
     if (!('paidCents' in value) || value['paidCents'] === undefined) return false;
     if (!('pendingCents' in value) || value['pendingCents'] === undefined) return false;
     if (!('previousMonth' in value) || value['previousMonth'] === undefined) return false;
+    if (!('spendableSetupPending' in value) || value['spendableSetupPending'] === undefined) return false;
     if (!('totalCents' in value) || value['totalCents'] === undefined) return false;
     if (!('transfersCents' in value) || value['transfersCents'] === undefined) return false;
     if (!('upcomingInstallments' in value) || value['upcomingInstallments'] === undefined) return false;
@@ -197,6 +213,8 @@ export function MonthlySummaryFromJSONTyped(json: any, ignoreDiscriminator: bool
         'paidCents': json['paidCents'],
         'pendingCents': json['pendingCents'],
         'previousMonth': json['previousMonth'],
+        'spendable': json['spendable'] == null ? undefined : SpendableFromJSON(json['spendable']),
+        'spendableSetupPending': json['spendableSetupPending'],
         'totalCents': json['totalCents'],
         'transfersCents': json['transfersCents'],
         'upcomingInstallments': ((json['upcomingInstallments'] as Array<any>).map(UpcomingInstallmentFromJSON)),
@@ -229,6 +247,8 @@ export function MonthlySummaryToJSONTyped(value?: MonthlySummary | null, ignoreD
         'paidCents': value['paidCents'],
         'pendingCents': value['pendingCents'],
         'previousMonth': value['previousMonth'],
+        'spendable': SpendableToJSON(value['spendable']),
+        'spendableSetupPending': value['spendableSetupPending'],
         'totalCents': value['totalCents'],
         'transfersCents': value['transfersCents'],
         'upcomingInstallments': ((value['upcomingInstallments'] as Array<any>).map(UpcomingInstallmentToJSON)),

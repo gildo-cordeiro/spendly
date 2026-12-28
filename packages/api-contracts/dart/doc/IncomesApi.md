@@ -13,6 +13,7 @@ Method | HTTP request | Description
 [**deleteIncome**](IncomesApi.md#deleteincome) | **DELETE** /v1/incomes/{id} | Exclui uma receita
 [**getIncome**](IncomesApi.md#getincome) | **GET** /v1/incomes/{id} | Devolve uma receita
 [**listIncomes**](IncomesApi.md#listincomes) | **GET** /v1/incomes | Lista as receitas do mês de referência, da mais recente para a mais antiga
+[**markIncomeReceived**](IncomesApi.md#markincomereceived) | **POST** /v1/incomes/{id}/received | Marca como já recebida uma receita com data futura, para o saldo da conta contá-la hoje
 [**updateIncome**](IncomesApi.md#updateincome) | **PUT** /v1/incomes/{id} | Altera uma receita
 
 
@@ -175,6 +176,49 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**BuiltList&lt;Income&gt;**](Income.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json, application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **markIncomeReceived**
+> Income markIncomeReceived(id, profile)
+
+Marca como já recebida uma receita com data futura, para o saldo da conta contá-la hoje
+
+### Example
+```dart
+import 'package:spendly_api/api.dart';
+
+final api = SpendlyApi().getIncomesApi();
+final String id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final String profile = profile_example; // String | 
+
+try {
+    final response = api.markIncomeReceived(id, profile);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling IncomesApi->markIncomeReceived: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  | 
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
+
+### Return type
+
+[**Income**](Income.md)
 
 ### Authorization
 

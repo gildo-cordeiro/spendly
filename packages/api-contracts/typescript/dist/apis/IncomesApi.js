@@ -22,7 +22,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UpdateIncomeProfileEnum = exports.ListIncomesProfileEnum = exports.GetIncomeProfileEnum = exports.DeleteIncomeProfileEnum = exports.CreateIncomeProfileEnum = exports.IncomesApi = void 0;
+exports.UpdateIncomeProfileEnum = exports.MarkIncomeReceivedProfileEnum = exports.ListIncomesProfileEnum = exports.GetIncomeProfileEnum = exports.DeleteIncomeProfileEnum = exports.CreateIncomeProfileEnum = exports.IncomesApi = void 0;
 const runtime = require("../runtime");
 const Income_1 = require("../models/Income");
 const IncomeRequest_1 = require("../models/IncomeRequest");
@@ -229,6 +229,55 @@ class IncomesApi extends runtime.BaseAPI {
         });
     }
     /**
+     * Creates request options for markIncomeReceived without sending the request
+     */
+    markIncomeReceivedRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['id'] == null) {
+                throw new runtime.RequiredError('id', 'Required parameter "id" was null or undefined when calling markIncomeReceived().');
+            }
+            const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
+            const headerParameters = {};
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/incomes/{id}/received`;
+            urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+            return {
+                path: urlPath,
+                method: 'POST',
+                headers: headerParameters,
+                query: queryParameters,
+            };
+        });
+    }
+    /**
+     * Marca como já recebida uma receita com data futura, para o saldo da conta contá-la hoje
+     */
+    markIncomeReceivedRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.markIncomeReceivedRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => (0, Income_1.IncomeFromJSON)(jsonValue));
+        });
+    }
+    /**
+     * Marca como já recebida uma receita com data futura, para o saldo da conta contá-la hoje
+     */
+    markIncomeReceived(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.markIncomeReceivedRaw(requestParameters, initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
      * Creates request options for updateIncome without sending the request
      */
     updateIncomeRequestOpts(requestParameters) {
@@ -309,6 +358,13 @@ exports.GetIncomeProfileEnum = {
  * @export
  */
 exports.ListIncomesProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+exports.MarkIncomeReceivedProfileEnum = {
     Personal: 'PERSONAL',
     Couple: 'COUPLE',
 };

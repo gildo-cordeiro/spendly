@@ -21,6 +21,8 @@ Name | Type
 `paidCents` | number
 `pendingCents` | number
 `previousMonth` | string
+`spendable` | [Spendable](Spendable.md)
+`spendableSetupPending` | boolean
 `totalCents` | number
 `transfersCents` | number
 `upcomingInstallments` | [Array&lt;UpcomingInstallment&gt;](UpcomingInstallment.md)
@@ -47,6 +49,8 @@ const example = {
   "paidCents": null,
   "pendingCents": null,
   "previousMonth": 2026-12,
+  "spendable": null,
+  "spendableSetupPending": null,
   "totalCents": null,
   "transfersCents": null,
   "upcomingInstallments": null,

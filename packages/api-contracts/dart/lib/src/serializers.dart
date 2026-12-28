@@ -14,6 +14,7 @@ import 'package:built_value/iso_8601_date_time_serializer.dart';
 import 'package:spendly_api/src/date_serializer.dart';
 import 'package:spendly_api/src/model/date.dart';
 
+import 'package:spendly_api/src/model/account_balance.dart';
 import 'package:spendly_api/src/model/api_problem.dart';
 import 'package:spendly_api/src/model/auth_tokens.dart';
 import 'package:spendly_api/src/model/budget_group_share.dart';
@@ -77,7 +78,9 @@ import 'package:spendly_api/src/model/move_expense_request.dart';
 import 'package:spendly_api/src/model/next_month_installments.dart';
 import 'package:spendly_api/src/model/next_month_recurring.dart';
 import 'package:spendly_api/src/model/password_reset_request.dart';
+import 'package:spendly_api/src/model/payable.dart';
 import 'package:spendly_api/src/model/payment_method_share.dart';
+import 'package:spendly_api/src/model/pending_income.dart';
 import 'package:spendly_api/src/model/plan_request.dart';
 import 'package:spendly_api/src/model/preferences.dart';
 import 'package:spendly_api/src/model/preferences_request.dart';
@@ -104,6 +107,8 @@ import 'package:spendly_api/src/model/shared_account.dart';
 import 'package:spendly_api/src/model/shared_account_invitation.dart';
 import 'package:spendly_api/src/model/shared_account_member.dart';
 import 'package:spendly_api/src/model/shared_account_request.dart';
+import 'package:spendly_api/src/model/spendable.dart';
+import 'package:spendly_api/src/model/start_account_balance_request.dart';
 import 'package:spendly_api/src/model/upcoming_installment.dart';
 import 'package:spendly_api/src/model/user.dart';
 import 'package:spendly_api/src/model/web_auth_tokens.dart';
@@ -114,6 +119,7 @@ import 'package:spendly_api/src/model/yield_estimate.dart';
 part 'serializers.g.dart';
 
 @SerializersFor([
+  AccountBalance,
   ApiProblem,
   AuthTokens,
   BudgetGroupShare,
@@ -177,7 +183,9 @@ part 'serializers.g.dart';
   NextMonthInstallments,
   NextMonthRecurring,
   PasswordResetRequest,
+  Payable,
   PaymentMethodShare,
+  PendingIncome,
   PlanRequest,
   Preferences,
   PreferencesRequest,
@@ -204,6 +212,8 @@ part 'serializers.g.dart';
   SharedAccountInvitation,
   SharedAccountMember,
   SharedAccountRequest,
+  Spendable,
+  StartAccountBalanceRequest,
   UpcomingInstallment,
   User,
   WebAuthTokens,
@@ -297,6 +307,14 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<SharedAccountInvitation>(),
       )
       ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(PendingIncome)]),
+        () => ListBuilder<PendingIncome>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltSet, [FullType(String)]),
+        () => SetBuilder<String>(),
+      )
+      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(ForecastItem)]),
         () => ListBuilder<ForecastItem>(),
       )
@@ -331,6 +349,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(SettlementExpense)]),
         () => ListBuilder<SettlementExpense>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(Payable)]),
+        () => ListBuilder<Payable>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(BudgetGroupShare)]),

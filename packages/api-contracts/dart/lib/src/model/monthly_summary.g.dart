@@ -38,6 +38,10 @@ class _$MonthlySummary extends MonthlySummary {
   @override
   final String previousMonth;
   @override
+  final Spendable? spendable;
+  @override
+  final bool spendableSetupPending;
+  @override
   final int totalCents;
   @override
   final int transfersCents;
@@ -63,6 +67,8 @@ class _$MonthlySummary extends MonthlySummary {
       required this.paidCents,
       required this.pendingCents,
       required this.previousMonth,
+      this.spendable,
+      required this.spendableSetupPending,
       required this.totalCents,
       required this.transfersCents,
       required this.upcomingInstallments})
@@ -93,6 +99,8 @@ class _$MonthlySummary extends MonthlySummary {
         paidCents == other.paidCents &&
         pendingCents == other.pendingCents &&
         previousMonth == other.previousMonth &&
+        spendable == other.spendable &&
+        spendableSetupPending == other.spendableSetupPending &&
         totalCents == other.totalCents &&
         transfersCents == other.transfersCents &&
         upcomingInstallments == other.upcomingInstallments;
@@ -116,6 +124,8 @@ class _$MonthlySummary extends MonthlySummary {
     _$hash = $jc(_$hash, paidCents.hashCode);
     _$hash = $jc(_$hash, pendingCents.hashCode);
     _$hash = $jc(_$hash, previousMonth.hashCode);
+    _$hash = $jc(_$hash, spendable.hashCode);
+    _$hash = $jc(_$hash, spendableSetupPending.hashCode);
     _$hash = $jc(_$hash, totalCents.hashCode);
     _$hash = $jc(_$hash, transfersCents.hashCode);
     _$hash = $jc(_$hash, upcomingInstallments.hashCode);
@@ -141,6 +151,8 @@ class _$MonthlySummary extends MonthlySummary {
           ..add('paidCents', paidCents)
           ..add('pendingCents', pendingCents)
           ..add('previousMonth', previousMonth)
+          ..add('spendable', spendable)
+          ..add('spendableSetupPending', spendableSetupPending)
           ..add('totalCents', totalCents)
           ..add('transfersCents', transfersCents)
           ..add('upcomingInstallments', upcomingInstallments))
@@ -228,6 +240,15 @@ class MonthlySummaryBuilder
   set previousMonth(String? previousMonth) =>
       _$this._previousMonth = previousMonth;
 
+  SpendableBuilder? _spendable;
+  SpendableBuilder get spendable => _$this._spendable ??= SpendableBuilder();
+  set spendable(SpendableBuilder? spendable) => _$this._spendable = spendable;
+
+  bool? _spendableSetupPending;
+  bool? get spendableSetupPending => _$this._spendableSetupPending;
+  set spendableSetupPending(bool? spendableSetupPending) =>
+      _$this._spendableSetupPending = spendableSetupPending;
+
   int? _totalCents;
   int? get totalCents => _$this._totalCents;
   set totalCents(int? totalCents) => _$this._totalCents = totalCents;
@@ -266,6 +287,8 @@ class MonthlySummaryBuilder
       _paidCents = $v.paidCents;
       _pendingCents = $v.pendingCents;
       _previousMonth = $v.previousMonth;
+      _spendable = $v.spendable?.toBuilder();
+      _spendableSetupPending = $v.spendableSetupPending;
       _totalCents = $v.totalCents;
       _transfersCents = $v.transfersCents;
       _upcomingInstallments = $v.upcomingInstallments.toBuilder();
@@ -313,6 +336,11 @@ class MonthlySummaryBuilder
                 pendingCents, r'MonthlySummary', 'pendingCents'),
             previousMonth: BuiltValueNullFieldError.checkNotNull(
                 previousMonth, r'MonthlySummary', 'previousMonth'),
+            spendable: _spendable?.build(),
+            spendableSetupPending: BuiltValueNullFieldError.checkNotNull(
+                spendableSetupPending,
+                r'MonthlySummary',
+                'spendableSetupPending'),
             totalCents: BuiltValueNullFieldError.checkNotNull(
                 totalCents, r'MonthlySummary', 'totalCents'),
             transfersCents: BuiltValueNullFieldError.checkNotNull(
@@ -338,6 +366,9 @@ class MonthlySummaryBuilder
         nextMonthInstallments.build();
         _$failedField = 'nextMonthRecurring';
         nextMonthRecurring.build();
+
+        _$failedField = 'spendable';
+        _spendable?.build();
 
         _$failedField = 'upcomingInstallments';
         upcomingInstallments.build();

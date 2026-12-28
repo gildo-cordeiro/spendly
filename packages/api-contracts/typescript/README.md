@@ -56,6 +56,8 @@ All URIs are relative to *http://localhost*
 *AccountApi* | [**unregisterDevice**](docs/AccountApi.md#unregisterdevice) | **DELETE** /v1/account/devices | Remove o aparelho dos avisos do casal
 *AccountApi* | [**updateCoupleAlerts**](docs/AccountApi.md#updatecouplealerts) | **PUT** /v1/account/couple-alerts | Altera as preferências dos avisos do casal
 *AccountApi* | [**updatePreferences**](docs/AccountApi.md#updatepreferences) | **PUT** /v1/account/preferences | Altera as preferências do usuário logado
+*AccountBalanceApi* | [**getAccountBalance**](docs/AccountBalanceApi.md#getaccountbalance) | **GET** /v1/account-balance | Diz se o ponto de partida do saldo da conta já foi informado
+*AccountBalanceApi* | [**startAccountBalance**](docs/AccountBalanceApi.md#startaccountbalanceoperation) | **PUT** /v1/account-balance | Informa o saldo da conta hoje, o ponto de partida; daí em diante o saldo é calculado pelos lançamentos
 *AuthApi* | [**confirmEmail**](docs/AuthApi.md#confirmemailoperation) | **POST** /v1/auth/email-verification/confirm | Confirma o e-mail com o token recebido
 *AuthApi* | [**confirmPasswordReset**](docs/AuthApi.md#confirmpasswordresetoperation) | **POST** /v1/auth/password-reset/confirm | Troca a senha com o token recebido por e-mail
 *AuthApi* | [**listSessions**](docs/AuthApi.md#listsessions) | **GET** /v1/auth/sessions | Lista as sessões ativas do usuário
@@ -115,6 +117,7 @@ All URIs are relative to *http://localhost*
 *IncomesApi* | [**deleteIncome**](docs/IncomesApi.md#deleteincome) | **DELETE** /v1/incomes/{id} | Exclui uma receita
 *IncomesApi* | [**getIncome**](docs/IncomesApi.md#getincome) | **GET** /v1/incomes/{id} | Devolve uma receita
 *IncomesApi* | [**listIncomes**](docs/IncomesApi.md#listincomes) | **GET** /v1/incomes | Lista as receitas do mês de referência, da mais recente para a mais antiga
+*IncomesApi* | [**markIncomeReceived**](docs/IncomesApi.md#markincomereceived) | **POST** /v1/incomes/{id}/received | Marca como já recebida uma receita com data futura, para o saldo da conta contá-la hoje
 *IncomesApi* | [**updateIncome**](docs/IncomesApi.md#updateincome) | **PUT** /v1/incomes/{id} | Altera uma receita
 *InstallmentsApi* | [**getInstallmentSchedule**](docs/InstallmentsApi.md#getinstallmentschedule) | **GET** /v1/installments/schedule | Parcelas por mês: quanto vence em cada mês e quando cada compra parcelada acaba
 *MoodApi* | [**getMood**](docs/MoodApi.md#getmood) | **GET** /v1/mood | Humor financeiro do mascote no mês, com os motivos
@@ -140,6 +143,7 @@ All URIs are relative to *http://localhost*
 
 ### Models
 
+- [AccountBalance](docs/AccountBalance.md)
 - [ApiProblem](docs/ApiProblem.md)
 - [AuthTokens](docs/AuthTokens.md)
 - [BudgetGroupShare](docs/BudgetGroupShare.md)
@@ -203,7 +207,9 @@ All URIs are relative to *http://localhost*
 - [NextMonthInstallments](docs/NextMonthInstallments.md)
 - [NextMonthRecurring](docs/NextMonthRecurring.md)
 - [PasswordResetRequest](docs/PasswordResetRequest.md)
+- [Payable](docs/Payable.md)
 - [PaymentMethodShare](docs/PaymentMethodShare.md)
+- [PendingIncome](docs/PendingIncome.md)
 - [PlanRequest](docs/PlanRequest.md)
 - [Preferences](docs/Preferences.md)
 - [PreferencesRequest](docs/PreferencesRequest.md)
@@ -230,6 +236,8 @@ All URIs are relative to *http://localhost*
 - [SharedAccountInvitation](docs/SharedAccountInvitation.md)
 - [SharedAccountMember](docs/SharedAccountMember.md)
 - [SharedAccountRequest](docs/SharedAccountRequest.md)
+- [Spendable](docs/Spendable.md)
+- [StartAccountBalanceRequest](docs/StartAccountBalanceRequest.md)
 - [UpcomingInstallment](docs/UpcomingInstallment.md)
 - [User](docs/User.md)
 - [WebAuthTokens](docs/WebAuthTokens.md)

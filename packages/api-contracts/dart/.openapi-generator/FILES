@@ -2,6 +2,8 @@
 README.md
 analysis_options.yaml
 doc/AccountApi.md
+doc/AccountBalance.md
+doc/AccountBalanceApi.md
 doc/ApiProblem.md
 doc/AuthApi.md
 doc/AuthTokens.md
@@ -76,7 +78,9 @@ doc/MoveExpenseRequest.md
 doc/NextMonthInstallments.md
 doc/NextMonthRecurring.md
 doc/PasswordResetRequest.md
+doc/Payable.md
 doc/PaymentMethodShare.md
+doc/PendingIncome.md
 doc/PlanRequest.md
 doc/PlansApi.md
 doc/Preferences.md
@@ -106,6 +110,8 @@ doc/SharedAccountApi.md
 doc/SharedAccountInvitation.md
 doc/SharedAccountMember.md
 doc/SharedAccountRequest.md
+doc/Spendable.md
+doc/StartAccountBalanceRequest.md
 doc/SummariesApi.md
 doc/UpcomingInstallment.md
 doc/User.md
@@ -116,6 +122,7 @@ doc/YieldEstimate.md
 lib/spendly_api.dart
 lib/src/api.dart
 lib/src/api/account_api.dart
+lib/src/api/account_balance_api.dart
 lib/src/api/auth_api.dart
 lib/src/api/auth_web_api.dart
 lib/src/api/cards_api.dart
@@ -138,6 +145,7 @@ lib/src/auth/basic_auth.dart
 lib/src/auth/bearer_auth.dart
 lib/src/auth/oauth.dart
 lib/src/date_serializer.dart
+lib/src/model/account_balance.dart
 lib/src/model/api_problem.dart
 lib/src/model/auth_tokens.dart
 lib/src/model/budget_group_share.dart
@@ -202,7 +210,9 @@ lib/src/model/move_expense_request.dart
 lib/src/model/next_month_installments.dart
 lib/src/model/next_month_recurring.dart
 lib/src/model/password_reset_request.dart
+lib/src/model/payable.dart
 lib/src/model/payment_method_share.dart
+lib/src/model/pending_income.dart
 lib/src/model/plan_request.dart
 lib/src/model/preferences.dart
 lib/src/model/preferences_request.dart
@@ -229,6 +239,8 @@ lib/src/model/shared_account.dart
 lib/src/model/shared_account_invitation.dart
 lib/src/model/shared_account_member.dart
 lib/src/model/shared_account_request.dart
+lib/src/model/spendable.dart
+lib/src/model/start_account_balance_request.dart
 lib/src/model/upcoming_installment.dart
 lib/src/model/user.dart
 lib/src/model/web_auth_tokens.dart

@@ -1,6 +1,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export * from './AccountApi';
+export * from './AccountBalanceApi';
 export * from './AuthApi';
 export * from './AuthWebApi';
 export * from './CardsApi';

@@ -23,6 +23,8 @@ Name | Type | Description | Notes
 **paidCents** | **int** | Parte do total já marcada como paga, em centavos | 
 **pendingCents** | **int** | Parte do total ainda pendente, em centavos | 
 **previousMonth** | **String** |  | 
+**spendable** | [**Spendable**](Spendable.md) | Quanto pode gastar até o próximo salário; só no perfil Casal, no mês corrente e depois de informado o saldo da conta | [optional] 
+**spendableSetupPending** | **bool** | Verdadeiro quando o Casal, no mês corrente, ainda não informou o saldo da conta | 
 **totalCents** | **int** | Soma das parcelas que vencem no mês, em centavos | 
 **transfersCents** | **int** | Transferências líquidas do mês para metas, em centavos: positivo é guardado, negativo é retirado. Mexem no saldo, mas não são despesa nem receita | 
 **upcomingInstallments** | [**BuiltList&lt;UpcomingInstallment&gt;**](UpcomingInstallment.md) | Até 10 parcelas pendentes de compras parceladas que vencem depois do mês | 

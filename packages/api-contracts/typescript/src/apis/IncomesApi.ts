@@ -73,6 +73,17 @@ export interface ListIncomesRequest {
     profile?: ListIncomesProfileEnum;
 }
 
+export interface MarkIncomeReceivedRequest {
+    /**
+     * 
+     */
+    id: string;
+    /**
+     * 
+     */
+    profile?: MarkIncomeReceivedProfileEnum;
+}
+
 export interface UpdateIncomeRequest {
     /**
      * 
@@ -326,6 +337,63 @@ export class IncomesApi extends runtime.BaseAPI {
     }
 
     /**
+     * Creates request options for markIncomeReceived without sending the request
+     */
+    async markIncomeReceivedRequestOpts(requestParameters: MarkIncomeReceivedRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling markIncomeReceived().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/incomes/{id}/received`;
+        urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Marca como já recebida uma receita com data futura, para o saldo da conta contá-la hoje
+     */
+    async markIncomeReceivedRaw(requestParameters: MarkIncomeReceivedRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Income>> {
+        const requestOptions = await this.markIncomeReceivedRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => IncomeFromJSON(jsonValue));
+    }
+
+    /**
+     * Marca como já recebida uma receita com data futura, para o saldo da conta contá-la hoje
+     */
+    async markIncomeReceived(requestParameters: MarkIncomeReceivedRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Income> {
+        const response = await this.markIncomeReceivedRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Creates request options for updateIncome without sending the request
      */
     async updateIncomeRequestOpts(requestParameters: UpdateIncomeRequest): Promise<runtime.RequestOpts> {
@@ -426,6 +494,14 @@ export const ListIncomesProfileEnum = {
     Couple: 'COUPLE',
 } as const;
 export type ListIncomesProfileEnum = typeof ListIncomesProfileEnum[keyof typeof ListIncomesProfileEnum];
+/**
+ * @export
+ */
+export const MarkIncomeReceivedProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type MarkIncomeReceivedProfileEnum = typeof MarkIncomeReceivedProfileEnum[keyof typeof MarkIncomeReceivedProfileEnum];
 /**
  * @export
  */
