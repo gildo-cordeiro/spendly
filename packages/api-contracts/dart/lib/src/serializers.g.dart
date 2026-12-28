@@ -108,11 +108,14 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(RegisterRequest.serializer)
       ..add(RegistrantShare.serializer)
       ..add(ResendVerificationRequest.serializer)
+      ..add(SalaryDays.serializer)
+      ..add(SalarySuggestion.serializer)
       ..add(ScheduleCardTotal.serializer)
       ..add(ScheduleItem.serializer)
       ..add(ScheduleMonth.serializer)
       ..add(SchedulePurchase.serializer)
       ..add(Session.serializer)
+      ..add(SetSalaryDaysRequest.serializer)
       ..add(Settlement.serializer)
       ..add(SettlementExpense.serializer)
       ..add(SettlementMember.serializer)
@@ -232,6 +235,15 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(String)]),
           () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(int)]),
+          () => ListBuilder<int>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(int)]),
+          () => ListBuilder<int>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(SalarySuggestion)]),
+          () => ListBuilder<SalarySuggestion>())
       ..addBuilderFactory(
           const FullType(BuiltSet, const [const FullType(String)]),
           () => SetBuilder<String>()))

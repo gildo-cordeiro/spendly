@@ -23,6 +23,7 @@ import 'package:spendly_api/src/api/incomes_api.dart';
 import 'package:spendly_api/src/api/installments_api.dart';
 import 'package:spendly_api/src/api/mood_api.dart';
 import 'package:spendly_api/src/api/plans_api.dart';
+import 'package:spendly_api/src/api/salary_days_api.dart';
 import 'package:spendly_api/src/api/settlement_api.dart';
 import 'package:spendly_api/src/api/shared_account_api.dart';
 import 'package:spendly_api/src/api/summaries_api.dart';
@@ -203,6 +204,12 @@ class SpendlyApi {
   /// by doing that all interceptors will not be executed
   PlansApi getPlansApi() {
     return PlansApi(dio, serializers);
+  }
+
+  /// Get SalaryDaysApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  SalaryDaysApi getSalaryDaysApi() {
+    return SalaryDaysApi(dio, serializers);
   }
 
   /// Get SettlementApi instance, base route and serializer can be overridden by a given but be careful,

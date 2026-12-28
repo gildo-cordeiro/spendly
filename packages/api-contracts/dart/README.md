@@ -140,6 +140,8 @@ Class | Method | HTTP request | Description
 [*PlansApi*](doc/PlansApi.md) | [**getMonthlyPlan**](doc/PlansApi.md#getmonthlyplan) | **GET** /v1/plans/{month} | Planejamento 50/30/20 do mês com os indicadores por grupo
 [*PlansApi*](doc/PlansApi.md) | [**repeatPreviousPlan**](doc/PlansApi.md#repeatpreviousplan) | **POST** /v1/plans/{month}/repeat-previous | Repete no mês os percentuais do planejamento mais recente anterior a ele
 [*PlansApi*](doc/PlansApi.md) | [**setMonthlyPlan**](doc/PlansApi.md#setmonthlyplan) | **PUT** /v1/plans/{month} | Define os percentuais do mês
+[*SalaryDaysApi*](doc/SalaryDaysApi.md) | [**getSalaryDays**](doc/SalaryDaysApi.md#getsalarydays) | **GET** /v1/salary-days | Dias do mês em que o salário cai, com sugestões das receitas fixas
+[*SalaryDaysApi*](doc/SalaryDaysApi.md) | [**setSalaryDays**](doc/SalaryDaysApi.md#setsalarydays) | **PUT** /v1/salary-days | Define os dias do mês em que o salário cai
 [*SettlementApi*](doc/SettlementApi.md) | [**createSettlementPayment**](doc/SettlementApi.md#createsettlementpayment) | **POST** /v1/shared-account/settlement/payments | Registra um acerto entre os dois do casal
 [*SettlementApi*](doc/SettlementApi.md) | [**deleteSettlementPayment**](doc/SettlementApi.md#deletesettlementpayment) | **DELETE** /v1/shared-account/settlement/payments/{id} | Remove um acerto registrado
 [*SettlementApi*](doc/SettlementApi.md) | [**getSettlement**](doc/SettlementApi.md#getsettlement) | **GET** /v1/shared-account/settlement | Devolve o acerto de contas do casal no mês
@@ -233,11 +235,14 @@ Class | Method | HTTP request | Description
  - [RegisterRequest](doc/RegisterRequest.md)
  - [RegistrantShare](doc/RegistrantShare.md)
  - [ResendVerificationRequest](doc/ResendVerificationRequest.md)
+ - [SalaryDays](doc/SalaryDays.md)
+ - [SalarySuggestion](doc/SalarySuggestion.md)
  - [ScheduleCardTotal](doc/ScheduleCardTotal.md)
  - [ScheduleItem](doc/ScheduleItem.md)
  - [ScheduleMonth](doc/ScheduleMonth.md)
  - [SchedulePurchase](doc/SchedulePurchase.md)
  - [Session](doc/Session.md)
+ - [SetSalaryDaysRequest](doc/SetSalaryDaysRequest.md)
  - [Settlement](doc/Settlement.md)
  - [SettlementExpense](doc/SettlementExpense.md)
  - [SettlementMember](doc/SettlementMember.md)
