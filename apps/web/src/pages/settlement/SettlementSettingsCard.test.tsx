@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { AuthProvider } from '../../auth/AuthProvider'
 import { signedInSession } from '../../test/fakeAuth'
 import { SettlementSettingsCard } from './SettlementSettingsCard'
-import { SettlementEnabledContext } from './settlementEnabled'
+import { SettlementChangedContext } from './settlementChanged'
 import { type SettlementGateway, SettlementGatewayContext } from './settlementGateway'
 
 const gildo = { id: 'u-1', name: 'Gildo Cordeiro' }
@@ -37,11 +37,11 @@ describe('configuração do acerto na conta compartilhada', () => {
     })
     render(
       <AuthProvider session={signedInSession()}>
-        <SettlementEnabledContext value={{ enabled: false, reload: reloadMenu }}>
+        <SettlementChangedContext value={{ reload: reloadMenu }}>
           <SettlementGatewayContext value={gateway}>
             <RouterProvider router={router} />
           </SettlementGatewayContext>
-        </SettlementEnabledContext>
+        </SettlementChangedContext>
       </AuthProvider>,
     )
     expect(await screen.findByText(/Desligado\. Nada foi apagado/)).toBeTruthy()

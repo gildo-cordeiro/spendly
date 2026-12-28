@@ -6,13 +6,13 @@ import { Button, Card, DetailsModal } from '../../components/ui'
 import { ErrorMessage } from '../ErrorMessage'
 import { toFailure, useApiResource } from '../expenses/useApiResource'
 import { SettlementSettingsForm } from './SettlementSettingsForm'
-import { useSettlementEnabled } from './settlementEnabled'
+import { useSettlementChanged } from './settlementChanged'
 import { useSettlementGateway } from './settlementGateway'
 
 export function SettlementSettingsCard() {
   const gateway = useSettlementGateway()
   const [month] = useReferenceMonth()
-  const { reload: reloadMenu } = useSettlementEnabled()
+  const { reload: reloadMenu } = useSettlementChanged()
   const resource = useApiResource<Settlement>(`settlement-card:${month}`, () => gateway.get(month))
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)

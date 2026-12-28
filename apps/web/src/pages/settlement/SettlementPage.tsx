@@ -1,5 +1,5 @@
 import type { Settlement, SettlementPayment, SettlementPerson } from '@spendly/api-client'
-import { ArrowRight, HandCoins, Settings2, Trash2 } from 'lucide-react'
+import { ArrowRight, HandCoins, Trash2 } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { useReferenceMonth } from '../../app/useReferenceMonth'
 import { Alert, Button, Card, DetailsModal, Table } from '../../components/ui'
@@ -8,13 +8,12 @@ import { formatDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
 import { formatReferenceMonth } from '../../lib/referenceMonth'
 import { useActiveProfile } from '../../profile/profileContext'
-import { useDocumentTitle } from '../auth/useDocumentTitle'
 import { ErrorMessage } from '../ErrorMessage'
 import { toFailure, useApiResource } from '../expenses/useApiResource'
 import { PageHeader } from '../PageHeader'
 import { SettlementPaymentForm } from './SettlementPaymentForm'
 import { SettlementSettingsForm } from './SettlementSettingsForm'
-import { useSettlementEnabled } from './settlementEnabled'
+import { useSettlementChanged } from './settlementChanged'
 import { useSettlementGateway } from './settlementGateway'
 
 type Dialog = 'payment' | 'settings' | 'removal'
@@ -121,9 +120,8 @@ function MemberCard({ settlement, index }: { settlement: Settlement; index: numb
 }
 
 export function SettlementPage() {
-  useDocumentTitle('Acerto de contas')
   const gateway = useSettlementGateway()
-  const { reload: reloadMenu } = useSettlementEnabled()
+  const { reload: reloadMenu } = useSettlementChanged()
   const profile = useActiveProfile()
   const [month] = useReferenceMonth()
   const [dialog, setDialog] = useState<Dialog>()
@@ -162,9 +160,6 @@ export function SettlementPage() {
   const ready = settlement?.enabled && settlement.members.length === 2
   const actions = settlement && profile === 'COUPLE' && (
     <div className="flex flex-wrap gap-3">
-      <Button variant="secondary" icon={<Settings2 aria-hidden="true" />} onClick={() => open('settings')}>
-        Configurar
-      </Button>
       {ready && (
         <Button icon={<HandCoins aria-hidden="true" />} onClick={() => open('payment')}>
           Registrar acerto
@@ -276,7 +271,7 @@ export function SettlementPage() {
   return (
     <div className="flex flex-col gap-6" aria-busy={resource.loading || undefined}>
       <PageHeader
-        eyebrow="Casal"
+        level="section"
         title="Acerto de contas"
         description="Quanto cada um pagou das despesas do casal e quem deve a quem."
         actions={actions}

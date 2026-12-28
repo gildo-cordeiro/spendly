@@ -27,7 +27,7 @@ export function NoCouple() {
           ))}
         </ul>
         <div className="flex flex-wrap gap-3">
-          <Link to="/conta-compartilhada" className={buttonVariants()}>
+          <Link to="/configuracoes?aba=casal" className={buttonVariants()}>
             <Mail aria-hidden="true" />
             Convidar por e-mail
           </Link>
