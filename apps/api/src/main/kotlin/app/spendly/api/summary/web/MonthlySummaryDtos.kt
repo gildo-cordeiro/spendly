@@ -1,5 +1,6 @@
 package app.spendly.api.summary.web
 
+import app.spendly.api.balance.web.PendingIncomeResponse
 import app.spendly.api.category.domain.BudgetGroup
 import app.spendly.api.category.web.CategoryResponse
 import app.spendly.api.summary.service.BudgetGroupShare
@@ -60,6 +61,13 @@ data class MonthlySummaryResponse(
     val committedCents: Long,
     @field:Schema(description = "Previsão de fechamento do mês com o que já está lançado; compras novas ainda vão reduzir o saldo")
     val forecast: MonthEndForecastResponse,
+    @field:Schema(
+        description = "Quanto pode gastar até o próximo salário; só no perfil Casal, no mês corrente e depois de informado o saldo da conta",
+        nullable = true,
+    )
+    val spendable: SpendableResponse?,
+    @field:Schema(description = "Verdadeiro quando o Casal, no mês corrente, ainda não informou o saldo da conta")
+    val spendableSetupPending: Boolean,
 ) {
     companion object {
         fun from(summary: MonthlySummary) = MonthlySummaryResponse(
@@ -153,9 +161,48 @@ data class MonthlySummaryResponse(
                     )
                 },
             ),
+            spendable = summary.spendable?.let {
+                SpendableResponse(
+                    spendableCents = it.spendableCents,
+                    accountBalanceCents = it.accountBalanceCents,
+                    until = it.until,
+                    payableCents = it.payableCents,
+                    payables = it.payables.map { payable ->
+                        PayableResponse(payable.expense.id, payable.expense.description, payable.amountCents, payable.dueDate)
+                    },
+                    savingsMissingCents = it.savingsMissingCents,
+                    pendingReceipts = it.pendingReceipts.map(PendingIncomeResponse::from),
+                )
+            },
+            spendableSetupPending = summary.spendableSetupPending,
         )
     }
 }
+
+@Schema(
+    name = "Spendable",
+    description = "Saldo da conta menos o que vence até o dia antes do próximo salário que ainda não caiu " +
+        "e menos o que falta guardar no mês pelo plano de poupança",
+)
+data class SpendableResponse(
+    @field:Schema(description = "Quanto pode gastar, em centavos; negativo quando falta dinheiro") val spendableCents: Long,
+    @field:Schema(description = "Saldo da conta hoje, em centavos: ponto de partida mais receitas, menos pagamentos e metas") val accountBalanceCents: Long,
+    @field:Schema(description = "Último dia considerado: o dia antes do próximo salário que ainda não caiu") val until: LocalDate,
+    @field:Schema(description = "Soma do que vence até essa data e não foi pago, em centavos") val payableCents: Long,
+    val payables: List<PayableResponse>,
+    @field:Schema(description = "O que falta guardar no mês para cumprir o plano de poupança, sem contar rendimento, em centavos")
+    val savingsMissingCents: Long,
+    @field:Schema(description = "Receitas que vencem nos próximos dias e podem já ter caído")
+    val pendingReceipts: List<PendingIncomeResponse>,
+)
+
+@Schema(name = "Payable")
+data class PayableResponse(
+    val expenseId: UUID,
+    val description: String,
+    @field:Schema(description = "Valor em centavos") val amountCents: Long,
+    val dueDate: LocalDate,
+)
 
 @Schema(name = "CategoryShare")
 data class CategoryShareResponse(

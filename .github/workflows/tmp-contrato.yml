@@ -1,0 +1,38 @@
+name: tmp-contrato
+on:
+  push:
+    branches: [feat/391-quanto-posso-gastar]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: dart-lang/setup-dart@v1
+      - name: Build da API
+        id: build
+        working-directory: apps/api
+        continue-on-error: true
+        run: ./gradlew build --continue
+      - name: Regenerar clientes
+        run: ./packages/api-contracts/generate.sh
+      - name: Enviar contrato de volta
+        run: |
+          git config user.name gildo-cordeiro
+          git config user.email 48166645+gildo-cordeiro@users.noreply.github.com
+          git add packages/api-contracts
+          git diff --cached --quiet || git commit -m "chore: regenera o contrato OpenAPI e os clientes" -m "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+          git push
+      - name: Falhar se o build falhou
+        if: steps.build.outcome == 'failure'
+        run: exit 1

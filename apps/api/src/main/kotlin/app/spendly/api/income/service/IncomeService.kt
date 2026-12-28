@@ -2,6 +2,7 @@ package app.spendly.api.income.service
 
 import app.spendly.api.category.domain.CategoryKind
 import app.spendly.api.category.repository.CategoryRepository
+import app.spendly.api.config.UserTimeZone
 import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
 import app.spendly.api.goal.repository.GoalContributionRepository
@@ -13,6 +14,7 @@ import app.spendly.api.notification.service.CoupleActivityRecorder
 import app.spendly.api.recurring.service.FixedIncomeService
 import app.spendly.api.sharedaccount.domain.Ownership
 import java.time.Instant
+import java.time.LocalDate
 import java.time.YearMonth
 import java.util.UUID
 import org.springframework.stereotype.Service
@@ -52,6 +54,10 @@ class IncomeService(
         fixedIncomes.sync(owner, income, details.recurring, details.recurringScope, details.recurringUntil)
         return income
     }
+
+    @Transactional
+    fun markReceived(owner: Ownership, id: UUID, today: LocalDate = LocalDate.now(UserTimeZone.zone)): Income =
+        find(owner, id).also { it.markReceived(today) }
 
     @Transactional
     fun delete(owner: Ownership, id: UUID) {

@@ -49,6 +49,10 @@ class Income(
     var recurringIncomeId: UUID? = null
         protected set
 
+    @Column(name = "received_on")
+    var receivedOn: LocalDate? = null
+        protected set
+
     @Column(name = "shared_account_id", updatable = false)
     var sharedAccountId: UUID? = sharedAccountId
         protected set
@@ -65,9 +69,14 @@ class Income(
         this.recurringIncomeId = recurringIncomeId
     }
 
+    fun markReceived(on: LocalDate) {
+        if (date.isAfter(on) && receivedOn == null) receivedOn = on
+    }
+
     fun update(details: IncomeDetails, now: Instant) {
         description = details.description
         amountCents = details.amountCents
+        if (details.date != date) receivedOn = null
         date = details.date
         referenceMonth = details.referenceMonth
         categoryId = details.categoryId

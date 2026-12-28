@@ -27,4 +27,11 @@ interface GoalContributionRepository : JpaRepository<GoalContribution, UUID> {
             "where c.goalId = g.id and c.affectsBalance = true and c.date between :start and :end and $GOAL_OWNED",
     )
     fun netTransfersBetween(owner: Ownership, start: LocalDate, end: LocalDate): Long
+
+    @Query(
+        "select coalesce(sum(c.amountCents), 0) from GoalContribution c, Goal g " +
+            "where c.goalId = g.id and c.kind <> app.spendly.api.goal.domain.ContributionKind.YIELD " +
+            "and c.date between :start and :end and $GOAL_OWNED",
+    )
+    fun netSavedBetween(owner: Ownership, start: LocalDate, end: LocalDate): Long
 }

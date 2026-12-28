@@ -68,6 +68,14 @@ internal class IncomeController(
         @Valid @RequestBody request: IncomeRequest,
     ): IncomeResponse = responses.of(incomes.update(owner, id, request.toDetails()))
 
+    @PostMapping(path = ["/{id}/received"], produces = [MediaType.APPLICATION_JSON_VALUE])
+    @Operation(
+        operationId = "markIncomeReceived",
+        summary = "Marca como já recebida uma receita com data futura, para o saldo da conta contá-la hoje",
+    )
+    fun markReceived(@ActiveOwnership owner: Ownership, @PathVariable id: UUID): IncomeResponse =
+        responses.of(incomes.markReceived(owner, id))
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(operationId = "deleteIncome", summary = "Exclui uma receita")
