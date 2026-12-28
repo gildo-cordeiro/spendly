@@ -128,7 +128,12 @@ class MonthlySummaryService(
 ) {
 
     @Transactional(readOnly = true)
-    fun summarize(owner: Ownership, month: YearMonth, today: LocalDate = LocalDate.now(UserTimeZone.zone)): MonthlySummary {
+    fun summarize(
+        owner: Ownership,
+        month: YearMonth,
+        today: LocalDate = LocalDate.now(UserTimeZone.zone),
+        withSpendable: Boolean = true,
+    ): MonthlySummary {
         val due = installments.findDueBetween(owner, month.atDay(1), month.atEndOfMonth())
         val upcoming = installments.findUpcomingPending(
             owner,
@@ -157,7 +162,7 @@ class MonthlySummaryService(
         val byRegistrant = registrantShares(due, expensesById)
         val income = incomeCents(owner, month)
         val transfers = goalContributions.netTransfersBetween(owner, month.atDay(1), month.atEndOfMonth())
-        val spendable = if (month == YearMonth.from(today)) {
+        val spendable = if (withSpendable && month == YearMonth.from(today)) {
             spendableService.compute(owner, today, byGroup.first { it.group == BudgetGroup.SAVINGS }.totalCents)
         } else {
             null

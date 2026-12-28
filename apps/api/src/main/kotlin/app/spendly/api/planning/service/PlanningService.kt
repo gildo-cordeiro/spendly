@@ -52,7 +52,7 @@ class PlanningService(
         val income = incomes.totalOfMonth(owner, month)
         val details = plans.findForMonth(owner, month)?.details ?: PlanDetails.DEFAULT
         val saved = goalContributions.netSavedBetween(owner, month.atDay(1), month.atEndOfMonth()).coerceAtLeast(0)
-        val spent = summaries.summarize(owner, month).byBudgetGroup.associate { it.group to it.totalCents }
+        val spent = summaries.summarize(owner, month, withSpendable = false).byBudgetGroup.associate { it.group to it.totalCents }
             .toMutableMap().apply { merge(BudgetGroup.SAVINGS, saved, Long::plus) }
         return PlanIndicators(
             month = month,

@@ -307,6 +307,8 @@ Map<String, Object?> summaryJson({
   int transfersCents = 0,
   Map<String, Object?>? budget,
   Map<String, Object?>? forecast,
+  Map<String, Object?>? spendable,
+  bool spendableSetupPending = false,
 }) => {
   'month': month,
   'previousMonth': '2026-11',
@@ -325,6 +327,8 @@ Map<String, Object?> summaryJson({
   'nextMonthInstallments': {'totalCents': 0, 'purchases': <Object>[]},
   'nextMonthRecurring': {'totalCents': 0, 'items': <Object>[]},
   'committedCents': 0,
+  'spendable': spendable,
+  'spendableSetupPending': spendableSetupPending,
   'forecast':
       forecast ??
       {

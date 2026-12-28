@@ -1,5 +1,5 @@
 import type { PendingIncome, Spendable } from '@spendly/api-client'
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { CountUp } from '../../components/charts/CountUp'
 import { Alert, Button, DetailsModal, MoneyInput } from '../../components/ui'
 import { cn } from '../../lib/cn'
@@ -24,7 +24,8 @@ export function SpendableHeadline({ spendable, onChanged }: { spendable: Spendab
       />
       <span className="text-sm text-muted-foreground">
         até {shortDate.format(spendable.until)} · conta {formatBrl(spendable.accountBalanceCents)} −{' '}
-        {formatBrl(spendable.payableCents + spendable.savingsMissingCents)} a pagar e guardar ·{' '}
+        {formatBrl(spendable.payableCents)} a pagar
+        {spendable.savingsMissingCents > 0 && ` e ${formatBrl(spendable.savingsMissingCents)} a guardar`} ·{' '}
         <button type="button" aria-haspopup="dialog" className={linkButton} onClick={() => setOpen(true)}>
           ver detalhes
         </button>
@@ -62,8 +63,8 @@ function SpendableDetails({ spendable, onChanged, onClose }: { spendable: Spenda
             <dt>Saldo na conta</dt>
             <dd className="font-semibold tabular-nums">{formatBrl(spendable.accountBalanceCents)}</dd>
           </div>
-          <p className="text-xs text-muted-foreground">calculado: receitas − pagos − guardado em metas</p>
         </dl>
+        <p className="-mt-3 text-xs text-muted-foreground">calculado: receitas − pagos − guardado em metas</p>
         {spendable.pendingReceipts.length > 0 && (
           <section aria-label="Receitas que podem já ter caído" className="flex flex-col gap-2">
             <h3 className="text-xs font-bold tracking-wide text-muted-foreground uppercase">Já caiu?</h3>
@@ -76,7 +77,7 @@ function SpendableDetails({ spendable, onChanged, onClose }: { spendable: Spenda
                       <time dateTime={toIsoDate(income.date)}>{shortDate.format(income.date)}</time> · {formatBrl(income.amountCents)}
                     </span>
                   </span>
-                  <Button size="sm" variant="secondary" disabled={busy} onClick={() => received(income)}>
+                  <Button size="sm" variant="secondary" aria-label={`Marcar ${income.description} como recebida`} disabled={busy} onClick={() => received(income)}>
                     Já caiu
                   </Button>
                 </li>
@@ -124,6 +125,7 @@ function SpendableDetails({ spendable, onChanged, onClose }: { spendable: Spenda
 export function SpendableSetup({ onChanged }: { onChanged: () => void }) {
   const gateway = useExpensesGateway()
   const [open, setOpen] = useState(false)
+  const loadIncomes = useCallback(() => gateway.accountBalance().then((state) => state.futureIncomes), [gateway])
   return (
     <div className="flex flex-col gap-2">
       <span className="text-sm text-muted-foreground">
@@ -134,7 +136,7 @@ export function SpendableSetup({ onChanged }: { onChanged: () => void }) {
       </Button>
       {open && (
         <SetupModal
-          loadIncomes={() => gateway.accountBalance().then((state) => state.futureIncomes)}
+          loadIncomes={loadIncomes}
           save={async (balanceCents, receivedIncomeIds) => {
             await gateway.startAccountBalance({ balanceCents, receivedIncomeIds })
             onChanged()
@@ -154,16 +156,21 @@ type SetupModalProps = {
 
 function SetupModal({ loadIncomes, save, onClose }: SetupModalProps) {
   const [incomes, setIncomes] = useState<PendingIncome[]>()
-  const [loaded, setLoaded] = useState(false)
   const [balance, setBalance] = useState<number | null>(null)
   const [received, setReceived] = useState<Set<string>>(new Set())
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
 
-  if (!loaded) {
-    setLoaded(true)
-    loadIncomes().then(setIncomes, (failure: unknown) => setError(toFailure(failure).message))
-  }
+  useEffect(() => {
+    let active = true
+    loadIncomes().then(
+      (loaded) => active && setIncomes(loaded),
+      (failure: unknown) => active && setError(toFailure(failure).message),
+    )
+    return () => {
+      active = false
+    }
+  }, [loadIncomes])
 
   async function submit() {
     if (balance === null) return
@@ -217,7 +224,7 @@ function SetupModal({ loadIncomes, save, onClose }: SetupModalProps) {
           <Button variant="secondary" disabled={busy} onClick={onClose}>
             Cancelar
           </Button>
-          <Button disabled={busy || balance === null} onClick={submit}>
+          <Button disabled={busy || balance === null || incomes === undefined} onClick={submit}>
             Salvar
           </Button>
         </div>

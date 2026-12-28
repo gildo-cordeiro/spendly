@@ -54,7 +54,7 @@ class SpendableSection extends StatelessWidget {
             ),
             TextButton(
               onPressed: () => _SpendableSheet.show(context, spendable),
-              child: const Text('ver conta ›'),
+              child: const Text('Ver a conta'),
             ),
           ],
         ),
@@ -125,12 +125,9 @@ class _SpendableSheetState extends State<_SpendableSheet> {
       await context.read<ExpenseRepository>().markIncomeReceived(income.id);
       if (mounted) navigator.pop();
     } on ApiFailure catch (failure) {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _error = failure.message;
-        });
-      }
+      if (mounted) setState(() => _error = failure.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -181,9 +178,13 @@ class _SpendableSheetState extends State<_SpendableSheet> {
                       '${_day(income.date)} · ${formatBrl(income.amountCents)}',
                     ),
                   ),
-                  TextButton(
-                    onPressed: _busy ? null : () => _received(income),
-                    child: const Text('Já caiu'),
+                  Semantics(
+                    label: 'Marcar ${income.description} como recebida',
+                    excludeSemantics: true,
+                    child: TextButton(
+                      onPressed: _busy ? null : () => _received(income),
+                      child: const Text('Já caiu'),
+                    ),
                   ),
                 ],
               ),
@@ -273,6 +274,7 @@ class _AccountBalanceSheet extends StatefulWidget {
 
 class _AccountBalanceSheetState extends State<_AccountBalanceSheet> {
   var _incomes = <PendingIncome>[];
+  var _loaded = false;
   final _received = <String>{};
   int? _balance;
   var _busy = false;
@@ -287,7 +289,12 @@ class _AccountBalanceSheetState extends State<_AccountBalanceSheet> {
   Future<void> _loadIncomes() async {
     try {
       final state = await context.read<ExpenseRepository>().accountBalance();
-      if (mounted) setState(() => _incomes = state.futureIncomes.toList());
+      if (mounted) {
+        setState(() {
+          _incomes = state.futureIncomes.toList();
+          _loaded = true;
+        });
+      }
     } on ApiFailure catch (failure) {
       if (mounted) setState(() => _error = failure.message);
     }
@@ -311,12 +318,9 @@ class _AccountBalanceSheetState extends State<_AccountBalanceSheet> {
       );
       if (mounted) navigator.pop();
     } on ApiFailure catch (failure) {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _error = failure.message;
-        });
-      }
+      if (mounted) setState(() => _error = failure.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -382,7 +386,7 @@ class _AccountBalanceSheetState extends State<_AccountBalanceSheet> {
             label: 'Salvar',
             expand: true,
             loading: _busy,
-            onPressed: _balance == null ? null : _save,
+            onPressed: _balance == null || !_loaded ? null : _save,
           ),
         ],
       ),

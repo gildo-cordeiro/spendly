@@ -192,6 +192,18 @@ class SpendableTest(
         }
     }
 
+    @Test
+    fun `receita de outra pessoa nao pode ser marcada como recebida`() {
+        val salary = income("Salário", 367405, "2099-12-30")
+        val intrusa = register("Intrusa", "intrusa-saldo@example.com")
+        mvc.post("/v1/incomes/$salary/received") { with(asUser(intrusa)) }.andExpect { status { isNotFound() } }
+        mvc.put("/v1/account-balance") {
+            with(asUser(intrusa))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"balanceCents":1,"receivedIncomeIds":["$salary"]}"""
+        }.andExpect { status { isNotFound() } }
+    }
+
     private fun summary(month: YearMonth) =
         mvc.get("/v1/summaries/$month?profile=COUPLE") { with(asUser(gildo)) }
 

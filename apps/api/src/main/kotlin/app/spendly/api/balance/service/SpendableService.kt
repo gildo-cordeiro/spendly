@@ -94,7 +94,8 @@ class SpendableService(
         val month = YearMonth.from(today)
         val details = plans.findForMonth(owner, month)?.details ?: PlanDetails.DEFAULT
         val planned = details.plannedCents(incomes.totalOfMonth(owner, month)).getValue(BudgetGroup.SAVINGS)
-        val saved = savingsExpensesCents + goalContributions.netSavedBetween(owner, month.atDay(1), month.atEndOfMonth())
+        val transferred = goalContributions.netSavedBetween(owner, month.atDay(1), month.atEndOfMonth()).coerceAtLeast(0)
+        val saved = savingsExpensesCents + transferred
         return (planned - saved).coerceAtLeast(0)
     }
 
