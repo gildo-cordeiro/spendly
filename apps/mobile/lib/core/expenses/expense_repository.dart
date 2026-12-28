@@ -447,6 +447,27 @@ class ExpenseRepository {
     ),
   );
 
+  Future<SalaryDays> salaryDays() {
+    return _auth.authorized(
+      (api, headers) => api.getSalaryDaysApi().getSalaryDays(
+        profile: _profile,
+        headers: headers,
+      ),
+    );
+  }
+
+  Future<SalaryDays> setSalaryDays(List<int> days) => _changing(
+    _auth.authorized(
+      (api, headers) => api.getSalaryDaysApi().setSalaryDays(
+        setSalaryDaysRequest: SetSalaryDaysRequest(
+          (builder) => builder.days.replace(days),
+        ),
+        profile: _profile,
+        headers: headers,
+      ),
+    ),
+  );
+
   Future<Income> markIncomeReceived(String id) => _changing(
     _auth.authorized(
       (api, headers) => api.getIncomesApi().markIncomeReceived(

@@ -30,6 +30,8 @@ import {
   type PlanRequest,
   type StartAccountBalanceRequest,
   PlansApi,
+  type SalaryDays,
+  SalaryDaysApi,
   SummariesApi,
 } from '@spendly/api-client'
 import { createContext, use, useMemo } from 'react'
@@ -54,6 +56,8 @@ export type ExpensesGateway = {
   accountBalance(): Promise<AccountBalance>
   startAccountBalance(request: StartAccountBalanceRequest): Promise<AccountBalance>
   markIncomeReceived(id: string): Promise<Income>
+  salaryDays(): Promise<SalaryDays>
+  setSalaryDays(days: number[]): Promise<SalaryDays>
   listCategories(includeArchived?: boolean, kind?: CategoryKind): Promise<Category[]>
   listCards(includeArchived?: boolean): Promise<Card[]>
   createCard(request: CardRequest): Promise<Card>
@@ -130,6 +134,11 @@ export function apiExpensesGateway(session: AuthSession, profile: Profile = 'PER
         new AccountBalanceApi(configuration(token, profile)).startAccountBalance({ startAccountBalanceRequest: request }),
       ),
     markIncomeReceived: (id) => incomes((api) => api.markIncomeReceived({ id })),
+    salaryDays: () => session.authorized((token) => new SalaryDaysApi(configuration(token, profile)).getSalaryDays()),
+    setSalaryDays: (days) =>
+      session.authorized((token) =>
+        new SalaryDaysApi(configuration(token, profile)).setSalaryDays({ setSalaryDaysRequest: { days } }),
+      ),
     listCategories: (includeArchived, kind = 'EXPENSE') => categories((api) => api.listCategories({ includeArchived, kind })),
     listCards: (includeArchived) => cards((api) => api.listCards({ includeArchived })),
     createCard: (request) => cards((api) => api.createCard({ cardRequest: request })),

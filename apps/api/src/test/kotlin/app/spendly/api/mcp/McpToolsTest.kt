@@ -45,6 +45,7 @@ class McpToolsTest(
         jdbc.update("delete from expense_installments")
         jdbc.update("delete from expenses")
         jdbc.update("delete from account_balances")
+        jdbc.update("delete from salary_days")
         jdbc.update("delete from incomes")
         jdbc.update("delete from recurring_expenses")
         jdbc.update("delete from recurring_incomes")
@@ -110,6 +111,9 @@ class McpToolsTest(
         run("mark_income_received", """{$p,"id":"$future"}""")
         run("start_account_balance", """{$p,"balanceCents":324600,"receivedIncomeIds":[]}""")
 
+        run("get_salary_days", """{$p}""")
+        run("set_salary_days", """{$p,"days":[15,30]}""")
+
         run("get_monthly_summary", """{$p,"month":"2026-12"}""")
         run("set_plan", """{$p,"month":"2026-12","needsBasisPoints":5000,"wantsBasisPoints":3000,"savingsBasisPoints":2000}""")
         run("get_plan", """{$p,"month":"2026-12"}""")
@@ -174,7 +178,7 @@ class McpToolsTest(
     fun `lista as ferramentas`() {
         val tools = rpc("tools/list", "{}")["result"]["tools"]
         val names = (0 until tools.size()).map { tools[it]["name"].asString() }
-        kotlin.test.assertEquals(51, names.toSet().size)
+        kotlin.test.assertEquals(53, names.toSet().size)
         kotlin.test.assertTrue(names.none { it.contains("password") || it.contains("session") || it.contains("invite") })
     }
 

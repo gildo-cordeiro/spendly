@@ -64,11 +64,13 @@ class SpendableTest(
     @AfterEach
     fun clean() {
         jdbc.update("delete from account_balances")
+        jdbc.update("delete from salary_days")
         jdbc.update("delete from expense_installments")
         jdbc.update("delete from expenses")
         jdbc.update("delete from recurring_occurrences")
         jdbc.update("delete from recurring_expenses")
         jdbc.update("delete from incomes")
+        jdbc.update("delete from recurring_incomes")
         jdbc.update("delete from monthly_plans")
         jdbc.update("delete from categories")
         jdbc.update("delete from shared_account_invitations")
@@ -204,6 +206,50 @@ class SpendableTest(
         }.andExpect { status { isNotFound() } }
     }
 
+    @Test
+    fun `dias de salario comecam em 15 e 30 e podem ser trocados`() {
+        mvc.get("/v1/salary-days?profile=COUPLE") { with(asUser(gildo)) }
+            .andExpect { jsonPath("$.days[0]") { value(15) }; jsonPath("$.days[1]") { value(30) } }
+
+        mvc.put("/v1/salary-days?profile=COUPLE") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"days":[10,10]}"""
+        }.andExpect { status { isOk() }; jsonPath("$.days.length()") { value(1) }; jsonPath("$.days[0]") { value(10) } }
+
+        balance.start(couple, 324600, emptySet(), today = today)
+        val result = spendable.compute(couple, today, savingsExpensesCents = 0).spendable!!
+        assertThat(result.until).isEqualTo(LocalDate.of(2027, 1, 9))
+    }
+
+    @Test
+    fun `dias de salario invalidos sao recusados`() {
+        listOf("[]", "[0]", "[32]", "[1,2,3,4,5]").forEach { days ->
+            mvc.put("/v1/salary-days?profile=COUPLE") {
+                with(asUser(gildo))
+                contentType = MediaType.APPLICATION_JSON
+                content = """{"days":$days}"""
+            }.andExpect { status { isBadRequest() } }
+        }
+    }
+
+    @Test
+    fun `receita fixa de salario vira sugestao e diz se o dia ja esta em uso`() {
+        val salary = categoryOf("Salário", "INCOME")
+        mvc.post("/v1/incomes?profile=COUPLE") {
+            with(asUser(gildo))
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"description":"Salário Jenny","amountCents":70000,"date":"2026-12-05","categoryId":"$salary",
+                "recurring":true}"""
+        }.andExpect { status { isCreated() } }
+
+        mvc.get("/v1/salary-days?profile=COUPLE") { with(asUser(gildo)) }.andExpect {
+            jsonPath("$.suggestions[0].description") { value("Salário Jenny") }
+            jsonPath("$.suggestions[0].day") { value(5) }
+            jsonPath("$.suggestions[0].used") { value(false) }
+        }
+    }
+
     private fun summary(month: YearMonth) =
         mvc.get("/v1/summaries/$month?profile=COUPLE") { with(asUser(gildo)) }
 
@@ -225,8 +271,8 @@ class SpendableTest(
         }.andExpect { status { isCreated() } }
     }
 
-    private fun categoryOf(name: String): UUID {
-        val body = mvc.get("/v1/categories?profile=COUPLE") { with(asUser(gildo)) }.andReturn().response.contentAsString
+    private fun categoryOf(name: String, kind: String = "EXPENSE"): UUID {
+        val body = mvc.get("/v1/categories?profile=COUPLE&kind=$kind") { with(asUser(gildo)) }.andReturn().response.contentAsString
         return UUID.fromString(json.readTree(body).first { it["name"].asString() == name }["id"].asString())
     }
 

@@ -125,6 +125,8 @@ All URIs are relative to *http://localhost*
 *PlansApi* | [**getMonthlyPlan**](docs/PlansApi.md#getmonthlyplan) | **GET** /v1/plans/{month} | Planejamento 50/30/20 do mês com os indicadores por grupo
 *PlansApi* | [**repeatPreviousPlan**](docs/PlansApi.md#repeatpreviousplan) | **POST** /v1/plans/{month}/repeat-previous | Repete no mês os percentuais do planejamento mais recente anterior a ele
 *PlansApi* | [**setMonthlyPlan**](docs/PlansApi.md#setmonthlyplan) | **PUT** /v1/plans/{month} | Define os percentuais do mês
+*SalaryDaysApi* | [**getSalaryDays**](docs/SalaryDaysApi.md#getsalarydays) | **GET** /v1/salary-days | Dias do mês em que o salário cai, com sugestões das receitas fixas
+*SalaryDaysApi* | [**setSalaryDays**](docs/SalaryDaysApi.md#setsalarydaysoperation) | **PUT** /v1/salary-days | Define os dias do mês em que o salário cai
 *SettlementApi* | [**createSettlementPayment**](docs/SettlementApi.md#createsettlementpayment) | **POST** /v1/shared-account/settlement/payments | Registra um acerto entre os dois do casal
 *SettlementApi* | [**deleteSettlementPayment**](docs/SettlementApi.md#deletesettlementpayment) | **DELETE** /v1/shared-account/settlement/payments/{id} | Remove um acerto registrado
 *SettlementApi* | [**getSettlement**](docs/SettlementApi.md#getsettlement) | **GET** /v1/shared-account/settlement | Devolve o acerto de contas do casal no mês
@@ -218,11 +220,14 @@ All URIs are relative to *http://localhost*
 - [RegisterRequest](docs/RegisterRequest.md)
 - [RegistrantShare](docs/RegistrantShare.md)
 - [ResendVerificationRequest](docs/ResendVerificationRequest.md)
+- [SalaryDays](docs/SalaryDays.md)
+- [SalarySuggestion](docs/SalarySuggestion.md)
 - [ScheduleCardTotal](docs/ScheduleCardTotal.md)
 - [ScheduleItem](docs/ScheduleItem.md)
 - [ScheduleMonth](docs/ScheduleMonth.md)
 - [SchedulePurchase](docs/SchedulePurchase.md)
 - [Session](docs/Session.md)
+- [SetSalaryDaysRequest](docs/SetSalaryDaysRequest.md)
 - [Settlement](docs/Settlement.md)
 - [SettlementExpense](docs/SettlementExpense.md)
 - [SettlementMember](docs/SettlementMember.md)

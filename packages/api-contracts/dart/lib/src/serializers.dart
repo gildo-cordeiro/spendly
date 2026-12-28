@@ -89,11 +89,14 @@ import 'package:spendly_api/src/model/refresh_token_request.dart';
 import 'package:spendly_api/src/model/register_request.dart';
 import 'package:spendly_api/src/model/registrant_share.dart';
 import 'package:spendly_api/src/model/resend_verification_request.dart';
+import 'package:spendly_api/src/model/salary_days.dart';
+import 'package:spendly_api/src/model/salary_suggestion.dart';
 import 'package:spendly_api/src/model/schedule_card_total.dart';
 import 'package:spendly_api/src/model/schedule_item.dart';
 import 'package:spendly_api/src/model/schedule_month.dart';
 import 'package:spendly_api/src/model/schedule_purchase.dart';
 import 'package:spendly_api/src/model/session.dart';
+import 'package:spendly_api/src/model/set_salary_days_request.dart';
 import 'package:spendly_api/src/model/settlement.dart';
 import 'package:spendly_api/src/model/settlement_expense.dart';
 import 'package:spendly_api/src/model/settlement_member.dart';
@@ -194,11 +197,14 @@ part 'serializers.g.dart';
   RegisterRequest,
   RegistrantShare,
   ResendVerificationRequest,
+  SalaryDays,
+  SalarySuggestion,
   ScheduleCardTotal,
   ScheduleItem,
   ScheduleMonth,
   SchedulePurchase,
   Session,
+  SetSalaryDaysRequest,
   Settlement,
   SettlementExpense,
   SettlementMember,
@@ -335,6 +341,10 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<Income>(),
       )
       ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(SalarySuggestion)]),
+        () => ListBuilder<SalarySuggestion>(),
+      )
+      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Category)]),
         () => ListBuilder<Category>(),
       )
@@ -349,6 +359,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(SettlementExpense)]),
         () => ListBuilder<SettlementExpense>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(int)]),
+        () => ListBuilder<int>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Payable)]),

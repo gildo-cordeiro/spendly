@@ -42,3 +42,7 @@ pediu um número só, no lugar do saldo do mês, que diga quanto ele pode gastar
   vista se for pagamento; receita ou meta do próprio dia ficam no saldo informado.
 - Os dias de salário fixos são uma limitação conhecida; se mudarem, vira configuração por conta.
 - Não há aviso por push de "o salário caiu?": a confirmação é pelo botão "Já caiu" nos detalhes.
+
+## Atualização: dias de salário configuráveis
+
+Os dias de salário deixam de ser fixos em 15 e 30. Ficam por perfil na tabela `salary_days` (1 a 4 dias, entre 1 e 31) e, sem configuração, valem 15 e 30. A tela de Configurações sugere os dias das receitas fixas da categoria Salário, mas só entra como dia de salário o que a pessoa marcar. Mudar os dias recalcula o número na hora e não mexe em histórico. Também há as ferramentas `get_salary_days` e `set_salary_days` no MCP.

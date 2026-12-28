@@ -2839,6 +2839,75 @@ paths:
         a ele
       tags:
       - plans
+  /v1/salary-days:
+    get:
+      operationId: getSalaryDays
+      parameters:
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SalaryDays"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: "Dias do mês em que o salário cai, com sugestões das receitas fixas"
+      tags:
+      - salary-days
+    put:
+      operationId: setSalaryDays
+      parameters:
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetSalaryDaysRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SalaryDays"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Define os dias do mês em que o salário cai
+      tags:
+      - salary-days
   /v1/shared-account:
     get:
       description: Responde NOT_FOUND quando o usuário não participa de nenhuma conta
@@ -5338,6 +5407,42 @@ components:
           minLength: 0
       required:
       - email
+    SalaryDays:
+      type: object
+      properties:
+        days:
+          type: array
+          items:
+            type: integer
+            format: int32
+        suggestions:
+          type: array
+          items:
+            $ref: "#/components/schemas/SalarySuggestion"
+      required:
+      - days
+      - suggestions
+    SalarySuggestion:
+      type: object
+      description: Receita fixa da categoria Salário que pode virar dia de salário
+      properties:
+        amountCents:
+          type: integer
+          format: int64
+          description: Valor em centavos
+        day:
+          type: integer
+          format: int32
+        description:
+          type: string
+        used:
+          type: boolean
+          description: Se o dia já está entre os dias de salário
+      required:
+      - amountCents
+      - day
+      - description
+      - used
     ScheduleCardTotal:
       type: object
       properties:
@@ -5521,6 +5626,20 @@ components:
       - current
       - id
       - lastUsedAt
+    SetSalaryDaysRequest:
+      type: object
+      properties:
+        days:
+          type: array
+          description: "Dias do mês (1 a 31), de 1 a 4; dia maior que o mês vale o\
+            \ último dia"
+          items:
+            type: integer
+            format: int32
+          maxItems: 4
+          minItems: 0
+      required:
+      - days
     Settlement:
       type: object
       description: Acerto de contas do casal em um mês

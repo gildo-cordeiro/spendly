@@ -12,6 +12,7 @@ export * from './IncomesApi';
 export * from './InstallmentsApi';
 export * from './MoodApi';
 export * from './PlansApi';
+export * from './SalaryDaysApi';
 export * from './SettlementApi';
 export * from './SharedAccountApi';
 export * from './SummariesApi';

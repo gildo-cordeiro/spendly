@@ -1,6 +1,8 @@
 package app.spendly.api.mcp
 
 import app.spendly.api.balance.service.AccountBalanceService
+import app.spendly.api.balance.service.SalaryDaysService
+import app.spendly.api.balance.web.SalaryDaysResponse
 import app.spendly.api.balance.web.AccountBalanceResponse
 import app.spendly.api.card.service.CardService
 import app.spendly.api.card.web.CardResponse
@@ -44,6 +46,7 @@ internal class SpendlyMcpTools(
     private val responses: ExpenseResponses,
     private val incomes: IncomeService,
     private val accountBalances: AccountBalanceService,
+    private val salaryDays: SalaryDaysService,
     private val summaries: MonthlySummaryService,
     private val generation: FixedGeneration,
     private val validator: Validator,
@@ -196,6 +199,28 @@ internal class SpendlyMcpTools(
         @McpToolParam(description = PROFILE_HELP) profile: Profile?,
         @McpToolParam(description = "Id da receita") id: java.util.UUID,
     ): IncomeResponse = IncomeResponse.from(incomes.markReceived(ownership.resolve(profile), id))
+
+    @McpTool(
+        name = "get_salary_days",
+        description = "Dias do mês em que o salário cai (padrão 15 e 30), base do \"Saldo livre\", e sugestões " +
+            "tiradas das receitas fixas da categoria Salário.",
+        annotations = McpTool.McpAnnotations(readOnlyHint = true),
+    )
+    @Transactional(readOnly = true)
+    fun getSalaryDays(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+    ): SalaryDaysResponse = SalaryDaysResponse.from(salaryDays.state(ownership.resolve(profile)))
+
+    @McpTool(
+        name = "set_salary_days",
+        description = "Define os dias do mês em que o salário cai, de 1 a 4 dias entre 1 e 31. Dia maior que o mês " +
+            "vale o último dia. O \"Saldo livre\" é recalculado na hora.",
+    )
+    @Transactional
+    fun setSalaryDays(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+        @McpToolParam(description = "Dias do mês, por exemplo [15, 30]") days: List<Int>,
+    ): SalaryDaysResponse = SalaryDaysResponse.from(salaryDays.replace(ownership.resolve(profile), days))
 
     @McpTool(
         name = "get_monthly_summary",

@@ -16,8 +16,6 @@ import java.time.LocalDate
 import java.time.YearMonth
 import org.springframework.stereotype.Service
 
-/** Dias do mês em que o salário cai; dia 30 vira o último dia em fevereiro. */
-private val SALARY_DAYS = listOf(15, 30)
 private const val EARLY_RECEIPT_DAYS = 3L
 private const val MAX_PAYDAYS_AHEAD = 12
 
@@ -43,12 +41,13 @@ class SpendableService(
     private val expenses: ExpenseRepository,
     private val goalContributions: GoalContributionRepository,
     private val plans: MonthlyPlanRepository,
+    private val salaryDays: SalaryDaysService,
 ) {
 
     fun compute(owner: Ownership, today: LocalDate, savingsExpensesCents: Long): SpendableResult {
         if (owner.personal) return SpendableResult(null, setupPending = false)
         val anchor = balances.findOf(owner) ?: return SpendableResult(null, setupPending = true)
-        val nextPayday = nextPendingPayday(owner, today)
+        val nextPayday = nextPendingPayday(owner, today, salaryDays.days(owner))
         val until = nextPayday.minusDays(1)
         val payables = payablesUntil(owner, until)
         val payableCents = payables.sumOf { it.amountCents }
@@ -81,11 +80,11 @@ class SpendableService(
         return pending.map { Payable(expensesById.getValue(it.expenseId), it.dueDate, it.amountCents) }
     }
 
-    private fun nextPendingPayday(owner: Ownership, today: LocalDate): LocalDate {
-        var payday = paydayAfter(today)
+    private fun nextPendingPayday(owner: Ownership, today: LocalDate, days: List<Int>): LocalDate {
+        var payday = SalaryDaysService.paydayAfter(days, today)
         repeat(MAX_PAYDAYS_AHEAD) {
             if (!incomes.existsReceivedEarly(owner, payday, today)) return payday
-            payday = paydayAfter(payday)
+            payday = SalaryDaysService.paydayAfter(days, payday)
         }
         return payday
     }
@@ -98,9 +97,4 @@ class SpendableService(
         val saved = savingsExpensesCents + transferred
         return (planned - saved).coerceAtLeast(0)
     }
-
-    private fun paydayAfter(date: LocalDate): LocalDate =
-        listOf(YearMonth.from(date), YearMonth.from(date).plusMonths(1))
-            .flatMap { month -> SALARY_DAYS.map { month.atDay(minOf(it, month.lengthOfMonth())) } }
-            .first { it.isAfter(date) }
 }

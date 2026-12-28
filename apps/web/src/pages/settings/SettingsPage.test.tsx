@@ -3,6 +3,10 @@ import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../api/apiFailure'
 import { AuthProvider } from '../../auth/AuthProvider'
+import { ProfileContext, type Profile } from '../../profile/profileContext'
+import { fakeExpensesGateway } from '../../test/fakeExpenses'
+import { coupleAccount } from '../../test/fakeSharedAccount'
+import { ExpensesGatewayContext } from '../expenses/expensesGateway'
 import { type MascotGateway, MascotGatewayContext } from '../../mascot/mascotGateway'
 import { signedInSession } from '../../test/fakeAuth'
 import { fakeMascotGateway, maxBlue } from '../../test/fakeMascot'
@@ -52,5 +56,36 @@ describe('configurações', () => {
     )
     fireEvent.click(await screen.findByRole('button', { name: 'Salvar mascote' }))
     expect((await screen.findByRole('alert')).textContent).toContain('Sem conexão.')
+  })
+
+  it.each([
+    ['COUPLE', true],
+    ['PERSONAL', false],
+  ] as [Profile, boolean][])('perfil %s mostra os dias de salário: %s', async (profile, visible) => {
+    const expenses = fakeExpensesGateway()
+    render(
+      <AuthProvider session={signedInSession()}>
+        <ProfileContext
+          value={{
+            profile,
+            selected: profile,
+            account: coupleAccount,
+            loaded: true,
+            select: () => undefined,
+            reload: async () => undefined,
+          }}
+        >
+          <ExpensesGatewayContext value={expenses}>
+            <MascotGatewayContext value={fakeMascotGateway()}>
+              <MemoryRouter>
+                <SettingsPage />
+              </MemoryRouter>
+            </MascotGatewayContext>
+          </ExpensesGatewayContext>
+        </ProfileContext>
+      </AuthProvider>,
+    )
+    await screen.findByRole('button', { name: 'Salvar mascote' })
+    await waitFor(() => expect(expenses.salaryDays).toHaveBeenCalledTimes(visible ? 1 : 0))
   })
 })
