@@ -1,5 +1,7 @@
 package app.spendly.api.mcp
 
+import app.spendly.api.balance.service.AccountBalanceService
+import app.spendly.api.balance.web.AccountBalanceResponse
 import app.spendly.api.card.service.CardService
 import app.spendly.api.card.web.CardResponse
 import app.spendly.api.category.domain.CategoryKind
@@ -41,6 +43,7 @@ internal class SpendlyMcpTools(
     private val expenseRepository: ExpenseRepository,
     private val responses: ExpenseResponses,
     private val incomes: IncomeService,
+    private val accountBalances: AccountBalanceService,
     private val summaries: MonthlySummaryService,
     private val generation: FixedGeneration,
     private val validator: Validator,
@@ -154,6 +157,45 @@ internal class SpendlyMcpTools(
         val request = IncomeRequest(description, amountCents, date, null, categoryId, recurring, recurringUntil = until)
         return IncomeResponse.from(incomes.create(owner, request.validated(validator).toDetails()), until.takeIf { recurring == true })
     }
+
+    @McpTool(
+        name = "get_account_balance",
+        description = "Diz se o ponto de partida do \"Quanto posso gastar\" já foi informado no perfil e lista as " +
+            "receitas ainda não recebidas. Só o perfil COUPLE mostra o número.",
+        annotations = McpTool.McpAnnotations(readOnlyHint = true),
+    )
+    @Transactional(readOnly = true)
+    fun getAccountBalance(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+    ): AccountBalanceResponse = AccountBalanceResponse.from(accountBalances.state(ownership.resolve(profile)))
+
+    @McpTool(
+        name = "start_account_balance",
+        description = "Informa o saldo da conta hoje, que é o ponto de partida do \"Quanto posso gastar\". " +
+            "receivedIncomeIds são as receitas com data futura que já caíram na conta e já estão no saldo. " +
+            "Use get_account_balance para ver os ids. Só pergunte o saldo ao usuário, nunca invente.",
+    )
+    @Transactional
+    fun startAccountBalance(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+        @McpToolParam(description = "Saldo da conta hoje, em centavos") balanceCents: Long,
+        @McpToolParam(description = "Ids das receitas futuras que já caíram", required = false)
+        receivedIncomeIds: Set<java.util.UUID>?,
+    ): AccountBalanceResponse =
+        AccountBalanceResponse.from(
+            accountBalances.start(ownership.resolve(profile), balanceCents, receivedIncomeIds.orEmpty()),
+        )
+
+    @McpTool(
+        name = "mark_income_received",
+        description = "Marca uma receita de data futura como \"Já caiu\" na conta. Só vale para receitas ainda " +
+            "não chegadas na data.",
+    )
+    @Transactional
+    fun markIncomeReceived(
+        @McpToolParam(description = PROFILE_HELP) profile: Profile?,
+        @McpToolParam(description = "Id da receita") id: java.util.UUID,
+    ): IncomeResponse = IncomeResponse.from(incomes.markReceived(ownership.resolve(profile), id))
 
     @McpTool(
         name = "get_monthly_summary",
