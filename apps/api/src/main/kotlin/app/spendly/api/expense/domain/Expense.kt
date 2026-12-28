@@ -122,4 +122,5 @@ data class ExpenseDetails(
     val recurringUntil: YearMonth? = null,
     val paidBy: UUID? = null,
     val note: String? = null,
+    val paid: Boolean? = null,
 )

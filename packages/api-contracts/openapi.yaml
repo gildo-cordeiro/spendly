@@ -4165,6 +4165,13 @@ components:
             \ meses seguintes."
           maxLength: 500
           minLength: 0
+        paid:
+          type: boolean
+          description: "Só na criação: se a despesa já foi paga. Ausente: entra paga\
+            \ com Pix, débito, dinheiro ou outros e fica pendente no crédito e em\
+            \ despesa fixa. Parcelas com vencimento futuro ficam pendentes. No cré\
+            dito, verdadeiro dá VALIDATION_FAILED, porque quem paga é a fatura. Ignorado\
+            \ na alteração."
         paidBy:
           type: string
           format: uuid
@@ -6030,6 +6037,7 @@ components:
           uniqueItems: true
       required:
       - balanceCents
+      - receivedIncomeIds
     UpcomingInstallment:
       type: object
       properties:

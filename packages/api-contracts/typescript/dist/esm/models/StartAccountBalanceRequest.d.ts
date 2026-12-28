@@ -22,7 +22,7 @@ export interface StartAccountBalanceRequest {
     /**
      * Receitas com data futura que já caíram e portanto já estão no saldo informado
      */
-    receivedIncomeIds?: Set<string>;
+    receivedIncomeIds: Set<string>;
 }
 /**
  * Check if a given object implements the StartAccountBalanceRequest interface.

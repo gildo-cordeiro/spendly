@@ -52,6 +52,10 @@ export interface ExpenseRequest {
      */
     note?: string;
     /**
+     * Só na criação: se a despesa já foi paga. Ausente: entra paga com Pix, débito, dinheiro ou outros e fica pendente no crédito e em despesa fixa. Parcelas com vencimento futuro ficam pendentes. No crédito, verdadeiro dá VALIDATION_FAILED, porque quem paga é a fatura. Ignorado na alteração.
+     */
+    paid?: boolean;
+    /**
      * Quem pagou a despesa, para o acerto de contas do casal. Só vale no perfil Casal e precisa ser um dos dois integrantes (INVALID_PAYER). Ausente: na criação é quem registra e na alteração mantém o atual.
      */
     paidBy?: string;

@@ -244,6 +244,7 @@ class CardTest(
         val doNubank = createExpense(gildo, nubank, date = "2026-12-10", installmentCount = 2).id()
         val doInter = createExpense(gildo, inter, date = "2026-12-10").id()
         val semCartao = createExpense(gildo, null, date = "2026-12-10", paymentMethod = "PIX").id()
+        val semCartaoAntes = paidNumbers(semCartao)
 
         mvc.post("/v1/cards/$nubank/invoices/2027-01/pay") { with(asUser(gildo)) }.andExpect {
             status { isOk() }
@@ -252,7 +253,7 @@ class CardTest(
         }
         assertThat(paidNumbers(doNubank)).containsExactly(1)
         assertThat(paidNumbers(doInter)).isEmpty()
-        assertThat(paidNumbers(semCartao)).isEmpty()
+        assertThat(paidNumbers(semCartao)).isEqualTo(semCartaoAntes)
 
         mvc.post("/v1/cards/$nubank/invoices/2027-01/pay") { with(asUser(gildo)) }
             .andExpect { jsonPath("$.installmentCount") { value(0) } }

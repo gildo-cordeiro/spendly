@@ -1,6 +1,7 @@
 package app.spendly.api.expense.service
 
 import app.spendly.api.card.domain.Card
+import app.spendly.api.config.UserTimeZone
 import app.spendly.api.card.domain.InvoiceCalendar
 import app.spendly.api.card.repository.CardRepository
 import app.spendly.api.category.domain.CategoryDetails
@@ -97,7 +98,8 @@ class ExpenseService(
         ensureInstallmentsCoverAmount(details)
         ensureValidPayer(owner, details)
         val expense = expenses.save(Expense(owner.userId, details, Instant.now(), owner.sharedAccountId))
-        createInstallments(expense, owner)
+        val created = createInstallments(expense, owner)
+        if (shouldBePaid(details)) markPaidUpToToday(created)
         fixedExpenses.sync(owner, expense, details.recurring ?: false, until = details.recurringUntil)
         owner.sharedAccountId?.let {
             coupleActivity.record(CoupleActivity.ExpenseAdded(owner.userId, it, details.description, details.amountCents))
@@ -118,13 +120,14 @@ class ExpenseService(
             expense.installmentCount != details.installmentCount ||
             expense.firstInstallmentNumber != details.firstInstallmentNumber ||
             expense.cardId != details.cardId
+        val keptPaidAt = if (replanned) paidAtKeptOnReplan(expense, details) else null
         if (replanned) {
-            ensureNoPaidInstallment(expense)
+            if (keptPaidAt == null) ensureNoPaidInstallment(expense)
             installments.deleteByExpenseId(expense.id)
             installments.flush()
         }
         expense.update(details, Instant.now())
-        if (replanned) createInstallments(expense, owner)
+        if (replanned) createInstallments(expense, owner).singleOrNull()?.let { replanned -> keptPaidAt?.let(replanned::markPaid) }
         fixedExpenses.sync(owner, expense, details.recurring, details.recurringScope, details.recurringUntil)
         limitAlerts.checkAfterCommit(expense.categoryId)
         return expense
@@ -158,7 +161,7 @@ class ExpenseService(
     @Transactional
     fun delete(owner: Ownership, id: UUID) {
         val expense = findForUpdate(owner, id)
-        ensureNoPaidInstallment(expense)
+        if (expense.installmentCount > 1 || expense.cardId != null) ensureNoPaidInstallment(expense)
         installments.deleteByExpenseId(expense.id)
         expenses.delete(expense)
         expenses.flush()
@@ -196,7 +199,7 @@ class ExpenseService(
         return cards.findActiveOwned(target).firstOrNull { it.name.equals(original.name, ignoreCase = true) }?.id
     }
 
-    private fun createInstallments(expense: Expense, owner: Ownership) {
+    private fun createInstallments(expense: Expense, owner: Ownership): List<ExpenseInstallment> {
         val card = expense.cardId?.let { cards.findOwned(it, owner) }
         val plan = if (card == null) {
             InstallmentPlan.of(
@@ -214,7 +217,34 @@ class ExpenseService(
                 expense.firstInstallmentNumber,
             )
         }
-        installments.saveAll(plan.map { ExpenseInstallment(expense.id, it) })
+        return installments.saveAll(plan.map { ExpenseInstallment(expense.id, it) })
+    }
+
+    // Quem lançou um Pix já pago pode corrigir valor e data: o pagamento à vista é refeito com o mesmo instante.
+    private fun paidAtKeptOnReplan(expense: Expense, details: ExpenseDetails): Instant? {
+        val singlePayment = expense.installmentCount == 1 && details.installmentCount == 1 &&
+            expense.cardId == null && details.cardId == null
+        if (!singlePayment) return null
+        return installments.findByExpenseIdOrderByNumber(expense.id).singleOrNull()?.paidAt
+    }
+
+    // Pix, débito e dinheiro já saíram da conta; crédito só é pago pela fatura e fixa só quando o usuário pagar.
+    private fun shouldBePaid(details: ExpenseDetails): Boolean {
+        val paidOnSpot = details.paymentMethod in PAID_ON_SPOT
+        if (details.paid == true && !paidOnSpot) {
+            throw ApiException(ErrorCode.VALIDATION_FAILED, "Só Pix, débito, dinheiro e outros podem entrar como pagos.")
+        }
+        return details.paid ?: (paidOnSpot && details.recurring != true && details.installmentCount == 1)
+    }
+
+    // O pagamento conta pelo instante marcado no saldo; parcela de dia passado fica no fim daquele dia
+    // para não descontar da conta um gasto anterior ao saldo informado.
+    private fun markPaidUpToToday(created: List<ExpenseInstallment>) {
+        val today = LocalDate.now(UserTimeZone.zone)
+        val now = Instant.now()
+        created.filter { !it.dueDate.isAfter(today) }.forEach {
+            it.markPaid(if (it.dueDate == today) now else it.dueDate.plusDays(1).atStartOfDay(UserTimeZone.zone).minusSeconds(1).toInstant())
+        }
     }
 
     private fun find(owner: Ownership, id: UUID): Expense =
@@ -263,6 +293,7 @@ class ExpenseService(
 
     private companion object {
         val NEWEST_FIRST: Sort = Sort.by(Sort.Order.desc("date"), Sort.Order.desc("createdAt"))
+        val PAID_ON_SPOT = setOf(PaymentMethod.PIX, PaymentMethod.DEBIT, PaymentMethod.CASH, PaymentMethod.OTHER)
     }
 }
 

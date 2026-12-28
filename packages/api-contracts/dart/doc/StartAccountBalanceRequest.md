@@ -9,7 +9,7 @@ import 'package:spendly_api/api.dart';
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **balanceCents** | **int** | Saldo da conta hoje, em centavos | 
-**receivedIncomeIds** | **BuiltSet&lt;String&gt;** | Receitas com data futura que já caíram e portanto já estão no saldo informado | [optional] 
+**receivedIncomeIds** | **BuiltSet&lt;String&gt;** | Receitas com data futura que já caíram e portanto já estão no saldo informado | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

@@ -92,3 +92,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0066](0066-rendimento-estimado-da-reserva-pelo-cdi.md) | Rendimento estimado da reserva pelo CDI do Banco Central e ajuste ao saldo real | Aceita |
 | [0067](0067-lancamento-mensal-do-rendimento-da-reserva.md) | Lançamento mensal automático do rendimento da reserva, com aviso e conferência com o banco | Aceita |
 | [0068](0068-quanto-posso-gastar-ate-o-proximo-salario.md) | Saldo livre até o próximo salário, com saldo da conta calculado a partir de um ponto de partida | Aceita |
+| [0069](0069-despesa-ja-paga-ao-lancar.md) | Despesa lançada já paga (Pix, débito e dinheiro à vista) | Aceita |

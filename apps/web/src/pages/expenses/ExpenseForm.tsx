@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { ApiError, failureMessages } from '../../api/apiFailure'
 import { Alert, Button, MoneyInput, Select, Switch, TextArea, TextInput } from '../../components/ui'
 import { useModalBusy } from '../../components/ui/modalBusy'
-import { fromIsoDate, toIsoDate } from '../../lib/dates'
+import { fromIsoDate, toIsoDate, todayIsoDate } from '../../lib/dates'
 import { ProfileContext } from '../../profile/profileContext'
 import { type RecurringChoice, RecurringScopeDialog } from '../recurring/RecurringScopeDialog'
 import { RecurringUntilInput } from '../recurring/RecurringUntilInput'
@@ -61,6 +61,7 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
   const [recurring, setRecurring] = useState(expense?.recurring ?? false)
   const [recurringUntil, setRecurringUntil] = useState(expense?.recurringUntil ?? '')
   const [note, setNote] = useState(expense?.note ?? '')
+  const [paidChoice, setPaidChoice] = useState<boolean>()
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string>()
   const [submitting, setSubmitting] = useState(false)
@@ -86,6 +87,9 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
   const isInstallmentPurchase = Number.isInteger(installmentsCount) && installmentsCount > 1 && !recurring
   const inProgress = isInstallmentPurchase && Number(firstInstallmentNumber) > 1
   const usesCard = paymentMethod === 'CREDIT'
+  const showsPaid = !expense && !usesCard && isPaymentMethod(paymentMethod)
+  const paidByDefault = !recurring && installmentsCount === 1 && date !== '' && date <= todayIsoDate()
+  const paid = paidChoice ?? paidByDefault
   const payerOptions =
     profileState?.profile === 'COUPLE' && profileState.account && profileState.account.members.length === 2
       ? profileState.account.members.map((member) => ({ value: member.userId, label: member.name }))
@@ -146,6 +150,7 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
       cardId: usesCard && cardId !== '' ? cardId : undefined,
       paidBy: payerOptions && paidBy !== '' ? paidBy : undefined,
       note: note.trim(),
+      paid: showsPaid ? paid : undefined,
     }
     if (expense?.recurring && recurring) {
       setPending(request)
@@ -339,6 +344,15 @@ export function ExpenseForm({ categories, cards, cardsFailed = false, expense, d
         onChange={setRecurring}
       />
       {recurring && <RecurringUntilInput value={recurringUntil} onChange={setRecurringUntil} error={errors.recurringUntil} disabled={submitting} />}
+      {showsPaid && (
+        <Switch
+          bordered
+          label="Já paguei"
+          description={paid ? 'Desconta do Saldo livre agora.' : 'Fica como a pagar até você marcar o pagamento.'}
+          checked={paid}
+          onChange={setPaidChoice}
+        />
+      )}
       <div className="form-actions">
         <Button variant="secondary" onClick={onCancel} disabled={submitting}>
           Cancelar
