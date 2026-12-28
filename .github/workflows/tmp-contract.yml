@@ -27,7 +27,6 @@ jobs:
       - run: |
           git config user.name gildo-cordeiro
           git config user.email 48166645+gildo-cordeiro@users.noreply.github.com
-          git rm -q --cached .github/workflows/tmp-contract.yml
           git add packages/api-contracts
           git commit -m "chore: regenera contrato do histórico" -m "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
           git push
