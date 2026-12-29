@@ -18,7 +18,7 @@ import {
   Configuration,
   AccountApi,
 } from '@spendly/api-client';
-import type { GetAccountRequest } from '@spendly/api-client';
+import type { ChangePasswordOperationRequest } from '@spendly/api-client';
 
 async function example() {
   console.log("🚀 Testing @spendly/api-client SDK...");
@@ -28,8 +28,13 @@ async function example() {
   });
   const api = new AccountApi(config);
 
+  const body = {
+    // ChangePasswordRequest
+    changePasswordRequest: ...,
+  } satisfies ChangePasswordOperationRequest;
+
   try {
-    const data = await api.getAccount();
+    const data = await api.changePassword(body);
     console.log(data);
   } catch (error) {
     console.error(error);
@@ -49,11 +54,13 @@ All URIs are relative to *http://localhost*
 
 | Class | Method | HTTP request | Description
 | ----- | ------ | ------------ | -------------
+*AccountApi* | [**changePassword**](docs/AccountApi.md#changepasswordoperation) | **PUT** /v1/account/password | Troca a senha do usuário logado
 *AccountApi* | [**getAccount**](docs/AccountApi.md#getaccount) | **GET** /v1/account | Devolve o usuário logado
 *AccountApi* | [**getCoupleAlerts**](docs/AccountApi.md#getcouplealerts) | **GET** /v1/account/couple-alerts | Devolve as preferências dos avisos do casal
 *AccountApi* | [**getPreferences**](docs/AccountApi.md#getpreferences) | **GET** /v1/account/preferences | Devolve as preferências do usuário logado
 *AccountApi* | [**registerDevice**](docs/AccountApi.md#registerdevice) | **PUT** /v1/account/devices | Registra o aparelho para receber avisos do casal
 *AccountApi* | [**unregisterDevice**](docs/AccountApi.md#unregisterdevice) | **DELETE** /v1/account/devices | Remove o aparelho dos avisos do casal
+*AccountApi* | [**updateAccount**](docs/AccountApi.md#updateaccountoperation) | **PATCH** /v1/account | Edita o nome do usuário logado
 *AccountApi* | [**updateCoupleAlerts**](docs/AccountApi.md#updatecouplealerts) | **PUT** /v1/account/couple-alerts | Altera as preferências dos avisos do casal
 *AccountApi* | [**updatePreferences**](docs/AccountApi.md#updatepreferences) | **PUT** /v1/account/preferences | Altera as preferências do usuário logado
 *AccountBalanceApi* | [**getAccountBalance**](docs/AccountBalanceApi.md#getaccountbalance) | **GET** /v1/account-balance | Diz se o ponto de partida do saldo da conta já foi informado
@@ -161,6 +168,7 @@ All URIs are relative to *http://localhost*
 - [CategoryRequest](docs/CategoryRequest.md)
 - [CategoryShare](docs/CategoryShare.md)
 - [CategorySpending](docs/CategorySpending.md)
+- [ChangePasswordRequest](docs/ChangePasswordRequest.md)
 - [ConfirmEmailRequest](docs/ConfirmEmailRequest.md)
 - [ConfirmPasswordResetRequest](docs/ConfirmPasswordResetRequest.md)
 - [ConnectorAuthorizationDecision](docs/ConnectorAuthorizationDecision.md)
@@ -244,6 +252,7 @@ All URIs are relative to *http://localhost*
 - [Spendable](docs/Spendable.md)
 - [StartAccountBalanceRequest](docs/StartAccountBalanceRequest.md)
 - [UpcomingInstallment](docs/UpcomingInstallment.md)
+- [UpdateAccountRequest](docs/UpdateAccountRequest.md)
 - [User](docs/User.md)
 - [WebAuthTokens](docs/WebAuthTokens.md)
 - [WithdrawalRequest](docs/WithdrawalRequest.md)

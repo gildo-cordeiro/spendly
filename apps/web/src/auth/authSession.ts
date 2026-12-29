@@ -78,6 +78,15 @@ export class AuthSession {
     return this.authorized((accessToken) => this.gateway.account(accessToken))
   }
 
+  async updateName(name: string): Promise<void> {
+    const user = await this.authorized((accessToken) => this.gateway.updateName(accessToken, name))
+    this.setState({ status: 'signedIn', user })
+  }
+
+  async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    await this.authorized((accessToken) => this.gateway.changePassword(accessToken, currentPassword, newPassword))
+  }
+
   async signIn(email: string, password: string): Promise<void> {
     this.accept(await callApi(() => this.gateway.login(email, password)))
   }

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme/theme_mode_cubit.dart';
 import '../../app/ui/ui.dart';
 import '../../core/notification_import/notification_import_service.dart';
+import '../account/my_data_page.dart';
 import '../app_lock/app_lock_cubit.dart';
 import '../couple_alerts/couple_alerts_page.dart';
 import '../mascot/mascot_page.dart';
@@ -15,22 +16,30 @@ import 'salary_days_page.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({
+    required this.onOpenSharedAccount,
+    this.onOpenSettlement,
     this.notificationImport,
     this.salaryDays = false,
     super.key,
   });
 
+  final VoidCallback onOpenSharedAccount;
+  final VoidCallback? onOpenSettlement;
   final NotificationImportService? notificationImport;
   final bool salaryDays;
 
   static Future<void> open(
     BuildContext context, {
+    required VoidCallback onOpenSharedAccount,
+    VoidCallback? onOpenSettlement,
     NotificationImportService? notificationImport,
     bool salaryDays = false,
   }) {
     return Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => SettingsPage(
+          onOpenSharedAccount: onOpenSharedAccount,
+          onOpenSettlement: onOpenSettlement,
           notificationImport: notificationImport,
           salaryDays: salaryDays,
         ),
@@ -48,6 +57,25 @@ class SettingsPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(SpendlySpacing.xl),
           children: [
+            const _SectionTitle('Conta'),
+            _SettingsTile(
+              icon: Icons.person_outline,
+              title: 'Meus dados',
+              onTap: () => MyDataPage.open(context),
+            ),
+            const _SectionTitle('Casal'),
+            _SettingsTile(
+              icon: Icons.favorite_border,
+              title: 'Conta compartilhada',
+              onTap: onOpenSharedAccount,
+            ),
+            if (onOpenSettlement != null)
+              _SettingsTile(
+                icon: Icons.handshake_outlined,
+                title: 'Acerto de contas',
+                onTap: onOpenSettlement!,
+              ),
+            const _SectionTitle('Preferências'),
             const AppearancePicker(),
             const SizedBox(height: SpendlySpacing.md),
             _SettingsTile(
@@ -71,6 +99,7 @@ class SettingsPage extends StatelessWidget {
                 title: 'Dias de salário',
                 onTap: () => SalaryDaysPage.open(context),
               ),
+            const _SectionTitle('Segurança e dados'),
             const _AppLockSwitch(),
             if (service != null)
               _SettingsTile(
@@ -79,6 +108,35 @@ class SettingsPage extends StatelessWidget {
                 onTap: () => NotificationImportPage.open(context, service),
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(
+        top: SpendlySpacing.lg,
+        bottom: SpendlySpacing.xs,
+      ),
+      child: Semantics(
+        header: true,
+        label: title,
+        excludeSemantics: true,
+        child: Text(
+          title.toUpperCase(),
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+            color: Theme.of(context).colorScheme.primary,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.8,
+          ),
         ),
       ),
     );

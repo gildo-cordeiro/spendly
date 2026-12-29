@@ -48,12 +48,12 @@ import 'package:spendly_api/spendly_api.dart';
 
 
 final api = SpendlyApi().getAccountApi();
+final ChangePasswordRequest changePasswordRequest = ; // ChangePasswordRequest | 
 
 try {
-    final response = await api.getAccount();
-    print(response);
+    api.changePassword(changePasswordRequest);
 } on DioException catch (e) {
-    print("Exception when calling AccountApi->getAccount: $e\n");
+    print("Exception when calling AccountApi->changePassword: $e\n");
 }
 
 ```
@@ -64,11 +64,13 @@ All URIs are relative to *http://localhost*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+[*AccountApi*](doc/AccountApi.md) | [**changePassword**](doc/AccountApi.md#changepassword) | **PUT** /v1/account/password | Troca a senha do usuário logado
 [*AccountApi*](doc/AccountApi.md) | [**getAccount**](doc/AccountApi.md#getaccount) | **GET** /v1/account | Devolve o usuário logado
 [*AccountApi*](doc/AccountApi.md) | [**getCoupleAlerts**](doc/AccountApi.md#getcouplealerts) | **GET** /v1/account/couple-alerts | Devolve as preferências dos avisos do casal
 [*AccountApi*](doc/AccountApi.md) | [**getPreferences**](doc/AccountApi.md#getpreferences) | **GET** /v1/account/preferences | Devolve as preferências do usuário logado
 [*AccountApi*](doc/AccountApi.md) | [**registerDevice**](doc/AccountApi.md#registerdevice) | **PUT** /v1/account/devices | Registra o aparelho para receber avisos do casal
 [*AccountApi*](doc/AccountApi.md) | [**unregisterDevice**](doc/AccountApi.md#unregisterdevice) | **DELETE** /v1/account/devices | Remove o aparelho dos avisos do casal
+[*AccountApi*](doc/AccountApi.md) | [**updateAccount**](doc/AccountApi.md#updateaccount) | **PATCH** /v1/account | Edita o nome do usuário logado
 [*AccountApi*](doc/AccountApi.md) | [**updateCoupleAlerts**](doc/AccountApi.md#updatecouplealerts) | **PUT** /v1/account/couple-alerts | Altera as preferências dos avisos do casal
 [*AccountApi*](doc/AccountApi.md) | [**updatePreferences**](doc/AccountApi.md#updatepreferences) | **PUT** /v1/account/preferences | Altera as preferências do usuário logado
 [*AccountBalanceApi*](doc/AccountBalanceApi.md) | [**getAccountBalance**](doc/AccountBalanceApi.md#getaccountbalance) | **GET** /v1/account-balance | Diz se o ponto de partida do saldo da conta já foi informado
@@ -176,6 +178,7 @@ Class | Method | HTTP request | Description
  - [CategoryRequest](doc/CategoryRequest.md)
  - [CategoryShare](doc/CategoryShare.md)
  - [CategorySpending](doc/CategorySpending.md)
+ - [ChangePasswordRequest](doc/ChangePasswordRequest.md)
  - [ConfirmEmailRequest](doc/ConfirmEmailRequest.md)
  - [ConfirmPasswordResetRequest](doc/ConfirmPasswordResetRequest.md)
  - [ConnectorAuthorizationDecision](doc/ConnectorAuthorizationDecision.md)
@@ -259,6 +262,7 @@ Class | Method | HTTP request | Description
  - [Spendable](doc/Spendable.md)
  - [StartAccountBalanceRequest](doc/StartAccountBalanceRequest.md)
  - [UpcomingInstallment](doc/UpcomingInstallment.md)
+ - [UpdateAccountRequest](doc/UpdateAccountRequest.md)
  - [User](doc/User.md)
  - [WebAuthTokens](doc/WebAuthTokens.md)
  - [WithdrawalRequest](doc/WithdrawalRequest.md)

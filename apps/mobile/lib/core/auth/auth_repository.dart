@@ -132,6 +132,37 @@ class AuthRepository {
     return user;
   }
 
+  Future<void> updateName(String name) async {
+    final generation = _generation;
+    final user = await authorized(
+      (api, headers) => api.getAccountApi().updateAccount(
+        updateAccountRequest: UpdateAccountRequest((b) => b..name = name),
+        headers: headers,
+      ),
+    );
+    if (generation != _generation) {
+      throw const UnauthorizedFailure();
+    }
+    _userChanges.add(user);
+  }
+
+  /// Troca a senha; a API encerra as sessões dos outros aparelhos e mantém esta.
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    await authorized(
+      (api, headers) => api.getAccountApi().changePassword(
+        changePasswordRequest: ChangePasswordRequest(
+          (b) => b
+            ..currentPassword = currentPassword
+            ..newPassword = newPassword,
+        ),
+        headers: headers,
+      ),
+    );
+  }
+
   /// Encerra a sessão no aparelho na hora e avisa a API em seguida; sem rede, a sessão
   /// remota expira sozinha.
   Future<void> signOut() async {

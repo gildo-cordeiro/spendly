@@ -18,6 +18,10 @@ class UserAccountService(private val users: UserRepository) {
     fun find(userId: UUID): User = users.findByIdOrNull(userId) ?: throw ApiException(ErrorCode.UNAUTHORIZED)
 
     @Transactional
+    fun rename(userId: UUID, name: String): User =
+        find(userId).also { it.rename(name.trim(), Instant.now()) }
+
+    @Transactional
     fun changeMascot(userId: UUID, mascot: Mascot): User =
         find(userId).also { it.changeMascot(mascot, Instant.now()) }
 }

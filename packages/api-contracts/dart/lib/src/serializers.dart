@@ -30,6 +30,7 @@ import 'package:spendly_api/src/model/category_limit.dart';
 import 'package:spendly_api/src/model/category_request.dart';
 import 'package:spendly_api/src/model/category_share.dart';
 import 'package:spendly_api/src/model/category_spending.dart';
+import 'package:spendly_api/src/model/change_password_request.dart';
 import 'package:spendly_api/src/model/confirm_email_request.dart';
 import 'package:spendly_api/src/model/confirm_password_reset_request.dart';
 import 'package:spendly_api/src/model/connector_authorization_decision.dart';
@@ -113,6 +114,7 @@ import 'package:spendly_api/src/model/shared_account_request.dart';
 import 'package:spendly_api/src/model/spendable.dart';
 import 'package:spendly_api/src/model/start_account_balance_request.dart';
 import 'package:spendly_api/src/model/upcoming_installment.dart';
+import 'package:spendly_api/src/model/update_account_request.dart';
 import 'package:spendly_api/src/model/user.dart';
 import 'package:spendly_api/src/model/web_auth_tokens.dart';
 import 'package:spendly_api/src/model/withdrawal_request.dart';
@@ -138,6 +140,7 @@ part 'serializers.g.dart';
   CategoryRequest,
   CategoryShare,
   CategorySpending,
+  ChangePasswordRequest,
   ConfirmEmailRequest,
   ConfirmPasswordResetRequest,
   ConnectorAuthorizationDecision,
@@ -221,6 +224,7 @@ part 'serializers.g.dart';
   Spendable,
   StartAccountBalanceRequest,
   UpcomingInstallment,
+  UpdateAccountRequest,
   User,
   WebAuthTokens,
   WithdrawalRequest,

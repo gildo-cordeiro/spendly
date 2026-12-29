@@ -179,6 +179,11 @@ enum class ErrorCode(val status: HttpStatus, val title: String, val defaultDetai
         "O link de verificação é inválido, expirou ou já foi usado. Peça um novo.",
     ),
     INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "Login inválido", "E-mail ou senha incorretos."),
+    INVALID_CURRENT_PASSWORD(
+        HttpStatus.BAD_REQUEST,
+        "Senha atual incorreta",
+        "A senha atual não confere.",
+    ),
     INVALID_REFRESH_TOKEN(
         HttpStatus.UNAUTHORIZED,
         "Sessão expirada",

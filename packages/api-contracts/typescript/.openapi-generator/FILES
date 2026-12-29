@@ -22,6 +22,7 @@ docs/CategoryLimit.md
 docs/CategoryRequest.md
 docs/CategoryShare.md
 docs/CategorySpending.md
+docs/ChangePasswordRequest.md
 docs/ConfirmEmailRequest.md
 docs/ConfirmPasswordResetRequest.md
 docs/ConnectorAuthorizationDecision.md
@@ -117,6 +118,7 @@ docs/Spendable.md
 docs/StartAccountBalanceRequest.md
 docs/SummariesApi.md
 docs/UpcomingInstallment.md
+docs/UpdateAccountRequest.md
 docs/User.md
 docs/WebAuthTokens.md
 docs/WithdrawalRequest.md
@@ -159,6 +161,7 @@ src/models/CategoryLimit.ts
 src/models/CategoryRequest.ts
 src/models/CategoryShare.ts
 src/models/CategorySpending.ts
+src/models/ChangePasswordRequest.ts
 src/models/ConfirmEmailRequest.ts
 src/models/ConfirmPasswordResetRequest.ts
 src/models/ConnectorAuthorizationDecision.ts
@@ -242,6 +245,7 @@ src/models/SharedAccountRequest.ts
 src/models/Spendable.ts
 src/models/StartAccountBalanceRequest.ts
 src/models/UpcomingInstallment.ts
+src/models/UpdateAccountRequest.ts
 src/models/User.ts
 src/models/WebAuthTokens.ts
 src/models/WithdrawalRequest.ts

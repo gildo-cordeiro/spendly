@@ -8,13 +8,11 @@ import { formatDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
 import { formatReferenceMonth } from '../../lib/referenceMonth'
 import { useActiveProfile } from '../../profile/profileContext'
-import { useDocumentTitle } from '../auth/useDocumentTitle'
 import { ErrorMessage } from '../ErrorMessage'
 import { toFailure, useApiResource } from '../expenses/useApiResource'
 import { PageHeader } from '../PageHeader'
 import { SettlementPaymentForm } from './SettlementPaymentForm'
 import { SettlementSettingsForm } from './SettlementSettingsForm'
-import { useSettlementEnabled } from './settlementEnabled'
 import { useSettlementGateway } from './settlementGateway'
 
 type Dialog = 'payment' | 'settings' | 'removal'
@@ -121,9 +119,7 @@ function MemberCard({ settlement, index }: { settlement: Settlement; index: numb
 }
 
 export function SettlementPage() {
-  useDocumentTitle('Acerto de contas')
   const gateway = useSettlementGateway()
-  const { reload: reloadMenu } = useSettlementEnabled()
   const profile = useActiveProfile()
   const [month] = useReferenceMonth()
   const [dialog, setDialog] = useState<Dialog>()
@@ -146,7 +142,6 @@ export function SettlementPage() {
       setDialog(undefined)
       setNotice(message)
       resource.reload()
-      reloadMenu()
     } catch (failure) {
       setError(toFailure(failure).message)
     } finally {
@@ -203,7 +198,7 @@ export function SettlementPage() {
   } else if (settlement.members.length < 2) {
     content = (
       <Card>
-        <p className="text-sm text-muted-foreground">O acerto de contas precisa dos dois integrantes do casal. Convide a outra pessoa em Conta compartilhada.</p>
+        <p className="text-sm text-muted-foreground">O acerto de contas precisa dos dois integrantes do casal. Convide a outra pessoa na seção Conta compartilhada, logo acima.</p>
       </Card>
     )
   } else {
@@ -276,7 +271,7 @@ export function SettlementPage() {
   return (
     <div className="flex flex-col gap-6" aria-busy={resource.loading || undefined}>
       <PageHeader
-        eyebrow="Casal"
+        level="section"
         title="Acerto de contas"
         description="Quanto cada um pagou das despesas do casal e quem deve a quem."
         actions={actions}

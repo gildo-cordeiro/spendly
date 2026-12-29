@@ -24,6 +24,8 @@ export type AuthGateway = {
   refresh(): Promise<WebAuthTokens>
   logout(): Promise<void>
   account(accessToken: string): Promise<User>
+  updateName(accessToken: string, name: string): Promise<User>
+  changePassword(accessToken: string, currentPassword: string, newPassword: string): Promise<void>
 }
 
 const deviceName = 'Navegador'
@@ -41,4 +43,12 @@ export const apiAuthGateway: AuthGateway = {
   logout: () => new AuthWebApi(apiConfiguration).webLogout(),
   account: (accessToken) =>
     new AccountApi(new Configuration({ basePath: apiBasePath, accessToken })).getAccount(),
+  updateName: (accessToken, name) =>
+    new AccountApi(new Configuration({ basePath: apiBasePath, accessToken })).updateAccount({
+      updateAccountRequest: { name },
+    }),
+  changePassword: (accessToken, currentPassword, newPassword) =>
+    new AccountApi(new Configuration({ basePath: apiBasePath, accessToken })).changePassword({
+      changePasswordRequest: { currentPassword, newPassword },
+    }),
 }

@@ -7,6 +7,7 @@ import 'package:spendly_api/spendly_api.dart';
 
 import '../../core/date/reference_month.dart';
 import '../../core/notification_import/notification_import_service.dart';
+import '../../features/account/my_data_page.dart';
 import '../../features/auth/account_button.dart';
 import '../../features/auth/email_verification_banner.dart';
 import '../../features/cards/cards_page.dart';
@@ -177,12 +178,18 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             onOpenCards: () => CardsPage.open(context),
             onOpenInstallments: () => InstallmentSchedulePage.open(context),
             onOpenGoals: () => GoalsPage.open(context),
-            onOpenSharedAccount: _openSharedAccount,
-            onOpenSettlement: profile.coupleActive
-                ? () => SettlementPage.open(context, month: _month)
-                : null,
+            onOpenAccount: () => MyDataPage.open(context),
             onOpenSettings: () => SettingsPage.open(
               context,
+              onOpenSharedAccount: () {
+                if (context.read<ProfileCubit>().state.account == null) {
+                  Navigator.of(context).popUntil((route) => route.isFirst);
+                }
+                _openSharedAccount();
+              },
+              onOpenSettlement: profile.coupleActive
+                  ? () => SettlementPage.open(context, month: _month)
+                  : null,
               notificationImport: widget.notificationImport,
               salaryDays: profile.coupleActive,
             ),

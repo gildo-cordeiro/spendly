@@ -27,6 +27,8 @@ export function fakeGateway(overrides: Partial<AuthGateway> = {}) {
     refresh: vi.fn<AuthGateway['refresh']>(async () => Promise.reject(expiredSession())),
     logout: vi.fn<AuthGateway['logout']>(async () => undefined),
     account: vi.fn<AuthGateway['account']>(async () => testUser),
+    updateName: vi.fn<AuthGateway['updateName']>(async (_token, name) => ({ ...testUser, name })),
+    changePassword: vi.fn<AuthGateway['changePassword']>(async () => undefined),
     ...overrides,
   }
 }

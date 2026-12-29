@@ -16,10 +16,9 @@ import { InstallmentSchedulePage } from '../pages/installments/InstallmentSchedu
 import { SettingsPage } from '../pages/settings/SettingsPage'
 import { PlaceholderPage } from '../pages/PlaceholderPage'
 import { PlanningPage } from '../pages/planning/PlanningPage'
-import { SettlementPage } from '../pages/settlement/SettlementPage'
 import { AcceptInvitationPage } from '../pages/sharedAccount/AcceptInvitationPage'
-import { SharedAccountPage } from '../pages/sharedAccount/SharedAccountPage'
 import { AppLayout } from './AppLayout'
+import { MovedToSettings } from './MovedToSettings'
 import { RouteError } from './RouteError'
 
 export const routes: RouteObject[] = [
@@ -62,11 +61,11 @@ export const routes: RouteObject[] = [
       },
       {
         path: 'conta-compartilhada',
-        element: <SharedAccountPage />,
+        element: <MovedToSettings />,
       },
       {
         path: 'acerto-de-contas',
-        element: <SettlementPage />,
+        element: <MovedToSettings />,
       },
       {
         path: 'convite',

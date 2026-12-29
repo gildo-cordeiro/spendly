@@ -56,6 +56,7 @@ export declare const ErrorCode: {
     readonly InvalidPasswordResetToken: "INVALID_PASSWORD_RESET_TOKEN";
     readonly InvalidVerificationToken: "INVALID_VERIFICATION_TOKEN";
     readonly InvalidCredentials: "INVALID_CREDENTIALS";
+    readonly InvalidCurrentPassword: "INVALID_CURRENT_PASSWORD";
     readonly InvalidRefreshToken: "INVALID_REFRESH_TOKEN";
     readonly InternalError: "INTERNAL_ERROR";
 };

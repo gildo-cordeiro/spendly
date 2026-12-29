@@ -27,6 +27,32 @@ paths:
       summary: Devolve o usuário logado
       tags:
       - account
+    patch:
+      operationId: updateAccount
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAccountRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Edita o nome do usuário logado
+      tags:
+      - account
   /v1/account-balance:
     get:
       operationId: getAccountBalance
@@ -188,6 +214,31 @@ paths:
       security:
       - bearerAuth: []
       summary: Registra o aparelho para receber avisos do casal
+      tags:
+      - account
+  /v1/account/password:
+    put:
+      description: Exige a senha atual. Encerra as sessões dos outros aparelhos; a
+        deste continua.
+      operationId: changePassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: Troca a senha do usuário logado
       tags:
       - account
   /v1/account/preferences:
@@ -3778,6 +3829,22 @@ components:
       required:
       - category
       - totalCents
+    ChangePasswordRequest:
+      type: object
+      properties:
+        currentPassword:
+          type: string
+          format: password
+          maxLength: 200
+          minLength: 0
+        newPassword:
+          type: string
+          format: password
+          maxLength: 72
+          minLength: 8
+      required:
+      - currentPassword
+      - newPassword
     ConfirmEmailRequest:
       type: object
       properties:
@@ -4007,6 +4074,7 @@ components:
       - INVALID_PASSWORD_RESET_TOKEN
       - INVALID_VERIFICATION_TOKEN
       - INVALID_CREDENTIALS
+      - INVALID_CURRENT_PASSWORD
       - INVALID_REFRESH_TOKEN
       - INTERNAL_ERROR
     Expense:
@@ -6074,6 +6142,15 @@ components:
       - expenseId
       - installmentCount
       - number
+    UpdateAccountRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+          minLength: 0
+      required:
+      - name
     User:
       type: object
       properties:

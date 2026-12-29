@@ -7,16 +7,13 @@ import { initials } from '../../lib/initials'
 import { useProfile } from '../../profile/profileContext'
 import { ErrorMessage } from '../ErrorMessage'
 import { PageHeader } from '../PageHeader'
-import { useDocumentTitle } from '../auth/useDocumentTitle'
 import { toFailure, useApiResource } from '../expenses/useApiResource'
-import { SettlementSettingsCard } from '../settlement/SettlementSettingsCard'
 import { useSharedAccountGateway } from './sharedAccountGateway'
 
 const emailFormat = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 const maxMembers = 2
 
 export function SharedAccountPage() {
-  useDocumentTitle('Conta compartilhada')
   const gateway = useSharedAccountGateway()
   const { account, reload } = useProfile()
   const invitations = useApiResource(`invitations:${account?.id ?? 'none'}`, async () =>
@@ -98,6 +95,7 @@ export function SharedAccountPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
+        level="section"
         title="Conta compartilhada"
         description="O perfil Casal tem no máximo 2 pessoas, com as mesmas permissões."
         actions={
@@ -201,8 +199,6 @@ export function SharedAccountPage() {
           </form>
         </DetailsModal>
       )}
-
-      {account && members.length === 2 && <SettlementSettingsCard />}
 
       {account && (
         <Card heading="Sair do perfil do casal">

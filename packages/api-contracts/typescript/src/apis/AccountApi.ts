@@ -19,6 +19,11 @@ import {
     ApiProblemToJSON,
 } from '../models/ApiProblem';
 import {
+    type ChangePasswordRequest,
+    ChangePasswordRequestFromJSON,
+    ChangePasswordRequestToJSON,
+} from '../models/ChangePasswordRequest';
+import {
     type CoupleAlerts,
     CoupleAlertsFromJSON,
     CoupleAlertsToJSON,
@@ -44,10 +49,22 @@ import {
     PreferencesRequestToJSON,
 } from '../models/PreferencesRequest';
 import {
+    type UpdateAccountRequest,
+    UpdateAccountRequestFromJSON,
+    UpdateAccountRequestToJSON,
+} from '../models/UpdateAccountRequest';
+import {
     type User,
     UserFromJSON,
     UserToJSON,
 } from '../models/User';
+
+export interface ChangePasswordOperationRequest {
+    /**
+     * 
+     */
+    changePasswordRequest: ChangePasswordRequest;
+}
 
 export interface RegisterDeviceRequest {
     /**
@@ -61,6 +78,13 @@ export interface UnregisterDeviceRequest {
      * 
      */
     deviceTokenRequest: DeviceTokenRequest;
+}
+
+export interface UpdateAccountOperationRequest {
+    /**
+     * 
+     */
+    updateAccountRequest: UpdateAccountRequest;
 }
 
 export interface UpdateCoupleAlertsRequest {
@@ -81,6 +105,62 @@ export interface UpdatePreferencesRequest {
  * 
  */
 export class AccountApi extends runtime.BaseAPI {
+
+    /**
+     * Creates request options for changePassword without sending the request
+     */
+    async changePasswordRequestOpts(requestParameters: ChangePasswordOperationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['changePasswordRequest'] == null) {
+            throw new runtime.RequiredError(
+                'changePasswordRequest',
+                'Required parameter "changePasswordRequest" was null or undefined when calling changePassword().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/account/password`;
+
+        return {
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+            body: ChangePasswordRequestToJSON(requestParameters['changePasswordRequest']),
+        };
+    }
+
+    /**
+     * Exige a senha atual. Encerra as sessões dos outros aparelhos; a deste continua.
+     * Troca a senha do usuário logado
+     */
+    async changePasswordRaw(requestParameters: ChangePasswordOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.changePasswordRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Exige a senha atual. Encerra as sessões dos outros aparelhos; a deste continua.
+     * Troca a senha do usuário logado
+     */
+    async changePassword(requestParameters: ChangePasswordOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.changePasswordRaw(requestParameters, initOverrides);
+    }
 
     /**
      * Creates request options for getAccount without sending the request
@@ -325,6 +405,61 @@ export class AccountApi extends runtime.BaseAPI {
      */
     async unregisterDevice(requestParameters: UnregisterDeviceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.unregisterDeviceRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Creates request options for updateAccount without sending the request
+     */
+    async updateAccountRequestOpts(requestParameters: UpdateAccountOperationRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['updateAccountRequest'] == null) {
+            throw new runtime.RequiredError(
+                'updateAccountRequest',
+                'Required parameter "updateAccountRequest" was null or undefined when calling updateAccount().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/account`;
+
+        return {
+            path: urlPath,
+            method: 'PATCH',
+            headers: headerParameters,
+            query: queryParameters,
+            body: UpdateAccountRequestToJSON(requestParameters['updateAccountRequest']),
+        };
+    }
+
+    /**
+     * Edita o nome do usuário logado
+     */
+    async updateAccountRaw(requestParameters: UpdateAccountOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<User>> {
+        const requestOptions = await this.updateAccountRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => UserFromJSON(jsonValue));
+    }
+
+    /**
+     * Edita o nome do usuário logado
+     */
+    async updateAccount(requestParameters: UpdateAccountOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<User> {
+        const response = await this.updateAccountRaw(requestParameters, initOverrides);
+        return await response.value();
     }
 
     /**

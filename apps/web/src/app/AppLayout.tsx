@@ -11,15 +11,12 @@ import { ProfileSwitch } from "../profile/ProfileSwitch";
 import { useProfile } from "../profile/profileContext";
 import { ErrorMessage } from "../pages/ErrorMessage";
 import { NoCouple } from "../pages/sharedAccount/NoCouple";
-import { SettlementEnabledContext } from "../pages/settlement/settlementEnabled";
-import { useSettlementGateway } from "../pages/settlement/settlementGateway";
-import { useApiResource } from "../pages/expenses/useApiResource";
 import { navItems } from "./navigation";
 import { UserMenu } from "./UserMenu";
 import { QuickAdd } from "./QuickAdd";
 import { monthParam, useReferenceMonth } from "./useReferenceMonth";
 
-const profileFreePaths = ["/conta-compartilhada", "/convite"];
+const profileFreePaths = ["/configuracoes", "/convite"];
 
 export function AppLayout() {
   return (
@@ -70,22 +67,8 @@ function AppShell() {
     ? `?${new URLSearchParams({ [monthParam]: month })}`
     : "";
 
-  const settlementGateway = useSettlementGateway();
-  const coupleActive = selected === "COUPLE" && account != null;
-  const settlementResource = useApiResource<boolean | undefined>(
-    `settlement-enabled:${coupleActive}:${month}`,
-    () =>
-      coupleActive
-        ? settlementGateway.get(month).then((settlement) => settlement.enabled)
-        : Promise.resolve(undefined),
-  );
-  const settlementEnabled = {
-    enabled: settlementResource.data,
-    reload: settlementResource.reload,
-  };
-
   return (
-    <SettlementEnabledContext value={settlementEnabled}>
+    <>
       <div className="relative min-h-dvh desk:grid desk:grid-cols-[272px_minmax(0,1fr)]">
         <BackgroundGlow />
         <a
@@ -121,12 +104,6 @@ function AppShell() {
             </p>
             <ul className="flex flex-col gap-1">
               {navItems
-                .filter(
-                  (item) =>
-                    !item.coupleOnly ||
-                    (selected === "COUPLE" &&
-                      settlementEnabled.enabled !== false),
-                )
                 .map((item, index) => (
                   <li key={item.path}>
                     <NavLink
@@ -227,6 +204,6 @@ function AppShell() {
           )}
         </div>
       </div>
-    </SettlementEnabledContext>
+    </>
   );
 }
