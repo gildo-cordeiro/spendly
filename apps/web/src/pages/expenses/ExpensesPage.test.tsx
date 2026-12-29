@@ -30,6 +30,7 @@ function descriptions() {
   return screen
     .getAllByRole('row')
     .slice(1)
+    .filter((row) => row.parentElement?.tagName === 'TBODY')
     .map((row) => within(row).getAllByRole('cell')[2]?.textContent)
 }
 
@@ -121,6 +122,23 @@ describe('planilha de despesas', () => {
     fireEvent.change(screen.getByLabelText('Buscar'), { target: { value: 'televisao' } })
 
     await waitFor(() => expect(descriptions()).toEqual(['Televisão']))
+  })
+
+  it('soma o total dos filtrados e dos selecionados', async () => {
+    renderPage()
+    const grid = await table()
+
+    const filteredRow = within(grid).getByRole('rowheader', { name: /Total do mês · 2 despesas/ }).closest('tr')
+    expect(filteredRow?.textContent?.replace(/\s/g, ' ')).toContain('R$ 3.234,50')
+    expect(filteredRow?.textContent?.replace(/\s/g, ' ')).toContain('R$ 1.234,50')
+
+    fireEvent.change(screen.getByLabelText('Buscar'), { target: { value: 'televisao' } })
+    const searched = await within(grid).findByRole('rowheader', { name: /Total dos filtrados · 1 despesa$/ })
+    expect(searched.closest('tr')?.textContent?.replace(/\s/g, ' ')).toContain('R$ 3.000,00')
+
+    fireEvent.click(screen.getByLabelText('Selecionar Televisão'))
+    const picked = await within(grid).findByRole('rowheader', { name: /Total dos selecionados · 1 despesa$/ })
+    expect(picked.closest('tr')?.textContent?.replace(/\s/g, ' ')).toContain('R$ 1.000,00')
   })
 
   it('filtra por status da parcela', async () => {

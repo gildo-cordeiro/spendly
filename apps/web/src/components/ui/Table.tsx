@@ -13,6 +13,13 @@ export type TableColumn<Row> = {
 
 const sortIcons = { ascending: ArrowUp, descending: ArrowDown, none: ChevronsUpDown } as const
 
+export type TableFooterRow = {
+  key: string
+  label: ReactNode
+  cells: Record<string, ReactNode>
+  highlighted?: boolean
+}
+
 type TableProps<Row> = {
   caption: string
   columns: TableColumn<Row>[]
@@ -20,6 +27,7 @@ type TableProps<Row> = {
   rowKey: (row: Row) => string
   isSelected?: (row: Row) => boolean
   emptyMessage?: string
+  footerRows?: TableFooterRow[]
   className?: string
 }
 
@@ -31,6 +39,7 @@ export function Table<Row>({
   rowKey,
   isSelected,
   emptyMessage = 'Nada por aqui ainda.',
+  footerRows = [],
   className,
 }: TableProps<Row>) {
   const alignClass = (column: TableColumn<Row>) => column.align === 'end' && 'text-right'
@@ -112,6 +121,36 @@ export function Table<Row>({
             ))
           )}
         </tbody>
+        {footerRows.length > 0 && (
+          <tfoot>
+            {footerRows.map((footer) => {
+              const firstCell = columns.findIndex((column) => column.key in footer.cells)
+              const labelSpan = Math.max(firstCell, 1)
+              return (
+                <tr
+                  key={footer.key}
+                  className={cn(
+                    'border-t border-border/70 text-sm font-semibold max-sm:flex max-sm:flex-wrap max-sm:justify-between max-sm:gap-x-4 max-sm:px-5 max-sm:py-3',
+                    footer.highlighted ? 'bg-secondary/70 text-primary-strong' : 'bg-muted/60 text-muted-foreground',
+                  )}
+                >
+                  <th scope="row" colSpan={labelSpan} className="px-3 py-3 text-left first:pl-5 max-sm:p-0">
+                    {footer.label}
+                  </th>
+                  {columns.slice(labelSpan).map((column) =>
+                    column.key in footer.cells ? (
+                      <td key={column.key} className={cn('px-3 py-3 last:pr-5 max-sm:p-0', alignClass(column))}>
+                        {footer.cells[column.key]}
+                      </td>
+                    ) : (
+                      <td key={column.key} className="max-sm:hidden" />
+                    ),
+                  )}
+                </tr>
+              )
+            })}
+          </tfoot>
+        )}
       </table>
     </div>
   )
