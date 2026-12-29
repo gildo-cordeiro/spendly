@@ -126,6 +126,8 @@ function CategoriesCard({ summary }: { summary: MonthlySummary }) {
   const [activeKey, setActiveKey] = useState<string | null>(null)
   const [expanded, setExpanded] = useState(false)
   const hidden = summary.byCategory.slice(visibleCategories)
+  const hiddenCents = hidden.reduce((sum, share) => sum + share.totalCents, 0)
+  const hiddenBasisPoints = hidden.reduce((sum, share) => sum + share.shareBasisPoints, 0)
   const shown = expanded ? summary.byCategory : summary.byCategory.slice(0, visibleCategories)
   const monthName = formatReferenceMonth(summary.month).toLocaleLowerCase('pt-BR')
   return (
@@ -164,12 +166,18 @@ function CategoriesCard({ summary }: { summary: MonthlySummary }) {
               type="button"
               aria-expanded={expanded}
               onClick={() => setExpanded((value) => !value)}
-              className="mt-3 flex w-full items-center gap-3 rounded-xl border border-dashed border-border px-3 py-2.5 text-sm transition-colors hover:bg-secondary"
+              className="mt-3 flex w-full items-center justify-between gap-3 rounded-xl border border-dashed border-border px-3 py-2.5 text-sm transition-colors hover:bg-secondary"
             >
               <span className="flex items-center gap-2 font-medium">
                 <ChevronDown className={cn('size-4 transition-transform duration-200', expanded && 'rotate-180')} aria-hidden="true" />
                 {expanded ? 'Mostrar só as maiores' : `Ver mais ${hidden.length} ${hidden.length === 1 ? 'categoria' : 'categorias'}`}
               </span>
+              {!expanded && (
+                <span className="flex items-baseline gap-2 tabular-nums">
+                  <span className="font-semibold">{formatBrl(hiddenCents)}</span>
+                  <span className="text-xs text-muted-foreground">{formatShare(hiddenBasisPoints)} do mês</span>
+                </span>
+              )}
             </button>
           )}
           <div className="mt-5 flex justify-end">

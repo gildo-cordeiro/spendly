@@ -107,6 +107,8 @@ describe('dashboard', () => {
     const categories = await screen.findByRole('region', { name: 'Despesas por categoria' })
     expect(within(categories).getAllByRole('listitem')).toHaveLength(6)
     const toggle = within(categories).getByRole('button', { name: /Ver mais 2 categorias/ })
+    expect(text(toggle)).toContain('R$ 300,00')
+    expect(text(toggle)).toContain('20% do mês')
     expect(toggle.getAttribute('aria-expanded')).toBe('false')
 
     fireEvent.click(toggle)

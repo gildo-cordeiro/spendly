@@ -96,3 +96,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0070](0070-despesa-ja-paga-ao-lancar.md) | Despesa lançada já paga (Pix, débito e dinheiro à vista) | Aceita |
 | [0071](0071-meus-dados-e-configuracoes-em-abas.md) | Meus dados (nome e senha) e Configurações organizadas por tema na web e no app | Aceita |
 | [0072](0072-total-dos-itens-filtrados-e-selecionados-na-planilha.md) | Total dos itens filtrados e selecionados na planilha da web (soma só dos valores exibidos) | Aceita |
+| [0073](0073-subtotal-das-categorias-escondidas-no-dashboard.md) | Subtotal das categorias escondidas no dashboard da web (soma só dos valores exibidos) | Aceita |
