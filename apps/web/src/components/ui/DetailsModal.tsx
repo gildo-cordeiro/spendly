@@ -9,11 +9,12 @@ interface DetailsModalProps {
   subtitle?: string
   onClose: () => void
   wide?: boolean
+  size?: 'xl'
   busy?: boolean
   children: ReactNode
 }
 
-export function DetailsModal({ title, subtitle, wide, busy = false, onClose, children }: DetailsModalProps) {
+export function DetailsModal({ title, subtitle, wide, size, busy = false, onClose, children }: DetailsModalProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const onCloseRef = useRef(onClose)
@@ -71,7 +72,7 @@ export function DetailsModal({ title, subtitle, wide, busy = false, onClose, chi
       ref={dialogRef}
       aria-labelledby={titleId}
       data-closing={closing || undefined}
-      className={wide ? 'details-modal details-modal-wide' : 'details-modal'}
+      className={size === 'xl' ? 'details-modal details-modal-xl' : wide ? 'details-modal details-modal-wide' : 'details-modal'}
       onCancel={(event) => {
         event.preventDefault()
         requestClose()
