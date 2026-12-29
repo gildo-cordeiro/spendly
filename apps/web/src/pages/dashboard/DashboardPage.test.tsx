@@ -472,6 +472,23 @@ describe('dashboard', () => {
     expect(within(card).queryByText(/o filtro acima não se aplica/)).toBeNull()
   })
 
+  it('no histórico mês a mês marca guardado e retirado, o mês selecionado e os meses sem lançamento', async () => {
+    const points = [
+      monthPoint({ month: '2026-10', expensesCents: 0, paidCents: 0, incomeCents: 0, goalTransfersCents: 0, balanceCents: 0 }),
+      monthPoint({ month: '2026-11', expensesCents: 876757, incomeCents: 847257, goalTransfersCents: -200001, balanceCents: 170501 }),
+      monthPoint({ month: '2026-12', expensesCents: 1025454, incomeCents: 1277243, goalTransfersCents: 189059, balanceCents: 62730 }),
+    ]
+    renderPage(fakeExpensesGateway({ monthlyHistory: vi.fn(async () => points) }))
+    const card = await screen.findByRole('region', { name: 'Receitas e despesas' })
+    fireEvent.click(await within(card).findByRole('button', { name: /Consultar histórico mês a mês/ }))
+    const table = await within(card).findByRole('table', { name: 'Histórico financeiro por mês' })
+    expect(within(table).getByText('Selecionado')).toBeTruthy()
+    expect(within(table).getByText('guardado')).toBeTruthy()
+    expect(within(table).getByText('retirado')).toBeTruthy()
+    expect(within(table).getByText('Sem lançamentos')).toBeTruthy()
+    expect(within(table).getByRole('columnheader', { name: 'Saldo' })).toBeTruthy()
+  })
+
   it('sem receitas no histórico esconde a série e as colunas de receita', async () => {
     const points = [monthPoint({ incomeCents: null, balanceCents: null })]
     renderPage(fakeExpensesGateway({ monthlyHistory: vi.fn(async () => points) }))

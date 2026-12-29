@@ -106,37 +106,80 @@ function HistoryContent({ points, selected }: { points: MonthPoint[]; selected: 
         <ChevronRight className="size-4" aria-hidden="true" />
       </button>
       {tableOpen && (
-        <DetailsModal title="Histórico mês a mês" onClose={() => setTableOpen(false)}>
+        <DetailsModal
+          title="Histórico mês a mês"
+          subtitle={`${points.length} meses, do mais recente ao mais antigo`}
+          size="xl"
+          onClose={() => setTableOpen(false)}
+        >
           <div className="overflow-x-auto">
-            <table className="w-full text-sm tabular-nums">
+            <table className="w-full text-sm tabular-nums max-sm:block">
               <caption className="sr-only">Histórico financeiro por mês</caption>
-              <thead>
-                <tr className="text-left text-muted-foreground">
-                  <th scope="col" className="py-1.5 pr-3 font-medium">Mês</th>
-                  {hasIncome && <th scope="col" className="py-1.5 pr-3 text-right font-medium">Receitas</th>}
-                  <th scope="col" className="py-1.5 pr-3 text-right font-medium">Despesas</th>
-                  <th scope="col" className="py-1.5 pr-3 text-right font-medium">Pago</th>
-                  {hasIncome && <th scope="col" className="py-1.5 pr-3 text-right font-medium">Metas (− guardado, + retirado)</th>}
-                  {hasIncome && <th scope="col" className="py-1.5 text-right font-medium">Saldo</th>}
+              <thead className="max-sm:hidden">
+                <tr className="text-left text-xs uppercase tracking-wide text-muted-foreground">
+                  <th scope="col" className="sticky left-0 bg-card py-2 pr-4 font-medium">Mês</th>
+                  {hasIncome && <th scope="col" className="px-3 py-2 text-right font-medium">Receitas</th>}
+                  <th scope="col" className="px-3 py-2 text-right font-medium">Despesas</th>
+                  <th scope="col" className="px-3 py-2 text-right font-medium">Pago</th>
+                  {hasIncome && <th scope="col" className="px-3 py-2 text-right font-medium">Metas</th>}
+                  {hasIncome && <th scope="col" className="py-2 pl-3 text-right font-medium">Saldo</th>}
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="max-sm:block">
                 {[...points].reverse().map((point) => (
-                  <tr key={point.month} className="border-t border-border/60">
-                    <th scope="row" className="py-1.5 pr-3 text-left font-medium">{formatReferenceMonth(point.month)}</th>
-                    {hasIncome && <td className="py-1.5 pr-3 text-right">{money(point.incomeCents)}</td>}
-                    <td className="py-1.5 pr-3 text-right">{formatBrl(point.expensesCents)}</td>
-                    <td className="py-1.5 pr-3 text-right">{formatBrl(point.paidCents)}</td>
-                    {hasIncome && <td className="py-1.5 pr-3 text-right">{goalTransferLine(point.goalTransfersCents)?.value ?? '—'}</td>}
-                    {hasIncome && <td className="py-1.5 text-right">{money(point.balanceCents)}</td>}
-                  </tr>
+                  <HistoryRow key={point.month} point={point} hasIncome={hasIncome} selected={point.month === selected} />
                 ))}
               </tbody>
             </table>
           </div>
+          {hasIncome && (
+            <p className="mt-3 text-xs text-muted-foreground">
+              Metas: <span className="font-medium">−</span> guardado e <span className="font-medium">+</span> retirado no mês.
+            </p>
+          )}
         </DetailsModal>
       )}
     </>
+  )
+}
+
+function HistoryRow({ point, hasIncome, selected }: { point: MonthPoint; hasIncome: boolean; selected: boolean }) {
+  const transfer = goalTransferLine(point.goalTransfersCents)
+  const columns = hasIncome ? 5 : 3
+  const balance = point.balanceCents
+  return (
+    <tr className={cn('border-t border-border/60 max-sm:mb-2 max-sm:block max-sm:rounded-xl max-sm:border max-sm:px-3 max-sm:py-2', selected && 'bg-secondary', !isActive(point) && 'text-muted-foreground')}>
+      <th scope="row" className={cn('whitespace-nowrap py-2.5 pr-4 text-left font-medium max-sm:block max-sm:pb-1 max-sm:pr-0', selected ? 'bg-secondary' : 'bg-card max-sm:bg-transparent')}>
+        {formatReferenceMonth(point.month)}
+        {selected && <span className="ml-2 rounded-full bg-primary/15 px-2 py-0.5 text-xs font-medium text-primary">Selecionado</span>}
+      </th>
+      {isActive(point) ? (
+        <>
+          {hasIncome && <td data-label="Receitas" className="whitespace-nowrap px-3 py-2.5 text-right max-sm:flex max-sm:justify-between max-sm:px-0 max-sm:py-1 max-sm:before:text-muted-foreground max-sm:before:content-[attr(data-label)]">{money(point.incomeCents)}</td>}
+          <td data-label="Despesas" className="whitespace-nowrap px-3 py-2.5 text-right max-sm:flex max-sm:justify-between max-sm:px-0 max-sm:py-1 max-sm:before:text-muted-foreground max-sm:before:content-[attr(data-label)]">{formatBrl(point.expensesCents)}</td>
+          <td data-label="Pago" className="whitespace-nowrap px-3 py-2.5 text-right max-sm:flex max-sm:justify-between max-sm:px-0 max-sm:py-1 max-sm:before:text-muted-foreground max-sm:before:content-[attr(data-label)]">{formatBrl(point.paidCents)}</td>
+          {hasIncome && (
+            <td data-label="Metas" className="whitespace-nowrap px-3 py-2.5 text-right max-sm:flex max-sm:justify-between max-sm:px-0 max-sm:py-1 max-sm:before:text-muted-foreground max-sm:before:content-[attr(data-label)]">
+              {transfer ? (
+                <span>
+                  {transfer.value}
+                  <span className="block text-xs text-muted-foreground">{point.goalTransfersCents > 0 ? 'guardado' : 'retirado'}</span>
+                </span>
+              ) : (
+                '—'
+              )}
+            </td>
+          )}
+          {hasIncome && (
+            <td data-label="Saldo" className={cn('whitespace-nowrap py-2.5 pl-3 text-right font-semibold max-sm:flex max-sm:justify-between max-sm:pl-0 max-sm:py-1 max-sm:font-semibold max-sm:before:font-normal max-sm:before:text-muted-foreground max-sm:before:content-[attr(data-label)]', balance != null && (balance < 0 ? 'text-danger-text' : 'text-success-text'))}>
+              {money(balance)}
+            </td>
+          )}
+        </>
+      ) : (
+        <td colSpan={columns} className="px-3 py-2.5 text-right text-xs max-sm:block max-sm:px-0 max-sm:py-0 max-sm:text-left">Sem lançamentos</td>
+      )}
+    </tr>
   )
 }
 
