@@ -99,3 +99,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0073](0073-subtotal-das-categorias-escondidas-no-dashboard.md) | Subtotal das categorias escondidas no dashboard da web (soma só dos valores exibidos) | Aceita |
 | [0074](0074-backup-diario-do-banco-criptografado.md) | Backup diário do banco no GitHub Actions, criptografado com age, retenção de 30 dias | Aceita |
 | [0075](0075-limite-de-tentativas-por-ip-e-limpeza-de-sessoes.md) | Limite de tentativas por IP em login, cadastro e e-mails; limpeza semanal de sessões vencidas | Aceita |
+| [0076](0076-secrets-da-api-no-secret-manager.md) | `JWT_SECRET` e `BREVO_API_KEY` da API no Secret Manager, com fallback para o GitHub Secrets | Aceita |

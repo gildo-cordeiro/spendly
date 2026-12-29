@@ -46,11 +46,11 @@ Em **Settings → Secrets and variables → Actions**.
 | `DB_USERNAME` / `DB_PASSWORD` | Credenciais do Postgres do Supabase |
 | `CLOUDFLARE_API_TOKEN` | Token com permissão "Cloudflare Pages: Edit" |
 | `CLOUDFLARE_ACCOUNT_ID` | ID da conta Cloudflare |
-| `JWT_SECRET` | Chave HS256 dos access tokens, em Base64 com pelo menos 32 bytes. Gere com `openssl rand -base64 48`. Trocar a chave derruba os access tokens em uso (os apps renovam pelo refresh) |
+| `JWT_SECRET` | Chave HS256 dos access tokens, em Base64 com pelo menos 32 bytes. Gere com `openssl rand -base64 48`. Trocar a chave derruba os access tokens em uso (os apps renovam pelo refresh). Pode morar no Secret Manager (`jwt-secret`); ver "Secrets da API no Secret Manager" |
 | `ANDROID_KEYSTORE_BASE64` | Keystore (`.jks`) de assinatura do APK, em base64 numa linha só. Ver "Chave de assinatura do APK" |
 | `ANDROID_KEYSTORE_PASSWORD` | Senha do keystore (a mesma da chave, no formato PKCS12) |
 | `ANDROID_KEY_ALIAS` | Alias da chave no keystore (`spendly`) |
-| `BREVO_API_KEY` | Chave de API v3 do Brevo (plano gratuito, 300 e-mails/dia). Opcional: sem ela a API só registra os e-mails no log |
+| `BREVO_API_KEY` | Chave de API v3 do Brevo (plano gratuito, 300 e-mails/dia). Opcional: sem ela a API só registra os e-mails no log. Pode morar no Secret Manager (`brevo-api-key`) |
 | `PROXY_SHARED_SECRET` | Segredo que o proxy `/v1` do Cloudflare Pages e a API compartilham (`openssl rand -base64 32`). Com ele, o limite de tentativas por IP (ADR 0075) enxerga o IP real do navegador; sem ele a API usa o IP de quem conectou, que na web é o do Cloudflare, igual para todos. Opcional; depois de cadastrar, publique a API e a web |
 
 Variable: `BACKUP_AGE_PUBLIC_KEY`, a chave pública age (`age1...`) que criptografa o backup diário; a privada fica só com o Gildo (ver [backup.md](backup.md)).
@@ -99,6 +99,41 @@ Sem as variáveis `FIREBASE_*` o APK sai sem o recurso (a tela Avisos mostra "in
 
 O aviso de limite por categoria ([ADR 0055](adr/0055-limite-mensal-por-categoria.md)) usa a mesma configuração; não há
 nada novo a cadastrar.
+
+### Secrets da API no Secret Manager
+
+[ADR 0076](adr/0076-secrets-da-api-no-secret-manager.md). `JWT_SECRET` e `BREVO_API_KEY` só servem à API em execução e
+podem ficar no Google Secret Manager em vez do GitHub Secrets; o Cloud Run lê o valor ao subir a instância e ele não
+aparece na configuração do serviço. O deploy decide sozinho, a cada publicação:
+
+| Variável da API | Secret no Secret Manager | Se o secret não existir |
+|---|---|---|
+| `JWT_SECRET` | `jwt-secret` | usa o GitHub Secrets `JWT_SECRET` (obrigatório nesse caso) |
+| `BREVO_API_KEY` | `brevo-api-key` | usa o GitHub Secrets `BREVO_API_KEY` (opcional) |
+
+Por isso mergear a mudança antes do cadastro não quebra nada. `DB_*` e `PROXY_SHARED_SECRET` continuam só no GitHub
+Secrets porque o backup e a web também os usam.
+
+Cadastro, uma vez (no console do Google Cloud, projeto do Spendly):
+
+1. **Segurança → Secret Manager**: ative a API, se pedido.
+2. **Criar secret** `jwt-secret`. Valor: o atual, se você ainda o tiver; senão gere um novo com
+   `openssl rand -base64 48` (efeito: quem está logado renova a sessão pelo refresh, sem perder a conta). Repita para
+   `brevo-api-key` com a chave v3 do Brevo (painel do Brevo, SMTP e API, **API Keys**; se não achar, gere outra e
+   apague a antiga). Região automática.
+3. Em cada secret, aba **Permissões**, **Conceder acesso**: a conta de serviço de execução do Cloud Run (a padrão do
+   Compute, `<nº do projeto>-compute@developer.gserviceaccount.com`) com o papel **Acessante de secret do Secret
+   Manager**.
+4. Dê à conta de serviço de deploy (`GCP_SERVICE_ACCOUNT`) o papel **Leitor do Secret Manager** nos dois secrets, para o
+   deploy conseguir verificar que existem. Sem esse papel o deploy trata o secret como inexistente e segue com o GitHub
+   Secrets (o log mostra o aviso).
+5. Publique a API (Actions, workflow `api`, **Run workflow**) e confira `/health` e um login. Depois apague
+   `JWT_SECRET` e `BREVO_API_KEY` do GitHub Secrets.
+
+Cota grátis (6 versões ativas e 10 mil acessos por mês por conta de faturamento,
+[preços](https://cloud.google.com/secret-manager/pricing)): são 2 secrets com 1 versão cada. Para trocar um valor,
+adicione uma **Nova versão** (a API usa `latest`; publique de novo para as instâncias pegarem) e **destrua** a versão
+antiga: desabilitada ainda conta como ativa. Os acessos acontecem quando uma instância sobe, bem abaixo do limite.
 
 ## Ambientes da API
 
