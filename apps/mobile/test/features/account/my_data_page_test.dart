@@ -63,6 +63,8 @@ void main() {
     await tester.enterText(find.byType(TextFormField), 'Gildo C.');
     await tester.tap(find.text('Salvar'));
     await tester.pumpAndSettle();
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
 
     expect(api.requestsTo(renameRoute).single.data, {'name': 'Gildo C.'});
     expect(find.text('Nome salvo.'), findsOneWidget);
