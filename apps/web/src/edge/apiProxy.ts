@@ -1,5 +1,6 @@
 export type ProxyEnv = {
   API_ORIGIN?: string
+  PROXY_SECRET?: string
 }
 
 type ProxyContext = {
@@ -16,6 +17,13 @@ export async function proxyToApi({ request, env }: ProxyContext): Promise<Respon
   const upstream = new Request(target, request)
   upstream.headers.set('X-Forwarded-Host', incoming.host)
   upstream.headers.set('X-Forwarded-Proto', incoming.protocol.replace(':', ''))
+  upstream.headers.delete('X-Spendly-Client-IP')
+  upstream.headers.delete('X-Spendly-Proxy-Secret')
+  const clientIp = request.headers.get('CF-Connecting-IP')
+  if (env.PROXY_SECRET && clientIp) {
+    upstream.headers.set('X-Spendly-Client-IP', clientIp)
+    upstream.headers.set('X-Spendly-Proxy-Secret', env.PROXY_SECRET)
+  }
   try {
     return await fetch(upstream)
   } catch {

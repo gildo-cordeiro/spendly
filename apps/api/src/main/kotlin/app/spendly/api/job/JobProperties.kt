@@ -7,5 +7,4 @@ import org.springframework.boot.context.properties.bind.DefaultValue
 data class JobProperties(
     @DefaultValue("gildo-cordeiro/spendly") val githubRepository: String,
     @DefaultValue("spendly-api-jobs") val audience: String,
-    @DefaultValue("reserve-yield.yml") val workflow: String,
 )

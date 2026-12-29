@@ -13,6 +13,7 @@ workflow manualmente (**Actions → Run workflow**) na `main`. Depois de cadastr
 | `supabase-keepalive.yml` | agenda (a cada 3 dias) ou manual | — | `GET /health` da API |
 | `backup-banco.yml` | agenda (diária) ou manual | — | Backup criptografado do banco como artifact por 30 dias (ver [backup.md](backup.md)) |
 | `reserve-yield.yml` | agenda (dias 3 a 10, 09:30 em Fortaleza) ou manual | — | `POST /internal/jobs/reserve-yield` da API, que lança o rendimento do mês anterior nas reservas. Sem segredo: a API valida o token OIDC que o GitHub Actions emite para este workflow na `main` |
+| `cleanup-sessions.yml` | agenda (domingo, 04:00 em Fortaleza) ou manual | — | `POST /internal/jobs/cleanup-sessions` da API, que apaga refresh tokens vencidos há mais de 7 dias, as sessões que ficaram sem token e contadores de login antigos. Sem segredo: mesmo token OIDC do `reserve-yield.yml`, mas a API só aceita o workflow certo para cada tarefa |
 
 O build da imagem da API usa Buildx com cache de camadas no GitHub Actions (gratuito), então as
 dependências do Gradle só são baixadas de novo quando os arquivos de build mudam. Se o download
@@ -50,6 +51,7 @@ Em **Settings → Secrets and variables → Actions**.
 | `ANDROID_KEYSTORE_PASSWORD` | Senha do keystore (a mesma da chave, no formato PKCS12) |
 | `ANDROID_KEY_ALIAS` | Alias da chave no keystore (`spendly`) |
 | `BREVO_API_KEY` | Chave de API v3 do Brevo (plano gratuito, 300 e-mails/dia). Opcional: sem ela a API só registra os e-mails no log |
+| `PROXY_SHARED_SECRET` | Segredo que o proxy `/v1` do Cloudflare Pages e a API compartilham (`openssl rand -base64 32`). Com ele, o limite de tentativas por IP (ADR 0074) enxerga o IP real do navegador; sem ele a API usa o IP de quem conectou, que na web é o do Cloudflare, igual para todos. Opcional; depois de cadastrar, publique a API e a web |
 
 Variable: `BACKUP_AGE_PUBLIC_KEY`, a chave pública age (`age1...`) que criptografa o backup diário; a privada fica só com o Gildo (ver [backup.md](backup.md)).
 
