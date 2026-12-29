@@ -13,11 +13,11 @@ private const val GITHUB_OIDC_JWKS = "$GITHUB_OIDC_ISSUER/.well-known/jwks"
 
 fun interface JobAuthorizer {
 
-    fun isAllowed(bearerToken: String?): Boolean
+    fun isAllowed(bearerToken: String?, workflow: String): Boolean
 }
 
 /**
- * Aceita só o token OIDC que o GitHub Actions emite para o workflow de agendamento deste repositório na `main`:
+ * Aceita só o token OIDC que o GitHub Actions emite para o workflow da tarefa pedida, neste repositório, na `main`:
  * assina com as chaves públicas do GitHub, então não há segredo para cadastrar nem para vazar.
  */
 class GithubOidcJobAuthorizer(
@@ -25,17 +25,17 @@ class GithubOidcJobAuthorizer(
     private val properties: JobProperties,
 ) : JobAuthorizer {
 
-    override fun isAllowed(bearerToken: String?): Boolean {
+    override fun isAllowed(bearerToken: String?, workflow: String): Boolean {
         if (bearerToken.isNullOrBlank()) return false
         return try {
-            matches(decoder.decode(bearerToken))
+            matches(decoder.decode(bearerToken), workflow)
         } catch (_: JwtException) {
             false
         }
     }
 
-    private fun matches(jwt: Jwt): Boolean {
-        val workflowRef = "${properties.githubRepository}/.github/workflows/${properties.workflow}@refs/heads/main"
+    private fun matches(jwt: Jwt, workflow: String): Boolean {
+        val workflowRef = "${properties.githubRepository}/.github/workflows/$workflow@refs/heads/main"
         return properties.audience in jwt.audience.orEmpty() &&
             jwt.getClaimAsString("repository") == properties.githubRepository &&
             jwt.getClaimAsString("job_workflow_ref") == workflowRef

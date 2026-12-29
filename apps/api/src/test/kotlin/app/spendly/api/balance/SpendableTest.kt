@@ -267,7 +267,7 @@ class SpendableTest(
             with(asUser(gildo))
             contentType = MediaType.APPLICATION_JSON
             content = """{"description":"$description","amountCents":$amountCents,"categoryId":"$category",
-                "paymentMethod":"PIX","date":"$date","installmentCount":1}"""
+                "paymentMethod":"PIX","date":"$date","installmentCount":1,"paid":false}"""
         }.andExpect { status { isCreated() } }
     }
 

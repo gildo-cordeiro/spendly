@@ -17,7 +17,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder
 class GithubOidcJobAuthorizerTest {
 
     private val key: RSAKey = RSAKeyGenerator(2048).keyID("teste").generate()
-    private val properties = JobProperties("gildo-cordeiro/spendly", "spendly-api-jobs", "reserve-yield.yml")
+    private val properties = JobProperties("gildo-cordeiro/spendly", "spendly-api-jobs")
     private val authorizer = GithubOidcJobAuthorizer(
         NimbusJwtDecoder.withPublicKey(key.toRSAPublicKey()).build().apply {
             setJwtValidator(JwtValidators.createDefaultWithIssuer(GITHUB_OIDC_ISSUER))
@@ -46,23 +46,25 @@ class GithubOidcJobAuthorizerTest {
 
     @Test
     fun `aceita o token do workflow deste repositorio na main`() {
-        assertThat(authorizer.isAllowed(token())).isTrue()
+        assertThat(authorizer.isAllowed(token(), "reserve-yield.yml")).isTrue()
     }
 
     @Test
     fun `recusa outro repositorio, outro workflow, outra branch, outra audiencia, outro emissor e token vencido`() {
-        assertThat(authorizer.isAllowed(token(repository = "outro/spendly"))).isFalse()
+        assertThat(authorizer.isAllowed(token(repository = "outro/spendly"), "reserve-yield.yml")).isFalse()
         assertThat(
-            authorizer.isAllowed(token(workflowRef = "gildo-cordeiro/spendly/.github/workflows/outro.yml@refs/heads/main")),
+            authorizer.isAllowed(token(workflowRef = "gildo-cordeiro/spendly/.github/workflows/outro.yml@refs/heads/main"), "reserve-yield.yml"),
         ).isFalse()
+        assertThat(authorizer.isAllowed(token(), "cleanup-sessions.yml")).isFalse()
         assertThat(
             authorizer.isAllowed(
                 token(workflowRef = "gildo-cordeiro/spendly/.github/workflows/reserve-yield.yml@refs/heads/feature"),
+                "reserve-yield.yml",
             ),
         ).isFalse()
-        assertThat(authorizer.isAllowed(token(audience = "outra"))).isFalse()
-        assertThat(authorizer.isAllowed(token(issuer = "https://example.com"))).isFalse()
-        assertThat(authorizer.isAllowed(token(expiresAt = Instant.now().minusSeconds(600)))).isFalse()
+        assertThat(authorizer.isAllowed(token(audience = "outra"), "reserve-yield.yml")).isFalse()
+        assertThat(authorizer.isAllowed(token(issuer = "https://example.com"), "reserve-yield.yml")).isFalse()
+        assertThat(authorizer.isAllowed(token(expiresAt = Instant.now().minusSeconds(600)), "reserve-yield.yml")).isFalse()
     }
 
     @Test
@@ -76,9 +78,9 @@ class GithubOidcJobAuthorizerTest {
                 .expirationTime(Date.from(Instant.now().plusSeconds(300))).build(),
         ).apply { sign(RSASSASigner(otherKey)) }.serialize()
 
-        assertThat(authorizer.isAllowed(null)).isFalse()
-        assertThat(authorizer.isAllowed("")).isFalse()
-        assertThat(authorizer.isAllowed("lixo")).isFalse()
-        assertThat(authorizer.isAllowed(forged)).isFalse()
+        assertThat(authorizer.isAllowed(null, "reserve-yield.yml")).isFalse()
+        assertThat(authorizer.isAllowed("", "reserve-yield.yml")).isFalse()
+        assertThat(authorizer.isAllowed("lixo", "reserve-yield.yml")).isFalse()
+        assertThat(authorizer.isAllowed(forged, "reserve-yield.yml")).isFalse()
     }
 }

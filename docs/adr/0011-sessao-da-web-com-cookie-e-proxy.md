@@ -51,6 +51,6 @@ token no corpo e armazenamento seguro ([ADR 0009](0009-autenticacao-propria-com-
   cadastradas no painel deixam de valer.
 - A API passa a ver o IP do Cloudflare, não o do navegador, e o proxy repassa cabeçalhos
   `X-Forwarded-*` do cliente: um limite de tentativas por IP (#73) não pode confiar neles sem
-  tratar isso.
+  tratar isso (resolvido no [ADR 0075](0075-limite-de-tentativas-por-ip-e-limpeza-de-sessoes.md)).
 - `SameSite=Strict` e o caminho restrito protegem refresh e logout de CSRF; as demais rotas usam
   `Authorization`, que outro site não consegue enviar.

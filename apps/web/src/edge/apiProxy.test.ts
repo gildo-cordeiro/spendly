@@ -29,6 +29,36 @@ describe('proxyToApi', () => {
     expect(response.headers.get('Set-Cookie')).toContain('spendly_refresh=novo')
   })
 
+  it('repassa o IP do navegador com o segredo e descarta cabeçalhos de IP enviados pelo cliente', async () => {
+    const fetchMock = vi.fn(async (_request: Request) => new Response('{}'))
+    vi.stubGlobal('fetch', fetchMock)
+    const request = new Request('https://web.example/v1/auth/web/login', {
+      method: 'POST',
+      headers: { 'CF-Connecting-IP': '198.51.100.9', 'X-Spendly-Client-IP': '1.2.3.4', 'X-Spendly-Proxy-Secret': 'forjado' },
+    })
+
+    await proxyToApi({ request, env: { API_ORIGIN: 'https://api.example', PROXY_SECRET: 'segredo' } })
+
+    const sent = fetchMock.mock.calls[0][0]
+    expect(sent.headers.get('X-Spendly-Client-IP')).toBe('198.51.100.9')
+    expect(sent.headers.get('X-Spendly-Proxy-Secret')).toBe('segredo')
+  })
+
+  it('sem segredo configurado não manda IP nem segredo, mesmo que o cliente envie', async () => {
+    const fetchMock = vi.fn(async (_request: Request) => new Response('{}'))
+    vi.stubGlobal('fetch', fetchMock)
+    const request = new Request('https://web.example/v1/auth/web/login', {
+      method: 'POST',
+      headers: { 'CF-Connecting-IP': '198.51.100.9', 'X-Spendly-Client-IP': '1.2.3.4', 'X-Spendly-Proxy-Secret': 'forjado' },
+    })
+
+    await proxyToApi({ request, env: { API_ORIGIN: 'https://api.example' } })
+
+    const sent = fetchMock.mock.calls[0][0]
+    expect(sent.headers.get('X-Spendly-Client-IP')).toBeNull()
+    expect(sent.headers.get('X-Spendly-Proxy-Secret')).toBeNull()
+  })
+
   it('responde 502 quando a API não responde', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('connection refused'))))
 
