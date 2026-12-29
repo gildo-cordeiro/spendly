@@ -121,12 +121,13 @@ jobs:
         if: steps.config.outputs.ready == 'true'
         env:
           GH_JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          GH_DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           GH_BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           BREVO_SENDER_EMAIL: ${{ vars.BREVO_SENDER_EMAIL }}
         run: |
           mapped=""
           remove=""
-          for pair in JWT_SECRET:jwt-secret BREVO_API_KEY:brevo-api-key; do
+          for pair in DB_PASSWORD:db-password JWT_SECRET:jwt-secret BREVO_API_KEY:brevo-api-key PROXY_SHARED_SECRET:proxy-shared-secret; do
             var="${pair%%:*}"
             name="${pair##*:}"
             if gcloud secrets describe "$name" --project "$PROJECT_ID" > /dev/null 2>&1; then
@@ -141,8 +142,13 @@ jobs:
           done
           jwt_source=$(grep '^JWT_SECRET=' "$GITHUB_OUTPUT" | cut -d= -f2)
           brevo_source=$(grep '^BREVO_API_KEY=' "$GITHUB_OUTPUT" | cut -d= -f2)
+          db_source=$(grep '^DB_PASSWORD=' "$GITHUB_OUTPUT" | cut -d= -f2)
           if [ "$jwt_source" = gh ] && [ -z "$GH_JWT_SECRET" ]; then
             echo "::error::JWT_SECRET não existe no Secret Manager (jwt-secret) nem no GitHub Secrets (ver docs/deploy.md)."
+            exit 1
+          fi
+          if [ "$db_source" = gh ] && [ -z "$GH_DB_PASSWORD" ]; then
+            echo "::error::DB_PASSWORD não existe no Secret Manager (db-password) nem no GitHub Secrets (ver docs/deploy.md)."
             exit 1
           fi
           if { [ "$brevo_source" = sm ] || [ -n "$GH_BREVO_API_KEY" ]; } && [ -z "$BREVO_SENDER_EMAIL" ]; then
@@ -214,10 +220,10 @@ jobs:
             CORS_ALLOWED_ORIGINS=${{ vars.CORS_ALLOWED_ORIGINS }}
             DB_URL=${{ secrets.DB_URL }}
             DB_USERNAME=${{ secrets.DB_USERNAME }}
-            DB_PASSWORD=${{ secrets.DB_PASSWORD }}
+            ${{ steps.sm.outputs.DB_PASSWORD == 'gh' && format('DB_PASSWORD={0}', secrets.DB_PASSWORD) || '' }}
             ${{ steps.sm.outputs.JWT_SECRET == 'gh' && format('JWT_SECRET={0}', secrets.JWT_SECRET) || '' }}
             ${{ steps.sm.outputs.BREVO_API_KEY == 'gh' && secrets.BREVO_API_KEY != '' && format('BREVO_API_KEY={0}', secrets.BREVO_API_KEY) || '' }}
-            PROXY_SHARED_SECRET=${{ secrets.PROXY_SHARED_SECRET }}
+            ${{ steps.sm.outputs.PROXY_SHARED_SECRET == 'gh' && secrets.PROXY_SHARED_SECRET != '' && format('PROXY_SHARED_SECRET={0}', secrets.PROXY_SHARED_SECRET) || '' }}
             BREVO_SENDER_EMAIL=${{ vars.BREVO_SENDER_EMAIL }}
             FCM_PROJECT_ID=${{ vars.FCM_PROJECT_ID }}
             MCP_CONSENT_URL=${{ vars.MCP_CONSENT_URL }}

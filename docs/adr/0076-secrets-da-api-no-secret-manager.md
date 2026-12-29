@@ -13,15 +13,17 @@ orçamento zero, e o Secret Manager gratuito cobre 6 versões ativas e 10 mil ac
 
 ## Decisão
 
-- `JWT_SECRET` (`jwt-secret`) e `BREVO_API_KEY` (`brevo-api-key`) passam a poder vir do Secret Manager, referenciados no
+- `DB_PASSWORD` (`db-password`), `JWT_SECRET` (`jwt-secret`), `BREVO_API_KEY` (`brevo-api-key`) e `PROXY_SHARED_SECRET`
+  (`proxy-shared-secret`) passam a poder vir do Secret Manager, referenciados no
   Cloud Run por `secrets:`, com leitura só para a conta de serviço de execução.
 - O deploy verifica se cada secret existe. Existindo, usa o Secret Manager e remove a variável de ambiente antiga do
   serviço; não existindo, continua com o GitHub Secrets. A migração não depende da ordem entre o merge e o cadastro.
-- Ficam no GitHub Secrets o que o CI também usa: `DB_*` (backup, ADR 0074) e `PROXY_SHARED_SECRET` (build da web), além
-  das credenciais de deploy, Cloudflare e APK. Mover estes duplicaria o valor e a rotação.
+- `DB_PASSWORD` (backup, ADR 0074) e `PROXY_SHARED_SECRET` (build da web) também são usados pelo CI e continuam no
+  GitHub Secrets: o valor existe nos dois lugares e uma troca precisa ser feita nos dois. `DB_URL`, `DB_USERNAME`, as
+  credenciais de deploy, do Cloudflare e do APK ficam só no GitHub.
 
 ## Consequências
 
-- Duas versões ativas em regime normal, três durante uma troca. Ao trocar um valor, destruir a versão antiga.
+- Quatro versões ativas em regime normal, cinco durante uma troca (limite grátis: 6). Ao trocar um valor, destruir a versão antiga.
 - A conta de deploy precisa de leitura sobre os secrets para a verificação; sem ela o deploy cai no GitHub Secrets.
 - Quem rotaciona passa a fazer no console do Google Cloud (nova versão e novo deploy), não mais no GitHub.

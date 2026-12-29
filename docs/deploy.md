@@ -51,7 +51,7 @@ Em **Settings → Secrets and variables → Actions**.
 | `ANDROID_KEYSTORE_PASSWORD` | Senha do keystore (a mesma da chave, no formato PKCS12) |
 | `ANDROID_KEY_ALIAS` | Alias da chave no keystore (`spendly`) |
 | `BREVO_API_KEY` | Chave de API v3 do Brevo (plano gratuito, 300 e-mails/dia). Opcional: sem ela a API só registra os e-mails no log. Pode morar no Secret Manager (`brevo-api-key`) |
-| `PROXY_SHARED_SECRET` | Segredo que o proxy `/v1` do Cloudflare Pages e a API compartilham (`openssl rand -base64 32`). Com ele, o limite de tentativas por IP (ADR 0075) enxerga o IP real do navegador; sem ele a API usa o IP de quem conectou, que na web é o do Cloudflare, igual para todos. Opcional; depois de cadastrar, publique a API e a web |
+| `PROXY_SHARED_SECRET` | Segredo que o proxy `/v1` do Cloudflare Pages e a API compartilham (`openssl rand -base64 32`). Com ele, o limite de tentativas por IP (ADR 0075) enxerga o IP real do navegador; sem ele a API usa o IP de quem conectou, que na web é o do Cloudflare, igual para todos. Opcional; depois de cadastrar, publique a API e a web. A API também pode lê-lo do Secret Manager |
 
 Variable: `BACKUP_AGE_PUBLIC_KEY`, a chave pública age (`age1...`) que criptografa o backup diário; a privada fica só com o Gildo (ver [backup.md](backup.md)).
 
@@ -102,38 +102,54 @@ nada novo a cadastrar.
 
 ### Secrets da API no Secret Manager
 
-[ADR 0076](adr/0076-secrets-da-api-no-secret-manager.md). `JWT_SECRET` e `BREVO_API_KEY` só servem à API em execução e
-podem ficar no Google Secret Manager em vez do GitHub Secrets; o Cloud Run lê o valor ao subir a instância e ele não
-aparece na configuração do serviço. O deploy decide sozinho, a cada publicação:
+[ADR 0076](adr/0076-secrets-da-api-no-secret-manager.md). Estas quatro variáveis da API podem vir do Google Secret
+Manager em vez do GitHub Secrets: o Cloud Run lê o valor ao subir a instância e ele deixa de aparecer na configuração do
+serviço. O deploy decide sozinho, a cada publicação, olhando se o secret existe:
 
-| Variável da API | Secret no Secret Manager | Se o secret não existir |
-|---|---|---|
-| `JWT_SECRET` | `jwt-secret` | usa o GitHub Secrets `JWT_SECRET` (obrigatório nesse caso) |
-| `BREVO_API_KEY` | `brevo-api-key` | usa o GitHub Secrets `BREVO_API_KEY` (opcional) |
+| Variável da API | Secret no Secret Manager | Se o secret não existir | Também usada por |
+|---|---|---|---|
+| `DB_PASSWORD` | `db-password` | usa o GitHub Secrets `DB_PASSWORD` (obrigatório nesse caso) | backup (`backup-banco.yml`) |
+| `JWT_SECRET` | `jwt-secret` | usa o GitHub Secrets `JWT_SECRET` (obrigatório nesse caso) | só a API |
+| `BREVO_API_KEY` | `brevo-api-key` | usa o GitHub Secrets `BREVO_API_KEY` (opcional) | só a API |
+| `PROXY_SHARED_SECRET` | `proxy-shared-secret` | usa o GitHub Secrets `PROXY_SHARED_SECRET` (opcional) | build da web |
 
-Por isso mergear a mudança antes do cadastro não quebra nada. `DB_*` e `PROXY_SHARED_SECRET` continuam só no GitHub
-Secrets porque o backup e a web também os usam.
+Por isso mergear a mudança antes do cadastro não quebra nada. `DB_URL` e `DB_USERNAME` continuam só no GitHub Secrets.
 
-Cadastro, uma vez (no console do Google Cloud, projeto do Spendly):
+**O backup e a web seguem lendo do GitHub.** `DB_PASSWORD` e `PROXY_SHARED_SECRET` precisam existir nos dois lugares, com
+o mesmo valor. Ao trocar um deles, troque nos dois: no Secret Manager (nova versão) e no GitHub Secrets; senão a API e o
+backup, ou a API e a web, passam a divergir. Já `JWT_SECRET` e `BREVO_API_KEY` podem sair do GitHub depois do cadastro.
 
-1. **Segurança → Secret Manager**: ative a API, se pedido.
-2. **Criar secret** `jwt-secret`. Valor: o atual, se você ainda o tiver; senão gere um novo com
-   `openssl rand -base64 48` (efeito: quem está logado renova a sessão pelo refresh, sem perder a conta). Repita para
-   `brevo-api-key` com a chave v3 do Brevo (painel do Brevo, SMTP e API, **API Keys**; se não achar, gere outra e
-   apague a antiga). Região automática.
-3. Em cada secret, aba **Permissões**, **Conceder acesso**: a conta de serviço de execução do Cloud Run (a padrão do
+Cadastro, uma vez (console do Google Cloud, no projeto do Spendly):
+
+1. Abra o [Secret Manager](https://console.cloud.google.com/security/secret-manager) e ative a API, se pedido.
+2. **Criar secret** para cada nome da tabela (`db-password`, `jwt-secret`, `brevo-api-key` e, se você usa o limite por
+   IP, `proxy-shared-secret`), colando o valor no campo "Valor do secret" e deixando o resto como está. Onde obter:
+   - `db-password`: a senha atual do banco do Supabase, a mesma do GitHub Secrets `DB_PASSWORD`. O GitHub não mostra
+     secrets cadastrados; se você não a tem guardada, vá em [Supabase](https://supabase.com/dashboard/project/_/settings/database)
+     (Project Settings, Database), **Reset database password**, e use a nova nos dois lugares. Efeito: a senha antiga
+     para de valer na hora, então atualize `DB_PASSWORD` no GitHub Secrets e o secret `db-password` antes de publicar, e
+     publique a API logo em seguida (as instâncias em execução perdem a conexão com o banco até a nova revisão). O
+     backup diário usa o GitHub Secrets e falha até você atualizá-lo.
+   - `jwt-secret`: o valor atual, se tiver; senão gere um novo com `openssl rand -base64 48`. Efeito: os access tokens
+     em uso deixam de valer e os apps renovam a sessão pelo refresh, sem perder a conta.
+   - `brevo-api-key`: no [Brevo](https://app.brevo.com/settings/keys/api), **Chaves de API**, gere uma nova chave v3
+     (a existente não é mostrada de novo) e apague a antiga depois.
+   - `proxy-shared-secret`: o mesmo valor do GitHub Secrets `PROXY_SHARED_SECRET`; se não o tiver, gere outro com
+     `openssl rand -base64 32`, grave nos dois lugares e publique a API e a web (workflows `api` e `web`).
+3. Abra cada secret, aba **Permissões**, **Conceder acesso**: a conta de serviço de execução do Cloud Run (a padrão do
    Compute, `<nº do projeto>-compute@developer.gserviceaccount.com`) com o papel **Acessante de secret do Secret
-   Manager**.
-4. Dê à conta de serviço de deploy (`GCP_SERVICE_ACCOUNT`) o papel **Leitor do Secret Manager** nos dois secrets, para o
-   deploy conseguir verificar que existem. Sem esse papel o deploy trata o secret como inexistente e segue com o GitHub
-   Secrets (o log mostra o aviso).
-5. Publique a API (Actions, workflow `api`, **Run workflow**) e confira `/health` e um login. Depois apague
-   `JWT_SECRET` e `BREVO_API_KEY` do GitHub Secrets.
+   Manager**. A conta fica em [IAM](https://console.cloud.google.com/iam-admin/iam).
+4. No mesmo lugar, dê à conta de serviço de deploy (`GCP_SERVICE_ACCOUNT`) o papel **Leitor do Secret Manager**, para o
+   deploy conseguir verificar que cada secret existe. Sem esse papel o deploy trata o secret como inexistente e segue com
+   o GitHub Secrets (o log mostra o aviso).
+5. Publique a API (Actions, workflow [`api`](https://github.com/gildo-cordeiro/spendly/actions/workflows/api.yml),
+   **Run workflow**) e confira `/health` e um login. Depois apague `JWT_SECRET` e `BREVO_API_KEY` do GitHub Secrets.
 
 Cota grátis (6 versões ativas e 10 mil acessos por mês por conta de faturamento,
-[preços](https://cloud.google.com/secret-manager/pricing)): são 2 secrets com 1 versão cada. Para trocar um valor,
-adicione uma **Nova versão** (a API usa `latest`; publique de novo para as instâncias pegarem) e **destrua** a versão
-antiga: desabilitada ainda conta como ativa. Os acessos acontecem quando uma instância sobe, bem abaixo do limite.
+[preços](https://cloud.google.com/secret-manager/pricing)): são 4 secrets com 1 versão cada, 5 durante uma troca. Para
+trocar um valor, adicione uma **Nova versão** (a API usa `latest`; publique de novo para as instâncias pegarem) e
+**destrua** a versão antiga: desabilitada ainda conta como ativa. Os acessos acontecem quando uma instância sobe, bem
+abaixo do limite.
 
 ## Ambientes da API
 
