@@ -96,6 +96,30 @@ describe('dashboard', () => {
     expect(screen.getByRole('region', { name: 'Resumo do casal' })).toBeTruthy()
   })
 
+  it('recolhe as categorias além das 6 maiores e mostra todas ao abrir', async () => {
+    const many = Array.from({ length: 8 }, (_, index) => ({
+      category: { ...food, id: `c-${index}`, name: `Categoria ${index + 1}` },
+      totalCents: (8 - index) * 10000,
+      shareBasisPoints: 1000,
+    }))
+    renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => summary({ byCategory: many })) }))
+
+    const categories = await screen.findByRole('region', { name: 'Despesas por categoria' })
+    expect(within(categories).getAllByRole('listitem')).toHaveLength(6)
+    const toggle = within(categories).getByRole('button', { name: /Ver mais 2 categorias/ })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+
+    fireEvent.click(toggle)
+    expect(within(categories).getAllByRole('listitem')).toHaveLength(8)
+    expect(within(categories).getByRole('button', { name: 'Mostrar só as maiores' }).getAttribute('aria-expanded')).toBe('true')
+  })
+
+  it('não mostra o botão quando todas as categorias cabem', async () => {
+    renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => filledSummary) }))
+    const categories = await screen.findByRole('region', { name: 'Despesas por categoria' })
+    expect(within(categories).queryByRole('button', { name: /Ver mais/ })).toBeNull()
+  })
+
   it('não mistura compromissos de outros meses no dashboard', async () => {
     renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => filledSummary) }))
     await screen.findByRole('region', { name: 'Despesas por categoria' })

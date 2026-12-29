@@ -1,5 +1,5 @@
 import type { Category, CategoryShare, MonthlySummary, RegistrantShare } from '@spendly/api-client'
-import { PieChart, Receipt, TableProperties } from 'lucide-react'
+import { ChevronDown, PieChart, Receipt, TableProperties } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -72,19 +72,17 @@ export function DashboardPage() {
           <Card heading={profile === 'COUPLE' ? 'Resumo do casal' : 'Resumo do mês'}>
             <MonthTotals totals={data} showBalance={false} />
           </Card>
-          {profile === 'COUPLE' && <RegistrantsCard registrants={data.byRegistrant} />}
           <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <CategoriesCard summary={data} />
             <div className="flex flex-col gap-6">
               <BudgetGroupsCard summary={data} />
+              {profile === 'COUPLE' && <RegistrantsCard registrants={data.byRegistrant} />}
+              <PaymentMethodCard month={month} />
             </div>
           </div>
           <CategoryComparisonCard month={month} />
           <HistoryCard month={month} />
-          <div className="grid gap-6 lg:grid-cols-2">
-            <PlanTargetsCard plan={plan} />
-            <PaymentMethodCard month={month} />
-          </div>
+          <PlanTargetsCard plan={plan} />
         </div>
       )}
     </div>
@@ -121,8 +119,14 @@ function RegistrantsCard({ registrants }: { registrants: RegistrantShare[] }) {
   )
 }
 
+// A API devolve byCategory do maior para o menor valor.
+const visibleCategories = 6
+
 function CategoriesCard({ summary }: { summary: MonthlySummary }) {
   const [activeKey, setActiveKey] = useState<string | null>(null)
+  const [expanded, setExpanded] = useState(false)
+  const hidden = summary.byCategory.slice(visibleCategories)
+  const shown = expanded ? summary.byCategory : summary.byCategory.slice(0, visibleCategories)
   const monthName = formatReferenceMonth(summary.month).toLocaleLowerCase('pt-BR')
   return (
     <Card heading="Despesas por categoria" className="flex flex-col">
@@ -150,11 +154,24 @@ function CategoriesCard({ summary }: { summary: MonthlySummary }) {
             />
             <p className="text-sm text-muted-foreground">Participação de cada categoria nas despesas do mês.</p>
           </div>
-          <ul className="flex flex-col gap-2">
-            {summary.byCategory.map((share, index) => (
+          <ul className={cn('grid gap-x-8 gap-y-2', expanded && 'sm:grid-cols-2')}>
+            {shown.map((share, index) => (
               <CategoryRow key={share.category.id} share={share} index={index} active={activeKey === share.category.id} onActive={setActiveKey} />
             ))}
           </ul>
+          {hidden.length > 0 && (
+            <button
+              type="button"
+              aria-expanded={expanded}
+              onClick={() => setExpanded((value) => !value)}
+              className="mt-3 flex w-full items-center gap-3 rounded-xl border border-dashed border-border px-3 py-2.5 text-sm transition-colors hover:bg-secondary"
+            >
+              <span className="flex items-center gap-2 font-medium">
+                <ChevronDown className={cn('size-4 transition-transform duration-200', expanded && 'rotate-180')} aria-hidden="true" />
+                {expanded ? 'Mostrar só as maiores' : `Ver mais ${hidden.length} ${hidden.length === 1 ? 'categoria' : 'categorias'}`}
+              </span>
+            </button>
+          )}
           <div className="mt-5 flex justify-end">
             <SheetLink month={summary.month}>Ver despesas na planilha</SheetLink>
           </div>
