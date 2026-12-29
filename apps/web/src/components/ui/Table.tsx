@@ -140,6 +140,7 @@ export function Table<Row>({
                   {columns.slice(labelSpan).map((column) =>
                     column.key in footer.cells ? (
                       <td key={column.key} className={cn('px-3 py-3 last:pr-5 max-sm:p-0', alignClass(column))}>
+                        <span className="mr-2 text-xs font-medium sm:hidden">{column.header}</span>
                         {footer.cells[column.key]}
                       </td>
                     ) : (

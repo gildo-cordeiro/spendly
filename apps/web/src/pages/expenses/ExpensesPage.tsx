@@ -166,7 +166,6 @@ export function ExpensesPage() {
     currentPage * pageSize,
   );
   const selectedVisible = visible.filter((row) => selected.has(rowKey(row)));
-  const selectedRows = selectedVisible;
   const allSelected =
     visible.length > 0 && selectedVisible.length === visible.length;
   const filtered =
@@ -183,11 +182,11 @@ export function ExpensesPage() {
   const countLabel = (count: number) =>
     count === 1 ? "1 despesa" : `${count} despesas`;
   const footerRows: TableFooterRow[] = [];
-  if (selectedRows.length > 0) {
-    const sums = sumRows(selectedRows);
+  if (selectedVisible.length > 0) {
+    const sums = sumRows(selectedVisible);
     footerRows.push({
       key: "selected",
-      label: `Total dos selecionados · ${countLabel(selectedRows.length)}`,
+      label: `Total dos selecionados · ${countLabel(selectedVisible.length)}`,
       highlighted: true,
       cells: {
         amount: formatBrl(sums.total),
@@ -199,7 +198,7 @@ export function ExpensesPage() {
     const sums = sumRows(visible);
     footerRows.push({
       key: "filtered",
-      label: `${filtered ? "Total dos filtrados" : "Total do mês"} · ${countLabel(visible.length)}`,
+      label: `${filtered ? "Total dos filtrados" : "Total"} · ${countLabel(visible.length)}`,
       cells: {
         amount: formatBrl(sums.total),
         monthlyAmount: formatBrl(sums.month),
@@ -632,14 +631,14 @@ export function ExpensesPage() {
         </DetailsModal>
       )}
 
-      {selectedRows.length > 0 && (
+      {selectedVisible.length > 0 && (
         <BulkBar
-          rows={selectedRows}
+          rows={selectedVisible}
           busy={bulkBusy}
           onChangeCategory={() => setBulkDialog("category")}
           onPay={(paid) =>
             void runBulk(
-              () => setPaid(gateway, selectedRows, paid),
+              () => setPaid(gateway, selectedVisible, paid),
               paid ? "marcadas como pagas" : "marcadas como pendentes",
             )
           }
@@ -656,12 +655,12 @@ export function ExpensesPage() {
 
       {bulkDialog === "category" && categories.data && (
         <BulkCategoryModal
-          count={selectedRows.length}
+          count={selectedVisible.length}
           categories={categories.data}
           onClose={() => setBulkDialog(undefined)}
           onApply={(categoryId) =>
             void runBulk(
-              () => changeCategory(gateway, selectedRows, categoryId),
+              () => changeCategory(gateway, selectedVisible, categoryId),
               "com categoria trocada",
             )
           }
@@ -670,11 +669,11 @@ export function ExpensesPage() {
 
       {bulkDialog === "delete" && (
         <BulkDeleteModal
-          rows={selectedRows}
-          blocked={selectedRows.filter(hasPaidInstallment).length}
+          rows={selectedVisible}
+          blocked={selectedVisible.filter(hasPaidInstallment).length}
           onClose={() => setBulkDialog(undefined)}
           onConfirm={() =>
-            void runBulk(() => deleteMany(gateway, selectedRows), "excluídas")
+            void runBulk(() => deleteMany(gateway, selectedVisible), "excluídas")
           }
         />
       )}

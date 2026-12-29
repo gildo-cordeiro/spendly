@@ -128,7 +128,7 @@ describe('planilha de despesas', () => {
     renderPage()
     const grid = await table()
 
-    const filteredRow = within(grid).getByRole('rowheader', { name: /Total do mês · 2 despesas/ }).closest('tr')
+    const filteredRow = within(grid).getByRole('rowheader', { name: /Total · 2 despesas/ }).closest('tr')
     expect(filteredRow?.textContent?.replace(/\s/g, ' ')).toContain('R$ 3.234,50')
     expect(filteredRow?.textContent?.replace(/\s/g, ' ')).toContain('R$ 1.234,50')
 
@@ -139,6 +139,17 @@ describe('planilha de despesas', () => {
     fireEvent.click(screen.getByLabelText('Selecionar Televisão'))
     const picked = await within(grid).findByRole('rowheader', { name: /Total dos selecionados · 1 despesa$/ })
     expect(picked.closest('tr')?.textContent?.replace(/\s/g, ' ')).toContain('R$ 1.000,00')
+  })
+
+  it('soma todas as despesas filtradas, não só as da página', async () => {
+    const many = Array.from({ length: pageSize + 1 }, (_, index) =>
+      monthly(expense({ id: `e-${index}`, description: `Despesa ${index}`, amountCents: 1000 })),
+    )
+    renderPage(fakeExpensesGateway({ listExpenses: vi.fn(async () => many) }))
+    const grid = await table()
+
+    const total = await within(grid).findByRole('rowheader', { name: new RegExp(`Total · ${pageSize + 1} despesas`) })
+    expect(total.closest('tr')?.textContent?.replace(/\s/g, ' ')).toContain(`R$ ${(pageSize + 1) * 10},00`)
   })
 
   it('filtra por status da parcela', async () => {
