@@ -97,3 +97,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0071](0071-meus-dados-e-configuracoes-em-abas.md) | Meus dados (nome e senha) e Configurações organizadas por tema na web e no app | Aceita |
 | [0072](0072-total-dos-itens-filtrados-e-selecionados-na-planilha.md) | Total dos itens filtrados e selecionados na planilha da web (soma só dos valores exibidos) | Aceita |
 | [0073](0073-subtotal-das-categorias-escondidas-no-dashboard.md) | Subtotal das categorias escondidas no dashboard da web (soma só dos valores exibidos) | Aceita |
+| [0074](0074-backup-diario-do-banco-criptografado.md) | Backup diário do banco no GitHub Actions, criptografado com age, retenção de 30 dias | Aceita |

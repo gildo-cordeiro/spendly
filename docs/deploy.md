@@ -11,6 +11,7 @@ workflow manualmente (**Actions → Run workflow**) na `main`. Depois de cadastr
 | `web.yml` | `apps/web/**` | lint, typecheck, testes, build | Deploy no Cloudflare Pages (site e proxy `/v1` em `functions/`; `API_ORIGIN` vem de `API_BASE_URL` e vai para o `wrangler.toml` no deploy, não pelo painel) |
 | `mobile.yml` | `apps/mobile/**` | analyze, formatação, testes | APK assinado com a chave fixa, como artefato do workflow, só após o merge na `main` (o PR roda só formatação, analyze e testes) |
 | `supabase-keepalive.yml` | agenda (a cada 3 dias) ou manual | — | `GET /health` da API |
+| `backup-banco.yml` | agenda (diária) ou manual | — | Backup criptografado do banco como artifact por 30 dias (ver [backup.md](backup.md)) |
 | `reserve-yield.yml` | agenda (dias 3 a 10, 09:30 em Fortaleza) ou manual | — | `POST /internal/jobs/reserve-yield` da API, que lança o rendimento do mês anterior nas reservas. Sem segredo: a API valida o token OIDC que o GitHub Actions emite para este workflow na `main` |
 
 O build da imagem da API usa Buildx com cache de camadas no GitHub Actions (gratuito), então as
@@ -49,6 +50,8 @@ Em **Settings → Secrets and variables → Actions**.
 | `ANDROID_KEYSTORE_PASSWORD` | Senha do keystore (a mesma da chave, no formato PKCS12) |
 | `ANDROID_KEY_ALIAS` | Alias da chave no keystore (`spendly`) |
 | `BREVO_API_KEY` | Chave de API v3 do Brevo (plano gratuito, 300 e-mails/dia). Opcional: sem ela a API só registra os e-mails no log |
+
+Variable: `BACKUP_AGE_PUBLIC_KEY`, a chave pública age (`age1...`) que criptografa o backup diário; a privada fica só com o Gildo (ver [backup.md](backup.md)).
 
 Variable (opcional): `MCP_CONSENT_URL`, endereço da tela `/autorizar` da web (ver [mcp.md](mcp.md)); defina depois do deploy da web.
 

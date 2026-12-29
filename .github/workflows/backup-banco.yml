@@ -1,0 +1,60 @@
+name: backup-banco
+
+# Cópia diária do Postgres do Supabase, criptografada com a chave pública age antes de
+# virar artifact (o repositório é público, então artifacts podem ser baixados por outras
+# pessoas logadas no GitHub). Só quem tem a chave privada abre a cópia. Ver docs/backup.md.
+on:
+  schedule:
+    - cron: "30 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-banco
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verificar configuração
+        id: config
+        env:
+          DB_URL: ${{ secrets.DB_URL }}
+          BACKUP_AGE_PUBLIC_KEY: ${{ vars.BACKUP_AGE_PUBLIC_KEY }}
+        run: |
+          if [ -z "$DB_URL" ] || [ -z "$BACKUP_AGE_PUBLIC_KEY" ]; then
+            echo "::error::Faltam o secret DB_URL ou a Variable BACKUP_AGE_PUBLIC_KEY (ver docs/backup.md)."
+            exit 1
+          fi
+
+      - name: Instalar pg_dump 17 e age
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y --no-install-recommends postgresql-client-17 age
+          /usr/lib/postgresql/17/bin/pg_dump --version
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+
+      - name: Gerar backup criptografado
+        env:
+          DB_URL: ${{ secrets.DB_URL }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          BACKUP_AGE_PUBLIC_KEY: ${{ vars.BACKUP_AGE_PUBLIC_KEY }}
+        run: |
+          echo "::add-mask::$DB_PASSWORD"
+          mkdir -p out
+          scripts/backup/dump.sh "out/spendly-$(date -u +%Y%m%d-%H%M).dump.age"
+
+      - name: Guardar por 30 dias
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-banco-${{ github.run_id }}
+          path: out/*.dump.age
+          retention-days: 30
+          if-no-files-found: error
