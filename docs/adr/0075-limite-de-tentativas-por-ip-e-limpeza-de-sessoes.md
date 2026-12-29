@@ -1,4 +1,4 @@
-# 0074. Limite de tentativas por IP e limpeza de sessões vencidas
+# 0075. Limite de tentativas por IP e limpeza de sessões vencidas
 
 - Status: aceito
 - Data: 2026-12-29

@@ -51,7 +51,7 @@ Em **Settings → Secrets and variables → Actions**.
 | `ANDROID_KEYSTORE_PASSWORD` | Senha do keystore (a mesma da chave, no formato PKCS12) |
 | `ANDROID_KEY_ALIAS` | Alias da chave no keystore (`spendly`) |
 | `BREVO_API_KEY` | Chave de API v3 do Brevo (plano gratuito, 300 e-mails/dia). Opcional: sem ela a API só registra os e-mails no log |
-| `PROXY_SHARED_SECRET` | Segredo que o proxy `/v1` do Cloudflare Pages e a API compartilham (`openssl rand -base64 32`). Com ele, o limite de tentativas por IP (ADR 0074) enxerga o IP real do navegador; sem ele a API usa o IP de quem conectou, que na web é o do Cloudflare, igual para todos. Opcional; depois de cadastrar, publique a API e a web |
+| `PROXY_SHARED_SECRET` | Segredo que o proxy `/v1` do Cloudflare Pages e a API compartilham (`openssl rand -base64 32`). Com ele, o limite de tentativas por IP (ADR 0075) enxerga o IP real do navegador; sem ele a API usa o IP de quem conectou, que na web é o do Cloudflare, igual para todos. Opcional; depois de cadastrar, publique a API e a web |
 
 Variable: `BACKUP_AGE_PUBLIC_KEY`, a chave pública age (`age1...`) que criptografa o backup diário; a privada fica só com o Gildo (ver [backup.md](backup.md)).
 
