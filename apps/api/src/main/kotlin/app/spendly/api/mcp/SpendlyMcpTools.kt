@@ -268,6 +268,8 @@ internal class SpendlyMcpTools(
             "(parcela atual, se em andamento), amountIsPerInstallment (true se amountCents é o valor de cada " +
             "parcela), cardId (só com CREDIT), note (observação livre, até 500 caracteres; vazia remove), " +
             "recurring (true para despesa fixa, que se repete todo mês; no cartão, cada mês cai na fatura certa), " +
-            "paidBy (id de quem pagou, só no perfil COUPLE; vazio vale quem lança; os ids vêm de list_couple_members)."
+            "paidBy (id de quem pagou, só no perfil COUPLE; vazio vale quem lança; os ids vêm de list_couple_members), " +
+            "paid (só ao criar; ausente: Pix, débito, dinheiro e outros entram pagos, crédito e fixa ficam pendentes; " +
+            "parcela com vencimento futuro fica pendente)."
     }
 }

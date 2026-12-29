@@ -23,6 +23,7 @@ data class ExpenseInput(
     val recurringUntil: YearMonth? = null,
     val paidBy: UUID? = null,
     val note: String? = null,
+    val paid: Boolean? = null,
 ) {
     fun toRequest() = ExpenseRequest(
         description = description,
@@ -38,6 +39,7 @@ data class ExpenseInput(
         note = note,
         firstInstallmentNumber = firstInstallmentNumber,
         paidBy = paidBy,
+        paid = paid,
         amountType = if (amountIsPerInstallment == true) AmountType.INSTALLMENT else AmountType.TOTAL,
     )
 }

@@ -22,6 +22,7 @@ part 'expense_request.g.dart';
 /// * [firstInstallmentNumber] - Número da parcela em que a compra está ao ser registrada; ausente equivale a 1. Só as parcelas dessa em diante são lançadas (as anteriores já foram pagas fora do app) e a data informada é a da parcela atual, não a da compra original. Não pode passar de installmentCount (INVALID_INSTALLMENTS). O valor continua sendo o total da compra.
 /// * [installmentCount] - Número de parcelas; 1 é compra à vista. A 1ª vence na data da compra e as demais nos meses seguintes; o resto da divisão em centavos fica na 1ª. Com firstInstallmentNumber maior que 1, a data e o vencimento valem para a parcela atual.
 /// * [note] - Observação livre sobre a despesa. Ausente mantém a observação atual; vazia remove. Numa despesa fixa, vale para os lançamentos dos meses seguintes.
+/// * [paid] - Só na criação: se a despesa já foi paga. Ausente: entra paga com Pix, débito, dinheiro ou outros e fica pendente no crédito e em despesa fixa. Parcelas com vencimento futuro ficam pendentes. No crédito, verdadeiro dá VALIDATION_FAILED, porque quem paga é a fatura. Ignorado na alteração.
 /// * [paidBy] - Quem pagou a despesa, para o acerto de contas do casal. Só vale no perfil Casal e precisa ser um dos dois integrantes (INVALID_PAYER). Ausente: na criação é quem registra e na alteração mantém o atual.
 /// * [paymentMethod] - Forma de pagamento: crédito, débito, PIX, dinheiro ou outros
 /// * [recurring] - Despesa fixa: repete todo mês, sem parcelas. A API gera o lançamento de cada mês e usa a fixa na previsão de compromissos do Resumo. Ausente: na criação equivale a falso e na alteração mantém o estado atual.
@@ -63,6 +64,10 @@ abstract class ExpenseRequest implements Built<ExpenseRequest, ExpenseRequestBui
   /// Observação livre sobre a despesa. Ausente mantém a observação atual; vazia remove. Numa despesa fixa, vale para os lançamentos dos meses seguintes.
   @BuiltValueField(wireName: r'note')
   String? get note;
+
+  /// Só na criação: se a despesa já foi paga. Ausente: entra paga com Pix, débito, dinheiro ou outros e fica pendente no crédito e em despesa fixa. Parcelas com vencimento futuro ficam pendentes. No crédito, verdadeiro dá VALIDATION_FAILED, porque quem paga é a fatura. Ignorado na alteração.
+  @BuiltValueField(wireName: r'paid')
+  bool? get paid;
 
   /// Quem pagou a despesa, para o acerto de contas do casal. Só vale no perfil Casal e precisa ser um dos dois integrantes (INVALID_PAYER). Ausente: na criação é quem registra e na alteração mantém o atual.
   @BuiltValueField(wireName: r'paidBy')
@@ -160,6 +165,13 @@ class _$ExpenseRequestSerializer implements PrimitiveSerializer<ExpenseRequest> 
       yield serializers.serialize(
         object.note,
         specifiedType: const FullType(String),
+      );
+    }
+    if (object.paid != null) {
+      yield r'paid';
+      yield serializers.serialize(
+        object.paid,
+        specifiedType: const FullType(bool),
       );
     }
     if (object.paidBy != null) {
@@ -284,6 +296,14 @@ class _$ExpenseRequestSerializer implements PrimitiveSerializer<ExpenseRequest> 
           ) as String?;
           if (valueDes == null) continue;
           result.note = valueDes;
+          break;
+        case r'paid':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(bool),
+          ) as bool?;
+          if (valueDes == null) continue;
+          result.paid = valueDes;
           break;
         case r'paidBy':
           final valueDes = serializers.deserialize(

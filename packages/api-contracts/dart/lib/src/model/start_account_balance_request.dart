@@ -22,7 +22,7 @@ abstract class StartAccountBalanceRequest implements Built<StartAccountBalanceRe
 
   /// Receitas com data futura que já caíram e portanto já estão no saldo informado
   @BuiltValueField(wireName: r'receivedIncomeIds')
-  BuiltSet<String>? get receivedIncomeIds;
+  BuiltSet<String> get receivedIncomeIds;
 
   StartAccountBalanceRequest._();
 
@@ -52,13 +52,11 @@ class _$StartAccountBalanceRequestSerializer implements PrimitiveSerializer<Star
       object.balanceCents,
       specifiedType: const FullType(int),
     );
-    if (object.receivedIncomeIds != null) {
-      yield r'receivedIncomeIds';
-      yield serializers.serialize(
-        object.receivedIncomeIds,
-        specifiedType: const FullType(BuiltSet, [FullType(String)]),
-      );
-    }
+    yield r'receivedIncomeIds';
+    yield serializers.serialize(
+      object.receivedIncomeIds,
+      specifiedType: const FullType(BuiltSet, [FullType(String)]),
+    );
   }
 
   @override
@@ -92,9 +90,8 @@ class _$StartAccountBalanceRequestSerializer implements PrimitiveSerializer<Star
         case r'receivedIncomeIds':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType.nullable(BuiltSet, [FullType(String)]),
-          ) as BuiltSet<String>?;
-          if (valueDes == null) continue;
+            specifiedType: const FullType(BuiltSet, [FullType(String)]),
+          ) as BuiltSet<String>;
           result.receivedIncomeIds.replace(valueDes);
           break;
         default:
