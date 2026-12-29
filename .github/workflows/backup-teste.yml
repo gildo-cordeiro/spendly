@@ -1,0 +1,58 @@
+name: backup-teste
+
+# Prova que o backup criptografado restaura: dados fictícios, chave de teste descartável
+# e um Postgres temporário. Nunca toca o banco de produção.
+on:
+  pull_request:
+    paths:
+      - "scripts/backup/**"
+      - ".github/workflows/backup-teste.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  restauracao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: teste
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGPASSWORD: teste
+      PGSSLMODE: disable
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar pg_dump 17 e age
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y --no-install-recommends postgresql-client-17 age
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+
+      - name: Backup e restauração com dados fictícios
+        run: |
+          set -euo pipefail
+          psql -h localhost -U postgres -c 'create database origem' -c 'create database destino'
+          psql -h localhost -U postgres -d origem -c "
+            create table despesa_teste (id int primary key, descricao text, valor_centavos bigint);
+            insert into despesa_teste select g, 'Despesa ' || g, g * 100 from generate_series(1, 500) g;"
+          age-keygen -o "$RUNNER_TEMP/chave-teste.txt" 2> "$RUNNER_TEMP/pub.txt"
+          export BACKUP_AGE_PUBLIC_KEY="$(age-keygen -y "$RUNNER_TEMP/chave-teste.txt")"
+          export DB_URL="jdbc:postgresql://localhost:5432/origem" DB_USERNAME=postgres DB_PASSWORD=teste
+          scripts/backup/dump.sh "$RUNNER_TEMP/teste.dump.age"
+          if grep -a -q "Despesa 1" "$RUNNER_TEMP/teste.dump.age"; then
+            echo "O arquivo contém texto legível: não está criptografado." >&2; exit 1
+          fi
+          scripts/backup/restore.sh "$RUNNER_TEMP/teste.dump.age" "$RUNNER_TEMP/chave-teste.txt" \
+            "postgresql://postgres:teste@localhost:5432/destino"
+          resultado="$(psql -h localhost -U postgres -d destino -Atc 'select count(*), sum(valor_centavos) from despesa_teste')"
+          test "$resultado" = "500|12525000" || { echo "Restauração divergente: $resultado" >&2; exit 1; }
+          echo "Restauração conferida: $resultado"

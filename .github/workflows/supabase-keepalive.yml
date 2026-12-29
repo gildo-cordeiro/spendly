@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 jobs:
   ping:
@@ -26,3 +27,12 @@ jobs:
           # Cloud Run pode estar frio: tolera alguns segundos de cold start.
           curl --fail --silent --show-error --retry 5 --retry-delay 10 --retry-all-errors \
             --max-time 60 "$API_BASE_URL/health"
+
+      - name: Religar o agendamento do backup
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # O GitHub desativa agendamentos de repositório sem atividade por 60 dias.
+          gh api -X PUT "repos/${{ github.repository }}/actions/workflows/backup-banco.yml/enable" || \
+            echo "::warning::Não foi possível religar o backup-banco.yml."
