@@ -41,7 +41,7 @@ class GoalTest(
     class JobTestConfig {
         @Bean
         @Primary
-        fun testJobAuthorizer() = JobAuthorizer { it == "token-de-teste" }
+        fun testJobAuthorizer() = JobAuthorizer { token, _ -> token == "token-de-teste" }
     }
 
     private lateinit var gildo: UUID

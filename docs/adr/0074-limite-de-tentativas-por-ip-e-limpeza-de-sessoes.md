@@ -53,6 +53,9 @@ A migração V42 cria o índice em `refresh_tokens (expires_at)`.
 
 ## Consequências
 
+- Cadastre `PROXY_SHARED_SECRET` antes de publicar a API e a web: sem ele os navegadores da web dividem um único contador
+  (o do Cloudflare). No Pages o segredo vai como variável do `wrangler.toml` gerado no deploy, visível só a quem tem acesso à
+  conta do Cloudflare.
 - Quem fica muito tempo atrás de um mesmo IP (rede de escritório, CGNAT) divide o limite; os valores foram escolhidos
   folgados para o uso real (duas pessoas).
 - Um refresh token vencido já respondia `INVALID_REFRESH_TOKEN`; depois de apagado responde o mesmo, sem diferença para

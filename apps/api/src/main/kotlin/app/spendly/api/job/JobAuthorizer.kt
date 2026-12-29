@@ -28,7 +28,7 @@ class GithubOidcJobAuthorizer(
     override fun isAllowed(bearerToken: String?, workflow: String): Boolean {
         if (bearerToken.isNullOrBlank()) return false
         return try {
-            matches(decoder.decode(bearerToken))
+            matches(decoder.decode(bearerToken), workflow)
         } catch (_: JwtException) {
             false
         }
