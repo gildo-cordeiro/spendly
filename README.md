@@ -60,6 +60,12 @@ cd apps/web && npm ci && npm run dev
 cd apps/mobile && flutter pub get && flutter run --dart-define=API_BASE_URL=<url da API>
 ```
 
+## Como publicar
+
+Cada app publica sozinho no merge na `main`, quando a sua pasta muda: API no Cloud Run, web no Cloudflare Pages e APK
+como artefato do GitHub Actions. Também dá para rodar o workflow à mão (Actions, Run workflow). Os segredos, as
+variáveis e o checklist de release estão em [docs/deploy.md](docs/deploy.md).
+
 ## Pipelines
 
 | Workflow | Função |
@@ -78,6 +84,7 @@ Os workflows dos apps só rodam quando a pasta do app muda.
 
 ## Documentação
 
+- [Guia rápido de uso](docs/guia-de-uso.md)
 - [Arquitetura e decisões](docs/architecture.md)
 - [Desenvolvimento local](docs/development.md)
 - [Deploy, segredos e serviços](docs/deploy.md)

@@ -1,8 +1,9 @@
 # Documentação do Spendly
 
+- [Guia rápido de uso](guia-de-uso.md): como usar o app e a web no dia a dia.
 - [Arquitetura](architecture.md): visão geral, stack e decisões em vigor.
 - [Desenvolvimento local](development.md): como rodar cada app.
-- [Deploy e CI/CD](deploy.md): workflows, segredos e configuração dos serviços.
+- [Deploy e CI/CD](deploy.md): workflows, segredos, configuração dos serviços e checklist de release.
 - [Servidor MCP](mcp.md): lançar e consultar finanças por IA, com login OAuth.
 - [Backup do banco](backup.md): backup diário criptografado e como restaurar.
 - [Casos de referência dos cálculos](calculos-referencia.md): fixtures com resultado esperado e como foram obtidos.
