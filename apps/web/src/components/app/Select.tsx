@@ -48,7 +48,7 @@ export function Select({ label, options, placeholder, error, hint, value, onChan
       >
         <SelectTrigger
           id={id}
-          className={cn('h-11 w-full rounded-xl px-3.5', className)}
+          className={cn('h-11 w-full rounded-xl px-3.5 data-[size=default]:h-11', className)}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(id, error, hint)}
         >
