@@ -22,7 +22,7 @@ em `docs/architecture.md`; comandos em `docs/development.md`; deploy em `docs/de
   efeito para estado derivado.
 - Estilo com Tailwind CSS v4. `src/components/ui` tem só os componentes oficiais do shadcn/ui,
   instalados com `npx shadcn@latest add <componente>` (não edite à mão; `components.json` guarda a
-  configuração, `cn` vem de `src/lib/utils.ts`, ADR 0078). Os componentes do Spendly
+  configuração, `cn` vem de `src/lib/utils.ts`, ADR 0079). Os componentes do Spendly
   (`Button`, `Select`, `DetailsModal`...) ficam em `src/components/app` e compõem os oficiais.
   Ícones `lucide-react`. Sem CSS Modules.
 - Cores só pelos tokens de `src/index.css` em classes (`bg-primary`, `text-muted-foreground`,

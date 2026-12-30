@@ -8,30 +8,35 @@ import '../../core/date/reference_month.dart';
 import '../../core/expenses/expense_repository.dart';
 import '../../core/format/date_format.dart';
 import '../../core/notification_import/purchase_draft.dart';
+import '../../core/notification_import/repeated_fixed_expense.dart';
 import '../auth/submission_state.dart';
 import '../cards/card_labels.dart';
 import '../cards/cards_page.dart';
 import 'category_picker.dart';
 import 'expense_form_cubit.dart';
 import 'expense_labels.dart';
+import 'repeated_fixed_alert.dart';
 
 class ExpenseFormPage extends StatelessWidget {
   const ExpenseFormPage({
     required this.initialDate,
     this.expense,
     this.draft,
+    this.repeated,
     super.key,
   });
 
   final Date initialDate;
   final Expense? expense;
   final PurchaseDraft? draft;
+  final RepeatedFixedExpense? repeated;
 
   static Future<bool?> open(
     BuildContext context, {
     required Date initialDate,
     Expense? expense,
     PurchaseDraft? draft,
+    RepeatedFixedExpense? repeated,
   }) {
     return Navigator.of(context).push<bool>(
       MaterialPageRoute(
@@ -40,6 +45,7 @@ class ExpenseFormPage extends StatelessWidget {
           initialDate: initialDate,
           expense: expense,
           draft: draft,
+          repeated: repeated,
         ),
       ),
     );
@@ -56,6 +62,7 @@ class ExpenseFormPage extends StatelessWidget {
         initialDate: initialDate,
         expense: expense,
         draft: draft,
+        repeated: repeated,
       ),
     );
   }
@@ -66,12 +73,14 @@ class ExpenseFormView extends StatefulWidget {
     required this.initialDate,
     this.expense,
     this.draft,
+    this.repeated,
     super.key,
   });
 
   final Date initialDate;
   final Expense? expense;
   final PurchaseDraft? draft;
+  final RepeatedFixedExpense? repeated;
 
   @override
   State<ExpenseFormView> createState() => _ExpenseFormViewState();
@@ -105,6 +114,7 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
   late String? _cardId = widget.expense?.card?.id;
   late String? _paidBy = widget.expense?.paidBy.id;
   bool? _paidChoice;
+  bool _repeatedDismissed = false;
 
   bool get _isInstallmentPurchase => _installmentCount > 1 && !_recurring;
 
@@ -293,6 +303,17 @@ class _ExpenseFormViewState extends State<ExpenseFormView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (widget.repeated case final fixed?
+                        when !_repeatedDismissed) ...[
+                      RepeatedFixedAlert(
+                        fixed: fixed,
+                        onAlreadyRegistered: () =>
+                            Navigator.of(context).pop(true),
+                        onRegisterAnyway: () =>
+                            setState(() => _repeatedDismissed = true),
+                      ),
+                      gap,
+                    ],
                     if (submission.status == SubmissionStatus.failed &&
                         submission.message != null) ...[
                       FormAlert(submission.message!),
