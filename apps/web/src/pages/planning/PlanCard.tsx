@@ -96,14 +96,14 @@ function PlanTotals({ plan }: { plan: MonthlyPlan }) {
   return (
     <dl className="grid gap-3 sm:grid-cols-2">
       <div className="flex flex-col gap-0.5 rounded-xl bg-secondary px-4 py-3">
-        <dt className="text-sm text-muted-foreground">Renda do mês</dt>
+        <dt className="text-sm text-secondary-foreground">Renda do mês</dt>
         <dd className="text-2xl font-bold tabular-nums">{formatBrl(plan.incomeCents)}</dd>
-        <dd className="text-xs text-muted-foreground">soma das receitas</dd>
+        <dd className="text-xs text-secondary-foreground">soma das receitas</dd>
       </div>
       <div className="flex flex-col gap-0.5 rounded-xl bg-secondary px-4 py-3">
-        <dt className="text-sm text-muted-foreground">Teto de gastos</dt>
+        <dt className="text-sm text-secondary-foreground">Teto de gastos</dt>
         <dd className="text-2xl font-bold tabular-nums">{formatBrl(plan.spendingCeilingCents)}</dd>
-        <dd className="text-xs text-muted-foreground">necessidades + desejos</dd>
+        <dd className="text-xs text-secondary-foreground">necessidades + desejos</dd>
       </div>
     </dl>
   )

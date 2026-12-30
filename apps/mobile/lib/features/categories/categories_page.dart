@@ -310,20 +310,24 @@ class _CategoryRow extends StatelessWidget {
               )
             : spending == null
             ? null
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    amount,
-                    style: spent == null
-                        ? textTheme.bodySmall?.copyWith(
-                            color: context.palette.textSecondary,
-                          )
-                        : textTheme.titleSmall,
-                  ),
-                  if (change != null) ChangeChip(change: change),
-                ],
+            : FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      amount,
+                      style: spent == null
+                          ? textTheme.bodySmall?.copyWith(
+                              color: context.palette.textSecondary,
+                            )
+                          : textTheme.titleSmall,
+                    ),
+                    if (change != null) ChangeChip(change: change),
+                  ],
+                ),
               ),
       ),
     );

@@ -6,6 +6,23 @@ import 'package:spendly/core/date/reference_month.dart';
 import 'pump_ui.dart';
 
 void main() {
+  testWidgets('com letra grande numa tela estreita não estoura', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(640, 1280);
+    tester.view.devicePixelRatio = 2;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await tester.pumpUi(
+      MonthPicker(value: const ReferenceMonth(2026, 12), onChanged: (_) {}),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Dezembro de 2026'), findsOneWidget);
+  });
+
   testWidgets('mostra o mês e navega pelas setas', (tester) async {
     ReferenceMonth? selected;
     await tester.pumpUi(

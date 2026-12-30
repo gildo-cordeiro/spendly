@@ -147,7 +147,7 @@ function ScheduleContent({ data, selected, onSelect, tab, onTab, busy }: Content
                 active ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card hover:border-accent',
               )}
             >
-              <span className={cn('flex items-center gap-1.5 text-xs', active ? 'opacity-85' : 'text-muted-foreground')}>
+              <span className={cn('flex items-center gap-1.5 text-xs', !active && 'text-muted-foreground')}>
                 {entry.color && (
                   <span aria-hidden="true" className="size-2 rounded-full" style={{ backgroundColor: entry.color }} />
                 )}
