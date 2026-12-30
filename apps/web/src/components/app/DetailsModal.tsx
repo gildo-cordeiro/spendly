@@ -54,6 +54,7 @@ export function DetailsModal({ title, subtitle, wide, size, busy = false, onClos
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
+        {...(subtitle ? {} : { 'aria-describedby': undefined })}
         onCloseAutoFocus={(event) => {
           event.preventDefault()
           const target = opener instanceof HTMLElement && opener.isConnected ? opener : document.querySelector<HTMLElement>('h1')
@@ -72,12 +73,11 @@ export function DetailsModal({ title, subtitle, wide, size, busy = false, onClos
             <DialogTitle className="text-lg">{title}</DialogTitle>
             {subtitle ? (
               <DialogDescription className="text-xs">{subtitle}</DialogDescription>
-            ) : (
-              <DialogDescription className="sr-only">{title}</DialogDescription>
-            )}
+            ) : null}
           </div>
           <DialogClose
             aria-label="Fechar"
+            disabled={busy}
             className="grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             <X className="size-4" aria-hidden="true" />
