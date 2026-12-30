@@ -1,6 +1,6 @@
 import type { MascotPreference, Mood } from '@spendly/api-client'
 import { Link } from 'react-router'
-import { Card } from '../../components/ui'
+import { Card } from '../../components/app'
 import { useMascotGateway } from '../../mascot/mascotGateway'
 import { coupleImage, coupleMoodPoses, defaultMascot, mascotImage, moodLabels, moodPoses } from '../../mascot/mascotCatalog'
 import { MascotImage } from '../../mascot/MascotImage'

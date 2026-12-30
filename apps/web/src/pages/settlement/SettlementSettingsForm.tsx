@@ -1,8 +1,8 @@
 import type { Settlement, SettlementSettingsRequest } from '@spendly/api-client'
 import { type FormEvent, type ReactNode, useId, useState } from 'react'
-import { Alert, Button, Select, Switch, TextInput } from '../../components/ui'
-import { useModalBusy } from '../../components/ui/modalBusy'
-import { cn } from '../../lib/cn'
+import { Alert, Button, Select, Switch, TextInput } from '../../components/app'
+import { useModalBusy } from '../../components/app/modalBusy'
+import { cn } from '../../lib/utils'
 import { addMonths, currentReferenceMonth, formatReferenceMonth } from '../../lib/referenceMonth'
 
 type Mode = 'EQUAL' | 'INCOME' | 'CUSTOM'

@@ -1,7 +1,7 @@
 import type { SalaryDays } from '@spendly/api-client'
 import { X } from 'lucide-react'
 import { useState } from 'react'
-import { Alert, Button, Card, DetailsModal, TextInput } from '../../components/ui'
+import { Alert, Button, Card, DetailsModal, TextInput } from '../../components/app'
 import { formatBrl } from '../../lib/money'
 import { useExpensesGateway } from '../expenses/expensesGateway'
 import { toFailure, useApiResource } from '../expenses/useApiResource'

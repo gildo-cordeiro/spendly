@@ -71,18 +71,17 @@ describe('InstallmentSchedulePage', () => {
 
     const buttons = within(card).getAllByRole('button', { name: /Ver detalhes/ })
     fireEvent.click(buttons[0])
-    fireEvent.click(buttons[1])
 
-    expect(within(card).getByText('Celular')).toBeTruthy()
-    expect(text(card)).toContain('5/10 pagas')
-    expect(text(card)).toContain('6ª parcela')
-    expect(within(card).getByRole('progressbar', { name: /5 de 10 parcelas pagas/ })).toBeTruthy()
-    expect(within(card).getByText('Aluguel')).toBeTruthy()
+    const installments = await screen.findByRole('dialog')
+    expect(within(installments).getByText('Celular')).toBeTruthy()
+    expect(text(installments)).toContain('5/10 pagas')
+    expect(text(installments)).toContain('6ª parcela')
+    expect(within(installments).getByRole('progressbar', { name: /5 de 10 parcelas pagas/ })).toBeTruthy()
+    fireEvent.click(within(installments).getByRole('button', { name: 'Fechar' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
 
-    const dialogs = within(card).getAllByRole('dialog')
-    fireEvent.click(within(dialogs[0]).getByRole('button', { name: 'Fechar' }))
-    await waitFor(() => expect(within(card).getAllByRole('dialog')).toHaveLength(1))
-    expect(within(card).queryByText('Celular')).toBeNull()
+    fireEvent.click(within(card).getAllByRole('button', { name: /Ver detalhes/ })[1])
+    expect(within(await screen.findByRole('dialog')).getByText('Aluguel')).toBeTruthy()
   })
 
   it('avisa quando não há compromissos no próximo mês', async () => {

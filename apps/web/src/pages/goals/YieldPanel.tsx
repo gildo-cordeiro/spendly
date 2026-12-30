@@ -1,6 +1,6 @@
 import type { Goal, GoalContribution } from '@spendly/api-client'
 import { useState } from 'react'
-import { Alert, Button, DetailsModal, MoneyInput, TextInput } from '../../components/ui'
+import { Alert, Button, DetailsModal, MoneyInput, TextInput } from '../../components/app'
 import { formatDate, fromIsoDate, todayIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
 import { formatAnnualRate, monthName } from './goalLabels'

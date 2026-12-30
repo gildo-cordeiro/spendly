@@ -2,7 +2,7 @@ import type { ConnectorAuthorizationPreview, ConnectorAuthorizationRequest } fro
 import { Check, ShieldCheck } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { Alert, Button, Card } from '../../components/ui'
+import { Alert, Button, Card } from '../../components/app'
 import { useDocumentTitle } from '../auth/useDocumentTitle'
 import { toFailure } from '../expenses/useApiResource'
 import { useConnectorGateway } from './connectorGateway'

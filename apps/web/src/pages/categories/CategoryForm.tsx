@@ -2,9 +2,9 @@ import type { Category, CategoryRequest } from '@spendly/api-client'
 import { Check } from 'lucide-react'
 import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { ApiError, failureMessages } from '../../api/apiFailure'
-import { Alert, Button, MoneyInput, TextInput } from '../../components/ui'
-import { useModalBusy } from '../../components/ui/modalBusy'
-import { cn } from '../../lib/cn'
+import { Alert, Button, MoneyInput, TextInput } from '../../components/app'
+import { useModalBusy } from '../../components/app/modalBusy'
+import { cn } from '../../lib/utils'
 import { CategoryBadge } from './CategoryBadge'
 import {
   type BudgetGroup,
@@ -143,7 +143,7 @@ export function CategoryForm({ category, onSubmit, onCancel }: CategoryFormProps
                 <span
                   className={cn(
                     'inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-sm transition-all duration-200',
-                    'hover:border-accent peer-checked:border-primary peer-checked:bg-primary peer-checked:font-semibold peer-checked:text-primary-foreground',
+                    'hover:border-lilac peer-checked:border-primary peer-checked:bg-primary peer-checked:font-semibold peer-checked:text-primary-foreground',
                     focusRing,
                   )}
                 >
@@ -172,7 +172,7 @@ export function CategoryForm({ category, onSubmit, onCancel }: CategoryFormProps
                 <span
                   className={cn(
                     'inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-sm transition-all duration-200',
-                    'hover:border-accent peer-checked:border-primary peer-checked:bg-primary peer-checked:font-semibold peer-checked:text-primary-foreground',
+                    'hover:border-lilac peer-checked:border-primary peer-checked:bg-primary peer-checked:font-semibold peer-checked:text-primary-foreground',
                     focusRing,
                   )}
                 >
@@ -242,7 +242,7 @@ export function CategoryForm({ category, onSubmit, onCancel }: CategoryFormProps
                 <span
                   className={cn(
                     'grid size-11 cursor-pointer place-items-center rounded-xl border border-border bg-card text-muted-foreground transition-all duration-200',
-                    'hover:border-accent hover:text-foreground peer-checked:border-primary peer-checked:bg-secondary peer-checked:text-primary',
+                    'hover:border-lilac hover:text-foreground peer-checked:border-primary peer-checked:bg-secondary peer-checked:text-primary',
                     focusRing,
                   )}
                   aria-hidden="true"

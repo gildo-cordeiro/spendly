@@ -1,6 +1,6 @@
 import { Repeat } from 'lucide-react'
 import { useEffect, useId, useRef } from 'react'
-import { Button, Card } from '../../components/ui'
+import { Button, Card } from '../../components/app'
 
 export type RecurringChoice = 'THIS' | 'THIS_AND_FOLLOWING'
 

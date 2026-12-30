@@ -22,8 +22,8 @@ import {
   type TableColumn,
   type TableFooterRow,
   TextInput,
-} from "../../components/ui";
-import { cn } from "../../lib/cn";
+} from "../../components/app";
+import { cn } from "../../lib/utils";
 import { formatDate, todayIsoDate } from "../../lib/dates";
 import { formatBrl } from "../../lib/money";
 import { type Profile, ProfileContext } from "../../profile/profileContext";
@@ -409,7 +409,7 @@ export function ExpensesPage() {
     column("category", "Categoria", (row) => (
       <span className="inline-flex items-center gap-2">
         <span
-          className="size-2 rounded-full bg-linear-to-br from-primary to-accent"
+          className="size-2 rounded-full bg-linear-to-br from-primary to-lilac"
           aria-hidden="true"
         />
         {row.expense.category.name}
@@ -680,7 +680,7 @@ export function ExpensesPage() {
 
       {moving && (
         <Card
-          className="flex animate-in flex-col gap-4 border-accent/40 p-6 duration-300 fade-in"
+          className="flex animate-in flex-col gap-4 border-lilac/40 p-6 duration-300 fade-in"
           role="alertdialog"
           aria-label={`Mover ${moving.expense.description}`}
         >

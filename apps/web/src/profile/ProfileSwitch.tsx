@@ -1,5 +1,5 @@
 import { Heart, User } from 'lucide-react'
-import { cn } from '../lib/cn'
+import { cn } from '../lib/utils'
 import { type Profile, useProfile } from './profileContext'
 
 export function ProfileSwitch() {

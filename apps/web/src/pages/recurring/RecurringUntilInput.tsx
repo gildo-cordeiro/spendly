@@ -1,4 +1,4 @@
-import { TextInput } from '../../components/ui/TextInput'
+import { TextInput } from '../../components/app/TextInput'
 
 interface RecurringUntilInputProps {
   value: string

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Alert, Button, MoneyInput, Select, Switch, TextInput } from '../../components/ui'
+import { Alert, Button, MoneyInput, Select, Switch, TextInput } from '../../components/app'
 import { fromIsoDate, toIsoDate } from '../../lib/dates'
 
 export type GoalFormValues = {

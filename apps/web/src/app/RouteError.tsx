@@ -1,6 +1,6 @@
 import { ArrowLeft } from 'lucide-react'
 import { BackgroundGlow } from '../components/brand/BackgroundGlow'
-import { buttonVariants } from '../components/ui/buttonVariants'
+import { buttonVariants } from '../components/app/buttonVariants'
 import { PlaceholderPage } from '../pages/PlaceholderPage'
 
 export function RouteError() {

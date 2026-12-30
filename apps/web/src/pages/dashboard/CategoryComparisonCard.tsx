@@ -1,8 +1,8 @@
 import type { CategoryChange, CategoryComparison } from '@spendly/api-client'
 import type { ReactNode } from 'react'
 import { GitCompareArrows, TrendingDown, TrendingUp } from 'lucide-react'
-import { Card } from '../../components/ui'
-import { cn } from '../../lib/cn'
+import { Card } from '../../components/app'
+import { cn } from '../../lib/utils'
 import { formatBrl } from '../../lib/money'
 import { type ReferenceMonth, formatReferenceMonth } from '../../lib/referenceMonth'
 import { formatUsage } from '../../lib/share'
@@ -110,7 +110,7 @@ function ComparisonRow({ item, highest }: { item: CategoryChange; highest: numbe
       <th scope="row" className="py-3 pr-3 text-left font-medium">
         <span className="flex items-center gap-2">
           <span
-            className={cn('size-3 shrink-0 rounded-full', !hasCategoryColor(category.color) && 'bg-linear-to-br from-primary to-accent')}
+            className={cn('size-3 shrink-0 rounded-full', !hasCategoryColor(category.color) && 'bg-linear-to-br from-primary to-lilac')}
             style={categoryBackground(category.color)}
             aria-hidden="true"
           />

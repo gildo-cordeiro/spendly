@@ -1,7 +1,7 @@
 import type { GroupIndicator, MonthlyPlan } from '@spendly/api-client'
 import { useState } from 'react'
-import { Button, Card, TextInput } from '../../components/ui'
-import { cn } from '../../lib/cn'
+import { Button, Card, TextInput } from '../../components/app'
+import { cn } from '../../lib/utils'
 import { formatBrl } from '../../lib/money'
 import { parsePercentBasisPoints, percentFieldText } from '../../lib/percent'
 import { formatShare, formatUsage, usageWidth } from '../../lib/share'
@@ -17,7 +17,7 @@ const groupLabels: Record<GroupIndicator['budgetGroup'], string> = {
 
 const groupTones: Record<GroupIndicator['budgetGroup'], string> = {
   NEEDS: 'bg-primary',
-  WANTS: 'bg-accent',
+  WANTS: 'bg-lilac',
   SAVINGS: 'bg-primary',
   UNCLASSIFIED: 'bg-muted-foreground/40',
 }

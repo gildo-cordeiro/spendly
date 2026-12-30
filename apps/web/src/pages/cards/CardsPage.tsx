@@ -1,7 +1,7 @@
 import type { Card, CardInvoiceSummary, CardRequest } from '@spendly/api-client'
 import { Archive, ArchiveArrowUp, CreditCard, Pencil, Plus } from 'lucide-react'
 import { useState } from 'react'
-import { Alert, Button, Card as Panel, DetailsModal } from '../../components/ui'
+import { Alert, Button, Card as Panel, DetailsModal } from '../../components/app'
 import { toIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
 import { formatReferenceMonth } from '../../lib/referenceMonth'

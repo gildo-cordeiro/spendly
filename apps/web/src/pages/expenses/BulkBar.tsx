@@ -1,7 +1,7 @@
 import type { Category, MonthlyExpense } from "@spendly/api-client";
 import { CircleCheck, Clock, Tags, Trash2, X } from "lucide-react";
 import { useState } from "react";
-import { Button, DetailsModal, Select } from "../../components/ui";
+import { Button, DetailsModal, Select } from "../../components/app";
 
 type BulkBarProps = {
   rows: MonthlyExpense[];

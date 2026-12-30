@@ -16,8 +16,13 @@ describe('DetailsModal', () => {
 
   it.each([
     ['botão Fechar', () => fireEvent.click(screen.getByRole('button', { name: 'Fechar' }))],
-    ['Esc', () => fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }))],
-    ['clique fora', () => fireEvent.click(screen.getByRole('dialog'))],
+    ['Esc', () => fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })],
+    ['clique fora', () => {
+      const overlay = document.querySelector('[data-slot="dialog-overlay"]')!
+      fireEvent.pointerDown(overlay, { pointerType: 'mouse' })
+      fireEvent.pointerUp(overlay, { pointerType: 'mouse' })
+      fireEvent.click(overlay)
+    }],
   ])('fecha com %s e devolve o foco a quem abriu', async (_name, close) => {
     const onClose = vi.fn()
     const trigger = document.createElement('button')
@@ -28,9 +33,10 @@ describe('DetailsModal', () => {
         <p>Conteúdo</p>
       </DetailsModal>,
     )
+    await new Promise((resolve) => setTimeout(resolve, 20))
     close()
     await vi.waitFor(() => expect(onClose).toHaveBeenCalledTimes(1))
-    expect(document.activeElement).toBe(trigger)
+    await vi.waitFor(() => expect(document.activeElement).toBe(trigger))
     trigger.remove()
   })
 
@@ -42,7 +48,7 @@ describe('DetailsModal', () => {
       </DetailsModal>,
     )
     fireEvent.click(screen.getByRole('button', { name: 'Fechar' }))
-    fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }))
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
     await new Promise((resolve) => setTimeout(resolve, 250))
     expect(onClose).not.toHaveBeenCalled()
   })

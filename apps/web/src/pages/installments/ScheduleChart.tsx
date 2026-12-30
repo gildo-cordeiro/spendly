@@ -1,4 +1,4 @@
-import { cn } from '../../lib/cn'
+import { cn } from '../../lib/utils'
 import { formatBrl, formatCents } from '../../lib/money'
 import { formatReferenceMonth } from '../../lib/referenceMonth'
 import { shortMonthLabel } from './shortMonthLabel'
@@ -38,7 +38,7 @@ export function ScheduleChart({ months, selected, onSelect }: ScheduleChartProps
                   aria-hidden="true"
                   className={cn(
                     'chart-grow-y w-full rounded-t-lg transition-colors',
-                    active ? 'bg-primary' : 'bg-accent group-hover:bg-primary/70',
+                    active ? 'bg-primary' : 'bg-lilac group-hover:bg-primary/70',
                   )}
                   style={{ height: `${Math.max((month.totalCents / highest) * 160, 4)}px`, ['--i' as string]: index }}
                 />

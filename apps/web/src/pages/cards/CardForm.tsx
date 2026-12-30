@@ -1,8 +1,8 @@
 import type { Card, CardRequest } from '@spendly/api-client'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { ApiError, failureMessages } from '../../api/apiFailure'
-import { Alert, Button, Select, TextInput } from '../../components/ui'
-import { useModalBusy } from '../../components/ui/modalBusy'
+import { Alert, Button, Select, TextInput } from '../../components/app'
+import { useModalBusy } from '../../components/app/modalBusy'
 import { categoryColorOptions } from '../categories/categoryAppearance'
 import { cardBrandOptions, isCardBrand } from './cardLabels'
 

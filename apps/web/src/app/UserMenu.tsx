@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router'
 import { useAuthSession, useSessionState } from '../auth/authContext'
 import { loginPath } from '../auth/redirect'
 import { initials } from '../lib/initials'
-import { Button } from '../components/ui'
+import { Button } from '../components/app'
 
 export function UserMenu() {
   const session = useAuthSession()
@@ -38,7 +38,7 @@ export function UserMenu() {
   return (
     <div className="ml-auto flex min-w-0 items-center gap-2">
       <span
-        className="grid size-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-primary to-accent text-xs font-semibold text-primary-foreground shadow-sm ring-2 ring-card"
+        className="grid size-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-primary to-lilac text-xs font-semibold text-primary-foreground shadow-sm ring-2 ring-card"
         aria-hidden="true"
       >
         {initials(name)}

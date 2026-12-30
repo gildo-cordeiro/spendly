@@ -1,7 +1,8 @@
 import { useId } from 'react'
+import { Input } from '@/components/ui/input'
 import { formatCents, parseCents } from '../../lib/money'
 import { Field } from './Field'
-import { describedBy, fieldInputClass } from './fieldParts'
+import { describedBy } from './fieldParts'
 
 type MoneyInputProps = {
   label: string
@@ -22,10 +23,10 @@ export function MoneyInput({ label, valueCents, onChange, error, hint, disabled,
   const id = useId()
   return (
     <Field id={id} label={label} error={error} hint={hint} prefix="R$">
-      <input
+      <Input
         id={id}
         name={name}
-        className={fieldInputClass}
+        className="h-11 rounded-xl pl-9"
         inputMode="numeric"
         autoComplete="off"
         placeholder="0,00"

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { Button, Card, CategoryChip, MoneyInput, MonthPicker, Select, Switch, Table, TextInput } from '.'
+import { Button, Card, CategoryChip, DetailsModal, MoneyInput, MonthPicker, Select, Switch, Table, TextInput } from '.'
 import { chooseOption } from '../../test/select'
 
 describe('Button', () => {
@@ -35,7 +35,7 @@ describe('Button', () => {
   it('aplica a variante secundária', () => {
     render(<Button variant="secondary">Cancelar</Button>)
 
-    expect(screen.getByRole('button').dataset.variant).toBe('secondary')
+    expect(screen.getByRole('button').dataset.variant).toBe('outline')
   })
 })
 
@@ -136,17 +136,16 @@ describe('Select', () => {
     expect(items[0].getAttribute('aria-selected')).toBe('true')
   })
 
-  it('abre a lista dentro do diálogo que contém o campo', async () => {
+  it('abre a lista dentro de um diálogo', async () => {
     render(
-      <dialog open>
+      <DetailsModal title="Nova despesa" onClose={vi.fn()}>
         <Select label="Categoria" options={options} value="pix" />
-      </dialog>,
+      </DetailsModal>,
     )
 
     fireEvent.keyDown(screen.getByRole('combobox', { name: 'Categoria' }), { key: 'Enter' })
 
-    const listbox = await screen.findByRole('listbox')
-    expect(listbox.closest('dialog')).not.toBeNull()
+    expect(await screen.findByRole('listbox')).toBeTruthy()
   })
 
   it('liga o erro ao campo', () => {

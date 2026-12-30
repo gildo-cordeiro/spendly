@@ -287,7 +287,7 @@ describe('categorias', () => {
       .mockResolvedValue({ ...leisure, archived: true })
     renderPage(categoryGateway({ archiveCategory }))
     fireEvent.click(await screen.findByRole('button', { name: 'Editar Lazer' }))
-    const archive = screen.getByRole('button', { name: 'Arquivar Lazer' })
+    const archive = screen.getByRole('button', { name: 'Arquivar Lazer', hidden: true })
     fireEvent.click(archive)
     expect(await screen.findByText('Sem conexão.')).toBeTruthy()
     await waitFor(() => expect(document.activeElement).toBe(archive))

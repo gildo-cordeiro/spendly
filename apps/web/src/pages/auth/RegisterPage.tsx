@@ -5,7 +5,7 @@ import { ApiError, failureMessages } from '../../api/apiFailure'
 import { useAuthSession } from '../../auth/authContext'
 import type { RegistrationData } from '../../auth/authGateway'
 import { loginPath } from '../../auth/redirect'
-import { Alert, Button, Card, TextInput } from '../../components/ui'
+import { Alert, Button, Card, TextInput } from '../../components/app'
 import { useDocumentTitle } from './useDocumentTitle'
 
 type FieldName = keyof RegistrationData

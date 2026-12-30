@@ -1,6 +1,6 @@
 import { TriangleAlert } from 'lucide-react'
 import type { ApiFailure } from '../api/apiFailure'
-import { Button } from '../components/ui'
+import { Button } from '../components/app'
 
 export function ErrorMessage({ failure, onRetry }: { failure: ApiFailure; onRetry: () => void }) {
   return (

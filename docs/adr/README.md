@@ -102,3 +102,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0076](0076-secrets-da-api-no-secret-manager.md) | Secrets da API (senha do banco, JWT, Brevo, proxy) no Secret Manager, com fallback para o GitHub Secrets | Aceita |
 | [0077](0077-token-do-conector-so-vale-no-mcp.md) | Token do conector só vale no MCP; refresh preso ao cliente OAuth; limite por IP e limpeza do login OAuth | Aceita |
 | [0078](0078-aviso-de-fixa-repetida-na-importacao.md) | Aviso de despesa fixa repetida na importação do banco (app) | Aceita |
+| [0079](0079-componentes-oficiais-do-shadcn-na-web.md) | Web usa os componentes oficiais do shadcn/ui (instalados pelo CLI) e o Spendly os compõe | Aceita |

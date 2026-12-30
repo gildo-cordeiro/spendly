@@ -223,7 +223,7 @@ describe('planilha de despesas', () => {
     await chooseOption(within(form).getByLabelText('Forma de pagamento'), 'PIX')
 
     const paid = within(form).getByRole('switch', { name: /Já paguei/ })
-    expect((paid as HTMLInputElement).checked).toBe(true)
+    expect(paid.getAttribute('aria-checked')).toBe('true')
     fireEvent.click(paid)
     fireEvent.click(within(form).getByRole('button', { name: 'Salvar despesa' }))
     await waitFor(() => expect(gateway.createExpense).toHaveBeenCalledWith(expect.objectContaining({ paid: false })))

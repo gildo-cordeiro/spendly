@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { ApiError, failureMessages } from '../../api/apiFailure'
 import { useAuthSession } from '../../auth/authContext'
 import { useRedirectTarget } from '../../auth/redirect'
-import { Alert, Button, Card, TextInput } from '../../components/ui'
+import { Alert, Button, Card, TextInput } from '../../components/app'
 import { useDocumentTitle } from './useDocumentTitle'
 
 export function LoginPage() {

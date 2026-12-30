@@ -2,8 +2,8 @@ import type { Settlement, SettlementPayment, SettlementPerson } from '@spendly/a
 import { ArrowRight, HandCoins, Settings2, Trash2 } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { useReferenceMonth } from '../../app/useReferenceMonth'
-import { Alert, Button, Card, DetailsModal, Table } from '../../components/ui'
-import { cn } from '../../lib/cn'
+import { Alert, Button, Card, DetailsModal, Table } from '../../components/app'
+import { cn } from '../../lib/utils'
 import { formatDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
 import { formatReferenceMonth } from '../../lib/referenceMonth'
@@ -55,7 +55,7 @@ function Hero({ settlement }: { settlement: Settlement }) {
   return (
     <section
       aria-label="Saldo do mês"
-      className="relative overflow-hidden rounded-3xl bg-linear-to-br from-primary-strong via-primary to-accent p-7 text-primary-foreground shadow-float"
+      className="relative overflow-hidden rounded-3xl bg-linear-to-br from-primary-strong via-primary to-lilac p-7 text-primary-foreground shadow-float"
     >
       <div className="flex flex-wrap items-center justify-between gap-6">
         <div>

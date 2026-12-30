@@ -1,6 +1,6 @@
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
-import { cn } from '../../lib/cn'
+import { cn } from '../../lib/utils'
 import {
   type ReferenceMonth,
   addMonths,
@@ -173,7 +173,7 @@ export function MonthPicker({ value, onChange, min, max }: MonthPickerProps) {
                   className={cn(
                     'h-11 cursor-pointer rounded-xl text-sm font-medium transition-all duration-200 hover:bg-secondary active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent',
                     selected && 'bg-primary font-semibold text-primary-foreground shadow-md shadow-primary/25 hover:bg-primary-strong',
-                    !selected && candidate === today && 'ring-1 ring-accent ring-inset',
+                    !selected && candidate === today && 'ring-1 ring-lilac ring-inset',
                     focusRing,
                   )}
                   aria-label={formatReferenceMonth(candidate)}

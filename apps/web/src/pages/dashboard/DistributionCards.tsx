@@ -1,7 +1,7 @@
 import type { MonthlyPlan } from '@spendly/api-client'
 import { CreditCard } from 'lucide-react'
 import type { CSSProperties } from 'react'
-import { Card } from '../../components/ui'
+import { Card } from '../../components/app'
 import { formatBrl } from '../../lib/money'
 import { type ReferenceMonth } from '../../lib/referenceMonth'
 import { formatShare, shareWidth } from '../../lib/share'
@@ -38,7 +38,7 @@ export function PaymentMethodCard({ month }: { month: ReferenceMonth }) {
                 </span>
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                <div className="chart-grow-x h-full rounded-full bg-accent" style={{ width: shareWidth(share.shareBasisPoints) }} />
+                <div className="chart-grow-x h-full rounded-full bg-lilac" style={{ width: shareWidth(share.shareBasisPoints) }} />
               </div>
             </li>
           ))}

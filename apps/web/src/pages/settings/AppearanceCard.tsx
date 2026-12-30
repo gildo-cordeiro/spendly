@@ -1,7 +1,7 @@
 import { Monitor, Moon, Sun } from 'lucide-react'
 import { useState } from 'react'
-import { Card } from '../../components/ui'
-import { cn } from '../../lib/cn'
+import { Card } from '../../components/app'
+import { cn } from '../../lib/utils'
 import { readThemeChoice, saveThemeChoice, type ThemeChoice } from '../../theme/theme'
 
 const options = [

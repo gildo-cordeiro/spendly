@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { cn } from '../../lib/cn'
+import { cn } from '../../lib/utils'
 
 export type DonutSlice = { key: string; label: string; basisPoints: number; color: string; detail?: string }
 

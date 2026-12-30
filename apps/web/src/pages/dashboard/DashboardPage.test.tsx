@@ -449,7 +449,7 @@ describe('dashboard', () => {
     const comparison = await within(card).findByRole('region', { name: 'Comparação com o mês anterior' })
     expect(within(comparison).getByText('R$ 800,00')).toBeTruthy()
     fireEvent.click(within(card).getByRole('button', { name: /Consultar histórico mês a mês/ }))
-    expect(within(card).getByRole('table', { name: 'Histórico financeiro por mês' })).toBeTruthy()
+    expect(within(await screen.findByRole('dialog')).getByRole('table', { name: 'Histórico financeiro por mês' })).toBeTruthy()
 
     await chooseOption(within(card).getByLabelText('Período'), '12')
     await waitFor(() => expect(gateway.monthlyHistory).toHaveBeenLastCalledWith('2026-01', '2026-12'))
@@ -468,8 +468,9 @@ describe('dashboard', () => {
     expect(within(comparison).getByText('Retirado das metas')).toBeTruthy()
     expect(within(card).getByRole('img').getAttribute('aria-label')).not.toMatch(/setembro/i)
     fireEvent.click(within(card).getByRole('button', { name: /Consultar histórico mês a mês/ }))
-    expect(within(card).getByText('Setembro de 2026')).toBeTruthy()
-    expect(within(card).queryByText(/o filtro acima não se aplica/)).toBeNull()
+    const history = await screen.findByRole('dialog')
+    expect(within(history).getByText('Setembro de 2026')).toBeTruthy()
+    expect(within(history).queryByText(/o filtro acima não se aplica/)).toBeNull()
   })
 
   it('no histórico mês a mês marca guardado e retirado, o mês selecionado e os meses sem lançamento', async () => {
@@ -481,7 +482,7 @@ describe('dashboard', () => {
     renderPage(fakeExpensesGateway({ monthlyHistory: vi.fn(async () => points) }))
     const card = await screen.findByRole('region', { name: 'Receitas e despesas' })
     fireEvent.click(await within(card).findByRole('button', { name: /Consultar histórico mês a mês/ }))
-    const table = await within(card).findByRole('table', { name: 'Histórico financeiro por mês' })
+    const table = await within(await screen.findByRole('dialog')).findByRole('table', { name: 'Histórico financeiro por mês' })
     expect(within(table).getByText('Selecionado')).toBeTruthy()
     expect(within(table).getByText('guardado')).toBeTruthy()
     expect(within(table).getByText('retirado')).toBeTruthy()
@@ -494,9 +495,10 @@ describe('dashboard', () => {
     renderPage(fakeExpensesGateway({ monthlyHistory: vi.fn(async () => points) }))
     const card = await screen.findByRole('region', { name: 'Receitas e despesas' })
     fireEvent.click(await within(card).findByRole('button', { name: /Consultar histórico mês a mês/ }, { timeout: 2000 }))
-    await within(card).findByRole('table', { name: 'Histórico financeiro por mês' })
-    expect(within(card).queryByText('Receitas')).toBeNull()
-    expect(within(card).queryByText('Saldo')).toBeNull()
+    const history = within(await screen.findByRole('dialog'))
+    await history.findByRole('table', { name: 'Histórico financeiro por mês' })
+    expect(history.queryByText('Receitas')).toBeNull()
+    expect(history.queryByText('Saldo')).toBeNull()
   })
 
   const spendableSummary = summary({

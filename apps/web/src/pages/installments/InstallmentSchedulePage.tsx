@@ -1,8 +1,8 @@
 import type { InstallmentSchedule, ScheduleItem } from '@spendly/api-client'
 import { CalendarCheck2 } from 'lucide-react'
 import { useState } from 'react'
-import { Card, CategoryChip, Table, type TableColumn } from '../../components/ui'
-import { cn } from '../../lib/cn'
+import { Card, CategoryChip, Table, type TableColumn } from '../../components/app'
+import { cn } from '../../lib/utils'
 import { toIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
 import { addMonths, formatReferenceMonth } from '../../lib/referenceMonth'
@@ -144,7 +144,7 @@ function ScheduleContent({ data, selected, onSelect, tab, onTab, busy }: Content
               className={cn(
                 'min-w-40 cursor-pointer rounded-2xl border px-4 py-2.5 text-left outline-none transition-colors',
                 'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-                active ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card hover:border-accent',
+                active ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card hover:border-lilac',
               )}
             >
               <span className={cn('flex items-center gap-1.5 text-xs', !active && 'text-muted-foreground')}>
