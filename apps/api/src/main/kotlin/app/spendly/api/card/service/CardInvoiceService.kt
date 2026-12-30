@@ -4,6 +4,7 @@ import app.spendly.api.card.domain.InvoiceCalendar
 import app.spendly.api.card.repository.CardRepository
 import app.spendly.api.error.ApiException
 import app.spendly.api.error.ErrorCode
+import app.spendly.api.expense.repository.CardPurchase
 import app.spendly.api.expense.repository.ExpenseInstallmentRepository
 import app.spendly.api.notification.service.CoupleActivity
 import app.spendly.api.notification.service.CoupleActivityRecorder
@@ -35,6 +36,29 @@ class CardInvoiceService(
             )
         }
         return changed
+    }
+
+    @Transactional(readOnly = true)
+    fun detail(owner: Ownership, cardId: UUID, month: YearMonth, today: LocalDate): CardInvoiceDetail {
+        val card = cards.findOwned(cardId, owner) ?: throw ApiException(ErrorCode.NOT_FOUND)
+        val purchases = installments.findCardPurchasesDueBetween(owner, cardId, month.atDay(1), month.atEndOfMonth())
+        val closingMonth = if (card.dueDay > card.closingDay) month else month.minusMonths(1)
+        val closingDate = closingMonth.atDay(minOf(card.closingDay, closingMonth.lengthOfMonth()))
+        val paid = purchases.isNotEmpty() && purchases.all { it.paidAt != null }
+        val status = when {
+            paid -> InvoiceStatus.PAID
+            today.isBefore(closingDate) -> InvoiceStatus.OPEN
+            else -> InvoiceStatus.CLOSED
+        }
+        return CardInvoiceDetail(
+            cardId = cardId,
+            month = month,
+            closingDate = closingDate,
+            dueDate = month.atDay(minOf(card.dueDay, month.lengthOfMonth())),
+            amountCents = purchases.sumOf { it.amountCents },
+            status = status,
+            purchases = purchases,
+        )
     }
 
     @Transactional(readOnly = true)
@@ -70,4 +94,16 @@ data class CardInvoice(
     val dueDate: LocalDate,
     val amountCents: Long,
     val paid: Boolean,
+)
+
+enum class InvoiceStatus { OPEN, CLOSED, PAID }
+
+data class CardInvoiceDetail(
+    val cardId: UUID,
+    val month: YearMonth,
+    val closingDate: LocalDate,
+    val dueDate: LocalDate,
+    val amountCents: Long,
+    val status: InvoiceStatus,
+    val purchases: List<CardPurchase>,
 )

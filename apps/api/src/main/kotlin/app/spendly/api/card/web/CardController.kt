@@ -52,6 +52,20 @@ internal class CardController(
     fun listInvoices(@ActiveOwnership owner: Ownership): List<CardInvoiceSummaryResponse> =
         invoices.list(owner, LocalDate.now(UserTimeZone.zone)).map(CardInvoiceSummaryResponse::from)
 
+    @GetMapping(path = ["/{id}/invoices/{month}"], produces = [MediaType.APPLICATION_JSON_VALUE])
+    @Operation(
+        operationId = "getCardInvoice",
+        summary = "Devolve a fatura de um cartão em um mês, com as compras",
+        description = "A fatura é identificada pelo mês de vencimento (AAAA-MM) e vale para qualquer mês, " +
+            "também sem compras. Cada compra traz a parcela que cai nela. Cartão arquivado também responde.",
+    )
+    fun getInvoice(
+        @ActiveOwnership owner: Ownership,
+        @PathVariable id: UUID,
+        @PathVariable month: YearMonth,
+    ): CardInvoiceDetailResponse =
+        CardInvoiceDetailResponse.from(invoices.detail(owner, id, month, LocalDate.now(UserTimeZone.zone)))
+
     @PostMapping(produces = [MediaType.APPLICATION_JSON_VALUE])
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(

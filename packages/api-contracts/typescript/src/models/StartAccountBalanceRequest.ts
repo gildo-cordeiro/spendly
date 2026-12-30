@@ -26,7 +26,7 @@ export interface StartAccountBalanceRequest {
     /**
      * Receitas com data futura que já caíram e portanto já estão no saldo informado
      */
-    receivedIncomeIds: Set<string>;
+    receivedIncomeIds?: Set<string>;
 }
 
 /**
@@ -34,7 +34,6 @@ export interface StartAccountBalanceRequest {
  */
 export function instanceOfStartAccountBalanceRequest(value: object): value is StartAccountBalanceRequest {
     if (!('balanceCents' in value) || value['balanceCents'] === undefined) return false;
-    if (!('receivedIncomeIds' in value) || value['receivedIncomeIds'] === undefined) return false;
     return true;
 }
 
@@ -49,7 +48,7 @@ export function StartAccountBalanceRequestFromJSONTyped(json: any, ignoreDiscrim
     return {
         
         'balanceCents': json['balanceCents'],
-        'receivedIncomeIds': new Set(json['receivedIncomeIds']),
+        'receivedIncomeIds': json['receivedIncomeIds'] == null ? undefined : new Set(json['receivedIncomeIds']),
     };
 }
 
@@ -65,7 +64,7 @@ export function StartAccountBalanceRequestToJSONTyped(value?: StartAccountBalanc
     return {
         
         'balanceCents': value['balanceCents'],
-        'receivedIncomeIds': Array.from(value['receivedIncomeIds'] as Set<any>),
+        'receivedIncomeIds': value['receivedIncomeIds'] == null ? undefined : Array.from(value['receivedIncomeIds'] as Set<any>),
     };
 }
 

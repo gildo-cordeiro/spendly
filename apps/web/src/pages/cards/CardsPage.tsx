@@ -1,6 +1,7 @@
 import type { Card, CardInvoiceSummary, CardRequest } from '@spendly/api-client'
-import { Archive, ArchiveArrowUp, CreditCard, Pencil, Plus } from 'lucide-react'
+import { ArchiveArrowUp, ChevronRight, CreditCard, Plus } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { Alert, Button, Card as Panel, DetailsModal } from '../../components/app'
 import { toIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
@@ -13,8 +14,6 @@ import { PageHeader } from '../PageHeader'
 import { CardForm } from './CardForm'
 import { cardBrandLabels, cardLabel } from './cardLabels'
 
-type Editing = { mode: 'create' } | { mode: 'edit'; card: Card }
-
 const dueFormat = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' })
 const invoiceKey = (invoice: CardInvoiceSummary) => `${invoice.cardId}:${invoice.month}`
 
@@ -23,7 +22,7 @@ const collator = new Intl.Collator('pt-BR', { sensitivity: 'base' })
 export function CardsPage() {
   useDocumentTitle('Cartões')
   const gateway = useExpensesGateway()
-  const [editing, setEditing] = useState<Editing>()
+  const [creating, setCreating] = useState(false)
   const [notice, setNotice] = useState<string>()
   const [actionError, setActionError] = useState<string>()
   const [busyCard, setBusyCard] = useState<string>()
@@ -41,14 +40,9 @@ export function CardsPage() {
   }
 
   async function save(request: CardRequest) {
-    if (editing?.mode === 'edit') {
-      await gateway.updateCard(editing.card.id, request)
-      setNotice(`Cartão ${request.name} atualizado.`)
-    } else {
-      await gateway.createCard(request)
-      setNotice(`Cartão ${request.name} criado.`)
-    }
-    setEditing(undefined)
+    await gateway.createCard(request)
+    setNotice(`Cartão ${request.name} criado.`)
+    setCreating(false)
     setActionError(undefined)
     cards.reload()
   }
@@ -60,7 +54,6 @@ export function CardsPage() {
     try {
       if (archive) await gateway.archiveCard(card.id)
       else await gateway.unarchiveCard(card.id)
-      if (editing?.mode === 'edit' && editing.card.id === card.id) setEditing(undefined)
       setNotice(archive ? `Cartão ${card.name} arquivado. As compras dele continuam no histórico.` : `Cartão ${card.name} reativado.`)
       cards.reload()
     } catch (error) {
@@ -159,21 +152,24 @@ export function CardsPage() {
                 {cardBrandLabels[card.brand]} · fecha dia {card.closingDay} · vence dia {card.dueDay}
               </span>
             </span>
-            {!card.archived && (
+            {card.archived ? (
               <Button
                 variant="ghost"
-                aria-label={`Editar ${card.name}`}
-                icon={<Pencil aria-hidden="true" />}
-                onClick={() => setEditing({ mode: 'edit', card })}
+                aria-label={`Reativar ${card.name}`}
+                icon={<ArchiveArrowUp aria-hidden="true" />}
+                disabled={busyCard === card.id}
+                onClick={() => setArchived(card, false)}
               />
+            ) : (
+              <Link
+                to={`/cartoes/${card.id}/fatura`}
+                aria-label={`Ver faturas do ${card.name}`}
+                className="inline-flex items-center gap-1 text-sm font-medium text-primary"
+              >
+                Ver faturas
+                <ChevronRight className="size-4" aria-hidden="true" />
+              </Link>
             )}
-            <Button
-              variant="ghost"
-              aria-label={`${card.archived ? 'Reativar' : 'Arquivar'} ${card.name}`}
-              icon={card.archived ? <ArchiveArrowUp aria-hidden="true" /> : <Archive aria-hidden="true" />}
-              disabled={busyCard === card.id}
-              onClick={() => setArchived(card, !card.archived)}
-            />
             </div>
             {!card.archived &&
               (invoicesByCard.get(card.id) ?? []).map((invoice) =>
@@ -189,9 +185,9 @@ export function CardsPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Cartões"
-        description="Cadastre seus cartões de crédito para as parcelas caírem no vencimento da fatura."
+        description="Cadastre seus cartões de crédito para as parcelas caírem no vencimento da fatura. Abra um cartão para ver todas as faturas."
         actions={
-          <Button icon={<Plus aria-hidden="true" />} onClick={() => setEditing({ mode: 'create' })}>
+          <Button icon={<Plus aria-hidden="true" />} onClick={() => setCreating(true)}>
             Novo cartão
           </Button>
         }
@@ -204,18 +200,9 @@ export function CardsPage() {
         {actionError && <Alert tone="error">{actionError}</Alert>}
       </div>
 
-      {editing && (
-        <DetailsModal
-          title={editing.mode === 'edit' ? 'Editar cartão' : 'Novo cartão'}
-          subtitle={editing.mode === 'edit' ? editing.card.name : 'Fechamento e vencimento da fatura'}
-          onClose={() => setEditing(undefined)}
-        >
-          <CardForm
-            key={editing.mode === 'edit' ? editing.card.id : 'new'}
-            card={editing.mode === 'edit' ? editing.card : undefined}
-            onSubmit={save}
-            onCancel={() => setEditing(undefined)}
-          />
+      {creating && (
+        <DetailsModal title="Novo cartão" subtitle="Fechamento e vencimento da fatura" onClose={() => setCreating(false)}>
+          <CardForm key="new" onSubmit={save} onCancel={() => setCreating(false)} />
         </DetailsModal>
       )}
 

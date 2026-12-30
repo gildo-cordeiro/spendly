@@ -279,6 +279,61 @@ class CardTest(
     }
 
     @Test
+    fun `detalha a fatura do mes com as compras, fechamento e situacao`() {
+        val nubank = createCard(gildo, card("Nubank", closingDay = 25, dueDay = 5)).id()
+        createExpense(gildo, nubank, date = "2026-12-10", installmentCount = 2)
+        createExpense(gildo, nubank, date = "2026-12-12")
+        val owner = Ownership(gildo, null)
+        val january = YearMonth.parse("2027-01")
+
+        val open = invoices.detail(owner, nubank, january, LocalDate.parse("2026-12-20"))
+        assertThat(open.status.name).isEqualTo("OPEN")
+        assertThat(open.closingDate.toString()).isEqualTo("2026-12-25")
+        assertThat(open.dueDate.toString()).isEqualTo("2027-01-05")
+        assertThat(open.amountCents).isEqualTo(open.purchases.sumOf { it.amountCents })
+        assertThat(open.purchases.map { it.date.toString() }).containsExactly("2026-12-12", "2026-12-10")
+        assertThat(open.purchases.map { it.installmentNumber }).containsExactly(1, 1)
+
+        assertThat(invoices.detail(owner, nubank, january, LocalDate.parse("2026-12-25")).status.name)
+            .isEqualTo("CLOSED")
+
+        invoices.setPaid(owner, nubank, january, paid = true)
+        val paid = invoices.detail(owner, nubank, january, LocalDate.parse("2026-12-25"))
+        assertThat(paid.status.name).isEqualTo("PAID")
+        assertThat(paid.purchases.map { it.paidAt != null }).containsOnly(true)
+
+        val february = invoices.detail(owner, nubank, YearMonth.parse("2027-02"), LocalDate.parse("2026-12-25"))
+        assertThat(february.purchases.map { it.installmentNumber }).containsExactly(2)
+        assertThat(february.status.name).isEqualTo("OPEN")
+
+        val empty = invoices.detail(owner, nubank, YearMonth.parse("2027-08"), LocalDate.parse("2026-12-25"))
+        assertThat(empty.purchases).isEmpty()
+        assertThat(empty.amountCents).isZero()
+        assertThat(empty.status.name).isEqualTo("OPEN")
+    }
+
+    @Test
+    fun `fatura com vencimento antes do fechamento fecha no mes anterior`() {
+        val uniclass = createCard(gildo, card("Uniclass", closingDay = 22, dueDay = 5)).id()
+        val detail = invoices.detail(Ownership(gildo, null), uniclass, YearMonth.parse("2027-02"), LocalDate.parse("2026-12-30"))
+        assertThat(detail.closingDate.toString()).isEqualTo("2027-01-22")
+        assertThat(detail.dueDate.toString()).isEqualTo("2027-02-05")
+    }
+
+    @Test
+    fun `fatura de cartao de outro usuario e nao encontrada e a rota responde com as compras`() {
+        val nubank = createCard(gildo, card("Nubank")).id()
+        createExpense(gildo, nubank, date = "2026-12-10")
+        mvc.get("/v1/cards/$nubank/invoices/2027-01") { with(asUser(gildo)) }.andExpect {
+            status { isOk() }
+            jsonPath("$.status") { exists() }
+            jsonPath("$.purchases.length()") { value(1) }
+            jsonPath("$.purchases[0].paid") { value(false) }
+        }
+        mvc.get("/v1/cards/$nubank/invoices/2027-01") { with(asUser(other)) }.andExpect { status { isNotFound() } }
+    }
+
+    @Test
     fun `lista faturas em aberto ate o proximo vencimento e a paga recente`() {
         val nubank = createCard(gildo, card("Nubank", closingDay = 25, dueDay = 5)).id()
         createExpense(gildo, nubank, date = "2026-11-10")

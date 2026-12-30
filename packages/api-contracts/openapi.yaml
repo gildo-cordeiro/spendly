@@ -833,6 +833,54 @@ paths:
       summary: Arquiva o cartão
       tags:
       - cards
+  /v1/cards/{id}/invoices/{month}:
+    get:
+      description: "A fatura é identificada pelo mês de vencimento (AAAA-MM) e vale\
+        \ para qualquer mês, também sem compras. Cada compra traz a parcela que cai\
+        \ nela. Cartão arquivado também responde."
+      operationId: getCardInvoice
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: month
+        required: true
+        schema:
+          type: string
+          example: 2026-12
+          pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+      - in: query
+        name: profile
+        required: false
+        schema:
+          type: string
+          default: PERSONAL
+          description: "Perfil ativo: o pessoal do usuário ou o do casal (conta compartilhada)"
+          enum:
+          - PERSONAL
+          - COUPLE
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CardInvoiceDetail"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ApiProblem"
+          description: Erro em Problem Details (RFC 9457)
+      security:
+      - bearerAuth: []
+      summary: "Devolve a fatura de um cartão em um mês, com as compras"
+      tags:
+      - cards
   /v1/cards/{id}/invoices/{month}/pay:
     post:
       description: A fatura é identificada pelo mês de vencimento (AAAA-MM). Parcelas
@@ -3516,6 +3564,82 @@ components:
       - cardId
       - installmentCount
       - month
+    CardInvoiceDetail:
+      type: object
+      properties:
+        amountCents:
+          type: integer
+          format: int64
+          description: "Soma das parcelas da fatura, em centavos"
+        cardId:
+          type: string
+          format: uuid
+        closingDate:
+          type: string
+          format: date
+          description: Dia em que a fatura fecha; compras a partir dele entram na
+            fatura seguinte
+        dueDate:
+          type: string
+          format: date
+        month:
+          type: string
+          description: Mês de vencimento da fatura (AAAA-MM)
+          example: 2026-12
+        purchases:
+          type: array
+          description: "Compras da fatura, da mais recente para a mais antiga"
+          items:
+            $ref: "#/components/schemas/CardInvoicePurchase"
+        status:
+          type: string
+          description: "OPEN antes do fechamento, CLOSED depois dele, PAID quando\
+            \ todas as parcelas estão pagas"
+          enum:
+          - OPEN
+          - CLOSED
+          - PAID
+      required:
+      - amountCents
+      - cardId
+      - closingDate
+      - dueDate
+      - month
+      - purchases
+      - status
+    CardInvoicePurchase:
+      type: object
+      properties:
+        amountCents:
+          type: integer
+          format: int64
+          description: "Valor da parcela nesta fatura, em centavos"
+        date:
+          type: string
+          format: date
+          description: Data da compra
+        description:
+          type: string
+        expenseId:
+          type: string
+          format: uuid
+        installmentCount:
+          type: integer
+          format: int32
+        installmentNumber:
+          type: integer
+          format: int32
+          description: Número da parcela que cai nesta fatura
+        paid:
+          type: boolean
+      required:
+      - amountCents
+      - date
+      - description
+      - expenseId
+      - installmentCount
+      - installmentNumber
+      - paid
     CardInvoiceSummary:
       type: object
       properties:

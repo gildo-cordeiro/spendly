@@ -8,6 +8,7 @@ import '../../core/expenses/expense_repository.dart';
 import '../../core/format/money_format.dart';
 import '../expenses/expense_labels.dart';
 import 'card_form_page.dart';
+import 'card_invoice_page.dart';
 import 'card_labels.dart';
 import 'cards_cubit.dart';
 
@@ -237,7 +238,9 @@ class CardsView extends StatelessWidget {
         children: [
           InkWell(
             borderRadius: BorderRadius.circular(SpendlySpacing.radiusSm),
-            onTap: card.archived ? null : () => _openForm(context, card),
+            onTap: card.archived
+                ? null
+                : () => CardInvoicePage.open(context, card),
             child: Row(
               children: [
                 Container(
@@ -266,18 +269,15 @@ class CardsView extends StatelessWidget {
                     ],
                   ),
                 ),
-                IconButton(
-                  tooltip: card.archived
-                      ? 'Reativar ${card.name}'
-                      : 'Arquivar ${card.name}',
-                  icon: Icon(
-                    card.archived
-                        ? Icons.unarchive_outlined
-                        : Icons.archive_outlined,
-                  ),
-                  onPressed: () =>
-                      _setArchived(context, card, archived: !card.archived),
-                ),
+                if (card.archived)
+                  IconButton(
+                    tooltip: 'Reativar ${card.name}',
+                    icon: const Icon(Icons.unarchive_outlined),
+                    onPressed: () =>
+                        _setArchived(context, card, archived: false),
+                  )
+                else
+                  Icon(Icons.chevron_right, color: palette.textSecondary),
               ],
             ),
           ),
@@ -328,7 +328,7 @@ class CardsView extends StatelessWidget {
             children: [
               Text(
                 'Cadastre seus cartões de crédito para as parcelas caírem no '
-                'vencimento da fatura.',
+                'vencimento da fatura. Toque em um cartão para ver as faturas.',
                 style: Theme.of(context).textTheme.bodyMedium
                     ?.copyWith(color: context.palette.textSecondary),
               ),

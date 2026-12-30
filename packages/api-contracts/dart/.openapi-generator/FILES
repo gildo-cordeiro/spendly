@@ -12,6 +12,8 @@ doc/BudgetGroupShare.md
 doc/BudgetStatus.md
 doc/Card.md
 doc/CardInvoice.md
+doc/CardInvoiceDetail.md
+doc/CardInvoicePurchase.md
 doc/CardInvoiceSummary.md
 doc/CardRequest.md
 doc/CardsApi.md
@@ -159,6 +161,8 @@ lib/src/model/budget_group_share.dart
 lib/src/model/budget_status.dart
 lib/src/model/card.dart
 lib/src/model/card_invoice.dart
+lib/src/model/card_invoice_detail.dart
+lib/src/model/card_invoice_purchase.dart
 lib/src/model/card_invoice_summary.dart
 lib/src/model/card_request.dart
 lib/src/model/category.dart

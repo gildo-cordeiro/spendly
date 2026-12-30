@@ -12,6 +12,7 @@
 import * as runtime from '../runtime';
 import { type Card } from '../models/Card';
 import { type CardInvoice } from '../models/CardInvoice';
+import { type CardInvoiceDetail } from '../models/CardInvoiceDetail';
 import { type CardInvoiceSummary } from '../models/CardInvoiceSummary';
 import { type CardRequest } from '../models/CardRequest';
 export interface ArchiveCardRequest {
@@ -43,6 +44,20 @@ export interface GetCardRequest {
      *
      */
     profile?: GetCardProfileEnum;
+}
+export interface GetCardInvoiceRequest {
+    /**
+     *
+     */
+    id: string;
+    /**
+     *
+     */
+    month: string;
+    /**
+     *
+     */
+    profile?: GetCardInvoiceProfileEnum;
 }
 export interface ListCardInvoicesRequest {
     /**
@@ -157,6 +172,20 @@ export declare class CardsApi extends runtime.BaseAPI {
      */
     getCard(requestParameters: GetCardRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Card>;
     /**
+     * Creates request options for getCardInvoice without sending the request
+     */
+    getCardInvoiceRequestOpts(requestParameters: GetCardInvoiceRequest): Promise<runtime.RequestOpts>;
+    /**
+     * A fatura é identificada pelo mês de vencimento (AAAA-MM) e vale para qualquer mês, também sem compras. Cada compra traz a parcela que cai nela. Cartão arquivado também responde.
+     * Devolve a fatura de um cartão em um mês, com as compras
+     */
+    getCardInvoiceRaw(requestParameters: GetCardInvoiceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CardInvoiceDetail>>;
+    /**
+     * A fatura é identificada pelo mês de vencimento (AAAA-MM) e vale para qualquer mês, também sem compras. Cada compra traz a parcela que cai nela. Cartão arquivado também responde.
+     * Devolve a fatura de um cartão em um mês, com as compras
+     */
+    getCardInvoice(requestParameters: GetCardInvoiceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CardInvoiceDetail>;
+    /**
      * Creates request options for listCardInvoices without sending the request
      */
     listCardInvoicesRequestOpts(requestParameters: ListCardInvoicesRequest): Promise<runtime.RequestOpts>;
@@ -261,6 +290,14 @@ export declare const GetCardProfileEnum: {
     readonly Couple: "COUPLE";
 };
 export type GetCardProfileEnum = typeof GetCardProfileEnum[keyof typeof GetCardProfileEnum];
+/**
+ * @export
+ */
+export declare const GetCardInvoiceProfileEnum: {
+    readonly Personal: "PERSONAL";
+    readonly Couple: "COUPLE";
+};
+export type GetCardInvoiceProfileEnum = typeof GetCardInvoiceProfileEnum[keyof typeof GetCardInvoiceProfileEnum];
 /**
  * @export
  */

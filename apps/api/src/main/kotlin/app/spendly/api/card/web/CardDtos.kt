@@ -4,6 +4,9 @@ import app.spendly.api.card.domain.Card
 import app.spendly.api.card.domain.CardBrand
 import app.spendly.api.card.domain.CardDetails
 import app.spendly.api.card.service.CardInvoice
+import app.spendly.api.card.service.CardInvoiceDetail
+import app.spendly.api.card.service.InvoiceStatus
+import app.spendly.api.expense.repository.CardPurchase
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
@@ -89,5 +92,59 @@ data class CardInvoiceSummaryResponse(
     companion object {
         fun from(invoice: CardInvoice) =
             CardInvoiceSummaryResponse(invoice.cardId, invoice.month, invoice.dueDate, invoice.amountCents, invoice.paid)
+    }
+}
+
+@Schema(name = "CardInvoicePurchase")
+data class CardInvoicePurchaseResponse(
+    val expenseId: UUID,
+    val description: String,
+    @field:Schema(description = "Data da compra")
+    val date: LocalDate,
+    @field:Schema(description = "Número da parcela que cai nesta fatura")
+    val installmentNumber: Int,
+    val installmentCount: Int,
+    @field:Schema(description = "Valor da parcela nesta fatura, em centavos")
+    val amountCents: Long,
+    val paid: Boolean,
+) {
+    companion object {
+        fun from(purchase: CardPurchase) = CardInvoicePurchaseResponse(
+            purchase.expenseId,
+            purchase.description,
+            purchase.date,
+            purchase.installmentNumber,
+            purchase.installmentCount,
+            purchase.amountCents,
+            purchase.paidAt != null,
+        )
+    }
+}
+
+@Schema(name = "CardInvoiceDetail")
+data class CardInvoiceDetailResponse(
+    val cardId: UUID,
+    @field:Schema(type = "string", example = "2026-12", description = "Mês de vencimento da fatura (AAAA-MM)")
+    val month: YearMonth,
+    @field:Schema(description = "Dia em que a fatura fecha; compras a partir dele entram na fatura seguinte")
+    val closingDate: LocalDate,
+    val dueDate: LocalDate,
+    @field:Schema(description = "Soma das parcelas da fatura, em centavos")
+    val amountCents: Long,
+    @field:Schema(description = "OPEN antes do fechamento, CLOSED depois dele, PAID quando todas as parcelas estão pagas")
+    val status: InvoiceStatus,
+    @field:Schema(description = "Compras da fatura, da mais recente para a mais antiga")
+    val purchases: List<CardInvoicePurchaseResponse>,
+) {
+    companion object {
+        fun from(invoice: CardInvoiceDetail) = CardInvoiceDetailResponse(
+            invoice.cardId,
+            invoice.month,
+            invoice.closingDate,
+            invoice.dueDate,
+            invoice.amountCents,
+            invoice.status,
+            invoice.purchases.map(CardInvoicePurchaseResponse::from),
+        )
     }
 }

@@ -12,6 +12,7 @@ Method | HTTP request | Description
 [**archiveCard**](CardsApi.md#archivecard) | **POST** /v1/cards/{id}/archive | Arquiva o cartão
 [**createCard**](CardsApi.md#createcard) | **POST** /v1/cards | Cadastra um cartão
 [**getCard**](CardsApi.md#getcard) | **GET** /v1/cards/{id} | Devolve um cartão do perfil ativo
+[**getCardInvoice**](CardsApi.md#getcardinvoice) | **GET** /v1/cards/{id}/invoices/{month} | Devolve a fatura de um cartão em um mês, com as compras
 [**listCardInvoices**](CardsApi.md#listcardinvoices) | **GET** /v1/cards/invoices | Lista as faturas dos cartões ativos do perfil ativo
 [**listCards**](CardsApi.md#listcards) | **GET** /v1/cards | Lista os cartões do perfil ativo, em ordem alfabética
 [**payCardInvoice**](CardsApi.md#paycardinvoice) | **POST** /v1/cards/{id}/invoices/{month}/pay | Marca como pagas as parcelas do cartão que vencem no mês da fatura
@@ -141,6 +142,53 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**Card**](Card.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json, application/problem+json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **getCardInvoice**
+> CardInvoiceDetail getCardInvoice(id, month, profile)
+
+Devolve a fatura de um cartão em um mês, com as compras
+
+A fatura é identificada pelo mês de vencimento (AAAA-MM) e vale para qualquer mês, também sem compras. Cada compra traz a parcela que cai nela. Cartão arquivado também responde.
+
+### Example
+```dart
+import 'package:spendly_api/api.dart';
+
+final api = SpendlyApi().getCardsApi();
+final String id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final String month = 2026-12; // String | 
+final String profile = profile_example; // String | 
+
+try {
+    final response = api.getCardInvoice(id, month, profile);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling CardsApi->getCardInvoice: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  | 
+ **month** | **String**|  | 
+ **profile** | **String**|  | [optional] [default to 'PERSONAL']
+
+### Return type
+
+[**CardInvoiceDetail**](CardInvoiceDetail.md)
 
 ### Authorization
 

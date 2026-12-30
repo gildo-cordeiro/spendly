@@ -65,21 +65,19 @@ void main() {
     expect(find.text('Inter'), findsNothing);
   });
 
-  testWidgets('arquiva um cartão e avisa', (tester) async {
+  testWidgets('reativa um cartão arquivado e avisa', (tester) async {
     api.on(
-      'POST /v1/cards/$nubankId/archive',
-      (_) => (200, cardJson(archived: true)),
+      'POST /v1/cards/d0000000-0000-4000-8000-000000000002/unarchive',
+      (_) => (200, cardJson(name: 'Inter', archived: false)),
     );
     await pumpPage(tester);
 
-    await tester.tap(find.byTooltip('Arquivar Nubank'));
+    await tester.tap(find.text('Arquivados (1)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Reativar Inter'));
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('Cartão arquivado. As compras dele continuam no histórico.'),
-      findsOneWidget,
-    );
-    expect(api.requestsTo('POST /v1/cards/$nubankId/archive'), hasLength(1));
+    expect(find.text('Cartão reativado.'), findsOneWidget);
   });
 
   testWidgets('mostra a fatura em aberto e marca como paga após confirmar', (

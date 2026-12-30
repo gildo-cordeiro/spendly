@@ -17,6 +17,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(Card.serializer)
       ..add(CardBrandEnum.serializer)
       ..add(CardInvoice.serializer)
+      ..add(CardInvoiceDetail.serializer)
+      ..add(CardInvoiceDetailStatusEnum.serializer)
+      ..add(CardInvoicePurchase.serializer)
       ..add(CardInvoiceSummary.serializer)
       ..add(CardRequest.serializer)
       ..add(CardRequestBrandEnum.serializer)
@@ -165,6 +168,10 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(SchedulePurchase)]),
           () => ListBuilder<SchedulePurchase>())
+      ..addBuilderFactory(
+          const FullType(
+              BuiltList, const [const FullType(CardInvoicePurchase)]),
+          () => ListBuilder<CardInvoicePurchase>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(CategoryChange)]),
           () => ListBuilder<CategoryChange>())
