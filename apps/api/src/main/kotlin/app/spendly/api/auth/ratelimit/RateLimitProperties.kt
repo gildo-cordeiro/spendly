@@ -12,5 +12,9 @@ data class RateLimitProperties(
     @DefaultValue("1h") val registerWindow: Duration,
     @DefaultValue("5") val emailLimit: Int,
     @DefaultValue("1h") val emailWindow: Duration,
+    @DefaultValue("10") val oauthRegisterLimit: Int,
+    @DefaultValue("1h") val oauthRegisterWindow: Duration,
+    @DefaultValue("600") val oauthTokenLimit: Int,
+    @DefaultValue("15m") val oauthTokenWindow: Duration,
     val proxySecret: String? = null,
 )

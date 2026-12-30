@@ -39,6 +39,11 @@ Ficam **de fora, por segurança**: senha, sessões e vínculo da conta do casal.
 As ferramentas de lançar recusam compra igual a uma já lançada (mesma descrição, valor, data e pagamento) até o usuário
 confirmar (`confirmDuplicates`). O login erra 5 vezes e bloqueia o e-mail por 15 minutos ([ADR 0048](adr/0048-limite-de-tentativas-de-login-no-banco.md)).
 
+O token do conector tem o escopo `mcp`: ele só abre o `/mcp` (qualquer outra rota da API o recusa) e o `/mcp` só aceita
+token com esse escopo; o refresh do conector só vale para o cliente OAuth que o recebeu. Duas chamadas iguais ao mesmo
+tempo não lançam a mesma compra duas vezes. O `/oauth/register`, o `/oauth/token` e a senha em `/oauth/authorize` têm
+limite por IP, e a limpeza semanal apaga códigos vencidos e clientes OAuth sem uso há 30 dias ([ADR 0077](adr/0077-token-do-conector-so-vale-no-mcp.md)).
+
 ## Configuração
 
 | Variável | Para quê |

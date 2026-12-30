@@ -89,12 +89,13 @@ class AuthenticationService internal constructor(
     }
 
     @Transactional(noRollbackFor = [ApiException::class])
-    fun refresh(rawToken: String): AuthResult {
+    fun refresh(rawToken: String, oauthClientId: UUID? = null): AuthResult {
         val tokenHash = OpaqueTokens.hash(rawToken)
         val sessionId = refreshTokens.findSessionIdByTokenHash(tokenHash) ?: throw invalidRefresh()
         val session = sessions.findByIdForUpdate(sessionId) ?: throw invalidRefresh()
         val token = refreshTokens.findByTokenHash(tokenHash) ?: throw invalidRefresh()
         val now = Instant.now()
+        if (session.oauthClientId != oauthClientId) throw invalidRefresh()
         if (session.isRevoked || token.isExpired(now)) {
             throw invalidRefresh()
         }
@@ -134,7 +135,7 @@ class AuthenticationService internal constructor(
         val refresh = OpaqueTokens.generate()
         val refreshExpiresAt = now.plus(properties.refreshTokenTtl)
         refreshTokens.save(RefreshToken(session.id, OpaqueTokens.hash(refresh), now, refreshExpiresAt))
-        val access = accessTokens.issue(user.id, session.id, now)
+        val access = accessTokens.issue(user.id, session.id, now, connector = session.oauthClientId != null)
         return AuthResult(user, access.value, access.expiresAt, refresh, refreshExpiresAt)
     }
 

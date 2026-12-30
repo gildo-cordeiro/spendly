@@ -134,10 +134,10 @@ internal class OAuthService(
 
     @Transactional
     fun refresh(clientId: String?, refreshToken: String?): OAuthTokens {
-        clientId?.let(::parseId)?.let(clients::findByIdOrNull)
+        val client = clientId?.let(::parseId)?.let(clients::findByIdOrNull)
             ?: throw OAuthException("invalid_client", "Aplicativo não registrado.", 401)
         val result = try {
-            authentication.refresh(refreshToken.orEmpty())
+            authentication.refresh(refreshToken.orEmpty(), client.id)
         } catch (_: ApiException) {
             throw OAuthException("invalid_grant", "Refresh token inválido, expirado ou revogado.")
         }

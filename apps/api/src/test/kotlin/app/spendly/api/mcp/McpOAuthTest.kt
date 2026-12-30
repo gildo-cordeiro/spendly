@@ -106,6 +106,64 @@ class McpOAuthTest(
     }
 
     @Test
+    fun `token do conector so vale no MCP e token do app nao abre o MCP`() {
+        val clientId = registerClient()
+        val tokens = token("grant_type=authorization_code&client_id=$clientId&code=${authorize(clientId)}&redirect_uri=$REDIRECT&code_verifier=$VERIFIER")
+        val connectorAccess = tokens["access_token"].asString()
+
+        mvc.get("/v1/account") { header("Authorization", "Bearer $connectorAccess") }.andExpect { status { isForbidden() } }
+        mvc.get("/v1/auth/sessions") { header("Authorization", "Bearer $connectorAccess") }.andExpect { status { isForbidden() } }
+
+        val login = json.readTree(
+            mvc.post("/v1/auth/login") {
+                contentType = MediaType.APPLICATION_JSON
+                content = """{"email":"gildo@example.com","password":"senha-forte-123"}"""
+            }.andExpect { status { isOk() } }.andReturn().response.contentAsString,
+        )
+        val appAccess = login["accessToken"].asString()
+        mvc.get("/v1/account") { header("Authorization", "Bearer $appAccess") }.andExpect { status { isOk() } }
+        mvc.post("/mcp") {
+            header("Authorization", "Bearer $appAccess")
+            contentType = MediaType.APPLICATION_JSON
+            content = "{}"
+        }.andExpect {
+            status { isUnauthorized() }
+            header { string("WWW-Authenticate", org.hamcrest.Matchers.containsString("invalid_token")) }
+        }
+    }
+
+    @Test
+    fun `refresh do conector fica preso ao cliente e nao vale na rota do app`() {
+        val clientId = registerClient()
+        val otherClient = registerClient()
+        val tokens = token("grant_type=authorization_code&client_id=$clientId&code=${authorize(clientId)}&redirect_uri=$REDIRECT&code_verifier=$VERIFIER")
+        val refresh = tokens["refresh_token"].asString()
+
+        mvc.post("/oauth/token") {
+            contentType = MediaType.APPLICATION_FORM_URLENCODED
+            content = "grant_type=refresh_token&client_id=$otherClient&refresh_token=$refresh"
+        }.andExpect { status { isBadRequest() }; jsonPath("$.error") { value("invalid_grant") } }
+
+        mvc.post("/v1/auth/refresh") {
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"refreshToken":"$refresh"}"""
+        }.andExpect { status { isUnauthorized() } }
+
+        token("grant_type=refresh_token&client_id=$clientId&refresh_token=$refresh")
+
+        val login = json.readTree(
+            mvc.post("/v1/auth/login") {
+                contentType = MediaType.APPLICATION_JSON
+                content = """{"email":"gildo@example.com","password":"senha-forte-123"}"""
+            }.andReturn().response.contentAsString,
+        )
+        mvc.post("/oauth/token") {
+            contentType = MediaType.APPLICATION_FORM_URLENCODED
+            content = "grant_type=refresh_token&client_id=$clientId&refresh_token=${login["refreshToken"].asString()}"
+        }.andExpect { status { isBadRequest() }; jsonPath("$.error") { value("invalid_grant") } }
+    }
+
+    @Test
     fun `codigo so vale uma vez e exige o verifier certo`() {
         val clientId = registerClient()
         val wrong = authorize(clientId)
