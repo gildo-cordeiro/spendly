@@ -29,6 +29,7 @@ import jakarta.validation.Validator
 import java.time.LocalDate
 import org.springframework.ai.mcp.annotation.McpTool
 import org.springframework.ai.mcp.annotation.McpToolParam
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 
@@ -50,6 +51,7 @@ internal class SpendlyMcpTools(
     private val summaries: MonthlySummaryService,
     private val generation: FixedGeneration,
     private val validator: Validator,
+    private val jdbc: JdbcTemplate,
 ) {
 
     @McpTool(
@@ -110,6 +112,7 @@ internal class SpendlyMcpTools(
     ): ExpenseResponse {
         val owner = ownership.resolve(profile)
         val details = expense.toValidRequest(validator).toDetails()
+        serializeLaunches(owner)
         if (confirmDuplicates != true) rejectDuplicates(owner, listOf(details))
         return responses.of(expenses.create(owner, details))
     }
@@ -134,6 +137,7 @@ internal class SpendlyMcpTools(
             runCatching { item.toValidRequest(validator).toDetails() }
                 .getOrElse { throw IllegalArgumentException("Despesa ${index + 1}: ${it.message}", it) }
         }
+        serializeLaunches(owner)
         if (confirmDuplicates != true) rejectDuplicates(owner, details)
         return responses.of(details.map { expenses.create(owner, it) })
     }
@@ -237,6 +241,15 @@ internal class SpendlyMcpTools(
         val reference = parseMonth(month)
         generation.ensureGenerated(owner, reference)
         return MonthlySummaryResponse.from(summaries.summarize(owner, reference))
+    }
+
+    /** Duas chamadas iguais ao mesmo tempo esperam uma pela outra, e a segunda enxerga o lançamento da primeira. */
+    private fun serializeLaunches(owner: Ownership) {
+        jdbc.queryForList(
+            "select pg_advisory_xact_lock(hashtextextended(?, 0))::text",
+            String::class.java,
+            "expense-launch:${owner.sharedAccountId ?: owner.userId}",
+        )
     }
 
     private fun rejectDuplicates(owner: Ownership, details: List<ExpenseDetails>) {

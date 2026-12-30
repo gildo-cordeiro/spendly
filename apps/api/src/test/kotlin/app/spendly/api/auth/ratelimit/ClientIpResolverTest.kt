@@ -8,7 +8,10 @@ import org.springframework.mock.web.MockHttpServletRequest
 class ClientIpResolverTest {
 
     private fun resolver(secret: String? = null) =
-        ClientIpResolver(RateLimitProperties(20, Duration.ofMinutes(15), 5, Duration.ofHours(1), 5, Duration.ofHours(1), secret))
+        ClientIpResolver(RateLimitProperties(
+            20, Duration.ofMinutes(15), 5, Duration.ofHours(1), 5, Duration.ofHours(1),
+            10, Duration.ofHours(1), 600, Duration.ofMinutes(15), secret,
+        ))
 
     private fun request(vararg headers: Pair<String, String>) = MockHttpServletRequest().apply {
         remoteAddr = "10.0.0.1"

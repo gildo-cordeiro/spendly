@@ -12,6 +12,8 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
 internal class RateLimitConfig(private val interceptor: AuthRateLimitInterceptor) : WebMvcConfigurer {
 
     override fun addInterceptors(registry: InterceptorRegistry) {
-        registry.addInterceptor(interceptor).addPathPatterns("/v1/auth/**").excludePathPatterns("/v1/auth/sessions/**")
+        registry.addInterceptor(interceptor)
+            .addPathPatterns("/v1/auth/**", "/oauth/register", "/oauth/authorize", "/oauth/token")
+            .excludePathPatterns("/v1/auth/sessions/**")
     }
 }

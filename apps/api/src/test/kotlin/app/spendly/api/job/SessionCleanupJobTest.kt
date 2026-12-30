@@ -38,6 +38,8 @@ class SessionCleanupJobTest(
         jdbc.update("delete from login_attempts")
         jdbc.update("delete from refresh_tokens")
         jdbc.update("delete from auth_sessions")
+        jdbc.update("delete from oauth_authorization_codes")
+        jdbc.update("delete from oauth_clients")
         jdbc.update("delete from users where email = 'cleanup@example.com'")
     }
 
@@ -76,6 +78,47 @@ class SessionCleanupJobTest(
 
         assertThat(result.loginAttempts).isEqualTo(1)
         assertThat(jdbc.queryForList("select email from login_attempts", String::class.java)).containsExactly("bloqueado@example.com")
+    }
+
+    @Test
+    fun `apaga codigo OAuth vencido e cliente sem sessao, e preserva o que ainda e usado`() {
+        val used = oauthClient(createdDaysAgo = 10)
+        val liveSession = session(createdDaysAgo = 10)
+        jdbc.update("update auth_sessions set oauth_client_id = ? where id = ?", used, liveSession)
+        token(liveSession, expiresInDays = 20)
+        val abandoned = oauthClient(createdDaysAgo = 40)
+        val fresh = oauthClient(createdDaysAgo = 10)
+        val withRecentCode = oauthClient(createdDaysAgo = 10)
+        oauthCode(withRecentCode, expiresInMinutes = 1)
+        val withOldCode = oauthClient(createdDaysAgo = 40)
+        oauthCode(withOldCode, expiresInMinutes = -3 * 24 * 60)
+
+        val result = job.run()
+
+        assertThat(result.oauthCodes).isEqualTo(1)
+        assertThat(result.oauthClients).isEqualTo(2)
+        assertThat(jdbc.queryForList("select id from oauth_clients", UUID::class.java))
+            .containsExactlyInAnyOrder(used, fresh, withRecentCode)
+        assertThat(abandoned).isNotIn(jdbc.queryForList("select id from oauth_clients", UUID::class.java))
+    }
+
+    private fun oauthClient(createdDaysAgo: Long): UUID {
+        val id = UUID.randomUUID()
+        val created = Timestamp.from(Instant.now().minus(createdDaysAgo, ChronoUnit.DAYS).minusSeconds(60))
+        jdbc.update(
+            "insert into oauth_clients (id, name, redirect_uris, created_at) values (?, 'Claude', array['https://claude.ai/cb'], ?)",
+            id, created,
+        )
+        return id
+    }
+
+    private fun oauthCode(clientId: UUID, expiresInMinutes: Long) {
+        jdbc.update(
+            "insert into oauth_authorization_codes (id, code_hash, client_id, user_id, redirect_uri, code_challenge, expires_at, created_at) " +
+                "values (?, ?, ?, ?, 'https://claude.ai/cb', 'c', ?, now())",
+            UUID.randomUUID(), UUID.randomUUID().toString().replace("-", ""), clientId, userId,
+            Timestamp.from(Instant.now().plus(expiresInMinutes, ChronoUnit.MINUTES)),
+        )
     }
 
     private fun session(createdDaysAgo: Long, revoked: Boolean = false): UUID {

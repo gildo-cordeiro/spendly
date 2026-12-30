@@ -100,3 +100,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0074](0074-backup-diario-do-banco-criptografado.md) | Backup diário do banco no GitHub Actions, criptografado com age, retenção de 30 dias | Aceita |
 | [0075](0075-limite-de-tentativas-por-ip-e-limpeza-de-sessoes.md) | Limite de tentativas por IP em login, cadastro e e-mails; limpeza semanal de sessões vencidas | Aceita |
 | [0076](0076-secrets-da-api-no-secret-manager.md) | Secrets da API (senha do banco, JWT, Brevo, proxy) no Secret Manager, com fallback para o GitHub Secrets | Aceita |
+| [0077](0077-token-do-conector-so-vale-no-mcp.md) | Token do conector só vale no MCP; refresh preso ao cliente OAuth; limite por IP e limpeza do login OAuth | Aceita |

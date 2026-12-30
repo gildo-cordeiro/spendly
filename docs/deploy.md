@@ -13,7 +13,7 @@ workflow manualmente (**Actions → Run workflow**) na `main`. Depois de cadastr
 | `supabase-keepalive.yml` | agenda (a cada 3 dias) ou manual | — | `GET /health` da API |
 | `backup-banco.yml` | agenda (diária) ou manual | — | Backup criptografado do banco como artifact por 30 dias (ver [backup.md](backup.md)) |
 | `reserve-yield.yml` | agenda (dias 3 a 10, 09:30 em Fortaleza) ou manual | — | `POST /internal/jobs/reserve-yield` da API, que lança o rendimento do mês anterior nas reservas. Sem segredo: a API valida o token OIDC que o GitHub Actions emite para este workflow na `main` |
-| `cleanup-sessions.yml` | agenda (domingo, 04:00 em Fortaleza) ou manual | — | `POST /internal/jobs/cleanup-sessions` da API, que apaga refresh tokens vencidos há mais de 7 dias, as sessões que ficaram sem token e contadores de login antigos. Sem segredo: mesmo token OIDC do `reserve-yield.yml`, mas a API só aceita o workflow certo para cada tarefa |
+| `cleanup-sessions.yml` | agenda (domingo, 04:00 em Fortaleza) ou manual | — | `POST /internal/jobs/cleanup-sessions` da API, que apaga refresh tokens vencidos há mais de 7 dias, as sessões que ficaram sem token, contadores de login antigos, códigos de autorização do conector vencidos e clientes OAuth sem uso há 30 dias. Sem segredo: mesmo token OIDC do `reserve-yield.yml`, mas a API só aceita o workflow certo para cada tarefa |
 
 O build da imagem da API usa Buildx com cache de camadas no GitHub Actions (gratuito), então as
 dependências do Gradle só são baixadas de novo quando os arquivos de build mudam. Se o download

@@ -331,7 +331,7 @@ class McpToolsTest(
 
     private fun rpc(method: String, params: String, user: UUID = gildo): JsonNode {
         val body = mvc.post("/mcp") {
-            with(jwt().jwt { it.subject(user.toString()) })
+            with(jwt().jwt { it.subject(user.toString()).claim("scope", "mcp") })
             contentType = MediaType.APPLICATION_JSON
             headers { set("Accept", "application/json, text/event-stream") }
             content = """{"jsonrpc":"2.0","id":1,"method":"$method","params":$params}"""
