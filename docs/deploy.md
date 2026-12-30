@@ -151,6 +151,39 @@ trocar um valor, adicione uma **Nova versão** (a API usa `latest`; publique de 
 **destrua** a versão antiga: desabilitada ainda conta como ativa. Os acessos acontecem quando uma instância sobe, bem
 abaixo do limite.
 
+## Checklist de release
+
+Produção: API no Cloud Run, web no Cloudflare Pages e APK como artefato do workflow. Cada app publica sozinho no merge
+na `main` quando a sua pasta muda; o checklist serve para a primeira publicação, para mudanças de configuração e para
+conferir um release.
+
+**Antes do merge**
+
+- [ ] PR com os checks verdes (`pr-checks` e o workflow do app) e o agente de revisão do app rodado.
+- [ ] Contrato OpenAPI regenerado e commitado junto, se a API mudou (`./gradlew build` em `apps/api`).
+- [ ] Migração Flyway nova (`V<n>__descricao.sql`) sem editar nenhuma já aplicada.
+- [ ] Variable ou Secret novo cadastrado antes do merge, quando a mudança exige (tabelas acima).
+- [ ] ADR e documentação afetada no mesmo PR.
+
+**Configuração de produção**
+
+- [ ] `CORS_ALLOWED_ORIGINS` só com as origens da web, sem `/` no fim e sem curinga; a API no perfil `prod` não sobe sem ela.
+- [ ] `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` e `JWT_SECRET` definidos (no GitHub Secrets ou no Secret Manager).
+- [ ] `API_BASE_URL` aponta para a URL do Cloud Run; se mudou, rode o `web.yml` manualmente e gere um APK novo.
+- [ ] `PROXY_SHARED_SECRET` igual na API e na web, quando usado.
+
+**Depois do deploy**
+
+- [ ] Workflow `api` verde e `GET <API_BASE_URL>/health` devolve `UP`.
+- [ ] Web abre em `https://<projeto>.pages.dev`, faz login e carrega o resumo (confirma o proxy `/v1` e o CORS).
+- [ ] Se houve migração, as telas que usam a tabela nova carregam sem erro.
+- [ ] Se o APK mudou, baixe o artefato do `mobile.yml` e confira que instala por cima (mesma assinatura).
+- [ ] O backup diário do dia seguinte rodou (ver [backup.md](backup.md)).
+
+**Se algo der errado:** no Cloud Run, mande 100% do tráfego de volta para a revisão anterior; na web, republique o
+commit anterior rodando o `web.yml` na `main` depois de reverter. Migrações não voltam sozinhas: corrija com uma
+migração nova.
+
 ## Ambientes da API
 
 A API tem três perfis do Spring. Toda configuração vem de variáveis de ambiente; nenhum
