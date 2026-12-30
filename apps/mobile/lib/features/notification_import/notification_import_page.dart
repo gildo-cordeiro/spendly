@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendly_api/spendly_api.dart';
 
 import '../../app/ui/ui.dart';
+import '../../core/expenses/expense_repository.dart';
 import '../../core/notification_import/bank.dart';
 import '../../core/notification_import/notification_import_service.dart';
 import '../../core/notification_import/purchase_draft.dart';
+import '../../core/notification_import/repeated_fixed_expense.dart';
 import '../expenses/expense_form_page.dart';
 import '../incomes/income_form_page.dart';
 import 'draft_tile.dart';
@@ -30,7 +32,9 @@ class NotificationImportPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => NotificationImportCubit(service)..load(),
+      create: (context) =>
+          NotificationImportCubit(service, context.read<ExpenseRepository>())
+            ..load(),
       child: const _NotificationImportView(),
     );
   }
@@ -39,7 +43,11 @@ class NotificationImportPage extends StatelessWidget {
 class _NotificationImportView extends StatelessWidget {
   const _NotificationImportView();
 
-  Future<void> _register(BuildContext context, PurchaseDraft draft) async {
+  Future<void> _register(
+    BuildContext context,
+    PurchaseDraft draft,
+    RepeatedFixedExpense? repeated,
+  ) async {
     final cubit = context.read<NotificationImportCubit>();
     final saved = draft.isIncome
         ? await IncomeFormPage.open(
@@ -51,6 +59,7 @@ class _NotificationImportView extends StatelessWidget {
             context,
             initialDate: draft.date.toDate(),
             draft: draft,
+            repeated: repeated,
           );
     if (saved == true) {
       await cubit.dismiss(draft.id);
@@ -118,7 +127,9 @@ class _NotificationImportView extends StatelessWidget {
                       DraftTile(
                         key: ValueKey(draft.id),
                         draft: draft,
-                        onTap: () => _register(context, draft),
+                        repeated: state.repeated[draft.id],
+                        onTap: () =>
+                            _register(context, draft, state.repeated[draft.id]),
                         onDismiss: () => cubit.dismiss(draft.id),
                       ),
                 ],
