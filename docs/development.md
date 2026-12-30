@@ -56,6 +56,17 @@ flutter build apk --release --dart-define=API_BASE_URL=<url da API>
 O app fala com a API só pelo cliente gerado em `packages/api-contracts/dart`, através de
 `lib/core/api/api_client.dart`, que traduz erros em `ApiFailure` (ADR 0004).
 
+## Responsividade e acessibilidade
+
+Checagem usada na issue #50, útil antes de mexer em layout:
+
+- **Web:** rode as telas em 320, 375, 768 e 1280 px, no claro e no escuro, e passe o `axe-core`
+  (contraste, nomes de botões e campos). Nenhuma tela deve ter rolagem horizontal em 320 px.
+- **Mobile:** rode a suíte com letra em 200% numa tela de 360 dp (`textScaleFactorTestValue = 2`
+  e `physicalSize` de 720x1280 a 2x) carregando as fontes Inter e Sora de `assets/fonts`; sem
+  isso o teste usa a fonte Ahem, bem mais larga, e acusa estouros que não existem. Alturas fixas
+  que contêm texto devem acompanhar `MediaQuery.textScalerOf`.
+
 ## Fluxo de contribuição
 
 1. Toda mudança parte de uma issue. Sem issue, crie uma.

@@ -47,13 +47,16 @@ class MonthPicker extends StatelessWidget {
           icon: const Icon(Icons.chevron_left),
         ),
         if (!compact) const SizedBox(width: SpendlySpacing.sm),
-        Semantics(
-          liveRegion: true,
-          label: compact ? value.label : null,
-          excludeSemantics: compact,
-          child: Text(
-            compact ? value.shortLabel : value.label,
-            style: Theme.of(context).textTheme.titleMedium,
+        Flexible(
+          child: Semantics(
+            liveRegion: true,
+            label: compact ? value.label : null,
+            excludeSemantics: compact,
+            child: Text(
+              compact ? value.shortLabel : value.label,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
           ),
         ),
         if (!compact) const SizedBox(width: SpendlySpacing.sm),

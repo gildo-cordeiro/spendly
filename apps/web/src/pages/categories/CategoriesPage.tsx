@@ -448,9 +448,9 @@ function CategoryRow({ category, spending, actions }: CategoryRowProps) {
   const limit =
     category.kind !== 'INCOME' && spending && !('failure' in spending) ? spending.limits.get(category.id) : undefined
   return (
-    <li className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors duration-200 hover:bg-secondary/50">
+    <li className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors duration-200 hover:bg-secondary/50 max-[340px]:flex-wrap">
       <CategoryBadge icon={category.icon} color={category.color} className={cn(category.archived && 'opacity-60')} />
-      <span className="flex min-w-0 flex-1 flex-col">
+      <span className="flex min-w-0 flex-1 flex-col max-[340px]:basis-[calc(100%-3.25rem)]">
         <span className="truncate font-medium">{category.name}</span>
         {category.kind === 'INCOME' ? (
           <span className="text-xs text-muted-foreground">Receita</span>

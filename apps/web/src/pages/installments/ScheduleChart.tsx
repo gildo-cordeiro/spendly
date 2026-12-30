@@ -24,11 +24,14 @@ export function ScheduleChart({ months, selected, onSelect }: ScheduleChartProps
               <button
                 type="button"
                 aria-pressed={active}
-                aria-label={`${formatReferenceMonth(month.month)}: ${formatBrl(month.totalCents)}`}
                 onClick={() => onSelect(month.month)}
                 className="group flex h-full cursor-pointer flex-col items-center justify-end gap-1.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
-                <span className={cn('text-xs font-semibold', active ? 'text-primary-strong' : 'text-foreground')}>
+                <span className="sr-only">{`${formatReferenceMonth(month.month)}: ${formatBrl(month.totalCents)}`}</span>
+                <span
+                  aria-hidden="true"
+                  className={cn('text-xs font-semibold', active ? 'text-primary-strong' : 'text-foreground')}
+                >
                   {formatCents(month.totalCents).split(',')[0]}
                 </span>
                 <span
@@ -39,7 +42,10 @@ export function ScheduleChart({ months, selected, onSelect }: ScheduleChartProps
                   )}
                   style={{ height: `${Math.max((month.totalCents / highest) * 160, 4)}px`, ['--i' as string]: index }}
                 />
-                <span className={cn('text-xs', active ? 'font-bold text-primary-strong' : 'text-muted-foreground')}>
+                <span
+                  aria-hidden="true"
+                  className={cn('text-xs', active ? 'font-bold text-primary-strong' : 'text-muted-foreground')}
+                >
                   {shortMonthLabel(month.month)}
                   {showYear && <span className="block text-[10px] font-normal">{month.month.slice(0, 4)}</span>}
                 </span>

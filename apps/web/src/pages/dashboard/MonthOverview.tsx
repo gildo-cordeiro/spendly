@@ -72,14 +72,14 @@ export function IncomeExpenseCards({ summary }: { summary: MonthlySummary }) {
     <div className="grid grid-cols-2 gap-4">
       <Card heading="Receitas">
         {income === null ? (
-          <span className="text-2xl font-bold text-success-text tabular-nums">—</span>
+          <span className="text-xl font-bold text-success-text tabular-nums sm:text-2xl">—</span>
         ) : (
-          <CountUp cents={income} className="text-2xl font-bold text-success-text tabular-nums" />
+          <CountUp cents={income} className="text-xl font-bold text-success-text tabular-nums sm:text-2xl" />
         )}
         {income === null && <p className="mt-1 text-xs text-muted-foreground">Controle de receitas desligado</p>}
       </Card>
       <Card heading="Despesas">
-        <CountUp cents={summary.totalCents} className="text-2xl font-bold text-destructive-text tabular-nums" />
+        <CountUp cents={summary.totalCents} className="text-xl font-bold text-destructive-text tabular-nums sm:text-2xl" />
       </Card>
     </div>
   )

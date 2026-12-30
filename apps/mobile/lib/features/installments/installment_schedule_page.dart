@@ -160,7 +160,7 @@ class InstallmentScheduleView extends StatelessWidget {
         .firstOrNull;
     return [
       SizedBox(
-        height: 64,
+        height: MediaQuery.textScalerOf(context).scale(64),
         child: ListView(
           scrollDirection: Axis.horizontal,
           children: [

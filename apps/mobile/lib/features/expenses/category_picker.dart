@@ -188,9 +188,10 @@ class CategoryPickerSheet extends StatelessWidget {
                 horizontal: SpendlySpacing.lg,
               ),
               sliver: SliverGrid.builder(
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                   maxCrossAxisExtent: 112,
-                  mainAxisExtent: 104,
+                  mainAxisExtent:
+                      64 + MediaQuery.textScalerOf(context).scale(40),
                   mainAxisSpacing: SpendlySpacing.sm,
                   crossAxisSpacing: SpendlySpacing.sm,
                 ),
