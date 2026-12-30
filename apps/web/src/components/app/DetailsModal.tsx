@@ -61,7 +61,7 @@ export function DetailsModal({ title, subtitle, wide, size, busy = false, onClos
           target?.focus()
         }}
         className={cn(
-          'max-h-[min(80dvh,40rem)] w-[calc(100%-2rem)] max-w-lg gap-0 overflow-hidden p-0',
+          'flex max-h-[min(80dvh,40rem)] w-[calc(100%-2rem)] max-w-lg flex-col gap-0 overflow-hidden rounded-2xl bg-card p-0',
           'max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:max-h-[85dvh] max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none',
           'max-sm:data-[state=open]:slide-in-from-bottom max-sm:data-[state=closed]:slide-out-to-bottom max-sm:data-[state=open]:zoom-in-100 max-sm:data-[state=closed]:zoom-out-100',
           wide && 'sm:max-w-2xl',

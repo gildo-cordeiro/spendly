@@ -26,7 +26,7 @@ export function MoneyInput({ label, valueCents, onChange, error, hint, disabled,
       <Input
         id={id}
         name={name}
-        className="pl-9"
+        className="h-11 rounded-xl pl-9"
         inputMode="numeric"
         autoComplete="off"
         placeholder="0,00"

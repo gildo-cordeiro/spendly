@@ -54,7 +54,7 @@ export function Table<Row>({
 }: TableProps<Row>) {
   const alignClass = (column: TableColumn<Row>) => column.align === 'end' && 'text-right'
   return (
-    <div className={cn('rounded-xl border bg-card shadow-sm', className)}>
+    <div className={cn('rounded-2xl border bg-card shadow-sm', className)}>
       <ShadcnTable className="border-collapse">
         <TableCaption className="mt-0 mb-0 caption-top px-5 pt-5 pb-3 text-left text-base font-semibold tracking-tight text-foreground">
           {caption}

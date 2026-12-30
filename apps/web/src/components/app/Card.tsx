@@ -11,14 +11,14 @@ export function Card({ heading, className, children, ...rest }: CardProps) {
   const headingId = useId()
   if (!heading) {
     return (
-      <ShadcnCard {...rest} className={cn('gap-4 p-5', className)}>
+      <ShadcnCard {...rest} className={cn('gap-4 rounded-2xl p-5', className)}>
         {children}
       </ShadcnCard>
     )
   }
   return (
     <section {...rest} aria-labelledby={headingId} className={cn('flex flex-col', className)}>
-      <ShadcnCard className="flex-1 gap-4 p-5">
+      <ShadcnCard className="flex-1 gap-4 rounded-2xl p-5">
         <CardHeader className="px-0">
           <h2 id={headingId} className="text-base leading-none font-semibold tracking-tight">
             {heading}

@@ -2,8 +2,7 @@ import { LoaderCircle } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 import { Button as ShadcnButton } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-
-const variantMap = { primary: 'default', secondary: 'outline', ghost: 'ghost', destructive: 'destructive' } as const
+import { sizeClass, variantMap } from './buttonVariants'
 
 type ButtonProps = Omit<ComponentProps<'button'>, 'ref'> & {
   variant?: keyof typeof variantMap
@@ -17,7 +16,7 @@ type ButtonProps = Omit<ComponentProps<'button'>, 'ref'> & {
 /** Botão de ação. Enquanto `loading` for verdadeiro fica desabilitado, para evitar envio duplicado. */
 export function Button({
   variant = 'primary',
-  size,
+  size = 'default',
   loading = false,
   fullWidth = false,
   icon,
@@ -33,7 +32,7 @@ export function Button({
       type={type}
       variant={variantMap[variant]}
       size={size}
-      className={cn(fullWidth && 'w-full', className)}
+      className={cn(sizeClass[size], fullWidth && 'w-full', className)}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
     >
