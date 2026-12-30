@@ -11,12 +11,21 @@ import org.springframework.transaction.annotation.Transactional
 private val EXPIRED_TOKEN_RETENTION: Duration = Duration.ofDays(7)
 private val NEW_SESSION_GRACE: Duration = Duration.ofDays(1)
 private val OLD_ATTEMPTS_RETENTION: Duration = Duration.ofDays(1)
+private val UNUSED_OAUTH_CLIENT_RETENTION: Duration = Duration.ofDays(30)
+private val OLD_OAUTH_CODE_RETENTION: Duration = Duration.ofDays(1)
 
-data class SessionCleanupResult(val refreshTokens: Int, val sessions: Int, val loginAttempts: Int)
+data class SessionCleanupResult(
+    val refreshTokens: Int,
+    val sessions: Int,
+    val loginAttempts: Int,
+    val oauthCodes: Int = 0,
+    val oauthClients: Int = 0,
+)
 
 /**
  * Apaga o que só ocupa espaço no Postgres gratuito: refresh tokens vencidos há mais de 7 dias, as sessões que ficaram
- * sem nenhum token (revogadas ou abandonadas) e contadores de login antigos. Sessão em uso sempre tem token vigente.
+ * sem nenhum token (revogadas ou abandonadas), contadores de login antigos, códigos de autorização do conector já
+ * vencidos e clientes OAuth registrados que nunca chegaram a ter sessão. Sessão em uso sempre tem token vigente.
  */
 @Component
 class SessionCleanupJob(private val jdbc: JdbcTemplate) {
@@ -40,6 +49,19 @@ class SessionCleanupJob(private val jdbc: JdbcTemplate) {
             Timestamp.from(now.minus(OLD_ATTEMPTS_RETENTION)),
             Timestamp.from(now),
         )
-        return SessionCleanupResult(tokens, sessions, attempts)
+        val oauthCodes = jdbc.update(
+            "delete from oauth_authorization_codes where expires_at < ?",
+            Timestamp.from(now.minus(OLD_OAUTH_CODE_RETENTION)),
+        )
+        val oauthClients = jdbc.update(
+            """
+            delete from oauth_clients c
+            where c.created_at < ?
+              and not exists (select 1 from auth_sessions s where s.oauth_client_id = c.id)
+              and not exists (select 1 from oauth_authorization_codes a where a.client_id = c.id)
+            """.trimIndent(),
+            Timestamp.from(now.minus(UNUSED_OAUTH_CLIENT_RETENTION)),
+        )
+        return SessionCleanupResult(tokens, sessions, attempts, oauthCodes, oauthClients)
     }
 }

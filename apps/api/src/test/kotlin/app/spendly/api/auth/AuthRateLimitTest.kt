@@ -12,6 +12,7 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.ResultActionsDsl
+import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.post
 
 @SpringBootTest(
@@ -19,6 +20,8 @@ import org.springframework.test.web.servlet.post
         "spendly.auth.rate-limit.login-limit=3",
         "spendly.auth.rate-limit.register-limit=2",
         "spendly.auth.rate-limit.email-limit=2",
+        "spendly.auth.rate-limit.oauth-register-limit=2",
+        "spendly.auth.rate-limit.oauth-token-limit=2",
         "spendly.auth.rate-limit.proxy-secret=segredo-do-proxy",
     ],
 )
@@ -32,6 +35,7 @@ class AuthRateLimitTest(
     @AfterEach
     fun cleanUp() {
         jdbc.update("delete from login_attempts")
+        jdbc.update("delete from oauth_clients")
     }
 
     @Test
@@ -78,6 +82,44 @@ class AuthRateLimitTest(
         repeat(2) { post("/v1/auth/email-verification/resend", "203.0.113.50", """{"email":"g@example.com"}""").andExpect { status { isAccepted() } } }
         post("/v1/auth/email-verification/resend", "203.0.113.50", """{"email":"g@example.com"}""").andExpect { status { isTooManyRequests() } }
         post("/v1/auth/password-reset/request", "203.0.113.50", """{"email":"g@example.com"}""").andExpect { status { isTooManyRequests() } }
+    }
+
+    @Test
+    fun `registro de cliente OAuth tem limite por IP`() {
+        repeat(2) { registerOAuthClient("203.0.113.60").andExpect { status { isCreated() } } }
+        registerOAuthClient("203.0.113.60").andExpect {
+            status { isTooManyRequests() }
+            header { exists("Retry-After") }
+        }
+        registerOAuthClient("203.0.113.61").andExpect { status { isCreated() } }
+    }
+
+    @Test
+    fun `troca de token do OAuth tem limite por IP`() {
+        repeat(2) { oauthForm("/oauth/token", "203.0.113.70", "grant_type=refresh_token").andExpect { status { is4xxClientError() } } }
+        oauthForm("/oauth/token", "203.0.113.70", "grant_type=refresh_token").andExpect { status { isTooManyRequests() } }
+    }
+
+    @Test
+    fun `senha enviada em oauth authorize divide o limite do login e a pagina de autorizacao nao conta`() {
+        repeat(3) { oauthForm("/oauth/authorize", "203.0.113.80", "email=x@example.com&password=y") }
+        oauthForm("/oauth/authorize", "203.0.113.80", "email=x@example.com&password=y").andExpect { status { isTooManyRequests() } }
+        login(ip = "203.0.113.80", email = "h@example.com").andExpect { status { isTooManyRequests() } }
+        repeat(5) {
+            mvc.get("/oauth/authorize") { header("X-Forwarded-For", "203.0.113.81") }.andExpect { status { is4xxClientError() } }
+        }
+    }
+
+    private fun registerOAuthClient(ip: String) = post(
+        "/oauth/register",
+        ip,
+        """{"client_name":"Claude","redirect_uris":["https://claude.ai/api/mcp/auth_callback"]}""",
+    )
+
+    private fun oauthForm(path: String, ip: String, body: String): ResultActionsDsl = mvc.post(path) {
+        contentType = MediaType.APPLICATION_FORM_URLENCODED
+        content = body
+        header("X-Forwarded-For", ip)
     }
 
     private fun login(

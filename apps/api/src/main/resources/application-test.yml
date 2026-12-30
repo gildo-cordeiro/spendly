@@ -6,6 +6,8 @@ spendly:
       login-limit: 100000
       register-limit: 100000
       email-limit: 100000
+      oauth-register-limit: 100000
+      oauth-token-limit: 100000
     tokens:
       jwt-secret: dGVzdGUtc29tZW50ZS1jaGF2ZS1qd3Qtc3BlbmRseS0zMi1ieXRlcy1vdS1tYWlz
   cors:

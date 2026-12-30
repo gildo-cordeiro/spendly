@@ -17,7 +17,9 @@ import org.springframework.security.config.annotation.web.invoke
 import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException
 import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver
 import org.springframework.security.web.AuthenticationEntryPoint
 import org.springframework.security.web.SecurityFilterChain
@@ -64,8 +66,6 @@ private val PUBLIC_REQUESTS: RequestMatcher = OrRequestMatcher(
         listOf(pathPattern("/health"), pathPattern("/health/**"), pathPattern(HttpMethod.POST, "/internal/jobs/**")),
 )
 
-private const val MCP_PATH = "/mcp"
-
 @Configuration
 @EnableConfigurationProperties(
     CorsProperties::class,
@@ -83,14 +83,20 @@ class SecurityConfig {
         oauth: OAuthProperties,
     ): SecurityFilterChain {
         val entryPoint = AuthenticationEntryPoint { request, response, ex ->
-            if (request.requestURI == MCP_PATH) {
+            if (request.requestURI.trimEnd('/') == MCP_PATH) {
                 response.setHeader(
                     HttpHeaders.WWW_AUTHENTICATE,
-                    "Bearer resource_metadata=\"${oauth.url("/.well-known/oauth-protected-resource")}\"",
+                    "Bearer resource_metadata=\"${oauth.url("/.well-known/oauth-protected-resource")}\"" +
+                        if (ex is OAuth2AuthenticationException) ", error=\"invalid_token\"" else "",
                 )
             }
             if (exceptionResolver.resolveException(request, response, null, ex) == null) {
                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED)
+            }
+        }
+        val accessDenied = AccessDeniedHandler { request, response, ex ->
+            if (exceptionResolver.resolveException(request, response, null, ex) == null) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN)
             }
         }
         http {
@@ -106,12 +112,9 @@ class SecurityConfig {
             }
             exceptionHandling {
                 authenticationEntryPoint = entryPoint
-                accessDeniedHandler = AccessDeniedHandler { request, response, ex ->
-                    if (exceptionResolver.resolveException(request, response, null, ex) == null) {
-                        response.sendError(HttpServletResponse.SC_FORBIDDEN)
-                    }
-                }
+                accessDeniedHandler = accessDenied
             }
+            addFilterAfter<BearerTokenAuthenticationFilter>(ConnectorScopeFilter(entryPoint, accessDenied))
             authorizeHttpRequests {
                 authorize(PUBLIC_REQUESTS, permitAll)
                 DOCUMENTATION_ROUTES.forEach { authorize(pathPattern(it), permitAll) }
