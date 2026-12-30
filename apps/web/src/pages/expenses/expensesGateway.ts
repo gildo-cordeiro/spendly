@@ -3,6 +3,7 @@ import {
   AccountBalanceApi,
   type Card,
   type CardInvoice,
+  type CardInvoiceDetail,
   type CardInvoiceSummary,
   type CardRequest,
   CardsApi,
@@ -65,6 +66,7 @@ export type ExpensesGateway = {
   archiveCard(id: string): Promise<Card>
   unarchiveCard(id: string): Promise<Card>
   listCardInvoices(): Promise<CardInvoiceSummary[]>
+  getCardInvoice(id: string, month: string): Promise<CardInvoiceDetail>
   payCardInvoice(id: string, month: string): Promise<CardInvoice>
   unpayCardInvoice(id: string, month: string): Promise<CardInvoice>
   categorySpending(month: string): Promise<CategorySpending[]>
@@ -146,6 +148,7 @@ export function apiExpensesGateway(session: AuthSession, profile: Profile = 'PER
     archiveCard: (id) => cards((api) => api.archiveCard({ id })),
     unarchiveCard: (id) => cards((api) => api.unarchiveCard({ id })),
     listCardInvoices: () => cards((api) => api.listCardInvoices()),
+    getCardInvoice: (id, month) => cards((api) => api.getCardInvoice({ id, month })),
     payCardInvoice: (id, month) => cards((api) => api.payCardInvoice({ id, month })),
     unpayCardInvoice: (id, month) => cards((api) => api.unpayCardInvoice({ id, month })),
     categorySpending: (month) => categories((api) => api.listCategorySpending({ month })),

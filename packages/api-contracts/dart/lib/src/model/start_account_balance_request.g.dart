@@ -10,14 +10,14 @@ class _$StartAccountBalanceRequest extends StartAccountBalanceRequest {
   @override
   final int balanceCents;
   @override
-  final BuiltSet<String> receivedIncomeIds;
+  final BuiltSet<String>? receivedIncomeIds;
 
   factory _$StartAccountBalanceRequest(
           [void Function(StartAccountBalanceRequestBuilder)? updates]) =>
       (StartAccountBalanceRequestBuilder()..update(updates))._build();
 
   _$StartAccountBalanceRequest._(
-      {required this.balanceCents, required this.receivedIncomeIds})
+      {required this.balanceCents, this.receivedIncomeIds})
       : super._();
   @override
   StartAccountBalanceRequest rebuild(
@@ -77,7 +77,7 @@ class StartAccountBalanceRequestBuilder
     final $v = _$v;
     if ($v != null) {
       _balanceCents = $v.balanceCents;
-      _receivedIncomeIds = $v.receivedIncomeIds.toBuilder();
+      _receivedIncomeIds = $v.receivedIncomeIds?.toBuilder();
       _$v = null;
     }
     return this;
@@ -103,13 +103,13 @@ class StartAccountBalanceRequestBuilder
           _$StartAccountBalanceRequest._(
             balanceCents: BuiltValueNullFieldError.checkNotNull(
                 balanceCents, r'StartAccountBalanceRequest', 'balanceCents'),
-            receivedIncomeIds: receivedIncomeIds.build(),
+            receivedIncomeIds: _receivedIncomeIds?.build(),
           );
     } catch (_) {
       late String _$failedField;
       try {
         _$failedField = 'receivedIncomeIds';
-        receivedIncomeIds.build();
+        _receivedIncomeIds?.build();
       } catch (e) {
         throw BuiltValueNestedFieldError(
             r'StartAccountBalanceRequest', _$failedField, e.toString());

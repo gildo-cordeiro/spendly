@@ -29,6 +29,11 @@ import {
     CardInvoiceToJSON,
 } from '../models/CardInvoice';
 import {
+    type CardInvoiceDetail,
+    CardInvoiceDetailFromJSON,
+    CardInvoiceDetailToJSON,
+} from '../models/CardInvoiceDetail';
+import {
     type CardInvoiceSummary,
     CardInvoiceSummaryFromJSON,
     CardInvoiceSummaryToJSON,
@@ -70,6 +75,21 @@ export interface GetCardRequest {
      * 
      */
     profile?: GetCardProfileEnum;
+}
+
+export interface GetCardInvoiceRequest {
+    /**
+     * 
+     */
+    id: string;
+    /**
+     * 
+     */
+    month: string;
+    /**
+     * 
+     */
+    profile?: GetCardInvoiceProfileEnum;
 }
 
 export interface ListCardInvoicesRequest {
@@ -325,6 +345,73 @@ export class CardsApi extends runtime.BaseAPI {
      */
     async getCard(requestParameters: GetCardRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Card> {
         const response = await this.getCardRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for getCardInvoice without sending the request
+     */
+    async getCardInvoiceRequestOpts(requestParameters: GetCardInvoiceRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getCardInvoice().'
+            );
+        }
+
+        if (requestParameters['month'] == null) {
+            throw new runtime.RequiredError(
+                'month',
+                'Required parameter "month" was null or undefined when calling getCardInvoice().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['profile'] != null) {
+            queryParameters['profile'] = requestParameters['profile'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/v1/cards/{id}/invoices/{month}`;
+        urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace('{month}', encodeURIComponent(String(requestParameters['month'])));
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * A fatura é identificada pelo mês de vencimento (AAAA-MM) e vale para qualquer mês, também sem compras. Cada compra traz a parcela que cai nela. Cartão arquivado também responde.
+     * Devolve a fatura de um cartão em um mês, com as compras
+     */
+    async getCardInvoiceRaw(requestParameters: GetCardInvoiceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CardInvoiceDetail>> {
+        const requestOptions = await this.getCardInvoiceRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => CardInvoiceDetailFromJSON(jsonValue));
+    }
+
+    /**
+     * A fatura é identificada pelo mês de vencimento (AAAA-MM) e vale para qualquer mês, também sem compras. Cada compra traz a parcela que cai nela. Cartão arquivado também responde.
+     * Devolve a fatura de um cartão em um mês, com as compras
+     */
+    async getCardInvoice(requestParameters: GetCardInvoiceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CardInvoiceDetail> {
+        const response = await this.getCardInvoiceRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -718,6 +805,14 @@ export const GetCardProfileEnum = {
     Couple: 'COUPLE',
 } as const;
 export type GetCardProfileEnum = typeof GetCardProfileEnum[keyof typeof GetCardProfileEnum];
+/**
+ * @export
+ */
+export const GetCardInvoiceProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+} as const;
+export type GetCardInvoiceProfileEnum = typeof GetCardInvoiceProfileEnum[keyof typeof GetCardInvoiceProfileEnum];
 /**
  * @export
  */

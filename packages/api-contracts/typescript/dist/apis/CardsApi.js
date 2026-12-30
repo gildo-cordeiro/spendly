@@ -22,10 +22,11 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UpdateCardProfileEnum = exports.UnpayCardInvoiceProfileEnum = exports.UnarchiveCardProfileEnum = exports.PayCardInvoiceProfileEnum = exports.ListCardsProfileEnum = exports.ListCardInvoicesProfileEnum = exports.GetCardProfileEnum = exports.CreateCardProfileEnum = exports.ArchiveCardProfileEnum = exports.CardsApi = void 0;
+exports.UpdateCardProfileEnum = exports.UnpayCardInvoiceProfileEnum = exports.UnarchiveCardProfileEnum = exports.PayCardInvoiceProfileEnum = exports.ListCardsProfileEnum = exports.ListCardInvoicesProfileEnum = exports.GetCardInvoiceProfileEnum = exports.GetCardProfileEnum = exports.CreateCardProfileEnum = exports.ArchiveCardProfileEnum = exports.CardsApi = void 0;
 const runtime = require("../runtime");
 const Card_1 = require("../models/Card");
 const CardInvoice_1 = require("../models/CardInvoice");
+const CardInvoiceDetail_1 = require("../models/CardInvoiceDetail");
 const CardInvoiceSummary_1 = require("../models/CardInvoiceSummary");
 const CardRequest_1 = require("../models/CardRequest");
 /**
@@ -181,6 +182,61 @@ class CardsApi extends runtime.BaseAPI {
     getCard(requestParameters, initOverrides) {
         return __awaiter(this, void 0, void 0, function* () {
             const response = yield this.getCardRaw(requestParameters, initOverrides);
+            return yield response.value();
+        });
+    }
+    /**
+     * Creates request options for getCardInvoice without sending the request
+     */
+    getCardInvoiceRequestOpts(requestParameters) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (requestParameters['id'] == null) {
+                throw new runtime.RequiredError('id', 'Required parameter "id" was null or undefined when calling getCardInvoice().');
+            }
+            if (requestParameters['month'] == null) {
+                throw new runtime.RequiredError('month', 'Required parameter "month" was null or undefined when calling getCardInvoice().');
+            }
+            const queryParameters = {};
+            if (requestParameters['profile'] != null) {
+                queryParameters['profile'] = requestParameters['profile'];
+            }
+            const headerParameters = {};
+            if (this.configuration && this.configuration.accessToken) {
+                const token = this.configuration.accessToken;
+                const tokenString = yield token("bearerAuth", []);
+                if (tokenString) {
+                    headerParameters["Authorization"] = `Bearer ${tokenString}`;
+                }
+            }
+            let urlPath = `/v1/cards/{id}/invoices/{month}`;
+            urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+            urlPath = urlPath.replace('{month}', encodeURIComponent(String(requestParameters['month'])));
+            return {
+                path: urlPath,
+                method: 'GET',
+                headers: headerParameters,
+                query: queryParameters,
+            };
+        });
+    }
+    /**
+     * A fatura é identificada pelo mês de vencimento (AAAA-MM) e vale para qualquer mês, também sem compras. Cada compra traz a parcela que cai nela. Cartão arquivado também responde.
+     * Devolve a fatura de um cartão em um mês, com as compras
+     */
+    getCardInvoiceRaw(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const requestOptions = yield this.getCardInvoiceRequestOpts(requestParameters);
+            const response = yield this.request(requestOptions, initOverrides);
+            return new runtime.JSONApiResponse(response, (jsonValue) => (0, CardInvoiceDetail_1.CardInvoiceDetailFromJSON)(jsonValue));
+        });
+    }
+    /**
+     * A fatura é identificada pelo mês de vencimento (AAAA-MM) e vale para qualquer mês, também sem compras. Cada compra traz a parcela que cai nela. Cartão arquivado também responde.
+     * Devolve a fatura de um cartão em um mês, com as compras
+     */
+    getCardInvoice(requestParameters, initOverrides) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const response = yield this.getCardInvoiceRaw(requestParameters, initOverrides);
             return yield response.value();
         });
     }
@@ -514,6 +570,13 @@ exports.CreateCardProfileEnum = {
  * @export
  */
 exports.GetCardProfileEnum = {
+    Personal: 'PERSONAL',
+    Couple: 'COUPLE',
+};
+/**
+ * @export
+ */
+exports.GetCardInvoiceProfileEnum = {
     Personal: 'PERSONAL',
     Couple: 'COUPLE',
 };

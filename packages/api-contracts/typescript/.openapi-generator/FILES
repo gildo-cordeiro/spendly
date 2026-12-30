@@ -11,6 +11,8 @@ docs/BudgetGroupShare.md
 docs/BudgetStatus.md
 docs/Card.md
 docs/CardInvoice.md
+docs/CardInvoiceDetail.md
+docs/CardInvoicePurchase.md
 docs/CardInvoiceSummary.md
 docs/CardRequest.md
 docs/CardsApi.md
@@ -152,6 +154,8 @@ src/models/BudgetGroupShare.ts
 src/models/BudgetStatus.ts
 src/models/Card.ts
 src/models/CardInvoice.ts
+src/models/CardInvoiceDetail.ts
+src/models/CardInvoicePurchase.ts
 src/models/CardInvoiceSummary.ts
 src/models/CardRequest.ts
 src/models/Category.ts

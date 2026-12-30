@@ -253,6 +253,18 @@ export function fakeExpensesGateway(overrides: Partial<ExpensesGateway> = {}) {
     listCardInvoices: vi.fn<ExpensesGateway['listCardInvoices']>(async () => [
       { cardId: nubank.id, month: '2027-01', dueDate: new Date(2027, 0, 5), amountCents: 184230, paid: false },
     ]),
+    getCardInvoice: vi.fn<ExpensesGateway['getCardInvoice']>(async (cardId, month) => ({
+      cardId,
+      month,
+      closingDate: new Date(2026, 11, 25),
+      dueDate: new Date(2027, 0, 5),
+      amountCents: 184230,
+      status: 'CLOSED',
+      purchases: [
+        { expenseId: 'e1', description: 'Celular', date: new Date(2026, 11, 12), installmentNumber: 2, installmentCount: 10, amountCents: 134230, paid: false },
+        { expenseId: 'e2', description: 'Mercado', date: new Date(2026, 11, 10), installmentNumber: 1, installmentCount: 1, amountCents: 50000, paid: false },
+      ],
+    })),
     payCardInvoice: vi.fn<ExpensesGateway['payCardInvoice']>(async (cardId, month) => ({ cardId, month, installmentCount: 2 })),
     unpayCardInvoice: vi.fn<ExpensesGateway['unpayCardInvoice']>(async (cardId, month) => ({ cardId, month, installmentCount: 2 })),
     categorySpending: vi.fn<ExpensesGateway['categorySpending']>(async () => []),

@@ -98,6 +98,27 @@ interface ExpenseInstallmentRepository : JpaRepository<ExpenseInstallment, UUID>
         """,
     )
     fun findCardInstallments(owner: Ownership, end: LocalDate, paidFrom: LocalDate): List<CardInstallment>
+
+    @Query(
+        """
+        select new app.spendly.api.expense.repository.CardPurchase(
+            e.id, e.description, e.date, i.number, e.installmentCount, i.amountCents, i.paidAt)
+        from ExpenseInstallment i, Expense e
+        where e.id = i.expenseId and $EXPENSE_OWNED and e.cardId = :cardId and i.dueDate between :start and :end
+        order by e.date desc, e.description, i.number, e.id
+        """,
+    )
+    fun findCardPurchasesDueBetween(owner: Ownership, cardId: UUID, start: LocalDate, end: LocalDate): List<CardPurchase>
 }
 
 data class CardInstallment(val cardId: UUID, val dueDate: LocalDate, val amountCents: Long, val paidAt: Instant?)
+
+data class CardPurchase(
+    val expenseId: UUID,
+    val description: String,
+    val date: LocalDate,
+    val installmentNumber: Int,
+    val installmentCount: Int,
+    val amountCents: Long,
+    val paidAt: Instant?,
+)

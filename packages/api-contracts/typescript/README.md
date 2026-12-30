@@ -81,6 +81,7 @@ All URIs are relative to *http://localhost*
 *CardsApi* | [**archiveCard**](docs/CardsApi.md#archivecard) | **POST** /v1/cards/{id}/archive | Arquiva o cartão
 *CardsApi* | [**createCard**](docs/CardsApi.md#createcard) | **POST** /v1/cards | Cadastra um cartão
 *CardsApi* | [**getCard**](docs/CardsApi.md#getcard) | **GET** /v1/cards/{id} | Devolve um cartão do perfil ativo
+*CardsApi* | [**getCardInvoice**](docs/CardsApi.md#getcardinvoice) | **GET** /v1/cards/{id}/invoices/{month} | Devolve a fatura de um cartão em um mês, com as compras
 *CardsApi* | [**listCardInvoices**](docs/CardsApi.md#listcardinvoices) | **GET** /v1/cards/invoices | Lista as faturas dos cartões ativos do perfil ativo
 *CardsApi* | [**listCards**](docs/CardsApi.md#listcards) | **GET** /v1/cards | Lista os cartões do perfil ativo, em ordem alfabética
 *CardsApi* | [**payCardInvoice**](docs/CardsApi.md#paycardinvoice) | **POST** /v1/cards/{id}/invoices/{month}/pay | Marca como pagas as parcelas do cartão que vencem no mês da fatura
@@ -159,6 +160,8 @@ All URIs are relative to *http://localhost*
 - [BudgetStatus](docs/BudgetStatus.md)
 - [Card](docs/Card.md)
 - [CardInvoice](docs/CardInvoice.md)
+- [CardInvoiceDetail](docs/CardInvoiceDetail.md)
+- [CardInvoicePurchase](docs/CardInvoicePurchase.md)
 - [CardInvoiceSummary](docs/CardInvoiceSummary.md)
 - [CardRequest](docs/CardRequest.md)
 - [Category](docs/Category.md)

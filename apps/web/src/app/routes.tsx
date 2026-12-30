@@ -7,6 +7,7 @@ import { RegisterPage } from '../pages/auth/RegisterPage'
 import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage'
 import { VerifyEmailPage } from '../pages/auth/VerifyEmailPage'
 import { AuthorizeConnectorPage } from '../pages/connector/AuthorizeConnectorPage'
+import { CardInvoicePage } from '../pages/cards/CardInvoicePage'
 import { CardsPage } from '../pages/cards/CardsPage'
 import { CategoriesPage } from '../pages/categories/CategoriesPage'
 import { DashboardPage } from '../pages/dashboard/DashboardPage'
@@ -46,6 +47,10 @@ export const routes: RouteObject[] = [
       {
         path: 'cartoes',
         element: <CardsPage />,
+      },
+      {
+        path: 'cartoes/:cardId/fatura',
+        element: <CardInvoicePage />,
       },
       {
         path: 'parcelas',

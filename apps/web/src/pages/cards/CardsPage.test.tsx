@@ -69,11 +69,20 @@ describe('CardsPage', () => {
     expect(await within(form).findByText('Já existe um cartão ativo com este nome.')).toBeTruthy()
   })
 
-  it('arquiva um cartão', async () => {
-    const gateway = renderPage()
-    fireEvent.click(await screen.findByRole('button', { name: 'Arquivar Nubank' }))
-    await waitFor(() => expect(gateway.archiveCard).toHaveBeenCalledWith(nubank.id))
-    expect(await screen.findByText(/Cartão Nubank arquivado/)).toBeTruthy()
+  it('leva cada cartão ativo para a tela da fatura', async () => {
+    renderPage()
+    const link = await screen.findByRole('link', { name: 'Ver faturas do Nubank' })
+    expect(link.getAttribute('href')).toBe(`/cartoes/${nubank.id}/fatura`)
+    expect(screen.queryByRole('button', { name: 'Arquivar Nubank' })).toBeNull()
+  })
+
+  it('reativa um cartão arquivado', async () => {
+    const gateway = renderPage(
+      fakeExpensesGateway({ listCards: vi.fn(async () => [{ ...nubank, archived: true }]) }),
+    )
+    fireEvent.click(await screen.findByRole('button', { name: 'Reativar Nubank' }))
+    await waitFor(() => expect(gateway.unarchiveCard).toHaveBeenCalledWith(nubank.id))
+    expect(await screen.findByText(/Cartão Nubank reativado/)).toBeTruthy()
   })
 
   it('mostra a fatura em aberto ao lado do cartão e marca como paga após confirmar', async () => {

@@ -24,8 +24,6 @@ exports.StartAccountBalanceRequestToJSONTyped = StartAccountBalanceRequestToJSON
 function instanceOfStartAccountBalanceRequest(value) {
     if (!('balanceCents' in value) || value['balanceCents'] === undefined)
         return false;
-    if (!('receivedIncomeIds' in value) || value['receivedIncomeIds'] === undefined)
-        return false;
     return true;
 }
 function StartAccountBalanceRequestFromJSON(json) {
@@ -37,7 +35,7 @@ function StartAccountBalanceRequestFromJSONTyped(json, ignoreDiscriminator) {
     }
     return {
         'balanceCents': json['balanceCents'],
-        'receivedIncomeIds': new Set(json['receivedIncomeIds']),
+        'receivedIncomeIds': json['receivedIncomeIds'] == null ? undefined : new Set(json['receivedIncomeIds']),
     };
 }
 function StartAccountBalanceRequestToJSON(json) {
@@ -49,6 +47,6 @@ function StartAccountBalanceRequestToJSONTyped(value, ignoreDiscriminator = fals
     }
     return {
         'balanceCents': value['balanceCents'],
-        'receivedIncomeIds': Array.from(value['receivedIncomeIds']),
+        'receivedIncomeIds': value['receivedIncomeIds'] == null ? undefined : Array.from(value['receivedIncomeIds']),
     };
 }
