@@ -17,7 +17,7 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvFileSource
 
 /**
- * Casos de referência em os CSV de src/test/resources/reference. Os resultados esperados foram calculados à parte, com
+ * Casos de referência nos CSV de src/test/resources/reference. Os resultados esperados foram calculados à parte, com
  * aritmética inteira e calendário de Python, e não copiados da saída do código (docs/calculos-referencia.md).
  */
 class ReferenceCasesTest {
