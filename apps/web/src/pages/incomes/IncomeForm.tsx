@@ -3,8 +3,8 @@ import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { type RecurringChoice, RecurringScopeDialog } from '../recurring/RecurringScopeDialog'
 import { RecurringUntilInput } from '../recurring/RecurringUntilInput'
 import { ApiError, failureMessages } from '../../api/apiFailure'
-import { Alert, Button, MoneyInput, Select, Switch, TextInput } from '../../components/ui'
-import { useModalBusy } from '../../components/ui/modalBusy'
+import { Alert, Button, MoneyInput, Select, Switch, TextInput } from '../../components/app'
+import { useModalBusy } from '../../components/app/modalBusy'
 import { fromIsoDate, toIsoDate } from '../../lib/dates'
 
 const maxDescription = 120

@@ -1,4 +1,4 @@
-import { cn } from '../../lib/cn'
+import { cn } from '../../lib/utils'
 import { categoryBackground, categoryIcon, hasCategoryColor } from './categoryAppearance'
 
 type CategoryBadgeProps = {
@@ -15,7 +15,7 @@ export function CategoryBadge({ icon, color, size = 'default', className }: Cate
       className={cn(
         'grid shrink-0 place-items-center rounded-xl text-primary-foreground shadow-xs transition-colors duration-200',
         size === 'lg' ? 'size-14 rounded-2xl [&_svg]:size-7' : 'size-10 [&_svg]:size-5',
-        !hasCategoryColor(color) && 'bg-linear-to-br from-primary to-accent',
+        !hasCategoryColor(color) && 'bg-linear-to-br from-primary to-lilac',
         className,
       )}
       style={categoryBackground(color)}

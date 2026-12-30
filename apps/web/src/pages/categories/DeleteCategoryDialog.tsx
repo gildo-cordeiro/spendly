@@ -2,7 +2,7 @@ import type { Category } from '@spendly/api-client'
 import { Trash2 } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { ApiError } from '../../api/apiFailure'
-import { Alert, Button, Card, Select } from '../../components/ui'
+import { Alert, Button, Card, Select } from '../../components/app'
 import { toFailure } from '../expenses/useApiResource'
 
 type DeleteCategoryDialogProps = {

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { ApiError, failureMessages } from '../../api/apiFailure'
 import { useAuthSession } from '../../auth/authContext'
-import { Alert, Card } from '../../components/ui'
+import { Alert, Card } from '../../components/app'
 import { useDocumentTitle } from './useDocumentTitle'
 
 type Outcome = { status: 'confirming' } | { status: 'confirmed' } | { status: 'failed'; message: string }

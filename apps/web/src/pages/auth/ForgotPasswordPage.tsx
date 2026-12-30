@@ -2,7 +2,7 @@ import { type FormEvent, useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError, failureMessages } from '../../api/apiFailure'
 import { useAuthSession } from '../../auth/authContext'
-import { Alert, Button, Card, TextInput } from '../../components/ui'
+import { Alert, Button, Card, TextInput } from '../../components/app'
 import { useDocumentTitle } from './useDocumentTitle'
 
 export function ForgotPasswordPage() {

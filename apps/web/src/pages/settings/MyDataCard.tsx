@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react'
 import { type FormEvent, type ReactNode, useState } from 'react'
 import { useAuthSession, useSessionState } from '../../auth/authContext'
-import { Alert, Button, Card, DetailsModal, TextInput } from '../../components/ui'
+import { Alert, Button, Card, DetailsModal, TextInput } from '../../components/app'
 import { toFailure } from '../expenses/useApiResource'
 
 const MIN_PASSWORD_LENGTH = 8

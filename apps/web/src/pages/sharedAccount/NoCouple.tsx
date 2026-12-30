@@ -1,7 +1,7 @@
 import { Eye, Heart, LogOut, Mail, Ticket } from 'lucide-react'
 import { Link } from 'react-router'
-import { Card } from '../../components/ui'
-import { buttonVariants } from '../../components/ui/buttonVariants'
+import { Card } from '../../components/app'
+import { buttonVariants } from '../../components/app/buttonVariants'
 import { PageHeader } from '../PageHeader'
 
 const benefits = [

@@ -3,8 +3,8 @@ import { NavLink, Outlet, useLocation, useSearchParams } from "react-router";
 import { Menu, X } from "lucide-react";
 import { BackgroundGlow } from "../components/brand/BackgroundGlow";
 import { BrandMark } from "../components/brand/BrandMark";
-import { MonthPicker } from "../components/ui";
-import { cn } from "../lib/cn";
+import { MonthPicker } from "../components/app";
+import { cn } from "../lib/utils";
 import { isReferenceMonth } from "../lib/referenceMonth";
 import { ProfileProvider } from "../profile/ProfileProvider";
 import { ProfileSwitch } from "../profile/ProfileSwitch";
@@ -123,7 +123,7 @@ function AppShell() {
                         <>
                           <span
                             className={cn(
-                              "absolute inset-y-2 left-0 w-1 rounded-full bg-linear-to-b from-primary to-accent transition-all duration-300",
+                              "absolute inset-y-2 left-0 w-1 rounded-full bg-linear-to-b from-primary to-lilac transition-all duration-300",
                               isActive ? "opacity-100" : "scale-y-0 opacity-0",
                             )}
                             aria-hidden="true"

@@ -1,7 +1,7 @@
 import type { Settlement, SettlementPaymentRequest } from '@spendly/api-client'
 import { type FormEvent, useState } from 'react'
-import { Alert, Button, MoneyInput, Select, TextInput } from '../../components/ui'
-import { useModalBusy } from '../../components/ui/modalBusy'
+import { Alert, Button, MoneyInput, Select, TextInput } from '../../components/app'
+import { useModalBusy } from '../../components/app/modalBusy'
 import { fromIsoDate, todayIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
 

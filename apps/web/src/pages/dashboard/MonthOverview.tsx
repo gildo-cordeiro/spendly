@@ -1,9 +1,9 @@
 import type { MonthlySummary } from '@spendly/api-client'
 import { Link } from 'react-router'
 import { CountUp } from '../../components/charts/CountUp'
-import { Card } from '../../components/ui'
-import { buttonVariants } from '../../components/ui/buttonVariants'
-import { cn } from '../../lib/cn'
+import { Card } from '../../components/app'
+import { buttonVariants } from '../../components/app/buttonVariants'
+import { cn } from '../../lib/utils'
 import { formatBrl } from '../../lib/money'
 import { formatUsage, usageWidth } from '../../lib/share'
 

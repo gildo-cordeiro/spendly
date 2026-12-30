@@ -1,7 +1,7 @@
 import type { SharedAccountInvitation } from '@spendly/api-client'
 import { LogOut, Mail, Plus } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
-import { Alert, Button, Card, DetailsModal, TextInput } from '../../components/ui'
+import { Alert, Button, Card, DetailsModal, TextInput } from '../../components/app'
 import { formatDate } from '../../lib/dates'
 import { initials } from '../../lib/initials'
 import { useProfile } from '../../profile/profileContext'

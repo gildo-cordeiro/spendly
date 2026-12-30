@@ -20,8 +20,11 @@ em `docs/architecture.md`; comandos em `docs/development.md`; deploy em `docs/de
 - React + TypeScript `strict` + Vite. Lint com oxlint, testes com Vitest.
 - Sem `any`, sem `as` desnecessário, sem `@ts-ignore`. Hooks com dependências corretas, sem
   efeito para estado derivado.
-- Estilo com Tailwind CSS v4 e componentes no padrão shadcn/ui em `src/components/ui`
-  (`cva` + `cn` de `src/lib/cn.ts`), ícones `lucide-react` (ADR 0013). Sem CSS Modules.
+- Estilo com Tailwind CSS v4. `src/components/ui` tem só os componentes oficiais do shadcn/ui,
+  instalados com `npx shadcn@latest add <componente>` (não edite à mão; `components.json` guarda a
+  configuração, `cn` vem de `src/lib/utils.ts`, ADR 0078). Os componentes do Spendly
+  (`Button`, `Select`, `DetailsModal`...) ficam em `src/components/app` e compõem os oficiais.
+  Ícones `lucide-react`. Sem CSS Modules.
 - Cores só pelos tokens de `src/index.css` em classes (`bg-primary`, `text-muted-foreground`,
   `bg-secondary`...); nada de hex solto fora desse arquivo. Cor nova vira token antes.
 - Textos visíveis em pt-BR. Código e identificadores em inglês.
@@ -30,7 +33,7 @@ em `docs/architecture.md`; comandos em `docs/development.md`; deploy em `docs/de
   Transições curtas; `prefers-reduced-motion` já é respeitado globalmente.
 - **Tudo que se adiciona ou edita abre em modal** (decisão do Gildo, 2026-12-22): nova/editar
   meta, aporte, categoria, cartão, despesa, receita, convite do casal e o botão "+". Use
-  `DetailsModal` (`src/components/ui`), o mesmo do "ver detalhes" do dashboard: título e
+  `DetailsModal` (`src/components/app`), o mesmo do "ver detalhes" do dashboard: título e
   subtítulo no cabeçalho, formulário no corpo e, no fim do `<form>`, a linha de ações com a
   classe `form-actions` (rodapé fixo com Cancelar e Salvar). `wide` para formulários longos.
   No celular vira folha que sobe de baixo. Editar usa o mesmo formulário e o mesmo modal de

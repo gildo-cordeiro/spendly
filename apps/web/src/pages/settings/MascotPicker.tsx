@@ -1,8 +1,8 @@
 import type { MascotPreference } from '@spendly/api-client'
 import { Check } from 'lucide-react'
 import { useState } from 'react'
-import { Button, Card } from '../../components/ui'
-import { cn } from '../../lib/cn'
+import { Button, Card } from '../../components/app'
+import { cn } from '../../lib/utils'
 import { characters, colorFolder, defaultMascot, mascotColors, mascotImage } from '../../mascot/mascotCatalog'
 import { MascotImage } from '../../mascot/MascotImage'
 

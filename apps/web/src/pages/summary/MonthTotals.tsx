@@ -1,6 +1,6 @@
 import { CircleCheck, Clock, PiggyBank, Wallet } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { cn } from '../../lib/cn'
+import { cn } from '../../lib/utils'
 import { formatBrl } from '../../lib/money'
 
 export type MonthTotalsValues = {
@@ -17,7 +17,7 @@ export function MonthTotals({ totals, showBalance = true }: { totals: MonthTotal
     <dl className={cn('grid gap-4', balance === null ? 'sm:grid-cols-3' : 'sm:grid-cols-2 lg:grid-cols-4')}>
       <div className="relative overflow-hidden rounded-xl bg-linear-to-br from-primary-strong to-primary p-4 text-primary-foreground shadow-lg shadow-primary/25">
         <div
-          className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full bg-accent/50 blur-2xl"
+          className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full bg-lilac/50 blur-2xl"
           aria-hidden="true"
         />
         <dt className="relative flex items-center gap-2 text-sm font-medium opacity-90">

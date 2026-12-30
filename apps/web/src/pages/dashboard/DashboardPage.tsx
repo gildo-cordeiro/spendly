@@ -5,9 +5,9 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { monthParam, useReferenceMonth } from '../../app/useReferenceMonth'
 import { DonutChart } from '../../components/charts/DonutChart'
-import { Card } from '../../components/ui'
-import { buttonVariants } from '../../components/ui/buttonVariants'
-import { cn } from '../../lib/cn'
+import { Card } from '../../components/app'
+import { buttonVariants } from '../../components/app/buttonVariants'
+import { cn } from '../../lib/utils'
 import { formatBrl } from '../../lib/money'
 import { type ReferenceMonth, formatReferenceMonth } from '../../lib/referenceMonth'
 import { formatShare, shareWidth } from '../../lib/share'
@@ -29,7 +29,7 @@ import { BudgetOverviewCard, IncomeExpenseCards } from './MonthOverview'
 
 const budgetGroupTones: Record<BudgetGroup, string> = {
   NEEDS: 'bg-primary',
-  WANTS: 'bg-accent',
+  WANTS: 'bg-lilac',
   SAVINGS: 'bg-success',
   UNCLASSIFIED: 'bg-muted-foreground/40',
 }
@@ -107,7 +107,7 @@ function RegistrantsCard({ registrants }: { registrants: RegistrantShare[] }) {
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
                 <div
-                  className="chart-grow-x h-full rounded-full bg-linear-to-r from-primary to-accent"
+                  className="chart-grow-x h-full rounded-full bg-linear-to-r from-primary to-lilac"
                   style={{ width: shareWidth(registrant.shareBasisPoints) }}
                 />
               </div>
@@ -218,7 +218,7 @@ function CategoryRow({ share, index, active, onActive }: { share: CategoryShare;
         <div
           className={cn(
             'chart-grow-x h-full rounded-full',
-            !hasCategoryColor(category.color) && 'bg-linear-to-r from-primary to-accent',
+            !hasCategoryColor(category.color) && 'bg-linear-to-r from-primary to-lilac',
           )}
           style={{ width: shareWidth(share.shareBasisPoints), ...categoryBackground(category.color) }}
         />
@@ -232,7 +232,7 @@ function CategoryDot({ category }: { category: Category }) {
     <span
       className={cn(
         'size-3 shrink-0 rounded-full ring-2 ring-card',
-        !hasCategoryColor(category.color) && 'bg-linear-to-br from-primary to-accent',
+        !hasCategoryColor(category.color) && 'bg-linear-to-br from-primary to-lilac',
       )}
       style={categoryBackground(category.color)}
       aria-hidden="true"
@@ -299,7 +299,7 @@ function EmptyState({ icon, message, action }: { icon: ReactNode; message: strin
   return (
     <div className="flex flex-col items-center gap-3 py-6 text-center">
       <span
-        className="grid size-11 place-items-center rounded-xl bg-linear-to-br from-primary/15 to-accent/25 text-primary"
+        className="grid size-11 place-items-center rounded-xl bg-linear-to-br from-primary/15 to-lilac/25 text-primary"
         aria-hidden="true"
       >
         {icon}

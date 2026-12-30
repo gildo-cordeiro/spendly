@@ -2,9 +2,9 @@ import type { InstallmentPurchase, MonthlyPlan, MonthlySummary } from '@spendly/
 import { AlertTriangle, ChevronRight } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { Link } from 'react-router'
-import { Card, DetailsModal } from '../../components/ui'
-import { buttonVariants } from '../../components/ui/buttonVariants'
-import { cn } from '../../lib/cn'
+import { Card, DetailsModal } from '../../components/app'
+import { buttonVariants } from '../../components/app/buttonVariants'
+import { cn } from '../../lib/utils'
 import { toIsoDate } from '../../lib/dates'
 import { formatBrl } from '../../lib/money'
 import { formatReferenceMonth } from '../../lib/referenceMonth'
@@ -144,7 +144,7 @@ function PurchaseRow({ purchase }: { purchase: InstallmentPurchase }) {
         aria-valuenow={purchase.paidCount}
       >
         <div
-          className="h-full rounded-full bg-linear-to-r from-primary to-accent transition-[width] duration-500 ease-out"
+          className="h-full rounded-full bg-linear-to-r from-primary to-lilac transition-[width] duration-500 ease-out"
           style={{ width: shareWidth(progress) }}
         />
       </div>

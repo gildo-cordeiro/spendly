@@ -44,7 +44,7 @@ verificação (`git diff`, `git log`, `npm run lint`, `npm run typecheck`, `npm 
 - `strict` respeitado: sem `any`, sem `as` desnecessário, sem `@ts-ignore`.
 - Hooks seguem as regras (dependências corretas, sem efeitos para estado derivado).
 - Estados de carregamento, erro e vazio tratados em telas que buscam dados.
-- Cores via tokens de `src/index.css` em classes Tailwind (`bg-primary`, `text-muted-foreground`), sem hex solto fora desse arquivo; componentes no padrão shadcn/ui (ADR 0013).
+- Cores via tokens de `src/index.css` em classes Tailwind (`bg-primary`, `text-muted-foreground`), sem hex solto fora desse arquivo; componentes oficiais do shadcn/ui em `src/components/ui` (sem edição à mão) e os do Spendly em `src/components/app` (ADR 0078).
 - Acessibilidade: elementos interativos são `button`/`a`, inputs com `label`, contraste ok, navegação por teclado.
 - Textos visíveis em pt-BR.
 

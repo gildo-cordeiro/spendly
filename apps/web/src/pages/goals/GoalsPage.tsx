@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
-import { Alert, Button, Card, DetailsModal, Switch } from '../../components/ui'
+import { Alert, Button, Card, DetailsModal, Switch } from '../../components/app'
 import { Companion } from '../../mascot/Companion'
 import { useDocumentTitle } from '../auth/useDocumentTitle'
 import { ErrorMessage } from '../ErrorMessage'

@@ -2,7 +2,7 @@ import { LoaderCircle, WifiOff } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { BrandMark } from '../components/brand/BrandMark'
-import { Button } from '../components/ui'
+import { Button } from '../components/app'
 import { useAuthSession, useSessionState } from './authContext'
 import { loginPath, redirectParam, useRedirectTarget } from './redirect'
 

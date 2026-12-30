@@ -1,5 +1,5 @@
 import { FileSpreadsheet } from 'lucide-react'
-import { Button, DetailsModal } from '../../components/ui'
+import { Button, DetailsModal } from '../../components/app'
 import { downloadCsv } from '../../lib/csv'
 import { formatDate } from '../../lib/dates'
 import { formatCents } from '../../lib/money'

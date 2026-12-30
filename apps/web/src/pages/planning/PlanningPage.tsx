@@ -1,7 +1,7 @@
 import type { Category, Income, MonthlyPlan } from '@spendly/api-client'
 import { type ReactNode, useState } from 'react'
 import { useReferenceMonth } from '../../app/useReferenceMonth'
-import { Alert, Card } from '../../components/ui'
+import { Alert, Card } from '../../components/app'
 import { formatReferenceMonth } from '../../lib/referenceMonth'
 import { useDocumentTitle } from '../auth/useDocumentTitle'
 import { ErrorMessage } from '../ErrorMessage'

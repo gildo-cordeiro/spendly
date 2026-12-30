@@ -1,4 +1,4 @@
-import { cn } from '../../lib/cn'
+import { cn } from '../../lib/utils'
 import { BrandIcon } from './BrandIcon'
 
 export function BrandMark({ className, compact = false }: { className?: string; compact?: boolean }) {
