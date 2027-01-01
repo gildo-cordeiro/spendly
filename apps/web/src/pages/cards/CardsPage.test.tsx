@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { RouterProvider, createMemoryRouter } from 'react-router'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../api/apiFailure'
 import { AuthProvider } from '../../auth/AuthProvider'
 import { signedInSession } from '../../test/fakeAuth'
@@ -22,6 +22,14 @@ function renderPage(gateway = fakeExpensesGateway()) {
 }
 
 describe('CardsPage', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2027, 0, 10, 12) })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('lista os cartões com fechamento e vencimento', async () => {
     renderPage()
     expect(await screen.findByText('Nubank •••• 1234')).toBeTruthy()
@@ -100,12 +108,29 @@ describe('CardsPage', () => {
     const gateway = renderPage(
       fakeExpensesGateway({
         listCardInvoices: vi.fn(async () => [
-          { cardId: nubank.id, month: '2026-12', dueDate: new Date(2026, 11, 5), amountCents: 56000, paid: true },
+          { cardId: nubank.id, month: '2027-01', dueDate: new Date(2027, 0, 5), amountCents: 56000, paid: true },
         ]),
       }),
     )
     fireEvent.click(await screen.findByRole('button', { name: 'Desfazer' }))
-    await waitFor(() => expect(gateway.unpayCardInvoice).toHaveBeenCalledWith(nubank.id, '2026-12'))
+    await waitFor(() => expect(gateway.unpayCardInvoice).toHaveBeenCalledWith(nubank.id, '2027-01'))
     expect(await screen.findByText(/desfeito/)).toBeTruthy()
+  })
+
+  it('mostra só a fatura do mês e as vencidas em aberto', async () => {
+    renderPage(
+      fakeExpensesGateway({
+        listCardInvoices: vi.fn(async () => [
+          { cardId: nubank.id, month: '2026-11', dueDate: new Date(2026, 10, 5), amountCents: 11100, paid: false },
+          { cardId: nubank.id, month: '2026-12', dueDate: new Date(2026, 11, 5), amountCents: 22200, paid: true },
+          { cardId: nubank.id, month: '2027-01', dueDate: new Date(2027, 0, 5), amountCents: 33300, paid: true },
+          { cardId: nubank.id, month: '2027-02', dueDate: new Date(2027, 1, 5), amountCents: 44400, paid: false },
+        ]),
+      }),
+    )
+    expect(await screen.findByText(/R\$\s*111,00/)).toBeTruthy()
+    expect(screen.getByText(/R\$\s*333,00/)).toBeTruthy()
+    expect(screen.queryByText(/R\$\s*222,00/)).toBeNull()
+    expect(screen.queryByText(/R\$\s*444,00/)).toBeNull()
   })
 })

@@ -13,7 +13,9 @@ import 'card_labels.dart';
 import 'cards_cubit.dart';
 
 class CardsPage extends StatelessWidget {
-  const CardsPage({super.key});
+  const CardsPage({this.now = DateTime.now, super.key});
+
+  final DateTime Function() now;
 
   static Future<void> open(BuildContext context) {
     return Navigator.of(context)
@@ -25,13 +27,15 @@ class CardsPage extends StatelessWidget {
     return BlocProvider(
       create: (context) =>
           CardsCubit(context.read<ExpenseRepository>())..load(),
-      child: const CardsView(),
+      child: CardsView(now: now),
     );
   }
 }
 
 class CardsView extends StatelessWidget {
-  const CardsView({super.key});
+  const CardsView({required this.now, super.key});
+
+  final DateTime Function() now;
 
   void _showMessage(BuildContext context, String? message) {
     if (message == null) {
@@ -226,7 +230,7 @@ class CardsView extends StatelessWidget {
     final accent = categoryColor(context, card.color);
     final invoices = card.archived
         ? const <CardInvoiceSummary>[]
-        : context.watch<CardsCubit>().state.invoicesOf(card);
+        : context.watch<CardsCubit>().state.invoicesOf(card, now());
     final divider = Divider(
       height: SpendlySpacing.lg * 2,
       color: palette.border,

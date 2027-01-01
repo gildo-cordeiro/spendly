@@ -214,7 +214,7 @@ void main() {
   });
 
   testWidgets('tocar no cartão em Cartões abre a fatura', (tester) async {
-    await pumpPage(tester, const CardsPage());
+    await pumpPage(tester, CardsPage(now: () => DateTime(2027, 1, 10)));
 
     await tester.tap(find.text('Nubank •••• 1234'));
     await tester.pumpAndSettle();

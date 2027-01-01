@@ -40,7 +40,7 @@ Use o botão "+" (web e app). Na web, tudo o que se adiciona ou edita abre num m
 | Web: Dashboard / App: Resumo | Total do mês, Saldo livre até o próximo salário, gastos por categoria, receitas e despesas e alertas de limite |
 | Web: Planilha / App: Planilha | Lista do mês com filtros, seleção em lote e total dos itens filtrados |
 | Web: Categorias | Categorias, classificação 50/30/20, ícone, limite mensal e arquivar |
-| Web: Cartões | Cartões, fatura atual, Pagar e Desfazer; "Ver faturas" abre a Fatura de qualquer mês |
+| Web: Cartões | Cartões com a fatura do mês (paga ou em aberto, com Pagar e Desfazer) e as vencidas ainda em aberto; "Ver faturas" abre a Fatura de qualquer mês |
 | Web: Compromissos | Parcelas por mês e fim de cada compra parcelada |
 | Web: Planejamento / App: Planejamento | Orçamento 50/30/20 do mês, com opção de repetir o mês anterior |
 | Web: Metas | Metas, reserva de emergência, guardar e retirar (transferência: mexe no saldo sem virar despesa nem receita) |
