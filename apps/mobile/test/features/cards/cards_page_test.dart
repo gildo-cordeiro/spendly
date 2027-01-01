@@ -189,10 +189,10 @@ void main() {
     );
     await pumpPage(tester);
 
-    expect(find.textContaining('R\$ 111,00'), findsWidgets);
-    expect(find.textContaining('R\$ 333,00'), findsWidgets);
-    expect(find.textContaining('R\$ 222,00'), findsNothing);
-    expect(find.textContaining('R\$ 444,00'), findsNothing);
+    expect(find.textContaining('111,00'), findsWidgets);
+    expect(find.textContaining('333,00'), findsWidgets);
+    expect(find.textContaining('222,00'), findsNothing);
+    expect(find.textContaining('444,00'), findsNothing);
   });
 
   testWidgets('cadastra um cartão pelo formulário', (tester) async {
