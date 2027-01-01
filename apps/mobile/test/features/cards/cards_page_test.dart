@@ -45,7 +45,7 @@ void main() {
         value: repository,
         child: MaterialApp(
           theme: SpendlyTheme.light(),
-          home: const CardsPage(),
+          home: CardsPage(now: () => DateTime(2027, 1, 10)),
         ),
       ),
     );
@@ -135,8 +135,8 @@ void main() {
           [
             {
               'cardId': nubankId,
-              'month': '2026-12',
-              'dueDate': '2026-12-05',
+              'month': '2027-01',
+              'dueDate': '2027-01-05',
               'amountCents': 56000,
               'paid': true,
             },
@@ -144,10 +144,10 @@ void main() {
         ),
       )
       ..on(
-        'POST /v1/cards/$nubankId/invoices/2026-12/unpay',
+        'POST /v1/cards/$nubankId/invoices/2027-01/unpay',
         (_) => (
           200,
-          {'cardId': nubankId, 'month': '2026-12', 'installmentCount': 1},
+          {'cardId': nubankId, 'month': '2027-01', 'installmentCount': 1},
         ),
       );
     await pumpPage(tester);
@@ -157,10 +157,42 @@ void main() {
 
     expect(
       find.text(
-        'Pagamento da fatura de Dezembro de 2026 do cartão Nubank desfeito.',
+        'Pagamento da fatura de Janeiro de 2027 do cartão Nubank desfeito.',
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('mostra só a fatura do mês e as vencidas em aberto', (
+    tester,
+  ) async {
+    api.on(
+      'GET /v1/cards/invoices',
+      (_) => (
+        200,
+        [
+          for (final (month, paid, cents) in [
+            ('2026-11', false, 11100),
+            ('2026-12', true, 22200),
+            ('2027-01', true, 33300),
+            ('2027-02', false, 44400),
+          ])
+            {
+              'cardId': nubankId,
+              'month': month,
+              'dueDate': '$month-05',
+              'amountCents': cents,
+              'paid': paid,
+            },
+        ],
+      ),
+    );
+    await pumpPage(tester);
+
+    expect(find.textContaining('111,00'), findsWidgets);
+    expect(find.textContaining('333,00'), findsWidgets);
+    expect(find.textContaining('222,00'), findsNothing);
+    expect(find.textContaining('444,00'), findsNothing);
   });
 
   testWidgets('cadastra um cartão pelo formulário', (tester) async {

@@ -34,8 +34,11 @@ export function CardsPage() {
   const active = sorted.filter((card) => !card.archived)
   const archived = sorted.filter((card) => card.archived)
   const today = toIsoDate(new Date())
+  const currentMonth = today.slice(0, 7)
   const invoicesByCard = new Map<string, CardInvoiceSummary[]>()
   for (const invoice of invoices.data ?? []) {
+    const shown = invoice.month === currentMonth || (invoice.month < currentMonth && !invoice.paid)
+    if (!shown) continue
     invoicesByCard.set(invoice.cardId, [...(invoicesByCard.get(invoice.cardId) ?? []), invoice])
   }
 

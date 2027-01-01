@@ -34,10 +34,24 @@ final class CardsState extends Equatable {
       if (card.archived) card,
   ];
 
-  List<CardInvoiceSummary> invoicesOf(Card card) => [
-    for (final invoice in invoices)
-      if (invoice.cardId == card.id) invoice,
-  ];
+  List<CardInvoiceSummary> invoicesOf(Card card, DateTime now) {
+    final current = ReferenceMonth.fromDate(now);
+    return [
+      for (final invoice in invoices)
+        if (invoice.cardId == card.id &&
+            _isShown(ReferenceMonth.parse(invoice.month), invoice, current))
+          invoice,
+    ];
+  }
+
+  bool _isShown(
+    ReferenceMonth month,
+    CardInvoiceSummary invoice,
+    ReferenceMonth current,
+  ) {
+    final comparison = month.compareTo(current);
+    return comparison == 0 || (comparison < 0 && !invoice.paid);
+  }
 
   @override
   List<Object?> get props => [status, cards, invoices, message];
