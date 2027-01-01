@@ -11,7 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.14.0
-  dio: ^5.9.0
+  dio: ^5.12.0
   spendly_api:
     path: ../../packages/api-contracts/dart
   flutter_bloc: ^9.1.4
