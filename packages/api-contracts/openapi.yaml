@@ -3588,7 +3588,7 @@ components:
           example: 2026-12
         purchases:
           type: array
-          description: "Compras da fatura, da mais recente para a mais antiga"
+          description: "Compras da fatura, da lançada por último para a lançada primeiro"
           items:
             $ref: "#/components/schemas/CardInvoicePurchase"
         status:
@@ -3632,6 +3632,10 @@ components:
           description: Número da parcela que cai nesta fatura
         paid:
           type: boolean
+        registeredAt:
+          type: string
+          format: date-time
+          description: Momento em que a compra foi lançada no Spendly
       required:
       - amountCents
       - date
@@ -3640,6 +3644,7 @@ components:
       - installmentCount
       - installmentNumber
       - paid
+      - registeredAt
     CardInvoiceSummary:
       type: object
       properties:

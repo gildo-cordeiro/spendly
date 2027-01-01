@@ -14,6 +14,7 @@ import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
+import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 import java.util.UUID
@@ -101,6 +102,8 @@ data class CardInvoicePurchaseResponse(
     val description: String,
     @field:Schema(description = "Data da compra")
     val date: LocalDate,
+    @field:Schema(description = "Momento em que a compra foi lançada no Spendly")
+    val registeredAt: Instant,
     @field:Schema(description = "Número da parcela que cai nesta fatura")
     val installmentNumber: Int,
     val installmentCount: Int,
@@ -113,6 +116,7 @@ data class CardInvoicePurchaseResponse(
             purchase.expenseId,
             purchase.description,
             purchase.date,
+            purchase.registeredAt,
             purchase.installmentNumber,
             purchase.installmentCount,
             purchase.amountCents,
@@ -133,7 +137,7 @@ data class CardInvoiceDetailResponse(
     val amountCents: Long,
     @field:Schema(description = "OPEN antes do fechamento, CLOSED depois dele, PAID quando todas as parcelas estão pagas")
     val status: InvoiceStatus,
-    @field:Schema(description = "Compras da fatura, da mais recente para a mais antiga")
+    @field:Schema(description = "Compras da fatura, da lançada por último para a lançada primeiro")
     val purchases: List<CardInvoicePurchaseResponse>,
 ) {
     companion object {

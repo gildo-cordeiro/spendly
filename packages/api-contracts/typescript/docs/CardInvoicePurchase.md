@@ -13,6 +13,7 @@ Name | Type
 `installmentCount` | number
 `installmentNumber` | number
 `paid` | boolean
+`registeredAt` | Date
 
 ## Example
 
@@ -28,6 +29,7 @@ const example = {
   "installmentCount": null,
   "installmentNumber": null,
   "paid": null,
+  "registeredAt": null,
 } satisfies CardInvoicePurchase
 
 console.log(example)

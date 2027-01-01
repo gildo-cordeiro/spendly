@@ -19,6 +19,7 @@ part 'card_invoice_purchase.g.dart';
 /// * [installmentCount] 
 /// * [installmentNumber] - Número da parcela que cai nesta fatura
 /// * [paid] 
+/// * [registeredAt] - Momento em que a compra foi lançada no Spendly
 @BuiltValue()
 abstract class CardInvoicePurchase implements Built<CardInvoicePurchase, CardInvoicePurchaseBuilder> {
   /// Valor da parcela nesta fatura, em centavos
@@ -44,6 +45,10 @@ abstract class CardInvoicePurchase implements Built<CardInvoicePurchase, CardInv
 
   @BuiltValueField(wireName: r'paid')
   bool get paid;
+
+  /// Momento em que a compra foi lançada no Spendly
+  @BuiltValueField(wireName: r'registeredAt')
+  DateTime get registeredAt;
 
   CardInvoicePurchase._();
 
@@ -102,6 +107,11 @@ class _$CardInvoicePurchaseSerializer implements PrimitiveSerializer<CardInvoice
     yield serializers.serialize(
       object.paid,
       specifiedType: const FullType(bool),
+    );
+    yield r'registeredAt';
+    yield serializers.serialize(
+      object.registeredAt,
+      specifiedType: const FullType(DateTime),
     );
   }
 
@@ -174,6 +184,13 @@ class _$CardInvoicePurchaseSerializer implements PrimitiveSerializer<CardInvoice
             specifiedType: const FullType(bool),
           ) as bool;
           result.paid = valueDes;
+          break;
+        case r'registeredAt':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(DateTime),
+          ) as DateTime;
+          result.registeredAt = valueDes;
           break;
         default:
           unhandled.add(key);

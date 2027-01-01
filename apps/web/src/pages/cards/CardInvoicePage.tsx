@@ -18,6 +18,8 @@ import { cardBrandLabels, cardLabel } from './cardLabels'
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })
 const shortDate = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' })
 
+const registeredFormat = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Fortaleza' })
+
 const statusLabels: Record<CardInvoiceDetail['status'], string> = {
   OPEN: 'Aberta',
   CLOSED: 'Fechada',
@@ -30,17 +32,31 @@ const statusStyles: Record<CardInvoiceDetail['status'], string> = {
   PAID: 'bg-success-soft text-success-text',
 }
 
-const columns: TableColumn<CardInvoicePurchase>[] = [
-  { key: 'date', header: 'Data', render: (purchase) => shortDate.format(purchase.date) },
-  { key: 'description', header: 'Compra', render: (purchase) => purchase.description },
-  {
-    key: 'installment',
-    header: 'Parcela',
-    render: (purchase) =>
-      purchase.installmentCount > 1 ? `${purchase.installmentNumber}/${purchase.installmentCount}` : 'À vista',
-  },
-  { key: 'amount', header: 'Valor', align: 'end', render: (purchase) => formatBrl(purchase.amountCents) },
-]
+type SortKey = 'registered' | 'purchase' | 'description' | 'amount'
+type Sort = { key: SortKey; direction: 'ascending' | 'descending' }
+
+const sortLabels: Record<SortKey, string> = {
+  registered: 'data de lançamento',
+  purchase: 'data da compra',
+  description: 'nome',
+  amount: 'valor',
+}
+
+const defaultSort: Sort = { key: 'registered', direction: 'descending' }
+const collator = new Intl.Collator('pt-BR', { sensitivity: 'base' })
+
+const sortValues: Record<SortKey, (a: CardInvoicePurchase, b: CardInvoicePurchase) => number> = {
+  registered: (a, b) => a.registeredAt.getTime() - b.registeredAt.getTime(),
+  purchase: (a, b) => a.date.getTime() - b.date.getTime(),
+  description: (a, b) => collator.compare(a.description, b.description),
+  amount: (a, b) => a.amountCents - b.amountCents,
+}
+
+/** Ordena só a exibição; a ordem da API (lançamento, mais recentes primeiro) desempata. */
+function sortPurchases(purchases: CardInvoicePurchase[], sort: Sort) {
+  const factor = sort.direction === 'ascending' ? 1 : -1
+  return [...purchases].sort((a, b) => factor * sortValues[sort.key](a, b))
+}
 
 export function CardInvoicePage() {
   useDocumentTitle('Fatura do cartão')
@@ -49,6 +65,7 @@ export function CardInvoicePage() {
   const { cardId = '' } = useParams()
   const [search] = useSearchParams()
   const requested = search.get('mes')
+  const [sort, setSort] = useState<Sort>(defaultSort)
   const [editing, setEditing] = useState(false)
   const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -72,6 +89,32 @@ export function CardInvoicePage() {
   const card = cards.data?.find((item) => item.id === cardId)
   const active = (cards.data ?? []).filter((item) => !item.archived)
   const detail = month === undefined ? undefined : invoice.data
+
+  function toggleSort(key: SortKey) {
+    setSort((current) =>
+      current.key === key
+        ? { key, direction: current.direction === 'ascending' ? 'descending' : 'ascending' }
+        : { key, direction: key === 'description' ? 'ascending' : 'descending' },
+    )
+  }
+
+  const sortOf = (key: SortKey) => ({
+    direction: sort.key === key ? sort.direction : ('none' as const),
+    onToggle: () => toggleSort(key),
+  })
+
+  const columns: TableColumn<CardInvoicePurchase>[] = [
+    { key: 'registered', header: 'Lançada em', sort: sortOf('registered'), render: (purchase) => registeredFormat.format(purchase.registeredAt) },
+    { key: 'date', header: 'Data da compra', sort: sortOf('purchase'), render: (purchase) => shortDate.format(purchase.date) },
+    { key: 'description', header: 'Compra', sort: sortOf('description'), render: (purchase) => purchase.description },
+    {
+      key: 'installment',
+      header: 'Parcela',
+      render: (purchase) =>
+        purchase.installmentCount > 1 ? `${purchase.installmentNumber}/${purchase.installmentCount}` : 'À vista',
+    },
+    { key: 'amount', header: 'Valor', align: 'end', sort: sortOf('amount'), render: (purchase) => formatBrl(purchase.amountCents) },
+  ]
 
   function openInvoice(targetCard: string, targetMonth: string) {
     setAsking(false)
@@ -286,10 +329,14 @@ export function CardInvoicePage() {
             </div>
           </Panel>
           <Panel heading="Compras">
+            <p className="mb-3 text-xs text-muted-foreground">
+              Ordenado por {sortLabels[sort.key]} ({sort.direction === 'ascending' ? '↑' : '↓'}). Clique no título de uma
+              coluna para trocar.
+            </p>
             <Table
               caption={`Compras da fatura de ${formatReferenceMonth(detail.month)} do ${card.name}`}
               columns={columns}
-              rows={detail.purchases}
+              rows={sortPurchases(detail.purchases, sort)}
               rowKey={(purchase) => `${purchase.expenseId}:${purchase.installmentNumber}`}
               emptyMessage="Nenhuma compra nesta fatura."
             />

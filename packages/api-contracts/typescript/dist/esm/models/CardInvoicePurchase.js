@@ -11,7 +11,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
-import { parseDate, serializeDate } from '../runtime';
+import { parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime';
 /**
  * Check if a given object implements the CardInvoicePurchase interface.
  */
@@ -30,6 +30,8 @@ export function instanceOfCardInvoicePurchase(value) {
         return false;
     if (!('paid' in value) || value['paid'] === undefined)
         return false;
+    if (!('registeredAt' in value) || value['registeredAt'] === undefined)
+        return false;
     return true;
 }
 export function CardInvoicePurchaseFromJSON(json) {
@@ -47,6 +49,7 @@ export function CardInvoicePurchaseFromJSONTyped(json, ignoreDiscriminator) {
         'installmentCount': json['installmentCount'],
         'installmentNumber': json['installmentNumber'],
         'paid': json['paid'],
+        'registeredAt': (json['registeredAt'] == null ? json['registeredAt'] : parseDateTime(json['registeredAt'])),
     };
 }
 export function CardInvoicePurchaseToJSON(json) {
@@ -64,5 +67,6 @@ export function CardInvoicePurchaseToJSONTyped(value, ignoreDiscriminator = fals
         'installmentCount': value['installmentCount'],
         'installmentNumber': value['installmentNumber'],
         'paid': value['paid'],
+        'registeredAt': value['registeredAt'] == null ? value['registeredAt'] : serializeDateTime(value['registeredAt']),
     };
 }

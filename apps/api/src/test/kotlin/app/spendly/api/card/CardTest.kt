@@ -292,6 +292,7 @@ class CardTest(
         assertThat(open.dueDate.toString()).isEqualTo("2027-01-05")
         assertThat(open.amountCents).isEqualTo(open.purchases.sumOf { it.amountCents })
         assertThat(open.purchases.map { it.date.toString() }).containsExactly("2026-12-12", "2026-12-10")
+        assertThat(open.purchases.map { it.registeredAt }).isSortedAccordingTo(Comparator.reverseOrder())
         assertThat(open.purchases.map { it.installmentNumber }).containsExactly(1, 1)
 
         assertThat(invoices.detail(owner, nubank, january, LocalDate.parse("2026-12-25")).status.name)
@@ -329,6 +330,7 @@ class CardTest(
             jsonPath("$.status") { exists() }
             jsonPath("$.purchases.length()") { value(1) }
             jsonPath("$.purchases[0].paid") { value(false) }
+            jsonPath("$.purchases[0].registeredAt") { exists() }
         }
         mvc.get("/v1/cards/$nubank/invoices/2027-01") { with(asUser(other)) }.andExpect { status { isNotFound() } }
     }

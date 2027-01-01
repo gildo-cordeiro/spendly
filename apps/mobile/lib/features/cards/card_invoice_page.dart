@@ -145,8 +145,10 @@ class CardInvoiceView extends StatelessWidget {
     final cubit = context.read<CardInvoiceCubit>();
     final invoice = state.invoice;
     final month = state.month;
-    final purchases =
-        invoice?.purchases.toList() ?? const <CardInvoicePurchase>[];
+    final purchases = sortPurchases(
+      invoice?.purchases ?? const <CardInvoicePurchase>[],
+      state.sort,
+    );
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         SpendlySpacing.lg,
@@ -206,7 +208,22 @@ class CardInvoiceView extends StatelessWidget {
         if (invoice != null && state.card != null) ...[
           _summary(context, state.card!, invoice),
           const SizedBox(height: SpendlySpacing.lg),
-          Text('Compras', style: Theme.of(context).textTheme.titleSmall),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Compras',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
+              ActionChip(
+                avatar: const Icon(Icons.swap_vert, size: 18),
+                label: Text(state.sort.shortLabel),
+                tooltip: 'Ordenar compras',
+                onPressed: () => _chooseSort(context, state.sort),
+              ),
+            ],
+          ),
           if (purchases.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: SpendlySpacing.lg),
@@ -251,6 +268,14 @@ class CardInvoiceView extends StatelessWidget {
       ),
     );
   }
+
+  // Fortaleza não tem horário de verão: UTC-3 o ano todo.
+  DateTime _inFortaleza(DateTime instant) =>
+      instant.toUtc().subtract(const Duration(hours: 3));
+
+  String _dayOf(DateTime date) =>
+      '${date.day.toString().padLeft(2, '0')}/'
+      '${date.month.toString().padLeft(2, '0')}';
 
   String _day(Date date) =>
       '${date.day.toString().padLeft(2, '0')}/'
@@ -322,6 +347,52 @@ class CardInvoiceView extends StatelessWidget {
     );
   }
 
+  Future<void> _chooseSort(BuildContext context, PurchaseSort current) async {
+    final cubit = context.read<CardInvoiceCubit>();
+    final chosen = await showModalBottomSheet<PurchaseSort>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) => SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: SpendlySpacing.lg,
+                  vertical: SpendlySpacing.sm,
+                ),
+                child: Text(
+                  'Ordenar compras por',
+                  style: Theme.of(sheetContext).textTheme.titleMedium,
+                ),
+              ),
+              for (final option in PurchaseSort.values)
+                ListTile(
+                  title: Text(option.title),
+                  subtitle: option.subtitle == null
+                      ? null
+                      : Text(
+                          option == PurchaseSort.registered
+                              ? '${option.subtitle} (padrão)'
+                              : option.subtitle!,
+                        ),
+                  selected: option == current,
+                  trailing: option == current ? const Icon(Icons.check) : null,
+                  onTap: () => Navigator.of(sheetContext).pop(option),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (chosen != null) {
+      cubit.setSort(chosen);
+    }
+  }
+
   Widget _purchase(BuildContext context, CardInvoicePurchase purchase) {
     final palette = context.palette;
     final textTheme = Theme.of(context).textTheme;
@@ -341,7 +412,8 @@ class CardInvoiceView extends StatelessWidget {
               children: [
                 Text(purchase.description, style: textTheme.bodyMedium),
                 Text(
-                  '${_day(purchase.date)}$installment',
+                  'Lançada ${_dayOf(_inFortaleza(purchase.registeredAt))} · '
+                  'compra ${_day(purchase.date)}$installment',
                   style: textTheme.bodySmall?.copyWith(
                     color: palette.textSecondary,
                   ),

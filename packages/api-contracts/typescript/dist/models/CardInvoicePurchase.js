@@ -37,6 +37,8 @@ function instanceOfCardInvoicePurchase(value) {
         return false;
     if (!('paid' in value) || value['paid'] === undefined)
         return false;
+    if (!('registeredAt' in value) || value['registeredAt'] === undefined)
+        return false;
     return true;
 }
 function CardInvoicePurchaseFromJSON(json) {
@@ -54,6 +56,7 @@ function CardInvoicePurchaseFromJSONTyped(json, ignoreDiscriminator) {
         'installmentCount': json['installmentCount'],
         'installmentNumber': json['installmentNumber'],
         'paid': json['paid'],
+        'registeredAt': (json['registeredAt'] == null ? json['registeredAt'] : (0, runtime_1.parseDateTime)(json['registeredAt'])),
     };
 }
 function CardInvoicePurchaseToJSON(json) {
@@ -71,5 +74,6 @@ function CardInvoicePurchaseToJSONTyped(value, ignoreDiscriminator = false) {
         'installmentCount': value['installmentCount'],
         'installmentNumber': value['installmentNumber'],
         'paid': value['paid'],
+        'registeredAt': value['registeredAt'] == null ? value['registeredAt'] : (0, runtime_1.serializeDateTime)(value['registeredAt']),
     };
 }

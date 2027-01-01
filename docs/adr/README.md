@@ -104,3 +104,4 @@ As decisões já tomadas na especificação e ainda sem ADR estão resumidas em
 | [0078](0078-aviso-de-fixa-repetida-na-importacao.md) | Aviso de despesa fixa repetida na importação do banco (app) | Aceita |
 | [0079](0079-componentes-oficiais-do-shadcn-na-web.md) | Web usa os componentes oficiais do shadcn/ui (instalados pelo CLI) e o Spendly os compõe | Aceita |
 | [0080](0080-tela-fatura-do-cartao.md) | Tela Fatura do cartão: ver e trocar de fatura por mês e cartão | Aceita |
+| [0081](0081-ordenar-compras-da-fatura.md) | Ordenar as compras da Fatura; abre pela data de lançamento | Aceita |
