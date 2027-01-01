@@ -31,7 +31,7 @@ Use o botão "+" (web e app). Na web, tudo o que se adiciona ou edita abre num m
   futura entram pendentes.
 - **Despesa fixa:** repete todo mês, com data limite opcional.
 - **Receita:** pode ser fixa e ter categoria. "Já caiu" marca uma receita futura como recebida.
-- **Fatura do cartão:** toque no cartão (app) ou em "Ver faturas" (web) para abrir a Fatura: troque de mês e de cartão, veja situação, fechamento, vencimento e todas as compras. Pague a fatura de uma vez; as parcelas do mês de vencimento são marcadas como pagas. Editar e arquivar o cartão ficam na Fatura.
+- **Fatura do cartão:** toque no cartão (app) ou em "Ver faturas" (web) para abrir a Fatura: troque de mês e de cartão, veja situação, fechamento, vencimento e todas as compras. Pague a fatura de uma vez; as parcelas do mês de vencimento são marcadas como pagas. As compras abrem ordenadas pela data de lançamento (quando foram registradas); dá para ordenar também por data da compra, valor e nome. Editar e arquivar o cartão ficam na Fatura.
 
 ## Telas
 

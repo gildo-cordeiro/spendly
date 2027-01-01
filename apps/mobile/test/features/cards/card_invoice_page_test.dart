@@ -24,6 +24,7 @@ Map<String, Object?> invoiceJson({
           'expenseId': 'e0000000-0000-4000-8000-000000000001',
           'description': 'Celular',
           'date': '2026-12-12',
+          'registeredAt': '2026-12-20T02:00:00Z',
           'installmentNumber': 2,
           'installmentCount': 10,
           'amountCents': 134230,
@@ -33,6 +34,7 @@ Map<String, Object?> invoiceJson({
           'expenseId': 'e0000000-0000-4000-8000-000000000002',
           'description': 'Mercado',
           'date': '2026-12-10',
+          'registeredAt': '2026-12-28T15:00:00Z',
           'installmentNumber': 1,
           'installmentCount': 1,
           'amountCents': 50000,
@@ -114,8 +116,39 @@ void main() {
     expect(find.text('Fecha 25/12 · vence 05/01'), findsOneWidget);
     expect(find.textContaining('R\$ 1.842,30'), findsOneWidget);
     expect(find.text('Celular'), findsOneWidget);
-    expect(find.text('12/12 · parcela 2/10'), findsOneWidget);
-    expect(find.text('10/12'), findsOneWidget);
+    expect(
+      find.text('Lançada 19/12 · compra 12/12 · parcela 2/10'),
+      findsOneWidget,
+    );
+    expect(find.text('Lançada 28/12 · compra 10/12'), findsOneWidget);
+  });
+
+  testWidgets('ordena as compras e abre pelo lançamento', (tester) async {
+    await pumpPage(tester, const CardInvoicePage(cardId: nubankId));
+
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(find.text('Lançamento'), findsOneWidget);
+    expect(top('Mercado'), lessThan(top('Celular')));
+
+    await tester.tap(find.byTooltip('Ordenar compras'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mais recentes primeiro (padrão)'), findsOneWidget);
+    await tester.tap(find.text('Menor valor'));
+    await tester.pumpAndSettle();
+    expect(find.text('Menor valor'), findsOneWidget);
+    expect(top('Mercado'), lessThan(top('Celular')));
+
+    await tester.tap(find.byTooltip('Ordenar compras'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Data da compra'));
+    await tester.pumpAndSettle();
+    expect(top('Celular'), lessThan(top('Mercado')));
+
+    await tester.tap(find.byTooltip('Ordenar compras'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nome (A a Z)'));
+    await tester.pumpAndSettle();
+    expect(top('Celular'), lessThan(top('Mercado')));
   });
 
   testWidgets('troca de mês e de cartão', (tester) async {

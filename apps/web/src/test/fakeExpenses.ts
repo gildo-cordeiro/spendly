@@ -261,8 +261,8 @@ export function fakeExpensesGateway(overrides: Partial<ExpensesGateway> = {}) {
       amountCents: 184230,
       status: 'CLOSED',
       purchases: [
-        { expenseId: 'e1', description: 'Celular', date: new Date(2026, 11, 12), installmentNumber: 2, installmentCount: 10, amountCents: 134230, paid: false },
-        { expenseId: 'e2', description: 'Mercado', date: new Date(2026, 11, 10), installmentNumber: 1, installmentCount: 1, amountCents: 50000, paid: false },
+        { expenseId: 'e1', description: 'Celular', date: new Date(2026, 11, 12), registeredAt: new Date(2026, 11, 20, 12), installmentNumber: 2, installmentCount: 10, amountCents: 134230, paid: false },
+        { expenseId: 'e2', description: 'Mercado', date: new Date(2026, 11, 10), registeredAt: new Date(2026, 11, 28, 12), installmentNumber: 1, installmentCount: 1, amountCents: 50000, paid: false },
       ],
     })),
     payCardInvoice: vi.fn<ExpensesGateway['payCardInvoice']>(async (cardId, month) => ({ cardId, month, installmentCount: 2 })),

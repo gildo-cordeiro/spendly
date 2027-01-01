@@ -19,7 +19,7 @@ part 'card_invoice_detail.g.dart';
 /// * [closingDate] - Dia em que a fatura fecha; compras a partir dele entram na fatura seguinte
 /// * [dueDate] 
 /// * [month] - Mês de vencimento da fatura (AAAA-MM)
-/// * [purchases] - Compras da fatura, da mais recente para a mais antiga
+/// * [purchases] - Compras da fatura, da lançada por último para a lançada primeiro
 /// * [status] - OPEN antes do fechamento, CLOSED depois dele, PAID quando todas as parcelas estão pagas
 @BuiltValue()
 abstract class CardInvoiceDetail implements Built<CardInvoiceDetail, CardInvoiceDetailBuilder> {
@@ -41,7 +41,7 @@ abstract class CardInvoiceDetail implements Built<CardInvoiceDetail, CardInvoice
   @BuiltValueField(wireName: r'month')
   String get month;
 
-  /// Compras da fatura, da mais recente para a mais antiga
+  /// Compras da fatura, da lançada por último para a lançada primeiro
   @BuiltValueField(wireName: r'purchases')
   BuiltList<CardInvoicePurchase> get purchases;
 

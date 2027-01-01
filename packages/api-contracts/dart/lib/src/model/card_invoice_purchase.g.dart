@@ -21,6 +21,8 @@ class _$CardInvoicePurchase extends CardInvoicePurchase {
   final int installmentNumber;
   @override
   final bool paid;
+  @override
+  final DateTime registeredAt;
 
   factory _$CardInvoicePurchase(
           [void Function(CardInvoicePurchaseBuilder)? updates]) =>
@@ -33,7 +35,8 @@ class _$CardInvoicePurchase extends CardInvoicePurchase {
       required this.expenseId,
       required this.installmentCount,
       required this.installmentNumber,
-      required this.paid})
+      required this.paid,
+      required this.registeredAt})
       : super._();
   @override
   CardInvoicePurchase rebuild(
@@ -54,7 +57,8 @@ class _$CardInvoicePurchase extends CardInvoicePurchase {
         expenseId == other.expenseId &&
         installmentCount == other.installmentCount &&
         installmentNumber == other.installmentNumber &&
-        paid == other.paid;
+        paid == other.paid &&
+        registeredAt == other.registeredAt;
   }
 
   @override
@@ -67,6 +71,7 @@ class _$CardInvoicePurchase extends CardInvoicePurchase {
     _$hash = $jc(_$hash, installmentCount.hashCode);
     _$hash = $jc(_$hash, installmentNumber.hashCode);
     _$hash = $jc(_$hash, paid.hashCode);
+    _$hash = $jc(_$hash, registeredAt.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -80,7 +85,8 @@ class _$CardInvoicePurchase extends CardInvoicePurchase {
           ..add('expenseId', expenseId)
           ..add('installmentCount', installmentCount)
           ..add('installmentNumber', installmentNumber)
-          ..add('paid', paid))
+          ..add('paid', paid)
+          ..add('registeredAt', registeredAt))
         .toString();
   }
 }
@@ -119,6 +125,11 @@ class CardInvoicePurchaseBuilder
   bool? get paid => _$this._paid;
   set paid(bool? paid) => _$this._paid = paid;
 
+  DateTime? _registeredAt;
+  DateTime? get registeredAt => _$this._registeredAt;
+  set registeredAt(DateTime? registeredAt) =>
+      _$this._registeredAt = registeredAt;
+
   CardInvoicePurchaseBuilder() {
     CardInvoicePurchase._defaults(this);
   }
@@ -133,6 +144,7 @@ class CardInvoicePurchaseBuilder
       _installmentCount = $v.installmentCount;
       _installmentNumber = $v.installmentNumber;
       _paid = $v.paid;
+      _registeredAt = $v.registeredAt;
       _$v = null;
     }
     return this;
@@ -168,6 +180,8 @@ class CardInvoicePurchaseBuilder
               installmentNumber, r'CardInvoicePurchase', 'installmentNumber'),
           paid: BuiltValueNullFieldError.checkNotNull(
               paid, r'CardInvoicePurchase', 'paid'),
+          registeredAt: BuiltValueNullFieldError.checkNotNull(
+              registeredAt, r'CardInvoicePurchase', 'registeredAt'),
         );
     replace(_$result);
     return _$result;

@@ -11,6 +11,54 @@ import '../auth/safe_emit.dart';
 
 enum CardInvoiceStatus { loading, loaded, failed }
 
+enum PurchaseSort {
+  registered('Data de lançamento', 'Mais recentes primeiro', 'Lançamento'),
+  purchase('Data da compra', 'Mais recentes primeiro', 'Compra'),
+  highest('Maior valor', null, 'Maior valor'),
+  lowest('Menor valor', null, 'Menor valor'),
+  name('Nome (A a Z)', null, 'Nome');
+
+  const PurchaseSort(this.title, this.subtitle, this.shortLabel);
+
+  final String title;
+  final String? subtitle;
+  final String shortLabel;
+}
+
+/// Ordena só a exibição; a ordem que a API devolve desempata os critérios.
+List<CardInvoicePurchase> sortPurchases(
+  Iterable<CardInvoicePurchase> purchases,
+  PurchaseSort sort,
+) {
+  final indexed = purchases.toList().asMap().entries.toList();
+  int byApiOrder(
+    MapEntry<int, CardInvoicePurchase> a,
+    MapEntry<int, CardInvoicePurchase> b,
+  ) => a.key.compareTo(b.key);
+  int compare(
+    MapEntry<int, CardInvoicePurchase> a,
+    MapEntry<int, CardInvoicePurchase> b,
+  ) {
+    final left = a.value;
+    final right = b.value;
+    final result = switch (sort) {
+      PurchaseSort.registered => right.registeredAt.compareTo(
+        left.registeredAt,
+      ),
+      PurchaseSort.purchase => right.date.compareTo(left.date),
+      PurchaseSort.highest => right.amountCents.compareTo(left.amountCents),
+      PurchaseSort.lowest => left.amountCents.compareTo(right.amountCents),
+      PurchaseSort.name => left.description.toLowerCase().compareTo(
+        right.description.toLowerCase(),
+      ),
+    };
+    return result != 0 ? result : byApiOrder(a, b);
+  }
+
+  indexed.sort(compare);
+  return [for (final entry in indexed) entry.value];
+}
+
 final class CardInvoiceState extends Equatable {
   const CardInvoiceState({
     this.status = CardInvoiceStatus.loading,
@@ -18,6 +66,7 @@ final class CardInvoiceState extends Equatable {
     this.cardId,
     this.month,
     this.invoice,
+    this.sort = PurchaseSort.registered,
     this.message,
   });
 
@@ -26,6 +75,7 @@ final class CardInvoiceState extends Equatable {
   final String? cardId;
   final ReferenceMonth? month;
   final CardInvoiceDetail? invoice;
+  final PurchaseSort sort;
   final String? message;
 
   List<Card> get active => [
@@ -49,6 +99,7 @@ final class CardInvoiceState extends Equatable {
     ReferenceMonth? month,
     CardInvoiceDetail? invoice,
     bool clearInvoice = false,
+    PurchaseSort? sort,
     String? message,
   }) => CardInvoiceState(
     status: status ?? this.status,
@@ -56,11 +107,20 @@ final class CardInvoiceState extends Equatable {
     cardId: cardId ?? this.cardId,
     month: month ?? this.month,
     invoice: clearInvoice ? null : invoice ?? this.invoice,
+    sort: sort ?? this.sort,
     message: message,
   );
 
   @override
-  List<Object?> get props => [status, cards, cardId, month, invoice, message];
+  List<Object?> get props => [
+    status,
+    cards,
+    cardId,
+    month,
+    invoice,
+    sort,
+    message,
+  ];
 }
 
 class CardInvoiceCubit extends Cubit<CardInvoiceState>
@@ -141,6 +201,8 @@ class CardInvoiceCubit extends Cubit<CardInvoiceState>
     );
     unawaited(load());
   }
+
+  void setSort(PurchaseSort sort) => safeEmit(state.copyWith(sort: sort));
 
   void previousMonth() => _open(month: state.month?.previous);
 

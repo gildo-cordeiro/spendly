@@ -37,7 +37,7 @@ export interface CardInvoiceDetail {
      */
     month: string;
     /**
-     * Compras da fatura, da mais recente para a mais antiga
+     * Compras da fatura, da lançada por último para a lançada primeiro
      */
     purchases: Array<CardInvoicePurchase>;
     /**

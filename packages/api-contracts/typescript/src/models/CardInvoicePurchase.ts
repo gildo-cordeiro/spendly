@@ -47,6 +47,10 @@ export interface CardInvoicePurchase {
      * 
      */
     paid: boolean;
+    /**
+     * Momento em que a compra foi lançada no Spendly
+     */
+    registeredAt: Date;
 }
 
 /**
@@ -60,6 +64,7 @@ export function instanceOfCardInvoicePurchase(value: object): value is CardInvoi
     if (!('installmentCount' in value) || value['installmentCount'] === undefined) return false;
     if (!('installmentNumber' in value) || value['installmentNumber'] === undefined) return false;
     if (!('paid' in value) || value['paid'] === undefined) return false;
+    if (!('registeredAt' in value) || value['registeredAt'] === undefined) return false;
     return true;
 }
 
@@ -80,6 +85,7 @@ export function CardInvoicePurchaseFromJSONTyped(json: any, ignoreDiscriminator:
         'installmentCount': json['installmentCount'],
         'installmentNumber': json['installmentNumber'],
         'paid': json['paid'],
+        'registeredAt': (json['registeredAt'] == null ? json['registeredAt'] : parseDateTime(json['registeredAt'])),
     };
 }
 
@@ -101,6 +107,7 @@ export function CardInvoicePurchaseToJSONTyped(value?: CardInvoicePurchase | nul
         'installmentCount': value['installmentCount'],
         'installmentNumber': value['installmentNumber'],
         'paid': value['paid'],
+        'registeredAt': value['registeredAt'] == null ? value['registeredAt'] : serializeDateTime(value['registeredAt']),
     };
 }
 

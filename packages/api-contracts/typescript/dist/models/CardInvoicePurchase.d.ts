@@ -43,6 +43,10 @@ export interface CardInvoicePurchase {
      *
      */
     paid: boolean;
+    /**
+     * Momento em que a compra foi lançada no Spendly
+     */
+    registeredAt: Date;
 }
 /**
  * Check if a given object implements the CardInvoicePurchase interface.

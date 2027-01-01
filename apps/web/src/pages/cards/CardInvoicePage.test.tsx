@@ -36,6 +36,25 @@ describe('CardInvoicePage', () => {
     expect(within(table).getByText('À vista')).toBeTruthy()
   })
 
+  it('abre ordenada pela data de lançamento e troca a ordem pelos títulos das colunas', async () => {
+    renderPage()
+    const table = await screen.findByRole('table')
+    const names = () => within(table).getAllByRole('row').slice(1).map((row) => within(row).getAllByRole('cell')[2].textContent)
+    expect(names()).toEqual(['Mercado', 'Celular'])
+    expect(within(table).getByRole('columnheader', { name: /Lançada em/ }).getAttribute('aria-sort')).toBe('descending')
+
+    fireEvent.click(within(table).getByRole('button', { name: 'Lançada em' }))
+    expect(names()).toEqual(['Celular', 'Mercado'])
+
+    fireEvent.click(within(table).getByRole('button', { name: 'Valor' }))
+    expect(names()).toEqual(['Celular', 'Mercado'])
+    fireEvent.click(within(table).getByRole('button', { name: 'Valor' }))
+    expect(names()).toEqual(['Mercado', 'Celular'])
+
+    fireEvent.click(within(table).getByRole('button', { name: 'Compra' }))
+    expect(names()).toEqual(['Celular', 'Mercado'])
+  })
+
   it('troca de mês pelas setas', async () => {
     const { gateway, router } = renderPage()
     await screen.findByText('Fechada')
