@@ -352,36 +352,39 @@ class CardInvoiceView extends StatelessWidget {
     final chosen = await showModalBottomSheet<PurchaseSort>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: SpendlySpacing.lg,
-                vertical: SpendlySpacing.sm,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: SpendlySpacing.lg,
+                  vertical: SpendlySpacing.sm,
+                ),
+                child: Text(
+                  'Ordenar compras por',
+                  style: Theme.of(sheetContext).textTheme.titleMedium,
+                ),
               ),
-              child: Text(
-                'Ordenar compras por',
-                style: Theme.of(sheetContext).textTheme.titleMedium,
-              ),
-            ),
-            for (final option in PurchaseSort.values)
-              ListTile(
-                title: Text(option.title),
-                subtitle: option.subtitle == null
-                    ? null
-                    : Text(
-                        option == PurchaseSort.registered
-                            ? '${option.subtitle} (padrão)'
-                            : option.subtitle!,
-                      ),
-                selected: option == current,
-                trailing: option == current ? const Icon(Icons.check) : null,
-                onTap: () => Navigator.of(sheetContext).pop(option),
-              ),
-          ],
+              for (final option in PurchaseSort.values)
+                ListTile(
+                  title: Text(option.title),
+                  subtitle: option.subtitle == null
+                      ? null
+                      : Text(
+                          option == PurchaseSort.registered
+                              ? '${option.subtitle} (padrão)'
+                              : option.subtitle!,
+                        ),
+                  selected: option == current,
+                  trailing: option == current ? const Icon(Icons.check) : null,
+                  onTap: () => Navigator.of(sheetContext).pop(option),
+                ),
+            ],
+          ),
         ),
       ),
     );
