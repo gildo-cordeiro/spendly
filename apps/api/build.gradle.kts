@@ -22,7 +22,7 @@ repositories {
     mavenCentral()
 }
 
-val springdocVersion = "3.3.0"
+val springdocVersion = "3.3.1"
 val springAiVersion = "2.1.1"
 val googleAuthVersion = "1.61.0"
 
