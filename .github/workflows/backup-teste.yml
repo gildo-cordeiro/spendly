@@ -29,7 +29,7 @@ jobs:
       PGPASSWORD: teste
       PGSSLMODE: disable
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Instalar pg_dump 17 e age
         run: |
