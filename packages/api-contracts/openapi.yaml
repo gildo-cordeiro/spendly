@@ -4463,6 +4463,31 @@ components:
       - dueDate
       - expenseId
       - fixed
+    ForecastPeriod:
+      type: object
+      properties:
+        end:
+          type: string
+          format: date
+        kind:
+          type: string
+          enum:
+          - BEFORE_SALARY
+          - SALARY_DAY
+          - AFTER_SALARY
+          - REST_OF_MONTH
+        start:
+          type: string
+          format: date
+        totalCents:
+          type: integer
+          format: int64
+          description: Em centavos
+      required:
+      - end
+      - kind
+      - start
+      - totalCents
     ForecastShares:
       type: object
       description: "Participação de cada parte no total considerado (receita, ou a\
@@ -5050,6 +5075,18 @@ components:
           type: integer
           format: int64
           description: "Receitas do mês, em centavos"
+        overdueCents:
+          type: integer
+          format: int64
+          description: "Parcelas do mês corrente vencidas antes de hoje e ainda nã\
+            o pagas, em centavos; zero em outros meses"
+        periods:
+          type: array
+          description: "O que ainda vence, cortado pelo primeiro dia de salário do\
+            \ mês (antes, no dia e depois); períodos sem lançamento não aparecem.\
+            \ Se o salário já passou, um período só até o fim do mês"
+          items:
+            $ref: "#/components/schemas/ForecastPeriod"
         shares:
           $ref: "#/components/schemas/ForecastShares"
         spentCents:
@@ -5082,6 +5119,8 @@ components:
       - balanceCents
       - dailyTotals
       - incomeCents
+      - overdueCents
+      - periods
       - shares
       - spentCents
       - transfersCents

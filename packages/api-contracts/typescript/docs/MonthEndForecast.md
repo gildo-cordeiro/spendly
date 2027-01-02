@@ -9,6 +9,8 @@ Name | Type
 `balanceCents` | number
 `dailyTotals` | [Array&lt;ForecastDayTotal&gt;](ForecastDayTotal.md)
 `incomeCents` | number
+`overdueCents` | number
+`periods` | [Array&lt;ForecastPeriod&gt;](ForecastPeriod.md)
 `shares` | [ForecastShares](ForecastShares.md)
 `spentCents` | number
 `transfersCents` | number
@@ -27,6 +29,8 @@ const example = {
   "balanceCents": null,
   "dailyTotals": null,
   "incomeCents": null,
+  "overdueCents": null,
+  "periods": null,
   "shares": null,
   "spentCents": null,
   "transfersCents": null,

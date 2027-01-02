@@ -11,6 +11,8 @@ Name | Type | Description | Notes
 **balanceCents** | **int** | Saldo previsto no fim do mês: receitas menos gasto e o que ainda vence; negativo se faltar | 
 **dailyTotals** | [**BuiltList&lt;ForecastDayTotal&gt;**](ForecastDayTotal.md) | Total do que vence em cada dia, em ordem de data | 
 **incomeCents** | **int** | Receitas do mês, em centavos | 
+**overdueCents** | **int** | Parcelas do mês corrente vencidas antes de hoje e ainda não pagas, em centavos; zero em outros meses | 
+**periods** | [**BuiltList&lt;ForecastPeriod&gt;**](ForecastPeriod.md) | O que ainda vence, cortado pelo primeiro dia de salário do mês (antes, no dia e depois); períodos sem lançamento não aparecem. Se o salário já passou, um período só até o fim do mês | 
 **shares** | [**ForecastShares**](ForecastShares.md) |  | 
 **spentCents** | **int** | Parcelas do mês já pagas ou vencidas até hoje, em centavos | 
 **transfersCents** | **int** | Transferências líquidas do mês para metas, em centavos | 

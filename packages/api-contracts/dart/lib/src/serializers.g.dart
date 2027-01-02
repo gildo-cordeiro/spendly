@@ -60,6 +60,8 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(FieldViolation.serializer)
       ..add(ForecastDayTotal.serializer)
       ..add(ForecastItem.serializer)
+      ..add(ForecastPeriod.serializer)
+      ..add(ForecastPeriodKindEnum.serializer)
       ..add(ForecastShares.serializer)
       ..add(Goal.serializer)
       ..add(GoalContribution.serializer)
@@ -187,6 +189,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(ForecastDayTotal)]),
           () => ListBuilder<ForecastDayTotal>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(ForecastPeriod)]),
+          () => ListBuilder<ForecastPeriod>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(ForecastItem)]),
           () => ListBuilder<ForecastItem>())

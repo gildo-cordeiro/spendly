@@ -20,7 +20,10 @@ void main() {
       ..on('GET /v1/plans/2026-12', (_) => (200, planWithoutIncomeJson()));
   });
 
-  Future<void> pumpPage(WidgetTester tester) async {
+  Future<void> pumpPage(
+    WidgetTester tester, {
+    ReferenceMonth month = const ReferenceMonth(2026, 12),
+  }) async {
     await tester.binding.setSurfaceSize(const Size(800, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
@@ -29,7 +32,7 @@ void main() {
         child: MaterialApp(
           theme: SpendlyTheme.light(),
           home: PlanningPage(
-            month: const ReferenceMonth(2026, 12),
+            month: month,
             now: () => DateTime(2026, 12, 14, 9),
           ),
         ),
@@ -79,6 +82,15 @@ void main() {
                   'fixed': true,
                 },
               ],
+              'periods': [
+                {
+                  'kind': 'REST_OF_MONTH',
+                  'start': '2026-12-15',
+                  'end': '2026-12-31',
+                  'totalCents': 10000,
+                },
+              ],
+              'overdueCents': 2500,
             },
           ),
         ),
@@ -89,9 +101,70 @@ void main() {
       expect(find.text('Previsão do mês'), findsOneWidget);
       expect(find.text('-R\$ 100,00'), findsOneWidget);
       expect(find.textContaining('Previsto faltar R\$ 100,00'), findsOneWidget);
-      expect(find.text('28/12 Aluguel (fixa)'), findsOneWidget);
+      expect(find.text('Ainda vai sair · R\$ 100,00'), findsOneWidget);
+      expect(find.text('De 15/12 a 31/12'), findsOneWidget);
+      expect(find.text('até o fim do mês'), findsOneWidget);
+      expect(find.text('Atrasado'), findsOneWidget);
+      expect(find.text('R\$ 25,00'), findsOneWidget);
+      expect(find.textContaining('Aluguel'), findsNothing);
     },
   );
+
+  testWidgets('períodos antes, no dia e depois do salário', (tester) async {
+    api.on(
+      'GET /v1/summaries/2026-12',
+      (_) => (
+        200,
+        summaryJson(
+          forecast: _forecastWith([
+            ('BEFORE_SALARY', '2026-12-15', '2026-12-14', 100000),
+            ('SALARY_DAY', '2026-12-15', '2026-12-15', 50000),
+            ('AFTER_SALARY', '2026-12-16', '2026-12-31', 30000),
+          ]),
+        ),
+      ),
+    );
+
+    await pumpPage(tester);
+
+    expect(find.text('Até 14/12'), findsOneWidget);
+    expect(find.text('antes do salário'), findsOneWidget);
+    expect(find.text('dia do salário'), findsOneWidget);
+    expect(find.text('De 16/12 a 31/12'), findsOneWidget);
+    expect(find.text('Atrasado'), findsNothing);
+  });
+
+  testWidgets('sem nada a vencer mostra o aviso no lugar dos períodos', (
+    tester,
+  ) async {
+    api.on(
+      'GET /v1/summaries/2026-12',
+      (_) => (200, summaryJson(forecast: _forecastWith([]))),
+    );
+
+    await pumpPage(tester);
+
+    expect(find.text('Nada mais vence neste mês ✓'), findsOneWidget);
+  });
+
+  testWidgets('mês encerrado mostra só o saldo final', (tester) async {
+    api
+      ..on(
+        'GET /v1/plans/2026-11',
+        (_) => (200, planWithoutIncomeJson(month: '2026-11')),
+      )
+      ..on(
+        'GET /v1/summaries/2026-11',
+        (_) =>
+            (200, summaryJson(month: '2026-11', forecast: _forecastWith([]))),
+      );
+
+    await pumpPage(tester, month: const ReferenceMonth(2026, 11));
+
+    expect(find.text('Fechamento do mês'), findsOneWidget);
+    expect(find.text('Previsão do mês'), findsNothing);
+    expect(find.text('Ainda vai sair'), findsNothing);
+  });
 
   testWidgets('sem o resumo, a previsão some e o planejamento continua', (
     tester,
@@ -243,3 +316,29 @@ void main() {
     expect(tile('Renda do mês').height, tile('Teto de gastos').height);
   });
 }
+
+Map<String, Object?> _forecastWith(
+  List<(String, String, String, int)> periods,
+) => {
+  'incomeCents': 100000,
+  'transfersCents': 0,
+  'spentCents': 20000,
+  'upcomingInstallmentsCents': 0,
+  'upcomingFixedCents': 0,
+  'balanceCents': 80000,
+  'upcomingTotalCents': 0,
+  'dailyTotals': <Object>[],
+  'shares': {
+    'spentBasisPoints': 0,
+    'upcomingInstallmentsBasisPoints': 0,
+    'upcomingFixedBasisPoints': 0,
+    'transfersBasisPoints': 0,
+    'balanceBasisPoints': 0,
+  },
+  'upcoming': <Object>[],
+  'periods': [
+    for (final (kind, start, end, total) in periods)
+      {'kind': kind, 'start': start, 'end': end, 'totalCents': total},
+  ],
+  'overdueCents': 0,
+};

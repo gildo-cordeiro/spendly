@@ -51,6 +51,7 @@ import 'package:spendly_api/src/model/expense_request.dart';
 import 'package:spendly_api/src/model/field_violation.dart';
 import 'package:spendly_api/src/model/forecast_day_total.dart';
 import 'package:spendly_api/src/model/forecast_item.dart';
+import 'package:spendly_api/src/model/forecast_period.dart';
 import 'package:spendly_api/src/model/forecast_shares.dart';
 import 'package:spendly_api/src/model/goal.dart';
 import 'package:spendly_api/src/model/goal_contribution.dart';
@@ -163,6 +164,7 @@ part 'serializers.g.dart';
   FieldViolation,
   ForecastDayTotal,
   ForecastItem,
+  ForecastPeriod,
   ForecastShares,
   Goal,
   GoalContribution,
@@ -259,6 +261,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(Session)]),
         () => ListBuilder<Session>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(ForecastPeriod)]),
+        () => ListBuilder<ForecastPeriod>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(ScheduleItem)]),

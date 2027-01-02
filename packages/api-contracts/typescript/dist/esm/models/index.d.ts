@@ -35,6 +35,7 @@ export * from './ExpenseRequest';
 export * from './FieldViolation';
 export * from './ForecastDayTotal';
 export * from './ForecastItem';
+export * from './ForecastPeriod';
 export * from './ForecastShares';
 export * from './Goal';
 export * from './GoalContribution';

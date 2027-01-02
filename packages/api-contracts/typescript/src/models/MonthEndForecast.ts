@@ -34,6 +34,13 @@ import {
     ForecastSharesToJSON,
     ForecastSharesToJSONTyped,
 } from './ForecastShares';
+import type { ForecastPeriod } from './ForecastPeriod';
+import {
+    ForecastPeriodFromJSON,
+    ForecastPeriodFromJSONTyped,
+    ForecastPeriodToJSON,
+    ForecastPeriodToJSONTyped,
+} from './ForecastPeriod';
 
 /**
  * 
@@ -53,6 +60,14 @@ export interface MonthEndForecast {
      * Receitas do mês, em centavos
      */
     incomeCents: number;
+    /**
+     * Parcelas do mês corrente vencidas antes de hoje e ainda não pagas, em centavos; zero em outros meses
+     */
+    overdueCents: number;
+    /**
+     * O que ainda vence, cortado pelo primeiro dia de salário do mês (antes, no dia e depois); períodos sem lançamento não aparecem. Se o salário já passou, um período só até o fim do mês
+     */
+    periods: Array<ForecastPeriod>;
     /**
      * 
      */
@@ -90,6 +105,8 @@ export function instanceOfMonthEndForecast(value: object): value is MonthEndFore
     if (!('balanceCents' in value) || value['balanceCents'] === undefined) return false;
     if (!('dailyTotals' in value) || value['dailyTotals'] === undefined) return false;
     if (!('incomeCents' in value) || value['incomeCents'] === undefined) return false;
+    if (!('overdueCents' in value) || value['overdueCents'] === undefined) return false;
+    if (!('periods' in value) || value['periods'] === undefined) return false;
     if (!('shares' in value) || value['shares'] === undefined) return false;
     if (!('spentCents' in value) || value['spentCents'] === undefined) return false;
     if (!('transfersCents' in value) || value['transfersCents'] === undefined) return false;
@@ -113,6 +130,8 @@ export function MonthEndForecastFromJSONTyped(json: any, ignoreDiscriminator: bo
         'balanceCents': json['balanceCents'],
         'dailyTotals': ((json['dailyTotals'] as Array<any>).map(ForecastDayTotalFromJSON)),
         'incomeCents': json['incomeCents'],
+        'overdueCents': json['overdueCents'],
+        'periods': ((json['periods'] as Array<any>).map(ForecastPeriodFromJSON)),
         'shares': ForecastSharesFromJSON(json['shares']),
         'spentCents': json['spentCents'],
         'transfersCents': json['transfersCents'],
@@ -137,6 +156,8 @@ export function MonthEndForecastToJSONTyped(value?: MonthEndForecast | null, ign
         'balanceCents': value['balanceCents'],
         'dailyTotals': ((value['dailyTotals'] as Array<any>).map(ForecastDayTotalToJSON)),
         'incomeCents': value['incomeCents'],
+        'overdueCents': value['overdueCents'],
+        'periods': ((value['periods'] as Array<any>).map(ForecastPeriodToJSON)),
         'shares': ForecastSharesToJSON(value['shares']),
         'spentCents': value['spentCents'],
         'transfersCents': value['transfersCents'],
