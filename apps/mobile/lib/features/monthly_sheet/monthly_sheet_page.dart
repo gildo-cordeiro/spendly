@@ -485,7 +485,10 @@ class SheetRow extends StatelessWidget {
                 if (expense.card case final card?)
                   WidgetSpan(
                     alignment: PlaceholderAlignment.middle,
-                    child: _CardChip(card: card),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 160),
+                      child: _CardChip(card: card),
+                    ),
                   )
                 else
                   TextSpan(
@@ -566,11 +569,15 @@ class _CardChip extends StatelessWidget {
             decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
           ),
           const SizedBox(width: SpendlySpacing.xs),
-          Text(
-            card.name,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: context.palette.textPrimary,
-              fontWeight: FontWeight.w600,
+          Flexible(
+            child: Text(
+              card.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: context.palette.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
