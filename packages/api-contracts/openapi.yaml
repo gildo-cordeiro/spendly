@@ -5078,8 +5078,9 @@ components:
         overdueCents:
           type: integer
           format: int64
-          description: "Parcelas do mês corrente vencidas antes de hoje e ainda nã\
-            o pagas, em centavos; zero em outros meses"
+          description: "Parcelas deste mês vencidas antes de hoje e ainda não pagas,\
+            \ em centavos; zero em outros meses. Já estão dentro de spentCents, entã\
+            o o saldo previsto não muda: é só informativo"
         periods:
           type: array
           description: "O que ainda vence, cortado pelo primeiro dia de salário do\

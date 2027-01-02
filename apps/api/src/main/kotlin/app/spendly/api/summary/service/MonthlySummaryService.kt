@@ -1,7 +1,7 @@
 package app.spendly.api.summary.service
 
-import app.spendly.api.balance.service.Spendable
 import app.spendly.api.balance.service.SalaryDaysService
+import app.spendly.api.balance.service.Spendable
 import app.spendly.api.balance.service.SpendableService
 import app.spendly.api.config.UserTimeZone
 import app.spendly.api.planning.domain.PlanDetails

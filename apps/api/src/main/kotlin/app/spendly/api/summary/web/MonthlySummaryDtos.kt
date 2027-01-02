@@ -301,7 +301,8 @@ data class MonthEndForecastResponse(
             "períodos sem lançamento não aparecem. Se o salário já passou, um período só até o fim do mês",
     )
     val periods: List<ForecastPeriodResponse>,
-    @field:Schema(description = "Parcelas do mês corrente vencidas antes de hoje e ainda não pagas, em centavos; zero em outros meses")
+    @field:Schema(description = "Parcelas deste mês vencidas antes de hoje e ainda não pagas, em centavos; zero em outros meses. " +
+            "Já estão dentro de spentCents, então o saldo previsto não muda: é só informativo")
     val overdueCents: Long,
 )
 

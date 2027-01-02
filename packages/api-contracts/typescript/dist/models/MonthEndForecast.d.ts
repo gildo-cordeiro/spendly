@@ -32,7 +32,7 @@ export interface MonthEndForecast {
      */
     incomeCents: number;
     /**
-     * Parcelas do mês corrente vencidas antes de hoje e ainda não pagas, em centavos; zero em outros meses
+     * Parcelas deste mês vencidas antes de hoje e ainda não pagas, em centavos; zero em outros meses. Já estão dentro de spentCents, então o saldo previsto não muda: é só informativo
      */
     overdueCents: number;
     /**
