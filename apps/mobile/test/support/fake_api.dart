@@ -348,6 +348,8 @@ Map<String, Object?> summaryJson({
           'balanceBasisPoints': 0,
         },
         'upcoming': <Object>[],
+        'periods': <Object>[],
+        'overdueCents': 0,
       },
 };
 

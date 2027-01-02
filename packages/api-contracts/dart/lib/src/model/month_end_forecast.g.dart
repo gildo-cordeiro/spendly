@@ -14,6 +14,10 @@ class _$MonthEndForecast extends MonthEndForecast {
   @override
   final int incomeCents;
   @override
+  final int overdueCents;
+  @override
+  final BuiltList<ForecastPeriod> periods;
+  @override
   final ForecastShares shares;
   @override
   final int spentCents;
@@ -36,6 +40,8 @@ class _$MonthEndForecast extends MonthEndForecast {
       {required this.balanceCents,
       required this.dailyTotals,
       required this.incomeCents,
+      required this.overdueCents,
+      required this.periods,
       required this.shares,
       required this.spentCents,
       required this.transfersCents,
@@ -59,6 +65,8 @@ class _$MonthEndForecast extends MonthEndForecast {
         balanceCents == other.balanceCents &&
         dailyTotals == other.dailyTotals &&
         incomeCents == other.incomeCents &&
+        overdueCents == other.overdueCents &&
+        periods == other.periods &&
         shares == other.shares &&
         spentCents == other.spentCents &&
         transfersCents == other.transfersCents &&
@@ -74,6 +82,8 @@ class _$MonthEndForecast extends MonthEndForecast {
     _$hash = $jc(_$hash, balanceCents.hashCode);
     _$hash = $jc(_$hash, dailyTotals.hashCode);
     _$hash = $jc(_$hash, incomeCents.hashCode);
+    _$hash = $jc(_$hash, overdueCents.hashCode);
+    _$hash = $jc(_$hash, periods.hashCode);
     _$hash = $jc(_$hash, shares.hashCode);
     _$hash = $jc(_$hash, spentCents.hashCode);
     _$hash = $jc(_$hash, transfersCents.hashCode);
@@ -91,6 +101,8 @@ class _$MonthEndForecast extends MonthEndForecast {
           ..add('balanceCents', balanceCents)
           ..add('dailyTotals', dailyTotals)
           ..add('incomeCents', incomeCents)
+          ..add('overdueCents', overdueCents)
+          ..add('periods', periods)
           ..add('shares', shares)
           ..add('spentCents', spentCents)
           ..add('transfersCents', transfersCents)
@@ -119,6 +131,16 @@ class MonthEndForecastBuilder
   int? _incomeCents;
   int? get incomeCents => _$this._incomeCents;
   set incomeCents(int? incomeCents) => _$this._incomeCents = incomeCents;
+
+  int? _overdueCents;
+  int? get overdueCents => _$this._overdueCents;
+  set overdueCents(int? overdueCents) => _$this._overdueCents = overdueCents;
+
+  ListBuilder<ForecastPeriod>? _periods;
+  ListBuilder<ForecastPeriod> get periods =>
+      _$this._periods ??= ListBuilder<ForecastPeriod>();
+  set periods(ListBuilder<ForecastPeriod>? periods) =>
+      _$this._periods = periods;
 
   ForecastSharesBuilder? _shares;
   ForecastSharesBuilder get shares =>
@@ -165,6 +187,8 @@ class MonthEndForecastBuilder
       _balanceCents = $v.balanceCents;
       _dailyTotals = $v.dailyTotals.toBuilder();
       _incomeCents = $v.incomeCents;
+      _overdueCents = $v.overdueCents;
+      _periods = $v.periods.toBuilder();
       _shares = $v.shares.toBuilder();
       _spentCents = $v.spentCents;
       _transfersCents = $v.transfersCents;
@@ -200,6 +224,9 @@ class MonthEndForecastBuilder
             dailyTotals: dailyTotals.build(),
             incomeCents: BuiltValueNullFieldError.checkNotNull(
                 incomeCents, r'MonthEndForecast', 'incomeCents'),
+            overdueCents: BuiltValueNullFieldError.checkNotNull(
+                overdueCents, r'MonthEndForecast', 'overdueCents'),
+            periods: periods.build(),
             shares: shares.build(),
             spentCents: BuiltValueNullFieldError.checkNotNull(
                 spentCents, r'MonthEndForecast', 'spentCents'),
@@ -221,6 +248,8 @@ class MonthEndForecastBuilder
         _$failedField = 'dailyTotals';
         dailyTotals.build();
 
+        _$failedField = 'periods';
+        periods.build();
         _$failedField = 'shares';
         shares.build();
 

@@ -21,6 +21,7 @@ exports.MonthEndForecastToJSONTyped = MonthEndForecastToJSONTyped;
 const ForecastDayTotal_1 = require("./ForecastDayTotal");
 const ForecastItem_1 = require("./ForecastItem");
 const ForecastShares_1 = require("./ForecastShares");
+const ForecastPeriod_1 = require("./ForecastPeriod");
 /**
  * Check if a given object implements the MonthEndForecast interface.
  */
@@ -30,6 +31,10 @@ function instanceOfMonthEndForecast(value) {
     if (!('dailyTotals' in value) || value['dailyTotals'] === undefined)
         return false;
     if (!('incomeCents' in value) || value['incomeCents'] === undefined)
+        return false;
+    if (!('overdueCents' in value) || value['overdueCents'] === undefined)
+        return false;
+    if (!('periods' in value) || value['periods'] === undefined)
         return false;
     if (!('shares' in value) || value['shares'] === undefined)
         return false;
@@ -58,6 +63,8 @@ function MonthEndForecastFromJSONTyped(json, ignoreDiscriminator) {
         'balanceCents': json['balanceCents'],
         'dailyTotals': (json['dailyTotals'].map(ForecastDayTotal_1.ForecastDayTotalFromJSON)),
         'incomeCents': json['incomeCents'],
+        'overdueCents': json['overdueCents'],
+        'periods': (json['periods'].map(ForecastPeriod_1.ForecastPeriodFromJSON)),
         'shares': (0, ForecastShares_1.ForecastSharesFromJSON)(json['shares']),
         'spentCents': json['spentCents'],
         'transfersCents': json['transfersCents'],
@@ -78,6 +85,8 @@ function MonthEndForecastToJSONTyped(value, ignoreDiscriminator = false) {
         'balanceCents': value['balanceCents'],
         'dailyTotals': (value['dailyTotals'].map(ForecastDayTotal_1.ForecastDayTotalToJSON)),
         'incomeCents': value['incomeCents'],
+        'overdueCents': value['overdueCents'],
+        'periods': (value['periods'].map(ForecastPeriod_1.ForecastPeriodToJSON)),
         'shares': (0, ForecastShares_1.ForecastSharesToJSON)(value['shares']),
         'spentCents': value['spentCents'],
         'transfersCents': value['transfersCents'],

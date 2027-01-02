@@ -1,9 +1,15 @@
 package app.spendly.api.summary
 
 import app.spendly.api.TestcontainersConfig
+import app.spendly.api.sharedaccount.domain.Ownership
+import app.spendly.api.summary.service.ForecastPeriodKind
+import app.spendly.api.summary.service.MonthlySummaryService
+import java.time.LocalDate
+import java.time.YearMonth
 import java.util.UUID
 import org.hamcrest.Matchers.contains
 import org.hamcrest.Matchers.empty
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -30,6 +36,7 @@ class MonthlySummaryTest(
     @Autowired private val mvc: MockMvc,
     @Autowired private val jdbc: JdbcTemplate,
     @Autowired private val json: ObjectMapper,
+    @Autowired private val summaries: MonthlySummaryService,
 ) {
     private lateinit var gildo: UUID
     private lateinit var other: UUID
@@ -234,6 +241,49 @@ class MonthlySummaryTest(
             jsonPath("$.forecast.shares.spentBasisPoints") { value(5000) }
             jsonPath("$.forecast.shares.balanceBasisPoints") { value(5000) }
         }
+    }
+
+    @Test
+    fun `previsao corta o que ainda vence pelo dia de salario`() {
+        create(gildo, "Lazer", "Cinema", 30000, "2099-03-10")
+        create(gildo, "Lazer", "Show", 50000, "2099-03-15")
+        create(gildo, "Lazer", "Viagem", 20000, "2099-03-20")
+        create(gildo, "Lazer", "Jantar", 10000, "2099-03-28")
+
+        summary(gildo, "2099-03").andExpect {
+            jsonPath("$.forecast.periods[*].kind") { value(contains("BEFORE_SALARY", "SALARY_DAY", "AFTER_SALARY")) }
+            jsonPath("$.forecast.periods[*].totalCents") { value(contains(30000, 50000, 30000)) }
+            jsonPath("$.forecast.periods[0].start") { value("2099-03-01") }
+            jsonPath("$.forecast.periods[0].end") { value("2099-03-14") }
+            jsonPath("$.forecast.periods[2].start") { value("2099-03-16") }
+            jsonPath("$.forecast.periods[2].end") { value("2099-03-31") }
+            jsonPath("$.forecast.overdueCents") { value(0) }
+        }
+    }
+
+    @Test
+    fun `previsao sem nada a vencer nao traz periodos`() {
+        create(gildo, "Lazer", "Passagem", 100000, "2000-03-10")
+
+        summary(gildo, "2000-03").andExpect {
+            jsonPath("$.forecast.periods") { value(empty<Any>()) }
+            jsonPath("$.forecast.overdueCents") { value(0) }
+        }
+    }
+
+    @Test
+    fun `depois do salario o que resta vira um periodo so e o vencido nao pago aparece como atrasado`() {
+        create(gildo, "Lazer", "Antigo", 12000, "2099-03-05")
+        create(gildo, "Lazer", "Hoje", 3000, "2099-03-17")
+        create(gildo, "Lazer", "Final", 7000, "2099-03-25")
+        val owner = Ownership(gildo, null)
+
+        val forecast = summaries.summarize(owner, YearMonth.of(2099, 3), today = LocalDate.of(2099, 3, 17), withSpendable = false).forecast
+
+        assertEquals(listOf(ForecastPeriodKind.REST_OF_MONTH), forecast.periods.map { it.kind })
+        assertEquals(LocalDate.of(2099, 3, 18), forecast.periods.single().start)
+        assertEquals(7000, forecast.periods.single().totalCents)
+        assertEquals(12000, forecast.overdueCents)
     }
 
     @Test

@@ -86,7 +86,7 @@ export function summary(overrides: Partial<MonthlySummary> = {}): MonthlySummary
     committedCents: 0,
     transfersCents: 0,
     spendableSetupPending: false,
-    forecast: { incomeCents: 0, transfersCents: 0, spentCents: 0, upcomingInstallmentsCents: 0, upcomingFixedCents: 0, balanceCents: 0, upcomingTotalCents: 0, dailyTotals: [], shares: noShares, upcoming: [] },
+    forecast: { incomeCents: 0, transfersCents: 0, spentCents: 0, upcomingInstallmentsCents: 0, upcomingFixedCents: 0, balanceCents: 0, upcomingTotalCents: 0, dailyTotals: [], shares: noShares, periods: [], overdueCents: 0, upcoming: [] },
     ...overrides,
   }
 }

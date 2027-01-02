@@ -117,7 +117,13 @@ class PlanningView extends StatelessWidget {
                 ),
                 const SizedBox(height: SpendlySpacing.lg),
                 if (state.forecast != null) ...[
-                  ForecastSection(forecast: state.forecast!),
+                  ForecastSection(
+                    forecast: state.forecast!,
+                    month: state.month,
+                    closed:
+                        state.month.compareTo(ReferenceMonth.fromDate(now())) <
+                        0,
+                  ),
                   const SizedBox(height: SpendlySpacing.lg),
                 ],
                 _IncomeSection(state: state),

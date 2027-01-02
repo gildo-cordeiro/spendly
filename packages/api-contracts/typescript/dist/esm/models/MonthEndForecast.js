@@ -14,6 +14,7 @@
 import { ForecastDayTotalFromJSON, ForecastDayTotalToJSON, } from './ForecastDayTotal';
 import { ForecastItemFromJSON, ForecastItemToJSON, } from './ForecastItem';
 import { ForecastSharesFromJSON, ForecastSharesToJSON, } from './ForecastShares';
+import { ForecastPeriodFromJSON, ForecastPeriodToJSON, } from './ForecastPeriod';
 /**
  * Check if a given object implements the MonthEndForecast interface.
  */
@@ -23,6 +24,10 @@ export function instanceOfMonthEndForecast(value) {
     if (!('dailyTotals' in value) || value['dailyTotals'] === undefined)
         return false;
     if (!('incomeCents' in value) || value['incomeCents'] === undefined)
+        return false;
+    if (!('overdueCents' in value) || value['overdueCents'] === undefined)
+        return false;
+    if (!('periods' in value) || value['periods'] === undefined)
         return false;
     if (!('shares' in value) || value['shares'] === undefined)
         return false;
@@ -51,6 +56,8 @@ export function MonthEndForecastFromJSONTyped(json, ignoreDiscriminator) {
         'balanceCents': json['balanceCents'],
         'dailyTotals': (json['dailyTotals'].map(ForecastDayTotalFromJSON)),
         'incomeCents': json['incomeCents'],
+        'overdueCents': json['overdueCents'],
+        'periods': (json['periods'].map(ForecastPeriodFromJSON)),
         'shares': ForecastSharesFromJSON(json['shares']),
         'spentCents': json['spentCents'],
         'transfersCents': json['transfersCents'],
@@ -71,6 +78,8 @@ export function MonthEndForecastToJSONTyped(value, ignoreDiscriminator = false) 
         'balanceCents': value['balanceCents'],
         'dailyTotals': (value['dailyTotals'].map(ForecastDayTotalToJSON)),
         'incomeCents': value['incomeCents'],
+        'overdueCents': value['overdueCents'],
+        'periods': (value['periods'].map(ForecastPeriodToJSON)),
         'shares': ForecastSharesToJSON(value['shares']),
         'spentCents': value['spentCents'],
         'transfersCents': value['transfersCents'],

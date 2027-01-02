@@ -190,6 +190,7 @@ All URIs are relative to *http://localhost*
 - [FieldViolation](docs/FieldViolation.md)
 - [ForecastDayTotal](docs/ForecastDayTotal.md)
 - [ForecastItem](docs/ForecastItem.md)
+- [ForecastPeriod](docs/ForecastPeriod.md)
 - [ForecastShares](docs/ForecastShares.md)
 - [Goal](docs/Goal.md)
 - [GoalContribution](docs/GoalContribution.md)

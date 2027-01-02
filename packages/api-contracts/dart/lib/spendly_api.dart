@@ -66,6 +66,7 @@ export 'package:spendly_api/src/model/expense_request.dart';
 export 'package:spendly_api/src/model/field_violation.dart';
 export 'package:spendly_api/src/model/forecast_day_total.dart';
 export 'package:spendly_api/src/model/forecast_item.dart';
+export 'package:spendly_api/src/model/forecast_period.dart';
 export 'package:spendly_api/src/model/forecast_shares.dart';
 export 'package:spendly_api/src/model/goal.dart';
 export 'package:spendly_api/src/model/goal_contribution.dart';

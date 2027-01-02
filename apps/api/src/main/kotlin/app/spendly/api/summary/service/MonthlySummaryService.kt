@@ -1,5 +1,6 @@
 package app.spendly.api.summary.service
 
+import app.spendly.api.balance.service.SalaryDaysService
 import app.spendly.api.balance.service.Spendable
 import app.spendly.api.balance.service.SpendableService
 import app.spendly.api.config.UserTimeZone
@@ -59,6 +60,8 @@ data class MonthEndForecast(
     val upcomingInstallmentsCents: Long,
     val upcomingFixedCents: Long,
     val upcoming: List<ForecastItem>,
+    val periods: List<ForecastPeriod>,
+    val overdueCents: Long,
 ) {
     val balanceCents: Long get() = incomeCents - transfersCents - spentCents - upcomingInstallmentsCents - upcomingFixedCents
 
@@ -80,6 +83,10 @@ data class MonthEndForecast(
             return ForecastShares(spent, installments, fixed, transfers, balance)
         }
 }
+
+enum class ForecastPeriodKind { BEFORE_SALARY, SALARY_DAY, AFTER_SALARY, REST_OF_MONTH }
+
+data class ForecastPeriod(val kind: ForecastPeriodKind, val start: LocalDate, val end: LocalDate, val totalCents: Long)
 
 data class ForecastDayTotal(val date: LocalDate, val totalCents: Long)
 
@@ -125,6 +132,7 @@ class MonthlySummaryService(
     private val users: UserRepository,
     private val goalContributions: GoalContributionRepository,
     private val spendableService: SpendableService,
+    private val salaryDays: SalaryDaysService,
 ) {
 
     @Transactional(readOnly = true)
@@ -181,13 +189,15 @@ class MonthlySummaryService(
             budget = spendingCeiling(owner, month, income, byGroup),
             nextMonthInstallments = nextMonthInstallments(owner, month.plusMonths(1)),
             nextMonthRecurring = nextMonthRecurring(owner, month.plusMonths(1)),
-            forecast = forecast(income, transfers, due, expensesById, categoriesById, today),
+            forecast = forecast(owner, month, income, transfers, due, expensesById, categoriesById, today),
             spendable = spendable?.spendable,
             spendableSetupPending = spendable?.setupPending ?: false,
         )
     }
 
     private fun forecast(
+        owner: Ownership,
+        month: YearMonth,
         incomeCents: Long,
         transfersCents: Long,
         due: List<ExpenseInstallment>,
@@ -209,7 +219,33 @@ class MonthlySummaryService(
             upcomingInstallmentsCents = items.filter { !it.fixed }.sumOf { it.installment.amountCents },
             upcomingFixedCents = items.filter { it.fixed }.sumOf { it.installment.amountCents },
             upcoming = items,
+            periods = forecastPeriods(items, month, salaryDays.days(owner), today),
+            overdueCents = if (month == YearMonth.from(today)) {
+                due.filter { !it.isPaid && it.dueDate.isBefore(today) }.sumOf { it.amountCents }
+            } else {
+                0
+            },
         )
+    }
+
+    // O corte segue o primeiro dia de salário do mês; depois dele (ou no próprio dia), sobra um período só.
+    private fun forecastPeriods(items: List<ForecastItem>, month: YearMonth, days: List<Int>, today: LocalDate): List<ForecastPeriod> {
+        val start = maxOf(month.atDay(1), today.plusDays(1))
+        val end = month.atEndOfMonth()
+        val payday = month.atDay(minOf(days.min(), month.lengthOfMonth()))
+        val ranges = if (payday.isAfter(today)) {
+            listOf(
+                Triple(ForecastPeriodKind.BEFORE_SALARY, start, payday.minusDays(1)),
+                Triple(ForecastPeriodKind.SALARY_DAY, payday, payday),
+                Triple(ForecastPeriodKind.AFTER_SALARY, payday.plusDays(1), end),
+            )
+        } else {
+            listOf(Triple(ForecastPeriodKind.REST_OF_MONTH, start, end))
+        }
+        return ranges.mapNotNull { (kind, from, to) ->
+            val inside = items.filter { it.installment.dueDate in from..to }
+            if (inside.isEmpty()) null else ForecastPeriod(kind, from, to, inside.sumOf { it.installment.amountCents })
+        }
     }
 
     private fun nextMonthRecurring(owner: Ownership, nextMonth: YearMonth): NextMonthRecurring {

@@ -12,6 +12,7 @@
 import type { ForecastDayTotal } from './ForecastDayTotal';
 import type { ForecastItem } from './ForecastItem';
 import type { ForecastShares } from './ForecastShares';
+import type { ForecastPeriod } from './ForecastPeriod';
 /**
  *
  * @export
@@ -30,6 +31,14 @@ export interface MonthEndForecast {
      * Receitas do mês, em centavos
      */
     incomeCents: number;
+    /**
+     * Parcelas deste mês vencidas antes de hoje e ainda não pagas, em centavos; zero em outros meses. Já estão dentro de spentCents, então o saldo previsto não muda: é só informativo
+     */
+    overdueCents: number;
+    /**
+     * O que ainda vence, cortado pelo primeiro dia de salário do mês (antes, no dia e depois); períodos sem lançamento não aparecem. Se o salário já passou, um período só até o fim do mês
+     */
+    periods: Array<ForecastPeriod>;
     /**
      *
      */

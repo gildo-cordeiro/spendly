@@ -5,6 +5,7 @@ import app.spendly.api.category.domain.BudgetGroup
 import app.spendly.api.category.web.CategoryResponse
 import app.spendly.api.summary.service.BudgetGroupShare
 import app.spendly.api.summary.service.CategoryShare
+import app.spendly.api.summary.service.ForecastPeriodKind
 import app.spendly.api.summary.service.MonthlySummary
 import app.spendly.api.summary.service.UpcomingInstallment
 import io.swagger.v3.oas.annotations.media.Schema
@@ -150,6 +151,8 @@ data class MonthlySummaryResponse(
                         balanceBasisPoints = it.balanceBasisPoints,
                     )
                 },
+                periods = summary.forecast.periods.map { ForecastPeriodResponse(it.kind, it.start, it.end, it.totalCents) },
+                overdueCents = summary.forecast.overdueCents,
                 upcoming = summary.forecast.upcoming.map {
                     ForecastItemResponse(
                         expenseId = it.expense.id,
@@ -293,6 +296,22 @@ data class MonthEndForecastResponse(
     @field:Schema(description = "Total do que vence em cada dia, em ordem de data") val dailyTotals: List<ForecastDayTotalResponse>,
     val shares: ForecastSharesResponse,
     @field:Schema(description = "O que ainda vence no mês, em ordem de data") val upcoming: List<ForecastItemResponse>,
+    @field:Schema(
+        description = "O que ainda vence, cortado pelo primeiro dia de salário do mês (antes, no dia e depois); " +
+            "períodos sem lançamento não aparecem. Se o salário já passou, um período só até o fim do mês",
+    )
+    val periods: List<ForecastPeriodResponse>,
+    @field:Schema(description = "Parcelas deste mês vencidas antes de hoje e ainda não pagas, em centavos; zero em outros meses. " +
+            "Já estão dentro de spentCents, então o saldo previsto não muda: é só informativo")
+    val overdueCents: Long,
+)
+
+@Schema(name = "ForecastPeriod")
+data class ForecastPeriodResponse(
+    val kind: ForecastPeriodKind,
+    val start: LocalDate,
+    val end: LocalDate,
+    @field:Schema(description = "Em centavos") val totalCents: Long,
 )
 
 @Schema(name = "ForecastDayTotal")

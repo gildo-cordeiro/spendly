@@ -5,6 +5,7 @@
 // ignore_for_file: unused_element
 import 'package:spendly_api/src/model/forecast_shares.dart';
 import 'package:built_collection/built_collection.dart';
+import 'package:spendly_api/src/model/forecast_period.dart';
 import 'package:spendly_api/src/model/forecast_day_total.dart';
 import 'package:spendly_api/src/model/forecast_item.dart';
 import 'package:built_value/built_value.dart';
@@ -18,6 +19,8 @@ part 'month_end_forecast.g.dart';
 /// * [balanceCents] - Saldo previsto no fim do mês: receitas menos gasto e o que ainda vence; negativo se faltar
 /// * [dailyTotals] - Total do que vence em cada dia, em ordem de data
 /// * [incomeCents] - Receitas do mês, em centavos
+/// * [overdueCents] - Parcelas deste mês vencidas antes de hoje e ainda não pagas, em centavos; zero em outros meses. Já estão dentro de spentCents, então o saldo previsto não muda: é só informativo
+/// * [periods] - O que ainda vence, cortado pelo primeiro dia de salário do mês (antes, no dia e depois); períodos sem lançamento não aparecem. Se o salário já passou, um período só até o fim do mês
 /// * [shares] 
 /// * [spentCents] - Parcelas do mês já pagas ou vencidas até hoje, em centavos
 /// * [transfersCents] - Transferências líquidas do mês para metas, em centavos
@@ -38,6 +41,14 @@ abstract class MonthEndForecast implements Built<MonthEndForecast, MonthEndForec
   /// Receitas do mês, em centavos
   @BuiltValueField(wireName: r'incomeCents')
   int get incomeCents;
+
+  /// Parcelas deste mês vencidas antes de hoje e ainda não pagas, em centavos; zero em outros meses. Já estão dentro de spentCents, então o saldo previsto não muda: é só informativo
+  @BuiltValueField(wireName: r'overdueCents')
+  int get overdueCents;
+
+  /// O que ainda vence, cortado pelo primeiro dia de salário do mês (antes, no dia e depois); períodos sem lançamento não aparecem. Se o salário já passou, um período só até o fim do mês
+  @BuiltValueField(wireName: r'periods')
+  BuiltList<ForecastPeriod> get periods;
 
   @BuiltValueField(wireName: r'shares')
   ForecastShares get shares;
@@ -103,6 +114,16 @@ class _$MonthEndForecastSerializer implements PrimitiveSerializer<MonthEndForeca
     yield serializers.serialize(
       object.incomeCents,
       specifiedType: const FullType(int),
+    );
+    yield r'overdueCents';
+    yield serializers.serialize(
+      object.overdueCents,
+      specifiedType: const FullType(int),
+    );
+    yield r'periods';
+    yield serializers.serialize(
+      object.periods,
+      specifiedType: const FullType(BuiltList, [FullType(ForecastPeriod)]),
     );
     yield r'shares';
     yield serializers.serialize(
@@ -182,6 +203,20 @@ class _$MonthEndForecastSerializer implements PrimitiveSerializer<MonthEndForeca
             specifiedType: const FullType(int),
           ) as int;
           result.incomeCents = valueDes;
+          break;
+        case r'overdueCents':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.overdueCents = valueDes;
+          break;
+        case r'periods':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(BuiltList, [FullType(ForecastPeriod)]),
+          ) as BuiltList<ForecastPeriod>;
+          result.periods.replace(valueDes);
           break;
         case r'shares':
           final valueDes = serializers.deserialize(

@@ -53,6 +53,7 @@ __exportStar(require("./ExpenseRequest"), exports);
 __exportStar(require("./FieldViolation"), exports);
 __exportStar(require("./ForecastDayTotal"), exports);
 __exportStar(require("./ForecastItem"), exports);
+__exportStar(require("./ForecastPeriod"), exports);
 __exportStar(require("./ForecastShares"), exports);
 __exportStar(require("./Goal"), exports);
 __exportStar(require("./GoalContribution"), exports);

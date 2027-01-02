@@ -200,6 +200,7 @@ Class | Method | HTTP request | Description
  - [FieldViolation](doc/FieldViolation.md)
  - [ForecastDayTotal](doc/ForecastDayTotal.md)
  - [ForecastItem](doc/ForecastItem.md)
+ - [ForecastPeriod](doc/ForecastPeriod.md)
  - [ForecastShares](doc/ForecastShares.md)
  - [Goal](doc/Goal.md)
  - [GoalContribution](doc/GoalContribution.md)
