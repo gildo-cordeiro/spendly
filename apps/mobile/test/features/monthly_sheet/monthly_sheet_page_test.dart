@@ -126,6 +126,31 @@ void main() {
     expect(inSheet('Cartão'), findsNothing);
   });
 
+  testWidgets('troca Crédito pelo nome do cartão na linha da despesa', (
+    tester,
+  ) async {
+    api.on(
+      list,
+      (_) => (
+        200,
+        [
+          monthlyExpenseJson(
+            expenseJson(
+              description: 'Petlove Saúde',
+              paymentMethod: 'CREDIT',
+              card: cardJson(),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    await pumpSheet(tester);
+
+    expect(find.text('Nubank'), findsOneWidget);
+    expect(find.textContaining('Crédito'), findsNothing);
+  });
+
   testWidgets('marca a parcela como paga', (tester) async {
     var paid = false;
     api.on(
