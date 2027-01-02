@@ -200,7 +200,7 @@ describe('dashboard', () => {
         upcomingTotalCents: 10000,
         dailyTotals: [],
         shares: { spentBasisPoints: 5000, upcomingInstallmentsBasisPoints: 0, upcomingFixedBasisPoints: 1000, transfersBasisPoints: 3000, balanceBasisPoints: 1000 },
-        upcoming: [],
+        periods: [], overdueCents: 0, upcoming: [],
       },
     })
     renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => saved) }))
@@ -214,7 +214,7 @@ describe('dashboard', () => {
   })
 
   const noUpcoming = {
-    incomeCents: 100000, spentCents: 50000, upcomingInstallmentsCents: 0, upcomingFixedCents: 0, upcomingTotalCents: 0, dailyTotals: [], upcoming: [],
+    incomeCents: 100000, spentCents: 50000, upcomingInstallmentsCents: 0, upcomingFixedCents: 0, upcomingTotalCents: 0, dailyTotals: [], periods: [], overdueCents: 0, upcoming: [],
   }
 
   it('sem metas a previsão não tem a fatia nem o "− metas"', async () => {
@@ -247,7 +247,7 @@ describe('dashboard', () => {
         upcomingTotalCents: 10000,
         dailyTotals: [{ date: new Date(2026, 11, 28), totalCents: 10000 }],
         shares: { spentBasisPoints: 6667, upcomingInstallmentsBasisPoints: 1667, upcomingFixedBasisPoints: 833, transfersBasisPoints: 0, balanceBasisPoints: 833 },
-        upcoming: [
+        periods: [], overdueCents: 0, upcoming: [
           {
             expenseId: 'e1',
             description: 'Aluguel',
@@ -298,7 +298,7 @@ describe('dashboard', () => {
           { date: new Date(2026, 11, 26), totalCents: 1000 },
         ],
         shares: { spentBasisPoints: 0, upcomingInstallmentsBasisPoints: 800, upcomingFixedBasisPoints: 0, transfersBasisPoints: 0, balanceBasisPoints: 9200 },
-        upcoming: [item(1, 20), item(2, 20), item(3, 21), item(4, 22), item(5, 23), item(6, 24), item(7, 25), item(8, 26)],
+        periods: [], overdueCents: 0, upcoming: [item(1, 20), item(2, 20), item(3, 21), item(4, 22), item(5, 23), item(6, 24), item(7, 25), item(8, 26)],
       },
     })
     renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => many) }))
@@ -322,7 +322,7 @@ describe('dashboard', () => {
         upcomingTotalCents: 0,
         dailyTotals: [],
         shares: { spentBasisPoints: 4000, upcomingInstallmentsBasisPoints: 0, upcomingFixedBasisPoints: 0, transfersBasisPoints: 0, balanceBasisPoints: 6000 },
-        upcoming: [],
+        periods: [], overdueCents: 0, upcoming: [],
       },
     })
     renderPage(fakeExpensesGateway({ monthlySummary: vi.fn(async () => ok) }))
