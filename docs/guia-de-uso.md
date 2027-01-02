@@ -38,7 +38,7 @@ Use o botão "+" (web e app). Na web, tudo o que se adiciona ou edita abre num m
 | Onde | O que mostra |
 |---|---|
 | Web: Dashboard / App: Resumo | Total do mês, Saldo livre até o próximo salário, gastos por categoria, receitas e despesas e alertas de limite |
-| Web: Planilha / App: Planilha | Lista do mês com filtros, seleção em lote e total dos itens filtrados |
+| Web: Planilha / App: Planilha | Lista do mês com filtros, seleção em lote e total dos itens filtrados; no crédito, cada despesa mostra o cartão (cor e nome) |
 | Web: Categorias | Categorias, classificação 50/30/20, ícone, limite mensal e arquivar |
 | Web: Cartões | Cartões com a fatura do mês (paga ou em aberto, com Pagar e Desfazer) e as vencidas ainda em aberto; "Ver faturas" abre a Fatura de qualquer mês |
 | Web: Compromissos | Parcelas por mês e fim de cada compra parcelada |

@@ -477,14 +477,25 @@ class SheetRow extends StatelessWidget {
             ],
           ),
           const SizedBox(height: SpendlySpacing.xs),
-          Text(
-            [
-              expense.category.name,
-              paymentMethodLabels[expense.paymentMethod.name] ??
-                  expense.paymentMethod.name,
-              'vence ${formatDate(installment.dueDate)}',
-            ].join(' · '),
-            style: secondary,
+          Text.rich(
+            TextSpan(
+              style: secondary,
+              children: [
+                TextSpan(text: '${expense.category.name} · '),
+                if (expense.card case final card?)
+                  WidgetSpan(
+                    alignment: PlaceholderAlignment.middle,
+                    child: _CardChip(card: card),
+                  )
+                else
+                  TextSpan(
+                    text:
+                        paymentMethodLabels[expense.paymentMethod.name] ??
+                        expense.paymentMethod.name,
+                  ),
+                TextSpan(text: ' · vence ${formatDate(installment.dueDate)}'),
+              ],
+            ),
           ),
           Text(
             expense.installmentCount == 1
@@ -522,6 +533,45 @@ class SheetRow extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CardChip extends StatelessWidget {
+  const _CardChip({required this.card});
+
+  final Card card;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = categoryColor(context, card.color);
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: SpendlySpacing.sm,
+        vertical: 2,
+      ),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.2),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: SpendlySpacing.xs),
+          Text(
+            card.name,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: context.palette.textPrimary,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),
